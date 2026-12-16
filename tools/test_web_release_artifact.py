@@ -109,7 +109,7 @@ class WebReleaseArtifactTest(unittest.TestCase):
         self.assertIn("index.html must reference the relative favicon.ico", errors)
 
     def test_rejects_stale_script_version(self) -> None:
-        (self.root / "app.js").write_text('"i:b:/tiles/forest-2.tmx:2:1"', encoding="utf-8")
+        (self.root / "app.js").write_text('"i:b:/tiles/forest/forest-entry.tmx:2:1"', encoding="utf-8")
         self.assertIn("index.html must reference app.js with its SHA-256 version", validate_release_artifact(self.root))
 
     def test_rejects_missing_howler_license_notice(self) -> None:

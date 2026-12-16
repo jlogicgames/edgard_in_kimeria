@@ -196,7 +196,7 @@ class Forest3CavesTest {
     @Test void aHeroWhoWalksOnFallsIntoTheFirstGap() {
         Level level = cave("forest-tumble", TUMBLE);
         End end = play(level, ForestTumbleCaveRoute.walker(level), 60 * 20);
-        assertTrue(end == End.FELL || end == End.HIT, "the first gap takes him (the Deadline under it): " + end);
+        assertTrue(end == End.FELL || end == End.HIT, "the first gap takes him (the kill strip under it): " + end);
         assertTrue(level.player.position.x + HeroBody.CENTRE - level.currentRoomBounds().x < 300, "in the first gap, at " + level.player.position);
     }
 

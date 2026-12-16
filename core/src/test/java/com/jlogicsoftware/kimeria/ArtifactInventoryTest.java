@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ArtifactInventoryTest {
+    private static RoomObject at(int id) { return new RoomObject("den", id); }
+
     private static ArtifactInventory inventory() {
         ArtifactInventory inventory = new ArtifactInventory();
         inventory.requireForLevel("forest-2", java.util.Set.of(ItemType.BAT, ItemType.MUSHROOM));
@@ -16,10 +18,10 @@ class ArtifactInventoryTest {
         ArtifactInventory inventory = inventory();
         inventory.beginLevel();
         assertEquals(1f, inventory.bossWeaponDamageMultiplier("forest-2"));
-        inventory.collect("forest-2", 94, ItemType.BAT);
+        inventory.collect("forest-2", at(94), ItemType.BAT);
         inventory.keepRoom();
         assertEquals(1f, inventory.bossWeaponDamageMultiplier("forest-2"));
-        inventory.collect("forest-2", 95, ItemType.MUSHROOM);
+        inventory.collect("forest-2", at(95), ItemType.MUSHROOM);
         assertEquals(1f, inventory.bossWeaponDamageMultiplier("forest-2"));
         inventory.keepRoom();
         assertEquals(1f, inventory.bossWeaponDamageMultiplier("forest-2"));
@@ -30,10 +32,10 @@ class ArtifactInventoryTest {
 
     @Test void aMushroomAloneAndArtifactsFromDifferentLevelsDoNotCompleteTheSet() {
         ArtifactInventory inventory = inventory();
-        inventory.collect("forest-2", 95, ItemType.MUSHROOM);
+        inventory.collect("forest-2", at(95), ItemType.MUSHROOM);
         inventory.keepRoom();
         assertEquals(1f, inventory.bossWeaponDamageMultiplier("forest-2"));
-        inventory.collect("other", 94, ItemType.BAT);
+        inventory.collect("other", at(94), ItemType.BAT);
         inventory.keepRoom();
         assertEquals(1f, inventory.bossWeaponDamageMultiplier("forest-2"));
     }
@@ -56,28 +58,28 @@ class ArtifactInventoryTest {
 
     @Test void identityUsesBothLevelAndMapObjectIdAndReturnedItemsAreImmutable() {
         ArtifactInventory inventory = inventory();
-        inventory.collect("forest-2", 94, ItemType.BAT);
-        inventory.collect("forest-2", 94, ItemType.BAT);
+        inventory.collect("forest-2", at(94), ItemType.BAT);
+        inventory.collect("forest-2", at(94), ItemType.BAT);
         inventory.keepRoom();
-        inventory.collect("forest-2", 94, ItemType.BAT);
-        inventory.collect("other", 94, ItemType.BAT);
+        inventory.collect("forest-2", at(94), ItemType.BAT);
+        inventory.collect("other", at(94), ItemType.BAT);
         assertEquals(2, inventory.items().size());
         assertThrows(UnsupportedOperationException.class, () -> inventory.items().clear());
-        assertThrows(IllegalArgumentException.class, () -> inventory.collect("forest-2", 37, ItemType.COIN));
+        assertThrows(IllegalArgumentException.class, () -> inventory.collect("forest-2", at(37), ItemType.COIN));
     }
 
     @Test void restartLevelRestoresItsEntryStateAndNewRunClearsEverything() {
         ArtifactInventory inventory = inventory();
-        inventory.collect("earlier", 1, ItemType.MUSHROOM);
+        inventory.collect("earlier", at(1), ItemType.MUSHROOM);
         inventory.keepRoom();
         inventory.beginLevel();
-        inventory.collect("forest-2", 94, ItemType.BAT);
+        inventory.collect("forest-2", at(94), ItemType.BAT);
         inventory.keepRoom();
-        inventory.collect("forest-2", 95, ItemType.MUSHROOM);
+        inventory.collect("forest-2", at(95), ItemType.MUSHROOM);
         inventory.restartLevel();
         assertEquals(1, inventory.items().size());
         assertEquals("earlier", inventory.items().get(0).level());
-        assertFalse(inventory.contains("forest-2", 94));
+        assertFalse(inventory.contains("forest-2", at(94)));
         assertEquals(1f, inventory.bossWeaponDamageMultiplier("forest-2"));
         inventory.clear();
         inventory.restartLevel();
@@ -86,24 +88,24 @@ class ArtifactInventoryTest {
 
     @Test void lorePagesFollowTheIngredientRulesButAreNoIngredient() {
         ArtifactInventory inventory = new ArtifactInventory();
-        inventory.collectPage("forest-1", 10, 4);
-        inventory.collectPage("forest-1", 10, 4); // the same object twice is one page
+        inventory.collectPage("forest-1", at(10), 4);
+        inventory.collectPage("forest-1", at(10), 4); // the same object twice is one page
         assertEquals(0b1000, inventory.pagesMask(), "held at once");
         assertEquals(0, inventory.securedPagesMask(), "not secured until a room exit");
         assertTrue(inventory.items().isEmpty(), "never an ingredient icon");
         inventory.resetRoom();
         assertEquals(0, inventory.pagesMask(), "a death before a checkpoint loses it");
-        inventory.collectPage("forest-1", 10, 4);
+        inventory.collectPage("forest-1", at(10), 4);
         inventory.keepRoom();
         assertEquals(0b1000, inventory.securedPagesMask());
-        inventory.collectPage("forest-1", 11, 1);
+        inventory.collectPage("forest-1", at(11), 1);
         inventory.resetRoom();
         assertEquals(0b1000, inventory.pagesMask(), "a later death keeps the secured page");
-        assertTrue(inventory.contains("forest-1", 10));
+        assertTrue(inventory.contains("forest-1", at(10)));
         assertFalse(inventory.hasFullSet("forest-1"));
-        assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", 12, 0));
-        assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", 12, 7));
-        assertThrows(IllegalArgumentException.class, () -> inventory.collect("forest-1", 12, ItemType.PAGE), "a page has its own call");
+        assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", at(12), 0));
+        assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", at(12), 7));
+        assertThrows(IllegalArgumentException.class, () -> inventory.collect("forest-1", at(12), ItemType.PAGE), "a page has its own call");
     }
 
     @Test void restoredPagesAreSecuredSurviveRestartLevelAndEndWithTheRun() {
@@ -112,7 +114,7 @@ class ArtifactInventoryTest {
         assertEquals(0b101, inventory.pagesMask());
         assertEquals(0b101, inventory.securedPagesMask());
         inventory.beginLevel();
-        inventory.collectPage("forest-2", 3, 2);
+        inventory.collectPage("forest-2", at(3), 2);
         inventory.keepRoom();
         assertEquals(0b111, inventory.securedPagesMask());
         inventory.restartLevel();

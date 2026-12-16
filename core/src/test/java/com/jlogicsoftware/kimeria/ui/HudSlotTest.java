@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.ui;
 
 import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.RoomObject;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
@@ -24,8 +25,8 @@ class HudSlotTest {
         assertEquals(26f, out.x, 0f, "icon x 10 plus half of 32");
         assertEquals(26f, out.y, 0f);
         assertFalse(hud.slotCenter(ItemType.BAT, out), "an ingredient the hero does not hold has no slot");
-        harness.game().artifacts().collect("forest-2", 1, ItemType.BAT);
-        harness.game().artifacts().collect("forest-2", 2, ItemType.MUSHROOM);
+        harness.game().artifacts().collect("forest-2", new RoomObject("den", 1), ItemType.BAT);
+        harness.game().artifacts().collect("forest-2", new RoomObject("den", 2), ItemType.MUSHROOM);
         assertTrue(hud.slotCenter(ItemType.BAT, out));
         float bat = out.x;
         assertTrue(hud.slotCenter(ItemType.MUSHROOM, out));
@@ -37,11 +38,11 @@ class HudSlotTest {
     @Test void aLorePageHasNoHudSlotAndMovesNoIngredient() {
         Hud hud = new Hud(harness.assets(), harness.game(), 640, 360);
         Vector2 out = new Vector2();
-        harness.game().artifacts().collect("forest-2", 1, ItemType.BAT);
+        harness.game().artifacts().collect("forest-2", new RoomObject("den", 1), ItemType.BAT);
         assertTrue(hud.slotCenter(ItemType.BAT, out));
         float bat = out.x;
         assertFalse(hud.slotCenter(ItemType.PAGE, out), "no page held, no slot");
-        harness.game().artifacts().collectPage("forest-2", 2, 3);
+        harness.game().artifacts().collectPage("forest-2", new RoomObject("den", 2), 3);
         assertFalse(hud.slotCenter(ItemType.PAGE, out), "a page held has no slot either");
         assertTrue(hud.slotCenter(ItemType.BAT, out));
         assertEquals(bat, out.x, 0f, "a page held shifts no ingredient slot");

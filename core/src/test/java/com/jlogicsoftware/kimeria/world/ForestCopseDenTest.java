@@ -151,7 +151,7 @@ class ForestCopseDenTest {
         Level level = h.roomOf("forest-3", 0);
         assertTrue(level.startAtDecoy("forest-copse-den", fresh()));
         assertEquals("forest-copse", level.currentRoomName());
-        assertEquals(COPSE_X + 1512f, level.player.position.x, 0.01f, "the DecoyStart marker of forest-2.tmx");
+        assertEquals(COPSE_X + 1512f, level.player.position.x, 0.01f, "the DecoyStart marker of forest-copse.tmx");
         assertEquals(160f, level.player.position.y, 0.01f);
         assertFalse(level.atDecoy(), "he stands beside the decoy, not in it");
         assertFalse(level.inSideRoom(), "Continue never opens the den itself");

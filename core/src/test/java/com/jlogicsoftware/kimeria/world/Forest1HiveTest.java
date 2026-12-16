@@ -36,7 +36,7 @@ class Forest1HiveTest {
     private static final String HIVE_ROOM = "forest-1-hive";
     private static final float LEDGE_TOP = 192f;
     /**
-     * D271 (#973): the room lies at the end of the map since it was lengthened (x 14000-15088, 1088 px; it was 640 px at x 6240). In its floor: a first 48 px pit (x 14160-14208),
+     * D271 (#973): the room was lengthened from 640 to 1088 px. In its floor: a first 48 px pit (x 14160-14208),
      * an exploding stump 96 px past it (x 14304, 16 px wide, floor y 304), a 32 px rock before the floor hive (x 14416-14448) and, after the hive's band, a second rock (x 14576-14608) and a second 48 px pit (x 14704-14752)
      * before the ladder hive's trunk.
      */

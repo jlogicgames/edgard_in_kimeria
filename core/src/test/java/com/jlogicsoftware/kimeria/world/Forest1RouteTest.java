@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1RouteTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     /**
-     * #973 (D271): the room stands at the end of the map (x 11744), and a 352 px stretch of three 32 px steps and a thorn tuft lies between the bat and the
+     * #973 (D271): a 352 px stretch of three 32 px steps and a thorn tuft lies between the bat and the
      * lift. The numbers below are written as they were measured (room 2 at x 1280); {@link #SHIFT} is what the move added to everything left of the stretch
      * and {@link #SHIFT_R} what it added to the lift, the exit ledge and the exit on the other side of it.
      */

@@ -667,7 +667,7 @@ class RoomCardsTest {
             for (String level : KimeriaGame.levelNames()) {
                 LevelPlan plan = LevelPlan.load(assets, level);
                 RoomLayout layout = plan.layout;
-                // the caves in the order of the rooms their portals stand in: the one order a long map and a list of room maps share (#977)
+                // the caves in the order of the rooms their portals stand in: a cave is not in the level's list (#977)
                 List<Integer> order = LevelMaps.order(layout);
                 assertEquals(layout.rooms.size(), order.size(), level + ": every cave has its portal");
                 for (int i : order) {

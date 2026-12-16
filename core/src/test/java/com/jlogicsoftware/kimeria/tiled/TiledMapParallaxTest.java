@@ -22,7 +22,7 @@ class TiledMapParallaxTest {
     private static final int FOREST_TILE_COUNT = 140;
     private static final int BURIED_GIDS_FIRST = 71, BURIED_GIDS_LAST = 73;
     private static final double FOREGROUND_FACTOR = 1.6, NEAR_FACTOR = 2.2;
-    private static final float MOB_ROOM_X = RoomEdge.x("forest-1", "forest-1-mob");   // #973: the mob room lies at the end of the map
+    private static final float MOB_ROOM_X = RoomEdge.x("forest-1", "forest-1-mob");
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     /** The distant layers every room shares, and the map of the mob room: the layers of a room and its play layer are its own. */
     private TiledMapData map, mobMap;
@@ -198,7 +198,7 @@ class TiledMapParallaxTest {
     }
 
     @Test void aMapWithoutSceneryHasNone() {
-        TiledMapData plain = TiledMapData.load("tiles/room-test.tmx", harness.assets());   // every shipped forest map has layers since #236
+        TiledMapData plain = TiledMapData.load("tiles/bomb-test.tmx", harness.assets());   // every shipped forest map has layers since #236
         assertTrue(plain.sceneryLayers.isEmpty());
         assertTrue(plain.foregroundGroups.isEmpty());
     }

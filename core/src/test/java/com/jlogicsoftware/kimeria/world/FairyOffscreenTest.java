@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class FairyOffscreenTest {
     private static final float STEP = HeadlessLevelHarness.STEP, VIEW_W = 640, VIEW_H = 360, EDGE = FairyGuide.EDGE_MARGIN;
-    /** #973: the route room moved to the end of the map (x 11744; a stretch of steps and a tuft between its bat and its lift is Forest1RouteTest's), so its lever (x 1440) stands 10464 px on. */
+    /** #973: the route room was lengthened (a stretch of steps and a tuft between its bat and its lift is Forest1RouteTest's), so its lever (x 1440) stands 10464 px on. */
     private static final float OLD_X = RoomEdge.x("forest-1", "forest-1-route"), OFF = OLD_X - 1280, LEVER_X = 1440 + OFF, EPS = 1e-3f;
     private static final int PULL_FRAMES = 90, SETTLE = 90;
 

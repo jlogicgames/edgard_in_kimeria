@@ -18,10 +18,10 @@ public final class ArtifactInventory {
     /** The boss elixir's sword damage multiplier (#874: 5, so a full-energy boss of 12 takes three hits; it was 10). Fireballs ignore it. */
     public static final float BOSS_ELIXIR_MULTIPLIER = 5f;
     /** {@code page} is the lore page's id (1 to 6) for {@link ItemType#PAGE} and 0 for every other type. */
-    public record Pickup(String level, int objectId, ItemType type, int page) {
-        public Pickup(String level, int objectId, ItemType type) { this(level, objectId, type, 0); }
+    public record Pickup(String level, RoomObject at, ItemType type, int page) {
+        public Pickup(String level, RoomObject at, ItemType type) { this(level, at, type, 0); }
     }
-    private record Id(String level, int objectId) { }
+    private record Id(String level, RoomObject at) { }
 
     private final Map<Id, Pickup> kept = new LinkedHashMap<>();
     private final Map<Id, Pickup> pending = new LinkedHashMap<>();
@@ -64,20 +64,18 @@ public final class ArtifactInventory {
         spent.clear();
     }
 
-    public void collect(String level, int objectId, ItemType type) {
+    public void collect(String level, RoomObject at, ItemType type) {
         if (type == ItemType.COIN) throw new IllegalArgumentException("Coins are not artifacts");
         if (type == ItemType.PAGE) throw new IllegalArgumentException("A lore page is collected with collectPage");
-        Id id = new Id(level, objectId);
         invalidate();
-        if (!contains(level, objectId)) pending.putIfAbsent(id, new Pickup(level, objectId, type));
+        if (!contains(level, at)) pending.putIfAbsent(new Id(level, at), new Pickup(level, at, type));
     }
 
-    /** A lore page found at {@code objectId} of {@code level} (#777, D199): provisional until a room exit secures it, like {@link #collect}. */
-    public void collectPage(String level, int objectId, int page) {
+    /** A lore page found at {@code at} in {@code level} (#777, D199): provisional until a room exit secures it, like {@link #collect}. */
+    public void collectPage(String level, RoomObject at, int page) {
         if (page < 1 || page > ItemType.PAGE_COUNT) throw new IllegalArgumentException("Lore page ids are 1 to " + ItemType.PAGE_COUNT + ": " + page);
-        Id id = new Id(level, objectId);
         invalidate();
-        if (!contains(level, objectId)) pending.putIfAbsent(id, new Pickup(level, objectId, ItemType.PAGE, page));
+        if (!contains(level, at)) pending.putIfAbsent(new Id(level, at), new Pickup(level, at, ItemType.PAGE, page));
     }
 
     /** The pages held now, secured or provisional (bit {@code n - 1} is page {@code n}): what the pause menu's tale shows. Allocation free. */
@@ -91,10 +89,10 @@ public final class ArtifactInventory {
      * Counted per level from the pickups (a Continue brings them back with the room save, D226), not from {@link #pagesMask}, which is global and
      * says only which of the six pages the run holds. Not per frame.
      */
-    public int pagesSecured(String level, java.util.Set<Integer> mapPages) {
+    public int pagesSecured(String level, Set<RoomObject> mapPages) {
         int count = 0;
         for (Pickup pickup : kept.values())
-            if (pickup.type() == ItemType.PAGE && pickup.level().equals(level) && mapPages.contains(pickup.objectId())) count++; // only pages the map still holds: a stale id in a save never makes found exceed total
+            if (pickup.type() == ItemType.PAGE && pickup.level().equals(level) && mapPages.contains(pickup.at())) count++; // only pages the maps still hold: a stale one in a save never makes found exceed total
         return count;
     }
 
@@ -120,7 +118,7 @@ public final class ArtifactInventory {
     /** Continue (D226): pickups the save held, secured. Call before {@link #beginLevel} for those of earlier levels, after it for the level's own. */
     public void restoreSecured(List<Pickup> pickups) {
         invalidate();
-        for (Pickup p : pickups) kept.put(new Id(p.level(), p.objectId()), p);
+        for (Pickup p : pickups) kept.put(new Id(p.level(), p.at()), p);
     }
 
     private static int pagesOf(Map<Id, Pickup> pickups) {
@@ -129,8 +127,8 @@ public final class ArtifactInventory {
         return mask;
     }
 
-    public boolean contains(String level, int objectId) {
-        Id id = new Id(level, objectId);
+    public boolean contains(String level, RoomObject at) {
+        Id id = new Id(level, at);
         return kept.containsKey(id) || pending.containsKey(id) || spent.containsKey(id);
     }
 

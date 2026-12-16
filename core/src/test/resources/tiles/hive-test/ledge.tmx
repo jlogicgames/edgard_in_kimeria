@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map width="40" height="23" tilewidth="16" tileheight="16">
+ <objectgroup name="Rooms">
+  <object id="23" name="ledge" type="Room" x="0" y="0" width="640" height="368"/>
+  <object id="24" name="ledge" type="RoomStart" x="32" y="160"><point/></object>
+  <object id="25" name="ledge" type="RoomExit" x="32" y="8" width="16" height="16"/>
+ </objectgroup>
+ <objectgroup name="SpawnPoints">
+  <object id="6" name="ledge-hive" type="HangingHive" x="320" y="168" width="24" height="32"><properties><property name="period" value="4.5"/><property name="phase" value="1"/></properties></object>
+ </objectgroup>
+ <objectgroup name="Collisions">
+  <object id="13" x="0" y="208" width="256" height="160"/>
+  <object id="14" x="256" y="320" width="384" height="48"/>
+  <object id="16" type="Wall" x="624" y="0" width="16" height="320"/>
+ </objectgroup>
+</map>

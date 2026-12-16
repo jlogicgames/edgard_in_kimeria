@@ -9,16 +9,15 @@ import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 /**
- * Draws a map's scenery layers behind the play layer and its room's foreground in front of the world (docs/ART_DIRECTION.md,
+ * Draws the world's distant layers and a room's scenery layers behind the play layer and its room's foreground in front of the world (docs/ART_DIRECTION.md,
  * "Forest look and parallax layers"; #236). The back pass runs before {@link Level#renderBackground}, the front pass after the
  * fairy, the HUD stays its own later pass.
  *
  * <p>The maths is the card's, in world coordinates (the camera is Y-down): with the camera's true left edge {@code camX} and top edge
  * {@code camTop}, a point of a layer of factor {@code f} sits on screen at {@code x - f * (camX - originX)} horizontally and
- * {@code (y - originY) - f * (camTop - originY)} vertically, so a factor of 1 is the play layer. A map's scenery layers have
- * {@code originX} 0. In a level whose rooms have their own maps (#977) the distant layers are the world's shared backdrop, which a room sees from
- * its {@code backdropx}: their {@code originX} is minus that ({@link #enter}), and the room's own layers are drawn over them. A foreground group's is its room's left edge ({@code roomx}) and its objects are positioned relative to
- * that room. {@code originY} is the room's floor-camera top (see {@link #originY}), where every layer shows as authored. A clouds layer ({@code driftx}, {@code wrapx}) also moves by its drift,
+ * {@code (y - originY) - f * (camTop - originY)} vertically, so a factor of 1 is the play layer. The distant layers are the world's shared backdrop
+ * (D286), which a room sees from its {@code backdropx}: their {@code originX} is minus that ({@link #enter}). The room's own layers are drawn over
+ * them with {@code originX} 0. A foreground group's is its room's left edge ({@code roomx}) and its objects are positioned relative to that room. {@code originY} is the room's floor-camera top (see {@link #originY}), where every layer shows as authored. A clouds layer ({@code driftx}, {@code wrapx}) also moves by its drift,
  * accumulated over game time ({@code update} runs inside {@code Level.update}: it stops while the game is paused, during a room fade and
  * after black in a death fade, and slows with the death slow motion) and wrapped, independent of the camera.
  *
@@ -28,52 +27,37 @@ import com.jlogicsoftware.kimeria.tiled.TiledObject;
  * so the seam stays closed.
  *
  * <p>Scenery layers use the room's {@code originY} (a vertical shift measured from the floor camera), so across a room change a
- * map-wide layer holds its place only while the rooms share a floor camera top, as every forest room does (rooms of 368 px at y 0, top
+ * shared layer holds its place only while the rooms share a floor camera top, as every forest room does (rooms of 368 px at y 0, top
  * 8; {@code ParallaxRendererTest.everyForestRoomSharesOneFloorCameraTop} pins it); a room with another floor camera top would shift them
- * on the change, which {@code RoomFade} would hide. Horizontally they never jump (origin 0). The cull rectangle is the view grown by one
+ * on the change, which {@code RoomFade} would hide. The cull rectangle is the view grown by one
  * tile on every side, because the screen shake moves the camera by up to 5 px after {@code visibleWorldRect} was taken.
  *
  * <p>Nothing here allocates per frame: regions are resolved at load, loops are indexed.
  */
 public final class ParallaxRenderer {
-    private static final float SAME_ROOM_X = 0.5f;
     /** Tiles drawn past each edge of the view: the camera's shake (up to 5 px) is applied after the view rectangle is taken. */
     private static final int CULL_TILES = 1;
-    /** The map of the layers every room shares: the backdrop, or the map that holds the whole level. */
+    /** The map of the layers every room shares, the world's backdrop. */
     private final TiledMapData map;
-    /** The map of the current room's own layers and foreground; {@link #map} again when one map holds both. */
+    /** The map of the current room's own layers and foreground. */
     private TiledMapData room;
     /** Where the shared layers' x 0 lies in the current room's coordinates. */
     private float originX;
-    /** Accumulated drift in px per scenery layer, kept below the layer's wrap length. */
+    /** Accumulated drift in px per shared layer, kept below the layer's wrap length. */
     private final float[] drift;
-    /** Which scenery layers are a cave's rock (property {@code cave}, #873), and the first of them: a cave room draws from there on. */
-    private final boolean[] rock;
-    private final int caveStart;
 
-    public ParallaxRenderer(TiledMapData map) {
-        this.map = room = map;
+    /** {@link #enter} a room before drawing. */
+    public ParallaxRenderer(TiledMapData backdrop) {
+        map = backdrop;
         drift = new float[map.sceneryLayers.size()];
-        rock = new boolean[drift.length];
-        int first = -1;
-        for (int i = drift.length - 1; i >= 0; i--) {
-            rock[i] = isRock(map.sceneryLayers.get(i));
-            if (rock[i]) first = i;
-        }
-        refuseACaveWithoutRock(map);
-        caveStart = Math.max(first, 0);
     }
 
-    private static boolean isRock(SceneryLayer layer) { return Boolean.parseBoolean(layer.properties.get(RoomLayout.CAVE)); }
-
-    /** A cave room in a map with no rock layer would draw the whole forest behind it (#873): the load fails instead. */
+    /** A cave with no rock layer would draw nothing behind it (#873): the load fails instead. */
     static void refuseACaveWithoutRock(TiledMapData map) {
-        for (SceneryLayer layer : map.sceneryLayers) if (isRock(layer)) return;
-        for (TiledObject marker : map.layer("Rooms")) {
-            if (Boolean.parseBoolean(marker.properties.get(RoomLayout.CAVE))) {
+        for (SceneryLayer layer : map.sceneryLayers) if (Boolean.parseBoolean(layer.properties.get(RoomLayout.CAVE))) return;
+        for (TiledObject marker : map.layer(RoomLayout.MARKERS))
+            if (marker.propBool(RoomLayout.CAVE, false))
                 throw new IllegalArgumentException("The cave room " + marker.name + " has no rock layer to draw: run tools/parallax_game.py");
-            }
-        }
     }
 
     /** The room to draw from now on. The clouds drift on across the change: the shared layers are one picture for the whole level. */
@@ -155,15 +139,12 @@ public final class ParallaxRenderer {
     public void renderBack(Batch batch, Rectangle view, float originY, LayerOverlay overlay) { renderBack(batch, view, originY, overlay, false); }
 
     /**
-     * As {@link #renderBack(Batch, Rectangle, float, LayerOverlay)} for a room that is a cave or not (#873). A cave starts at the
-     * map's first rock layer, so no sky or forest layer is drawn; any other room skips the rock layers. A room with its own map has only its
-     * own layers there, all drawn, and a cave of that kind none of the shared ones.
+     * As {@link #renderBack(Batch, Rectangle, float, LayerOverlay)} for a room that is a cave or not (#873): a cave shows its own layers, the rock,
+     * and none of the shared ones.
      */
     public void renderBack(Batch batch, Rectangle view, float originY, LayerOverlay overlay, boolean cave) {
         float packed = batch.getPackedColor();
-        boolean ownMap = room != map;
-        for (int i = cave ? caveStart : 0; i < drift.length && !(cave && ownMap); i++) {
-            if (!cave && rock[i]) continue;
+        for (int i = 0; i < drift.length && !cave; i++) {
             SceneryLayer layer = map.sceneryLayers.get(i);
             float baseX = sharedBaseX(i, view.x);
             float baseY = layerBaseY(layer, view.y, originY);
@@ -174,7 +155,6 @@ public final class ParallaxRenderer {
                 batch.setPackedColor(packed);
             }
         }
-        if (!ownMap) return;
         for (int i = 0; i < room.sceneryLayers.size(); i++) {
             SceneryLayer layer = room.sceneryLayers.get(i);
             drawWrapped(batch, layer, layerBaseX(layer, view.x), layerBaseY(layer, view.y, originY), view);
@@ -208,12 +188,11 @@ public final class ParallaxRenderer {
         }
     }
 
-    /** The foreground groups of the room whose left edge is {@code bounds.x}, over the world in file order, each at its own factor. */
-    public void renderFront(Batch batch, Rectangle view, Rectangle bounds, float originY) {
+    /** The room's foreground groups over the world in file order, each at its own factor. */
+    public void renderFront(Batch batch, Rectangle view, float originY) {
         float cullX = CULL_TILES * map.tileWidth, cullY = CULL_TILES * map.tileHeight;
         for (int g = 0; g < room.foregroundGroups.size(); g++) {
             ForegroundGroup group = room.foregroundGroups.get(g);
-            if (Math.abs(group.roomX - bounds.x) > SAME_ROOM_X) continue;
             float baseX = worldX(0, group.factorX, view.x, group.roomX);   // the objects are relative to the room: screen x = x - f * (camX - roomX)
             float baseY = worldY(0, group.factorY, view.y, originY);
             for (int i = 0; i < group.count; i++) {

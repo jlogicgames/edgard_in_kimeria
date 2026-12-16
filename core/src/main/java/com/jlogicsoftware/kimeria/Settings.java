@@ -20,11 +20,11 @@ public final class Settings {
     /** Zero-based next level; absence means no saved run. */
     public static final String KEY_NEXT_LEVEL = "next-level";
     /**
-     * Level-order generation of the saved index. Absent = the original two-level order
-     * (forest-1, forest-2; the latter then named forest-3), before forest-0 was inserted in front; see {@link SavedProgress}.
+     * The form of the saved run: which levels its index counts and how it names rooms and pickups. {@link SavedProgress} drops a save of another form
+     * or of none; raise it with every change of that kind. Form 3 names an object by its room and id (D286).
      */
     public static final String KEY_LEVEL_ORDER = "level-order";
-    public static final int LEVEL_ORDER = 2;
+    public static final int LEVEL_ORDER = 3;
     /**
      * Whether the healer's first-death line (#341, D81) was shown in the current run: false is written when a New Game
      * starts and true when the line opens. Absent (a save from before the line existed) counts as told.

@@ -186,7 +186,7 @@ def check_bramble(root, spawn, o):
 
 
 def standing_places(root, spawn, o):
-    """Where the hero must be able to stand in the room owning o: entrance body, exit, return portal and checkpoints (RoomChecks.standingPlaces)."""
+    """Where the hero must be able to stand in the room owning o: entrance body, exit and return portal (RoomChecks.standingPlaces)."""
     rooms = [r for r in layers(root).get('Rooms', []) if kind(r) in ROOM_KINDS]
     cx, cy = box(o)[0] + box(o)[2] / 2, box(o)[1] + box(o)[3] / 2
     places = []
@@ -199,9 +199,7 @@ def standing_places(root, spawn, o):
         start = next((p for p in spawn if kind(p) == 'Player'), None)
         if start is not None:
             places.append(('entrance', hero_body_at(box(start)[0], box(start)[1])))
-        bounds = None
     else:
-        bounds = box(owner)
         for m in layers(root).get('Rooms', []):
             if m.get('name') != owner.get('name'):
                 continue
@@ -211,11 +209,6 @@ def standing_places(root, spawn, o):
                 places.append(('exit', box(m)))
             elif kind(m) == 'ReturnPortal':
                 places.append(('return portal', box(m)))
-    for c in spawn:
-        if kind(c) == 'Checkpoint':
-            px, py = box(c)[0] + box(c)[2] / 2, box(c)[1] + box(c)[3] / 2
-            if bounds is None or (bounds[0] <= px < bounds[0] + bounds[2] and bounds[1] <= py < bounds[1] + bounds[3]):
-                places.append(('checkpoint', box(c)))
     return places
 
 
@@ -362,7 +355,7 @@ def fissure_problems(root, spawn, o):
 
 def leghold_problems(root, spawn, o):
     """The leg-hold's load checks (LegHold.fromMap / validate / problem, RoomChecks.legHold): properties, size, zone and window
-    ranges, the floor under its width, the headroom, and its snapped arch inside the room and clear of the entrance, exit and checkpoints."""
+    ranges, the floor under its width, the headroom, and its snapped arch inside the room and clear of the entrance and the exit."""
     errors = []
     unknown = sorted(k for k in props_of(o) if k not in LEGHOLD_PROPERTIES)
     if unknown:
@@ -398,7 +391,7 @@ def leghold_problems(root, spawn, o):
 
 def snare_problems(root, spawn, o):
     """The snare's load checks (Snare.fromMap / problem, RoomChecks.snare): the `bend` property (left or right) and nothing else, the size, the
-    floor under the loop and under its tree's root, the headroom, the tree inside the room, the loop clear of the entrance, exit and checkpoints."""
+    floor under the loop and under its tree's root, the headroom, the tree inside the room, the loop clear of the entrance and the exit."""
     unknown = sorted(k for k in props_of(o) if k not in SNARE_PROPERTIES)
     if unknown:
         return [f"unknown property '{unknown[0]}' (a snare reads {sorted(SNARE_PROPERTIES)})"]
@@ -1191,7 +1184,7 @@ HEDGEHOG_SPAN_SLACK = 1.0  # Hedgehog.SPAN_SLACK: floor blocks that meet within 
 
 def hedgehog_problems(o, collisions, room, standing):
     """Mirror of Hedgehog.problem (#950, D221). `room` is the (x, y, w, h) of the owning room, `standing` the (name, area) of every
-    place the hero stands (the entrance, the checkpoints, the return portal, the exit). Its numbers are read from Hedgehog.java."""
+    place the hero stands (the entrance, the return portal, the exit). Its numbers are read from Hedgehog.java."""
     java = ENEMY_JAVA / 'Hedgehog.java'
     c = {n: java_constant(java, n) for n in ('FRAME_WIDTH', 'FRAME_HEIGHT', 'BODY_X', 'BODY_WIDTH', 'BODY_HEIGHT', 'HEAR_BAND', 'HEAR_RANGE')}
     x, y, w, h = box(o)
@@ -1362,17 +1355,10 @@ def check_map(path):
                           "(set the 'target' property, or give it exactly one same-named mechanism)")
     errors += check_gated_exits(groups)
     errors += check_falling_traps(root, groups)
-    room_map = tmx.is_room_map(path)
-    if not room_map:           # a level of room maps is checked as a whole: check_level
-        errors += check_decoys([groups], side_room_width(path))
-        errors += flower_order_problems([groups])
-        errors += still_count_problems([groups])
     errors += check_caves(groups)
-    if room_map:
-        errors += [f"Deadline {describe(o)}: a room with its own map has none, the loader kills under every room" for o in spawn if kind(o) == 'Deadline']
-    elif tmx.is_shipped(path):   # the fixtures of the tests are bare rooms
-        errors += check_pits_have_deadline(groups)
-    if tmx.is_shipped(path):
+    errors += [f"{kind(o)} {describe(o)} is no object of a room: {NOT_IN_A_ROOM[kind(o)]}" for o in spawn if kind(o) in NOT_IN_A_ROOM]
+    errors += check_pits(groups)
+    if tmx.is_shipped(path):   # the fixtures of the tests are bare rooms
         errors += check_standing_places(groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
@@ -1572,7 +1558,7 @@ FUNGI = ('HoneyFungus', 'FalseHoneyFungus')
 FUNGUS_ZONE_ABOVE = 32.0  # FungusTrap.ZONE_ABOVE: the trigger zone starts this far above the footprint (world Y grows downward)
 FUNGUS_DEFAULT_ZONE = 64.0  # FungusTrap.DEFAULT_ZONE
 STILL_MAX_PER_LEVEL = 2  # #299: one or two static look-alikes per level, or the player learns to ignore every mushroom
-SCENERY = ('Decor', 'HangingVine', 'Deadline', 'Player')  # spawn objects that are not traps, pickups or mechanisms
+SCENERY = ('Decor', 'HangingVine', 'Player')  # spawn objects that are not traps, pickups or mechanisms
 
 
 def _overlaps(a, b):
@@ -1625,7 +1611,7 @@ def check_still_decor(spawn, hints):
 FLOWER_KINDS = frozenset(('flowers', 'flower-one', 'flower-tall', 'flower-two'))  # #833 the clump, #840 the three single-flower kinds: one rule set for all four
 FLOWERS_MAX_PER_LEVEL = 8  # about six a level (6x the first three, D202 update): more would make the decoys noise
 FLOWERS_APART = 32.0  # flowers keep this far from each other, edge to edge, so a room does not clump them (#840)
-FLOWERS_STANDING_GAP = 48.0  # and this far from a checkpoint, a room's entrance (the hero's start body) and its exit: nobody walks through a decoy to start, save or leave
+FLOWERS_STANDING_GAP = 48.0  # and this far from a room's entrance (the hero's start body) and its exit: nobody walks through a decoy to start or leave
 FLOWERS_MOVING_GAP = 16.0  # and this far from the travel area of anything that moves (an escalator's range, a ladder's drop, a vertical wall's stops, a falling platform's fall)
 FLOWERS_PICKUP_GAP = 64.0  # and this far from a pickup (Collectable, Stone, FireballRefill): a bright decoy beside a pickup competes with it
 FLOWERS_OBJECT_GAP = 16.0  # and this far from every other gameplay object (a lever, a trap, a monster's body, a pickup): a flower beside one is clutter
@@ -1790,17 +1776,6 @@ def _monster_area(o, rooms, file, names, band_name):
     return area
 
 
-def _room_index(rooms, o):
-    """The place of the room holding the object's centre in the `Rooms` list, which sets the play order (docs/ROOM_CARDS.md); 0 when
-    the map lists no room around it, so a bare test map falls back to the order of x."""
-    cx, cy = _num(o, 'x') + _num(o, 'width') / 2, _num(o, 'y') + _num(o, 'height') / 2
-    for i, r in enumerate(rooms):
-        rx, ry, rw, rh = box(r)
-        if rx <= cx < rx + rw and ry <= cy < ry + rh:
-            return i
-    return 0
-
-
 def _room_place(rooms, o):
     """The place in `rooms` of the room holding the object's centre, or None when the map lists no room around it."""
     cx, cy = _num(o, 'x') + _num(o, 'width') / 2, _num(o, 'y') + _num(o, 'height') / 2
@@ -1852,13 +1827,12 @@ def _floor_under(collisions, floor, left, right):
 
 
 def flower_order_problems(maps):
-    """What the flower decoys (#833, #840, D202) keep to over a whole level: at most FLOWERS_MAX_PER_LEVEL; two neighbours (in play order, and
-    in one map in x order too) are never of one kind; none comes before the level's first harmless honey fungus (a level with none has no
-    such rule). `maps` is the layers of each map of the level in play order: the one long map, or the rooms and after them the caves. Play
-    order is the map's place, then the `Room` objects of its Rooms layer, then x; a map without rooms is read by x alone."""
+    """What the flower decoys (#833, #840, D202) keep to over a whole level: at most FLOWERS_MAX_PER_LEVEL; two neighbours in
+    play order are never of one kind; none comes before the level's first harmless honey fungus (a level with none has no
+    such rule). `maps` is the layers of each map of the level in play order, the rooms and after them the caves; in a map x is the order."""
     def place(at):
         index, o = at
-        return (index, _room_index([m for m in maps[index].get('Rooms', []) if kind(m) == 'Room'], o), _num(o, 'x'))
+        return (index, _num(o, 'x'))
 
     def of(choose):
         return sorted(((i, o) for i, groups in enumerate(maps) for o in choose(groups.get('SpawnPoints', []))), key=place)
@@ -1866,14 +1840,13 @@ def flower_order_problems(maps):
     errors = []
     if len(mine) > FLOWERS_MAX_PER_LEVEL:
         errors.append(f"{len(mine)} flowers decor objects, at most {FLOWERS_MAX_PER_LEVEL} per level")
-    for order in (mine, sorted(mine, key=lambda at: (at[0], _num(at[1], 'x')))):
-        for (_, a), (_, b) in zip(order, order[1:]):
-            if prop(a, 'kind').lower() == prop(b, 'kind').lower():
-                errors.append(f"Decor {describe(b)}: flowers of the same kind '{prop(b, 'kind')}' meet back to back ({describe(a)}); give neighbours different kinds")
+    for (_, a), (_, b) in zip(mine, mine[1:]):
+        if prop(a, 'kind').lower() == prop(b, 'kind').lower():
+            errors.append(f"Decor {describe(b)}: flowers of the same kind '{prop(b, 'kind')}' meet back to back ({describe(a)}); give neighbours different kinds")
     harmless = of(lambda spawn: [o for o in spawn if kind(o) == 'HoneyFungus'])
     if harmless:
         first = harmless[0]
-        edge = (*place(first)[:2], _num(first[1], 'x') + _num(first[1], 'width'))
+        edge = (first[0], _num(first[1], 'x') + _num(first[1], 'width'))
         errors += [f"Decor {describe(o)}: flowers come before the first harmless HoneyFungus {describe(first[1])}; the player meets a real one first"
                    for i, o in mine if place((i, o)) < edge]
     return errors
@@ -1887,7 +1860,7 @@ def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=(), m
     FLOWERS_MUSHROOM_GAP px of, an active mushroom, a puffball or the healer's Mushroom pickup; FLOWERS_PICKUP_GAP px from every pickup;
     not over any trap, pickup or mechanism and FLOWERS_OBJECT_GAP px from each, nor within FLOWERS_MOVING_GAP px of the travel area of anything that moves
     (`moving_areas`, RoomChecks.movingAreas); FLOWERS_DECOR_GAP px from other floor decor (a bush, a trunk); FLOWERS_STANDING_GAP px from a
-    checkpoint, a room's entrance (the hero's start body) and its exit (`markers`, the Rooms layer's RoomStart and RoomExit objects);
+    room's entrance (the hero's start body) and its exit (`markers`, the Rooms layer's RoomStart and RoomExit objects);
     not in a hint zone (except in FLOWERS_HINT_EXEMPT_MAPS); standing on solid floor that runs FLOWERS_LETHAL_GAP px either side of
     them, so no pit edge or floor end lies within a hesitant step; at least FLOWERS_LETHAL_GAP px from every lethal area (a trap's
     zone, a monster's patrol, a swarm's scatter reach, a falling trap's column) and from every monster's reach (`monster_reach`: the
@@ -1905,7 +1878,7 @@ def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=(), m
     pickups = [o for o in spawn if kind(o) in FLOWERS_PICKUPS]
     movers = [(o, moving_areas(o)) for o in spawn if moving_areas(o) is not None]
     decors = [o for o in spawn if kind(o) == 'Decor' and (prop(o, 'kind') or '').lower() not in FLOWER_KINDS]
-    standing = [('checkpoint', _rect(o)) for o in spawn if kind(o) == 'Checkpoint']
+    standing = []
     for m in markers:
         if kind(m) == 'RoomStart':
             standing.append(('room entrance', hero_body_at(*_rect(m)[:2])))
@@ -2180,7 +2153,7 @@ def check_branches(root, spawn, collisions):
         room = thorn_room(root, o)
         places = standing_places(root, spawn, o)
         entrance = next(((b[0] - HERO_BODY[0], b[1] - HERO_BODY[1]) for name, b in places if name == 'entrance'), None)
-        goals = [b for name, b in places if name in ('exit', 'checkpoint')]
+        goals = [b for name, b in places if name == 'exit']
         if room is None or entrance is None:
             errors.append(f"FallingPlatform {describe(o)}: a rotten branch needs a room with an entrance"); continue
         errors.extend(f"FallingPlatform {describe(o)} {e}" for e in branch_problems(o, collisions, room, entrance, goals))
@@ -2391,25 +2364,24 @@ def check_caves(groups):
 PIT_PROBE_Y, PIT_COLUMN = 312.0, 16.0
 
 
-def check_pits_have_deadline(groups):
-    """#975 (PR 996 review): every pit column of a long room lies over a Deadline, or a hero who falls in it never dies.
-
-    A column of a room is a pit when no solid block (a one-way Platform is no floor) holds the point 8 px under the floor line
-    (y 312) and no Deadline covers it; a hollow with its own floor deeper down holds that point too and is not a pit."""
-    deadlines = [box(o) for o in groups.get('SpawnPoints', []) if kind(o) == 'Deadline']
+def check_pits(groups):
+    """Every pit of a room kills (#975, PR 996 review). The game's strip lies 16 px under the room (RoomMap.deadline), so a pit, a column with no solid
+    block (a one-way Platform is no floor) 8 px under the floor line (y 312), has no floor below the room's bottom edge: a hero standing on one
+    is out of the picture and above the strip, and never dies. A hollow with its own floor inside the room is no pit."""
     solids = [box(o) for o in groups.get('Collisions', []) if kind(o) != 'Platform']
     errors = []
-    for room in (m for m in groups.get('Rooms', []) if kind(m) == 'Room'):
-        left, _, width, _ = box(room)
-        x, uncovered = left + PIT_COLUMN / 2, []
-        while x < left + width:
-            if not any(s[0] <= x < s[0] + s[2] and s[1] <= PIT_PROBE_Y < s[1] + s[3] for s in solids) \
-                    and not any(d[0] <= x < d[0] + d[2] for d in deadlines):
-                uncovered.append(x)
-            x += PIT_COLUMN
-        if uncovered:
-            errors.append(f"Room {describe(room)}: the pit at x {uncovered[0] - PIT_COLUMN / 2:g} to {uncovered[-1] + PIT_COLUMN / 2:g} "
-                          "lies over no Deadline (a hero who falls in it never dies)")
+    for room in (m for m in groups.get('Rooms', []) if kind(m) in ('Room', 'SideRoom')):
+        left, top, width, height = box(room)
+        for column in range(int(width // PIT_COLUMN)):
+            x = left + (column + 0.5) * PIT_COLUMN
+            under = [s for s in solids if s[0] <= x < s[0] + s[2]]
+            if any(s[1] <= top + PIT_PROBE_Y < s[1] + s[3] for s in under):
+                continue
+            floor = next((s for s in under if s[1] > top + height), None)
+            if floor:
+                errors.append(f"{kind(room)} {describe(room)}: the pit at x {x - PIT_COLUMN / 2:g} has a floor at y {floor[1]:g}, under the room's bottom edge "
+                              f"({top + height:g}): a hero who falls in it never dies")
+                break
     return errors
 
 
@@ -2418,14 +2390,9 @@ def _reach_rect(o, groups):
     return tuple(trunk_sweep(o, groups.get('Collisions', []), groups.get('Rooms', []))) if kind(o) == 'RollingTrunk' else _rect(o)
 
 
-def side_room_width(path):
-    """The widest side room a map may hold, in px (D261)."""
-    return SIDE_ROOM_WIDTHS.get(tmx.level_name(path), SIDE_ROOM_WIDTH)
-
-
 def check_decoys(maps, width=SIDE_ROOM_WIDTH):
     """Every SideRoom has a RoomStart, a RoomExit, one DecoyPortal, one DecoyStart and one ReturnPortal of its name; the decoy and its start lie in one long room.
-    `maps` is the layers of each map of the level: the one long map, or every room's and every cave's, where the decoy lies in one map and the rest in another."""
+    `maps` is the layers of every room's and every cave's map of the level: the decoy lies in one and the rest in another."""
     map_of = {id(m): groups for groups in maps for m in groups.get('Rooms', [])}
     markers = [m for groups in maps for m in groups.get('Rooms', [])]
     sides = [m for m in markers if kind(m) == 'SideRoom']
@@ -2512,85 +2479,59 @@ def standing_problem(body, room, solids, floors, doors):
 
 def check_standing_places(groups):
     """#1010: where the game puts the hero (RoomStart, DecoyStart) his body lies in the room, in no solid and no door, with his feet on the top of a block or a
-    one-way platform; in a door (RoomExit, ReturnPortal, Checkpoint) he can stand on some floor. Reads one map, a long one or a room's. Mirrors StandingPlacesTest."""
-    markers, spawn, collisions = groups.get('Rooms', []), groups.get('SpawnPoints', []), groups.get('Collisions', [])
-    owners = [m for m in markers if kind(m) in ROOM_KINDS]
+    one-way platform; in a door (RoomExit, ReturnPortal) he can stand on some floor. Mirrors StandingPlacesTest."""
+    markers = groups.get('Rooms', [])
+    owner = next((m for m in markers if kind(m) in ROOM_KINDS), None)
+    if owner is None:
+        return []   # its own error
+    room, where = _rect(owner), f"room '{owner.get('name')}'"
 
-    def holds(owner, o):
-        room, (x, y, w, h) = _rect(owner), _rect(o)
-        return room[0] <= x + w / 2 < room[0] + room[2] and room[1] <= y + h / 2 < room[1] + room[3]
+    def mine(group):
+        return [o for o in groups.get(group, []) for x, y, w, h in [_rect(o)]
+                if room[0] <= x + w / 2 < room[0] + room[2] and room[1] <= y + h / 2 < room[1] + room[3]]
 
-    errors = [f"{kind(m)} {describe(m)} lies in no room (#1010)" for m in markers if m not in owners and not any(holds(r, m) for r in owners)]
-    for owner in owners:
-        room = _rect(owner)
-
-        def mine(objects):
-            return [o for o in objects if holds(owner, o)]
-
-        floors = [o for o in mine(collisions) if kind(o) != 'QuickSand']
-        solids = [o for o in floors if kind(o) != 'Platform'] + [o for o in mine(spawn) if kind(o) == 'Actionable' and prop(o, 'type') == 'Wall']
-        doors = [o for o in mine(markers) + mine(spawn) if kind(o) in ('RoomExit', 'ReturnPortal', 'Checkpoint')]
-        decoys = [o for o in mine(markers) if kind(o) == 'DecoyPortal']
-        where = f"room '{owner.get('name')}'"
-        for start in (o for o in mine(markers) if kind(o) in ('RoomStart', 'DecoyStart')):
-            problem = standing_problem(hero_body_at(_num(start, 'x'), _num(start, 'y')), room, solids, floors, doors + decoys)
-            if problem:
-                errors.append(f"{where}: the hero at {kind(start)} {describe(start)} (x {_num(start, 'x'):g}, y {_num(start, 'y'):g}) {problem} (#1010)")
-        for door in doors:
-            x, _, w, _ = _rect(door)
-            bodies = ((x - HERO_BODY[2] + step, _num(f, 'y') - HERO_BODY[3], HERO_BODY[2], HERO_BODY[3])
-                      for f in floors for step in range(1, int(w + HERO_BODY[2])))
-            if not _inside(_rect(door), room) or not any(_overlap(b, _rect(door)) and standing_problem(b, room, solids, floors, ()) is None for b in bodies):
-                errors.append(f"{where}: no floor lets the hero stand in {kind(door)} {describe(door)} (#1010)")
+    here = mine('Rooms')
+    errors = [f"{kind(m)} {describe(m)} lies in no room (#1010)" for m in markers if m not in here]
+    floors = [o for o in mine('Collisions') if kind(o) != 'QuickSand']
+    solids = [o for o in floors if kind(o) != 'Platform'] + [o for o in mine('SpawnPoints') if kind(o) == 'Actionable' and prop(o, 'type') == 'Wall']
+    doors = [o for o in here if kind(o) in ('RoomExit', 'ReturnPortal')]
+    for start in (o for o in here if kind(o) in ('RoomStart', 'DecoyStart')):
+        problem = standing_problem(hero_body_at(_num(start, 'x'), _num(start, 'y')), room, solids, floors, doors + [o for o in here if kind(o) == 'DecoyPortal'])
+        if problem:
+            errors.append(f"{where}: the hero at {kind(start)} {describe(start)} (x {_num(start, 'x'):g}, y {_num(start, 'y'):g}) {problem} (#1010)")
+    for door in doors:
+        x, _, w, _ = _rect(door)
+        bodies = ((x - HERO_BODY[2] + step, _num(f, 'y') - HERO_BODY[3], HERO_BODY[2], HERO_BODY[3])
+                  for f in floors for step in range(1, int(w + HERO_BODY[2])))
+        if not _inside(_rect(door), room) or not any(_overlap(b, _rect(door)) and standing_problem(b, room, solids, floors, ()) is None for b in bodies):
+            errors.append(f"{where}: no floor lets the hero stand in {kind(door)} {describe(door)} (#1010)")
     return errors
 
 
-# SpawnPoints objects a room with its own map must not hold, and what does their work there (#977).
-LONG_MAP_ONLY = {'Checkpoint': "the RoomExit of the list's last room ends the level", 'Deadline': 'the game kills 16 px under every room'}
+# SpawnPoints objects a room must not hold, and what does their work (the game refuses them too, RoomChecks).
+NOT_IN_A_ROOM = {'Checkpoint': "the RoomExit of the list's last room ends the level", 'Deadline': 'the game kills 16 px under every room'}
 
 
 def check_level(name, tiles=tmx.TILES):
-    """What a level of room maps must hold as a whole, and no single map shows: the decoys and their caves, how many look-alikes and flowers
-    there are, and their order. A level that is one long map is read whole by check_map."""
-    paths = tmx.level_maps(name, tiles)
-    if not any(tmx.is_room_map(p, tiles) for p in paths):
-        return []
-    maps, left = [], []
-    for path in paths:
+    """What a level must hold as a whole, and no single map shows: the decoys and their caves, how many look-alikes and flowers there are, and
+    their order."""
+    maps = []
+    for path in tmx.level_maps(name, tiles):
         root = ET.parse(path).getroot()
         apply_layer_offsets(root)
         maps.append(layers(root))
-        left += [f'{path.name}: {kind(o)} {describe(o)} belongs to a long map: ' + LONG_MAP_ONLY[kind(o)] for o in maps[-1].get('SpawnPoints', []) if kind(o) in LONG_MAP_ONLY]
+    return [f"{name}.level: {e}" for e in level_problems(name, maps)]
+
+
+def level_problems(name, maps):
+    """`check_level` on the layers of the level's maps in play order; a cave may be passed by, so it is read after the rooms."""
     caves = [m for m in maps if any(kind(r) == 'SideRoom' for r in m.get('Rooms', []))]
     maps = [m for m in maps if m not in caves] + caves
-    problems = check_decoys(maps, SIDE_ROOM_WIDTHS.get(name, SIDE_ROOM_WIDTH)) + flower_order_problems(maps) + still_count_problems(maps)
-    return [f"{name}.level: {e}" for e in problems + left]
-
-
-def check_deadline(path):
-    """A pit must kill: the Deadline strip must lie under the whole map, from x 0 to the map's right edge.
-
-    A room moved or a map widened past the end of the strip leaves its pits bottomless: the hero falls for ever and the
-    room cannot be retried (#973: six forest-1 rooms moved to the map's end past a strip that stopped at x 9280).
-    """
-    root = ET.parse(path).getroot()
-    apply_layer_offsets(root)
-    edge = int(root.get('width', 0)) * int(root.get('tilewidth', 16))
-    strips = [_rect(o) for objs in layers(root).values() for o in objs if o.get('type') == 'Deadline']
-    if not strips:
-        return []
-    errors = []
-    covered = 0.0
-    for x, _, w, _ in sorted(strips):
-        if x <= covered:
-            covered = max(covered, x + w)
-    if covered < edge:
-        errors.append('%s: the Deadline strip reaches x %d but the map ends at x %d: a pit past it never kills' % (path.name, covered, edge))
-    return errors
+    return check_decoys(maps, SIDE_ROOM_WIDTHS.get(name, SIDE_ROOM_WIDTH)) + flower_order_problems(maps) + still_count_problems(maps)
 
 
 def layout_errors():
-    """What the levels' files get wrong together: both layouts for one level, a missing or unnamed room map, a room name used twice."""
+    """What the levels' files get wrong together: a missing or unnamed room map, a room name used twice."""
     try:
         tmx.check_layout()
     except tmx.LayoutError as e:
@@ -2600,11 +2541,11 @@ def layout_errors():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('maps', nargs='*', type=Path, help='maps to check (default: every shipped map, beside the tilesets or in a world folder)')
+    parser.add_argument('maps', nargs='*', type=Path, help='maps to check (default: every shipped map)')
     args = parser.parse_args(argv)
     errors = [] if args.maps else layout_errors()
     errors += [e for name in ([] if args.maps or errors else tmx.level_names()) for e in check_level(name)]
-    errors += [e for m in (args.maps or tmx.map_files()) for e in check_map(m) + check_branch_roots(m) + check_passages(m) + check_deadline(m)]
+    errors += [e for m in (args.maps or tmx.map_files()) for e in check_map(m) + check_branch_roots(m) + check_passages(m)]
     for e in errors:
         print(e, file=sys.stderr)
     return 1 if errors else 0

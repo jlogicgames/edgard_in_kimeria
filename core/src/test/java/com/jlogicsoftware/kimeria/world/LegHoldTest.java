@@ -154,7 +154,7 @@ class LegHoldTest {
     }
 
     @Test void theSoundsPlayOncePerCycleAndOnlyInView() {
-        Level level = h.room("leghold-test", "floor", () -> view);
+        Level level = h.room("leghold-test", "leghold-test", () -> view);
         LegHold t = level.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast).findFirst().orElseThrow();
         level.player.position.x = TEETH - 16f - HERO_W / 2f + 4f - level.player.hitbox.offsetX - level.player.hitbox.width / 2f + HERO_W / 2f;
         h.sounds.clear();
@@ -179,7 +179,7 @@ class LegHoldTest {
     }
 
     @Test void aRetryAndRestartLevelRebuildItOpen() {
-        Level level = h.room("leghold-test", "floor", () -> view);
+        Level level = h.room("leghold-test", "leghold-test", () -> view);
         LegHold first = level.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast).findFirst().orElseThrow();
         assertTrue(first.snapFromAfar());
         for (int i = 0; i < 30; i++) level.update(STEP);
@@ -188,7 +188,7 @@ class LegHoldTest {
         LegHold retried = level.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast).findFirst().orElseThrow();
         assertNotSame(first, retried);
         assertEquals(LegHold.Phase.OPEN, retried.phase(), "a retry rebuilds it open");
-        Level restarted = h.room("leghold-test", "floor", () -> view);
+        Level restarted = h.room("leghold-test", "leghold-test", () -> view);
         assertEquals(LegHold.Phase.OPEN, restarted.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast).findFirst().orElseThrow().phase(), "Restart Level builds a new level, open");
     }
 

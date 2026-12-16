@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
@@ -72,7 +73,7 @@ class ProximityTrapsTest {
     @BeforeEach void setUp() {
         previousApp = Gdx.app; previousGraphics = Gdx.graphics; previousInput = Gdx.input; previousFiles = Gdx.files;
         GdxNativesLoader.load();
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> switch (method.getName()) {
             case "isKeyPressed" -> held.contains((int) args[0]);
             case "isKeyJustPressed" -> pressed.contains((int) args[0]);
@@ -238,8 +239,8 @@ class ProximityTrapsTest {
     }
 
     @Test void aHeroWhoCannotBeHurtYetDoesNotTriggerOrKillLikeEveryOtherHazard() {
-        // canLeaveRoom() is false while dying/resetting/arriving or after the checkpoint: the same guard as the
-        // Deadline, enemy contact and the bomb's trigger in Player.checkGameplayOverlaps.
+        // canLeaveRoom() is false while dying/resetting/arriving or after the exit: the same guard as the
+        // kill strip, enemy contact and the bomb's trigger in Player.checkGameplayOverlaps.
         Level level = fresh();
         place(level, ROOT_X + HeroBody.W);
         settle(level, 60 * 2);

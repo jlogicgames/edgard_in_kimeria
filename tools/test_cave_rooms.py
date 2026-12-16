@@ -19,7 +19,7 @@ def cave_first_gid(root):
 
 
 def on_every_map(test):
-    """Runs the test for each map of the class's LEVEL that has a cave: the one long map, or each cave's own (#977)."""
+    """Runs the test for each map of the class's LEVEL that is a cave."""
     @functools.wraps(test)
     def run(self):
         paths = [path for path in tmx.level_maps(self.LEVEL) if cave_rooms.caves(path.read_text(encoding='utf-8'))]
@@ -186,18 +186,6 @@ class CaveRoomsTest(unittest.TestCase):
     @on_every_map
     def test_the_shipped_map_is_what_the_installer_builds(self):
         self.assertEqual(self.TEXT, game.installed(self.path))
-
-    @on_every_map
-    def test_what_stands_in_a_cave_never_moves_the_floor_decor_beyond_it(self):
-        if tmx.is_room_map(self.path):
-            self.skipTest('every cave has its own map: nothing is beyond it')
-        bare = re.sub(r'  <object id="\d+" name="Falling Stone" type="FallingStone" x="(?:8[7-9]|9[0-3])\d\d" .*?</object>\n', '', self.TEXT, flags=re.S)
-        self.assertEqual(self.TEXT.count('type="FallingStone"') - 5, bare.count('type="FallingStone"'), "the copse den's five stones out")
-        shipped, without = game.build(self.TEXT, 'forest-3'), game.build(bare, 'forest-3')
-        inside = cave_rooms.columns(self.TEXT)
-        self.assertNotEqual(layer_of(shipped, 'floor-decor'), layer_of(without, 'floor-decor'), 'the stones do move the den\'s own pieces')
-        for r, (a, b) in enumerate(zip(layer_of(shipped, 'floor-decor'), layer_of(without, 'floor-decor'))):
-            self.assertEqual([v for c, v in enumerate(a) if c not in inside], [v for c, v in enumerate(b) if c not in inside], f'row {r}')
 
     def test_the_grid_reader_only_copies_what_is_typed(self):
         head = 'tile 4\ncolor a 000000\ncolor b 111111\n'

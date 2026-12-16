@@ -2,8 +2,9 @@
 <map width="64" height="23" tilewidth="16" tileheight="16">
  <!-- The hollow of rolling-trunk-test with a puffball on its floor. -->
  <objectgroup name="Rooms">
-  <object name="floor" type="Room" x="0" y="0" width="1024" height="368"/>
-  <object name="floor" type="RoomStart" x="32" y="256"><point/></object>
+  <object id="17" name="rolling-trunk-puffball" type="Room" x="0" y="0" width="1024" height="368"/>
+  <object id="18" name="rolling-trunk-puffball" type="RoomStart" x="32" y="256"><point/></object>
+  <object id="19" name="rolling-trunk-puffball" type="RoomExit" x="32" y="8" width="16" height="16"/>
  </objectgroup>
  <objectgroup name="SpawnPoints">
   <object id="1" type="Player" x="32" y="256" width="48" height="48"/>
@@ -19,7 +20,6 @@
     <property name="phase" type="float" value="3.4"/>
    </properties>
   </object>
-  <object id="9" name="Deadline" type="Deadline" x="-1000" y="368" width="4000" height="16"/>
  </objectgroup>
  <objectgroup name="Collisions">
  <object id="10" x="0" y="304" width="256" height="64"/>

@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
@@ -93,7 +94,7 @@ class BossCombatTest {
         previousApp = Gdx.app; previousGraphics = Gdx.graphics;
         previousInput = Gdx.input; previousFiles = Gdx.files;
         GdxNativesLoader.load();
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> switch (method.getName()) {
             case "isKeyPressed" -> held.contains((int) args[0]);
             case "isKeyJustPressed" -> pressed.contains((int) args[0]);

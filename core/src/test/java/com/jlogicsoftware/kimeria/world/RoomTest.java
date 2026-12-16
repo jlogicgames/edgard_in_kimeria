@@ -5,6 +5,7 @@ import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.ArtifactInventory;
@@ -21,6 +22,7 @@ import com.jlogicsoftware.kimeria.entity.environment.Checkpoint;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
+import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import org.junit.jupiter.api.Test;
 import java.lang.reflect.Proxy;
 import java.util.List;
@@ -55,31 +57,33 @@ class RoomTest {
         });
 
     private TiledMapData map(String name) {
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         return TiledMapData.load("tiles/" + name + ".tmx", assets);
     }
     private Player player() { return new Player(assets, game, 0, 0); }
     /** forest-3 as entered, in its first room (#954). */
-    private Level forestThreeStart() { Gdx.files = new HeadlessFiles(); return new Level(assets, game, player(), "forest-3", Rectangle::new); }
+    private Level forestThreeStart() { Gdx.files = new FixtureFiles(new HeadlessFiles()); return new Level(assets, game, player(), "forest-3", Rectangle::new); }
     /** forest-3 in {@code forest-glade}, the second room: most of these tests work in it. */
     private Level forestThree() { Level level = forestThreeStart(); to(level, "forest-glade"); return level; }
     /** Through the rooms to {@code room}, securing each on the way; no step when the hero is in it. */
     private void to(Level level, String room) { while (!level.currentRoomName().equals(room)) level.enterNextRoom(player()); }
     /** forest-4 as entered, in its first room: the healer, the two ingredients and the boss (D243). */
-    private Level forestFour() { Gdx.files = new HeadlessFiles(); return new Level(assets, game, player(), "forest-4", Rectangle::new); }
+    private Level forestFour() { Gdx.files = new FixtureFiles(new HeadlessFiles()); return new Level(assets, game, player(), "forest-4", Rectangle::new); }
     /** Through the rooms to the one before the boss, where the healer stands; returns how many rooms the hero has been in, the first one too. */
     private int toTheHealer(Level level) { int walked = 1; while (!level.healerAhead()) { level.enterNextRoom(player()); walked++; } return walked; }
     /** forest-4's ingredient rooms: the Mushroom on a high ledge of the roots, the Bat on one of the gorge. */
     private static final String MUSHROOM_ROOM = "forest-roots", BAT_ROOM = "forest-gorge";
-    private Level forest() { Gdx.files = new HeadlessFiles(); return new Level(assets, game, player(), "forest-2", Rectangle::new); }
+    /** The level keeps the pickup with that object id. */
+    private static boolean keeps(Level level, int id) { return level.keptPickups().stream().anyMatch(at -> at.id() == id); }
+    private Level forest() { Gdx.files = new FixtureFiles(new HeadlessFiles()); return new Level(assets, game, player(), "forest-2", Rectangle::new); }
     /**
-     * Test resource {@code tiles/practice-test.tmx}: forest-2's D24 practice stone, carryable torch and lever-lit torch
+     * Test resource {@code tiles/practice-test.level}: forest-2's D24 practice stone, carryable torch and lever-lit torch
      * (ids 116, 117, 119, same positions) in a first room, then a hall and a boss room so the healer return works. The
      * shipped map dropped them in #376.
      */
-    /** Test resource {@code tiles/bomb-rooms-test.tmx}: the Bomb (id 54) and a coin in a first room, then a hall and a boss room; the Bomb left the forest for the Fortress (D128). */
-    private Level bombRooms() { map("bomb-rooms-test"); return new Level(assets, game, player(), "bomb-rooms-test", Rectangle::new); }
-    private Level practice() { map("practice-test"); return new Level(assets, game, player(), "practice-test", Rectangle::new); }
+    /** Test resource {@code tiles/bomb-rooms-test.level}: the Bomb (id 54) and a coin in a first room, then a hall and a boss room; the Bomb left the forest for the Fortress (D128). */
+    private Level bombRooms() { Gdx.files = new FixtureFiles(new HeadlessFiles()); return new Level(assets, game, player(), "bomb-rooms-test", Rectangle::new); }
+    private Level practice() { Gdx.files = new FixtureFiles(new HeadlessFiles()); return new Level(assets, game, player(), "practice-test", Rectangle::new); }
 
     private com.jlogicsoftware.kimeria.entity.items.FireballRefill refill(Level level) {
         return level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::isInstance)
@@ -107,11 +111,11 @@ class RoomTest {
         level.resetCurrentRoom(player());
         assertEquals(1, level.rangedStock.count());
         assertFalse(refill(level).isRemoved());
-        assertFalse(level.keptPickups().contains(2030));
+        assertFalse(keeps(level, 2030));
         refill(level).collideWithPlayer();
         toTheHealer(level); // the room before the boss, where the healer stands
         level.prepareHealer();
-        assertTrue(level.keptPickups().contains(2030));
+        assertTrue(keeps(level, 2030));
         for (int visit = 0; visit < 3; visit++) {
             level.returnForCollection(player()); to(level, "forest-eaves"); // the way back (#959) is the first room: no coin or ingredient is held
             assertTrue(level.objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::isInstance));
@@ -144,15 +148,21 @@ class RoomTest {
         }
     }
 
-    /** No shipped map is unmarked since #187 (D67, #104) gave forest-1 several rooms, so the fallback is exercised with the Rooms layer stripped in memory. */
-    @Test void aMapWithoutRoomMarkersIsOneRoomAtItsPlayerSpawn() {
-        TiledMapData map = map("bomb-rooms-test");
-        map.objectGroups.get("Rooms").clear();
-        RoomLayout layout = new RoomLayout(map);
-        assertEquals(1, layout.rooms.size());
-        var spawn = map.layer("SpawnPoints").stream().filter(o -> "Player".equals(o.type)).findFirst().orElseThrow();
-        assertEquals(new Vector2(spawn.x, spawn.y), layout.rooms.get(0).entrance());
-        assertNull(layout.rooms.get(0).exit());
+    /** The three rooms of the fixture as their maps, for a test to change in memory. */
+    private List<TiledMapData> bombMaps() {
+        List<TiledMapData> maps = new java.util.ArrayList<>();
+        for (String room : List.of("bombs", "hall", "boss")) maps.add(map("bomb-rooms-test/" + room));
+        return maps;
+    }
+    private static TiledObject marker(TiledMapData map, String type) { return map.layer("Rooms").stream().filter(o -> type.equals(o.type)).findFirst().orElseThrow(); }
+    private static String refusal(List<TiledMapData> maps) {
+        return assertThrows(IllegalArgumentException.class, () -> new RoomLayout(maps, List.of(), List.of("first", "second", "third"))).getMessage();
+    }
+    /** There is no room without its marker: a map says itself how large its room is and where it starts. */
+    @Test void aMapWithoutARoomMarkerFailsAtLoad() {
+        List<TiledMapData> maps = bombMaps();
+        maps.get(1).objectGroups.get("Rooms").clear();
+        assertEquals("second: tiles/bomb-rooms-test/hall.tmx: A map needs one Room marker, it holds none", refusal(maps));
     }
     /**
      * forest-1 (D67, #104, #349, #375, #418, #363, #484): the first-RedMob room comes first in play order (it lies after the tree room on the map; the
@@ -200,7 +210,7 @@ class RoomTest {
         assertEquals(List.of(layout.linearCount - 1), roomsWith("forest-4", "Boss"));
     }
     private LevelPlan plan(String level) {
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         return LevelPlan.load(assets, level);
     }
     /** The index of the room of every object of {@code type} in the level. */
@@ -234,28 +244,33 @@ class RoomTest {
             assertEquals("", room.tale(), level + " " + room.id() + ": only forest-1 tells in rooms");
     }
     @Test void anUnknownTaleNameFailsAtLoad() {
-        TiledMapData map = map("bomb-rooms-test");
-        map.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).findFirst().orElseThrow().properties.put("tale", "dragon");
-        assertThrows(IllegalArgumentException.class, () -> new RoomLayout(map));
+        List<TiledMapData> maps = bombMaps();
+        marker(maps.get(1), "Room").properties.put("tale", "dragon");
+        assertTrue(refusal(maps).contains("Unknown tale 'dragon'"));
     }
     @Test void aTaleOnTheFirstRoomOrOnTwoRoomsFailsAtLoad() {
-        TiledMapData first = map("bomb-rooms-test");
-        first.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).findFirst().orElseThrow().properties.put("tale", "witch");
-        assertThrows(IllegalArgumentException.class, () -> new RoomLayout(first), "room 0 plays no entry piece: the fairy starts it");
-        TiledMapData twice = map("bomb-rooms-test");
-        twice.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).skip(1).forEach(o -> o.properties.put("tale", "witch"));
-        assertThrows(IllegalArgumentException.class, () -> new RoomLayout(twice), "one tale, one room");
+        List<TiledMapData> first = bombMaps();
+        marker(first.get(0), "Room").properties.put("tale", "witch");
+        assertTrue(refusal(first).contains("The first room cannot open on a tale"), "room 0 plays no entry piece: the fairy starts it");
+        List<TiledMapData> twice = bombMaps();
+        for (int i = 1; i < twice.size(); i++) marker(twice.get(i), "Room").properties.put("tale", "witch");
+        assertTrue(refusal(twice).contains("is on two rooms"), "one tale, one room");
     }
     @Test void malformedRoomsFailInsteadOfSilentlyBecomingWholeLevel() {
-        TiledMapData map = map("bomb-rooms-test");
-        var markers = map.objectGroups.get("Rooms");
-        markers.removeIf(o -> "RoomStart".equals(o.type));
-        TiledMapData missingStart = map;
-        assertThrows(IllegalArgumentException.class, () -> new RoomLayout(missingStart));
-        map = map("bomb-rooms-test");
-        map.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).skip(1).findFirst().orElseThrow().x = 0;
-        TiledMapData overlapping = map;
-        assertThrows(IllegalArgumentException.class, () -> new RoomLayout(overlapping));
+        for (String type : List.of("RoomStart", "RoomExit")) {
+            List<TiledMapData> missing = bombMaps();
+            missing.get(1).objectGroups.get("Rooms").removeIf(o -> type.equals(o.type));
+            assertTrue(refusal(missing).contains("Expected one " + type + " for hall"));
+        }
+        List<TiledMapData> outside = bombMaps();
+        marker(outside.get(1), "RoomExit").x = -100;
+        assertTrue(refusal(outside).contains("Entrance/exit outside room: hall"));
+        List<TiledMapData> large = bombMaps();
+        marker(large.get(1), "Room").width += 16;
+        assertTrue(refusal(large).contains("Invalid room bounds: hall"));
+        List<TiledMapData> two = bombMaps();
+        two.get(1).objectGroups.get("Rooms").add(marker(two.get(2), "Room"));
+        assertTrue(refusal(two).contains("A map needs one Room marker and no other, it holds the Room boss"));
     }
     @Test void deathRestoresActiveObjectsAndDiscardsUnkeptPickupsAndEffects() {
         Level level = bombRooms();
@@ -476,7 +491,7 @@ class RoomTest {
     }
 
     @Test void retryRebuildsDestroyedWallsAndMovingTrapsWithoutStaleCollisionReferences() {
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         Level level = new Level(assets, game, player(), "room-test", Rectangle::new);
         var wall = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Wall.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.items.Wall.class::cast).findFirst().orElseThrow();
@@ -503,12 +518,12 @@ class RoomTest {
         assertNull(level.activeRipple());
         level.recordPickup(100);
         level.player.debugTriggerCheckpoint();
-        assertTrue(level.keptPickups().contains(100));
+        assertTrue(keeps(level, 100));
     }
 
     /** The raised-sword salute at a level's end plays the exit fanfare, one music track, and no longer the "disappear" voice. */
     @Test void aCheckpointSaluteStartsTheFanfareOnceAndNoSoundEffect() {
-        Gdx.files = new HeadlessFiles(); // forest-1, a level with no boss: its end is a checkpoint
+        Gdx.files = new FixtureFiles(new HeadlessFiles()); // forest-1, a level with no boss: its end is a checkpoint
         Level level = new Level(assets, game, player(), "forest-1", Rectangle::new);
         level.player.debugTriggerCheckpoint();
         level.player.debugTriggerCheckpoint(); // already saluting: no second fanfare
@@ -833,7 +848,7 @@ class RoomTest {
         int visited = toTheHealer(level);
         level.prepareHealer();
         assertFalse(level.canBrew());
-        assertTrue(level.keptPickups().contains(2021));
+        assertTrue(keeps(level, 2021));
         for (int trip = 0; trip < 3; trip++) {
             level.returnForCollection(player());
             assertEquals(new Vector2(HUSH_X + 8, 256), level.player.position, "the way back (#959): no coin or ingredient is held enough, so the first room");
@@ -1093,7 +1108,7 @@ class RoomTest {
     }
 
     @Test void aLevelWithNoCoinPriceSellsNoElixir() {
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         coins.set(999);
         Level level = new Level(assets, game, player(), "healer-empty", Rectangle::new);
         collect(level, ItemType.BAT, ItemType.MUSHROOM);

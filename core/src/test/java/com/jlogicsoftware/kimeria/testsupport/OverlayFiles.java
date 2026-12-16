@@ -11,11 +11,10 @@ import java.nio.file.Path;
  * the file {@code root/path} when there is one, else whatever the base gives. The handle keeps the logical path, so the room maps' relative tileset
  * paths resolve as they would in the assets.
  */
-public final class OverlayFiles implements Files {
-    private final Files base;
+public final class OverlayFiles extends FilesOver {
     private final Path root;
 
-    public OverlayFiles(Files base, Path root) { this.base = base; this.root = root; }
+    public OverlayFiles(Files base, Path root) { super(base); this.root = root; }
 
     /** A handle whose logical path is the asset path and whose bytes are the file at {@code real}. */
     private static final class Laid extends FileHandle {
@@ -28,14 +27,4 @@ public final class OverlayFiles implements Files {
         File real = root.resolve(path).toFile();
         return real.isFile() ? new Laid(path, real) : base.internal(path);
     }
-
-    @Override public FileHandle getFileHandle(String path, FileType type) { return type == FileType.Internal ? internal(path) : base.getFileHandle(path, type); }
-    @Override public FileHandle classpath(String path) { return base.classpath(path); }
-    @Override public FileHandle external(String path) { return base.external(path); }
-    @Override public FileHandle absolute(String path) { return base.absolute(path); }
-    @Override public FileHandle local(String path) { return base.local(path); }
-    @Override public String getExternalStoragePath() { return base.getExternalStoragePath(); }
-    @Override public boolean isExternalStorageAvailable() { return base.isExternalStorageAvailable(); }
-    @Override public String getLocalStoragePath() { return base.getLocalStoragePath(); }
-    @Override public boolean isLocalStorageAvailable() { return base.isLocalStorageAvailable(); }
 }

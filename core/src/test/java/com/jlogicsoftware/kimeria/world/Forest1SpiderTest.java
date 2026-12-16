@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * forest-1-spider (#484, D72, D102; reworked under D105 with the snail, #500, D106): the first room of the spider and of the snail.
- * x 15120-16624 (1504 px, at the end of the map since #973 and sixth in the Rooms list), flat floor top y 304 (Y grows downward). Beats in route order: the floor spider
+ * 1504 px (since #973; sixth in the level's list), flat floor top y 304 (Y grows downward). Beats in route order: the floor spider
  * (a D102 box, x 15424, offNeg and offPos 3 tiles), the snail (x 15840, range 15824-15840) behind a one-way step (x 15680-15712, top
  * y 240) that is its pocket, a falling stone (column x 15984), a thorn tuft (x 16112) and, in the stretch added under #973, a second
  * tuft (x 16496); the exit at x 16576. Scripted hero at 60

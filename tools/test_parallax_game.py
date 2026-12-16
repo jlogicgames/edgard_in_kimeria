@@ -4,7 +4,6 @@ import io
 import itertools
 import math
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,7 +16,6 @@ import cave_rooms
 import parallax_game as game
 import parallax_mock as pm
 import parallax_sprites as sprites
-import split_level
 import terrain_sprites
 import tmx
 
@@ -73,20 +71,10 @@ class InstalledMapTest(unittest.TestCase):
             caves = {cave[0] for cave in cave_rooms.caves(text)}   # a cave has no leaf, so no foreground (#873)
             groups = {g.get('name') for g in root.findall('objectgroup') if g.get('name').startswith('foreground')}
             self.assertEqual({prefix + room for room in rooms - caves for prefix in ('foreground-', pm.NEAR_PREFIX)}, groups, path.name)
-            if not tmx.is_room_map(path):
-                self.assertEqual(rooms - caves, set(game.MAPS[path.stem]), path.name)
-        self.assertEqual({path.stem for path in tmx.map_files() if not tmx.is_room_map(path)}, set(game.MAPS),
-                         'a long map has its foreground_<level>.py, a level of room maps has none')
 
     def test_the_installer_lays_a_room_map_again_and_keeps_what_is_right(self):
-        """#977: a room's own map. A wrong tile is replaced, a valid variant stays, the foreground and the floor decor are the room's own."""
-        with tempfile.TemporaryDirectory() as folder:
-            tiles = Path(folder)
-            shutil.copytree(game.TILES, tiles, dirs_exist_ok=True)
-            if (tiles / 'forest-1.tmx').exists():
-                split_level.main(['forest-1', '--tiles', folder])
-            text = (tiles / 'forest/forest-1-traps.tmx').read_text(encoding='utf-8')
-            cave = (tiles / 'forest/forest-1-guard-cave.tmx').read_text(encoding='utf-8')
+        """#977: A wrong tile is replaced, a valid variant stays, the foreground and the floor decor are the room's own."""
+        text, cave = (tmx.room_file(room).read_text(encoding='utf-8') for room in ('forest-1-traps', 'forest-1-guard-cave'))
         self.assertEqual(text, game.build_room(text))
         self.assertEqual(cave, game.build_room(cave))
         match, rows = game.background_rows(text)
@@ -119,7 +107,7 @@ class InstalledMapTest(unittest.TestCase):
 
     def test_scenery_never_carries_the_walk_edge(self):
         """D112: the lit lip means "stand here": a drawn cell with no collision shows the soil body or the back rock."""
-        rows = [[33, 34, 35, 0, 22, 23, 24], [53, 54, 55, 0, 42, 43, 44]]
+        rows = [[33, 34, 35, 0, 22, 23, 23], [53, 54, 55, 0, 42, 43, 43]]   # the ground goes on past the map's edge
         self.assertEqual([[82, 83, 84, 0, 42, 43, 43], [85, 86, 87, 0, 42, 43, 43]], canonical(game.retile(rows, frozenset({(9, 9)}))))
         solid = frozenset((r, c) for r in range(2) for c in range(7))
         self.assertEqual([[33, 34, 35, 0, 22, 23, 23], [53, 54, 55, 0, 42, 43, 43]], canonical(game.retile(rows, solid)), 'solid ground keeps its lip')
@@ -176,7 +164,8 @@ class InstalledMapTest(unittest.TestCase):
         self.assertEqual(1, runs, 'no two alike side by side')
         self.assertFalse(any(out[r][c] == out[r + 1][c] for r in range(9) for c in range(24)), 'nor one above the other')
         self.assertEqual(out, game.retile(out), 'a reinstall picks the same tiles')
-        self.assertEqual(out, game.retile([[game.BODY_VARIANTS[(r + c) % 4] for c in range(24)] for r in range(10)]), 'the place decides, not the tile')
+        others = [[game.BODY_VARIANTS[(r + c) % 4] for c in range(24)] for r in range(10)]
+        self.assertEqual(others, game.retile(others), 'variants that are right already stay')
 
     def test_retile_never_changes_which_cells_are_drawn(self):
         for path in tmx.map_files():
@@ -209,11 +198,6 @@ class InstalledMapTest(unittest.TestCase):
         for scene in scenes:
             self.assertTrue(scene.game)
             self.assertEqual(scene.x, scene.origin)
-
-    def test_scenery_layers_are_as_wide_as_their_factor_needs(self):
-        columns = 540
-        self.assertEqual(pm.VIEW[0] // pm.TILE + game.EDGE_COLUMNS, game.columns_for(0, columns))
-        self.assertGreaterEqual(game.columns_for(0.4, columns) * pm.TILE, 0.4 * (columns * pm.TILE - pm.VIEW[0]) + pm.VIEW[0])
 
     def test_rounding_is_half_up_as_javas_math_round(self):
         self.assertEqual([1, 0, 3, -1], [pm.jround(v) for v in (0.5, -0.5, 2.5, -1.5)])
@@ -387,11 +371,7 @@ class MiddleCheckTest(unittest.TestCase):
         self.assertEqual({n for n in own if f'{n}-top' in spots}, set(pm.HANGING) | set(pm.SKETCH_ONLY))
         self.assertEqual({n for n in own if n.startswith('rise-')}, set(pm.RISING) | set(pm.RISING_UNASKED))
 
-    def test_middle_pieces_stand_only_in_long_rooms_and_a_filled_room_passes(self):
-        scenes = {scene.room: scene for scene in pm.game_scenes()}
-        for room in [room for level in game.LEVELS.values() for room in level.MIDDLE]:
-            with self.subTest(room=room):
-                self.assertGreaterEqual(scenes[room].width, pm.LONG_ROOM)
+    def test_a_filled_room_passes(self):
         passed, report = self.middle('forest-1-spider')   # validateParallax holds every other room to the same check
         self.assertTrue(passed, report)
 

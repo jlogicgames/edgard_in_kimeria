@@ -190,13 +190,14 @@ class CampaignFlowTest {
         assertEquals("PLAYING", state()); assertNull(get("healer"));
     }
 
-    @Test void continueAndLegacySavesNeverReplayTheStartTale() throws Exception {
+    @Test void continueNeverReplaysTheStartTaleAndALegacySaveIsNoSave() throws Exception {
         progress.save(1); call("continueGame");
         assertEquals(1, get("currentLevelIndex")); assertFalse((boolean) get("tutorialIntroPending"));
-        // A save written before forest-0 existed carries no order key and resolves past the tutorial.
+        // A save written before forest-0 existed carries no order key: it is dropped (D286), and Continue, which the menu hides, starts nothing.
         HeadlessPreferences legacy = new HeadlessPreferences(new FileHandle(directory.resolve("legacy.xml").toFile()));
         legacy.putInteger(Settings.KEY_NEXT_LEVEL, 0); legacy.flush();
         SavedProgress old = new SavedProgress(legacy, 3);
+        assertFalse(old.exists());
         set("savedProgress", old); call("continueGame");
         assertEquals(1, get("currentLevelIndex")); assertFalse((boolean) get("tutorialIntroPending"));
         // Even a hypothetical save pointing at forest-0 is a continuation, not a new game.

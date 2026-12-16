@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map width="40" height="23" tilewidth="16" tileheight="16">
+ <objectgroup name="Rooms">
+  <object id="95" name="after" type="Room" x="0" y="0" width="640" height="368"/>
+  <object id="96" name="after" type="RoomStart" x="32" y="272"><point/></object>
+  <object id="97" name="after" type="RoomExit" x="32" y="8" width="16" height="16"/>
+ </objectgroup>
+ <objectgroup name="Collisions">
+  <object id="34" name="Wall" type="Wall" x="0" y="0" width="16" height="320"/>
+  <object id="35" x="0" y="320" width="640" height="48"/>
+  <object id="36" name="Wall" type="Wall" x="624" y="0" width="16" height="320"/>
+ </objectgroup>
+</map>

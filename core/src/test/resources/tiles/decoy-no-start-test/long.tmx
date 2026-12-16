@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map width="60" height="23" tilewidth="16" tileheight="16">
+ <!-- BAD FIXTURE (a side room without a DecoyStart): the same map with one fault. Test fixture for the decoy portal (D205, #854): a long room "long" with a decoy on a one-way ledge above the floor route (the real exit is at its far end),
+      a last room "after", and the one-screen side room "side" below them with its own portal back. The long room holds a lever and a torch (state that a side trip
+      keeps), a Mushroom (a provisional pickup); the side room a Bat and a fireball refill (pickups the return secures). -->
+ <objectgroup name="Rooms">
+  <object id="91" name="long" type="Room" x="0" y="0" width="960" height="368"/>
+  <object id="92" name="long" type="RoomStart" x="64" y="272"><point/></object>
+  <object id="93" name="long" type="RoomExit" x="880" y="272" width="32" height="48"/>
+  <object id="94" name="side" type="DecoyPortal" x="480" y="208" width="32" height="48"/>
+ </objectgroup>
+ <objectgroup name="SpawnPoints">
+  <object id="3" name="Player" type="Player" x="64" y="272" width="48" height="48"/>
+  <object id="10" name="Mushroom" type="Collectable" x="300" y="304" width="16" height="16"/>
+  <object id="11" name="lamp" type="Trigger" x="200" y="304" width="16" height="16"/>
+  <object id="12" name="lamp" type="Actionable" x="220" y="256" width="12" height="12"><properties><property name="Intensity" type="int" value="0"/><property name="type" value="Torch"/></properties></object>
+ </objectgroup>
+ <objectgroup name="Collisions">
+  <object id="30" name="Wall" type="Wall" x="0" y="0" width="16" height="320"/>
+  <object id="31" x="0" y="320" width="960" height="48"/>
+  <object id="32" name="Wall" type="Wall" x="944" y="0" width="16" height="320"/>
+  <object id="33" type="Platform" x="384" y="256" width="192" height="16"/>
+ </objectgroup>
+</map>

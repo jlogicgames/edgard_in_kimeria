@@ -37,8 +37,6 @@ class CaveSideRoomTest {
     @BeforeEach void setUp() { h.setUp(); h.visualEffects(true); }
     @AfterEach void tearDown() { h.restoreGlobals(); }
 
-    private TiledMapData map(String name) { return TiledMapData.load("tiles/" + name + ".tmx", h.assets()); }
-
     @Test void everySideRoomOfTheForestIsACaveAndNoRoomOfTheRoute() {
         int sides = 0;
         for (String name : new String[]{"forest-0", "forest-1", "forest-2", "forest-3", "forest-4"}) {
@@ -52,21 +50,21 @@ class CaveSideRoomTest {
     }
 
     @Test void onlyASideRoomMayBeACave() {
-        TiledMapData map = map("bomb-rooms-test");
+        TiledMapData map = TiledMapData.load("tiles/bomb-rooms-test/bombs.tmx", h.assets());
         for (TiledObject marker : map.layer("Rooms")) if ("Room".equals(marker.type)) {
             marker.properties.put(RoomLayout.CAVE, "true");
-            IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new RoomLayout(map));
-            assertTrue(refused.getMessage().startsWith("Only a side room can be a cave"), refused.getMessage());
+            IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new RoomLayout(List.of(map), List.of(), List.of("here")));
+            assertTrue(refused.getMessage().contains("Only a side room can be a cave"), refused.getMessage());
             return;
         }
         fail("the map has rooms");
     }
 
     @Test void aCaveInAMapWithoutItsRockLayersFailsTheLoad() {
-        LevelPlan plan = LevelPlan.load(h.assets(), "forest-3");
-        TiledMapData map = plan.rooms.get(plan.layout.decoyNamed("forest-copse-den").sideRoom()).map;
+        TiledMapData map = TiledMapData.load("tiles/forest/forest-copse-den.tmx", h.assets());
+        ParallaxRenderer.refuseACaveWithoutRock(map); // as shipped it has its rock
         map.sceneryLayers.removeIf(layer -> Boolean.parseBoolean(layer.properties.get(RoomLayout.CAVE)));
-        IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new ParallaxRenderer(map));
+        IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> ParallaxRenderer.refuseACaveWithoutRock(map));
         assertTrue(refused.getMessage().contains("forest-copse-den"), refused.getMessage());
         h.roomOf("forest-0", 0); // no cave and no rock layer: such a level loads as before
     }

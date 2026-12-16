@@ -10,16 +10,15 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The rooms of a level in play order, from one map that holds them side by side or from one map per room (#977, {@link LevelPlan}). Coordinates are
- * those of the room's map and include Tiled layer offsets.
+ * The rooms of a level in play order, read from their maps ({@link LevelPlan}, D286). Coordinates are those of the room's own map and include Tiled
+ * layer offsets.
  *
- * <p>The first {@link #linearCount} rooms are the level's straight list, each with one {@code RoomExit} but the last (in
- * a list of rooms the last one has it too and it ends the level, {@link #levelEnd}). After them come the one-screen
- * <b>side rooms</b> of the decoy portals (D205, #854): marked {@code SideRoom} and given a {@code RoomStart} and a {@code RoomExit} (the portal back) of
- * the same name; they sit in {@link #rooms} so every lookup by index keeps working, but are never reached by "the next room". Each side room is
- * the target of exactly one {@code DecoyPortal}, a rectangle in a long room, and of one {@code DecoyStart}, the point beside it where the hero stands
- * on return and on Continue, both named after the side room. A side room also carries one {@code ReturnPortal}, the rectangle where its way back grows after 15 deaths
- * in a row (#872, {@link SideRoomReturn}), named after it too.
+ * <p>A map holds one room: its {@code Room} marker, a {@code RoomStart} and a {@code RoomExit} of the same name. The first {@link #linearCount} rooms are
+ * the level's straight list; the exit of the last one ends the level ({@link #levelEnd}). After them come the one-screen <b>side rooms</b> of the decoy
+ * portals (D205, #854), marked {@code SideRoom}: they sit in {@link #rooms} so every lookup by index keeps working, but are never reached by "the next
+ * room". Each is the target of one {@code DecoyPortal}, a rectangle in a long room, and of one {@code DecoyStart}, the point beside it where the hero
+ * stands on return and on Continue, both named after the side room. A side room also carries one {@code ReturnPortal}, the rectangle where its way back
+ * grows after 15 deaths in a row (#872, {@link SideRoomReturn}).
  */
 public final class RoomLayout {
     /**
@@ -52,136 +51,90 @@ public final class RoomLayout {
     /** How many of {@link #rooms} are the level's straight list; the rest are side rooms. */
     public final int linearCount;
     public final List<Decoy> decoys;
-    /** The map each of {@link #rooms} stands in: the one long map, or each room's own. */
-    private final List<TiledMapData> maps;
-    /** In a level that is a list of rooms, the {@code RoomExit} of the last one, which ends the level and is no way to a next room; else null. */
+    /** The {@code RoomExit} of the last room, which ends the level and is no way to a next room. */
     final TiledObject levelEnd;
 
-    /** The rooms of one map that holds the whole level, or a single room (a map without markers is one). */
-    public RoomLayout(TiledMapData map) { this(List.of(map), false, new TiledMapData[1]); }
-
-    /** The rooms of a level that gives each its own map, in play order, the caves after them; {@code places} says where the level names each map, for an error. */
-    static RoomLayout listed(List<TiledMapData> maps, List<String> places) {
-        TiledMapData[] reading = new TiledMapData[1];
-        try {
-            return new RoomLayout(maps, true, reading);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(places.get(maps.indexOf(reading[0])) + ": " + reading[0].path + ": " + e.getMessage(), e);
-        }
-    }
-
-    /** The markers of a map, which {@code reading} then holds: the one an error is about. */
-    private static List<TiledObject> markers(TiledMapData map, TiledMapData[] reading) {
-        reading[0] = map;
-        return map.layer(MARKERS);
-    }
-
-    private RoomLayout(List<TiledMapData> sources, boolean listed, TiledMapData[] reading) {
+    /** The rooms of {@code route} in play order, then {@code caves}; {@code places} says where the level names each of these maps, for an error. */
+    RoomLayout(List<TiledMapData> route, List<TiledMapData> caves, List<String> places) {
         List<Room> result = new ArrayList<>();
-        List<TiledMapData> standsIn = new ArrayList<>();
-        Set<String> ids = new HashSet<>(), tales = new HashSet<>();
-        TiledObject lastExit = null;
-        int total = 0;
-        for (TiledMapData map : sources) for (TiledObject marker : markers(map, reading)) {
-            total++;
-            if (!TYPES.contains(marker.type)) throw new IllegalArgumentException("Unknown room marker: " + marker.type);
-            if (!SIDE_ROOM.equals(marker.type) && marker.propBool(CAVE, false))
-                throw new IllegalArgumentException("Only a side room can be a cave: " + marker.name);
-            if (!ROOM.equals(marker.type)) continue;
-            if (marker.name.isEmpty() || !ids.add(marker.name))
-                throw new IllegalArgumentException("Room needs a unique name: " + marker.name);
-            Rectangle bounds = bounds(marker, map, "room", result, standsIn);
-            String tale = tale(marker);
-            if (!tale.isEmpty() && result.isEmpty())
-                throw new IllegalArgumentException("The first room cannot open on a tale (it plays before the level starts): " + marker.name);
-            if (!tale.isEmpty() && !tales.add(tale))
-                throw new IllegalArgumentException("Tale '" + tale + "' is on two rooms, second is " + marker.name);
-            TiledObject start = matching(map, ROOM_START, marker.name, true);
-            TiledObject exit = matching(map, ROOM_EXIT, marker.name, listed);
-            if (!bounds.contains(start.x, start.y) || (exit != null
-                && (exit.width <= 0 || exit.height <= 0 || !bounds.contains(rect(exit)))))
-                throw new IllegalArgumentException("Entrance/exit outside room: " + marker.name);
-            lastExit = exit;
-            result.add(new Room(marker.name, bounds, new Vector2(start.x, start.y), exit == null ? null : rect(exit),
-                Math.max(0, (int) marker.propFloat("leaves", 0)), tale, false, exit == null ? -1 : exit.id, exit != null && exit.propBool("dormant", false)));
-            standsIn.add(map);
-        }
-        if (listed) {
-            int last = result.size() - 1;
-            Room end = result.get(last);
-            reading[0] = standsIn.get(last);
-            if (end.dormantExit) throw new IllegalArgumentException("The last room's exit ends the level and cannot be dormant: " + end.id);
-            result.set(last, new Room(end.id, end.bounds, end.entrance, null, end.leaves, end.tale));
-        } else if (result.isEmpty()) {
-            if (total > 0) throw new IllegalArgumentException("Room markers without rooms");
-            TiledMapData map = sources.get(0);
-            TiledObject player = map.layer("SpawnPoints").stream().filter(o -> "Player".equals(o.type)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Level needs a Player spawn"));
-            result.add(new Room("level", new Rectangle(0, 0, map.widthPx(), map.heightPx()), new Vector2(player.x, player.y), null));
-            standsIn.add(map);
-        } else {
-            for (int i = 0; i < result.size(); i++) {
-                if ((i < result.size() - 1) != (result.get(i).exit != null))
-                    throw new IllegalArgumentException("Every room except the last needs RoomExit");
+        List<Decoy> found = new ArrayList<>();
+        Set<String> tales = new HashSet<>(), sides = new HashSet<>();
+        for (TiledMapData cave : caves) for (TiledObject marker : cave.layer(MARKERS)) if (SIDE_ROOM.equals(marker.type)) sides.add(marker.name);
+        linearCount = route.size();
+        TiledObject end = null;
+        for (int i = 0; i < linearCount + caves.size(); i++) {
+            boolean side = i >= linearCount;
+            TiledMapData map = side ? caves.get(i - linearCount) : route.get(i);
+            try {
+                Room room = room(map, side, i == linearCount - 1, sides);
+                if (side) found.add(decoy(map, room, i, route, result, found));
+                if (!room.tale().isEmpty() && i == 0)
+                    throw new IllegalArgumentException("The first room cannot open on a tale (it plays before the level starts): " + room.id());
+                if (!room.tale().isEmpty() && !tales.add(room.tale()))
+                    throw new IllegalArgumentException("Tale '" + room.tale() + "' is on two rooms, second is " + room.id());
+                if (i == linearCount - 1) end = matching(map, ROOM_EXIT, room.id());
+                result.add(room);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException(places.get(i) + ": " + map.path + ": " + e.getMessage(), e);
             }
         }
-        levelEnd = listed ? lastExit : null;
-        linearCount = result.size();
-        List<Decoy> found = new ArrayList<>();
-        Set<String> sideNames = new HashSet<>();
-        for (TiledMapData map : sources) for (TiledObject marker : markers(map, reading)) {
-            if (!SIDE_ROOM.equals(marker.type)) continue;
-            if (marker.name.isEmpty() || !ids.add(marker.name))
-                throw new IllegalArgumentException("A side room needs a name no other room has: " + marker.name);
-            Rectangle bounds = bounds(marker, map, "side room", result, standsIn);
-            TiledObject start = matching(map, ROOM_START, marker.name, true);
-            TiledObject exit = matching(map, ROOM_EXIT, marker.name, true);
-            if (exit.propBool("dormant", false)) throw new IllegalArgumentException("A side room's portal back cannot be dormant: " + marker.name);
-            if (!bounds.contains(start.x, start.y) || exit.width <= 0 || exit.height <= 0 || !bounds.contains(rect(exit)))
-                throw new IllegalArgumentException("Entrance/exit outside side room: " + marker.name);
-            TiledMapData outside = sources.stream().filter(m -> matching(m, DECOY_PORTAL, marker.name, false) != null).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Expected one " + DECOY_PORTAL + " for " + marker.name));
-            TiledObject decoy = matching(outside, DECOY_PORTAL, marker.name, true), decoyStart = matching(outside, DECOY_START, marker.name, true);
-            if (decoy.width <= 0 || decoy.height <= 0)
-                throw new IllegalArgumentException("A decoy portal needs a size: " + marker.name);
-            Rectangle back = rect(matching(map, RETURN_PORTAL, marker.name, true));
-            if (back.width <= 0 || back.height <= 0 || !bounds.contains(back))
-                throw new IllegalArgumentException("The return portal of " + marker.name + " needs a size and must lie inside the side room");
-            int longRoom = -1;
-            for (int i = 0; i < linearCount; i++) if (standsIn.get(i) == outside && result.get(i).bounds.contains(rect(decoy))) longRoom = i;
-            if (longRoom < 0) throw new IllegalArgumentException("The decoy portal of " + marker.name + " must lie inside one long room");
-            if (!result.get(longRoom).bounds.contains(decoyStart.x, decoyStart.y))
-                throw new IllegalArgumentException("The decoy start of " + marker.name + " must lie inside the long room of its decoy");
-            for (Decoy other : found) if (other.longRoom() == longRoom)
-                throw new IllegalArgumentException("Room " + result.get(longRoom).id + " holds two decoy portals: " + other.side() + " and " + marker.name);
-            sideNames.add(marker.name);
-            result.add(new Room(marker.name, bounds, new Vector2(start.x, start.y), rect(exit), 0, "", true, -1, false, marker.propBool(CAVE, false)));
-            standsIn.add(map);
-            found.add(new Decoy(marker.name, rect(decoy), new Vector2(decoyStart.x, decoyStart.y), longRoom, result.size() - 1, back));
-        }
-        for (TiledMapData map : sources) for (TiledObject marker : markers(map, reading)) {
-            if (!ids.contains(marker.name)) throw new IllegalArgumentException("Orphan room marker: " + marker.name);
-            if ((DECOY_PORTAL.equals(marker.type) || DECOY_START.equals(marker.type) || RETURN_PORTAL.equals(marker.type)) && !sideNames.contains(marker.name))
-                throw new IllegalArgumentException(marker.type + " '" + marker.name + "' names no side room");
-        }
+        levelEnd = end;
         rooms = List.copyOf(result);
         decoys = List.copyOf(found);
-        maps = List.copyOf(standsIn);
     }
 
-    /** The map the room of that index stands in. */
-    TiledMapData mapOf(int index) { return maps.get(index); }
-
-    /** A room's rectangle: it has a size, lies inside its map and overlaps no other room there. */
-    private static Rectangle bounds(TiledObject marker, TiledMapData map, String what, List<Room> others, List<TiledMapData> standsIn) {
+    /** The one room of a map; the {@code last} of the route has no exit to a next room. {@code sides} are the names of the level's side rooms. */
+    private static Room room(TiledMapData map, boolean side, boolean last, Set<String> sides) {
+        String type = side ? SIDE_ROOM : ROOM;
+        TiledObject marker = null;
+        for (TiledObject o : map.layer(MARKERS)) {
+            if (!TYPES.contains(o.type)) throw new IllegalArgumentException("Unknown room marker: " + o.type);
+            if (!ROOM.equals(o.type) && !SIDE_ROOM.equals(o.type)) continue;
+            if (marker != null || !type.equals(o.type)) throw new IllegalArgumentException("A map needs one " + type + " marker and no other, it holds the " + o.type + " " + o.name);
+            marker = o;
+        }
+        if (marker == null) throw new IllegalArgumentException("A map needs one " + type + " marker, it holds none");
+        if (marker.name.isEmpty()) throw new IllegalArgumentException("A room needs a name");
+        if (!side && marker.propBool(CAVE, false)) throw new IllegalArgumentException("Only a side room can be a cave: " + marker.name);
+        for (TiledObject o : map.layer(MARKERS)) {
+            boolean outside = DECOY_PORTAL.equals(o.type) || DECOY_START.equals(o.type);
+            if (outside ? side || !sides.contains(o.name) : RETURN_PORTAL.equals(o.type) && !side)
+                throw new IllegalArgumentException(o.type + " '" + o.name + "' names no side room");
+            if (!outside && !o.name.equals(marker.name)) throw new IllegalArgumentException("Orphan room marker: " + o.name);
+        }
         Rectangle bounds = rect(marker);
         if (bounds.width <= 0 || bounds.height <= 0 || bounds.x < 0 || bounds.y < 0
             || bounds.x + bounds.width > map.widthPx() || bounds.y + bounds.height > map.heightPx())
-            throw new IllegalArgumentException("Invalid " + what + " bounds: " + marker.name);
-        for (int i = 0; i < others.size(); i++) if (standsIn.get(i) == map && others.get(i).bounds.overlaps(bounds))
-            throw new IllegalArgumentException("Overlapping rooms: " + marker.name);
-        return bounds;
+            throw new IllegalArgumentException("Invalid room bounds: " + marker.name);
+        TiledObject start = matching(map, ROOM_START, marker.name), exit = matching(map, ROOM_EXIT, marker.name);
+        if (!bounds.contains(start.x, start.y) || exit.width <= 0 || exit.height <= 0 || !bounds.contains(rect(exit)))
+            throw new IllegalArgumentException("Entrance/exit outside room: " + marker.name);
+        boolean dormant = exit.propBool("dormant", false);
+        if (dormant && side) throw new IllegalArgumentException("A side room's portal back cannot be dormant: " + marker.name);
+        if (dormant && last) throw new IllegalArgumentException("The last room's exit ends the level and cannot be dormant: " + marker.name);
+        Vector2 entrance = new Vector2(start.x, start.y);
+        if (side) return new Room(marker.name, bounds, entrance, rect(exit), 0, "", true, -1, false, marker.propBool(CAVE, false));
+        return new Room(marker.name, bounds, entrance, last ? null : rect(exit), Math.max(0, (int) marker.propFloat("leaves", 0)), tale(marker), false, last ? -1 : exit.id, dormant);
     }
+
+    /** The decoy portal of the side room {@code cave}, the {@code index}th of the level: it and its start lie in one room of the route. */
+    private static Decoy decoy(TiledMapData side, Room cave, int index, List<TiledMapData> route, List<Room> rooms, List<Decoy> others) {
+        String name = cave.id();
+        int longRoom = 0;
+        while (longRoom < route.size() && all(route.get(longRoom), DECOY_PORTAL, name).isEmpty()) longRoom++;
+        if (longRoom == route.size()) throw new IllegalArgumentException("Expected one " + DECOY_PORTAL + " for " + name);
+        Rectangle bounds = rooms.get(longRoom).bounds(), rect = rect(matching(route.get(longRoom), DECOY_PORTAL, name)), back = rect(matching(side, RETURN_PORTAL, name));
+        TiledObject start = matching(route.get(longRoom), DECOY_START, name);
+        if (rect.width <= 0 || rect.height <= 0) throw new IllegalArgumentException("A decoy portal needs a size: " + name);
+        if (back.width <= 0 || back.height <= 0 || !cave.bounds().contains(back))
+            throw new IllegalArgumentException("The return portal of " + name + " needs a size and must lie inside the side room");
+        if (!bounds.contains(rect)) throw new IllegalArgumentException("The decoy portal of " + name + " must lie inside one long room");
+        if (!bounds.contains(start.x, start.y)) throw new IllegalArgumentException("The decoy start of " + name + " must lie inside the long room of its decoy");
+        for (Decoy other : others) if (other.longRoom() == longRoom)
+            throw new IllegalArgumentException("Room " + rooms.get(longRoom).id() + " holds two decoy portals: " + other.side() + " and " + name);
+        return new Decoy(name, rect, new Vector2(start.x, start.y), longRoom, index, back);
+    }
+
     private static String tale(TiledObject marker) {
         String tale = marker.prop("tale", "");
         if (!tale.isEmpty() && !TALE_WITCH.equals(tale) && !TALE_FIRE.equals(tale))
@@ -203,21 +156,13 @@ public final class RoomLayout {
         return null;
     }
     public boolean isSide(int index) { return index >= linearCount; }
-    /** The room of {@code map} that holds the middle of one of its objects; an object in no room fails the load. */
-    int owner(TiledObject object, TiledMapData map) {
-        float x = object.x + object.width / 2, y = object.y + object.height / 2;
-        for (int i = 0; i < rooms.size(); i++) {
-            if (maps.get(i) != map) continue;
-            Rectangle b = rooms.get(i).bounds;
-            if (x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height) return i;
-        }
-        throw new IllegalArgumentException("Object outside rooms: " + object.id + (map.path.isEmpty() ? "" : " in " + map.path));
-    }
     static Rectangle rect(TiledObject o) { return new Rectangle(o.x, o.y, o.width, o.height); }
-    private static TiledObject matching(TiledMapData map, String type, String name, boolean required) {
-        List<TiledObject> matches = map.layer(MARKERS).stream().filter(o -> type.equals(o.type) && name.equals(o.name)).toList();
-        if (matches.size() > 1 || (required && matches.isEmpty()))
-            throw new IllegalArgumentException("Expected one " + type + " for " + name);
-        return matches.isEmpty() ? null : matches.get(0);
+    private static List<TiledObject> all(TiledMapData map, String type, String name) {
+        return map.layer(MARKERS).stream().filter(o -> type.equals(o.type) && name.equals(o.name)).toList();
+    }
+    private static TiledObject matching(TiledMapData map, String type, String name) {
+        List<TiledObject> matches = all(map, type, name);
+        if (matches.size() != 1) throw new IllegalArgumentException("Expected one " + type + " for " + name);
+        return matches.get(0);
     }
 }

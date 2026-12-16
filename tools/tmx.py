@@ -1,15 +1,13 @@
-"""Which maps make a level, for the Python tools (#977).
+"""Which maps make a level, for the Python tools (D286).
 
-A tool that needs "the rooms of a level" or "every shipped map" asks here, so converting a level changes the maps and no tool. Reading
-inside a map stays with `xml.etree` in each tool; this module reads only what the two layouts make different. Standard library only.
+A tool that needs "the rooms of a level" or "every shipped map" asks here. Reading inside a map stays with `xml.etree` in each tool. Standard
+library only.
 
-* Today a level is one `assets/tiles/<level>.tmx` with several `Room` and `SideRoom` markers.
-* Later it is a list `assets/tiles/<level>.level` (lines `property <name> <value>` and `room <name>`, in play order) with one
-  `assets/tiles/<world>/<room>.tmx` per room from x 0. A cave is not listed but named by the `DecoyPortal` of its room, and the distant
-  layers of the world are `assets/tiles/<world>/backdrop.tmx`, a map no level lists (`backdrop`).
+A level is the list `assets/tiles/<level>.level` (lines `property <name> <value>` and `room <name>`, in play order) with one
+`assets/tiles/<world>/<room>.tmx` per room from x 0. A cave is not listed but named by the `DecoyPortal` of its room, and the distant layers
+of the world are `assets/tiles/<world>/backdrop.tmx`, a map no level lists (`backdrop`).
 
-Both layouts can stand side by side, one level each, so levels convert one at a time. Every error names the file and the line or room;
-`LayoutError` ends a tool with that message.
+Every error names the file and the line or room; `LayoutError` ends a tool with that message.
 """
 import functools
 import re
@@ -32,7 +30,7 @@ PROPERTIES = {'healerBeforeBoss': (re.compile('true|false'), 'is true or false')
 
 
 class LayoutError(SystemExit):
-    """A level's files do not make a level: both layouts or neither, a missing map, a room name used twice, a bad list. A tool that does not
+    """A level's files do not make a level: no list, a missing map, a room name used twice, a bad list. A tool that does not
     catch it ends with the message and exit code 1, without a traceback."""
 
 
@@ -77,11 +75,6 @@ def _read_room_file(path, _changed, _size):
             [int(o.get('id', 0)) for g in groups for o in g.findall('object')])
 
 
-@functools.lru_cache(maxsize=None)
-def _map_properties(path, _changed, _size):
-    return tuple((p.get('name'), p.get('value', '')) for p in ET.parse(path).getroot().findall('properties/property'))
-
-
 def check_property(name, value, where):
     """LayoutError, as the game refuses the level, for a property a level has not or a value it cannot have."""
     if name not in PROPERTIES:
@@ -101,20 +94,17 @@ def _check_room(path, room, kind, where):
             raise LayoutError(f"{where}: {path.name} needs one {marker} named '{room}', found {found.count((marker, room))}")
 
 
-def _check_ids(rooms, name):
-    """No two rooms of a listed level share an object id: a save names an object by its id alone until it names the room too (#977)."""
-    owner = {}
-    for _, path in rooms:
-        for ident in _room_file(path)[1]:
-            if ident in owner:
-                raise LayoutError(f"level '{name}': the object id {ident} of {path.name} is " + ('used twice in it' if owner[ident] == path else f'also in {owner[ident].name}')
-                                  + '; give one of the two an id no room of the level uses')
-            owner[ident] = path
+def _check_ids(path, where):
+    """No object id is used twice in a room: a save names an object by its room and its id. Two rooms may share one."""
+    ids = _room_file(path)[1]
+    twice = sorted({ident for ident in ids if ids.count(ident) > 1})
+    if twice:
+        raise LayoutError(f'{where}: {path.name} uses the object id {twice[0]} twice')
 
 
 def backdrop(root):
-    """The root of the world's distant layers behind a room with its own map, its `background` and `wind`; None for a long map, which holds
-    them itself. The room sees it from its `backdropx`."""
+    """The root of the world's distant layers behind a room, with their `background` and `wind`; None beside a fixture that has none. The room
+    sees it from its `backdropx`."""
     path = folder(root) / f'{BACKDROP}.tmx'
     if not path.exists():
         return None
@@ -128,7 +118,7 @@ def _backdrop(path, _changed, _size):
 
 
 def backdrop_x(root):
-    """Where in the backdrop a room's map starts (0 for a long map)."""
+    """Where in the backdrop a room's map starts."""
     found = root.find("properties/property[@name='backdropx']")
     return 0 if found is None else int(found.get('value'))
 
@@ -140,71 +130,63 @@ def is_cave(root):
 
 
 def level_names(tiles=TILES):
-    """The names of the levels: a `.tmx` or a `.level` beside the tilesets (not a room map in a world folder)."""
-    return sorted({p.stem for pattern in ('*.tmx', '*.level') for p in Path(tiles).glob(pattern)})
+    """The names of the levels: the lists beside the tilesets."""
+    return sorted(p.stem for p in Path(tiles).glob('*.level'))
 
 
 def world(name):
     """The folder of a level's room maps: its name without the number (`forest-1` is in `forest`). The game, which cannot list folders, looks there."""
-    return name.rpartition('-')[0] or name
+    return re.sub(r'-\d+$', '', name)
 
 
 def level(name, tiles=TILES):
-    """[(room name, path of its map)] of a level in play order, a cave after the room whose DecoyPortal names it. Errors: both layouts or
-    neither, a bad list line or property, a list without a room, a listed or portal-named map that is missing, a room map without its
-    markers, a room name used twice, an object id in two room maps: what the game refuses (LevelPlan.java)."""
+    """[(room name, path of its map)] of a level in play order, a cave after the room whose DecoyPortal names it. Errors, as the game refuses
+    them (LevelPlan.java): no list, a bad list line or property, a list without a room, a listed or portal-named map that is missing, a room map
+    without its markers, a room name used twice, an object id used twice in a map."""
     tiles = Path(tiles)
-    long_map, listed = tiles / f'{name}.tmx', tiles / f'{name}.level'
-    if long_map.exists() == listed.exists():
-        raise LayoutError(f"level '{name}': expected one of {long_map.name} and {listed.name} in {tiles}")
-    if long_map.exists():
-        found = [(room, long_map) for kind, room in markers(long_map) if kind in ROOM_KINDS]
-        stat = long_map.stat()
-        for key, value in _map_properties(long_map, stat.st_mtime_ns, stat.st_size):
-            if key in PROPERTIES:
-                check_property(key, value, long_map.name)
-    else:
-        found, kinds, properties = [], [], set()
-        for number, line in enumerate(listed.read_text(encoding='utf-8').splitlines(), 1):
-            words = line.split()
-            where = f'{listed.name}:{number}'
-            if not words or words[0].startswith('#'):
-                continue
-            if words[0] == 'property' and len(words) > 2:
-                check_property(words[1], line.split(None, 2)[2].strip(), where)
-                if words[1] in properties:
-                    raise LayoutError(f'{where}: the property {words[1]} is set twice')
-                properties.add(words[1])
-                continue
-            if words[0] != 'room' or len(words) != 2:
-                raise LayoutError(f"{listed.name}:{number}: expected 'property <name> <value>' or 'room <name>', found {line!r}")
-            path = tiles / world(name) / f'{words[1]}.tmx'
-            if not path.exists():
-                raise LayoutError(f"{listed.name}:{number}: room '{words[1]}' is listed but {world(name)}/{path.name} does not exist")
-            found.append((words[1], path))
-            kinds.append('Room')
-            for kind, cave in markers(path):
-                if kind == 'DecoyPortal':
-                    found.append((cave, path.with_name(cave + '.tmx')))
-                    kinds.append('SideRoom')
-        if not found:
-            raise LayoutError(f'{listed.name} lists no room')
+    listed = tiles / f'{name}.level'
+    if not listed.exists():
+        raise LayoutError(f"level '{name}': there is no {listed.name} in {tiles}")
+    found, kinds, properties = [], [], set()
+    for number, line in enumerate(listed.read_text(encoding='utf-8').splitlines(), 1):
+        words = line.split()
+        where = f'{listed.name}:{number}'
+        if not words or words[0].startswith('#'):
+            continue
+        if words[0] == 'property' and len(words) > 2:
+            check_property(words[1], line.split(None, 2)[2].strip(), where)
+            if words[1] in properties:
+                raise LayoutError(f'{where}: the property {words[1]} is set twice')
+            properties.add(words[1])
+            continue
+        if words[0] != 'room' or len(words) != 2:
+            raise LayoutError(f"{where}: expected 'property <name> <value>' or 'room <name>', found {line!r}")
+        path = tiles / world(name) / f'{words[1]}.tmx'
+        if not path.exists():
+            raise LayoutError(f"{where}: room '{words[1]}' is listed but {world(name)}/{path.name} does not exist")
+        found.append((words[1], path))
+        kinds.append('Room')
+        for kind, cave in markers(path):
+            if kind == 'DecoyPortal':
+                found.append((cave, path.with_name(cave + '.tmx')))
+                kinds.append('SideRoom')
+    if not found:
+        raise LayoutError(f'{listed.name} lists no room')
     names = [room for room, _ in found]
     twice = sorted({room for room in names if names.count(room) > 1})
     if twice:
         raise LayoutError(f"level '{name}': room name {twice[0]!r} is used twice")
-    if not long_map.exists():
-        for (room, path), kind in zip(found, kinds, strict=True):
-            if not path.exists():
-                raise LayoutError(f"level '{name}': no map {path.name} for '{room}', named by a DecoyPortal")
-            _check_room(path, room, kind, f"level '{name}'")
-        _check_ids(found, name)
+    for (room, path), kind in zip(found, kinds, strict=True):
+        if not path.exists():
+            raise LayoutError(f"level '{name}': no map {path.name} for '{room}', named by a DecoyPortal")
+        _check_room(path, room, kind, f"level '{name}'")
+        _check_ids(path, f"level '{name}'")
     return found
 
 
 def level_maps(name, tiles=TILES):
-    """The files of a level's rooms and caves, each once, in play order."""
-    return list(dict.fromkeys(path for _, path in level(name, tiles)))
+    """The files of a level's rooms and caves, in play order."""
+    return [path for _, path in level(name, tiles)]
 
 
 def room_file(room, tiles=TILES):
@@ -217,8 +199,7 @@ def room_file(room, tiles=TILES):
 
 
 def level_name(path, tiles=TILES):
-    """The level a map belongs to: its own name beside the tilesets, the level that lists it in a world folder, and for a map that is
-    neither (a fixture of a test) its stem."""
+    """The level a map belongs to: the one that lists it or its portal's room, and for any other map (a fixture of a test) its stem."""
     path, tiles = Path(path).resolve(), Path(tiles).resolve()
     if path.parent.parent == tiles:
         for name in level_names(tiles):
@@ -228,23 +209,19 @@ def level_name(path, tiles=TILES):
 
 
 def map_files(tiles=TILES):
-    """Every map that carries rooms: the long maps beside the tilesets, then each world's room maps (its backdrop is not one)."""
-    return sorted(Path(tiles).glob('*.tmx')) + sorted(p for p in Path(tiles).glob('*/*.tmx') if p.stem != BACKDROP)
+    """Every room and cave map of the worlds (a backdrop is not one)."""
+    return sorted(p for p in Path(tiles).glob('*/*.tmx') if p.stem != BACKDROP)
 
 
 def is_shipped(path, tiles=TILES):
-    """Is the map one of the game's (beside the tilesets or in a world folder), not a fixture of a test?"""
-    path, tiles = Path(path).resolve(), Path(tiles).resolve()
-    return path.parent == tiles or path.parent.parent == tiles
-
-
-def is_room_map(path, tiles=None):
-    """Is the map one room or cave of a level that is a list of rooms? Such a map lies in a world folder; any other holds a whole level."""
-    return Path(path).resolve().parent.parent == Path(tiles or TILES).resolve()
+    """Is the map one of the game's (in a world folder), not a fixture of a test?"""
+    return Path(path).resolve().parent.parent == Path(tiles).resolve()
 
 
 def check_layout(tiles=TILES):
-    """LayoutError for what no single level shows: a room map that nothing names, and a room name used in two levels."""
+    """LayoutError for what no single level shows: a map beside the lists, a room map that nothing names, and a room name used in two levels."""
+    for path in Path(tiles).glob('*.tmx'):
+        raise LayoutError(f'{path}: a map lies in the folder of its world, beside the lists the game never looks for one')
     owner, named = {}, set()
     for name in level_names(tiles):
         for room, path in level(name, tiles):

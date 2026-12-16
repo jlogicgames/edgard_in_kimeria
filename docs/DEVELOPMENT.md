@@ -343,11 +343,11 @@ instead of libGDX's `gdx-tiled` extension, specifically to avoid that extension'
 row-flipping (which assumes the same Y-up convention) and keep tile/object coordinates
 identical to the source file.
 
-**How a level loads (D286, [#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).** `world.LevelPlan` reads `tiles/<level>.level` and the maps it names (a cave through its room's `DecoyPortal`), or one long
-`tiles/<level>.tmx` for a level that is not converted. `RoomLayout` holds the rooms with their bounds, entrances and exits, and `RoomMap` is one room with its own objects:
-checks, spawning and collisions read a room only through it. `Level` works in the current room's coordinates. Rooms with their own map overlap there, so never look for an object's
-room by its x across a level. All maps of a level load together; an unknown property, a missing map, a room named twice or a cave without rock fails the load and names the line.
-A room with its own map kills in a strip 16 px under its bottom edge, so it has no `Deadline`.
+**How a level loads (D286, [#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).** `world.LevelPlan` reads `tiles/<level>.level` and the maps it names (a cave through its room's `DecoyPortal`); there is no other way to load a level.
+`RoomLayout` holds the rooms with their bounds, entrances and exits, and `RoomMap` is one room's map: checks, spawning and collisions read a room only through it. `Level` works in the
+current room's coordinates. Rooms overlap there, so never look for an object's room by its x across a level, and never name an object by its id alone: `RoomObject` is a room's name and
+an id, and it is what the kept pickups, the killed monsters, the inventory and the save use. All maps of a level load together; an unknown property, a missing map, a room named twice, an
+object of an unknown type or a cave without rock fails the load and names the line or the object, on the web too. A room kills in a strip 16 px under its bottom edge.
 
 The hero's body is 14x28 at offset (17, 20) in his 48x48 box, bottom on the floor line; its size, run speed, gravity and jump
 are constants of `Player` ([D166](DECISIONS.md#d166-the-heros-body-is-1428-and-he-runs-and-jumps-in-proportion-705-2026-11-28-amends-d79-d98-d151-d154)), mirrored by `tools/check_tiled_links.py` and `tools/parallax_mock.py`. The monsters keep `GravityBody`'s values.
@@ -377,20 +377,19 @@ camera), and a factor of 1 draws exactly on the play layer. Clouds add an accumu
 factor-0 layer. A room change moves the foreground's origin: `RoomFade` hides the jump; map-wide layers hold their place while the rooms share a floor camera top (all forest rooms do). The clouds run on game time (`Level.update`), so they stop in the pause and the fades. A group's `y` is in map coordinates and the group must be named `foreground-<room name>` or `foreground-near-<room name>` with `roomx` = that room's x (checked at load). Nothing allocates per frame (index loops, regions
 resolved at load; `AllocationBudgetTest.forest1ParallaxLayersAndForeground`).
 
-`tools/parallax_game.py` installs the exported layers into `assets/` and the forest maps; in a room's own map it keeps the foreground, the floor decor and every tile that is already right (`--floor <room>` lays the decor anew) (idempotent, tested by `test_parallax_game.py`;
-it also retiles each play layer: no seam where two rooms' floors meet, D112; a cave side room, D209, gets its rock layers, bare-stone floor and ceiling tiles instead of a foreground, `tools/cave_rooms.py`);
+`tools/parallax_game.py` installs the exported layers into `assets/` and lays the drawn layers of each room map over its collisions; it keeps the foreground, the floor decor and every tile that is already right (`--floor <room>` lays the decor anew) (idempotent, tested by `test_parallax_game.py`;
+it also retiles each play layer, D112; a cave, D209, gets its rock layers, bare-stone floor and ceiling tiles instead of a foreground, `tools/cave_rooms.py`);
 `python3 tools/parallax_mock.py --check --game` checks the foreground of every room that has one against the map's objects
-(`validateParallax`), and the middle of every long room (D153). Every forest map has the layers; every room of the three forest maps
-has a foreground, except the cave side rooms.
+(`validateParallax`), and the middle of every long room (D153). Every room has a foreground, except the caves.
 
 **Which maps make a level, for the tools ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).** `tools/tmx.py` (standard library) is the one place that
-knows how a level is stored, so converting a level changes its maps and no tool. `tmx.level(name)` gives `[(room, map path)]` in play order in
-both layouts: one `assets/tiles/<level>.tmx` with `Room` and `SideRoom` markers (`forest-1`, `forest-3` and `forest-4`), or a list `assets/tiles/<level>.level` (`property <name> <value>`
-and `room <name>` lines in play order) with one `assets/tiles/<world>/<room>.tmx` per room from x 0, a cave named by the `DecoyPortal` of its room and the
-distant layers in `<world>/backdrop.tmx`. Around it: `level_names`, `level_maps`, `room_file`, `level_name(path)` (the level a map belongs to), `map_files`,
+knows how a level is stored. `tmx.level(name)` gives `[(room, map path)]` in play order from `assets/tiles/<level>.level` (`property <name> <value>`
+and `room <name>` lines), one `assets/tiles/<world>/<room>.tmx` per room from x 0, a cave named by the `DecoyPortal` of its room; the
+distant layers are `<world>/backdrop.tmx`. Around it: `level_names`, `level_maps`, `room_file`, `level_name(path)` (the level a map belongs to), `map_files`,
 `is_shipped`, `read` (a root that remembers its folder, which its tileset sources are relative to) and `check_layout()`, which `check_tiled_links.py` runs
-and which fails both layouts for one level, a listed map that is missing, a map no list or portal names and a room name used twice. The tools read inside
-a map with `xml.etree` as before and ask `tmx` for the maps. `test_tmx.py` holds for any mix of converted and unconverted levels.
+and which fails a listed map that is missing, a map no list or portal names, a map beside the lists and a room name used twice. The tools read inside
+a map with `xml.etree` and ask `tmx` for the maps. The Java tests do the same through `testsupport.LevelMaps`; a test map of one room (`<name>.tmx` of the test resources) is served as a level of one room by
+`testsupport.FixtureFiles`, several rooms are a list and a folder there too.
 
 ### Wind and leaf glints ([#593](https://github.com/jlogicgames/edgard_in_kimeria/issues/593))
 
@@ -461,7 +460,7 @@ parts that shape the code:
   builds a player and a level from it, and `Continue` and `New Game` are just two ways of
   producing a `StartData`: `New Game` uses `StartData.newGame()`, `Continue` uses the saved one.
 - **Saved progress** lives in the same libGDX `Preferences` file as settings
-  (`Settings.PREFS_NAME`), under `Settings.KEY_NEXT_LEVEL`, managed by `SavedProgress`: the level to play, the room last entered with what is secured there
+  (`Settings.PREFS_NAME`), under `Settings.KEY_NEXT_LEVEL`, managed by `SavedProgress` (a save whose `level-order` is not `Settings.LEVEL_ORDER` is no save, D286): the level to play, the room last entered with what is secured there
   (`RoomSave` under `Settings.KEY_ROOM_SAVE`, written by `KimeriaGame.saveRoom` at every room entry, [D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)), plus the told spreads of the tale as a bitmask over `ui.TaleSpreads` under `Settings.KEY_TALE_UNLOCKED`
   (#775, D191; written in the same flush by `save(index, taleMask)`, cleared with the run, a legacy save shows the opening), and no death count (the child's page counts deaths per room in memory, D276; `Settings.KEY_RUN_DEATHS` is a legacy key that a New Game's clear removes). The lore pages the run holds (#777, D199) are the bits of that mask for the six page entries (`TaleSpreads.PAGES_MASK`); the reader ("Tale so far") draws the whole book from that mask, six spreads of two leaves, a leaf whose bit is not set as a torn-out leaf ([D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199); the save format is unchanged and the mask keeps its bits, gaining bit 8 for the forest chapter, `TaleSpreads.FOREST_CHAPTER`, set when its seam opens and, when restoring, read off the flag `forest-chapter-told` by `KimeriaGame.chapterBits` so a run saved before the book listed it shows it held; a later chapter registers as D200 says, [#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805)), and where it opens is session memory in `KimeriaGame.taleSpread`, never saved (the first unread page's spread, else the spread last left; reset by New Game and by a released game); the pages already read are a second key, `Settings.KEY_PAGES_READ` (`pages-read`), written in the same flush by `save(index, taleMask, pagesRead)` and cleared with the run. In play the pages are in `ArtifactInventory` (`collectPage`, `pagesMask`, `securedPagesMask`), the same provisional and kept sets as the ingredients, so a death before a checkpoint loses them (D26); a Continue restores them with `restorePages`. The save is written automatically when a level is completed (no manual save), never mid-level except for one optional key,
   `Settings.KEY_SIDE_TRIP` (`side-trip`, `"<level index>:<side room name>"`, [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)): `SavedProgress.setSideTrip` writes it when the hero goes into a side room and `clearSideTrip` removes it when he comes out, and `save`, `clear`, Restart Level and the level load that used it remove it too; `SavedProgress.sideTrip()` returns the side room only for the saved next level, so a Continue opens that level in the long room beside the decoy, and an old save, a stale or a malformed value Continues at the level's first room as before (a side trip in the first level of a new run, or a second quit after a Continue has spent the mark, has no mark to continue from; kept as it is, accepted by the author 2026-12-06, [#860](https://github.com/jlogicgames/edgard_in_kimeria/issues/860))

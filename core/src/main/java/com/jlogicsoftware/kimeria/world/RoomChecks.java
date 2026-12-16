@@ -60,6 +60,10 @@ final class RoomChecks {
         "HangingVine", "ThornVine", "HangingHive", "Deadfall");
     /** The boss's marker is its frame's top left; its feet stand {@value} px under it. */
     private static final float BOSS_FEET_BELOW_MARKER = 32;
+    /** What a room spawns with nothing to check here; any other type fails the load, or a mistyped trap would silently be missing. */
+    private static final Set<String> UNCHECKED_TYPES = Set.of("Player", "Collectable", "FireballRefill", "Bat", "RedMob", "YellowMob", "Bomb", "Torch", "Stone", "CarryableTorch",
+        "Actionable", "Ladder", "Escalator", "BossLift", "Decor", "HangingVine");
+    private static final Set<String> COLLISION_TYPES = Set.of("", "Platform", "QuickSand", "Wall");
     /** A check builds its trap for nobody: no hero stands in a room that is only being read. */
     private static final Supplier<Rectangle> NOBODY = () -> null;
 
@@ -92,6 +96,7 @@ final class RoomChecks {
     /** Every check of the room. */
     void run() {
         portalStarts();
+        for (TiledObject o : collisions) if (!COLLISION_TYPES.contains(o.type)) require(o, "unknown collision type");
         for (TiledObject o : spawns) check(o);
         ladderClearance();
         gatedExit();
@@ -125,7 +130,8 @@ final class RoomChecks {
             case "Wolf" -> wolf(o); // D115
             case "Owl" -> owl(o); // D250
             case "Trigger" -> trigger(o);
-            default -> { }
+            case "Checkpoint" -> { if (o != map.checkpoint) require(o, "no map holds one: the exit of the last room ends the level"); }
+            default -> { if (!UNCHECKED_TYPES.contains(o.type)) require(o, "unknown object type"); }
         }
     }
 
@@ -350,13 +356,14 @@ final class RoomChecks {
      */
     BossArena bossArena(TiledObject o) {
         BossArena arena = BossArena.of(bounds, o.y + BOSS_FEET_BELOW_MARKER, room.entrance().x, Player.BOX_SIZE,
-            map.victoryPortalX(), RoomMap.VICTORY_PORTAL_WIDTH, collisions);
+            map.levelEnd.x, RoomMap.VICTORY_PORTAL_WIDTH, collisions);
         arena.seenFrom(cameraTop());
         return arena;
     }
 
     /** The boss's arena (D157) and the places its beetles come out of (D175). */
     private void boss(TiledObject o) {
+        if (map.levelEnd == null) require(o, "stands in a room that is not the last of its level");
         List<Rectangle> blockers = new ArrayList<>(floors), platforms = map.boxes(RoomMap.COLLISIONS, c -> "Platform".equals(c.type));
         for (TiledObject lift : spawns)
             if ("BossLift".equals(lift.type)) {

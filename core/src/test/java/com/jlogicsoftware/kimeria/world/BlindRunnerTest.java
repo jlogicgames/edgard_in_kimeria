@@ -53,7 +53,7 @@ class BlindRunnerTest {
     private static final String REPORT_FILE = "build/reports/blind-runner.txt";
     /** Object types that cannot hurt the hero or are not objects of the room's play: everything else counts as a threat in the report. */
     private static final Set<String> HARMLESS = Set.of("Decor", "Wall", "Platform", "Room", "RoomStart", "RoomExit", "Hint", "Collectable",
-        "FallingPlatform", "Trigger", "Torch", "Stone", "Escalator", "Ladder", "FireballRefill", "Player", "Deadline", "Checkpoint",
+        "FallingPlatform", "Trigger", "Torch", "Stone", "Escalator", "Ladder", "FireballRefill", "Player",
         "Actionable", "SideRoom", "ReturnPortal", "DecoyStart", "DecoyPortal", "BossLift", "HoneyFungus", "HangingVine");
 
     /** Passes of {@value #RUNS} allowed per level (D219, D228); a level absent here fails the test. */

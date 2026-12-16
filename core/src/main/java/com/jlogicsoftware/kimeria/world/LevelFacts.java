@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.RoomObject;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
@@ -17,16 +18,16 @@ import java.util.Set;
  * boss's room. What the run has taken of it is the {@link Level}'s. A pickup in a cave counts for the room that holds the cave's portal.
  */
 public final class LevelFacts {
-    /** What a level may set, in its list or as map properties of a long map. */
+    /** What a level may set, in its list. */
     static final String HEALER = "healerBeforeBoss", INGREDIENTS = "ingredients", COIN_PRICE = "coinPrice";
 
-    private record Pickup(int id, ItemType type, int room) { }
+    private record Pickup(RoomObject at, ItemType type, int room) { }
 
     private final List<Pickup> pickups = new ArrayList<>();
     /** The main route's rooms, in play order. */
     private final List<String> route = new ArrayList<>();
-    /** The ids of the coins and of the lore pages (D274), the caves' among them. */
-    public final Set<Integer> coins, pages;
+    /** The coins and the lore pages (D274), the caves' among them. */
+    public final Set<RoomObject> coins, pages;
     /** The artifacts of the healer's recipe, the level's {@code ingredients}, e.g. "BAT,MUSHROOM"; a mistyped name fails the load. */
     public final Set<ItemType> ingredients;
     /** What the healer asks in coins, the level's {@code coinPrice} (D227); 0 in a level that sells no elixir. */
@@ -44,12 +45,12 @@ public final class LevelFacts {
             for (TiledObject o : room.layer(RoomMap.SPAWN_POINTS)) {
                 if ("Boss".equals(o.type) && boss < 0) boss = i;
                 if ("Collectable".equals(o.type))
-                    pickups.add(new Pickup(o.id, ItemType.fromMapName(o.name), room.decoyTo == null ? i : room.decoyTo.longRoom()));
+                    pickups.add(new Pickup(new RoomObject(room.room.id(), o.id), ItemType.fromMapName(o.name), room.decoyTo == null ? i : room.decoyTo.longRoom()));
             }
         }
         bossRoom = boss;
-        coins = ids(ItemType.COIN);
-        pages = ids(ItemType.PAGE);
+        coins = all(ItemType.COIN);
+        pages = all(ItemType.PAGE);
         ingredients = Collections.unmodifiableSet(recipe(plan.properties.getOrDefault(INGREDIENTS, "")));
         coinPrice = price(plan.properties.getOrDefault(COIN_PRICE, "0"));
         healerBeforeBoss = yes(plan.properties.getOrDefault(HEALER, "false"));
@@ -91,10 +92,10 @@ public final class LevelFacts {
     /** The facts of a level that is not being played; reads its maps and drops them. */
     public static LevelFacts load(Assets assets, String levelName) { return new LevelFacts(LevelPlan.load(assets, levelName)); }
 
-    private Set<Integer> ids(ItemType type) {
-        Set<Integer> ids = new HashSet<>();
-        for (Pickup p : pickups) if (p.type == type) ids.add(p.id);
-        return Collections.unmodifiableSet(ids);
+    private Set<RoomObject> all(ItemType type) {
+        Set<RoomObject> all = new HashSet<>();
+        for (Pickup p : pickups) if (p.type == type) all.add(p.at);
+        return Collections.unmodifiableSet(all);
     }
 
     /** The room before the boss's, where the healer waits at its exit; 0 in a level with none. */
@@ -107,12 +108,12 @@ public final class LevelFacts {
      * The last room of the route from which, going on to the end of the level, every type in {@code lacking} and {@code coinsWanted} coins still lie untaken
      * (#959); -1 when there is none.
      */
-    int lastRoomWith(Set<ItemType> lacking, int coinsWanted, Set<Integer> taken) {
+    int lastRoomWith(Set<ItemType> lacking, int coinsWanted, Set<RoomObject> taken) {
         Set<ItemType> found = EnumSet.noneOf(ItemType.class);
         int coinsFound = 0;
         for (int room = route.size() - 1; room >= 0; room--) {
             for (Pickup p : pickups) {
-                if (p.room != room || taken.contains(p.id)) continue;
+                if (p.room != room || taken.contains(p.at)) continue;
                 if (p.type == ItemType.COIN) coinsFound++; else if (lacking.contains(p.type)) found.add(p.type);
             }
             if (found.containsAll(lacking) && coinsFound >= coinsWanted) return room;
@@ -121,10 +122,10 @@ public final class LevelFacts {
     }
 
     /** How many coins not in {@code taken} each room of the route holds, in play order, for the way back across levels (#959). */
-    public LinkedHashMap<String, Integer> untakenCoinRooms(Set<Integer> taken) {
+    public LinkedHashMap<String, Integer> untakenCoinRooms(Set<RoomObject> taken) {
         LinkedHashMap<String, Integer> rooms = new LinkedHashMap<>();
         for (String room : route) rooms.put(room, 0);
-        for (Pickup p : pickups) if (p.type == ItemType.COIN && !taken.contains(p.id)) rooms.merge(route.get(p.room), 1, Integer::sum);
+        for (Pickup p : pickups) if (p.type == ItemType.COIN && !taken.contains(p.at)) rooms.merge(route.get(p.room), 1, Integer::sum);
         return rooms;
     }
 }

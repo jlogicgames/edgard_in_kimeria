@@ -211,7 +211,7 @@ class Scene:
         self.root = ET.parse(source).getroot()
         self.game = False
         self.origin = 0   # GameScene: the room's x in the map, added to the room-relative camera for map-wide layers
-        self.backdrop, self.backdrop_x = None, 0   # GameScene of a room with its own map: the world's distant layers and where in them it starts
+        self.backdrop, self.backdrop_x = None, 0   # GameScene: the world's distant layers and where in them it starts
         box = next(o for o in self.root.iter('object') if o.get('type') in ROOM_TYPES and o.get('name') == room)
         self.x, self.width = int(float(box.get('x'))), int(float(box.get('width')))
         self.play_columns = self.width // TILE
@@ -230,17 +230,15 @@ def room_cameras(width):
 
 
 class GameScene(Scene):
-    """A room of the game map itself (a room map such as `assets/tiles/forest/forest-1-traps.tmx`), checked over the layers the game draws: the map-wide scenery
-    layers, the Background and the room's own foreground group (`foreground-<room>`, `roomx` the room's x, objects relative to
-    the room). The camera of the checks stays room-relative; map-wide layers are shifted by the room's x (`origin`). A room with its own
-    map (#977) takes the distant layers from its world's `backdrop.tmx`."""
+    """A room of the game map itself (a room map such as `assets/tiles/forest/forest-1-traps.tmx`), checked over the layers the game draws: its world's distant layers (`backdrop.tmx`), its own
+    scenery layers, the Background and the room's own foreground group (`foreground-<room>`, `roomx` the room's x, objects relative to
+    the room). The camera of the checks stays room-relative; the map's layers are shifted by the room's x (`origin`)."""
 
     def __init__(self, source, room):
         super().__init__(source, room, source, None, (), {})
         self.game, self.origin = True, self.x
         self.root = tmx.read(source)
-        if tmx.backdrop(self.root) is not None:
-            self.backdrop, self.backdrop_x = source.with_name(f'{tmx.BACKDROP}.tmx'), tmx.backdrop_x(self.root)
+        self.backdrop, self.backdrop_x = source.with_name(f'{tmx.BACKDROP}.tmx'), tmx.backdrop_x(self.root)
 
 
 def game_scenes():

@@ -661,7 +661,7 @@ class KimeriaGameRoomSaveTest {
 
     @Test void anIngredientOfAnEarlierLevelCountsAndSurvivesTheQuit() throws Exception {
         startAt(FOREST_1);
-        game.artifacts().collect("forest-1", 1, ItemType.MUSHROOM);
+        game.artifacts().collect("forest-1", new RoomObject("forest-1-mob", 1), ItemType.MUSHROOM);
         level().keepPickups();
         game.loadNextLevel();
         quitAndContinue();
@@ -673,7 +673,7 @@ class KimeriaGameRoomSaveTest {
 
     @Test void restartLevelFindsAnEarlierLevelsIngredientAgainAfterItWasPaidAndTheGameQuit() throws Exception {
         startAt(FOREST_1);
-        game.artifacts().collect("forest-1", 1, ItemType.MUSHROOM);
+        game.artifacts().collect("forest-1", new RoomObject("forest-1-mob", 1), ItemType.MUSHROOM);
         level().keepPickups();
         game.loadNextLevel();
         call("loadLevel");
@@ -724,202 +724,39 @@ class KimeriaGameRoomSaveTest {
         assertFalse(prefs.contains(Settings.KEY_ROOM_SAVE));
     }
 
-    // ---- D243: a save written before forest-2 was split, and before the boss, the healer and the ingredients left forest-3 for forest-4 ----
+    // ---- D286: a save of a form before this one is no save ----
 
-    /** A save as the build before the split wrote it: level index 2, the room in forest-2. */
-    private void oldSave(String room, int coins, boolean elixir, Set<Integer> taken, Set<Integer> defeated, List<ArtifactInventory.Pickup> pickups) {
-        progress.save(FOREST_2, 0, 0, new RoomSave("forest-2", room, 1, coins, 2, 1, true, elixir, taken, defeated, pickups));
-        assertEquals(FOREST_2, prefs.getInteger(Settings.KEY_NEXT_LEVEL));
-    }
-
-    private static final ArtifactInventory.Pickup OLD_BAT = new ArtifactInventory.Pickup("forest-2", 94, ItemType.BAT),
-        OLD_MUSHROOM = new ArtifactInventory.Pickup("forest-2", 95, ItemType.MUSHROOM), OLD_PAGE = new ArtifactInventory.Pickup("forest-2", 1767, ItemType.PAGE, 4);
-
-    @Test void anOldSaveInAMovedRoomContinuesInForestThreeInThatRoomWithWhatItHeld() throws Exception {
-        for (String room : List.of("forest-glade", "forest-ridge", "forest-copse", "forest-fork")) {
-            oldSave(room, 5, false, Set.of(39, 87, 96), Set.of(193), List.of(OLD_BAT, OLD_PAGE));
-            for (int i = 0; i < 2; i++) { // the second time from the save that Continue itself wrote
-                quitAndContinue();
-                assertEquals(FOREST_3, get("currentLevelIndex"), room);
-                assertEquals("forest-3", level().name);
-                assertEquals(room, room());
-                assertEquals(FOREST_3, prefs.getInteger(Settings.KEY_NEXT_LEVEL), "written anew as a forest-3 save");
-                assertEquals(5, game.coinsCollected());
-                assertEquals(1, stock().count());
-                assertTrue(level().healerMet());
-                assertTrue(game.artifacts().hasIngredient(ItemType.BAT));
-                assertEquals(1 << 3, game.artifacts().pagesMask(), "the page of forest-2");
-                assertTrue(collectables(ItemType.BAT).isEmpty(), "forest-3 holds no Bat");
-                assertEquals(1, level().forestCoinsSecured(), "one of the copse den's three (the fourth id, 87, no longer lies on the map)");
-            }
-            assertTrue(game.artifacts().secured().contains(new ArtifactInventory.Pickup("forest-4", 94, ItemType.BAT)), "the Bat is the one of forest-4 now, found");
-            call("restartLevel");
-            play();
-            assertEquals("forest-nest", room());
-            assertEquals(3, game.coinsCollected(), "the level's start holds all but the two coins that lie in forest-3 again");
-            assertEquals(2, stock().count());
-            assertTrue(game.artifacts().hasIngredient(ItemType.BAT), "the Bat belongs to forest-4, whose own Restart Level gives it back");
-            assertEquals(1 << 3, game.artifacts().pagesMask());
-            prefs.clear(); prefs.flush(); boot();
-        }
-    }
-
-    /** The boss room, the healer and the two ingredients left forest-3 for forest-4: a save in the boss room, from before either split, continues there. */
-    @Test void anOldSaveInTheBossRoomContinuesInForestFourWithTheSavesItHeld() throws Exception {
-        oldSave("forest-boss", 5, false, Set.of(39, 87, 96), Set.of(193), List.of(OLD_BAT, OLD_MUSHROOM, OLD_PAGE));
-        for (int i = 0; i < 2; i++) { // the second time from the save that Continue itself wrote
-            quitAndContinue();
-            assertEquals(FOREST_4, get("currentLevelIndex"));
-            assertEquals("forest-4", level().name);
-            assertEquals("forest-boss", room());
-            assertEquals(FOREST_4, prefs.getInteger(Settings.KEY_NEXT_LEVEL), "written anew as a forest-4 save");
-            assertEquals(5, game.coinsCollected());
-            assertTrue(game.artifacts().hasIngredient(ItemType.BAT) && game.artifacts().hasIngredient(ItemType.MUSHROOM));
-            assertEquals(1 << 3, game.artifacts().pagesMask());
-        }
-        call("restartLevel");
-        play();
-        assertEquals("forest-hush", room());
-        assertEquals(5, game.coinsCollected(), "the run starts forest-4 holding every coin it took before");
-        assertTrue(game.artifacts().items().isEmpty(), "and the two ingredients lie in the roots and the gorge again");
-    }
-
-    /** A save of the build before the split of forest-3: the level index is forest-3, the room its boss's. */
-    /** An old save in forest-3's boss room, short of coins, can still gather them: the move records forest-3 for the healer's way back (#959). */
-    @Test void anOldSaveInTheBossRoomShortOfCoinsCanStillGoBackForThem() throws Exception {
-        oldSave("forest-boss", 2, false, Set.of(39, 96), Set.of(), List.of(OLD_BAT, OLD_MUSHROOM));
-        quitAndContinue();
-        assertEquals("forest-4", level().name);
-        Method back = KimeriaGame.class.getDeclaredMethod("goBackAcrossLevels");
-        back.setAccessible(true);
-        assertTrue((boolean) back.invoke(game), "forest-4's three lying coins fall one short of the four missing: the way back leads into forest-3");
-        assertEquals(FOREST_3, get("currentLevelIndex"));
-        play();
-        assertEquals("forest-3", level().name);
-        assertEquals(2, game.coinsCollected());
-        assertTrue(level().keptPickups().contains(39), "what he took stays taken: never twice");
-    }
-
-    /** An old save made in forest-2's boss room: the way back counts forest-4's three coins, forest-3's and the coin still lying in forest-2 (id 64). */
-    @Test void anOldSaveInForestTwosBossRoomShortOfCoinsReachesForestTwosUntakenCoin() throws Exception {
-        for (boolean tookTheCoin : new boolean[]{false, true}) {
-            oldSave("forest-boss", 0, false, tookTheCoin ? Set.of(37, 39, 63, 64, 96, 6806) : Set.of(37, 39, 63, 96, 6806), Set.of(), List.of(OLD_BAT, OLD_MUSHROOM));
-            quitAndContinue();
-            assertEquals("forest-4", level().name);
-            Method back = KimeriaGame.class.getDeclaredMethod("goBackAcrossLevels");
-            back.setAccessible(true);
-            // the run holds none; forest-4 holds 3 coins in its caves (D283) and forest-3 still holds 57 and 95 (2 coins; 37 is taken): the price needs 1 more, which only forest-2's coin 64 makes up, and only when untaken (6806, the verge den's coin, is taken in both saves so that 64 is the one coin left to decide)
-            assertEquals(!tookTheCoin, (boolean) back.invoke(game), "taken coin 64: " + tookTheCoin);
-            if (!tookTheCoin) {
-                assertEquals(FOREST_2, get("currentLevelIndex"));
-                play();
-                assertEquals("forest-2", level().name);
-                assertEquals(1, level().untakenCoins(), "coin 64 lies there");
-            }
-            prefs.clear(); prefs.flush(); boot();
-        }
-    }
-
-    /** The old Mushroom was object 95 of the den: its id is not a coin taken, and today's den coin of that id is still there. */
-    @Test void anOldSaveThatTookTheMushroomStillFindsTheForkDensCoinOf95() throws Exception {
-        oldSave("forest-fork", 5, false, Set.of(39, 87, 95, 96), Set.of(), List.of(OLD_BAT, OLD_MUSHROOM));
-        quitAndContinue();
-        assertEquals("forest-3", level().name);
-        assertFalse(level().keptPickups().contains(95), "the Mushroom's id is not a coin");
-        enterDen(FORK_DEN);
-        assertEquals(FORK_DEN_COINS, collectables(ItemType.COIN).size(), "both coins of the den lie there");
-    }
-
-    private void forestThreeSave(String room, int coins, boolean elixir, List<ArtifactInventory.Pickup> pickups) {
-        progress.save(FOREST_3, 0, 0, new RoomSave("forest-3", room, 1, coins, 2, 1, true, elixir, Set.of(37, 39, 57, 63, 87, 96), Set.of(), pickups));
-        assertEquals(FOREST_3, prefs.getInteger(Settings.KEY_NEXT_LEVEL));
-    }
-
-    private static final ArtifactInventory.Pickup FOREST_3_BAT = new ArtifactInventory.Pickup("forest-3", 94, ItemType.BAT),
-        FOREST_3_MUSHROOM = new ArtifactInventory.Pickup("forest-3", 95, ItemType.MUSHROOM);
-
-    @Test void aForestThreeSaveInTheBossRoomContinuesInForestFourWithThePaidElixir() throws Exception {
-        forestThreeSave("forest-boss", 0, true, List.of(FOREST_3_BAT, FOREST_3_MUSHROOM));
-        for (int i = 0; i < 2; i++) {
-            quitAndContinue();
-            assertEquals(FOREST_4, get("currentLevelIndex"));
-            assertEquals("forest-4", level().name);
-            assertEquals("forest-boss", room());
-            assertNotNull(level().boss());
+    /** The three forms a player's browser may still hold: before forest-0 (no order key), before and after the rooms moved (order 2). Their rooms, taken coins and den marks read as nothing. */
+    @Test void aSaveOfAnOlderFormOffersNoContinueAndTheGameStartsAnew() throws Exception {
+        for (int order : new int[]{0, 1, 2, Settings.LEVEL_ORDER + 1}) for (String room : List.of("",
+            "1|forest-2|forest-fork|1|5|2|1|1|0|39,87,95,96|193|forest-2:94:BAT:0,forest-2:1767:PAGE:4", "1|forest-3|forest-boss|1|0|2|1|1|1|37,39||forest-3:94:BAT:0")) {
+            prefs.putInteger(Settings.KEY_NEXT_LEVEL, FOREST_3);
+            if (order > 0) prefs.putInteger(Settings.KEY_LEVEL_ORDER, order);
+            if (!room.isEmpty()) prefs.putString(Settings.KEY_ROOM_SAVE, room);
+            prefs.putString(Settings.KEY_SIDE_TRIP, FOREST_2 + ":" + COPSE_DEN);
+            prefs.flush();
+            boot();
+            assertFalse(progress.exists(), order + " " + room);
+            assertNull(progress.room());
+            assertEquals("", progress.sideTrip());
+            call("continueGame"); // even called, it opens nothing of the old run
+            startAt(FOREST_1);
+            assertEquals("forest-1-mob", room());
             assertEquals(0, game.coinsCollected());
-            assertTrue(game.artifacts().bossElixirActive("forest-4"));
-            assertFalse(level().healerAhead());
-            assertTrue(game.artifacts().items().isEmpty(), "paid");
-        }
-        call("restartLevel");
-        play();
-        assertEquals("forest-hush", room());
-        assertEquals(PRICE, game.coinsCollected(), "what he paid is his again at the level's start");
-        assertFalse(game.artifacts().bossElixirActive("forest-4"));
-    }
-
-    @Test void aForestThreeSaveInAnotherRoomStaysAndKeepsItsIngredientsAsForestFoursOwn() throws Exception {
-        forestThreeSave("forest-fork", PRICE, false, List.of(FOREST_3_BAT, FOREST_3_MUSHROOM));
-        quitAndContinue();
-        assertEquals(FOREST_3, get("currentLevelIndex"));
-        assertEquals("forest-3", level().name);
-        assertEquals("forest-fork", room());
-        assertTrue(game.artifacts().hasIngredient(ItemType.BAT) && game.artifacts().hasIngredient(ItemType.MUSHROOM));
-        assertTrue(game.artifacts().secured().containsAll(List.of(new ArtifactInventory.Pickup("forest-4", 94, ItemType.BAT), new ArtifactInventory.Pickup("forest-4", 95, ItemType.MUSHROOM))));
-        walkTo("forest-brow");
-        game.loadNextLevel();
-        call("loadLevel");
-        assertEquals("forest-4", level().name);
-        assertTrue(collectables(ItemType.MUSHROOM).isEmpty() && collectables(ItemType.BAT).isEmpty(), "found already: nothing is there twice");
-        toTheHealer();
-        assertTrue(level().canBrew());
-    }
-
-    @Test void anOldSaveInTheForkKeepsTheWholeElixirInReach() throws Exception {
-        oldSave("forest-fork", PRICE, false, Set.of(37, 39, 57, 63, 87, 96), Set.of(), List.of(OLD_BAT, OLD_MUSHROOM));
-        quitAndContinue();
-        assertEquals("forest-3", level().name);
-        assertTrue(collectables(ItemType.MUSHROOM).isEmpty() && collectables(ItemType.BAT).isEmpty(), "nothing is there twice");
-        walkTo("forest-brow");
-        game.loadNextLevel(); // forest-3's end, then forest-4, where the healer is
-        call("loadLevel");
-        assertEquals("forest-4", level().name);
-        assertTrue(collectables(ItemType.MUSHROOM).isEmpty() && collectables(ItemType.BAT).isEmpty(), "the two ingredients he holds are not there again");
-        toTheHealer();
-        assertTrue(level().canBrew());
-        choose(HealerDialogue.Choice.BREW);
-        assertEquals(0, game.coinsCollected());
-        assertTrue(game.artifacts().bossElixirActive("forest-4"));
-    }
-
-    @Test void anOldSaveInTheBossRoomKeepsThePaidElixir() throws Exception {
-        oldSave("forest-boss", 1, true, Set.of(37, 39, 57, 63, 87, 96), Set.of(), List.of(OLD_BAT, OLD_MUSHROOM));
-        quitAndContinue();
-        assertEquals("forest-4", level().name);
-        assertEquals("forest-boss", room());
-        assertNotNull(level().boss());
-        assertTrue(game.artifacts().bossElixirActive("forest-4"));
-        assertFalse(level().healerAhead());
-        assertTrue(game.artifacts().items().isEmpty());
-        call("restartLevel");
-        play();
-        assertEquals(1 + PRICE, game.coinsCollected(), "the coin he holds and the six he paid: the start of forest-4 has them all");
-    }
-
-    @Test void anOldSideTripMarkOfAMovedDenContinuesBesideItsPortal() throws Exception {
-        for (String den : List.of(COPSE_DEN, FORK_DEN)) for (boolean withRoom : new boolean[]{true, false}) {
-            String room = den.equals(COPSE_DEN) ? "forest-copse" : "forest-fork";
-            if (withRoom) oldSave(room, 2, false, Set.of(), Set.of(), List.of());
-            else progress.save(FOREST_2); // before D226 a save held no room
-            progress.setSideTrip(FOREST_2, den);
-            quitAndContinue();
-            assertEquals("forest-3", level().name);
-            assertEquals(room, room());
-            assertEquals(level().roomLayout.decoyNamed(den).start(), level().player.position);
-            assertEquals(withRoom ? 2 : 0, game.coinsCollected());
-            assertFalse(prefs.contains(Settings.KEY_SIDE_TRIP));
+            assertTrue(game.artifacts().items().isEmpty());
             prefs.clear(); prefs.flush(); boot();
         }
+    }
+
+    /** The index is of today's order, only the room text is of the old form: the level opens at its start. */
+    @Test void aRoomTextOfTheOldFormOpensTheLevelAtItsStart() throws Exception {
+        progress.save(FOREST_3);
+        prefs.putString(Settings.KEY_ROOM_SAVE, "1|forest-3|forest-fork|1|5|2|1|1|0|39,87|193|");
+        prefs.flush();
+        quitAndContinue();
+        assertEquals("forest-3", level().name);
+        assertEquals("forest-nest", room());
+        assertEquals(0, game.coinsCollected());
     }
 
     /** #1010: quit inside the verge's den and continue. The hero stands on the floor of the verge, in no wall, and stays there. */
@@ -942,24 +779,6 @@ class KimeriaGameRoomSaveTest {
         }
     }
 
-    @Test void anOldSaveInARoomThatStayedContinuesThereAndItsBatIsTheOneOfForestFour() throws Exception {
-        for (String room : List.of("forest-entry", "forest-walls", "forest-fissure", "forest-roost", "forest-hollow", "forest-canopy", "forest-gate")) {
-            oldSave(room, 4, false, Set.of(39), Set.of(), List.of(OLD_BAT));
-            quitAndContinue();
-            assertEquals(FOREST_2, get("currentLevelIndex"));
-            assertEquals(room, room());
-            assertEquals(4, game.coinsCollected());
-            assertTrue(game.artifacts().hasIngredient(ItemType.BAT));
-            call("restartLevel");
-            play();
-            assertEquals("forest-entry", room());
-            assertEquals(1, game.coinsCollected());
-            assertTrue(game.artifacts().hasIngredient(ItemType.BAT), "this level has no Bat to find again, so it stays");
-            assertTrue(game.artifacts().secured().contains(new ArtifactInventory.Pickup("forest-4", 94, ItemType.BAT)), room + ": it is the Bat of forest-4, whose gorge then holds none");
-            prefs.clear(); prefs.flush(); boot();
-        }
-    }
-
     /** The last room of forest-2 (#952) leads to forest-3, whose first room is the next one saved. */
     @Test void theVergeLeadsToForestThree() throws Exception {
         startAt(FOREST_2);
@@ -971,9 +790,9 @@ class KimeriaGameRoomSaveTest {
         assertEquals("forest-nest", room());
     }
 
-    /** A won game clears its save after the ending; until then the last save is the boss's room, an old one's too. */
-    @Test void anOldSaveOfAWonFightWhoseEndingWasNotReachedContinuesAtTheBoss() throws Exception {
-        oldSave("forest-boss", 0, false, Set.of(), Set.of(), List.of());
+    /** A won game clears its save after the ending; until then the last save is the boss's room. */
+    @Test void aSaveOfAWonFightWhoseEndingWasNotReachedContinuesAtTheBoss() throws Exception {
+        progress.save(FOREST_4, 0, 0, new RoomSave("forest-4", "forest-boss", 1, 0, 2, 1, true, false, Set.of(), Set.of(), List.of()));
         quitAndContinue();
         level().bossDefeated(); // CampaignFlowTest: the ending itself keeps the save until it has faded
         quitAndContinue();
@@ -1073,7 +892,7 @@ class KimeriaGameRoomSaveTest {
         assertTrue(pages >= 1, "the cave's page is secured on the way out");
         quitAndContinue();
         assertEquals(pages, level().finds().pagesFound(), "the cave's page survives the Continue");
-        assertTrue(game.artifacts().contains("forest-2", BURROW_CAVE_PAGE), "and it is the burrow cave's page that is held");
+        assertTrue(game.artifacts().contains("forest-2", new RoomObject("forest-burrow-cave", BURROW_CAVE_PAGE)), "and it is the burrow cave's page that is held");
         while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
         takeEverythingHere();
         assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(2, 2, 2, 2), salute());

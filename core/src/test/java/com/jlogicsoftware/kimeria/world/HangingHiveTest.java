@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
@@ -36,7 +37,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The hanging hive (#365, D90) on the test map {@code hive-test.tmx}: room 0 a hive over open floor with a stone, room 1 a
+ * The hanging hive (#365, D90) on the test map {@code hive-test.level}: room 0 a hive over open floor with a stone, room 1 a
  * hive over a ladder up to a ledge, room 2 a hive level with a ledge (for the fireball). World Y grows downward: the band's
  * head falls to larger Y, and the floor is the largest Y it reaches. Scripted heroes use the ordinary controls.
  */
@@ -78,7 +79,7 @@ class HangingHiveTest {
     @BeforeEach void setUp() throws Exception {
         previousApp = Gdx.app; previousGraphics = Gdx.graphics; previousInput = Gdx.input; previousFiles = Gdx.files;
         GdxNativesLoader.load();
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> switch (method.getName()) {
             case "isKeyPressed" -> held.contains((int) args[0]);
             case "isKeyJustPressed" -> pressed.contains((int) args[0]);
@@ -398,7 +399,7 @@ class HangingHiveTest {
     @Test void aFireballFromTheLedgeKnocksTheHiveDownAndIsSpent() {
         Level level = room(LEDGE_ROOM);
         HangingHive h = hive(level);
-        level.player.position.set(1500 - HeroBody.RIGHT, 160);
+        level.player.position.set(220 - HeroBody.RIGHT, 160);
         level.player.velocity().setZero();
         level.player.facingRight = true;
         settle(level, 20);

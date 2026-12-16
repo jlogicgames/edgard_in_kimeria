@@ -27,6 +27,7 @@ import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
@@ -109,7 +110,7 @@ class DirectionalActionsTest {
     private Files previousFiles;
 
     /**
-     * Test resource {@code tiles/practice-test.tmx}: the D24 practice stone, carryable torch, practice lever and torch
+     * Test resource {@code tiles/practice-test.level}: the D24 practice stone, carryable torch, practice lever and torch
      * and the ladder that forest-2's first room held before #376 (same ids and positions), inside a whole-room control
      * zone, then a hall and a boss room so a collection return works. The shipped map dropped them (D72: forest-0 now
      * teaches all of them); the carry, lever and ladder hint behaviour they exercise is general, so these tests keep it
@@ -121,7 +122,7 @@ class DirectionalActionsTest {
         previousApp = Gdx.app; previousGraphics = Gdx.graphics;
         previousInput = Gdx.input; previousFiles = Gdx.files;
         GdxNativesLoader.load();
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> switch (method.getName()) {
             case "isPeripheralAvailable" -> backendReportsTouch && args[0] == Input.Peripheral.MultitouchScreen;
             case "isTouched" -> fingers[args == null || args.length == 0 ? 0 : (int) args[0]];

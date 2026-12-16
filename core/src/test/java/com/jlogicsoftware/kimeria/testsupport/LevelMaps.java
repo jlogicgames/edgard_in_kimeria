@@ -12,7 +12,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * A shipped level as a whole, whatever files hold it (#977): one long map, or a list of rooms with a map each. For a check that counts or looks for
+ * A shipped level as a whole: its list of rooms, with a map each (D286). For a check that counts or looks for
  * something in the level; a check of one room reads {@link LevelPlan#rooms}. {@code Gdx.files} must be set.
  */
 public final class LevelMaps {
@@ -27,7 +27,7 @@ public final class LevelMaps {
         return all;
     }
 
-    /** The rooms' indices in play order, the caves after them in the order of the rooms their portals stand in: one order for a long map and a list. */
+    /** The rooms' indices in play order, the caves after them in the order of the rooms their portals stand in. */
     public static List<Integer> order(RoomLayout layout) {
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < layout.linearCount; i++) order.add(i);
@@ -38,9 +38,7 @@ public final class LevelMaps {
 
     /** The text of every map file of the level, its rooms and their caves; the backdrop the levels share is not in it. */
     public static String text(String level) {
-        var longMap = Gdx.files.internal("tiles/" + level + ".tmx");
-        if (longMap.exists()) return longMap.readString("UTF-8");
-        String folder = "tiles/" + level.substring(0, level.lastIndexOf('-')) + "/";
+        String folder = "tiles/" + level.replaceFirst("-\\d+$", "") + "/";
         StringBuilder all = new StringBuilder();
         Matcher rooms = LISTED.matcher(Gdx.files.internal("tiles/" + level + ".level").readString("UTF-8"));
         while (rooms.find()) {

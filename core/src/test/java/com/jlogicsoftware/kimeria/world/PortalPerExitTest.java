@@ -98,7 +98,7 @@ class PortalPerExitTest {
             Level level = h.roomOf("forest-1", 0);
             for (int i = 0; i < 60; i++) level.update(STEP);
             level.recordPickup(7);                       // a provisional pickup, secured by the room change (kimeria-room-state)
-            h.game().artifacts().collect("forest-1", 7, com.jlogicsoftware.kimeria.entity.items.ItemType.BAT);
+            h.game().artifacts().collect("forest-1", new com.jlogicsoftware.kimeria.RoomObject(level.currentRoomName(), 7), com.jlogicsoftware.kimeria.entity.items.ItemType.BAT);
             StringBuilder out = new StringBuilder();
             if (effects) {
                 level.beginLeaving();
