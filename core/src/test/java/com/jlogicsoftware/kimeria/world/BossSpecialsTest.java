@@ -256,6 +256,17 @@ class BossSpecialsTest {
         assertEquals(BOSS_ROOM_X + 140, attacks().rockBounds(0).x + 8, .01f, "a launched rock never moves aside");
     }
 
+    @Test void aRockThatLandsThrowsDust() {
+        harness.invulnerable = true;
+        chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 140, FLOOR);
+        framesWhile(() -> {
+            if (attacks().rockLanded(0)) return false;
+            level.fx.environment.dust().clear(); // what was thrown before the landing is not its dust
+            return true;
+        }, 200);
+        assertTrue(level.fx.environment.dust().count() > 0);
+    }
+
     @Test void aHeroWhoStandsStillIsHitByTheFirstRock() {
         chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 140, FLOOR);
         int frames = framesWhile(() -> !hit(), 200);

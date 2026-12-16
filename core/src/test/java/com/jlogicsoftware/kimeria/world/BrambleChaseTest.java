@@ -231,6 +231,7 @@ class BrambleChaseTest {
             for (int i = 0; i < 120; i++) { place(level, chase(level).front() + (n == 0 ? 400 : 60)); frame(level); }
             assertTrue(alive(level));
             heard[n] = (int) h.sounds.stream().filter("chase_creep"::equals).count();
+            assertTrue(h.loudness.contains("chase_creep " + BrambleChase.CREEP_VOLUMES[n == 0 ? 0 : 3]), "louder the nearer it is");
         }
         assertTrue(heard[1] > heard[0], heard[0] + " far, " + heard[1] + " near");
     }

@@ -152,11 +152,11 @@ class Forest1BrambleTest {
         view.set(cam.x, cam.y, VIEW_W, VIEW_H);
         Bramble b = bramble(level);
         assertTrue(Math.abs(b.centerX() - level.player.centerX()) > VIEW_W / 2f, "the hero is more than half a view from it");
-        assertTrue(level.brambleInView(b), "the rustle and the lash are heard from the entrance");
+        assertTrue(level.fx.inCameraView(b.extentInto(new Rectangle())), "the rustle and the lash are heard from the entrance");
         view.set(ROOM_X - VIEW_W, 0, VIEW_W, VIEW_H);
-        assertFalse(level.brambleInView(b), "a view that does not show it hears nothing");
+        assertFalse(level.fx.inCameraView(b.extentInto(new Rectangle())), "a view that does not show it hears nothing");
         view.set(0, 0, 0, 0);
-        assertFalse(level.brambleInView(b), "no view (a headless level without a camera): silent");
+        assertFalse(level.fx.inCameraView(b.extentInto(new Rectangle())), "no view (a headless level without a camera): silent");
     }
 
     /** The mastered route from a fresh start: the room card's beat time (D105). */
