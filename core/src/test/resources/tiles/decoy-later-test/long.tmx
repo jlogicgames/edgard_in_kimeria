@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map width="60" height="23" tilewidth="16" tileheight="16">
+ <objectgroup name="Rooms">
+  <object id="106" name="long" type="Room" x="0" y="0" width="960" height="368"/>
+  <object id="107" name="long" type="RoomStart" x="64" y="272"><point/></object>
+  <object id="108" name="long" type="RoomExit" x="880" y="272" width="32" height="48"/>
+  <object id="109" name="side" type="DecoyPortal" x="480" y="208" width="32" height="48"/>
+  <object id="110" name="side" type="DecoyStart" x="400" y="208"><point/></object>
+ </objectgroup>
+ <objectgroup name="SpawnPoints">
+  <object id="10" name="Mushroom" type="Collectable" x="300" y="304" width="16" height="16"/>
+  <object id="11" name="lamp" type="Trigger" x="200" y="304" width="16" height="16"/>
+  <object id="12" name="lamp" type="Actionable" x="220" y="256" width="12" height="12"><properties><property name="Intensity" type="int" value="0"/><property name="type" value="Torch"/></properties></object>
+ </objectgroup>
+ <objectgroup name="Collisions">
+  <object id="30" name="Wall" type="Wall" x="0" y="0" width="16" height="320"/>
+  <object id="31" x="0" y="320" width="960" height="48"/>
+  <object id="32" name="Wall" type="Wall" x="944" y="0" width="16" height="320"/>
+  <object id="33" type="Platform" x="384" y="256" width="192" height="16"/>
+ </objectgroup>
+</map>

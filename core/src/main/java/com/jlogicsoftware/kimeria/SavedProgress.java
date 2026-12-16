@@ -5,8 +5,6 @@ import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 
 /** The saved run, using the platform's Preferences backend: the level to play and the room the hero last entered in it (D226). */
 public final class SavedProgress {
-    /** Levels inserted before the original first level (forest-1) since saves had no order key. */
-    static final int LEGACY_INDEX_SHIFT = 1;
     private final Preferences preferences;
     private final int levelCount;
     private int nextLevel = -1;
@@ -23,11 +21,9 @@ public final class SavedProgress {
         nextLevel = -1;
         if (preferences == null || !preferences.contains(Settings.KEY_NEXT_LEVEL)) return;
         try {
+            // A save of an older form is no save (D286): it names levels, rooms and pickups another way.
+            if (!preferences.contains(Settings.KEY_LEVEL_ORDER) || preferences.getInteger(Settings.KEY_LEVEL_ORDER) != Settings.LEVEL_ORDER) return;
             int saved = preferences.getInteger(Settings.KEY_NEXT_LEVEL);
-            // A save without a level-order key predates forest-0 (index 0 = forest-1, 1 = forest-2, then named forest-3):
-            // every such index moves by the one level inserted in front.
-            if (saved >= 0 && !preferences.contains(Settings.KEY_LEVEL_ORDER)) saved += LEGACY_INDEX_SHIFT;
-            saved = MovedRooms.level(saved, savedRoom(), sideTripOf(saved)); // D243: a room that moved to another level since
             if (saved >= 0 && saved < levelCount) nextLevel = saved;
         } catch (ClassCastException | NumberFormatException ignored) {
             // A malformed value is not a playable save either.
@@ -101,14 +97,9 @@ public final class SavedProgress {
         nextLevel = levelIndex;
     }
 
-    /** The room the saved run last entered, or null: an absent or malformed value (an older save) starts the level from its beginning. */
+    /** The room the saved run last entered, or null: an absent or malformed value starts the level from its beginning. */
     public RoomSave room() {
-        return exists() ? MovedRooms.room(savedRoom()) : null;
-    }
-
-    /** The room save as it was written, before {@link MovedRooms}. */
-    private RoomSave savedRoom() {
-        if (preferences == null || !preferences.contains(Settings.KEY_ROOM_SAVE)) return null;
+        if (!exists() || preferences == null || !preferences.contains(Settings.KEY_ROOM_SAVE)) return null;
         try {
             return RoomSave.decode(preferences.getString(Settings.KEY_ROOM_SAVE));
         } catch (ClassCastException malformed) {
@@ -154,25 +145,16 @@ public final class SavedProgress {
     }
 
     /**
-     * The side room the saved run left off in, for the saved next level, or the empty string: an absent, malformed or other-level value is none, so an older save and a stale
-     * mark both simply continue at the level's start (D205).
+     * The side room the saved run left off in, for the saved next level, or the empty string: an absent, malformed or other-level value is none, so a stale
+     * mark simply continues at the level's start (D205).
      */
     public String sideTrip() {
-        if (!exists()) return "";
-        String side = sideTripOf(nextLevel);
-        if (!side.isEmpty()) return side;
-        String old = sideTripOf(KimeriaGame.levelNames().indexOf(MovedRooms.FROM)); // D243: written before its room moved
-        return nextLevel == MovedRooms.level(KimeriaGame.levelNames().indexOf(MovedRooms.FROM), null, old) ? old : "";
-    }
-
-    /** The side room the mark names when it was written in level {@code levelIndex}, or the empty string. */
-    private String sideTripOf(int levelIndex) {
-        if (preferences == null || !preferences.contains(Settings.KEY_SIDE_TRIP)) return "";
+        if (!exists() || preferences == null || !preferences.contains(Settings.KEY_SIDE_TRIP)) return "";
         try {
             String value = preferences.getString(Settings.KEY_SIDE_TRIP);
             int colon = value.indexOf(':');
             if (colon <= 0 || colon == value.length() - 1) return "";
-            return Integer.parseInt(value.substring(0, colon)) == levelIndex ? value.substring(colon + 1) : "";
+            return Integer.parseInt(value.substring(0, colon)) == nextLevel ? value.substring(colon + 1) : "";
         } catch (ClassCastException | NumberFormatException ignored) {
             return "";
         }

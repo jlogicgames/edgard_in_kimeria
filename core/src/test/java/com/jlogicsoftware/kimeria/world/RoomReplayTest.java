@@ -22,6 +22,7 @@ import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -101,7 +102,7 @@ class RoomReplayTest {
         previousApp = Gdx.app; previousGraphics = Gdx.graphics;
         previousInput = Gdx.input; previousFiles = Gdx.files;
         GdxNativesLoader.load();
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> switch (method.getName()) {
             case "isKeyPressed" -> held.contains((int) args[0]);
             case "isKeyJustPressed" -> pressed.contains((int) args[0]);
@@ -126,7 +127,7 @@ class RoomReplayTest {
     @Test void singleRoomSecondLevelRequiredRouteFitsTwentySeconds() {
         assertEquals(TRAPS_S, measure("forest-1-traps", 3, new float[]{TRAPS_ROOM_X + 183, TRAPS_ROOM_X + 303, TRAPS_ROOM_X + 543, TRAPS_ROOM_X + 833, TRAPS_ROOM_X + 945}), PIN_MARGIN, "the card's beat time (D105)");
     }
-    /** #500 (D110), widened to 1072 px at the end of the map under #973 (D271): the room's x 125 and 260 hop the falling platforms and the step block, then the three ledges and the stump's hop (`EscalatorStretch.JUMPS`, absolute x); the lever and the wall are worked by the shared route. */
+    /** #500 (D110), widened to 1072 px under #973 (D271): the room's x 125 and 260 hop the falling platforms and the step block, then the three ledges and the stump's hop (`EscalatorStretch.JUMPS`, absolute x); the lever and the wall are worked by the shared route. */
     @Test void forestOneEscalatorsRoomRequiredRouteFitsTwentySeconds() {
         assertEquals(ESCALATORS_S, measure("forest-1-escalators", 2, EscalatorStretch.JUMPS), PIN_MARGIN, "the card's beat time (D105)");
     }

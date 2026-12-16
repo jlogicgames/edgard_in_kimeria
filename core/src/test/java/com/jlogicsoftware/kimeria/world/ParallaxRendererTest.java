@@ -150,7 +150,7 @@ class ParallaxRendererTest {
     private void draw(ParallaxRenderer renderer, Rectangle view, Rectangle room) {
         batch.record(DRAW_LOG);
         renderer.renderBack(batch, view, ParallaxRenderer.originY(room, VIEW_H));
-        renderer.renderFront(batch, view, room, ParallaxRenderer.originY(room, VIEW_H));
+        renderer.renderFront(batch, view, ParallaxRenderer.originY(room, VIEW_H));
     }
 
     @Test void theMoonStaysAtTheSameScreenPositionAtEveryCamera() {

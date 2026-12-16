@@ -1,37 +1,30 @@
 #!/usr/bin/env python3
-"""Installs the Forest parallax layers into the game (D108): assets and the layers of the forest maps.
+"""Installs the Forest parallax assets into the game (D108) and lays the drawn layers of the forest's room maps.
 
-    python3 tools/parallax_game.py                  # copy the assets and (re)write the parallax layers of every forest map
-    python3 tools/parallax_game.py --floor ROOM     # the same, and lay the floor decor of a room with its own map anew
+    python3 tools/parallax_game.py                  # copy the assets and lay the drawn layers of every room map again
+    python3 tools/parallax_game.py --floor ROOM     # the same, and lay the floor decor of that room anew
 
-A level is one long map or a list of room maps (#977, tools/tmx.py). In a room's own map (`build_room`) only what is drawn over its
-collisions is laid again, and a tile that is right already stays; its foreground and floor decor are the room's, edited in Tiled, and
-the distant layers are the world's (`forest/backdrop.tmx`). What it does with a long map, idempotently (a second run changes nothing):
+Idempotent (a second run changes nothing). It
 - copies the exported parallax tilesets (`art/parallax/*/out`) to `assets/images/parallax/` and writes their `.tsx` files to
   `assets/tiles/parallax/` (image paths rewritten); the terrain sketch (`art/terrain/forest/out/ForestTerrain.png`, 140 tiles at the tile
   ids of the retired third-party sheet) becomes `assets/images/Tileset/ForestTerrain.png` with its own `ForestTerrain.tsx`, the play
   tileset of every forest map;
-- retiles each map's play layer (`retile`: no seam where two rooms' floors meet, block faces, D114);
-- gives every cave side room (`SideRoom` with `cave`, #873) its five layers of rock (`cave`, `cave-grain`, `cave-far`, `cave-face`, `cave-rock`, placed by
-  `cave_rooms.py`), the bare-stone walk edge, and no foreground;
-- writes into each forest map the map-wide scenery layers (sky, stars, moon, clouds, far, grove, mid, each as wide as its
-  parallax factor needs: the camera reaches x = map width - 640, a layer of factor f is seen up to f * that + 640), `floor-decor`
-  (the still mushrooms and sticks on the floors, placed by `floor_decor.py`, D177), `play-above` (1 row,
-  `offsety` -16) and `play-below` (the deep soil, 1 row, `offsety` = the room height; the bleed is what the camera top's 0 to 8 px range and the shake need, D111), turns the Background's bottom ground row into its
-  buried variant, and adds one `foreground-<room>` object group per room (tile objects relative to the room, `roomx` its x in the map).
-  Layers with a `parallaxx`/`parallaxy` attribute or the property `scenery` are scenery to the game parser (it keeps them out of the
-  play layer and of collision); the foreground is every object group whose name starts with `foreground`.
+- lays again what is drawn over a room's collisions (`build_room`), where a tile that is right already stays: the play layer (`retile`: block
+  faces, D114), `play-above` (1 row, `offsety` -16) and `play-below` (the deep soil, 1 row, `offsety` = the room height; the bleed is what the
+  camera top's 0 to 8 px range and the shake need, D111);
+- gives every cave (`SideRoom` with `cave`, #873) its five layers of rock (`cave`, `cave-grain`, `cave-far`, `cave-face`, `cave-rock`, placed by
+  `cave_rooms.py`) and the bare-stone walk edge;
+- with `--floor`, lays `floor-decor` (the still mushrooms and sticks on the floors, placed by `floor_decor.py`, D177).
+The room's foreground (`foreground-<room>`, `foreground-near-<room>`: tile objects relative to the room, edited in Tiled) and the world's distant
+layers (`forest/backdrop.tmx`, D286) are never touched. Layers with a `parallaxx`/`parallaxy` attribute or the property `scenery` are scenery to the
+game parser (it keeps them out of the play layer and of collision).
 The game draws them with `world/ParallaxRenderer`; `python3 tools/parallax_mock.py --check --game` checks the foreground of every
-room that has one against the map's objects (rule B, cover time, the middle of long rooms). The pieces of a long map's rooms are the
-lists of its `foreground_<level>.py`.
+room that has one against the map's objects (rule B, cover time, the middle of long rooms).
 """
 import argparse
-import importlib
 import re
 import shutil
-import sys
 import xml.etree.ElementTree as ET
-from types import SimpleNamespace
 from pathlib import Path
 import cave_rooms
 import floor_decor
@@ -90,46 +83,6 @@ TERRAIN_TSX_TEXT = ('<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1
                     'tilewidth="16" tileheight="16" tilecount="140" columns="20">\n'
                     ' <image source="../images/Tileset/ForestTerrain.png" width="320" height="112"/>\n</tileset>\n')
 CAVE_LAYERS = ('cave', 'cave-grain', 'cave-far', 'cave-face', 'cave-rock')
-SCENERY = ('sky', 'stars', 'moon', 'clouds', 'far', 'grove', 'mid', *CAVE_LAYERS, 'floor-decor', 'play-above', 'play-below')
-EDGE_COLUMNS = 2                                  # spare columns past what a layer's factor needs (the camera is fractional)
-# The foreground of the levels that are still one long map (#977), each in its own file, which goes when the level becomes room maps.
-# ROOMS: The foreground of every room (#236, D113): room name -> pieces (piece, x, top y), x relative to the room. The near pieces (`near-*`,
-# drawn by hand in art/parallax/forest/near/) frame the view from the top edge: a big top mass in the start corner (the canopy and the
-# hanging fern in turn) and another in the end corner, right of the moon at the last camera (the sprig where only it fits). Rooms with a
-# falling or thrown stone take no canopy: its hanging leaves could read as stones. Each piece was kept only where the room still passes
-# rule B and the cover time with everything placed before it, with at least a fifth (canopy, fern) or 0.3 (sprig) of it on screen over
-# the room at the first or last camera; one earlier thin piece (a curtain, the reeds) stays where fewer than three near pieces fit, and
-# forest-0-lever keeps its broad-leaf clump (the bleed test needs a standing piece in the first room). The boss room keeps its reeds.
-# NEAR: The giant near leaves of every room (#597, D143; sharp since #970): in the room's own nearer group `foreground-near-<room>` at
-# `parallax_mock.NEAR_FACTOR`. `edge-giant-left` and `-right` are tall masses on the screen's side edges at the first and the last
-# camera; `edge-giant-low-*` are clumps under the floor line. A room takes a side mass only where it passes rule B, the cover time,
-# the pit rule and the hidden share.
-# Since the author asked for more of them (2026-11-25), some `edge-giant-low-*` stand with their tips on the floor line (top y 272 or
-# 280 instead of 304); a few sharp low pieces in the lists above and below are raised the same way (y 294 to 296, tufts 284; 294 was 292 until the 2 px blast shake, #448, D156).
-# The floor raise (#648) moved every piece standing from the bottom up 16 px with the floor.
-# The 14 px body (D166) stood 85.02 % under `rise-reeds` at one place in every room; the reeds stand 2 px lower (84.8 %). By hand where the moved objects or a
-# pit came under a piece: seven hanging curtains rise 16 px too (top -16), and two of forest-entry's low leaves stay at y 320.
-# forest-glade's entrance moved 32 px left (D167): its left reeds and giant leaf moved 32 px with it.
-# The 40 px hero (D168, #706): the pieces whose tips reached his head at a RoomStart or RoomExit moved 1 to 10 px sideways
-# (rise-fern, rise-reeds, near-canopy); the roots-curtains of forest-1-bramble and forest-roost (whose top must stay at 0 or -16)
-# moved 43 and 75 px left, the least that clears him.
-# The lore-page chains (#777, D199) stand in the left 100 px of forest-1-deadfall, -spider and -hive: their giant left leaf moved from -128 to -205,
-# and the spider room's roots-curtain 96 to 164 and its reeds 144 to 172, so that no piece covers a step or a page (rule B).
-# The lore-page step of forest-canopy (#777, D199) stands at room x 24 to 56 (the page over it at 24 to 40): its reeds moved from -58 to -75 for the same reason.
-# The portals of the forest-3 caves (#960) stand on stacked one-way ledges over the entrance of forest-tumble, forest-ruts and forest-thicket, in the
-# room's left 150 px and up to 230 px down: the pieces that reached them moved left, the least that clears them (near-fern -88 to -200, and to -330 in
-# forest-ruts, whose ledges stand under it; forest-thicket's rise-reeds -58 to -160), so that no piece covers a ledge (rule B).
-# MORE_BOTTOM: More low pieces in every room (#597, D143, author 2026-11-25: "add more of the bottom pieces that were there before, then they
-# will be visible"): sharp reeds, ferns and clumps in the gaps between and beside the giant leaves, on top of the rooms' lists above.
-# MIDDLE: The middle of the long rooms (#664, D153, author 2026-11-27: sample A of forest-1-spider): now and then a hanging piece between
-# the ones at the ends, spread along the room with open sky between them, and a tall stem rising from the bottom where one fits.
-# Where no stem fits further in, one stands partly out of view at an end of the room.
-# `parallax_mock.check_middle` (validateParallax) sets the limits for every room: a long room added later gets its pieces here.
-LEVELS = {path.stem.removeprefix('foreground_').replace('_', '-'): importlib.import_module(path.stem)
-          for path in sorted(Path(__file__).parent.glob('foreground_*.py'))}
-# every long map and its rooms' sharp foreground
-MAPS = {name: {room: pieces + level.MIDDLE.get(room, ()) + level.MORE_BOTTOM[room] for room, pieces in level.ROOMS.items()}
-        for name, level in LEVELS.items()}
 
 
 def label(key):
@@ -149,17 +102,9 @@ def install_assets():
     TERRAIN_TSX.write_text(TERRAIN_TSX_TEXT, encoding='utf-8')
 
 
-def columns_for(factor, map_columns):
-    """Columns a layer of `factor` needs over a map `map_columns` wide: the camera reaches x = map width - view width."""
-    if factor == 0:
-        return pm.VIEW[0] // pm.TILE + 1 + EDGE_COLUMNS - 1
-    reach = factor * (map_columns * pm.TILE - pm.VIEW[0]) + pm.VIEW[0]
-    return -(-int(reach) // pm.TILE) + EDGE_COLUMNS
-
-
-def pick(r, c, options, drawn=None):
+def pick(r, c, options, drawn):
     """One of `options` for the cell: the tile already `drawn` there when it is one of them, else the one `variant` fixes."""
-    return drawn[r][c] if drawn and drawn[r][c] in options else options[variant(r, c, len(options))]
+    return drawn[r][c] if drawn[r][c] in options else options[variant(r, c, len(options))]
 
 
 def background_rows(text):
@@ -176,7 +121,7 @@ def variant(r, c, count):
     return (x ^ x >> 16) % count
 
 
-def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset(), keep=False):
+def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset()):
     """The play rows with the room-edge seams gone (#236) and the blocks given faces (D114), every cell's emptiness
     unchanged (collision and `CollisionVisibilityTest` read it). A slab tile set into a floor (ground tops on both sides) becomes the
     floor's top. The lit walk edge is
@@ -189,12 +134,10 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
     other body cells a soil body by `variant` among those unlike their left and upper neighbours. In the `edges` columns ({column: side of the room}) the faces and one-tile pillar cells above the floor (the first row whose inner neighbour is ground)
     become rock (#547): a variant by `variant` unlike the one above, facing the room, the last one a foot. The `bare` columns are
     a cave's (`bare_cave`, last).
-    `keep` is for a room's own map (#977): a tile already drawn stays where it is one of the variants its cell may take, the ground
-    beyond the map's sides is open where the drawn edge tile shows an open side, and the `outside` columns (the neighbour's rock beside a
-    room narrower than the view) stay as they are."""
+    A tile already drawn stays where it is one of the variants its cell may take, the ground beyond the map's sides is open where the drawn
+    edge tile shows an open side, and the `outside` columns (the rock beside a room narrower than the view) stay as they are."""
     edges = edges or {}
-    drawn = rows if keep else None
-    rows = [list(r) for r in rows]
+    drawn, rows = rows, [list(r) for r in rows]
     height, width = len(rows), len(rows[0])
     for r, row in enumerate(rows):
         for c, gid in enumerate(row):
@@ -216,7 +159,7 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
     def ground(r, c):   # past the map's sides and bottom, and in a stretch no room owns, the soil goes on; above its top is open air
         if 0 <= r < height and 0 <= c < width and kinds[r][c] is not None:
             return True
-        if keep and 0 <= r < height and not inside[0] <= c <= inside[1]:
+        if 0 <= r < height and not inside[0] <= c <= inside[1]:
             return drawn[r][inside[c > inside[1]]] not in (OPEN_LEFT if c < inside[0] else OPEN_RIGHT)
         return r >= 0 and (not (r < height and 0 <= c < width) or c in outside)
 
@@ -253,23 +196,22 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
             if row[c] in FACES[0] + FACES[1] + (PILLAR_TOP, PILLAR_BODY):
                 run.append(r)
         for r in run:
-            if keep and drawn[r][c] in faces and (c in bare or drawn[r][c] != (drawn[r - 1][c] if r else 0)):
+            if drawn[r][c] in faces and (c in bare or drawn[r][c] != (drawn[r - 1][c] if r else 0)):
                 rows[r][c] = drawn[r][c]
                 continue
             above = rows[r - 1][c] if r else 0
             options = [v for v in faces if v != above]
-            rows[r][c] = pick(r, c, options)
+            rows[r][c] = options[variant(r, c, len(options))]
         if run:
             rows[run[-1]][c] = ROCK_FOOT[inward < 0]
     bare_cave(rows, bare, drawn)
-    if keep:
-        for c in outside:
-            for r in range(height):
-                rows[r][c] = drawn[r][c]
+    for c in outside:
+        for r in range(height):
+            rows[r][c] = drawn[r][c]
     return rows
 
 
-def bare_cave(rows, columns, drawn=None):
+def bare_cave(rows, columns, drawn):
     """The grass and moss out of a cave's `columns`, in place (#873): no cell changes between empty and drawn."""
     for r, row in enumerate(rows):
         for c in columns:
@@ -284,7 +226,7 @@ def bare_cave(rows, columns, drawn=None):
                 row[c] = CAVE_STONE[0]
 
 
-def stone_floor(rows, columns, floors, drawn=None):
+def stone_floor(rows, columns, floors, drawn):
     """A cave's floor as bare stone, in place (#873): every drawn cell of `columns` from its floor row down that is not the lip,
     the room's bottom row and the bleed under it in the darker course. `floors` = {column: floor row}; nothing empty is filled."""
     for c in columns:
@@ -299,7 +241,7 @@ def ceiling_cells(text):
             for c in range(column, column + width) for r in range(rows)}
 
 
-def lay_ceiling(rows, cells, drawn=None):
+def lay_ceiling(rows, cells, drawn):
     """The ceiling's tiles over its cells, in place, after `retile` (which must not see them: a ceiling beside an end wall would
     turn the wall into soil): the dark course on top, bare stone, and the broken underside on its last row. The ceiling runs the
     whole width of the room, over the end walls, as the floor runs under them: a wall butts into it (`head`) and never crosses
@@ -377,17 +319,16 @@ def outside_columns(text):
     return frozenset(range(int(root.get('width')))) - inside if inside else frozenset()
 
 
-def play_layer(text, rows, below=None):
+def play_layer(text, rows, below):
     """The play rows as they are drawn (blocks with faces, the roots, a cave's ceiling and stone floor) and under them the deep soil.
-    `below`, the deep soil a room's own map has now, is given for such a map only: its valid tiles stay (`retile`, `keep`)."""
-    keep, ceiling = below is not None, ceiling_cells(text)
-    drawn = [list(r) for r in rows] if keep else None
+    `below` is the deep soil the map has now: its valid tiles stay."""
+    ceiling, drawn = ceiling_cells(text), [list(r) for r in rows]
     for c, r in ceiling:
         rows[r][c] = 0
-    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave_rooms.columns(text), outside_columns(text), keep), hanging_roots(text))
+    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave_rooms.columns(text), outside_columns(text)), hanging_roots(text))
     lay_ceiling(rows, ceiling, drawn)
     bled = pm.play_bleed(rows, FOREST_FIRST_GID, below)    # the Background's buried bottom row and the deep soil rows below
-    stone_floor(bled, cave_rooms.columns(text), cave_rooms.floors(text), drawn and drawn + below)
+    stone_floor(bled, cave_rooms.columns(text), cave_rooms.floors(text), drawn + below)
     return bled
 
 
@@ -398,7 +339,7 @@ def layer_rows(text, name):
 
 
 def build_room(text, floor=False):
-    """The text of a room's own map (#977) with its drawn layers laid again over its collisions: the play layer, `play-above`, `play-below` and a
+    """The text of a room map with its drawn layers laid again over its collisions: the play layer, `play-above`, `play-below` and a
     cave's rock. The room keeps what it owns as placed: its foreground, edited in Tiled, and its floor decor, which `floor` lays anew from the
     room's left edge (the pattern's start). The tilesets keep their first gids."""
     root = ET.fromstring(text)
@@ -425,87 +366,16 @@ def build_room(text, floor=False):
     return text
 
 
-def build(text, map_name='forest-1'):
-    """The text of `map_name`.tmx with the parallax layers (re)written."""
-    text = re.sub(r' ?<layer [^>]*name="(?:%s)"[^>]*>.*?</layer>\n?' % '|'.join(SCENERY), '', text, flags=re.S)
-    text = re.sub(r' <objectgroup [^>]*name="foreground[^"]*"[^>]*>.*?</objectgroup>\n?', '', text, flags=re.S)
-    text = re.sub(r' <tileset firstgid="\d+" source="parallax/[^"]*"/>\n', '', text)
-    match, rows = background_rows(text)
-    map_columns = len(rows[0])
-    next_layer = max(int(v) for v in re.findall(r'<(?:layer|objectgroup) id="(\d+)"', text)) + 1
-    next_object = max(int(v) for v in re.findall(r'<object id="(\d+)"', text)) + 1
-    first, info, sets = FOREST_FIRST_GID + FOREST_TILES, {}, []
-    for key in sprites.TILESETS:
-        spots, count = sprites.layout(key)
-        info[key] = (first, spots, sprites.blank_ids(key))
-        sets.append(f' <tileset firstgid="{first}" source="parallax/{label(key)}.tsx"/>\n')
-        first += count
-    bled = play_layer(text, rows)
-    rows = bled[:pm.ROWS]
-    layers = []
-    def layer(name, width, grid, attrs='', props=''):
-        nonlocal next_layer
-        extra = f'\n  <properties>{props}</properties>' if props else ''
-        layers.append(f' <layer id="{next_layer}" name="{name}" width="{width}" height="{len(grid)}"{attrs}>{extra}\n'
-                      f'  <data encoding="csv">\n{pm.csv(grid)}\n</data>\n </layer>\n')
-        next_layer += 1
-    for name, key, px, py, props, offset_y in pm.LAYERS:
-        if key is None or key in sprites.COLLECTIONS or key == 'play-above':
-            continue
-        width = 64 if props.get('wrapx') else columns_for(px, map_columns)
-        grid = pm.Layer(info[key], width, pm.layer_rows(key))
-        pm.BUILDERS[key](grid)
-        attrs = (f' parallaxx="{px}" parallaxy="{py}"' if px else ' parallaxx="0" parallaxy="0"') + (f' offsety="{offset_y}"' if offset_y else '')
-        layer(name, width, grid.rows, attrs, ''.join(f'<property name="{k}" type="float" value="{v}"/>' for k, v in props.items()))
-    scenery = '<property name="scenery" type="bool" value="true"/>'
-    rock = cave_rooms.layers(text, lambda height: pm.Layer(info['forest/cave'], columns_for(1, map_columns), height), variant)
-    if rock:   # over the forest layers, which stay in the file for the other rooms
-        cave = f'<property name="{cave_rooms.PROPERTY}" type="bool" value="true"/>'
-        for name, grid in zip(CAVE_LAYERS, rock):
-            layer(name, len(grid[0]), grid, f' offsety="{-cave_rooms.ROWS_ABOVE * pm.TILE}"', scenery + cave)
-    level = LEVELS[map_name]
-    first_floor, floor_spots, floor_blank = info['forest/floor']   # mushrooms and sticks on the floors (D177)
-    layer('floor-decor', map_columns, floor_decor.layer_grid(text, rows, first_floor, floor_spots, floor_blank,
-                                                             sprites.SHEET_COLUMNS, len(rows), getattr(level, 'OUT_OF_TIER', frozenset()), getattr(level, 'CAVE_TURNS', None)), props=scenery)
-    layer('play-above', map_columns, pm.play_above(rows), f' offsety="{-pm.PLAY_ABOVE * pm.TILE}"', scenery)
-    layer('play-below', map_columns, bled[pm.ROWS:], f' offsety="{pm.ROOM_H}"', scenery)
-    text = text[:match.start(2)] + pm.csv(rows) + '\n' + text[match.end(2):]
-    first_info = info['forest/fg']
-    groups = []
-    rooms = MAPS[map_name]   # a cave room is in neither list: it has no foreground (#873)
-    # every room's sharp group first, then every room's near group: the game draws a room's groups in file order
-    for prefix, factor, placed in (('foreground-', pm.FG_FACTOR, rooms), (pm.NEAR_PREFIX, pm.NEAR_FACTOR, {r: LEVELS[map_name].NEAR[r] for r in rooms})):
-        for room, pieces in placed.items():
-            room_x = int(float(re.search(r'name="%s" type="(?:Room|SideRoom)" x="(\d+)"' % room, text).group(1)))
-            objects, after = pm.foreground_xml(SimpleNamespace(foreground=pieces), first_info, next_object)
-            next_object = after
-            groups.append(f' <objectgroup id="{next_layer}" name="{prefix}{room}" parallaxx="{factor}" parallaxy="{factor}">\n'
-                          f'  <properties><property name="roomx" type="float" value="{room_x}"/></properties>\n{objects}\n </objectgroup>\n')
-            next_layer += 1
-    anchor = '<tileset firstgid="1" source="ForestTerrain.tsx"/>\n'
-    text = text.replace(anchor, anchor + ''.join(sets))
-    here = text.index(' <layer id="', text.index(anchor))
-    text = text[:here] + ''.join(layers) + text[here:]
-    text = text.replace('</map>', ''.join(groups) + '</map>')
-    text = re.sub(r' nextlayerid="\d+"', f' nextlayerid="{next_layer}"', text, count=1)
-    text = re.sub(r' nextobjectid="\d+"', f' nextobjectid="{next_object}"', text, count=1)
-    if 'parallaxoriginx' not in text:
-        text = text.replace(' nextlayerid=', f' parallaxoriginx="{pm.VIEW[0] // 2}" parallaxoriginy="{pm.ORIGIN_Y + pm.VIEW[1] // 2}" nextlayerid=', 1)
-    return text
-
-
 def installed(path, floors=()):
-    """What the installer writes into a shipped map: a long map's layers anew, a room's own map with what is drawn over its collisions laid
-    again (`build_room`), its floor decor too when the room is in `floors`."""
-    text = path.read_text(encoding='utf-8')
-    return build_room(text, path.stem in floors) if tmx.is_room_map(path) else build(text, path.stem)
+    """What the installer writes into a shipped map: what is drawn over its collisions laid again, its floor decor too when the room is in `floors`."""
+    return build_room(path.read_text(encoding='utf-8'), path.stem in floors)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Install the Forest parallax layers into the maps.')
-    parser.add_argument('--floor', nargs='+', default=(), metavar='ROOM', help='rooms with their own map whose floor decor is laid anew')
+    parser.add_argument('--floor', nargs='+', default=(), metavar='ROOM', help='rooms whose floor decor is laid anew')
     floors = parser.parse_args().floor
-    rooms = {path.stem for path in tmx.map_files() if tmx.is_room_map(path)}
+    rooms = {path.stem for path in tmx.map_files()}
     if set(floors) - rooms:
         parser.error(f'no room map named {", ".join(sorted(set(floors) - rooms))}')
     install_assets()

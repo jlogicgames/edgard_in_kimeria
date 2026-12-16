@@ -316,7 +316,7 @@ class TrapsLessonTest {
         settle(level, 60 * 4);
         assertTrue(alive(level), "standing on the entrance floor is safe");
         assertTrue(level.fallingPlatforms.isEmpty(), "the platform is gone");
-        // The only way on is the pit itself, which is the level's Deadline: death and the room retry.
+        // The only way on is the pit itself, over the kill strip under the room: death and the room retry.
         for (int i = 0; i < 60 * 3 && alive(level); i++) step(level, true, level.player.isOnGround() && bodyRight(level) >= LIP - 1);
         assertFalse(alive(level), "the stranded hero retries by dropping into the pit");
         retry(level);

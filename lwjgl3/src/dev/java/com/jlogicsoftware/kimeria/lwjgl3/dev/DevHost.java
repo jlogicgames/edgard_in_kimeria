@@ -244,7 +244,7 @@ final class DevHost implements ApplicationListener {
                         }
                     }
                     case "frag", "vert" -> shaderFiles.add(path);
-                    case "tmx", "tsx" -> tileFiles.add(path);
+                    case "level", "tmx", "tsx" -> tileFiles.add(path);
                     default -> {
                         // not something the game loads
                     }
@@ -303,10 +303,9 @@ final class DevHost implements ApplicationListener {
         Object player = get(game, "player");
         if (level == null || player == null) return; // not in a level: the next load reads the new file
         String name = get(level, "name");
-        // A level is one map, or a list and its world's folder of rooms (forest-0.level, forest/): any file of that folder may be one of its rooms.
-        String rooms = "tiles/" + name.substring(0, Math.max(0, name.lastIndexOf('-'))) + "/";
-        boolean relevant = files.stream().anyMatch(f -> f.endsWith(".tsx") || f.equals("tiles/" + name + ".tmx") || f.equals("tiles/" + name + ".level")
-            || f.startsWith(rooms) && f.endsWith(".tmx"));
+        // Any map of the world's folder may be one of the level's rooms.
+        String rooms = "tiles/" + name.replaceFirst("-\\d+$", "") + "/";
+        boolean relevant = files.stream().anyMatch(f -> f.endsWith(".tsx") || f.equals("tiles/" + name + ".level") || f.startsWith(rooms) && f.endsWith(".tmx"));
         if (!relevant) return;
 
         Vector2 position = (Vector2) player.getClass().getField("position").get(player);

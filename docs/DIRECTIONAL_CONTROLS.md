@@ -131,7 +131,7 @@ blocked and retains the object.
 
 **Removed 2026-11-17 ([#376](https://github.com/jlogicgames/edgard_in_kimeria/issues/376), D72):** the shipped `forest-2.tmx` no longer has these practice objects;
 `forest-0` teaches pickup, throw and the lever. Their tests run on the fixture
-`core/src/test/resources/tiles/practice-test.tmx` (a small fixture with the removed practice objects (116-119), the ladder (123/124) and a `controls` zone in its first room). Historical text follows.
+`core/src/test/resources/tiles/practice-test.level` (a small fixture with the removed practice objects (116-119), the ladder (123/124) and a `controls` zone in its first room). Historical text follows.
 
 The optional entrance practice objects in `forest-2.tmx` were stone 116, portable
 torch 117, trigger 118 and its linked light 119. They require no geometry changes

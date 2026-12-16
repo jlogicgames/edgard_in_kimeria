@@ -283,9 +283,9 @@ class Forest2TrapsTest {
     @Test void theBossRoomWasOnlyTranslatedBy448() {
         Level l = new Level(assets, game, player(), "forest-4", Rectangle::new, emptyStock());
         while (l.hasNextRoom()) l.enterNextRoom(player()); // the boss is the last linear room (#856 put forest-fork before it)
-        assertEquals(96, l.currentRoomBounds().x, .01f); // #977: 2560 on the long map, now the boss's own map, whose room keeps 96 px of view on its left
+        assertEquals(96, l.currentRoomBounds().x, .01f); // the boss's map keeps 96 px of view on the room's left
         assertEquals(448, l.currentRoomBounds().width, .01f);
-        assertEquals(176, l.player.position.x, .01f); // 2640 on the long map: the same 80 px into the room
+        assertEquals(176, l.player.position.x, .01f); // 80 px into the room
         assertEquals(256, l.player.position.y, .01f); // #572: the entrance stands on the 320 floor line (it was authored at 304, 32 px inside the floor)
     }
 

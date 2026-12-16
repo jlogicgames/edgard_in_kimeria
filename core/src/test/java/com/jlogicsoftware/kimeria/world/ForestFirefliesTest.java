@@ -34,7 +34,7 @@ class ForestFirefliesTest {
             List<Firefly> fireflies = ambience.stream().filter(Firefly.class::isInstance).map(Firefly.class::cast).toList();
             String room = level.currentRoomName();
             int authored = level.map().propInt("fireflies", 0);
-            assertEquals(FOREST_2_SWARM[i], authored, room + " authors its pinned number of fireflies in its TMX (the old long map held 240 for the level, shared out by width, #977)");
+            assertEquals(FOREST_2_SWARM[i], authored, room + " authors its pinned number of fireflies in its TMX (240 for the level, shared out by width, #977)");
             assertEquals(authored, fireflies.size(), room + " holds the fireflies its TMX authors");
             assertEquals(fireflies.size(), ambience.size(), room + " has no other ambience");
             for (Firefly firefly : fireflies) {

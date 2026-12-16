@@ -29,16 +29,17 @@ class SavedProgressTest {
 
     @Test
     void savesFromTheChickenAndKeyEraStillLoadBecauseIngredientsAreRunOnly() {
-        // Ingredients were never persisted (#229): a pre-Bat/Mushroom save holds only the next level,
-        // so it needs no mapping. Even stray ingredient-like keys are ignored, not interpreted.
+        // Ingredients were never persisted (#229): a save holds only the next level.
+        // Even stray ingredient-like keys are ignored, not interpreted.
         Preferences prefs = preferences();
         prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1);
+        prefs.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
         prefs.putBoolean("chicken", true);
         prefs.putBoolean("key", true);
         prefs.flush();
         SavedProgress progress = new SavedProgress(preferences(), 3);
         assertTrue(progress.exists());
-        assertEquals(2, progress.nextLevelIndex()); // The existing forest-0 index shift, nothing ingredient-related.
+        assertEquals(1, progress.nextLevelIndex());
     }
 
     @Test
@@ -59,6 +60,7 @@ class SavedProgressTest {
     @Test
     void removedNegativeAndMalformedLevelsHideContinue() {
         Preferences prefs = preferences();
+        prefs.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
         for (int index : new int[]{-1, 2, 99}) {
             prefs.putInteger(Settings.KEY_NEXT_LEVEL, index);
             assertFalse(new SavedProgress(prefs, 2).exists());
@@ -88,20 +90,28 @@ class SavedProgressTest {
 
     }
 
+    /** D286: a save says in which order its level index counts; one of another order, or with none at all, is dropped without a crash. */
     @Test
-    void savesWithoutAnOrderKeyPredateForestZeroAndShiftToTheSameLevel() {
-        // Original order: 0 = forest-1, 1 = forest-2 (then named forest-3). Current order: 0 = forest-0, 1 = forest-1, 2 = forest-2.
+    void aSaveOfAnotherOrderOrWithNoneIsNoSave() {
         Preferences prefs = preferences();
-        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1); // "Continue at the boss level"
-        assertEquals(2, new SavedProgress(prefs, 3).nextLevelIndex());
-        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 0);
-        assertEquals(1, new SavedProgress(prefs, 3).nextLevelIndex(), "Old forest-1 stays forest-1, not the tutorial");
-        prefs.putInteger(Settings.KEY_NEXT_LEVEL, -1);
+        for (int index : new int[]{-1, 0, 1, 2, 99}) {
+            prefs.putInteger(Settings.KEY_NEXT_LEVEL, index);
+            prefs.remove(Settings.KEY_LEVEL_ORDER);
+            assertFalse(new SavedProgress(prefs, 3).exists(), "no order key, index " + index);
+            for (int order : new int[]{-1, 0, 2, Settings.LEVEL_ORDER + 1}) {
+                prefs.putInteger(Settings.KEY_LEVEL_ORDER, order);
+                assertFalse(new SavedProgress(prefs, 3).exists(), "order " + order + ", index " + index);
+            }
+        }
+        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1);
+        prefs.putString(Settings.KEY_LEVEL_ORDER, "broken");
         assertFalse(new SavedProgress(prefs, 3).exists());
+        prefs.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
+        assertEquals(1, new SavedProgress(prefs, 3).nextLevelIndex());
     }
 
     @Test
-    void saveStampsTheOrderSoItIsNotShiftedTwice() {
+    void saveStampsTheOrderAndClearDropsIt() {
         Preferences prefs = preferences();
         prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1);
         SavedProgress progress = new SavedProgress(prefs, 3);
@@ -123,19 +133,6 @@ class SavedProgressTest {
         }
         prefs.putString(Settings.KEY_NEXT_LEVEL, "broken");
         assertFalse(new SavedProgress(prefs, 3).exists());
-    }
-
-    @Test
-    void legacyBossSaveContinuesAtForestThreeThroughTheGamesLevelList() throws Exception {
-        Preferences prefs = preferences();
-        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1); // Written when the list was forest-1, forest-3 (then forest-2 until D243): no room, so its start.
-        var names = KimeriaGame.class.getDeclaredField("LEVEL_NAMES");
-        names.setAccessible(true);
-        @SuppressWarnings("unchecked") var levels = (java.util.List<String>) names.get(null);
-        SavedProgress progress = new SavedProgress(prefs, levels.size());
-        assertEquals("forest-2", levels.get(progress.nextLevelIndex()));
-        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 0);
-        assertEquals("forest-1", levels.get(new SavedProgress(prefs, levels.size()).nextLevelIndex()));
     }
 
     // ---- the tale so far (#775, D191): the told spreads travel with the level save ----
@@ -345,13 +342,14 @@ class SavedProgressTest {
 
     /** D205: a finished level, a New Game and an explicit clear all drop the mark, and a save from before it (no key) loads as always. */
     @Test
-    void theSideTripMarkIsDroppedByASaveAClearAndAnExplicitClearAndAnOldSaveHasNone() {
+    void theSideTripMarkIsDroppedByASaveAClearAndAnExplicitClearAndASaveWithoutItHasNone() {
         Preferences prefs = preferences();
         prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1);
+        prefs.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
         prefs.flush();
         SavedProgress old = new SavedProgress(preferences(), 3);
         assertTrue(old.exists());
-        assertEquals("", old.sideTrip(), "an old save has no side trip");
+        assertEquals("", old.sideTrip(), "a save without the mark has no side trip");
         SavedProgress progress = new SavedProgress(prefs, 3);
         progress.save(1);
         progress.setSideTrip(1, "cellar");

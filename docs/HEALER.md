@@ -163,7 +163,6 @@ levels before it. So the collection return (and the "go back and gather" of D183
 - When the coins that still lie in this level cannot make up the price (`forest-4` holds its caves' three coins, D283), `KimeriaGame.goBackAcrossLevels` leads into the nearest earlier level, to the last room
   from which they can. The run remembers every level it leaves, in the 13th optional field of `RoomSave`, `earlier` (the coins taken there, a mark that the level was recorded, the healer met and his price), so no coin
   is taken twice and Restart Level does not give one back. A level with no such mark (a save from before it; `forest-0` and `forest-1` were never written down) is never gone back to.
-  `MovedRooms` writes the marks of `forest-2` and `forest-3` for a save that moves out of them. Old text of 12 fields still loads.
 - **The thread's pull (the author, 2026-12-11).** When the healer has been met, the price is held and both ingredients are secured, the silver thread pulls the hero to the healer's room at the next
   main-route room he enters: the black of the death fade, no blow, no new art, text or sound, then the healer opens with the returning greeting. It never fires in a cave, on the way out of a
   cave, in the boss's room, at the healer or under the elixir, and the world stands still under it, so nothing can hit the hero during the pull. A level restart forgets a meeting held in that level.

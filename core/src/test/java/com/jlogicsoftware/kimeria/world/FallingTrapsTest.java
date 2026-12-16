@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Files;
@@ -92,7 +93,7 @@ class FallingTrapsTest {
     @BeforeEach void setUp() {
         previousApp = Gdx.app; previousGraphics = Gdx.graphics; previousInput = Gdx.input; previousFiles = Gdx.files;
         GdxNativesLoader.load();
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> switch (method.getName()) {
             case "isKeyPressed" -> held.contains((int) args[0]);
             case "isKeyJustPressed" -> pressed.contains((int) args[0]);
@@ -582,7 +583,7 @@ class FallingTrapsTest {
 
     @Test void authoringMistakesFailTheLevelLoadWithTheObjectNamed() {
         var ceiling = assertThrows(IllegalArgumentException.class, () -> load("falling-bad-ceiling-test"));
-        assertTrue(ceiling.getMessage().contains("outside rooms"), "a stone above the room top is in the D38 slab: " + ceiling.getMessage());
+        assertTrue(ceiling.getMessage().contains("outside its room"), "a stone above the room top is in the D38 slab: " + ceiling.getMessage());
         var shortDrop = assertThrows(IllegalArgumentException.class, () -> load("falling-bad-short-test"));
         assertTrue(shortDrop.getMessage().contains("too short"), shortDrop.getMessage());
         var skin = assertThrows(IllegalArgumentException.class, () -> load("falling-bad-skin-test"));

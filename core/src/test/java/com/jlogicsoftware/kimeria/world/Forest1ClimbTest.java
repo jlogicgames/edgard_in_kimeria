@@ -162,10 +162,8 @@ class Forest1ClimbTest {
                 if (me.x < BLOCK_X + 8 || me.x >= LIFT_X + 32) held.add(Input.Keys.D);   // still in the jump onto the block, or in a jump on the deck
             } else if (onBlock && plan == Plan.STAND_IN_THE_LINE) {
                 // stands still at the block's left end, on the snail's line: no jump, no swing
-            } else if (onBlock && !snail.isDefeated()
-                && !(alive && !shot && onTopOfTheBlock(s) && (plan == Plan.FIREBALL || plan == Plan.LATE_SHOT) && snail.position.x + 24 < me.x)) {
-                // (a shooter does not shoot first while the snail stands between him and the spider: the shot would be the snail's, as a player sees)
-                // the snail first: jump its gob, finish it with the sword (a shooter shoots a spider already on the block top first)
+            } else if (onBlock && !snail.isDefeated()) {
+                // the snail first: jump its gob, finish it with the sword
                 snailSwing = ScriptedAnswers.finish(l, snail, snailSwing, held, pressed);
             } else if (onBlock) {
                 float spot = UNDER_LIFT;

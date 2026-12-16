@@ -24,8 +24,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The bramble chase (#957, D252) on chase-test.tmx: a room of 1700 px with its floor at y 304, the wall's front at x 56, its start line at x 220,
- * a pit at x 900 to 948, a red mob at x 1200 and the exit at x 1640; then an empty room. chase-boss.tmx puts the boss in the second room.
+ * The bramble chase (#957, D252) on chase-test.level: a room of 1700 px with its floor at y 304, the wall's front at x 56, its start line at x 220,
+ * a pit at x 900 to 948, a red mob at x 1200 and the exit at x 1640; then an empty room. chase-boss.level puts the boss in the second room.
  */
 class BrambleChaseTest {
     private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, FRONT = 56, START = 220, ROOM_END = 1700, EXIT = 1640, PIT = 900, PIT_END = 948;

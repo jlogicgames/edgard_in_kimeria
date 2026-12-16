@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
@@ -33,7 +34,7 @@ class LinkedMechanismTest {
         });
 
     private Level level() {
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         return new Level(assets, game, new Player(assets, game, 0, 0), "link-test", Rectangle::new);
     }
 
@@ -63,7 +64,7 @@ class LinkedMechanismTest {
     }
 
     @Test void brokenReferencesNameTheOffendingObject() {
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         var e = assertThrows(IllegalArgumentException.class, () -> new Level(assets, game,
             new Player(assets, game, 0, 0), "link-broken-test", Rectangle::new));
         assertTrue(e.getMessage().contains("[11]") && e.getMessage().contains("999"), e.getMessage());

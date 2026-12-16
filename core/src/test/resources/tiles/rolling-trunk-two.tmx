@@ -2,8 +2,9 @@
 <map width="80" height="23" tilewidth="16" tileheight="16">
  <!-- Two rolling trunks in one room, each with its own hollow: A rolls left (hollow x 256-288, line x 384), B rolls right (hollow x 976-1008, line x 880). -->
  <objectgroup name="Rooms">
-  <object name="floor" type="Room" x="0" y="0" width="1280" height="368"/>
-  <object name="floor" type="RoomStart" x="32" y="256"><point/></object>
+  <object id="21" name="rolling-trunk-two" type="Room" x="0" y="0" width="1280" height="368"/>
+  <object id="22" name="rolling-trunk-two" type="RoomStart" x="32" y="256"><point/></object>
+  <object id="23" name="rolling-trunk-two" type="RoomExit" x="32" y="8" width="16" height="16"/>
  </objectgroup>
  <objectgroup name="SpawnPoints">
   <object id="1" type="Player" x="32" y="256" width="48" height="48"/>
@@ -17,7 +18,6 @@
     <property name="trigger" type="float" value="880"/>
    </properties>
   </object>
-  <object id="9" name="Deadline" type="Deadline" x="-1000" y="368" width="4000" height="16"/>
  </objectgroup>
  <objectgroup name="Collisions">
  <object id="10" x="0" y="304" width="256" height="64"/>

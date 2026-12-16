@@ -27,7 +27,7 @@ class SnareTest {
     @BeforeEach void setUp() { h.setUp(); h.playSounds = true; }
     @AfterEach void tearDown() { h.restoreGlobals(); }
 
-    private Level room(String map) { return h.room(map, "floor", () -> view); }
+    private Level room(String map) { return h.room(map, map, () -> view); }
     private void frame(Level level) { level.update(STEP); h.pressed.clear(); }
     private void frames(Level level, int n) { for (int i = 0; i < n; i++) frame(level); }
     private void frames(Level level, float seconds) { frames(level, Math.round(seconds / STEP)); }

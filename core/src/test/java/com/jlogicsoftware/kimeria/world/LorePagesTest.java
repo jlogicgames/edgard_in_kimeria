@@ -13,6 +13,7 @@ import com.jlogicsoftware.kimeria.effects.PickupSparksFx;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The lore page (#777, D199) through the real Level: the pickup path of the ingredients (D26, D132), no ingredient and no coin.
- * Fixture {@code tiles/lore-pages-test.tmx}: page 3 in the first room, page 1 in the hall, then a boss room.
+ * Fixture {@code tiles/lore-pages-test.level}: page 3 in the first room, page 1 in the hall, then a boss room.
  */
 class LorePagesTest {
     private static final String LEVEL = "lore-pages-test";
@@ -54,7 +55,7 @@ class LorePagesTest {
     private Player player() { return new Player(assets, game, 0, 0); }
 
     private Level level(String map) {
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         return new Level(assets, game, player(), map, Rectangle::new);
     }
 
@@ -120,7 +121,7 @@ class LorePagesTest {
         Level level = level(LEVEL);
         page(level).collideWithPlayer();
         level.enterNextRoom(player());
-        assertTrue(artifacts.contains(LEVEL, 60), "its identity is secured: no second copy to farm");
+        assertTrue(artifacts.contains(LEVEL, new com.jlogicsoftware.kimeria.RoomObject("bombs", 60)), "its identity is secured: no second copy to farm");
         level.enterNextRoom(player()); // the hall -> the boss room
         level.resetCurrentRoom(player());
         assertEquals(PAGE_3, artifacts.pagesMask());
@@ -128,7 +129,7 @@ class LorePagesTest {
 
     @Test void restartLevelGivesBackThePagesOfTheLevelStart() {
         Level level = level(LEVEL);
-        artifacts.collectPage("earlier-level", 5, 6);
+        artifacts.collectPage("earlier-level", new com.jlogicsoftware.kimeria.RoomObject("den", 5), 6);
         artifacts.keepRoom();
         artifacts.beginLevel(); // the level starts holding page 6
         page(level).collideWithPlayer();

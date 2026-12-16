@@ -1062,7 +1062,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (savedProgress == null || level.inSideRoom()) return;
         savedProgress.save(currentLevelIndex, savedTale(), pagesRead, new RoomSave(level.name, level.currentRoomName(), levelStartCoins, roomStartCoins,
             rangedStock.levelEntry(), level.roomStartAmmo(), level.healerMet(), artifacts.bossElixirActive(level.name), level.keptPickups(),
-            level.defeatedIds(), artifacts.secured(), Set.copyOf(memory)));
+            level.defeatedMonsters(), artifacts.secured(), Set.copyOf(memory)));
     }
 
     /** The save of the current level's start, before the level is built: at the end of the one before it and at Restart Level (D226). */
@@ -1208,7 +1208,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         String prefix = level.name + ":";
         memory.removeIf(token -> token.startsWith(prefix));
         memory.add(prefix + RoomSave.RECORDED);
-        for (int id : level.keptCoinIds()) memory.add(prefix + id);
+        for (RoomObject coin : level.keptCoins()) memory.add(prefix + coin);
         if (level.healerMet() && level.coinPrice() > 0) memory.add(prefix + RoomSave.HEALER + level.coinPrice());
     }
 
@@ -1224,7 +1224,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         RoomSave known = remembered();
         for (int index = currentLevelIndex - 1; index >= 0; index--) {
             String name = LEVEL_NAMES.get(index);
-            if (!known.recorded(name)) continue; // a save from before the record: which coins were taken there is not known
+            if (!known.recorded(name)) continue; // which coins were taken there is not known
             Map<String, Integer> rooms = LevelFacts.load(assets, name).untakenCoinRooms(known.coinsOf(name));
             List<String> names = new ArrayList<>(rooms.keySet());
             for (int at = names.size() - 1; at >= 0; at--) {

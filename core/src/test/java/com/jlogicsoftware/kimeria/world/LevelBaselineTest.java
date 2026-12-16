@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.jlogicsoftware.kimeria.KimeriaGame;
+import com.jlogicsoftware.kimeria.RoomObject;
 import com.jlogicsoftware.kimeria.RoomSave;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
@@ -72,19 +73,12 @@ class LevelBaselineTest {
         assertTrue(failures.isEmpty(), String.join("\n", failures));
     }
 
-    /** A save names map objects by id and the split keeps every id (D286): an id used twice in a level would name two objects. */
-    @Test void everyObjectIdIsUniqueInsideItsLevel() {
-        for (String level : KimeriaGame.levelNames()) {
-            java.util.Map<Integer, String> seen = new java.util.HashMap<>();
-            List<String> repeats = new ArrayList<>();
-            for (TiledMapData map : LevelBaselineDump.load(level).values()) new TreeSet<>(map.objectGroups.keySet()).forEach(group -> {
-                for (TiledObject o : map.objectGroups.get(group)) {
-                    String first = seen.putIfAbsent(o.id, group + " " + o.type + " '" + o.name + "' x=" + o.x);
-                    if (first != null) repeats.add("id " + o.id + ": " + first + " and " + group + " " + o.type + " '" + o.name + "' x=" + o.x);
-                }
-            });
-            assertTrue(repeats.isEmpty(), level + " repeats an object id (D286):\n" + String.join("\n", repeats));
-        }
+    /** A save names a map object by its room and its id (D286): an id used twice in a room would name two objects. */
+    @Test void everyObjectIdIsUniqueInsideItsRoom() {
+        for (String level : KimeriaGame.levelNames()) LevelBaselineDump.load(level).forEach((room, map) -> {
+            Set<Integer> seen = new TreeSet<>();
+            for (List<TiledObject> group : map.objectGroups.values()) for (TiledObject o : group) assertTrue(seen.add(o.id), level + " " + room + " uses the object id " + o.id + " twice");
+        });
     }
 
     /** A folder of a level that is gone would be a record nothing reads. */
@@ -126,10 +120,10 @@ class LevelBaselineTest {
 
     /** The save of a death in {@code room}: the coins and the killed monsters of the rooms before it, and the room's name. */
     private static RoomSave fixture(String level, LevelPlan plan, int room) {
-        Set<Integer> taken = new TreeSet<>(), defeated = new TreeSet<>();
+        Set<RoomObject> taken = new TreeSet<>(), defeated = new TreeSet<>();
         for (int before = 0; before < room; before++) for (TiledObject o : plan.rooms.get(before).layer("SpawnPoints")) {
-            if ("Collectable".equals(o.type)) taken.add(o.id);
-            else if (MONSTERS.contains(o.type)) defeated.add(o.id);
+            if ("Collectable".equals(o.type)) taken.add(new RoomObject(plan.rooms.get(before).room.id(), o.id));
+            else if (MONSTERS.contains(o.type)) defeated.add(new RoomObject(plan.rooms.get(before).room.id(), o.id));
         }
         String name = plan.rooms.get(room).room.id();
         return new RoomSave(level, name, 0, 0, 3, 3, false, false, taken, defeated, List.of());
@@ -141,7 +135,7 @@ class LevelBaselineTest {
         for (var o : level.objects) kinds.merge(o.getClass().getSimpleName(), 1, Integer::sum);
         var b = level.currentRoomBounds();
         return level.currentRoomName() + " bounds=" + b.x + "," + b.y + "," + b.width + "," + b.height + " hero=" + level.player.position.x + "," + level.player.position.y
-            + "\nobjects=" + kinds + "\ndefeated=" + new TreeSet<>(level.defeatedIds()) + " coins=" + new TreeSet<>(level.keptCoinIds())
+            + "\nobjects=" + kinds + "\ndefeated=" + new TreeSet<>(level.defeatedMonsters()) + " coins=" + new TreeSet<>(level.keptCoins())
             + " healerMet=" + level.healerMet() + " rooms=" + level.roomCount() + "/" + level.linearRoomCount();
     }
 }

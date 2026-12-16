@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * The left edge of a room as the level reports it ({@code currentRoomBounds().x}), for the constants of a test class that cannot hold a level (#977):
- * a test writes {@code RoomEdge.x("forest-1", "forest-1-spider") + 720}, so it holds on the long map and on a room that starts at x 0 alike.
+ * a test writes {@code RoomEdge.x("forest-1", "forest-1-spider") + 720}, so it holds wherever the room's bounds start in its map.
  * Each map is read once per JVM from the level's room layout, which holds the main rooms and the side rooms (dens, caves) alike.
  * The read leaves every global the harness touches ({@code VisualFx.enabled} and the {@code Gdx} stubs) as the caller had it, also when it throws:
  * a test may read an edge in the middle of its body.

@@ -663,7 +663,7 @@ class AllocationBudgetTest {
             view.y = PARALLAX_TOP_HIGH + (PARALLAX_TOP_FLOOR - PARALLAX_TOP_HIGH) * sweep;
             parallax.update(STEP);
             parallax.renderBack(batch, view, originY);
-            parallax.renderFront(batch, view, room, originY);
+            parallax.renderFront(batch, view, originY);
         });
         assertTrue(batch.drawnCount() > 0, "the scenario must actually draw layers");
         assertWithinBudget("forest-1 parallax layers and foreground", PARALLAX_CEILING, bytes);

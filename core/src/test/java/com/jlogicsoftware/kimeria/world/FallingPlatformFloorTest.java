@@ -20,6 +20,7 @@ import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
@@ -75,7 +76,7 @@ class FallingPlatformFloorTest {
     @BeforeEach void setUp() {
         previousApp = Gdx.app; previousGraphics = Gdx.graphics; previousInput = Gdx.input; previousFiles = Gdx.files;
         GdxNativesLoader.load();
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> switch (method.getName()) {
             case "isKeyPressed" -> held.contains((int) args[0]);
             case "isKeyJustPressed" -> pressed.contains((int) args[0]);
@@ -200,7 +201,7 @@ class FallingPlatformFloorTest {
         }
     }
 
-    /** #973 (D271): the escalator room lies at the end of the map, x 12928; the log x below are its own (room x 80 to 176). */
+    /** #973 (D271): the log x below are its own (room x 80 to 176). */
     private static final float ESC_X = RoomEdge.x("forest-1", "forest-1-escalators");
     private static final float FLOOR1 = 304, STEP1 = 288;
     private static final float[] DX = {-8, 0, 8};

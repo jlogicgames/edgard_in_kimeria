@@ -135,7 +135,7 @@ class LevelFindsTest {
     @Test void aStalePageIdInTheSaveNeverMakesFoundExceedTotal() {
         Level one = level("forest-1");
         walkAndTake(one, true);
-        h.game().artifacts().collectPage("forest-1", 999_999, 1); // an id the map no longer holds, as an old room save may carry
+        h.game().artifacts().collectPage("forest-1", new com.jlogicsoftware.kimeria.RoomObject("forest-1-mob", 999_999), 1); // an id the map no longer holds, as an old room save may carry
         h.game().artifacts().keepRoom();
         LevelFinds finds = one.finds();
         assertEquals(finds.pagesTotal(), finds.pagesFound(), "the stale id is not one of the map's pages");

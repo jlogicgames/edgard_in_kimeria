@@ -60,7 +60,7 @@ class Forest1TrapsTest {
     /** The three bumps (#973): x of the face, width and height over the floor (y 304); the hero takes off this far before each face (body right edge). */
     static final float[][] BUMPS = {{ROOM_X + 224, 48, 16}, {ROOM_X + 352, 64, 32}, {ROOM_X + 592, 64, 32}};
     static final float[] TAKE_OFF_BEFORE = {12, 20, 20};
-    /** The escalator room lies at the end of the map since #973 (D271), 1072 px wide from x 12928; its lever wall (id 14) is at room x 480. */
+    /** The escalator room is 1072 px wide since #973 (D271); its lever wall (id 14) is at room x 480. */
     private static final float ESC_X = RoomEdge.x("forest-1", "forest-1-escalators"), WALL_X = ESC_X + 480;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();

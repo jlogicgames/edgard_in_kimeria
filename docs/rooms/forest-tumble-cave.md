@@ -14,7 +14,7 @@
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole side room, instantly (D3): the hero stays in it and the logs, the bats and the stones are rebuilt. A try is up to about 21 s (a start up to 1 s late and the waits; a cave may run over 20 s, the author, 2026-12-11, D230). After **15 deaths in a row** in one stay a violet return portal opens at the left (`ReturnPortal`, room x 16-24, y 256-304; [TRAPS.md](../TRAPS.md#decoy-portal-decoyportal)). The pause menu's Restart Level always works |
 | Optional | lore page 4 ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) on the high log of the second gap (a `Collectable`, `page` 4, room x 1024, map y 192, top y 176; the SpawnPoints layer is drawn 16 px up): from the islet's near end the hero hops up onto the log (take-off 950, landing 1026, 64 px up), takes the page and drops over the last log to the floor; 19.8 s (1190 frames). The first gap's high log (x 408) is empty. A death in the cave loses the page, carried out it is the hero's (D26, D199; `Forest3CavesTest`). **Open: two caves hold page 4** (`forest-2`'s page 4, id 1767, stays until the pages move; [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) tracks it) |
-| D26 | nothing one-shot closes the way out: the portal back is on the floor against the right wall, a fallen log never carries him, and no answer needs ammunition. A hero who falls dies at the room's Deadline and begins again at the entrance |
+| D26 | nothing one-shot closes the way out: the portal back is on the floor against the right wall, a fallen log never carries him, and no answer needs ammunition. A hero who falls dies in the kill strip under the room and begins again at the entrance |
 | Hints | none |
 | Landmark | the gap with the logs hanging over it |
 | Look | a **cave** ([ART_DIRECTION.md](../ART_DIRECTION.md#cave-side-rooms-873-playtest-5-f6-the-authors-decision-of-2026-12-06)): the hanging rock is typed in `tools/cave_rooms.py`; its wall (face and far pieces) is its own. A rotten log moves nothing the roof rule reads: the rule takes its resting top as the surface (`PlatformReachTest.test_a_rotten_log_binds_the_rock_at_its_resting_top`). Built frame: [tumble cave](../references/soft-caves/built-tumble-cave.png) |
@@ -25,7 +25,7 @@
 | Object | Place (x from the room's left edge) | Note |
 | --- | --- | --- |
 | `RoomStart` | x 32, floor | |
-| floor | x 0-128, 512-704 and 1136-1280, top y 304 | between them two gaps with the Deadline under them |
+| floor | x 0-128, 512-704 and 1136-1280, top y 304 | between them two gaps with the kill strip under them |
 | islets | x 288-352 and x 880-960, top y 272 | solid |
 | rotten logs (`FallingPlatform`, `skin` log, 32 x 16) | x 168 @288, 232 @280, 392 @288, 456 @288 and 408 @208; 736 @288, 808 @280, 992 @288, 1064 @288 and 1016 @208 | the high ones (@208) are the optional stops |
 | `Bat` (vertical) | x 216, 440 and 1048, map y 240, `offNeg` 2, `offPos` 2 | the three are in step; the third hangs 8 px right of the draft, clear of the high log (`tools/check_contrast.py` cannot vouch for a bat over a rotten log). **No slack:** its 16 px column (x 1048-1064) touches the high log (1016-1048) and the low log (1064-1096) exactly at their edges, and the gap between those logs is as wide as the bat; the gate passes only because its bounds are strict. Move the bat or either log by 1 px and `validateContrast` fails on the `FallingPlatform`: re-measure then |

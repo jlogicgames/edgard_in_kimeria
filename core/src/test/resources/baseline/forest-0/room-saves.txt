@@ -1,6 +1,6 @@
-1|forest-0|forest-0-lever|0|0|3|3|0|0|||	70d3cfaceaf14a0dac9db0de59447edf12bf15db03750f8e18653ae78010e98b	forest-0-lever bounds=0.0,0.0,656.0,368.0 hero=64.0,256.0
-1|forest-0|forest-0-ladder|0|0|3|3|0|0|||	36780cb21d17c90cbf810118e8403a31d3770dda60c388b5e7a32d22851f4224	forest-0-ladder bounds=0.0,0.0,1024.0,368.0 hero=48.0,256.0
-1|forest-0|forest-0-wall|0|0|3|3|0|0|||	a6ce60fe5b8f75615f0031f1b1995ee2f8176ac79f4bced73b602994577f5e57	forest-0-wall bounds=0.0,0.0,944.0,368.0 hero=48.0,256.0
-1|forest-0|forest-0-platform|0|0|3|3|0|0|||	d116a751a72ac0d42ca5c14fd4d16a35cf9d6c312b480a429648a067c80630bf	forest-0-platform bounds=0.0,0.0,960.0,368.0 hero=48.0,256.0
-1|forest-0|forest-0-stone|0|0|3|3|0|0|||	35d180699b7fe85bc7c9f6e8f3504b84e83333e15aa8c7dafb50de9792192171	forest-0-stone bounds=0.0,0.0,848.0,368.0 hero=64.0,256.0
-1|forest-0|forest-0-traps|0|0|3|3|0|0|||	85af075740329f2cd4fcd9a8f1cbd094844528fece171ebb922e5b99d02f0314	forest-0-traps bounds=0.0,0.0,800.0,368.0 hero=32.0,256.0
+2|forest-0|forest-0-lever|0|0|3|3|0|0|||	70d3cfaceaf14a0dac9db0de59447edf12bf15db03750f8e18653ae78010e98b	forest-0-lever bounds=0.0,0.0,656.0,368.0 hero=64.0,256.0
+2|forest-0|forest-0-ladder|0|0|3|3|0|0|||	36780cb21d17c90cbf810118e8403a31d3770dda60c388b5e7a32d22851f4224	forest-0-ladder bounds=0.0,0.0,1024.0,368.0 hero=48.0,256.0
+2|forest-0|forest-0-wall|0|0|3|3|0|0|||	a6ce60fe5b8f75615f0031f1b1995ee2f8176ac79f4bced73b602994577f5e57	forest-0-wall bounds=0.0,0.0,944.0,368.0 hero=48.0,256.0
+2|forest-0|forest-0-platform|0|0|3|3|0|0|||	d116a751a72ac0d42ca5c14fd4d16a35cf9d6c312b480a429648a067c80630bf	forest-0-platform bounds=0.0,0.0,960.0,368.0 hero=48.0,256.0
+2|forest-0|forest-0-stone|0|0|3|3|0|0|||	35d180699b7fe85bc7c9f6e8f3504b84e83333e15aa8c7dafb50de9792192171	forest-0-stone bounds=0.0,0.0,848.0,368.0 hero=64.0,256.0
+2|forest-0|forest-0-traps|0|0|3|3|0|0|||	85af075740329f2cd4fcd9a8f1cbd094844528fece171ebb922e5b99d02f0314	forest-0-traps bounds=0.0,0.0,800.0,368.0 hero=32.0,256.0

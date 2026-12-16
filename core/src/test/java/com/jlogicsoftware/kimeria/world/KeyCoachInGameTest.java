@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The keyboard and gamepad tutorial through the real hero and the real maps (#979, D282): each key is named in the label above the hero at its
  * first use, for the device in use, and is gone for good once the action is done. {@code KeyCoachTest} pins the state machine alone; this
- * pins the wiring: how long a prompt stays, that a retried room shows it again, the zones authored in {@code forest-0.tmx} and {@code forest-1.tmx}, the label text and the actions that end each step.
+ * pins the wiring: how long a prompt stays, that a retried room shows it again, the zones authored in the rooms of {@code forest-0} and {@code forest-1}, the label text and the actions that end each step.
  */
 class KeyCoachInGameTest {
     private static final float LADDER_ROOM_X = RoomEdge.x("forest-0", "forest-0-ladder");
