@@ -1730,6 +1730,13 @@ class EmberFissureLinksTest(unittest.TestCase):
         self.assertIn('must be 16x12', self.run_map(self.fissure(w=24))[0])
         self.assertEqual([], self.run_map(self.fissure(props='<property name="period" value="2.6"/>')))  # 1.0 + 0.8 + 0.8
         self.assertIn('shorter than jet', self.run_map(self.fissure(props='<property name="period" value="2.5"/>'))[0])
+
+    def test_the_shortest_period_passes_whichever_way_the_sum_rounds(self):
+        # #977: 1.3 + 0.8 + 0.8 is 2.9000000000000004 in Python and 1.2 + 0.8 + 0.8 is 2.80000007 in the browser.
+        for jet, period, short in (('1.3', '2.9', '2.89'), ('1.2', '2.8', '2.79'), ('1.5', '3.1', '3.09')):
+            props = f'<property name="jet" value="{jet}"/><property name="period" value="%s"/>'
+            self.assertEqual([], self.run_map(self.fissure(props=props % period)), jet)
+            self.assertIn('shorter than jet', self.run_map(self.fissure(props=props % short))[0])
         self.assertIn('jet 0.5', self.run_map(self.fissure(props='<property name="jet" value="0.5"/>'))[0])
         self.assertIn('multiple of 16', self.run_map(self.fissure(props='<property name="height" value="100"/>'))[0])
 

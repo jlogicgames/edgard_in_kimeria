@@ -38,7 +38,9 @@ effect with [kimeria-particles](../kimeria-particles/SKILL.md) and a sound with 
 hero is seen only while `Player.canLeaveRoom()`; a placement check run for every room at load in `world/RoomChecks.java` (with a broken map in `RoomChecksTest`),
 mirrored in `tools/check_tiled_links.py`; reset by the room rebuild. The "stands on a floor" part of that check is never
 written again: `FloorCover.covers(FloorCover.of(collisions, platformsCount), floorY, from, to)` (#977), the trap keeping its own
-message; one rule for every trap (top nearer than 0.5 px, covered to the very end), changed only with a case in `FloorCoverTest`.
+message; one rule for every trap (top nearer than 0.5 px, covered to the very end), changed only with a case in `FloorCoverTest`. A check that
+adds up times (a period against jet, warning and calm) compares with `LoadMargin.shorter`, never with `<`: the browser does not round a
+float sum, and a period that just fits would refuse the whole level there (D289); add its exact limit to `BrowserProbe`.
 A trap acts from where it is drawn (D194): its object position is where its at-rest cue hangs and where it acts from, with no second
 height property for the picture; the falling stone's y is its lip's top (`lipTop` is removed).
 

@@ -7,6 +7,9 @@ dependencies {
     testImplementation("com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion")
     testImplementation("com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    // testsupport/BrowserFloats rewrites the compiled classes to the browser's float arithmetic (#977).
+    testImplementation("org.ow2.asm:asm-commons:9.9.1")
+    testImplementation("org.ow2.asm:asm-analysis:9.9.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
 }
 

@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.LoadMargin;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
@@ -89,6 +90,9 @@ final class FallingTrapLayout {
 
     private static boolean xOverlap(float ax, float aw, float bx, float bw) { return ax < bx + bw && ax + aw > bx; }
 
+    /** A fall of exactly the minimum (40.5 px) passes, whichever way the square root rounds ({@link LoadMargin}). */
+    static boolean tooShort(float flight) { return LoadMargin.shorter(flight, FallingTrap.MIN_FLIGHT_SECONDS); }
+
     /** @param viewHeight the camera's height in world px (the stone's lip must be on screen while the hero stands on the floor) */
     static Spec validate(TiledObject o, RoomMap map, float viewHeight) {
         boolean stone = "FallingStone".equals(o.type);
@@ -124,7 +128,7 @@ final class FallingTrapLayout {
         for (Rectangle c : map.floors()) if (xOverlap(c.x, c.width, body.x, body.width) && c.y >= bottom) landing = Math.min(landing, c.y);
         if (landing == Float.MAX_VALUE) throw bad(o, "has no solid floor below it in its room");
         float flight = FallingTrap.flightSeconds(landing - bottom);
-        if (flight < FallingTrap.MIN_FLIGHT_SECONDS)
+        if (tooShort(flight))
             throw bad(o, "drop is too short (flight " + flight + " s, minimum " + FallingTrap.MIN_FLIGHT_SECONDS + " s)");
         // Mechanisms move or toggle (a lever-raised Wall, an Escalator, a FallingPlatform): the landing could not be fixed.
         for (TiledObject m : map.layer(RoomMap.SPAWN_POINTS)) {

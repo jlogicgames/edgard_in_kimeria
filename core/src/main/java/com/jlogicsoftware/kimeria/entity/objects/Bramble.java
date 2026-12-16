@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.LoadMargin;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Entity;
@@ -95,7 +96,7 @@ public class Bramble extends Entity implements LethalHazard {
         if (width < MIN_REACH || width > MAX_REACH) return "width (the reach) must be " + MIN_REACH + " to " + MAX_REACH + ", not " + width;
         if (hold < MIN_HOLD_SECONDS || hold > MAX_HOLD_SECONDS) return "hold must be " + MIN_HOLD_SECONDS + " to " + MAX_HOLD_SECONDS + ", not " + hold;
         float needed = minimumPeriod(hold);
-        if (period < needed) return "period " + period + " is shorter than assisted warning + grow + hold + retract + minimum rest = " + needed;
+        if (LoadMargin.shorter(period, needed)) return "period " + period + " is shorter than assisted warning + grow + hold + retract + minimum rest = " + needed;
         return null;
     }
 

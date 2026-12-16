@@ -53,6 +53,8 @@ API 26 and newer); no iOS (D61).
 - The generic skills discuss GWT; the web build here is TeaVM (`web/build.gradle.kts`, gdx-teavm 1.6.2).
   Do not rely on reflection, threads (`Timer`, `AsyncExecutor`) or file APIs outside `Gdx.files` in
   `core` without a web check.
+- A `float` is a double in the browser and no sum is ever rounded back. A load check that compares a sum uses `LoadMargin` (D289);
+  `BrowserArithmeticTest` loads every level with that arithmetic, without a browser (`testsupport/BrowserFloats`).
 - Every change to `core` that touches rendering, assets or libGDX utilities needs `./gradlew buildWeb`
   and a browser load of the changed scene before it is called done. Desktop-only runs do not show TeaVM
   failures.
