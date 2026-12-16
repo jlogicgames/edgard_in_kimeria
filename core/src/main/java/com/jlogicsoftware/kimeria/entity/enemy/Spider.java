@@ -177,7 +177,7 @@ public class Spider extends BodyEnemy<Spider.State> {
 
     private Spider(Assets assets, GameContext game, float x, float y, float w, float h, Route route) {
         super(assets, game, "spider", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, SpiderFx.SPIDER_CHIPS,
-            SpriteSheets.MONSTER_SPIDER, FRAMES, SpriteSheets.MONSTER_SPIDER_BODY);
+            SpriteSheets.MONSTER_SPIDER, FRAMES, SpriteSheets.MONSTER_SPIDER_BODY, CORNERS);
         this.route = route;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
         wallFrames = SpriteSheets.MONSTER_SPIDER_WALL.row(assets, WALL_FRAMES);
@@ -844,7 +844,7 @@ public class Spider extends BodyEnemy<Spider.State> {
 
     /** The body's draw: the flip and the swing about the belly (the fade into the body sheet and the burn's tint are {@link BodyEnemy#renderBody}'s). */
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- authoring ----------------------------------------------------------------------------------------------------
 

@@ -119,7 +119,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
 
     public Snail(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
         super(assets, game, "snail", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.SnailFx.SNAIL_CHIPS,
-            SpriteSheets.MONSTER_SNAIL, FRAMES, SpriteSheets.MONSTER_SNAIL_BODY);
+            SpriteSheets.MONSTER_SNAIL, FRAMES, SpriteSheets.MONSTER_SNAIL_BODY, CORNERS);
         spawnX = x;
         spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
@@ -481,7 +481,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     }
 
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- load-time checks (D106) -----------------------------------------------------------------------------------
 

@@ -9,10 +9,10 @@ import com.jlogicsoftware.kimeria.SpriteSheets;
 
 /**
  * The body machine of a monster that leaves a body (D101, #977): Beetle, Hedgehog, Snail, Spider, Wolf, Owl, Magpie and
- * FlyingBeetle. Killed, it falls and lies as a harmless body; it sways when an actor comes near (the Wolf's lies still), a stomp or the sword
+ * FlyingBeetle. Killed, it falls and lies as a harmless body; a hard one sways when an actor comes near, a stomp or the sword
  * crumbles it, a fireball or a torch burns it. What is the same in all eight lives here; what differs stays in the monster as a small
  * hook: where its puff is drawn ({@link #drawPoof}), how it falls
- * ({@link #settle}), when it is gone ({@link #finish}), that a passer does not sway it ({@link #react}, the Wolf).
+ * ({@link #settle}), when it is gone ({@link #finish}). Whether a passer sways it is its {@code corners} ({@link RemainsEnemy}).
  * The fall, the lying, the stomp, the passers, the burn and the crumble are {@link RemainsEnemy}'s, which the bat, the red mob and the yellow
  * mob share through {@link FallenEnemy}. {@link #update} runs the living monster's {@code updateEnemy} or the dead one's body; a
  * monster with a thing of its own still flying (Snail, Magpie) moves that first and calls {@link #updateBodyOrEnemy}.
@@ -40,11 +40,12 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
      * @param deadState the state of a body lying or falling, {@code burnState} that of a burning one
      * @param chips     the crumble chips, rgb triples of the monster's live palette
      * @param sheet     the live strip, of which the first {@code frameCount} frames are the monster's; {@code bodySheet} its body
+     * @param corners   the underside a hard body rolls on; none for a soft one ({@link RemainsEnemy})
      */
     protected BodyEnemy(Assets assets, GameContext game, String spriteName, float x, float y, float w, float h,
                         float offNeg, float offPos, Class<S> stateType, S deadState, S burnState, float[][] chips,
-                        SpriteSheets.Sheet sheet, int frameCount, SpriteSheets.Sheet bodySheet) {
-        super(assets, game, spriteName, x, y, w, h, offNeg, offPos, stateType, chips);
+                        SpriteSheets.Sheet sheet, int frameCount, SpriteSheets.Sheet bodySheet, float... corners) {
+        super(assets, game, spriteName, x, y, w, h, offNeg, offPos, stateType, chips, corners);
         this.deadState = deadState;
         this.burnState = burnState;
         frames = sheet.row(assets, frameCount);
@@ -124,12 +125,12 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     }
 
     /**
-     * One frame of a body swung about {@code pivot} at the bottom of the frame, rolling on its low {@code corners}, {@code lift} px up. Facing
+     * One frame of a body swung about {@code pivot} at the bottom of the frame, {@code lift} px up. Facing
      * left, this x puts the mirrored frame where Actor's mirror about {@link #pivotX()} puts it, so the pivot stays under the body either way.
      */
-    protected final void drawSwung(Batch batch, TextureRegion frame, float width, float height, float pivot, float[] corners, float lift) {
+    protected final void drawSwung(Batch batch, TextureRegion frame, float width, float height, float pivot, float lift) {
         float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - pivot);
-        drawSwung(batch, frame, drawX, width, height, pivot, height, corners, lift);
+        drawSwung(batch, frame, drawX, width, height, pivot, height, lift);
     }
 
     /** The flip of a body falling onto its back: up and down over {@code seconds} from the kill, {@code lift} px at the top (D101). */

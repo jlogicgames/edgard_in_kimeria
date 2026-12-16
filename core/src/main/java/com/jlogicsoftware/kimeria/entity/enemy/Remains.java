@@ -4,8 +4,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.world.RoomGround;
 
 /**
- * The body a killed monster leaves (D101, amended by D119): harmless, in nobody's way, rocked by any actor passing, and finished
- * by the sword or a stomp ({@link #crumble()}) or a fireball or thrown torch ({@link #burnUp()}), which fly on. A thrown stone and every
+ * The body a killed monster leaves (D101, amended by D119): harmless, in nobody's way, rocked by any actor passing if it is hard and round (a soft one lies
+ * still, D291), and finished by the sword or a stomp ({@link #crumble()}) or a fireball or thrown torch ({@link #burnUp()}), which fly on. A thrown stone and every
  * other thrown object pass straight through it: not stopped, not spent, and it does not crumble or burn. The combat loops test bodies
  * apart from live enemies: a body counts as defeated ({@link Enemy#isDefeated()}).
  */
@@ -24,7 +24,7 @@ public interface Remains {
 
     /**
      * D119: the first live actor other than {@code self} (a monster, the boss) that is moving sideways and whose body touches
-     * {@code near}, or null. It rocks a body as the hero does. {@code scratch} receives each candidate's box; no allocation.
+     * {@code near}, or null. It rocks a hard body as the hero does. {@code scratch} receives each candidate's box; no allocation.
      */
     static Enemy<?> moverNear(RoomGround ground, Enemy<?> self, Rectangle near, Rectangle scratch) {
         if (ground == null) return null;

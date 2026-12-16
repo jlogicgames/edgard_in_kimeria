@@ -76,21 +76,24 @@ does, a burst or blast does not (the mosquito swarm is the accepted exception: k
 3. **Behaviour.** A monster whose one-shot death clip ends in the body extends `FallenEnemy` (the bat, the red and yellow
    mobs), which does all of this; its body is a cell of its own sheet, listed in `BODY_SWEEP`. A monster with its own death pose and a
    body sheet extends `BodyEnemy` (the beetle, hedgehog, snail, spider, wolf, owl, magpie and flying beetle, #977): it does the fall, the stomp,
-   the sway (`entity.Sway`, D291) when any actor moves through it (`Remains.moverNear`), the crumble, the burn and the death's puff timing, and it loads the
+   the sway of a hard body (`entity.Sway`, D291) when any actor moves through it (`Remains.moverNear`), the crumble, the burn and the death's puff timing, and it loads the
    monster's frames: a new one names its strip, the number of frames and its body sheet in the constructor (`protected final frames`) and loads nothing itself.
-   The monster gives only what differs: `drawPoof`, `drawBody` (`drawSwung` for most, with the underside of the drawing it rolls on, `CORNERS`), `isRemains`, its chips and its dead and burn states (the constructor), and a small hook where it truly differs (`entered`, `strike`,
-   `settle`, `beforeFall`, `finish`, `react`, `fadeClock`). A body answers everything from the kill on, in the air too: no hook turns that off. Only the wolf's and the mobs' `react` differ (still, a twitch); Its `update` is `BodyEnemy`'s (guard, then the body or `updateEnemy`); only a monster with a thing still flying (the snail's gob, the magpie's cone) overrides it,
+   The monster gives only what differs: `drawPoof`, `drawBody` (`drawSwung` for most), `isRemains`, its chips and its dead and burn states (the constructor), and a small hook
+   where it truly differs (`entered`, `strike`, `settle`, `beforeFall`, `finish`, `fadeClock`). A body answers the sword, a stomp and fire from the kill on, in the air too: no hook turns that off.
+   **Hard or soft (D291):** a body rocks only if it lies on something hard and round (a shell, a wing case, stiff spines, a curled chitin belly). Such a monster hands
+   the constructor `CORNERS`, the underside of the drawing it rolls on, as its last argument; a soft one hands none and lies still when somebody passes. No flag or hook beside it.
+   `update` is `BodyEnemy`'s (guard, then the body or `updateEnemy`); only a monster with a thing still flying (the snail's gob, the magpie's cone) overrides it,
    moves that first and calls `updateBodyOrEnemy`. `die()` calls `startBody()`. Copy none of that into a new monster.
    Drawing is shared too: `Actor.drawFacing` mirrors a frame about the pivot when the monster faces left, `Entity.drawTurned` turns a thing in its own box (never write the
    negative-width `batch.draw`); strips are cut with `Sheet.row` and a thrown thing's cells with `Sheet.cells`. A walker on the 48x32 layout (`WalkingMob`) has its idle, run,
    walk, notice and death clips loaded for it. Otherwise implement `Remains` yourself:
-   stay in the level as a defeated enemy; react when any actor moves through it (`Remains.moverNear`) (with the shared `Sway`, lifted by `Sway.lift` so no corner sinks into the floor and only what lies on the floor lifts it); `crumble()` for the sword and a stomp (the stomp bounces the hero), `burnUp()` for a fireball or a thrown torch
+   stay in the level as a defeated enemy; if hard, react when any actor moves through it (`Remains.moverNear`) (with the shared `Sway`, lifted by `Sway.lift` so no corner sinks into the floor and only what lies on the floor lifts it); `crumble()` for the sword and a stomp (the stomp bounces the hero), `burnUp()` for a fireball or a thrown torch
    (both fly on, unspent); a stone and other thrown objects pass straight through a body, which they neither crumble nor burn (D119). The `Player`, `Carryable` and `Fireball` loops already call these (the swing that killed a
    monster skips its body); do not add a hurtbox.
 4. **Effects and sound.** Crumble and burn go through the shared `effects.RemainsFx` (`RoomFx.remains`), with the monster's
    own live chip colours as a static palette (`BeetleFx.SHELL_CHIPS`, `SpiderFx.SPIDER_CHIPS`, `SnailFx.SNAIL_CHIPS`, `WolfFx.WOLF_CHIPS`, the `CHIPS` of `Bat`, `RedMob` and `YellowMob`); re-measure its pools in
    `RemainsFxTest` if a body adds more particles. The shared sounds `remains_crumble` and `remains_burn`; the reaction is silent.
-5. **Gate.** Add a `Case` to `RemainsTest` (with its reaction); extend the monster's `AllocationBudgetTest` scenario with the body; run
+5. **Gate.** Add a `Case` to `RemainsTest` (with whether its body rocks); extend the monster's `AllocationBudgetTest` scenario with the body; run
    `./gradlew :core:check`.
 
 ## Keep visible contact consistent with geometry
