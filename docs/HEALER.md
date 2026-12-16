@@ -428,7 +428,7 @@ One screen before play (nine lines before), then nothing until the witch piece. 
 `HEALER_FIRST_DEATH`); the handles, the lift and the stone are taught by the rooms' own hints and play. Pieces 2 and 3 are told after he has
 used the thing for many rooms, so they name it as a gift he already knows, not as a warning of what is coming.
 
-**As built:** the Tiled property `tale` on the `Room` object that is entered (`forest-1.tmx`: `witch` on `forest-1-traps`, `fire` on
+**As built:** the Tiled property `tale` on the `Room` object that is entered (the maps of `forest-1`: `witch` on `forest-1-traps`, `fire` on
 `forest-1-route`) names the piece, and it opens only on a room change (`KimeriaGame.enterNextRoom`, under the black or the ripple, as the
 pre-boss meeting does), so none can open during a fall or a swing. `tale` is not an element and needs no registry row
 ([ROOM_CARDS.md](ROOM_CARDS.md)). The fairy piece keeps the slot of the old start tale in `beginLevelPlay`.
