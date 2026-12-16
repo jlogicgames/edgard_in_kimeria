@@ -3,6 +3,8 @@ package com.jlogicsoftware.kimeria;
 import com.badlogic.gdx.Preferences;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 
+import java.util.List;
+
 /** The saved run, using the platform's Preferences backend: the level to play and the room the hero last entered in it (D226). */
 public final class SavedProgress {
     private final Preferences preferences;
@@ -173,7 +175,7 @@ public final class SavedProgress {
             preferences.remove(Settings.KEY_PAGES_READ);
             preferences.remove(Settings.KEY_WITCH_TALE_TOLD);
             preferences.remove(Settings.KEY_FIRE_TALE_TOLD);
-            preferences.remove(Settings.KEY_FOREST_CHAPTER_TOLD);
+            for (ChapterSeam seam : ChapterSeam.ALL) preferences.remove(seam.key);
             preferences.flush();
         }
         nextLevel = -1;
@@ -213,11 +215,32 @@ public final class SavedProgress {
 
     public void setFireTaleTold(boolean told) { put(Settings.KEY_FIRE_TALE_TOLD, told); }
 
-    /** Whether the book's spread about the forest guardian (#776) was shown in this run; absent or malformed counts as told. */
-    public boolean forestChapterTold() { return told(Settings.KEY_FOREST_CHAPTER_TOLD); }
+    /**
+     * Whether the book's spread at {@code seam} (#776, D192, D292) was shown in this run; a malformed value counts as told. An absent
+     * key is a save from before the spread: the guardian's counts as told (D192); a later one only when the saved run is already past its
+     * seam, so a run still before it hears it.
+     */
+    public boolean chapterTold(ChapterSeam seam) {
+        if (seam != ChapterSeam.FOREST && preferences != null && !preferences.contains(seam.key)) return past(seam);
+        return told(seam.key);
+    }
+
+    /**
+     * The saved level is after the seam's, or the run remembers a level after it (the healer's way back goes to earlier levels, #959).
+     * The seam's own mark is no proof: the way back records a level it leaves backwards too.
+     */
+    private boolean past(ChapterSeam seam) {
+        List<String> levels = KimeriaGame.levelNames();
+        int at = levels.indexOf(seam.level);
+        if (!exists() || nextLevel > at) return true;
+        RoomSave room = room();
+        if (room == null) return false;
+        for (int later = at + 1; later < levels.size(); later++) if (room.recorded(levels.get(later))) return true;
+        return false;
+    }
 
     /** Written at once, false when a New Game starts and true when the spread opens, so Continue never repeats it. */
-    public void setForestChapterTold(boolean told) { put(Settings.KEY_FOREST_CHAPTER_TOLD, told); }
+    public void setChapterTold(ChapterSeam seam, boolean told) { put(seam.key, told); }
 
     private boolean told(String key) {
         if (preferences == null || !preferences.contains(key)) return true;

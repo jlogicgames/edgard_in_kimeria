@@ -1,5 +1,7 @@
 package com.jlogicsoftware.kimeria;
 
+import java.util.Set;
+import java.util.List;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.files.FileHandle;
@@ -235,7 +237,9 @@ class SavedProgressTest {
         new SavedProgress(prefs, 3).save(2, before | chapter);
         assertEquals(before | chapter, new SavedProgress(preferences(), 3).taleMask(), "the chapter's bit is kept");
         assertEquals(TaleSpreads.ALL_PAGES, TaleSpreads.pagesOf(before | chapter | TaleSpreads.PAGES_MASK), "a chapter bit is no page");
-        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, chapter << 1 | chapter);
+        int last = TaleSpreads.bit(TaleSpreads.OWLS_CHAPTER);
+        assertEquals(1 << 10, last, "the wolves are bit 9, the owls bit 10 (D292)");
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, last << 1 | chapter);
         assertEquals(chapter, new SavedProgress(prefs, 3).taleMask(), "the bit after the last entry (a later build's chapter) is dropped");
         prefs.putInteger(Settings.KEY_PAGES_READ, -1);
         assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "the chapter has no read bit: only the six pages");
@@ -245,16 +249,41 @@ class SavedProgressTest {
     @Test
     void theForestChapterSpreadCountsAsToldWithoutItsKeyAndSurvivesARelaunchOnceWritten() {
         SavedProgress progress = new SavedProgress(preferences(), 3);
-        assertTrue(progress.forestChapterTold(), "a save from before the spread: told");
-        progress.setForestChapterTold(false);
+        assertTrue(progress.chapterTold(ChapterSeam.FOREST), "a save from before the spread: told");
+        progress.setChapterTold(ChapterSeam.FOREST, false);
         SavedProgress relaunched = new SavedProgress(preferences(), 3);
-        assertFalse(relaunched.forestChapterTold(), "written at once, no level save needed");
+        assertFalse(relaunched.chapterTold(ChapterSeam.FOREST), "written at once, no level save needed");
         assertFalse(relaunched.exists(), "the flag is no level save");
-        relaunched.setForestChapterTold(true);
-        assertTrue(new SavedProgress(preferences(), 3).forestChapterTold());
+        relaunched.setChapterTold(ChapterSeam.FOREST, true);
+        assertTrue(new SavedProgress(preferences(), 3).chapterTold(ChapterSeam.FOREST));
         relaunched.clear();
         assertFalse(preferences().contains(Settings.KEY_FOREST_CHAPTER_TOLD));
-        assertTrue(new SavedProgress(preferences(), 3).forestChapterTold(), "cleared: absent counts as told until a New Game writes false");
+        assertTrue(new SavedProgress(preferences(), 3).chapterTold(ChapterSeam.FOREST), "cleared: absent counts as told until a New Game writes false");
+    }
+
+    /** D292: a save without the key of a later spread is told only past its seam, by the saved level or by the levels the run remembers leaving. */
+    @Test
+    void aMissingKeyOfALaterSpreadIsReadOffWhereTheRunIs() {
+        for (int saved = 0; saved < 5; saved++) {
+            preferences().clear();
+            new SavedProgress(preferences(), 5).save(saved);
+            SavedProgress progress = new SavedProgress(preferences(), 5);
+            assertEquals(saved > 2, progress.chapterTold(ChapterSeam.WOLVES), "saved " + saved);
+            assertEquals(saved > 3, progress.chapterTold(ChapterSeam.OWLS), "saved " + saved);
+        }
+        preferences().clear();
+        SavedProgress back = new SavedProgress(preferences(), 5); // the healer's way back from forest-4 to forest-2 (#959): every level it left is recorded
+        back.save(2, 0, 0, RoomSave.levelStart("forest-2", 0, 0, List.of(),
+            Set.of("forest-1:" + RoomSave.RECORDED, "forest-2:" + RoomSave.RECORDED, "forest-3:" + RoomSave.RECORDED, "forest-4:" + RoomSave.RECORDED)));
+        assertTrue(back.chapterTold(ChapterSeam.WOLVES));
+        assertTrue(back.chapterTold(ChapterSeam.OWLS));
+        back.save(2, 0, 0, RoomSave.levelStart("forest-2", 0, 0, List.of(), Set.of("forest-1:" + RoomSave.RECORDED, "forest-2:" + RoomSave.RECORDED)));
+        assertFalse(back.chapterTold(ChapterSeam.WOLVES), "the seam's own level may have been left backwards: only a later one proves the seam");
+        assertFalse(back.chapterTold(ChapterSeam.OWLS));
+        back.setChapterTold(ChapterSeam.OWLS, false);
+        assertFalse(back.chapterTold(ChapterSeam.OWLS), "a written key wins");
+        back.clear();
+        assertFalse(preferences().contains(Settings.KEY_OWLS_CHAPTER_TOLD));
     }
 
     /** #773: the witch and fire pieces are saved like the first-death line: absent or malformed counts as told, written at once, cleared by New Game. */

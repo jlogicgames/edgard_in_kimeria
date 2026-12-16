@@ -2184,7 +2184,7 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 
 ## The torn leaf (D200, #821)
 
-**Look and layout decided by the author, 2026-12-05** (torn-out leaf with a scroll silhouette). The book always shows both leaves of six spreads, the last one the forest chapter (told or torn out like an unfound page; [D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199)); a leaf that is not held is drawn as the leaf of a book from which a page was torn out. It carries no text and no words, except its page number ([D215](DECISIONS.md#d215-every-leaf-of-the-book-carries-its-page-number-920-2026-12-09-amends-d200)).
+**Look and layout decided by the author, 2026-12-05** (torn-out leaf with a scroll silhouette). The book always shows both leaves of eight spreads, the last three the chapters (told or torn out like an unfound page; [D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199)); a leaf that is not held is drawn as the leaf of a book from which a page was torn out. It carries no text and no words, except its page number ([D215](DECISIONS.md#d215-every-leaf-of-the-book-carries-its-page-number-920-2026-12-09-amends-d200)).
 
 | Part | Drawn how | Notes |
 |---|---|---|
@@ -2205,8 +2205,8 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 
 | Part | Decided | Notes |
 |---|---|---|
-| Form | **`n / 12`**: the number, a slash and the page count, from the first spread | see the notes below |
-| Numbering | 1 to 12 in the book order of `ui.TaleSpreads`: the opening 1 to 4, lore pages 5 to 10, the forest chapter 11 and 12; odd on the left | a page keeps its number whatever order it was found in, and later chapters (#805) are appended. The last number is the page count |
+| Form | **`n / 16`** (`n / 12` before D292): the number, a slash and the page count, from the first spread | see the notes below |
+| Numbering | 1 to 16 in the book order of `ui.TaleSpreads`: the opening 1 to 4, lore pages 5 to 10, the chapters 11 to 16 (guardian, wolves, owls); odd on the left | a page keeps its number whatever order it was found in, and later chapters (#805) are appended. The last number is the page count |
 | Place | bottom outer corner of the leaf, digit rows y 297 to 306: left edge x 40 on a left leaf, right edge x 600 (the first free column) on a right leaf | the same spot held or torn. 4 px from the stacked page edges at the side and below |
 | Size | `KimeriaChip` 12 (D185), digits and the slash: capital 10 px, stroke 2 px; "12" is 13 px wide, "12 / 12" 38 px | 6 CSS px capital and 1.2 CSS px stroke at picture scale 0.6, the D185 floor; 24 would compete with the story |
 | Colour, held leaf | the story ink `2a1a10` | 6.89:1 on the parchment `b8a47c`, 5.98:1 and 7.81:1 on its fibres |
@@ -2217,7 +2217,7 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 - **Clearances:** 4 px from the stacked page edges; the bookmark cord (x 62 to 64 from y 312) is 5 px below; the closest the shipped text of any language comes is 27 clear px above (lore page 1 in uk, de and be); the fleuron, the torn stub, the ghost, the page-turn cue, the arrows and the skip hint are farther.
 - **The child's drawings (found when built):** the margin drawings of [The book tells the tale](#the-book-tells-the-tale-d217-903-904) came after this card was measured. On the right leaves the witch (lore page 2) touched "6 / 12" and the sun (lore page 4) lay over "8 / 12". The number stays where it was decided; the witch stands 4 px and the sun 11 px further in from the corner, which leaves 4 px or more (`ChildPagesTest`). The author accepted the moved drawings, 2026-12-10.
 - **Honest limit:** the number reaches under the text column (x 40 to 76 for "11 / 12", 562 to 599 for "12 / 12"), so only height keeps them apart. A leaf's text must then end by y 290 instead of 304 (a ninth line would cross the number), pinned by a test (`LocalizationLayoutTest`); the shipped leaves end at y 270 or above. The ending's leaves carry no number and keep 304.
-- **Where it shows:** the same number for the same leaf in the opening, in the forest chapter at its seam (11 and 12, not 1 and 2) and in the reader (`ui.TaleReader`).
+- **Where it shows:** the same number for the same leaf in the opening, in each chapter at its seam (11 and 12, 13 and 14, 15 and 16, not 1 and 2) and in the reader (`ui.TaleReader`).
 - **Opening and chapter spread:** a number is printed on the page, not told: both numbers of the open spread are there while the left leaf's text fades in and before the right leaf is read. On a turn each number moves with its leaf, squeezed with it, so a number never floats over the turning leaf ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The story's black fade covers them as it covers the text.
 - **Reader:** both numbers are whole at once when a spread appears and turn with their leaves; so do the words, but for a lore page not read yet, which fades in (0.4 s) once its spread lies open. Instant text changes nothing about them.
 

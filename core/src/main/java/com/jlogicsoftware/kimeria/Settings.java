@@ -67,6 +67,11 @@ public final class Settings {
      * Continue also reads it to hold the chapter in the book's reader (D200): the chapter's bit of {@link #KEY_TALE_UNLOCKED} is derived from it.
      */
     public static final String KEY_FOREST_CHAPTER_TOLD = "forest-chapter-told";
+    /**
+     * The same for the spreads at the forest-2 to forest-3 and forest-3 to forest-4 seams (D292). Absent (a save from before them) counts
+     * as told only when the saved run is already past the seam ({@code SavedProgress.chapterTold}).
+     */
+    public static final String KEY_WOLVES_CHAPTER_TOLD = "wolves-chapter-told", KEY_OWLS_CHAPTER_TOLD = "owls-chapter-told";
     public static final String KEY_FULLSCREEN = "fullscreen";
     public static final boolean DEFAULT_FULLSCREEN = true;
 

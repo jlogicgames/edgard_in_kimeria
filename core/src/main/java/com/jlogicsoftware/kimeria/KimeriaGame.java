@@ -115,8 +115,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** Black tint drawn over the menu backdrop of the Loading screen. */
     private static final float MENU_TINT_ALPHA = 0.2f;
     private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2", "forest-3", "forest-4");
-    /** The level whose exit opens the book's chapter spread about the forest guardian before the next level loads (#776, D192). */
-    private static final String FOREST_CHAPTER_SEAM = "forest-1";
     /** Play order of the shipped levels; read by {@code RoomCardsTest} (D72). */
     public static List<String> levelNames() { return LEVEL_NAMES; }
     private static final float MUSIC_FADE_IN = 2f, MUSIC_FADE_OUT = 1f;
@@ -223,11 +221,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      */
     private boolean witchTaleTold = true, fireTaleTold = true;
     /**
-     * The book's chapter spread at the forest-1 to forest-2 seam (#776, D192): once per New Game run, saved the moment it opens
-     * ({@link SavedProgress#setForestChapterTold}) so Continue never repeats it; a save without the key counts as told.
-     * {@link #chapterSeam} is true while the book on screen is that spread and the next level waits behind it.
+     * The book's chapter spreads at the seams of {@link ChapterSeam} (#776, D192, D292), by its ordinal: once per New Game run, saved the
+     * moment one opens ({@link SavedProgress#setChapterTold}) so Continue never repeats it.
+     * {@link #chapterSeam} is true while the book on screen is such a spread and the next level waits behind it.
      */
-    private boolean forestChapterTold = true, chapterSeam;
+    private final boolean[] chapterTold = new boolean[ChapterSeam.ALL.length];
+    private boolean chapterSeam;
 
     private SavedProgress savedProgress;
     private UiState uiState;
@@ -830,10 +829,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /**
      * The chapters of the book (#776, D192, D200) the saved run has been told, as bits of {@link TaleSpreads}: each from its own flag, which is
      * written the moment its spread opens, so a run saved before the book listed chapters, or between the spread and the next level save, still
-     * shows it held. A later region's chapter adds its bit here from its flag ({@link TaleSpreads} says how a chapter registers, #805).
+     * shows it held ({@link TaleSpreads} says how a chapter registers, #805).
      */
     private int chapterBits() {
-        return savedProgress.forestChapterTold() ? TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER) : 0;
+        int bits = 0;
+        for (ChapterSeam seam : ChapterSeam.ALL) if (savedProgress.chapterTold(seam)) bits |= TaleSpreads.bit(seam.entry);
+        return bits;
     }
 
     private void requestNewGame() {
@@ -983,12 +984,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             savedProgress.setFirstDeathTold(false);
             savedProgress.setWitchTaleTold(false);
             savedProgress.setFireTaleTold(false);
-            savedProgress.setForestChapterTold(false);
+            for (ChapterSeam seam : ChapterSeam.ALL) savedProgress.setChapterTold(seam, false);
         }
         firstDeathTold = savedProgress != null ? savedProgress.firstDeathTold() : !data.newRun();
         witchTaleTold = savedProgress != null ? savedProgress.witchTaleTold() : !data.newRun();
         fireTaleTold = savedProgress != null ? savedProgress.fireTaleTold() : !data.newRun();
-        forestChapterTold = savedProgress != null ? savedProgress.forestChapterTold() : !data.newRun();
+        for (ChapterSeam seam : ChapterSeam.ALL) {
+            boolean told = savedProgress != null ? savedProgress.chapterTold(seam) : !data.newRun();
+            chapterTold[seam.ordinal()] = told;
+            // An older save has no key: what it means is read off where the run is now, and kept, since a way back moves the run (#959).
+            if (savedProgress != null && savedProgress.exists()) savedProgress.setChapterTold(seam, told);
+        }
         coinsCollected = data.coins();
         player = new Player(assets, this, 0, 0);
         startLoadingLevel();
@@ -2407,26 +2413,22 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         String finished = LEVEL_NAMES.get(currentLevelIndex);
         currentLevelIndex++;
-        boolean chapterDue = FOREST_CHAPTER_SEAM.equals(finished) && !forestChapterTold;
-        if (chapterDue) taleMask |= TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER); // the book holds it from the moment it opens, read or skipped (D200)
+        ChapterSeam due = null;
+        for (ChapterSeam seam : ChapterSeam.ALL) if (seam.level.equals(finished) && !chapterTold[seam.ordinal()]) due = seam;
+        if (due != null) taleMask |= TaleSpreads.bit(due.entry); // the book holds it from the moment it opens, read or skipped (D200)
         saveLevelStart();
         // The outgoing hero may still be in the protected boss exit or checkpoint animation.
         player = new Player(assets, this, 0, 0);
-        if (chapterDue) {
-            forestChapterTold = true; // consumed on opening
-            savedProgress.setForestChapterTold(true);
+        if (due != null) {
+            chapterTold[due.ordinal()] = true; // consumed on opening
+            savedProgress.setChapterTold(due, true);
             releaseLevelState();
             chapterSeam = true;
-            startStory(IntroScreen.openBook(forestChapterLeaves(), TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER), overlay, assets, LOGICAL_W,
-                instantText()), UiState.INTRO);
+            startStory(IntroScreen.openBook(TaleSpreads.entryLeaves(due.entry, language), TaleSpreads.firstLeafOfEntry(due.entry), overlay, assets,
+                LOGICAL_W, instantText()), UiState.INTRO);
             return;
         }
         startLoadingLevel();
-    }
-
-    /** The book's one spread about the forest guardian (#776, D192), two leaves, in the player's language: the registry's chapter entry. */
-    private String[] forestChapterLeaves() {
-        return TaleSpreads.entryLeaves(TaleSpreads.FOREST_CHAPTER, language);
     }
 
     @Override

@@ -59,7 +59,13 @@ class KimeriaGameRoomSaveTest {
         call("buildMenus");
     }
 
-    @BeforeEach void setUp() throws Exception { harness.setUp(); boot(); }
+    @BeforeEach void setUp() throws Exception {
+        harness.setUp();
+        boot();
+        // The later seams' spreads are read already (D292): these tests walk the exits to check room saves, not the story (CampaignFlowTest).
+        progress.setChapterTold(ChapterSeam.WOLVES, true);
+        progress.setChapterTold(ChapterSeam.OWLS, true);
+    }
     @AfterEach void restore() { harness.restoreGlobals(); }
 
     private void play() throws Exception { call("loadLevel"); call("beginLevelPlay"); }
@@ -662,7 +668,7 @@ class KimeriaGameRoomSaveTest {
         forkTrip();
         assertEquals(2 + LEVEL_COINS, game.coinsCollected());
         walkTo("forest-brow");
-        game.loadNextLevel(); // the chapter spread opens here, then forest-4
+        game.loadNextLevel(); // forest-3's exit, then forest-4
         call("loadLevel");
         assertEquals("forest-4", level().name);
         assertEquals(2 + LEVEL_COINS, game.coinsCollected(), "the coins of the whole Forest go with him");
@@ -710,7 +716,7 @@ class KimeriaGameRoomSaveTest {
         call("loadLevel");
         game.loadNextLevel();
         call("loadLevel");
-        game.loadNextLevel(); // forest-3's exit: the chapter spread, then forest-4
+        game.loadNextLevel(); // forest-3's exit, then forest-4
         set("coinsCollected", PRICE);
         call("loadLevel");
         assertEquals("forest-4", level().name);

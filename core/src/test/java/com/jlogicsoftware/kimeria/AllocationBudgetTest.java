@@ -3277,7 +3277,7 @@ class AllocationBudgetTest {
     // #303: the per-frame sites outside the particle code. Measured in 3 runs each: every scenario is 0.0 to 1.6 B/frame (the FPS label 1.6, the hint 0.9, the outlines 0.1 to 0.7), so the ceiling is the same 8 B as the particle scenarios.
     /** Measured 0.0 B/frame in 3 runs, instant text off and on (#336): the held turn button, reveal, turn fade, cue and flush of a 50-page-plus story, instant text off and on. */
     static final double PAGED_INTRO_CEILING = 8;
-    /** The tale so far (#775, D191, D200): the pause menu's reader turning through its six spreads of held and torn leaves, text fade, arrows and the skip button, instant text off and on. Measured 0.0 to 0.1 B/frame (2026-12-05) in each of the three books (every leaf held, some pages held, the opening alone), after subtracting the harness input proxy (120 B/frame). */
+    /** The tale so far (#775, D191, D200): the pause menu's reader turning through its eight spreads of held and torn leaves, text fade, arrows and the skip button, instant text off and on. Measured 0.0 to 0.7 B/frame (2026-12-16, eight spreads) in the four books (every leaf held, all but the chapters, some pages held, the opening alone), instant text off and on, after subtracting the harness input proxy (up to 120 B/frame). */
     static final double TALE_READER_CEILING = 8;
     static final int TALE_TURN_FRAMES = 20;
     /** The dialogue screen (D78, #337): measured in the tale (instant text off and on) and the pre-boss cases; see healerDialogueScreen. */
@@ -3796,9 +3796,9 @@ class AllocationBudgetTest {
     }
 
     /**
-     * The tale so far (#775, D191, D200): the whole book of six spreads drawn with its arrows and the skip button, turned forward to the last
-     * spread (the forest chapter) and back again, with every leaf held, with the chapter told and some pages held and some torn out, with
-     * everything held but the chapter torn out, and with nothing but the opening (four torn spreads).
+     * The tale so far (#775, D191, D200): the whole book of eight spreads drawn with its arrows and the skip button, turned forward to the last
+     * spread (the owls' chapter) and back again, with every leaf held, with the chapters told and some pages held and some torn out, with
+     * everything held but the chapters torn out, and with nothing but the opening (six torn spreads).
      */
     @Test void taleReader() {
         harness.font = new MetricsFont(FontSizes.STORY);
