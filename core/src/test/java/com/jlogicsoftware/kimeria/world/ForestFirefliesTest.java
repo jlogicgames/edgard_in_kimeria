@@ -17,6 +17,9 @@ class ForestFirefliesTest {
     @BeforeEach void setUp() { h.setUp(); h.visualEffects(true); }
     @AfterEach void restoreGlobals() { h.restoreGlobals(); }
 
+    /** The fireflies of each forest-2 room in play order: entry, walls, fissure, scree, roost, ditch, hollow, weir, canopy, sieve, burrow, gate, swing, verge. */
+    private static final int[] FOREST_2_SWARM = {10, 8, 11, 13, 10, 12, 12, 12, 16, 12, 15, 11, 11, 12};
+
     /** Every gameplay firefly in a forest-2 room is the Forest light: after its first flight its glow is about 4 px across. Each room holds its own swarm, the number its map authors (#977). */
     @Test void forestGameplayFirefliesAreTheSmallGlow() throws Exception {
         var ambienceField = Level.class.getDeclaredField("ambience");
@@ -31,8 +34,8 @@ class ForestFirefliesTest {
             List<Firefly> fireflies = ambience.stream().filter(Firefly.class::isInstance).map(Firefly.class::cast).toList();
             String room = level.currentRoomName();
             int authored = level.map().propInt("fireflies", 0);
-            assertTrue(authored > 0, room + " authors fireflies in its TMX");
-            assertEquals(authored, fireflies.size(), room + " authors fireflies=" + authored + " in its TMX");
+            assertEquals(FOREST_2_SWARM[i], authored, room + " authors its pinned number of fireflies in its TMX (the old long map held 240 for the level, shared out by width, #977)");
+            assertEquals(authored, fireflies.size(), room + " holds the fireflies its TMX authors");
             assertEquals(fireflies.size(), ambience.size(), room + " has no other ambience");
             for (Firefly firefly : fireflies) {
                 firefly.update(1f); // the first hide lasts at most 0.6 s, so the flight has started

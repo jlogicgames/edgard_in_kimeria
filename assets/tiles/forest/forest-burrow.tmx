@@ -83,7 +83,7 @@
  </layer>
  <objectgroup id="2" name="SpawnPoints" offsetx="0" offsety="-16">
   <object id="6422" name="Deadfall" type="Deadfall" x="280" y="237" width="112" height="24"/>
-  <object id="6423" name="Ledge Beetle" type="Beetle" x="258.8" y="304" width="24" height="16">
+  <object id="6423" name="Ledge Beetle" type="Beetle" x="258.2" y="304" width="24" height="16">
    <properties>
     <property name="offNeg" type="float" value="1"/>
     <property name="offPos" type="float" value="0"/>
