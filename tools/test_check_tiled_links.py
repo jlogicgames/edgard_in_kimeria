@@ -2142,13 +2142,11 @@ class StandingPlacesTest(unittest.TestCase):
         sand = self.BLOCKS.replace('<object id="3" x="0"', '<object id="3" type="QuickSand" x="0"')
         self.assertTrue(any('no floor under its feet' in e for e in self.problems(blocks=sand)))
 
-    def test_a_lift_or_a_falling_platform_carries_a_start(self):
+    def test_a_lift_or_a_falling_platform_is_no_floor_for_a_start(self):
         for carrier in ('Escalator', 'BossLift', 'FallingPlatform'):
             spawn = f'<object id="20" type="{carrier}" x="400" y="200" width="32" height="16"/>'
-            self.assertEqual([], self.problems(start=(392, 152), spawn=spawn), carrier)
-            self.one('no floor under its feet', start=(392, 151), spawn=spawn)
-            self.one('no floor under its feet', start=(415, 152), spawn=spawn)    # his body begins where it ends
-        self.one('no floor under its feet', start=(392, 152), spawn='<object id="20" type="Ladder" x="400" y="200" width="32" height="16"/>')
+            self.one('no floor under its feet', start=(392, 152), spawn=spawn)
+            self.one('no floor under its feet', back=(392, 152), spawn=spawn)
 
     def test_a_start_in_a_door_fails(self):
         self.one('stands in the RoomExit', back=(866, 256))

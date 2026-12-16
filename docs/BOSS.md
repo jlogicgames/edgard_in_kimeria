@@ -205,7 +205,7 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 - A respawned hero meets a sleeping boss on its throne. After a hero's death the attack under way plays on, harmless, so
   what killed him stays seen (a root bites with its first pixel, then rises), and no new rock is thrown; the boss's defeat
   removes every attack.
-- The arena runs from wall to wall (x 2576-2992, floor y 304). The load fails if its floor is not flat, a solid block stands
+- The arena runs from wall to wall (x 112-528, floor y 304). The load fails if its floor is not flat, a solid block stands
   in it, or less than the blow's 80 px lies between the two spans (`BossArena`).
 
 ### Unchanged
@@ -273,12 +273,12 @@ has its own state, `STOMP_TELL`, no poise and no place in the choice by the hero
   stands 80 px out along the floor. Touching its edge is not reaching. The ordinary blow's dome (96 x 40 on the floor line), its
   wind-up, timing, sound and shake are unchanged; only its look is now this explosion at the dome's size (below).
 - **Protected spans (D59), a narrow exception:** the tell starts and the blast goes off wherever the boss stands, the entrance's frame
-  (x 2640-2688) and the exit's place (x 2968-2992) included, and **the zone is not cut at a span**: it is the full ellipse, drawn and
+  (x 176-224) and the exit's place (x 504-528) included, and **the zone is not cut at a span**: it is the full ellipse, drawn and
   killing at the normal size. The reason is who it can reach: it is set off only by the hero falling onto the head over the body's
   columns, and there is one hero, so nobody standing beside the boss on a span is a possible victim and the span cut protects no one
   (`BossStompBlastTest.aHeroBesideTheBossOnASpanIsNeverBlasted`: a hero who falls beside the boss is not blasted). What is lost: a hero
   on the boss's own head over a span is not protected by it; the ordinary blow keeps its refusal and every other special its cut
-  (D59 unchanged for them). The zone is cut only at the floor line and the arena's walls (x 2576 and 2992, `BossArena.left` and
+  (D59 unchanged for them). The zone is cut only at the floor line and the arena's walls (x 112 and 528, `BossArena.left` and
   `right`), so nothing is ever drawn or kills outside the room; the right wall and the exit's place are the same ground, so a boss
   against it has the right of its explosion cut by the wall (it is not slid inward: the wall is real and the burst keeps its size on
   the room side). At the entrance's frame the whole explosion fits (the left wall is 64 px further left).
@@ -340,7 +340,7 @@ harness, so that scenario steps his fall with the shared gravity). `BossFightRou
 never stomp the head three times in a row.
 
 On a span (D204, the narrow D59 exception) `BossStompBlastTest` pins, with the real arena and hero: the tell starts and the blast kills the pogoing hero with
-the boss on the entrance's frame (x 2664), against the right wall on the exit's place (x 2980), half on the exit span, and on the
+the boss on the entrance's frame (x 200), against the right wall on the exit's place (x 516), half on the exit span, and on the
 64 px of ground left of the entrance; the zone is cut at the walls and not at the spans (`theZoneIsCutOffAtTheWallsAndNotAtTheSpans`); a hero who falls
 beside the boss on a span is never blasted; the escape by steering away on both spans (latest safe start frame 43 and 42 of 51, as on open floor, 43); and
 the tell's specks and the explosion stay inside the walls at the normal size (flash at least 80 px, more than 150 dots, the burst reaching 60 px out at the entrance).
@@ -447,7 +447,7 @@ and eyes pale yellow.
 
 ### What the size changes
 
-- Throne: the boss stays at x 2912, its feet on y 304; its antlers stand behind platform 103 (wake distance 160 px unchanged,
+- Throne: the boss stays at x 448, its feet on y 304; its antlers stand behind platform 103 (wake distance 160 px unchanged,
   measured from the bigger body's centre).
 - Blow dome: from 80 x 32 to 96 x 40 round the body centre, so it still reaches 36 px beyond the body; answer "more than 48 px
   out or over 40 px up". `BossArena`'s room between the spans grows to 96 px (it has 280).
@@ -481,7 +481,7 @@ the same rumble and grit.
   (16 px off the shadow); roots: stand in a gap or beyond the outer roots (the platform answer is gone); blow: more than 48 px
   out. Every attack keeps a floor answer.
 - **Effects:** `ScreenShake.LEVER_AMPLITUDE_PX` for each move (off with the option, D62); `EnvironmentFx.ceilingGrit`
-  extended to one wide burst over the arena, x 2576-2992 (today it runs one narrow burst at a time).
+  extended to one wide burst over the arena, x 112-528 (today it runs one narrow burst at a time).
 - **Reset:** the hero's death puts the platforms back at rest at once with the room reset; a pause, a death or a room change
   stops the looping rumble. At the boss's defeat raised platforms come down with the normal descent; the victory walk
   already drops through one-way platforms.
@@ -602,7 +602,7 @@ measures the summoned beetles where they hang and where they come out (D175).
 
 ## Retry, elixir and completion
 
-Death rebuilds the boss at full energy and throne, respawning the hero at 2640,256 with
+Death rebuilds the boss at full energy and throne, respawning the hero at 176,256 with
 the existing arrival animation. Consumed elixir is run-only inventory state, outside room
 rollback. The healer, who stands in `forest-4`, takes the Bat, the Mushroom and the fixed price in coins (six) after verification; the coins are those of the whole Forest, counted from the first level on (D227, #959), and an ingredient or a coin left in an earlier level is reached by the healer's way back across levels (D262),
 then calls `drinkBossElixir("forest-4")`; no automatic artifact activation occurs.

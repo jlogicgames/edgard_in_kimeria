@@ -47,7 +47,7 @@ floor-measured y in them as 16 px higher (`y - 16`). What hangs from the ceiling
 [D144](DECISIONS.md#d144-the-forest-floor-is-one-tile-higher-64-px-of-soil-under-it-648-2026-11-26). The current coordinates are on the cards in
 [docs/rooms/](rooms/) (room x, from the room's left edge) and in the maps.
 
-**x in the dated sections ([D286](DECISIONS.md#d286-one-tiled-map-per-room-977-2026-12-15-amends-the-d-numbers-that-cite-level-x)).** Until [#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977) each level was one long map. A dated section below (from "Audit of the Forest (#351)" on) gives the x of that map, unless it says room x: a room "at x 3520-4320", "appended" or "authored after the end of the map", "listed in `Rooms`", the SHA-256 of `forest-1.tmx`, `forest-2.tmx` or `forest-3.tmx`, the `Deadline` and the `Checkpoint` of a map. Those maps are gone: every room is its own map from x 0, its place in play is its line in the level's list, and its x are on its card in [docs/rooms/](rooms/). An old x less the `backdropx` of the room's map is its x on that map (for a room moved after the section was written, less its x of that time). A width or a time in a dated section is the one of its day.
+**x in the dated sections ([D286](DECISIONS.md#d286-one-tiled-map-per-room-977-2026-12-15-amends-the-d-numbers-that-cite-level-x)).** Until [#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977) each level was one long map. A dated section below (from "Audit of the Forest (#351)" on) gives the x of that map, unless it says room x: a room "at x 3520-4320", "appended" or "authored after the end of the map", "listed in `Rooms`", the SHA-256 of `forest-1.tmx`, `forest-2.tmx` or `forest-3.tmx`, the `Deadline` and the `Checkpoint` of a map. Those maps are gone: every room is its own map from x 0, its place in play is its line in the level's list, and its x are on its card in [docs/rooms/](rooms/). An old x less the `backdropx` of the room's map is its x on that map (for a room moved after the section was written, less its x of that time); a cave's map has no `backdropx`, its x are on its card. A width or a time in a dated section is the one of its day.
 
 ## Recipe: change one room
 
@@ -68,23 +68,23 @@ The room is `assets/tiles/<world>/<room>.tmx`; two people can work on two rooms 
    `./gradlew :core:test --tests '*RoomCardsTest' --tests '*RoomRulesTest' --tests '*BlindRunnerTest' --tests '*CollisionVisibilityTest' --tests '*<the room's own test>'`, and the room in the running game.
 6. Record the new play on purpose: `./gradlew :core:levelBaseline -Pbaseline.update`, `./gradlew :core:roomTraces -Ptraces.update`, and for a level with a cave
    `KIMERIA_BODIES_UPDATE=1 ./gradlew :core:test --tests '*MonsterBodyScenesTest'`. Only files of this level may change. Write in `core/src/test/resources/baseline/<level>/README.md` what moved and why, and correct
-   the room's block in `blind-runner.txt` and `pinned-cards.txt` beside it by hand. Then the whole `./gradlew :core:test`.
+   the room's block in `blind-runner.txt` and `pinned-cards.txt`, one folder up in `baseline/`, by hand. Then the whole `./gradlew :core:test`.
 
 ## Recipe: start a new room
 
 1. The card and its approval (D72, D105, D271, D272), then copy a map of the same kind (a room, a cave) in the same world to `<room>.tmx`. The name is used once in the whole game.
 2. Rename in the copy: the `Room` rectangle and its `RoomStart` and `RoomExit` (a cave: `SideRoom`, `RoomStart`, `RoomExit`, `ReturnPortal`) and the two foreground groups.
    Remove the objects of the old room, its coin and its page too (a page lies in one place in the game); add no `Deadline` and no `Checkpoint`.
-3. Set `backdropx`, where the room looks into the world's distant layers. A shipped room holds the x it stood at on the old level map; a new room may take the `backdropx` of the room before it in the list plus that room's width, less its own `Room` x, to carry the distant forest on.
+3. Set `backdropx`, where the room looks into the world's distant layers. A shipped room holds the x it stood at on the old level map; a new room carries the distant forest on with the `backdropx` of the room before it in the list, plus the `x` and the `width` of that room's `Room` rectangle, less the `x` of its own (after `forest-walls`: 688 + 48 + 560 - 0 = 1296).
    A crown is measured against that part of the forest: when `check_contrast.py` refuses it, move it, take another shape or change `backdropx`, then run `WindRoomsTest`. A cave has no `backdropx`.
 4. Add the line `room <room>` to `assets/tiles/<level>.level` where it is played. A cave gets no line: the `DecoyPortal` of its room names it.
    Put that `DecoyPortal` and a `DecoyStart`, both named as the cave, into the room's `Rooms` layer: the portal off the route, the start 24 px clear of it and 96 px of anything lethal
    ("Authoring" below). The cave has a card of its own with `Side of`.
-   A new cave needs its rock typed first, under its name in `ROOMS` of `tools/cave_rooms.py` (roof with one number per 16 px column, horns, mounds, sides, face, far; its face is its own, not a copy of another cave's): without it the next step stops.
+   A new cave needs its rock typed first, under its name in `ROOMS` of `tools/cave_rooms.py` (roof with one number per 16 px column, horns, mounds, sides, face, far; the face and the far pieces are its own, not a copy of another cave's): without it the next step stops.
 5. Go on with step 2 of "change one room", with `--floor <room>`. The gates want a foreground (no cave has one), a tree or an accepted gap, and a row in the index of `ROOM_CARDS.md`, in play order, the caves after the last room of the level.
    `RoomAloneTest` loads and plays every room with no other room on the disk, so a room that needs another one fails there.
 6. Some tests hold how many rooms, caves, crowns, stones, finds or pages there are, or ask for a room by its place in the list (`RoomCardsTest`, `RoomTest`, `RoomReplayTest`, `DecorTest`, `CaveSideRoomTest`,
-   `StandingPlacesTest`, `LevelFindsTest`, `FallingTrapsTest`). After the first whole `:core:test` correct those numbers, each only when the change is the one you made. The list of rooms at the top of this document and
+   `StandingPlacesTest`, `LevelFindsTest`, `FallingTrapsTest`, `HoneyFungusTest`, `RoomCeilingTest`, `ForestFirefliesTest`, `PortalPerExitTest`; of the tool tests `tools/test_cave_rooms.py`). After the first whole `:core:test` correct those numbers, each only when the change is the one you made. The list of rooms at the top of this document and
    the "room N of M" on the cards of the level follow.
 
 ## Recipe: start a new world
@@ -137,7 +137,7 @@ from the start body, so a respawn never sends the hero back at once, and at leas
 (`check_decoys`) check the 24 px and the room; the script also checks the 96 px. It is a standing place like the entrance and the exit: no trap's or monster's load check lets a danger area cover it. The card says where it stands (room x 16-24 in `forest-copse-den` and `forest-1-guard-cave`, 16-32 in `forest-fork-den`).
 
 **Where the hero stands ([D290](DECISIONS.md#d290-the-hero-stands-where-the-game-puts-him-1010-2026-12-16-details-d205-d209)).** `RoomStart` and `DecoyStart` are the top-left corner of his 48 px box; his body is 14 x 28 px inside it, from x + 17
-and y + 20. The body lies inside the room, in no solid, no raised wall and no door, and its feet (y + 48) are on the top of a block, a one-way platform, a lift where it stands at the start, or a falling platform. A point near a wall on its right needs 31 px, not 48 and not 0:
+and y + 20. The body lies inside the room, in no solid, no raised wall and no door, and its feet (y + 48) are on the top of a block or a one-way platform; a lift or a falling platform is no such floor, for on a return the room stands as he left it, the lift moved or the platform gone. A point near a wall on its right needs 31 px, not 48 and not 0:
 the way back from `forest-verge-den` was set 4 px from the wall, so the wall pushed the hero out over the view ([#1010](https://github.com/jlogicgames/edgard_in_kimeria/issues/1010)). In every `RoomExit` and
 `ReturnPortal` he can stand on some floor. `tools/check_tiled_links.py` (`check_standing_places`) and `StandingPlacesTest` check every shipped map.
 
