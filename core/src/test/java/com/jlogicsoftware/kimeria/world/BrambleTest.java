@@ -23,7 +23,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Creeping bramble (D89, #364) on {@code bramble-test.tmx}: room 0 is the teaching recipe (a static ladder up to a
+ * Creeping bramble (D89, #364) on {@code bramble-test.level}: room 0 is the teaching recipe (a static ladder up to a
  * shelf, the bramble rooted in the right wall over the ladder top), room 1 an open lane with the bramble rooted in a
  * left wall. World Y grows downward: the floor line is the object's bottom edge and the band runs from
  * {@code floor - 18} to {@code floor - 2}.
@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BrambleTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int LADDER_ROOM = 0, LANE_ROOM = 1;
-    private static final float SHELF_TOP = 208, LANE_FLOOR = 320, LADDER_X = 592, RIGHT_WALL = 624, LANE_ROOT_X = 656, REACH = 64;
+    private static final float SHELF_TOP = 208, LANE_FLOOR = 320, LADDER_X = 592, RIGHT_WALL = 624, LANE_ROOT_X = 16, REACH = 64;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     @TempDir Path directory;
 

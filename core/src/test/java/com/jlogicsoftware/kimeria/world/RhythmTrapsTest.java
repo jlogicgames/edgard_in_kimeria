@@ -1,6 +1,8 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
+import com.jlogicsoftware.kimeria.testsupport.OverlayFiles;
 import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Preferences;
@@ -43,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Rhythmic forest traps (D46, #234): spore puffball, swinging thorn vine and the rotten-log skin, on the
- * test-resource map {@code rhythm-test.tmx} (room 0 puffball, room 1 vine, room 2 log). A scripted hero
+ * test-resource map {@code rhythm-test.level} (room 0 puffball, room 1 vine, room 2 log). A scripted hero
  * with ordinary controls (hold right, standing still while the trap runs) measures the safe windows; waiting
  * before the walk is exactly a phase offset. Recipe: docs/ROOMS.md.
  */
@@ -80,7 +82,7 @@ class RhythmTrapsTest {
     @BeforeEach void setUp() {
         previousApp = Gdx.app; previousGraphics = Gdx.graphics; previousInput = Gdx.input; previousFiles = Gdx.files;
         GdxNativesLoader.load();
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> switch (method.getName()) {
             case "isKeyPressed" -> held.contains((int) args[0]);
             case "isKeyJustPressed" -> pressed.contains((int) args[0]);
@@ -143,7 +145,7 @@ class RhythmTrapsTest {
         return false;
     }
 
-    private static final float PUFF_PAST = 340, VINE_PAST = 800;
+    private static final float PUFF_PAST = 340, VINE_PAST = 320;
 
     /** Survival of the walk at every start offset (0.05 s steps over {@code period}); true = survived. */
     private boolean[] sweep(Level level, float period, float pastX) {
@@ -362,7 +364,7 @@ class RhythmTrapsTest {
         assertEquals(0f, v.angleAt(2.25f), 1e-5f);
         assertEquals(-amplitude, v.angleAt(3.375f), 1e-5f);
         assertEquals(v.angleAt(0.7f), v.angleAt(5.2f), 1e-5f, "period 4.5 s");
-        assertEquals(742f, v.anchorX(), 0f, "hung from the top centre");
+        assertEquals(262f, v.anchorX(), 0f, "hung from the top centre");
         assertEquals(252f, v.anchorY(), 0f);
         assertEquals(40f, v.length(), 0f);
     }
@@ -490,17 +492,15 @@ class RhythmTrapsTest {
 
     // -- strict loading --
 
-    private static final String BASE = "<?xml version=\"1.0\"?><map width=\"40\" height=\"23\" tilewidth=\"16\" tileheight=\"16\">"
-        + "<objectgroup name=\"Rooms\"><object name=\"a\" type=\"Room\" x=\"0\" y=\"0\" width=\"320\" height=\"368\"/>"
-        + "<object name=\"a\" type=\"RoomStart\" x=\"32\" y=\"272\"><point/></object>"
-        + "<object name=\"b\" type=\"Room\" x=\"320\" y=\"0\" width=\"320\" height=\"368\"/>"
-        + "<object name=\"a\" type=\"RoomExit\" x=\"272\" y=\"272\" width=\"32\" height=\"48\"/>"
-        + "<object name=\"b\" type=\"RoomStart\" x=\"352\" y=\"272\"><point/></object></objectgroup>"
-        + "<objectgroup name=\"SpawnPoints\"><object id=\"1\" type=\"Player\" x=\"32\" y=\"272\" width=\"48\" height=\"48\"/>"
-        + "<object id=\"8\" type=\"Checkpoint\" x=\"150\" y=\"288\" width=\"16\" height=\"32\"/>"
-        + "<object id=\"9\" name=\"Deadline\" type=\"Deadline\" x=\"-1000\" y=\"368\" width=\"3000\" height=\"16\"/>%s</objectgroup>"
-        + "<objectgroup name=\"Collisions\"><object id=\"7\" x=\"0\" y=\"320\" width=\"320\" height=\"48\"/>"
-        + "<object id=\"6\" x=\"320\" y=\"320\" width=\"320\" height=\"48\"/></objectgroup></map>";
+    /** A room of 320 px with its exit 48 px before its right edge, or at {@code exitX}. */
+    private static String map(String name, int exitX, String objects) {
+        return "<?xml version=\"1.0\"?><map width=\"20\" height=\"23\" tilewidth=\"16\" tileheight=\"16\">"
+            + "<objectgroup name=\"Rooms\"><object id=\"3\" name=\"" + name + "\" type=\"Room\" x=\"0\" y=\"0\" width=\"320\" height=\"368\"/>"
+            + "<object id=\"4\" name=\"" + name + "\" type=\"RoomStart\" x=\"32\" y=\"272\"><point/></object>"
+            + "<object id=\"5\" name=\"" + name + "\" type=\"RoomExit\" x=\"" + exitX + "\" y=\"272\" width=\"32\" height=\"48\"/></objectgroup>"
+            + "<objectgroup name=\"SpawnPoints\"><object id=\"1\" type=\"Player\" x=\"32\" y=\"272\" width=\"48\" height=\"48\"/>" + objects + "</objectgroup>"
+            + "<objectgroup name=\"Collisions\"><object id=\"7\" x=\"0\" y=\"320\" width=\"320\" height=\"48\"/></objectgroup></map>";
+    }
 
     private static String trap(String type, String x, String y, String w, String h, String... props) {
         StringBuilder p = new StringBuilder();
@@ -508,19 +508,25 @@ class RhythmTrapsTest {
         return "<object id=\"2\" type=\"" + type + "\" x=\"" + x + "\" y=\"" + y + "\" width=\"" + w + "\" height=\"" + h + "\"><properties>" + p + "</properties></object>";
     }
 
-    /** Loads a generated one-off map (the file goes through the same Gdx.files path as the shipped ones). */
-    private Level loadGenerated(String objects) throws java.io.IOException {
-        java.io.File file = directory.resolve("generated.tmx").toFile();
-        java.nio.file.Files.writeString(file.toPath(), String.format(BASE, objects));
-        Files real = Gdx.files;
-        Gdx.files = (Files) Proxy.newProxyInstance(Files.class.getClassLoader(), new Class<?>[]{Files.class},
-            (proxy, method, args) -> method.getName().equals("internal") && "tiles/generated.tmx".equals(args[0])
-                ? new FileHandle(file) : method.invoke(real, args));
+    /** Loads a generated level of two rooms, {@code objects} in the first (the files go through the same Gdx.files path as the shipped ones). */
+    private Level loadGenerated(String objects) throws java.io.IOException { return loadGenerated("room a\nroom b\n", map("a", 272, objects)); }
+
+    private Level loadGenerated(String list, String a) throws java.io.IOException {
+        java.nio.file.Path tiles = java.nio.file.Files.createDirectories(directory.resolve("tiles/generated")).getParent();
+        java.nio.file.Files.writeString(tiles.resolve("generated.level"), list);
+        java.nio.file.Files.writeString(tiles.resolve("generated/a.tmx"), a);
+        java.nio.file.Files.writeString(tiles.resolve("generated/b.tmx"), map("b", 272, ""));
+        Gdx.files = new OverlayFiles(new FixtureFiles(new HeadlessFiles()), directory);
         return new Level(assets, game, new Player(assets, game, 0, 0), "generated", Rectangle::new);
     }
 
     private String loadFailure(String objects) {
         return assertThrows(IllegalArgumentException.class, () -> loadGenerated(objects)).getMessage();
+    }
+
+    /** The same with that room the level's last, so that its exit, at x 142, is the checkpoint. */
+    private String loadFailureAtTheEnd(String objects) {
+        return assertThrows(IllegalArgumentException.class, () -> loadGenerated("room a\n", map("a", 142, objects))).getMessage();
     }
 
     @Test void aWellPlacedTrapLoadsFromAGeneratedMap() throws Exception {
@@ -540,9 +546,9 @@ class RhythmTrapsTest {
         assertTrue(exit.contains("exit"), exit);
         String vineExit = loadFailure(trap("ThornVine", "258", "256", "24", "40"));
         assertTrue(vineExit.contains("exit"), vineExit);
-        String checkpoint = loadFailure(trap("Puffball", "150", "304", "16", "16"));
+        String checkpoint = loadFailureAtTheEnd(trap("Puffball", "150", "304", "16", "16"));
         assertTrue(checkpoint.contains("checkpoint"), checkpoint);
-        String vineCheckpoint = loadFailure(trap("ThornVine", "140", "256", "24", "40"));
+        String vineCheckpoint = loadFailureAtTheEnd(trap("ThornVine", "140", "256", "24", "40"));
         assertTrue(vineCheckpoint.contains("checkpoint"), vineCheckpoint);
     }
 

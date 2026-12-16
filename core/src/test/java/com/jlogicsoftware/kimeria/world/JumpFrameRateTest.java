@@ -30,7 +30,7 @@ class JumpFrameRateTest {
     private static final float DESIGNED_APEX = 76.97f;
     /** The air time of that jump at 60 Hz, from the press to the landing frame (54 frames). */
     private static final float DESIGNED_AIR_SECONDS = 0.9f;
-    /** The first quicksand pit of the test map {@code tiles/practice-test.tmx} (the shipped Forest has none since #486). */
+    /** The first quicksand pit of the test map {@code tiles/practice-test.level} (the shipped Forest has none since #486). */
     private static final float QUICKSAND_X = 240, QUICKSAND_TOP = 320;
     /** Allowed error of the measured sink speed, px/s (frame-time rounding over one second). */
     private static final float SINK_TOLERANCE = 0.2f;

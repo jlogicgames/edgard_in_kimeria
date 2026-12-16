@@ -1,7 +1,7 @@
 package com.jlogicsoftware.kimeria.testsupport;
 
 /**
- * The escalators room at the end of the map (#973, D271, D272): room x 12928, 1072 px wide, floor top y 304. After the lever's wall (room x 480) the floor
+ * The escalators room (#973, D271, D272): 1072 px wide, floor top y 304. After the lever's wall (room x 480) the floor
  * is level and carries three 32 px ledges (tops y 272): ledge 1 (room x 544-592), ledge 2 (x 768-928) with the exploding stump on it (x 848-864, 80 px
  * of ledge to its left and 64 to its right), ledge 3 (x 976-1024), a RedMob on the floor between the first two (x 656, reach to x 704) and the exit at x 1046. The numbers
  * below are the scripted hero's, one script for the room's route tests, {@code RoomReplayTest} and the allocation budget: he holds D and jumps, with a fresh

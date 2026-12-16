@@ -24,8 +24,19 @@ def check(text, name='m.tmx'):
         return links.check_map(path)
 
 
+def check_whole(texts, name='level-1'):
+    """The problems of the maps of a level in play order: what each shows alone and what they show together."""
+    return [e for text in texts for e in check(text)] + links.level_problems(name, [links.layers(ET.fromstring(text)) for text in texts])
+
+
+def check_fixture(name):
+    """The problems of a level of the Java tests."""
+    tiles = ROOT / 'core/src/test/resources/tiles'
+    return [e for path in links.tmx.level_maps(name, tiles) for e in links.check_map(path)] + links.check_level(name, tiles)
+
+
 def shipped_map_of(level, ident):
-    """The map of a shipped level that holds the object of that id, in whichever layout the level is."""
+    """The map of a shipped level that holds the object of that id."""
     return next(p for p in links.tmx.level_maps(level) if ET.parse(p).getroot().find(f".//object[@id='{ident}']") is not None)
 
 
@@ -100,33 +111,30 @@ class TiledLinksTest(unittest.TestCase):
                 for key in ('period', 'phase'):
                     self.assertTrue(check(tmx(prop_obj(kind_, key, value))), f'{kind_} {key}={value}')
 
-    def test_rhythm_traps_must_not_cover_the_entrance_exit_or_a_checkpoint(self):
+    def test_rhythm_traps_must_not_cover_the_entrance_or_the_exit(self):
         rooms = ('<objectgroup name="Rooms"><object name="a" type="Room" x="0" y="0" width="320" height="368"/>'
                  '<object name="a" type="RoomStart" x="32" y="272"><point/></object>'
                  '<object name="b" type="Room" x="320" y="0" width="320" height="368"/>'
                  '<object name="a" type="RoomExit" x="272" y="272" width="32" height="48"/>'
                  '<object name="b" type="RoomStart" x="352" y="272"><point/></object></objectgroup>')
-        checkpoint = '<object id="8" type="Checkpoint" x="150" y="288" width="16" height="32"/>'
 
         def run(trap):
-            text = tmx(checkpoint + trap).replace('<map>', '<map>' + rooms)
+            text = tmx(trap).replace('<map>', '<map>' + rooms)
             return check(text)
         self.assertEqual([], run('<object id="2" type="Puffball" x="200" y="304" width="16" height="16"/>'))
         self.assertEqual([], run('<object id="2" type="ThornVine" x="200" y="256" width="24" height="40"/>'))
         self.assertIn('entrance', run('<object id="2" type="Puffball" x="40" y="304" width="16" height="16"/>')[0])
         self.assertIn('exit', run('<object id="2" type="Puffball" x="280" y="304" width="16" height="16"/>')[0])
-        self.assertIn('checkpoint', run('<object id="2" type="Puffball" x="150" y="304" width="16" height="16"/>')[0])
         self.assertIn('entrance', run('<object id="2" type="ThornVine" x="40" y="256" width="24" height="40"/>')[0])
         self.assertIn('exit', run('<object id="2" type="ThornVine" x="258" y="256" width="24" height="40"/>')[0])
-        self.assertIn('checkpoint', run('<object id="2" type="ThornVine" x="140" y="256" width="24" height="40"/>')[0])
 
     def test_bramble_fixtures_agree_with_the_game(self):
         """#364 (D89): the Java loader accepts bramble-test and refuses the three broken fixtures for the same reasons."""
         tiles = ROOT / 'core' / 'src' / 'test' / 'resources' / 'tiles'
-        self.assertEqual([], links.check_map(tiles / 'bramble-test.tmx'))
+        self.assertEqual([], check_fixture('bramble-test'))
         for name, reason in (('bramble-bad-period-test', 'shorter than'), ('bramble-no-face-test', 'solid face'),
                              ('bramble-covers-exit-test', 'covers the room exit')):
-            errors = links.check_map(tiles / f'{name}.tmx')
+            errors = check_fixture(name) if (tiles / f'{name}.level').exists() else links.check_map(tiles / f'{name}.tmx')
             self.assertEqual(1, len(errors), name)
             self.assertIn(reason, errors[0], name)
 
@@ -181,7 +189,7 @@ class TiledLinksTest(unittest.TestCase):
 
     def test_rhythm_test_fixtures_agree_with_the_game(self):
         tiles = ROOT / 'core' / 'src' / 'test' / 'resources' / 'tiles'
-        self.assertEqual([], links.check_map(tiles / 'rhythm-test.tmx'))
+        self.assertEqual([], check_fixture('rhythm-test'))
         self.assertTrue(links.check_map(tiles / 'rhythm-bad-period-test.tmx'))
 
     ROOT = '<object id="3" type="ThornRoot" x="288" y="296" width="16" height="24">%s</object>'
@@ -451,12 +459,10 @@ class ExplosiveTrapLinksTest(unittest.TestCase):
         falling = '<object id="6" type="FallingPlatform" x="288" y="300" width="32" height="16"/>'
         self.assertIn('own column', self.explosive(spawn=falling)[0])
 
-    def test_the_blast_square_may_not_cover_the_entrance_the_exit_or_a_checkpoint(self):
+    def test_the_blast_square_may_not_cover_the_entrance_or_the_exit(self):
         self.assertIn('entrance', self.explosive(self.STUMP.replace('x="288"', 'x="64"'))[0])
         self.assertIn('exit', self.explosive(rooms=self.ROOM.replace('x="600" y="272"', 'x="320" y="272"'))[0])
-        checkpoint = '<object id="7" type="Checkpoint" x="330" y="272" width="16" height="32"/>'
-        self.assertEqual([], self.explosive(spawn=checkpoint.replace('x="330"', 'x="336"')))
-        self.assertIn('checkpoint', self.explosive(spawn=checkpoint.replace('x="330"', 'x="320"'))[0])
+        self.assertEqual([], self.explosive(rooms=self.ROOM.replace('x="600" y="272"', 'x="336" y="272"')))
 
     def test_the_blast_square_must_stay_inside_the_room_and_size_is_required(self):
         low_room = self.ROOM.replace('height="368"', 'height="330"')
@@ -685,9 +691,9 @@ class HoneyFungusLinksTest(unittest.TestCase):
         # Harmless with a short zone: 24 px of zone clears the entrance body (x 50..61) at x 100, the lethal one never would.
         self.assertEqual([], self.run_map(self.fungus('HoneyFungus', x=100, props='<property name="zone" value="30"/>')))
         self.assertIn('exit', self.run_map(self.fungus(x=540, props='<property name="zoneRight" value="0"/><property name="zoneLeft" value="64"/>'))[0])
-        checkpoint = '<object id="7" type="Checkpoint" x="350" y="272" width="16" height="32"/>'
-        self.assertIn('checkpoint', self.run_map(self.fungus(), spawn=checkpoint)[0])
-        self.assertEqual([], self.run_map(self.fungus(), spawn=checkpoint.replace('x="350"', 'x="372"')))
+        for x, named in ((350, True), (372, False)):
+            errors = self.run_map(self.fungus(), rooms=self.ROOM.replace('x="600" y="272"', f'x="{x}" y="272"'))
+            self.assertEqual(named, any('exit' in e for e in errors), (x, errors))
 
     def test_the_envelope_stays_inside_the_room_and_size_is_required(self):
         self.assertIn('inside its room', self.run_map(self.fungus(x=10))[0])
@@ -920,35 +926,26 @@ class PassageHeightTest(unittest.TestCase):
         self.assertEqual([], belt(self.box(256, 'Escalator', x=630, extra=travel)),
                          'its centre is in room b: the game never loads it with the floor of room a')
 
-    def test_a_deadline_that_stops_short_of_the_map_fails(self):
-        short = '<map width="20" height="23" tilewidth="16" tileheight="16"><objectgroup name="SpawnPoints"><object id="1" type="Deadline" x="-8" y="384" width="200" height="16"/></objectgroup></map>'
-        with tempfile.TemporaryDirectory() as d:
-            path = Path(d) / 'm.tmx'
-            path.write_text(short, encoding='utf-8')
-            errors = links.check_deadline(path)
-        self.assertEqual(1, len(errors))
-        self.assertIn('never kills', errors[0])
 
-
-class PitDeadlineLinksTest(unittest.TestCase):
-    """#975 (PR 996 review): a pit in a long room lies over a Deadline, or the hero who falls in it never dies."""
+class PitLinksTest(unittest.TestCase):
+    """#975 (PR 996 review): a pit of a room kills: no floor in it lies under the room, where the game's strip cannot reach the hero."""
 
     @staticmethod
-    def level(deadline_width):
-        deadline = f'<object id="9" name="Deadline" type="Deadline" x="0" y="384" width="{deadline_width}" height="16"/>'
-        floor = ('<object id="1" x="0" y="304" width="96" height="64"/>'
-                 '<object id="2" x="160" y="304" width="96" height="64"/>')
-        text = ('<?xml version="1.0"?><map><objectgroup name="SpawnPoints">' + deadline + '</objectgroup>'
-                '<objectgroup name="Collisions">' + floor + '</objectgroup>'
-                '<objectgroup name="Rooms"><object id="3" name="r" type="Room" x="0" y="0" width="256" height="368"/></objectgroup></map>')
-        return links.check_pits_have_deadline(links.layers(ET.fromstring(text)))
+    def pit(*blocks, room='Room'):
+        floor = ''.join(f'<object id="{i}" x="{x}" y="{y}" width="{w}" height="64" {extra}/>' for i, (x, y, w, extra) in enumerate(((0, 304, 96, ''), (160, 304, 96, ''), *blocks), 1))
+        return check(tmx(collisions=floor).replace('</map>', f'<objectgroup name="Rooms"><object id="30" name="r" type="{room}" x="0" y="0" width="256" height="368"/></objectgroup></map>'))
 
-    def test_a_pit_over_a_deadline_is_clean(self):
-        self.assertEqual([], self.level(256))
+    def test_an_open_pit_is_clean_and_a_hollow_with_its_floor_in_the_room_is_none(self):
+        self.assertEqual([], self.pit())
+        self.assertEqual([], self.pit((96, 336, 64, '')))
+        self.assertEqual([], self.pit((96, 368, 64, '')), 'the hero stands in sight on the bottom edge')
+        self.assertEqual([], self.pit((96, 376, 64, 'type="Platform"')), 'a one-way platform is no floor')
 
-    def test_a_pit_past_the_end_of_the_deadline_is_named(self):
-        errors = self.level(96)
-        self.assertEqual(1, len(errors)); self.assertIn('x 96 to 160', errors[0])
+    def test_a_floor_under_the_room_is_named(self):
+        for room in ('Room', 'SideRoom'):
+            errors = self.pit((112, 376, 32, ''), room=room)
+            self.assertEqual(1, len(errors), errors)
+            self.assertIn('the pit at x 112 has a floor at y 376', errors[0])
 
 
 if __name__ == '__main__':
@@ -1075,9 +1072,9 @@ class MagpieLinksTest(unittest.TestCase):
         self.assertIn('neither empty nor rock', links.magpie_problems(typo, [self.FLOOR], self.ROOM, [], cave=True)[0])
 
     def test_a_standing_place_in_its_sight_fails_but_the_exit_does_not(self):
-        near = ('checkpoint', (600.0, 292.0, 16.0, 28.0))
-        self.assertIn('sees the checkpoint', self.problems(self.bird(), standing=[near])[0])
-        self.assertEqual([], self.problems(self.bird(), standing=[('checkpoint', (900.0, 292.0, 16.0, 28.0))]))
+        near = ('return portal', (600.0, 292.0, 16.0, 28.0))
+        self.assertIn('sees the return portal', self.problems(self.bird(), standing=[near])[0])
+        self.assertEqual([], self.problems(self.bird(), standing=[('return portal', (900.0, 292.0, 16.0, 28.0))]))
         self.assertEqual([], self.problems(self.bird(), standing=[('exit', (600.0, 292.0, 16.0, 28.0))]))
 
 
@@ -1127,14 +1124,14 @@ class OwlLinksTest(unittest.TestCase):
         self.assertIn('inside a solid', self.problems(self.bird(), [block])[0])
 
     def test_a_standing_place_in_its_sight_fails_unless_a_solid_hides_it_and_the_exit_never_does(self):
-        near = ('checkpoint', (600.0, 292.0, 14.0, 28.0))
-        self.assertIn('sees the checkpoint', self.problems(self.bird(), standing=[near])[0])
-        self.assertEqual([], self.problems(self.bird(), standing=[('checkpoint', (900.0, 292.0, 14.0, 28.0))]))
+        near = ('return portal', (600.0, 292.0, 14.0, 28.0))
+        self.assertIn('sees the return portal', self.problems(self.bird(), standing=[near])[0])
+        self.assertEqual([], self.problems(self.bird(), standing=[('return portal', (900.0, 292.0, 14.0, 28.0))]))
         self.assertEqual([], self.problems(self.bird(), standing=[('exit', (600.0, 292.0, 14.0, 28.0))]))
         wall = ET.fromstring('<object x="560" y="96" width="16" height="224"/>')
         self.assertEqual([], self.problems(self.bird(), [wall], standing=[near]))
         low = ET.fromstring('<object x="560" y="270" width="16" height="50"/>')
-        self.assertIn('sees the checkpoint', self.problems(self.bird(), [low], standing=[near])[0])
+        self.assertIn('sees the return portal', self.problems(self.bird(), [low], standing=[near])[0])
 
     def test_a_cave_owl_stands_on_a_ledge_of_rock_and_only_in_a_cave(self):
         def rock(extra, **kw):
@@ -1198,9 +1195,9 @@ class StillDecorLinksTest(unittest.TestCase):
 
     def test_more_than_two_lookalikes_are_named(self):
         three = ''.join(self.lookalike(f'x="{400 + 100 * i}" y="304" width="24" height="16"', 50 + i) for i in range(3))
-        self.assertTrue(any('at most 2 per level' in e for e in self.run_map(three)))
+        self.assertTrue(any('at most 2 per level' in e for e in check_whole([tmx(three)])))
         two = ''.join(self.lookalike(f'x="{400 + 100 * i}" y="304" width="24" height="16"', 50 + i) for i in range(2))
-        self.assertEqual([], self.run_map(two))
+        self.assertEqual([], self.run_map(two) + links.level_problems('level-1', [links.layers(ET.fromstring(tmx(two)))]))
 
     def test_a_bush_is_not_held_to_the_look_alike_rules(self):
         self.assertEqual([], self.run_map(decor(box='x="330" y="296" width="32" height="24"') + self.fungus(330)))
@@ -1226,10 +1223,15 @@ class FlowersDecorLinksTest(unittest.TestCase):
         return f'<object id="{id_}" name="T" type="{kind_}" x="{x}" y="{y}" width="{w}" height="{h}"><properties>{extra}</properties></object>'
 
     def run_map(self, spawn, hints='', floor=FLOOR, rooms='', name='m.tmx'):
-        return check('<?xml version="1.0"?><map><objectgroup name="SpawnPoints">' + spawn + '</objectgroup>'
-                     '<objectgroup name="Collisions">' + floor + '</objectgroup>'
-                     '<objectgroup name="Hints">' + hints + '</objectgroup>'
-                     '<objectgroup name="Rooms">' + rooms + '</objectgroup></map>', name)
+        """The problems of a level whose one room this is."""
+        text = self.room(spawn, hints, floor, rooms)
+        return check(text, name) + links.level_problems('level-1', [links.layers(ET.fromstring(text))])
+
+    def room(self, spawn, hints='', floor=FLOOR, rooms=''):
+        return ('<?xml version="1.0"?><map><objectgroup name="SpawnPoints">' + spawn + '</objectgroup>'
+                '<objectgroup name="Collisions">' + floor + '</objectgroup>'
+                '<objectgroup name="Hints">' + hints + '</objectgroup>'
+                '<objectgroup name="Rooms">' + rooms + '</objectgroup></map>')
 
     def test_flowers_stand_on_the_floor_like_every_decor_and_are_not_a_look_alike(self):
         self.assertEqual([], self.run_map(self.flowers()))
@@ -1425,16 +1427,10 @@ class FlowersDecorLinksTest(unittest.TestCase):
         still = self.trap('Actionable', 812 + 16, y=240, w=16, h=64, extra='<property name="type" value="Wall"/><property name="movement" value="horizontal"/>', id_=26)
         self.assertEqual([], [e for e in self.run_map(flower + still) if 'travel area' in e])
 
-    def test_flowers_keep_48_px_from_checkpoints_room_entrances_and_room_exits(self):
+    def test_flowers_keep_48_px_from_room_entrances_and_room_exits(self):
         self.assertEqual(48.0, links.FLOWERS_STANDING_GAP)
         flower = self.one('flower-one', 800)  # x 800..812
-        gate = lambda errors: [e for e in errors if ' px of the checkpoint' in e or ' px of the room e' in e]
-        # a checkpoint (a spawn object): 48 px away passes, 47 fails, on either side
-        post = lambda x: self.trap('Checkpoint', x, y=288, w=24, h=32, id_=21)
-        self.assertEqual([], gate(self.run_map(flower + post(812 + 48))))
-        self.assertTrue(any('px of the checkpoint' in e for e in self.run_map(flower + post(812 + 47))))
-        self.assertEqual([], gate(self.run_map(flower + post(800 - 48 - 24))))
-        self.assertTrue(any('px of the checkpoint' in e for e in self.run_map(flower + post(800 - 47 - 24))))
+        gate = lambda errors: [e for e in errors if ' px of the room e' in e]
         # a room's entrance is the hero's start body (box x + 17 .. +31, y + 20 .. +48), not the RoomStart point
         start = lambda x: f'<object id="30" name="r" type="RoomStart" x="{x}" y="256" width="0" height="0"/>'
         self.assertEqual([], gate(self.run_map(flower, rooms=start(812 + 48 - 17))))
@@ -1445,6 +1441,7 @@ class FlowersDecorLinksTest(unittest.TestCase):
         leave = lambda x: f'<object id="31" name="r" type="RoomExit" x="{x}" y="256" width="24" height="48"/>'
         self.assertEqual([], gate(self.run_map(flower, rooms=leave(812 + 48))))
         self.assertTrue(any('room exit' in e for e in self.run_map(flower, rooms=leave(812 + 47))))
+        self.assertEqual([], gate(self.run_map(flower, rooms=leave(800 - 48 - 24))))
         self.assertTrue(any('room exit' in e for e in self.run_map(flower, rooms=leave(800 - 47 - 24))))
         # the old forest-2 clump ended exactly where the exit began: no gap at all
         self.assertTrue(any('room exit' in e for e in self.run_map(self.one('flowers', 680), rooms=f'<object id="32" name="r" type="RoomExit" x="704" y="256" width="16" height="48"/>')))
@@ -1452,7 +1449,7 @@ class FlowersDecorLinksTest(unittest.TestCase):
     def test_flowers_keep_16_px_from_every_other_gameplay_object(self):
         self.assertEqual(16.0, links.FLOWERS_OBJECT_GAP)
         flower = self.one('flower-one', 800)  # x 800..812
-        for name in ('Trigger', 'Checkpoint', 'Ladder'):
+        for name in ('Trigger', 'Ladder'):
             with self.subTest(name):
                 other = lambda x: self.trap(name, x, y=288, w=16, h=32, id_=21)
                 near = lambda errors: [e for e in errors if f'px of {name}' in e]
@@ -1484,19 +1481,16 @@ class FlowersDecorLinksTest(unittest.TestCase):
         # a flower is not held to this rule by another flower (they keep FLOWERS_APART from each other instead)
         self.assertEqual([], [e for e in self.run_map(flower + self.one('flower-two', 812 + 32, 8)) if 'the decor' in e])
 
-    def test_two_flowers_of_one_kind_never_meet_back_to_back_in_play_or_x_order(self):
+    def test_two_flowers_of_one_kind_never_meet_back_to_back_in_play_order(self):
         two_flowers = lambda a, b: self.one(a, 300, 7) + self.one(b, 700, 8)
         same = [e for e in self.run_map(two_flowers('flower-one', 'flower-one')) if 'back to back' in e]
         self.assertTrue(same, 'two of one kind next to each other are named')
         self.assertEqual([], [e for e in self.run_map(two_flowers('flower-one', 'flower-two')) if 'back to back' in e])
-        # the rooms layer sets the play order: left (x 0..1000) is played after right (1000..2000), so x 300 follows x 1100
-        right = '<object id="40" name="right" type="Room" x="1000" y="0" width="1000" height="368"/>'
-        left = '<object id="41" name="left" type="Room" x="0" y="0" width="1000" height="368"/>'
-        three = self.one('flower-one', 300, 7) + self.one('flower-two', 1100, 8) + self.one('flower-one', 1500, 9)
-        # x order: one, two, one (fine); play order (right first): two, one (x 1500), one (x 300): a pair of one kind
-        errors = self.run_map(three, rooms=right + left)
+        # the maps come in play order, whatever the x: room "right" (two at x 100, one at x 500) is played before room "left" (one at x 300)
+        right, left = self.room(self.one('flower-two', 100, 8) + self.one('flower-one', 500, 9)), self.room(self.one('flower-one', 300, 7))
+        errors = check_whole([right, left])
         self.assertTrue(any('back to back' in e for e in errors), errors)
-        self.assertEqual([], [e for e in self.run_map(three, rooms=left + right) if 'back to back' in e])  # play order = x order: one, two, one
+        self.assertEqual([], [e for e in check_whole([left, right]) if 'back to back' in e])   # one, two, one
 
     def test_a_flower_is_not_within_one_running_jump_of_a_lethal_area(self):
         # the reach is read from Player.java, never a literal here: JUMP_SPEED, GRAVITY_PER_STEP, MOVE_SPEED and the body width
@@ -1650,15 +1644,10 @@ class FlowersDecorLinksTest(unittest.TestCase):
         self.assertEqual([], self.run_map(self.flowers()))
 
     def test_the_first_harmless_honey_fungus_is_the_first_in_play_order_not_in_x(self):
-        # the Rooms layer order is the play order (docs/ROOM_CARDS.md), and forest-1 and forest-2 list rooms out of x order:
-        # room "late" lies left of room "early" on the map but is played after it
-        early = '<object id="40" name="early" type="Room" x="1000" y="0" width="1000" height="368"/>'
-        late = '<object id="41" name="late" type="Room" x="0" y="0" width="1000" height="368"/>'
-        fungus = self.trap('HoneyFungus', 1100, extra='<property name="zone" value="24"/>')  # in "early"
-        left = self.flowers('x="300" y="304" width="24" height="16"')                         # in "late": played after the fungus
-        self.assertEqual([], self.run_map(left + fungus, rooms=early + late))
-        # the same flowers with the rooms listed the other way round are played before the fungus
-        errors = self.run_map(left + fungus, rooms=late + early)
+        early = self.room(self.trap('HoneyFungus', 400, extra='<property name="zone" value="24"/>'))
+        late = self.room(self.flowers('x="300" y="304" width="24" height="16"'))   # left of the fungus, but played after it
+        self.assertEqual([], check_whole([early, late]))
+        errors = check_whole([late, early])
         self.assertTrue(any('before the first harmless HoneyFungus' in e for e in errors), errors)
         # in the same room it is the x order
         same = '<object id="40" name="a" type="Room" x="0" y="0" width="2000" height="368"/>'
@@ -1796,8 +1785,7 @@ class EmberFissureLinksTest(unittest.TestCase):
         self.assertIn('moving or switchable Escalator [11]', self.run_map(self.fissure(), spawn=lift)[0])
 
     def test_the_java_fixture_passes_the_mirror(self):
-        fixture = Path(__file__).resolve().parents[1] / 'core/src/test/resources/tiles/fissure-test.tmx'
-        self.assertEqual([], check(fixture.read_text(encoding='utf-8')))
+        self.assertEqual([], check_fixture('fissure-test'))
 
 
 class MosquitoSwarmLinksTest(unittest.TestCase):
@@ -1899,9 +1887,8 @@ class LegHoldLinksTest(unittest.TestCase):
         self.assertIn('LanceRoot', self.run_map(bad)[0])
 
     def test_the_java_fixtures_pass_the_mirror(self):
-        for name in ('leghold-test.tmx', 'lance-test.tmx'):
-            fixture = Path(__file__).resolve().parents[1] / 'core/src/test/resources/tiles' / name
-            self.assertEqual([], check(fixture.read_text(encoding='utf-8')), name)
+        self.assertEqual([], links.check_map(ROOT / 'core/src/test/resources/tiles/leghold-test.tmx'))
+        self.assertEqual([], check_fixture('lance-test'))
 
 
 class SnareLinksTest(unittest.TestCase):
@@ -2020,99 +2007,96 @@ class BrambleChaseLinksTest(unittest.TestCase):
         self.assertEqual(('start',), links.CHASE_PROPERTIES)
 
     def test_the_java_fixtures_pass_the_mirror(self):
-        base = Path(__file__).resolve().parents[1] / 'core/src/test/resources/tiles'
-        self.assertEqual([], check((base / 'chase-test.tmx').read_text(encoding='utf-8')))
+        self.assertEqual([], check_fixture('chase-test'))
 
 
-def decoy_map(rooms_extra='', spawn='', side_width=640, start='<object name="side" type="DecoyStart" x="400" y="208"><point/></object>',
-              back='<object name="side" type="ReturnPortal" x="16" y="640" width="16" height="48"/>'):
-    """A long room with a decoy on a ledge and a side room below it (D205), as core/src/test/resources/tiles/decoy-test.tmx has them."""
-    rooms = ('<objectgroup name="Rooms">'
-             '<object name="long" type="Room" x="0" y="0" width="960" height="368"/>'
-             '<object name="long" type="RoomStart" x="64" y="272"><point/></object>'
-             '<object name="long" type="RoomExit" x="880" y="272" width="32" height="48"/>'
-             '<object name="after" type="Room" x="960" y="0" width="640" height="368"/>'
-             '<object name="after" type="RoomStart" x="992" y="272"><point/></object>'
-             f'<object name="side" type="SideRoom" x="0" y="368" width="{side_width}" height="368"/>'
-             '<object name="side" type="RoomStart" x="64" y="640"><point/></object>'
-             '<object name="side" type="RoomExit" x="544" y="640" width="32" height="48"/>'
-             '<object name="side" type="DecoyPortal" x="480" y="208" width="32" height="48"/>'
-             + back + start + rooms_extra + '</objectgroup>')
-    return ('<?xml version="1.0"?><map width="100" height="46" tilewidth="16" tileheight="16">' + rooms
-            + '<objectgroup name="SpawnPoints">' + spawn + '</objectgroup><objectgroup name="Collisions"></objectgroup></map>')
+def decoy_level(side_width=640, start='<object name="side" type="DecoyStart" x="400" y="208"><point/></object>',
+                back='<object name="side" type="ReturnPortal" x="16" y="272" width="16" height="48"/>', long_extra='', long_spawn='', side_spawn='', more=()):
+    """The maps of a long room with a decoy on a ledge, a room after it and the cave (D205), as core/src/test/resources/tiles/decoy-test has them."""
+    def room(markers, spawn=''):
+        return ('<?xml version="1.0"?><map width="100" height="23" tilewidth="16" tileheight="16"><objectgroup name="Rooms">' + markers + '</objectgroup>'
+                '<objectgroup name="SpawnPoints">' + spawn + '</objectgroup><objectgroup name="Collisions"></objectgroup></map>')
+    return [room('<object name="long" type="Room" x="0" y="0" width="960" height="368"/>'
+                 '<object name="long" type="RoomStart" x="64" y="272"><point/></object>'
+                 '<object name="long" type="RoomExit" x="880" y="272" width="32" height="48"/>'
+                 '<object name="side" type="DecoyPortal" x="480" y="208" width="32" height="48"/>' + start + long_extra, long_spawn),
+            room('<object name="after" type="Room" x="0" y="0" width="640" height="368"/>'
+                 '<object name="after" type="RoomStart" x="32" y="272"><point/></object>'),
+            room(f'<object name="side" type="SideRoom" x="0" y="0" width="{side_width}" height="368"/>'
+                 '<object name="side" type="RoomStart" x="64" y="272"><point/></object>'
+                 '<object name="side" type="RoomExit" x="544" y="272" width="32" height="48"/>' + back, side_spawn), *(room(text) for text in more)]
 
 
 class DecoyLinksTest(unittest.TestCase):
     """D205 (#854): the decoy portal's markers, mirrored from RoomLayout, and what only a map can show."""
 
     def test_a_consistent_decoy_passes(self):
-        self.assertEqual([], check(decoy_map()))
+        self.assertEqual([], check_whole(decoy_level()))
 
     def test_the_shipped_fixture_passes(self):
-        self.assertEqual([], links.check_map(ROOT / 'core/src/test/resources/tiles/decoy-test.tmx'))
+        self.assertEqual([], check_fixture('decoy-test'))
 
     def test_a_side_room_without_a_decoy_start_fails(self):
-        errors = check(decoy_map(start=''))
+        errors = check_whole(decoy_level(start=''))
         self.assertTrue(any("expects exactly one DecoyStart" in e for e in errors), errors)
 
     def test_a_marker_that_names_no_side_room_fails(self):
-        errors = check(decoy_map('<object name="nowhere" type="DecoyPortal" x="480" y="208" width="32" height="48"/>'))
+        errors = check_whole(decoy_level(long_extra='<object name="nowhere" type="DecoyPortal" x="480" y="208" width="32" height="48"/>'))
         self.assertTrue(any("names no SideRoom" in e for e in errors), errors)
 
     def test_the_hero_must_stand_clear_of_the_decoy_at_its_start(self):
-        errors = check(decoy_map(start='<object name="side" type="DecoyStart" x="470" y="208"><point/></object>'))
+        errors = check_whole(decoy_level(start='<object name="side" type="DecoyStart" x="470" y="208"><point/></object>'))
         self.assertTrue(any("would send him back at once" in e for e in errors), errors)
-        self.assertEqual([], check(decoy_map(start='<object name="side" type="DecoyStart" x="420" y="208"><point/></object>')),
+        self.assertEqual([], check_whole(decoy_level(start='<object name="side" type="DecoyStart" x="420" y="208"><point/></object>')),
                          "the body 24 px or more from the decoy is clear")
 
     def test_nothing_lethal_stands_within_96_px_of_the_start(self):
         near = '<object id="5" name="spikes" type="ThornRoot" x="440" y="304" width="16" height="24"/>'
-        errors = [e for e in check(decoy_map(spawn=near)) if "DecoyStart" in e]
+        errors = [e for e in check_whole(decoy_level(long_spawn=near)) if "DecoyStart" in e]
         self.assertTrue(any("ThornRoot" in e for e in errors), errors)
         far = '<object id="5" name="spikes" type="ThornRoot" x="800" y="304" width="16" height="24"/>'
-        self.assertEqual([], [e for e in check(decoy_map(spawn=far)) if "DecoyStart" in e])
+        self.assertEqual([], [e for e in check_whole(decoy_level(long_spawn=far)) if "DecoyStart" in e])
 
     def test_a_side_room_without_a_return_portal_fails(self):
-        errors = check(decoy_map(back=''))
+        errors = check_whole(decoy_level(back=''))
         self.assertTrue(any("expects exactly one ReturnPortal" in e for e in errors), errors)
 
     def test_a_return_portal_must_lie_inside_the_side_room_and_clear_of_the_start(self):
-        outside = '<object name="side" type="ReturnPortal" x="-8" y="640" width="16" height="48"/>'
-        self.assertTrue(any("ReturnPortal" in e and "outside" in e for e in check(decoy_map(back=outside))))
-        near = '<object name="side" type="ReturnPortal" x="48" y="640" width="16" height="48"/>'
-        self.assertTrue(any("ReturnPortal" in e and "back at once" in e for e in check(decoy_map(back=near))))
-        edge = '<object name="side" type="ReturnPortal" x="16" y="640" width="40" height="48"/>'   # the hero's body starts at x 81: a gap of 24 allows the right edge at 57
-        self.assertEqual([], check(decoy_map(back=edge)))
-        too_close = '<object name="side" type="ReturnPortal" x="16" y="640" width="42" height="48"/>'
-        self.assertTrue(any("back at once" in e for e in check(decoy_map(back=too_close))))
+        outside = '<object name="side" type="ReturnPortal" x="-8" y="272" width="16" height="48"/>'
+        self.assertTrue(any("ReturnPortal" in e and "outside" in e for e in check_whole(decoy_level(back=outside))))
+        near = '<object name="side" type="ReturnPortal" x="48" y="272" width="16" height="48"/>'
+        self.assertTrue(any("ReturnPortal" in e and "back at once" in e for e in check_whole(decoy_level(back=near))))
+        edge = '<object name="side" type="ReturnPortal" x="16" y="272" width="40" height="48"/>'   # the hero's body starts at x 81: a gap of 24 allows the right edge at 57
+        self.assertEqual([], check_whole(decoy_level(back=edge)))
+        too_close = '<object name="side" type="ReturnPortal" x="16" y="272" width="42" height="48"/>'
+        self.assertTrue(any("back at once" in e for e in check_whole(decoy_level(back=too_close))))
 
     def test_nothing_lethal_stands_within_96_px_of_the_return_portal(self):
-        near = '<object id="5" name="spikes" type="ThornRoot" x="100" y="664" width="16" height="24"/>'
-        errors = [e for e in check(decoy_map(spawn=near)) if "ReturnPortal" in e]
+        near = '<object id="5" name="spikes" type="ThornRoot" x="100" y="296" width="16" height="24"/>'
+        errors = [e for e in check_whole(decoy_level(side_spawn=near)) if "ReturnPortal" in e]
         self.assertTrue(any("ThornRoot" in e for e in errors), errors)
-        far = '<object id="5" name="spikes" type="ThornRoot" x="160" y="664" width="16" height="24"/>'
-        self.assertEqual([], [e for e in check(decoy_map(spawn=far)) if "ReturnPortal" in e])
+        far = '<object id="5" name="spikes" type="ThornRoot" x="160" y="296" width="16" height="24"/>'
+        self.assertEqual([], [e for e in check_whole(decoy_level(side_spawn=far)) if "ReturnPortal" in e])
 
     def test_a_side_room_is_one_screen_unless_its_level_has_wider_caves(self):
-        errors = check(decoy_map(side_width=700))
+        errors = check_whole(decoy_level(side_width=700))
         self.assertTrue(any("640 px at most" in e for e in errors), errors)
-        self.assertFalse(any("px at most" in e for e in check(decoy_map(side_width=700), 'forest-2.tmx')))
+        self.assertFalse(any("px at most" in e for e in check_whole(decoy_level(side_width=700), 'forest-2')))
         for stem, width in (('forest-1', 640), ('forest-2', 960), ('forest-3', 1280), ('forest-4', 1280)):
-            self.assertEqual(width, links.side_room_width(f'assets/tiles/{stem}.tmx'))
+            self.assertEqual(width, links.SIDE_ROOM_WIDTHS.get(stem, links.SIDE_ROOM_WIDTH))
 
     def test_a_decoy_outside_every_long_room_fails(self):
-        text = decoy_map().replace('x="480" y="208" width="32" height="48"', 'x="480" y="500" width="32" height="48"')
-        errors = check(text)
+        errors = check_whole([text.replace('x="480" y="208" width="32" height="48"', 'x="480" y="500" width="32" height="48"') for text in decoy_level()])
         self.assertTrue(any("inside one long room" in e for e in errors), errors)
 
     def test_a_long_room_holds_one_decoy(self):
-        second = ('<object name="two" type="SideRoom" x="640" y="368" width="320" height="368"/>'
-                  '<object name="two" type="RoomStart" x="672" y="640"><point/></object>'
-                  '<object name="two" type="RoomExit" x="896" y="640" width="32" height="48"/>'
-                  '<object name="two" type="DecoyPortal" x="240" y="208" width="32" height="48"/>'
-                  '<object name="two" type="DecoyStart" x="160" y="208"><point/></object>'
-                  '<object name="two" type="ReturnPortal" x="656" y="640" width="16" height="48"/>')
-        errors = check(decoy_map(second))
+        second = ('<object name="two" type="DecoyPortal" x="240" y="208" width="32" height="48"/>'
+                  '<object name="two" type="DecoyStart" x="160" y="208"><point/></object>')
+        cave = ('<object name="two" type="SideRoom" x="0" y="0" width="320" height="368"/>'
+                '<object name="two" type="RoomStart" x="32" y="272"><point/></object>'
+                '<object name="two" type="RoomExit" x="256" y="272" width="32" height="48"/>'
+                '<object name="two" type="ReturnPortal" x="16" y="272" width="16" height="48"/>')
+        errors = check_whole(decoy_level(long_extra=second, more=(cave,)))
         self.assertTrue(any("already holds the decoy" in e for e in errors), errors)
 
 
@@ -2166,16 +2150,14 @@ class StandingPlacesTest(unittest.TestCase):
         self.one('stands in the RoomExit', back=(866, 256))
         self.assertEqual([], self.problems(back=(865, 256)))
         self.one('stands in the DecoyPortal', back=(820, 192))
-        self.one('stands in the Checkpoint', back=(700, 256), spawn='<object id="20" type="Checkpoint" x="720" y="256" width="16" height="48"/>')
 
     def test_a_door_the_hero_cannot_stand_in_fails(self):
         self.one('no floor lets the hero stand in RoomExit', exit_='x="896" y="100" width="16" height="48"')
         self.one('no floor lets the hero stand in RoomExit', exit_='x="916" y="256" width="8" height="48"')    # inside the right wall
         self.one('no floor lets the hero stand in RoomExit', exit_='x="904" y="256" width="32" height="48"')    # past the room's edge
         self.one('lies in no room', exit_='x="920" y="256" width="16" height="48"')
-        self.one('no floor lets the hero stand in Checkpoint', spawn='<object id="20" type="Checkpoint" x="400" y="100" width="16" height="48"/>')
 
-    def test_a_cave_is_read_by_itself_and_each_room_of_a_long_map_too(self):
+    def test_a_cave_is_read_like_a_room(self):
         cave = ('<object id="15" name="den" type="SideRoom" x="0" y="0" width="928" height="368"/><object id="16" name="den" type="RoomStart" x="32" y="{}"/>'
                 '<object id="17" name="den" type="ReturnPortal" x="{}" y="256" width="8" height="48"/>')
         text = ('<map><objectgroup name="Rooms">{}</objectgroup><objectgroup name="Collisions">' + self.BLOCKS + '</objectgroup></map>')
@@ -2186,14 +2168,9 @@ class StandingPlacesTest(unittest.TestCase):
         self.assertIn('no floor under its feet', problems(250, 16)[0])
         self.assertIn('stand in ReturnPortal', problems(256, 4)[0])
         self.assertIn('stands in the ReturnPortal', problems(256, 50)[0])
-        # A second room right of the first: its floor is no floor of the first, whose last 8 px lie over nothing.
-        beside = ('<map><objectgroup name="Rooms"><object id="1" name="a" type="Room" x="0" y="0" width="100" height="368"/><object id="2" name="a" type="RoomStart" x="50" y="256"/>'
-                  '<object id="3" name="b" type="Room" x="100" y="0" width="400" height="368"/></objectgroup><objectgroup name="Collisions">'
-                  '<object id="4" x="0" y="304" width="40" height="64"/><object id="5" x="60" y="304" width="440" height="64"/></objectgroup></map>')
-        self.assertIn('no floor under its feet', links.check_standing_places(links.layers(ET.fromstring(beside)))[0])
 
     def test_the_gate_runs_the_rule_on_every_shipped_map(self):
-        """check_map calls it for a shipped map, a room's or a long one; the fixtures of the tests are bare rooms."""
+        """check_map calls it for a shipped map; the fixtures of the tests are bare rooms."""
         def named(path):
             return [e for e in links.check_map(path) if '#1010' in e]
         for shipped in links.tmx.map_files():
@@ -2207,7 +2184,7 @@ class StandingPlacesTest(unittest.TestCase):
 
 
 class LevelOfRoomMapsTest(unittest.TestCase):
-    """#977: what a level of one map per room must hold as a whole; no single map shows it. The same rules read a long map in one go."""
+    """#977: what a level must hold as a whole; no single map shows it."""
 
     ROOM = '<object name="{0}" type="Room" x="0" y="0" width="960" height="368"/><object name="{0}" type="RoomStart" x="64" y="272"/><object name="{0}" type="RoomExit" x="880" y="272" width="32" height="48"/>'
     DECOY = ('<object name="cave" type="DecoyPortal" x="480" y="208" width="32" height="48"/>', '<object name="cave" type="DecoyStart" x="400" y="208"/>')
@@ -2218,7 +2195,7 @@ class LevelOfRoomMapsTest(unittest.TestCase):
     def problems(self, spawn=None, decoy=DECOY, cave=CAVE + BACK):
         """check_level of the rooms `one` and `two` and the cave of `one`; `spawn` is {map: objects}."""
         maps = {'one': self.ROOM.format('one') + ''.join(decoy), 'two': self.ROOM.format('two'), 'cave': cave}
-        ids = itertools.count(1)   # no two rooms of a level share an object id
+        ids = itertools.count(1)
         numbered = {name: [re.sub(r'<object (?:id="\d+" )?', lambda _: f'<object id="{next(ids)}" ', part) for part in (markers, (spawn or {}).get(name, ''))]
                     for name, markers in maps.items()}
         with tempfile.TemporaryDirectory() as folder:
@@ -2252,12 +2229,6 @@ class LevelOfRoomMapsTest(unittest.TestCase):
         self.assertIn('px of its ReturnPortal', self.problems({'cave': by_back})[0])
         self.assertEqual([], self.problems({'one': by_back, 'two': by_start + by_back, 'cave': by_start}), 'the same x and y in another map is another place')
 
-    def test_a_checkpoint_or_a_deadline_left_in_a_room_map_fails(self):
-        left = '<object type="{}" x="400" y="256" width="32" height="48"/>'
-        self.assertIn("two.tmx: Checkpoint", self.problems({'two': left.format('Checkpoint')})[0])
-        self.assertIn("the RoomExit of the list's last room ends the level", self.problems({'two': left.format('Checkpoint')})[0])
-        self.assertIn('cave.tmx: Deadline', self.problems({'cave': left.format('Deadline')})[0])
-
     def test_a_cave_wider_than_its_level_allows_fails(self):
         self.assertIn('640 px at most', self.problems(cave=self.CAVE.replace('width="640"', 'width="700"') + self.BACK)[0])
 
@@ -2282,27 +2253,21 @@ class LevelOfRoomMapsTest(unittest.TestCase):
         self.assertIn('come before the first harmless HoneyFungus', self.problems({'two': self.flowers(1, 'flowers', 900), 'cave': fungus})[0],
                       'a cave may be passed by, so its fungus comes last')
 
-    def test_a_deadline_is_no_object_of_a_room_map(self):
-        with tempfile.TemporaryDirectory() as folder, unittest.mock.patch.object(links.tmx, 'TILES', Path(folder)):
-            path = Path(folder) / 'forest' / 'one.tmx'
-            path.parent.mkdir()
-            strip = '<object id="9" type="Deadline" x="0" y="384" width="960" height="16"/>'
-            pit = f'<map width="60" height="23" tilewidth="16" tileheight="16"><objectgroup name="Rooms">{self.ROOM.format("one")}</objectgroup><objectgroup name="SpawnPoints">%s</objectgroup></map>'
-            path.write_text(pit % '', encoding='utf-8')
-            self.assertEqual([], [e for e in links.check_map(path) if 'Deadline' in e], 'the loader kills under every room, so its pits need none')
-            path.write_text(pit % strip, encoding='utf-8')
-            self.assertTrue(any('a room with its own map has none' in e for e in links.check_map(path)))
+    def test_a_checkpoint_or_a_deadline_is_no_object_of_a_room(self):
+        left = '<object id="9" type="{}" x="400" y="256" width="32" height="48"/>'
+        self.assertIn("Checkpoint '' [9] at (400, 256) is no object of a room: the RoomExit of the list's last room ends the level", check(tmx(left.format('Checkpoint')))[0])
+        self.assertIn("is no object of a room: the game kills 16 px under every room", check(tmx(left.format('Deadline')))[0])
 
 
 class CaveStandingPlaceTest(unittest.TestCase):
     """#872, #1053: where a cave's way back grows the hero must be able to stand, as at an entrance and an exit (RoomChecks.standingPlaces)."""
 
     def test_a_fissure_under_the_return_portal_fails(self):
-        fissure = '<object id="5" type="EmberFissure" x="%d" y="684" width="16" height="12"/>'
-        floor = '<objectgroup name="Collisions"><object id="6" x="0" y="688" width="640" height="48"/>'
+        fissure = '<object id="5" type="EmberFissure" x="%d" y="316" width="16" height="12"/>'
+        floor = '<objectgroup name="Collisions"><object id="6" x="0" y="320" width="640" height="48"/>'
 
         def covered(x):
-            return [e for e in check(decoy_map(spawn=fissure % x).replace('<objectgroup name="Collisions">', floor)) if 'covers the room return portal' in e]
+            return [e for e in check(decoy_level(side_spawn=fissure % x)[2].replace('<objectgroup name="Collisions">', floor)) if 'covers the room return portal' in e]
         self.assertEqual(1, len(covered(16)))
         self.assertEqual([], covered(300))
 
@@ -2313,12 +2278,14 @@ class CaveLinksTest(unittest.TestCase):
     CAVE = '<properties><property name="cave" type="bool" value="true"/></properties>'
 
     def test_a_side_room_may_be_a_cave(self):
-        side = '<object name="side" type="SideRoom" x="0" y="368" width="640" height="368"'
-        self.assertEqual([], check(decoy_map().replace(side + '/>', f'{side}>{self.CAVE}</object>')))
+        side = '<object name="side" type="SideRoom" x="0" y="0" width="640" height="368"'
+        cave = decoy_level()[2].replace(side + '/>', f'{side}>{self.CAVE}</object>')
+        self.assertIn(self.CAVE, cave)
+        self.assertEqual([], check(cave))
 
     def test_a_room_of_the_route_may_not(self):
-        room = '<object name="after" type="Room" x="960" y="0" width="640" height="368"'
-        errors = check(decoy_map().replace(room + '/>', f'{room}>{self.CAVE}</object>'))
+        room = '<object name="after" type="Room" x="0" y="0" width="640" height="368"'
+        errors = check(decoy_level()[1].replace(room + '/>', f'{room}>{self.CAVE}</object>'))
         self.assertTrue(any("only a SideRoom takes the property 'cave'" in e for e in errors), errors)
 
 

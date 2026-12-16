@@ -14,13 +14,10 @@ import tmx
 
 
 def level_files(tiles: Path = tmx.TILES) -> tuple[str, ...]:
-    """Every file a level is loaded from (#977): its long map, or its list, its room maps and its world's backdrop."""
+    """Every file a level is loaded from (D286): its list, its room maps and its world's backdrop."""
     files = set()
     for name in tmx.level_names(tiles):
-        maps = tmx.level_maps(name, tiles)
-        files.update(maps)
-        if (tiles / f"{name}.level").exists():
-            files.update((tiles / f"{name}.level", maps[0].with_name(f"{tmx.BACKDROP}.tmx")))
+        files.update((tiles / f"{name}.level", tiles / tmx.world(name) / f"{tmx.BACKDROP}.tmx", *tmx.level_maps(name, tiles)))
     return tuple(sorted(f"assets/tiles/{path.relative_to(tiles).as_posix()}" for path in files))
 
 

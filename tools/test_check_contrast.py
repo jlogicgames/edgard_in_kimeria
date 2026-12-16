@@ -80,7 +80,7 @@ def map_with_the_boss():
 
 
 def in_room(roots, name, x):
-    """A place of a shipped map as (room, x from the room's left edge), the same in both layouts."""
+    """A place of a shipped map as (room, x from the room's left edge)."""
     room = next(o for o in roots[name].iter('object') if o.get('type') in gate.tmx.ROOM_KINDS
                 and float(o.get('x')) <= x < float(o.get('x')) + float(o.get('width')))
     return room.get('name'), x - float(room.get('x'))
@@ -115,7 +115,6 @@ CLIFF_WIDTH = 48
 SNAIL_FLOOR = 320
 WOLF_FLOOR_BEYOND = 12  # px of floor past the wolf's authored range end: its lunge widens the body spots by that much and no more
 MOB_X = 320  # a bat's or a mob's authored x in the #478 body tests, over a floor from 0 to MOB_FLOOR_END
-DEADLINE_DEPTH = 80   # px under the floor line: the Deadline of the pit test
 UNDER_BAT_INSET = 8   # px: the floor under the bat starts this far left of its column
 MOB_OFF = 4  # tiles of range either side
 MOB_FLOOR_END = 352  # the floor ends inside the range: a pit beyond
@@ -898,18 +897,16 @@ class ClassificationTest(unittest.TestCase):
         two = ET.fromstring('<map><objectgroup name="SpawnPoints"><object type="Beetle" x="0" y="0"/><object type="Beetle" x="64" y="0"/></objectgroup></map>')
         self.assertEqual(len(gate.placed_body_placements({'forest-9': two})), TWO_PLACEMENTS)
 
-    def test_a_bat_over_a_pit_with_a_deadline_has_no_body_to_measure_and_anywhere_else_it_is_a_gap(self):
-        """#960: a body that falls out of the room is never at rest, so the tumble cave's bats over its gaps need no measured body; a bat the
-        gate merely finds no place for (no Deadline under it) is still an unmeasured monster, and a bat with a floor needs its body measured."""
+    def test_a_bat_over_a_pit_has_no_body_to_measure_and_over_a_floor_it_needs_one(self):
+        """#960: a body that falls out of the room is never at rest, so the tumble cave's bats over its gaps need no measured body; a bat
+        with a floor needs its body measured."""
         bat = f'<object type="Bat" x="{MOB_X}" y="{BODY_LEDGE}" width="16" height="16"><properties><property name="isVertical" value="true"/></properties></object>'
         floor = f'<object x="0" y="{BODY_FLOOR}" width="{MOB_X - gate.TILE * 2}" height="48"/>'
-        pit = lambda deadline, solid='': ET.fromstring(f'<map><objectgroup name="Collisions">{floor}{solid}</objectgroup>'
-                                                      f'<objectgroup name="SpawnPoints">{bat}{deadline}</objectgroup></map>')
-        deadline = f'<object type="Deadline" x="-64" y="{BODY_FLOOR + DEADLINE_DEPTH}" width="4000" height="16"/>'
-        self.assertEqual(gate.placed_body_placements({'forest-9': pit(deadline)}), set(), 'over an open pit under a Deadline')
-        self.assertEqual(len(gate.placed_body_placements({'forest-9': pit('')})), 1, 'no Deadline: still a gap')
+        pit = lambda solid='': ET.fromstring(f'<map><objectgroup name="Collisions">{floor}{solid}</objectgroup>'
+                                                      f'<objectgroup name="SpawnPoints">{bat}</objectgroup></map>')
+        self.assertEqual(gate.placed_body_placements({'forest-9': pit()}), set(), 'over an open pit')
         under = f'<object x="{MOB_X - UNDER_BAT_INSET}" y="{BODY_FLOOR}" width="48" height="48"/>'
-        self.assertEqual(len(gate.placed_body_placements({'forest-9': pit(deadline, under)})), 1, 'a floor under it: its body is measured')
+        self.assertEqual(len(gate.placed_body_placements({'forest-9': pit(under)})), 1, 'a floor under it: its body is measured')
 
     def test_a_spider_body_lies_on_its_floor_or_drops_from_its_thread(self):
         """D108: a spider's body lies along its floor leg (the pounce never leaves that floor) or falls from its thread to the floor below."""
@@ -1346,7 +1343,7 @@ class SceneryCompositeTest(unittest.TestCase):
             self.assertEqual(0, sum(first[0].getpixel((x, VIEW_MIDDLE_Y)) == FOREST_BLUE for x in range(gate.VIEW_WIDTH)), 'the copies fill the view')
             self.assertNotEqual(first[0].tobytes(), further.backgrounds(box, 0)[0].tobytes())
             moved = at_start.backgrounds((FURTHER_ON, 0, FURTHER_ON + gate.VIEW_WIDTH, ROOM_HEIGHT), FURTHER_ON)
-            self.assertEqual(moved[0].tobytes(), as_far.backgrounds(box, 0)[0].tobytes(), 'what a long map shows 320 px further on')
+            self.assertEqual(moved[0].tobytes(), as_far.backgrounds(box, 0)[0].tobytes(), 'what the first room shows 320 px further on')
             self.assertEqual([], scene('d', room.format(0, 'SideRoom', cave)).layers)
             self.assertEqual(FOREST_BLUE, scene('d', room.format(0, 'SideRoom', cave)).flat)
 

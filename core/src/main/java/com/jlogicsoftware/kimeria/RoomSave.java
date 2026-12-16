@@ -19,17 +19,17 @@ import java.util.Set;
  * @param coins the coins held as the room was entered, and {@code ammo} the fireballs: what a death in it goes back to
  * @param healerMet the healer has been met in this level, so the next meeting is a return visit
  * @param elixir the boss elixir is paid for and drunk
- * @param taken the secured pickups of this level, by map object id: never collectable again
- * @param defeated the killed monsters of the rooms left behind, by map object id
+ * @param taken the secured pickups of this level, by room and map object id: never collectable again
+ * @param defeated the killed monsters of the rooms left behind, likewise
  * @param pickups the ingredients held from any level, those the elixir took among them, and the lore pages found in this level
- * @param earlier what the run remembers of the levels it has left (#959): {@code level:id} for each coin taken there, {@code level:n} for a level
+ * @param earlier what the run remembers of the levels it has left (#959): {@code level:room/id} for each coin taken there, {@code level:n} for a level
  *                that was recorded at all, {@code level:h<price>} for the healer met in it. Only with this can the healer's way back lead into an earlier
- *                level without a coin being taken twice; a level with no {@code :n} mark (a save from before it existed) is never gone back to
+ *                level without a coin being taken twice; a level with no {@code :n} mark is never gone back to
  */
 public record RoomSave(String level, String room, int levelCoins, int coins, int levelAmmo, int ammo, boolean healerMet, boolean elixir,
-                       Set<Integer> taken, Set<Integer> defeated, List<ArtifactInventory.Pickup> pickups, Set<String> earlier) {
+                       Set<RoomObject> taken, Set<RoomObject> defeated, List<ArtifactInventory.Pickup> pickups, Set<String> earlier) {
     /** The first field; a value written by a later, different format is not read. */
-    private static final String FORMAT = "1";
+    private static final String FORMAT = "2";
     private static final String FIELD = "|", ITEM = ",", PART = ":";
     private static final int FIELDS = 12, FIELDS_WITH_MEMORY = 13, PARTS = 4, TYPE = 2, PAGE = 3;
     /** The marks of {@link #earlier}: a level recorded, and the healer met (followed by the price). */
@@ -38,7 +38,7 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
 
     /** A room save that remembers nothing of earlier levels. */
     public RoomSave(String level, String room, int levelCoins, int coins, int levelAmmo, int ammo, boolean healerMet, boolean elixir,
-                    Set<Integer> taken, Set<Integer> defeated, List<ArtifactInventory.Pickup> pickups) {
+                    Set<RoomObject> taken, Set<RoomObject> defeated, List<ArtifactInventory.Pickup> pickups) {
         this(level, room, levelCoins, coins, levelAmmo, ammo, healerMet, elixir, taken, defeated, pickups, Set.of());
     }
 
@@ -52,12 +52,12 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
     }
 
     /** The coins the run took in {@code level} on a visit it has left. */
-    public Set<Integer> coinsOf(String level) {
-        Set<Integer> out = new LinkedHashSet<>();
+    public Set<RoomObject> coinsOf(String level) {
+        Set<RoomObject> out = new LinkedHashSet<>();
         for (String token : earlier) {
             int at = token.indexOf(PART);
             String what = token.substring(at + 1);
-            if (token.substring(0, at).equals(level) && !RECORDED.equals(what) && !what.startsWith(HEALER)) out.add(Integer.parseInt(what));
+            if (token.substring(0, at).equals(level) && !isMark(what)) out.add(RoomObject.parse(what));
         }
         return Set.copyOf(out);
     }
@@ -89,10 +89,10 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
         for (ArtifactInventory.Pickup p : pickups) {
             if (p.type() == ItemType.PAGE && !p.level().equals(level)) continue; // an earlier level's page is in the tale mask
             if (items.length() > 0) items.append(ITEM);
-            items.append(p.level()).append(PART).append(p.objectId()).append(PART).append(p.type().name()).append(PART).append(p.page());
+            items.append(p.level()).append(PART).append(p.at()).append(PART).append(p.type().name()).append(PART).append(p.page());
         }
         List<String> fields = new ArrayList<>(List.of(FORMAT, level, room, String.valueOf(levelCoins), String.valueOf(coins), String.valueOf(levelAmmo),
-            String.valueOf(ammo), healerMet ? YES : NO, elixir ? YES : NO, ids(taken), ids(defeated), items.toString()));
+            String.valueOf(ammo), healerMet ? YES : NO, elixir ? YES : NO, written(taken), written(defeated), items.toString()));
         if (!earlier.isEmpty()) fields.add(String.join(ITEM, new java.util.TreeSet<>(earlier))); // the 13th field only when there is something to remember: older text stays as it was
         return String.join(FIELD, fields);
     }
@@ -106,23 +106,26 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
             int i = 1;
             return new RoomSave(f.get(i++), f.get(i++), count(f.get(i++), Integer.MAX_VALUE), count(f.get(i++), Integer.MAX_VALUE),
                 count(f.get(i++), RangedStock.CAPACITY), count(f.get(i++), RangedStock.CAPACITY), flag(f.get(i++)), flag(f.get(i++)),
-                readIds(f.get(i++)), readIds(f.get(i++)), readPickups(f.get(i)), f.size() == FIELDS_WITH_MEMORY ? readEarlier(f.get(FIELDS)) : Set.of());
+                readObjects(f.get(i++)), readObjects(f.get(i++)), readPickups(f.get(i)), f.size() == FIELDS_WITH_MEMORY ? readEarlier(f.get(FIELDS)) : Set.of());
         } catch (IllegalArgumentException malformed) { // NumberFormatException and an unknown item type among them
             return null;
         }
     }
 
-    private static String ids(Collection<Integer> ids) {
+    private static String written(Collection<RoomObject> objects) {
         StringBuilder out = new StringBuilder();
-        ids.stream().sorted().forEach(id -> out.append(out.length() == 0 ? "" : ITEM).append(id));
+        objects.stream().sorted().forEach(at -> out.append(out.length() == 0 ? "" : ITEM).append(at));
         return out.toString();
     }
 
-    private static Set<Integer> readIds(String text) {
-        Set<Integer> out = new LinkedHashSet<>();
-        if (!text.isEmpty()) for (String id : split(text, ITEM)) out.add(Integer.parseInt(id));
+    private static Set<RoomObject> readObjects(String text) {
+        Set<RoomObject> out = new LinkedHashSet<>();
+        if (!text.isEmpty()) for (String at : split(text, ITEM)) out.add(RoomObject.parse(at));
         return Set.copyOf(out);
     }
+
+    /** A mark of {@link #earlier}, not a coin: a coin names its room and its id. */
+    private static boolean isMark(String what) { return what.indexOf('/') < 0; }
 
     private static Set<String> readEarlier(String text) {
         Set<String> out = new LinkedHashSet<>();
@@ -131,7 +134,8 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
             int at = token.indexOf(PART);
             if (at <= 0 || at == token.length() - 1) throw new IllegalArgumentException("Not a memory: " + token);
             String what = token.substring(at + 1);
-            if (!RECORDED.equals(what)) count(what.startsWith(HEALER) ? what.substring(HEALER.length()) : what, Integer.MAX_VALUE);
+            if (!isMark(what)) RoomObject.parse(what);
+            else if (!RECORDED.equals(what)) count(what.substring(HEALER.length()), Integer.MAX_VALUE);
             out.add(token);
         }
         return Set.copyOf(out);
@@ -145,7 +149,7 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
             ItemType type = ItemType.valueOf(p.get(TYPE));
             int page = count(p.get(PAGE), ItemType.PAGE_COUNT);
             if (type == ItemType.COIN || (type == ItemType.PAGE) != (page > 0)) throw new IllegalArgumentException("Not a pickup: " + item);
-            out.add(new ArtifactInventory.Pickup(p.get(0), Integer.parseInt(p.get(1)), type, page));
+            out.add(new ArtifactInventory.Pickup(p.get(0), RoomObject.parse(p.get(1)), type, page));
         }
         return List.copyOf(out);
     }

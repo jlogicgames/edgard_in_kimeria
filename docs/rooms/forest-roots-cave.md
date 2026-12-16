@@ -25,7 +25,7 @@
 | Object | Place (x from the room's left edge) | Note |
 | --- | --- | --- |
 | `RoomStart` | x 32, floor | |
-| floor | x 0-96, 226-496, 626-650 and 780-1280, top y 304 | three pits: x 96-226, 496-626 and 650-780 (130, 130 and 120 px), each over the level's Deadline |
+| floor | x 0-96, 226-496, 626-650 and 780-1280, top y 304 | three pits: x 96-226, 496-626 and 650-780 (130, 130 and 120 px), each over the kill strip under the room |
 | `LanceRoot` | x 312 and 432 (phases 0 and 2.6) and x 840, 960 and 1080 (phases 0.9, 2.3667 and 1.6667) | period 2.8, jet 1.0 (defaults), height 96 |
 | `FallingStone` (plain) | x 372 and 1056 | zone 32 x 32 on the floor, lead 16 |
 | `Platform` | x 880-944 @240 and x 976-1040 @176 | |

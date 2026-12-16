@@ -18,6 +18,7 @@ import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import org.junit.jupiter.api.Test;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
@@ -59,8 +60,10 @@ class BossRetryOfferTest {
 
     private Player player() { return new Player(assets, game, 0, 0); }
 
+    /** The level keeps the pickup with that object id. */
+    private static boolean keeps(Level level, int id) { return level.keptPickups().stream().anyMatch(at -> at.id() == id); }
     private Level forest() {
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         return new Level(assets, game, player(), "forest-4", Rectangle::new);
     }
 
@@ -297,7 +300,7 @@ class BossRetryOfferTest {
         commitAndEnterBossRoom(level);
         assertTrue(artifacts.hasIngredient(ItemType.MUSHROOM), "secured on the way");
         int coinsKept = coins.get();
-        assertTrue(level.keptPickups().contains(2021), "the coin is secured");
+        assertTrue(keeps(level, 2021), "the coin is secured");
         for (int death = 0; death < 10; death++) dieInTheFight(level);
         assertTrue(level.takeBossRetryOffer());
 
@@ -323,6 +326,6 @@ class BossRetryOfferTest {
         while (!level.currentRoomName().equals("forest-roots")) level.enterNextRoom(player());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.MUSHROOM),
             "the secured Mushroom is not on its ledge again");
-        assertTrue(level.keptPickups().contains(2021), "collected identities stay collected");
+        assertTrue(keeps(level, 2021), "collected identities stay collected");
     }
 }

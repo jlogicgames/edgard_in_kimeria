@@ -60,17 +60,14 @@ equals its horizontal one. World Y grows downward.
    `PARALLAX_SOFT_SHEETS`). A script under `art/` is held to `validateSpriteArt` (it copies, never paints) and
    `validateNamedParameters` (no unnamed geometry). After a change to `mid.grid` or `grove.grid` (pixels or their
    `leaves` boxes, the wind's glints, D163) run `python3 tools/wind_spots.py` (`validateWindSpots`).
-2. **Placement:** a room with its own map (`assets/tiles/<world>/<room>.tmx`, D286) keeps its foreground groups in that map, edited in Tiled. In a long
-   map they come from the room lists (`NEAR`, `MIDDLE`, `MORE_BOTTOM` in `tools/parallax_game.py` and the level's `tools/foreground_<level>.py`); there never
-   edit the installed layers or groups by hand: `tools/test_parallax_game.py` fails a map that differs from the
-   installer. A new, widened or re-trapped room: add its lists, install, run the check and take the pieces it names for the
+2. **Placement:** a room's map (`assets/tiles/<world>/<room>.tmx`, D286) holds its foreground groups, edited in Tiled.
+   A new, widened or re-trapped room: place its groups, run the check and take the pieces it names for the
    middle (D153), spread evenly and varied from its neighbours; look at them, since the gate judges cover and spacing, not
    whether a piece reads well. A new hanging or rising variant joins `HANGING` or `RISING` in `parallax_mock.py` and needs the
    author's approval (kimeria-art-direction); draw one only when the existing pieces read as a repeat.
-3. **Install:** `python3 tools/parallax_game.py`. It also lays the floor decor (D177) by the rule in `tools/floor_decor.py`:
+3. **Install:** `python3 tools/parallax_game.py`. It lays the play layers again and, for the rooms named with `--floor <room>`, the floor decor (D177) by the rule in `tools/floor_decor.py`:
    pieces in `art/parallax/forest/floor.grid`, the pattern and the distances in the module; `validateContrast` holds every placed
-   piece to the decor tier and `tools/test_floor_decor.py` the distances. Run it after any change to a room's objects or floors; a room's own map
-   keeps its decor unless you name it: `--floor <room>`.
+   piece to the decor tier and `tools/test_floor_decor.py` the distances. Run it with `--floor` after any change to a room's objects or floors.
 4. **Check:** `python3 tools/parallax_mock.py --check --game` (`validateParallax`: rule B, cover time, the giant-leaf rules,
    the middle of long rooms, bleed, in every room with a foreground). A failing room is fixed by moving the piece or the object, never by widening a limit.
 5. **Colours changed:** `python3 tools/check_contrast.py` (`validateContrast`). It composites the scenery and play layers

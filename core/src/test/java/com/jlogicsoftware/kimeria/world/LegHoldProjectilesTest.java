@@ -26,7 +26,7 @@ class LegHoldProjectilesTest {
     @BeforeEach void setUp() { h.setUp(); }
     @AfterEach void restoreGlobals() { h.restoreGlobals(); }
 
-    private Level room() { return h.room("leghold-test", "floor", () -> view); }
+    private Level room() { return h.room("leghold-test", "leghold-test", () -> view); }
     private void frame(Level level) { level.update(STEP); h.pressed.clear(); }
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
     private static LegHold legHold(Level level) { return level.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast).findFirst().orElseThrow(); }

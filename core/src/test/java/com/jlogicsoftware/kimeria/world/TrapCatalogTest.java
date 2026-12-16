@@ -74,7 +74,7 @@ public class TrapCatalogTest {
         for (String t : List.of("ThornRoot", "ThornTuft", "FallingBranch", "FallingStone", "ExplosiveStump", "ExplosiveRoot",
             "Bomb", "Puffball", "ThornVine", "HoneyFungus", "FalseHoneyFungus", "FallingPlatform", "Player", "Decor"))
             assertTrue(types.contains(t), "spawn switch parser missed " + t + ": " + types);
-        assertFalse(types.contains("Deadline"), "Deadline is handled before the switch");
+        assertFalse(types.contains("Deadline"), "the kill strip is the room's own, no object");
         assertFalse(types.contains("QuickSand"), "QuickSand belongs to the collision switch");
     }
 

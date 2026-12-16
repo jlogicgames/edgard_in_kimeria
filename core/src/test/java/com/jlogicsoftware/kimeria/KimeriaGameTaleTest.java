@@ -528,7 +528,7 @@ class KimeriaGameTaleTest {
     private ArtifactInventory artifacts() throws Exception { return (ArtifactInventory) get("artifacts"); }
     private int pagesRead() throws Exception { return (int) get("pagesRead"); }
     private MenuItem taleItem() throws Exception { return pauseMenu().items.get(TALE_ROW); }
-    private void collectPage(int page) throws Exception { artifacts().collectPage("forest-1", 9000 + page, page); }
+    private void collectPage(int page) throws Exception { artifacts().collectPage("forest-1", new RoomObject("forest-1-mob", 9000 + page), page); }
     private void pause() throws Exception { game.togglePause(); frame(); assertEquals("PAUSED", state()); }
 
     @Test void aPageHeldShowsTheNewPageMarkAndFillsItsLeafAndReadingItClearsTheMark() throws Exception {

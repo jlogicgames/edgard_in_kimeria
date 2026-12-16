@@ -23,9 +23,9 @@ import java.util.function.Supplier;
  * rule as the bomb's lit fuse), so the outcome never depends on a hidden "re-calm" state. Every timer
  * ticks inside {@link #update(float)} only, which {@code Level.update} calls, so pause stops it.
  *
- * <p>Like every other hazard (the {@code Deadline}, enemy contact, the bomb's trigger, all in
+ * <p>Like every other hazard (the kill strip under the room, enemy contact, the bomb's trigger, all in
  * {@code Player.checkGameplayOverlaps}), the hero is only seen while {@code Player.canLeaveRoom()}: not while dying,
- * resetting or arriving, nor after reaching the checkpoint. {@code Level} passes a null body then, so the zone does
+ * resetting or arriving, nor after reaching the exit. {@code Level} passes a null body then, so the zone does
  * not trigger and the column does not kill; timers already running keep ticking (as a lit bomb fuse does).
  */
 public class ThornTrap extends Entity {

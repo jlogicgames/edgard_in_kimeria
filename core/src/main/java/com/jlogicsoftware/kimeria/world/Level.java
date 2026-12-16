@@ -12,6 +12,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.RangedStock;
+import com.jlogicsoftware.kimeria.RoomObject;
 import com.jlogicsoftware.kimeria.RoomSave;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.entity.items.Fireball;
@@ -113,17 +114,16 @@ import java.util.HashSet;
 import java.util.function.Supplier;
 
 /**
- * Port of Dart's {@code Level}: loads a .tmx, spawns everything from its
- * "SpawnPoints"/"Collisions" object layers, and owns the per-frame update
- * and render passes for the whole scene.
+ * A level in play: loads its list of rooms ({@link LevelPlan}), spawns the current room from the "SpawnPoints"/"Collisions" object layers of its
+ * map, and owns the per-frame update and render passes for the whole scene.
  */
 public class Level implements WorldObject {
     private static final float CARRYABLE_SUPPORT_OVERLAP = 0.1f;
     private static final float CARRYABLE_SEARCH_STEP = 1f;
     public final String name;
-    /** What the level's files say (#977): its rooms, each with its map, its properties and the world's backdrop. */
+    /** What the level's files say (D286): its rooms, each with its map, its properties and the world's backdrop. */
     private final LevelPlan plan;
-    /** The scenery layers behind the play layer and the room's foreground in front of the world (#236); empty for a map without them. */
+    /** The scenery layers behind the play layer and the room's foreground in front of the world (#236); empty without them. */
     private final ParallaxRenderer parallax;
     public Player player;
     public final RangedStock rangedStock;
@@ -141,8 +141,8 @@ public class Level implements WorldObject {
     public final List<Trigger> triggers = new ArrayList<>();
     public final List<Ladder> ladders = new ArrayList<>();
     public final List<FallingPlatform> fallingPlatforms = new ArrayList<>();
-    /** The lethal volumes under the current room ({@link RoomMap#deadlines}). */
-    private List<Rectangle> deadlines = List.of();
+    /** The lethal strip under the current room ({@link RoomMap#deadline}). */
+    private Rectangle deadline;
     private final List<StaticPlatform> staticPlatforms = new ArrayList<>();
     /** The static one-way platforms of the current room as drawn (their colliders are in {@link #collisionBlocks}). */
     public List<StaticPlatform> staticPlatforms() { return java.util.Collections.unmodifiableList(staticPlatforms); }
@@ -244,7 +244,8 @@ public class Level implements WorldObject {
     private static final String DECOY_ENTER_SOUND = "decoy_enter", DECOY_RETURN_SOUND = "decoy_return";
     private int tripLongRoom = -1, tripLongStartAmmo, tripSideEntryAmmo;
     private Visit tripVisit;
-    private final Set<Integer> tripPending = new HashSet<>(), tripDefeated = new HashSet<>();
+    private final Set<RoomObject> tripPending = new HashSet<>();
+    private final Set<Integer> tripDefeated = new HashSet<>();
     /** True while the long room is rebuilt from the trip's snapshot: its provisional pickups are kept, not rolled back. */
     private boolean restoringTrip;
     /**
@@ -316,7 +317,7 @@ public class Level implements WorldObject {
         /** The world y of the message's top edge: the authored {@code textY}, or 45 % down the zone (D33) when none is set (#726). */
         public float anchorY(float defaultFraction) { return Float.isNaN(textY) ? bounds.y + bounds.height * defaultFraction : textY; }
     }
-    /** The zones of every room, under the room's index: only the current room speaks, as rooms with their own map share their coordinates. */
+    /** The zones of every room, under the room's index: only the current room speaks, as rooms share their coordinates. */
     private final List<List<HintZone>> hintZones = new ArrayList<>();
     /** The zones of the current room. */
     public List<HintZone> hintZones() { return hintZones.get(currentRoom); }
@@ -418,8 +419,8 @@ public class Level implements WorldObject {
     /** Current-room owner registry retains identity even after an owner leaves a live list. */
     private final Map<Integer, WorldObject> roomStateOwners = new HashMap<>();
     private boolean revisiting, fightCommitted, brewed, healerMet;
-    private final Set<Integer> pendingPickups = new HashSet<>();
-    private final Set<Integer> keptPickups = new HashSet<>();
+    private final Set<RoomObject> pendingPickups = new HashSet<>();
+    private final Set<RoomObject> keptPickups = new HashSet<>();
 
     private Boss boss;
     private int retryBossEnergy = -1;
@@ -638,7 +639,7 @@ public class Level implements WorldObject {
     public Vector2 cameraShakeOffset(Rectangle view) { return fx.shake().offset(currentRoomBounds(), view); }
 
     private RoomMap room() { return rooms.get(currentRoom); }
-    /** The map the current room stands in: its own, or the long one it shares with the level's other rooms. */
+    /** The current room's map. */
     public TiledMapData map() { return room().map; }
     /** The map with the distant layers, the colour behind them and the wind ({@link LevelPlan#world}). */
     public TiledMapData worldMap() { return plan.world; }
@@ -795,13 +796,17 @@ public class Level implements WorldObject {
     /** The decoy's portal, for tests and the preview: placed in a room that has a decoy. */
     public PortalFx decoyPortal() { return decoyPortal; }
 
-    public void recordPickup(int id) { pendingPickups.add(id); }
+    public void recordPickup(int id) { pendingPickups.add(here(id)); }
+    /** An object of the current room, as the run remembers it (D286). */
+    private RoomObject here(int id) { return new RoomObject(currentRoomName(), id); }
+    /** The pickup is the hero's already: secured, or still provisional in a long room rebuilt from a side trip's snapshot. */
+    private boolean taken(int id) { return keptPickups.contains(here(id)) || (restoringTrip && pendingPickups.contains(here(id))); }
     public void keepPickups() {
         keptPickups.addAll(pendingPickups);
         pendingPickups.clear();
         game.artifacts().keepRoom();
     }
-    public Set<Integer> keptPickups() { return Set.copyOf(keptPickups); }
+    public Set<RoomObject> keptPickups() { return Set.copyOf(keptPickups); }
 
     public boolean hasNextRoom() { return currentRoom + 1 < roomLayout.linearCount; }
 
@@ -904,8 +909,9 @@ public class Level implements WorldObject {
         for (int r = 0; r < rooms.size(); r++) {
             Set<Integer> dead = new HashSet<>();
             for (TiledObject o : rooms.get(r).layer(RoomMap.SPAWN_POINTS)) {
-                if (save.taken().contains(o.id)) keptPickups.add(o.id);
-                if (save.defeated().contains(o.id)) dead.add(o.id);
+                RoomObject at = new RoomObject(rooms.get(r).room.id(), o.id);
+                if (save.taken().contains(at)) keptPickups.add(at);
+                if (save.defeated().contains(at)) dead.add(o.id);
             }
             if (!dead.isEmpty()) visits.put(r, new Visit(Map.of(), Set.copyOf(dead), Map.of(), Map.of()));
         }
@@ -925,9 +931,9 @@ public class Level implements WorldObject {
     }
 
     /** What the room save (D226) writes about this level beside {@link #keptPickups}: the killed monsters of the rooms left behind. */
-    public Set<Integer> defeatedIds() {
-        Set<Integer> out = new HashSet<>();
-        visits.values().forEach(visit -> out.addAll(visit.defeated()));
+    public Set<RoomObject> defeatedMonsters() {
+        Set<RoomObject> out = new HashSet<>();
+        visits.forEach((room, visit) -> { for (int id : visit.defeated()) out.add(new RoomObject(roomName(room), id)); });
         return out;
     }
     /** The healer has been met in this level. */
@@ -1023,7 +1029,7 @@ public class Level implements WorldObject {
 
     /** The boss is dead: the amber portal opens at the right end of the room, where the victory walk leaves, on the floor there (#605). */
     private void placeVictoryPortal() {
-        float x = room().victoryPortalX();
+        float x = room().levelEnd.x;
         float floor = floorBelow(x, RoomMap.VICTORY_PORTAL_WIDTH, player.position.y + player.hitbox.offsetY + player.hitbox.height);
         player.setVictoryFloor(floor);
         portal.placeLevelEnd(x, floor - VICTORY_PORTAL_HEIGHT, RoomMap.VICTORY_PORTAL_WIDTH, VICTORY_PORTAL_HEIGHT);
@@ -1180,13 +1186,13 @@ public class Level implements WorldObject {
         placePortal();
     }
 
-    /** The map whose fireflies fly now: the rooms of a long map share one swarm. */
+    /** The map whose fireflies fly now. */
     private TiledMapData firefliesOf;
 
-    /** Turns to the current room's map: what lies behind it, its lethal strip and its own fireflies; a retry in the same map keeps the swarm as it flies. */
+    /** Turns to the current room's map: what lies behind it, its lethal strip and its own fireflies; a retry keeps the swarm as it flies. */
     private void enterMap() {
         parallax.enter(room());
-        deadlines = room().deadlines();
+        deadline = room().deadline();
         if (firefliesOf == map()) return;
         firefliesOf = map();
         ambience.clear();
@@ -1220,10 +1226,9 @@ public class Level implements WorldObject {
         return facts.healerBeforeBoss && !fightCommitted && currentRoom + 1 == facts.bossRoom;
     }
 
-    /** True when the player's body has entered a map-authored out-of-play volume. */
+    /** True when the player's body has fallen into the strip under the room. */
     public boolean touchesDeadline(Rectangle playerBounds) {
-        for (int i = 0, n = deadlines.size(); i < n; i++) if (playerBounds.overlaps(deadlines.get(i))) return true;
-        return false;
+        return playerBounds.overlaps(deadline);
     }
 
     /** Records one genuine pre-boss dialogue entry and reports whether it is a return visit. */
@@ -1328,15 +1333,15 @@ public class Level implements WorldObject {
     }
 
     /** The coins taken so far in this level, secured or not: what a way out of it must remember. */
-    public Set<Integer> keptCoinIds() {
-        Set<Integer> out = new HashSet<>();
-        for (int id : keptPickups) if (facts.coins.contains(id)) out.add(id);
+    public Set<RoomObject> keptCoins() {
+        Set<RoomObject> out = new HashSet<>();
+        for (RoomObject at : keptPickups) if (facts.coins.contains(at)) out.add(at);
         return out;
     }
 
     /** A visit to a level that was left before (#959): its coins are taken already, and the healer, if any, has been met. */
-    public void seedEarlier(Set<Integer> coins, boolean healerWasMet) {
-        for (int id : coins) if (facts.coins.contains(id)) keptPickups.add(id);
+    public void seedEarlier(Set<RoomObject> coins, boolean healerWasMet) {
+        for (RoomObject at : coins) if (facts.coins.contains(at)) keptPickups.add(at);
         healerMet |= healerWasMet;
     }
 
@@ -1460,7 +1465,7 @@ public class Level implements WorldObject {
                 }
                 case "Collectable" -> spawnCollectable(o, ItemType.fromMapName(o.name));
                 case "FireballRefill" -> {
-                    if (!keptPickups.contains(o.id) && !(restoringTrip && pendingPickups.contains(o.id))) objects.add(new com.jlogicsoftware.kimeria.entity.items.FireballRefill(this, game, o.id, o.x, o.y));
+                    if (!taken(o.id)) objects.add(new com.jlogicsoftware.kimeria.entity.items.FireballRefill(this, game, o.id, o.x, o.y));
                 }
                 case "Bat" -> {
                     boolean vertical = o.propBool("isVertical", false);
@@ -1686,8 +1691,7 @@ public class Level implements WorldObject {
                 case "Decor" -> decor.add(Decor.fromMap(assets, o, o.describe()));
                 case "HangingVine" -> vines.add(HangingVine.fromMap(assets, o, o.describe()));
                 case "ThornVine" -> objects.add(checks.thornVine(o));
-                default -> {
-                }
+                default -> throw new IllegalArgumentException("Nothing spawns a " + o.type + ": " + o.describe());
             }
         }
         spawnLevers();
@@ -1894,12 +1898,13 @@ public class Level implements WorldObject {
         int page = type == ItemType.PAGE ? (int) o.propFloat("page", 0) : 0;
         if (type == ItemType.PAGE && (page < 1 || page > ItemType.PAGE_COUNT))
             throw new IllegalArgumentException("Page " + o.describe() + " needs the property page, 1 to " + ItemType.PAGE_COUNT);
-        if (keptPickups.contains(o.id) || (restoringTrip && pendingPickups.contains(o.id)) || (type != ItemType.COIN && game.artifacts().contains(name, o.id))) return;
+        RoomObject at = here(o.id);
+        if (taken(o.id) || (type != ItemType.COIN && game.artifacts().contains(name, at))) return;
         objects.add(new Collectable(assets, game, type.name(), o.x, o.y, o.width, o.height, () -> {
             recordPickup(o.id);
             pickupSparks.burst(o.x + o.width / 2f, o.y + o.height / 2f);
-            if (type == ItemType.PAGE) game.artifacts().collectPage(name, o.id, page);
-            else if (type != ItemType.COIN) game.artifacts().collect(name, o.id, type);
+            if (type == ItemType.PAGE) game.artifacts().collectPage(name, at, page);
+            else if (type != ItemType.COIN) game.artifacts().collect(name, at, type);
         }));
     }
 
@@ -2395,12 +2400,12 @@ public class Level implements WorldObject {
         roomRipple.render(batch);
         pickupSparks.render(batch); // over the hero: the item is at his hand when he takes it, and behind him the burst stays hidden until it leaves his outline
         fairy.renderFront(batch);
-        if (!parallax.isEmpty()) parallax.renderFront(batch, visibleWorldRect, currentRoomBounds(), ParallaxRenderer.originY(currentRoomBounds(), visibleWorldRect.height));
+        if (!parallax.isEmpty()) parallax.renderFront(batch, visibleWorldRect, ParallaxRenderer.originY(currentRoomBounds(), visibleWorldRect.height));
     }
 
     private final Rectangle debugBodyScratch = new Rectangle();
 
-    /** F1 debug gizmos: collision blocks in green, Deadlines in orange, actor hitboxes in red. */
+    /** F1 debug gizmos: collision blocks in green, the lethal strip in orange, actor hitboxes in red. */
     public void renderDebug(ShapeRenderer sr) {
         sr.setColor(0.2f, 0.9f, 0.4f, 1f);
         for (CollisionBlock block : collisionBlocks) {
@@ -2416,7 +2421,7 @@ public class Level implements WorldObject {
         for (Ladder ladder : ladders) sr.rect(ladder.getX(), ladder.getY(), ladder.getWidth(), ladder.getHeight());
 
         sr.setColor(1f, 0.55f, 0.1f, 1f);
-        for (Rectangle deadline : deadlines) sr.rect(deadline.x, deadline.y, deadline.width, deadline.height);
+        sr.rect(deadline.x, deadline.y, deadline.width, deadline.height);
 
         sr.setColor(0.9f, 0.3f, 0.3f, 1f);
         drawHitbox(sr, player);

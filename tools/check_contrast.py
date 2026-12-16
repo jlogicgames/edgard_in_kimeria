@@ -372,7 +372,6 @@ NO_SPRITE = {
     'Torch': 'a particle light (effects.Torch), no sprite',
     'Actionable': 'a lever target: a Torch is a particle light, a horizontal Wall draws nothing (a vertical one is Actionable:Wall)',
     'Checkpoint': 'an invisible zone',
-    'Deadline': 'an invisible kill zone under the room',
     'QuickSand': 'collision only; drawn by the tile layer',
     'Wall': 'collision only; drawn by the tile layer',
     None: 'an untyped collision block; drawn by the tile layer',
@@ -1124,7 +1123,7 @@ def is_scenery(layer):
 
 
 def scenery_layers(root, name='map'):
-    """What is drawn behind the play layer, in draw order: the map's own scenery layers, and before them, for a room with its own map that is
+    """What is drawn behind the play layer, in draw order: the map's own scenery layers, and before them, for a room that is
     no cave, the world's distant layers from where the room sees them (#977)."""
     world = None if tmx.is_cave(root) else tmx.backdrop(root)
     behind = [] if world is None else [layer._replace(origin=-tmx.backdrop_x(root)) for layer in world_layers(world)]
@@ -1264,7 +1263,7 @@ def parse_colour(value):
 
 
 def map_background(root, name='map'):
-    """The map's flat background colour (D92), or its world's for a room with its own map. A shipped map without one fails: the gate never guesses."""
+    """The map's flat background colour (D92), or its world's behind a room. A shipped map without one fails: the gate never guesses."""
     world = tmx.backdrop(root)
     for prop in (root if world is None else world).findall('properties/property'):
         if prop.get('name') == BACKGROUND_PROPERTY:
@@ -1304,16 +1303,13 @@ def key_of(group, obj, props):
 
 
 def map_roots():
-    """{map name: root} of every map of the levels in MAPS: the level's one map today, each room and cave of a converted level."""
+    """{map name: root} of every map of the levels in MAPS: each room and cave."""
     return {path.stem: tmx.read(path) for name in MAPS for path in tmx.level_maps(name)}
 
 
 @functools.lru_cache(maxsize=None)
 def level_of(map_name):
-    """The level a measured map belongs to: the map itself when it is a level, else the level that lists the room map (the name itself
-    when none does: a map of a test)."""
-    if map_name in tmx.level_names():
-        return map_name
+    """The level that lists a measured map (the name itself when none does: a map of a test)."""
     try:
         return tmx.level_name(tmx.room_file(map_name))
     except tmx.LayoutError:
@@ -1712,8 +1708,7 @@ def fairy_cases():
 
 
 def fairy_start(root, step):
-    """The first sweep x of a map. The grid is the level's, not the map's: a room with its own map (#977) starts `backdropx` into it, so
-    the points stay where they were in the long map and do not follow the room."""
+    """The first sweep x of a map. The grid is the backdrop's, not the map's: the room starts `backdropx` into it."""
     return -tmx.backdrop_x(root) % step
 
 
@@ -2188,12 +2183,10 @@ def bodiless_bats(roots):
     """(key, map, index) of every bat whose body has no place to lie in any column it can die in: each lies over an open pit with no solid,
     running platform or rotten log under it, and the map kills under its floor (#960, the tumble cave's bats over its gaps). Its body falls out of
     the room and is never at rest on the screen, so there is nothing to measure; it carries no pixels, which is what separates it from a
-    body the gate has merely not found a place for (a bat over a floor it cannot read still fails). A room with its own map always has that strip (the loader's); a long one needs its Deadline."""
+    body the gate has merely not found a place for (a bat over a floor it cannot read still fails)."""
     placed = {(key, name, index) for key, name, index, _, _ in body_spot_placements(roots)}
     out = set()
     for name, root in roots.items():
-        if tmx.backdrop(root) is None and not any(o.get('type') == 'Deadline' for group in root.findall('objectgroup') for o in group.findall('object')):
-            continue
         for group in root.findall('objectgroup'):
             if group.get('name') == 'SpawnPoints':
                 out |= {('Bat:body', name, index) for index, obj in enumerate(group.findall('object'))

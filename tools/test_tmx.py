@@ -1,5 +1,4 @@
-"""Tests of tools/tmx.py: which maps make a level, in both layouts, on small fixtures and on the maps the game ships (whatever mix of the
-two layouts the levels are in)."""
+"""Tests of tools/tmx.py: which maps make a level, on small fixtures and on the maps the game ships."""
 import re
 import tempfile
 import unittest
@@ -10,18 +9,11 @@ import tmx
 
 
 def room_map(name, cave=False, extra='', without=()):
-    """A room's own map. Its object ids follow its name, so no two rooms share one."""
-    kind, first = 'SideRoom' if cave else 'Room', sum(map(ord, name)) * 10
+    """A room's own map. Every room uses the same object ids."""
+    kind, first = 'SideRoom' if cave else 'Room', 100
     extra += ''.join(f'<object id="{first + i}" name="{name}" type="{m}" x="16" y="0"/>' for i, m in enumerate(tmx.ROOM_MARKERS[kind], 1) if m not in without)
     return (f'<map width="10" height="4" tilewidth="16" tileheight="16"><tileset firstgid="1" source="../T.tsx"/><objectgroup name="Rooms">'
             f'<object id="{first}" name="{name}" type="{kind}" x="0" y="0" width="160" height="64"/>{extra}</objectgroup></map>')
-
-
-def long_map(rooms):
-    """One map with several rooms side by side: [(name, cave)]."""
-    markers = ''.join(f'<object id="{i + 1}" name="{n}" type="{"SideRoom" if c else "Room"}" x="{i * 160}" y="0" width="160" height="64"/>'
-                      for i, (n, c) in enumerate(rooms))
-    return f'<map width="{10 * len(rooms)}" height="4" tilewidth="16" tileheight="16"><objectgroup name="Rooms">{markers}</objectgroup></map>'
 
 
 def portal(cave, ident=5):
@@ -41,7 +33,7 @@ class Fixture(unittest.TestCase):
         return path
 
     def rooms_level(self, name='forest-1', rooms=('r-one', 'r-two'), cave='r-one-cave'):
-        """A level in the later layout: a list, a map per room, a cave named by the portal of the first room, a backdrop."""
+        """A level: a list, a map per room, a cave named by the portal of the first room, a backdrop."""
         self.put(f'{name}.level', '# a level\nproperty coinPrice 6\nproperty ingredients BAT,MUSHROOM\n\n' + ''.join(f'room {r}\n' for r in rooms))
         for i, room in enumerate(rooms):
             self.put(f'forest/{room}.tmx', room_map(room, extra=portal(cave) if cave and i == 0 else ''))
@@ -51,24 +43,6 @@ class Fixture(unittest.TestCase):
 
     def level(self, name='forest-1'):
         return [(room, path.name) for room, path in tmx.level(name, self.tiles)]
-
-
-class LongMapTest(Fixture):
-    def test_the_rooms_of_one_map_in_file_order_caves_included(self):
-        self.put('forest-1.tmx', long_map([('a', False), ('b', False), ('c', True)]))
-        self.assertEqual([('a', 'forest-1.tmx'), ('b', 'forest-1.tmx'), ('c', 'forest-1.tmx')], self.level())
-        self.assertEqual([self.tiles / 'forest-1.tmx'], tmx.level_maps('forest-1', self.tiles))
-
-    def test_a_room_name_twice_is_an_error(self):
-        self.put('forest-1.tmx', long_map([('a', False), ('a', False)]))
-        with self.assertRaisesRegex(tmx.LayoutError, "room name 'a' is used twice"):
-            tmx.level('forest-1', self.tiles)
-
-    def test_a_room_name_in_two_levels_is_an_error(self):
-        self.put('forest-1.tmx', long_map([('a', False)]))
-        self.put('forest-2.tmx', long_map([('a', False)]))
-        with self.assertRaisesRegex(tmx.LayoutError, "room name 'a' is used in levels 'forest-1' and 'forest-2'"):
-            tmx.check_layout(self.tiles)
 
 
 class RoomMapsTest(Fixture):
@@ -83,29 +57,28 @@ class RoomMapsTest(Fixture):
         self.assertEqual(['forest-1'], tmx.level_names(self.tiles))
         tmx.check_layout(self.tiles)
 
-    def test_both_layouts_live_side_by_side_in_different_levels(self):
+    def test_a_room_and_its_level_are_found(self):
         self.rooms_level()
-        self.put('old.tmx', long_map([('o1', False), ('o2', False)]))
-        self.assertEqual(['forest-1', 'old'], tmx.level_names(self.tiles))
-        self.assertEqual(['old.tmx', 'r-one-cave.tmx', 'r-one.tmx', 'r-two.tmx'], [p.name for p in tmx.map_files(self.tiles)])
-        tmx.check_layout(self.tiles)
-
-    def test_a_room_and_its_level_are_found_in_either_layout(self):
-        self.rooms_level()
-        self.put('old.tmx', long_map([('o1', False)]))
         self.assertEqual(self.tiles / 'forest/r-two.tmx', tmx.room_file('r-two', self.tiles))
         self.assertEqual(self.tiles / 'forest/r-one-cave.tmx', tmx.room_file('r-one-cave', self.tiles))
-        self.assertEqual(self.tiles / 'old.tmx', tmx.room_file('o1', self.tiles))
         self.assertEqual('forest-1', tmx.level_name(self.tiles / 'forest/r-two.tmx', self.tiles))
         self.assertEqual('forest-1', tmx.level_name(self.tiles / 'forest/r-one-cave.tmx', self.tiles))
-        self.assertEqual('old', tmx.level_name(self.tiles / 'old.tmx', self.tiles))
         self.assertEqual('fixture', tmx.level_name(self.tiles / 'a/b/fixture.tmx', self.tiles))
         with self.assertRaisesRegex(tmx.LayoutError, "no level has a room 'zzz'"):
             tmx.room_file('zzz', self.tiles)
 
-    def test_shipped_means_beside_the_tilesets_or_in_a_world_folder(self):
+    def test_the_world_is_the_name_without_its_number(self):
+        self.assertEqual(['forest', 'forest', 'dark-steppe', 'chase-boss'], [tmx.world(n) for n in ('forest-1', 'forest-12', 'dark-steppe-3', 'chase-boss')])
+
+    def test_two_rooms_may_use_one_object_id(self):
+        self.rooms_level()
+        ids = [set(re.findall(r'<object id="(\d+)"', path.read_text(encoding='utf-8'))) for path in tmx.level_maps('forest-1', self.tiles)]
+        self.assertTrue(ids[0] & ids[1] & ids[2])
+        tmx.check_layout(self.tiles)
+
+    def test_shipped_means_in_a_world_folder(self):
         self.assertTrue(tmx.is_shipped(self.tiles / 'forest/r-one.tmx', self.tiles))
-        self.assertTrue(tmx.is_shipped(self.tiles / 'forest-1.tmx', self.tiles))
+        self.assertFalse(tmx.is_shipped(self.tiles / 'forest-1.tmx', self.tiles))
         self.assertFalse(tmx.is_shipped(self.tiles / 'a/b/x.tmx', self.tiles))
 
     def test_a_map_keeps_the_folder_its_tilesets_are_relative_to(self):
@@ -121,11 +94,13 @@ class LayoutErrorTest(Fixture):
         with self.assertRaisesRegex(tmx.LayoutError, pattern):
             call(*args, self.tiles)
 
-    def test_both_layouts_or_neither_for_one_level(self):
+    def test_a_level_without_a_list(self):
+        self.error('level .ghost.: there is no ghost.level', tmx.level, 'ghost')
+
+    def test_a_map_beside_the_lists(self):
         self.rooms_level()
-        self.put('forest-1.tmx', long_map([('z', False)]))
-        self.error('level .forest-1.: expected one of forest-1.tmx and forest-1.level', tmx.level, 'forest-1')
-        self.error('level .ghost.: expected one of', tmx.level, 'ghost')
+        self.put('forest-9.tmx', room_map('z'))
+        self.error('forest-9.tmx: a map lies in the folder of its world', tmx.check_layout)
 
     def test_a_listed_map_that_is_missing(self):
         self.rooms_level()
@@ -140,13 +115,14 @@ class LayoutErrorTest(Fixture):
     def test_a_tool_that_does_not_catch_it_ends_with_the_message(self):
         with self.assertRaises(SystemExit) as ended:
             tmx.level('ghost', self.tiles)
-        self.assertIn("level 'ghost': expected one of", str(ended.exception.code))
+        self.assertIn("level 'ghost': there is no ghost.level", str(ended.exception.code))
 
     def test_a_map_changed_since_it_was_read_is_read_again(self):
-        self.put('forest-1.tmx', long_map([('a', False)]))
-        self.assertEqual([('a', 'forest-1.tmx')], self.level())
-        self.put('forest-1.tmx', long_map([('a', False), ('b', False)]))
-        self.assertEqual([('a', 'forest-1.tmx'), ('b', 'forest-1.tmx')], self.level())
+        self.rooms_level(cave=None)
+        self.assertEqual([('r-one', 'r-one.tmx'), ('r-two', 'r-two.tmx')], self.level())
+        self.put('forest/r-one.tmx', room_map('r-one', extra=portal('r-one-cave')))
+        self.put('forest/r-one-cave.tmx', room_map('r-one-cave', cave=True))
+        self.assertEqual([('r-one', 'r-one.tmx'), ('r-one-cave', 'r-one-cave.tmx'), ('r-two', 'r-two.tmx')], self.level())
 
     def test_a_map_that_nothing_names(self):
         self.rooms_level()
@@ -202,12 +178,10 @@ class LayoutErrorTest(Fixture):
             self.put('forest/r-one-cave.tmx', room_map('r-one-cave', cave=True, without=(marker,)))
             self.error(f"r-one-cave.tmx needs one {marker} named 'r-one-cave', found 0", tmx.level, 'forest-1')
 
-    def test_an_object_id_in_two_rooms_or_twice_in_one(self):
+    def test_an_object_id_twice_in_one_map(self):
         self.rooms_level()
-        self.put('forest/r-two.tmx', room_map('r-two', extra='<object id="5" type="Trigger" x="0" y="0"/>'))
-        self.error('the object id 5 of r-two.tmx is also in r-one.tmx', tmx.level, 'forest-1')
         self.put('forest/r-two.tmx', room_map('r-two', extra='<object id="7" type="Trigger" x="0" y="0"/>' * 2))
-        self.error('the object id 7 of r-two.tmx is used twice in it', tmx.level, 'forest-1')
+        self.error('r-two.tmx uses the object id 7 twice', tmx.level, 'forest-1')
 
     def test_a_list_without_a_room(self):
         self.put('forest-1.level', '# nothing\n')
@@ -222,8 +196,6 @@ class LayoutErrorTest(Fixture):
                 self.error(r'forest-1\.level:2: .*' + message, tmx.level, 'forest-1')
         self.put('forest-1.level', 'property coinPrice 6\nroom r-one\nproperty coinPrice 7\n')
         self.error(r'forest-1\.level:3: the property coinPrice is set twice', tmx.level, 'forest-1')
-        self.put('forest-2.tmx', long_map([('a', False)]).replace('<objectgroup', '<properties><property name="healerBeforeBoss" value="ture"/></properties><objectgroup'))
-        self.error("forest-2.tmx: healerBeforeBoss is true or false, not 'ture'", tmx.level, 'forest-2')
 
     def test_the_lists_properties_and_items_are_the_games(self):
         java = tmx.ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria'
@@ -235,7 +207,7 @@ class LayoutErrorTest(Fixture):
 
 
 class ShippedMapsTest(unittest.TestCase):
-    """The maps of the game, whichever levels are converted: no test here names a level or a map file."""
+    """The maps of the game: no test here names a level or a map file."""
 
     def test_the_layout_of_the_game_passes(self):
         tmx.check_layout()

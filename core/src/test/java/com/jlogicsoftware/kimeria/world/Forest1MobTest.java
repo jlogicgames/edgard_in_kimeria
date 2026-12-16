@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * forest-1's first room (#375, D72, reworked under #500 for D105 and under #973 for D271): the first RedMob held behind a fallen log, a
  * pit, a second pit with a falling branch over its landing, a 32 px ledge and an exploding stump (both met in forest-0), then the refill.
- * The room lies at the end of the map (x {@link #ROOM_X}, 1184 px wide, moved there by #973 so that nothing after it had to move) and is
+ * The room starts at x {@link #ROOM_X}, is 1184 px wide (#973) and is
  * first in the Rooms list, which sets the play order. Y grows downward: floor top y 304.
  */
 class Forest1MobTest {

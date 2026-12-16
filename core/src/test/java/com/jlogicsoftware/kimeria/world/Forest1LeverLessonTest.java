@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1LeverLessonTest {
     private static final float ROUTE_ROOM_X = RoomEdge.x("forest-1", "forest-1-route");
     private static final float STEP = HeadlessLevelHarness.STEP;
-    /** The room is authored after the end of the map (x 4320-4960), like forest-1-mob (#375); the Rooms list puts it between the trap course and the route room. */
+    /** The room is 640 px wide; the level's list puts it between the trap course and the route room. */
     private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-lever"), ROOM_END = ROOM_X + 640, START_X = ROOM_X + 32, FLOOR = 304;
     private static final float LIFT_X = ROOM_X + 96, LIFT_RIGHT = ROOM_X + 128, LIFT_TOP = 224, LIFT_BOTTOM = 288;
     private static final float A_X = ROOM_X + 128, A_END = ROOM_X + 240, TOP = 192;
@@ -544,7 +544,7 @@ class Forest1LeverLessonTest {
 
     @Test void aWrongPullCostsNothingNoHazardNoPitNoDamage() {
         Level level = room();
-        // The floor is one block along the whole room: no pit, so every drop lands on it; the level Deadline lies below it.
+        // The floor is one block along the whole room: no pit, so every drop lands on it; the kill strip lies below it.
         assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.getX() <= ROOM_X && b.getX() + b.getWidth() >= ROOM_END && b.getY() == FLOOR && !b.isPlatform()),
             "one unbroken floor");
         rideToTheLedge(level);
@@ -644,7 +644,7 @@ class Forest1LeverLessonTest {
         level.enterNextRoom(player()); // the climb room's exit leads to the route room, back near the start of the map
         assertEquals("forest-1-route", level.currentRoomName());
         Rectangle route = level.currentRoomBounds();
-        assertEquals(ROUTE_ROOM_X, route.x, 0.01f, "the route room lies at the end of the map since #973");
+        assertEquals(ROUTE_ROOM_X, route.x, 0.01f, "the route room's left edge");
         assertEquals(ROUTE_ROOM_X + 8, level.player.position.x, 0.01f, "the route room's RoomStart");
         Vector2 cam2 = level.player.roomCameraTarget();
         assertTrue(cam2.x >= route.x && cam2.x + VIEW_W <= route.x + route.width, "the camera lies inside the route room: " + cam2);

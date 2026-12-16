@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
@@ -35,7 +36,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The ember fissure (#366, D91) on the test map {@code fissure-test.tmx}: room 0 a fissure on open floor, room 1 a fissure
+ * The ember fissure (#366, D91) on the test map {@code fissure-test.level}: room 0 a fissure on open floor, room 1 a fissure
  * under a one-way branch on the step up to the exit ledge (the teaching recipe of {@code forest-fissure}). World Y grows
  * downward: the jet's top is the smaller Y, the floor line the larger. Scripted heroes use the ordinary controls.
  */
@@ -77,7 +78,7 @@ class EmberFissureTest {
     @BeforeEach void setUp() throws Exception {
         previousApp = Gdx.app; previousGraphics = Gdx.graphics; previousInput = Gdx.input; previousFiles = Gdx.files;
         GdxNativesLoader.load();
-        Gdx.files = new HeadlessFiles();
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
         Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> switch (method.getName()) {
             case "isKeyPressed" -> held.contains((int) args[0]);
             case "isKeyJustPressed" -> pressed.contains((int) args[0]);
@@ -300,13 +301,13 @@ class EmberFissureTest {
         for (int i = 0; i < 60 * 14 && alive(level); i++) {
             held.clear();
             Rectangle b = body(level);
-            boolean onLedge = level.player.isOnGround() && b.y + b.height <= LEDGE_TOP + 0.5f && b.x > 1056f;
+            boolean onLedge = level.player.isOnGround() && b.y + b.height <= LEDGE_TOP + 0.5f && b.x > 416f;
             if (onLedge) return t;
-            float waitX = 903f;
+            float waitX = 263f;
             if (!go && b.x + b.width >= waitX) go = f.currentPhase() == EmberFissure.Phase.CALM && !f.jetActive() && f.cycleTime() < 0.5f;
             if (go || b.x + b.width < waitX) held.add(Input.Keys.D);
-            if (go && !first && level.player.isOnGround() && b.x + b.width >= 913f) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); first = true; }
-            else if (first && !second && level.player.isOnGround() && b.y + b.height <= BRANCH_TOP + 0.5f && b.x + b.width >= 1012f) {
+            if (go && !first && level.player.isOnGround() && b.x + b.width >= 273f) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); first = true; }
+            else if (first && !second && level.player.isOnGround() && b.y + b.height <= BRANCH_TOP + 0.5f && b.x + b.width >= 372f) {
                 held.add(Input.Keys.J); pressed.add(Input.Keys.J); second = true;
             } else if (first && !level.player.isOnGround()) held.add(Input.Keys.J); // a full jump: held while airborne, released on landing
             frame(level);
@@ -330,7 +331,7 @@ class EmberFissureTest {
 
     @Test void aHeroWaitingOnTheBranchBesideTheColumnLives() {
         EmberFissure f = lone(3.5f, 0f);
-        Rectangle hero = new Rectangle(976f, BRANCH_TOP - HeroBody.H, HeroBody.W, HeroBody.H); // the branch's left end, x 976-990
+        Rectangle hero = new Rectangle(336f, BRANCH_TOP - HeroBody.H, HeroBody.W, HeroBody.H); // the branch's left end, x 336-350
         float column = 100 + EmberFissure.WIDTH / 2f - EmberFissure.JET_WIDTH / 2f;
         hero.x = column - HeroBody.W - 1f;
         for (int i = 0; i < 60 * 7; i++) { f.update(STEP); assertFalse(f.lethalTo(hero)); }
@@ -340,7 +341,7 @@ class EmberFissureTest {
 
     @Test void aRespawnBuildsFromTheLoadCheckWithoutParsingTheObjectAgain() {
         Level level = room(STEP_ROOM);
-        TiledObject o = level.map().layer("SpawnPoints").stream().filter(t -> "EmberFissure".equals(t.type) && t.x > 640).findFirst().orElseThrow();
+        TiledObject o = level.map().layer("SpawnPoints").stream().filter(t -> "EmberFissure".equals(t.type)).findFirst().orElseThrow();
         o.properties.put("period", "1"); // would fail the timing rule if the spawn parsed and checked it again
         level.resetCurrentRoom(new Player(assets, game, 0, 0));
         EmberFissure f = fissure(level);

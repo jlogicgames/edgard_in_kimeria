@@ -37,8 +37,8 @@ public final class LevelBaselineDump {
     private LevelBaselineDump() { }
 
     /**
-     * The loader's view of a shipped level, with no textures (a stub {@link Assets}); {@code Gdx.files} must be set. A level that is one long map has one
-     * part, named as the level; a list of rooms has the world's backdrop first, then each room and cave under its own name, in room coordinates.
+     * The loader's view of a shipped level, with no textures (a stub {@link Assets}); {@code Gdx.files} must be set. The world's
+     * backdrop comes first, then each room and cave under its own name, in room coordinates.
      */
     public static Map<String, TiledMapData> load(String level) {
         Assets assets = new Assets() {

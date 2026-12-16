@@ -161,7 +161,7 @@ now reaches across levels (item 1 below); both ingredients still lie in `forest-
 | at the healer, after paying and before the fight | the start of `forest-flight`, with everything still unpaid (D226) |
 | after the boss fell, before the ending ended | the boss's room (D226) |
 
-`MovedRooms` moves an old save and writes the `earlier` records of the levels it left; the tests are `KimeriaGameRoomSaveTest` and `RoomSaveTest`.
+The table is history: saves made before the rooms got their own maps are dropped ([D286](DECISIONS.md), 2026-12-16), so nothing moves an old save any more.
 
 ## Where the plan meets older rules
 
