@@ -271,7 +271,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         velocity.setZero();
         facingRight = !route.single() && !route.startsAtRight();
         moveDirection = facingRight ? 1 : -1;
-        bitePending = bitThisLunge = cooling = heroNear = poofDone = trotFrame = airAnswered = readPending = perched = bayStepping = false;
+        bitePending = bitThisLunge = cooling = poofDone = trotFrame = airAnswered = readPending = perched = bayStepping = false;
         baySide = 0;
         perchFeet = 0;
         speed = slideLeft = gallopClock = deadClock = senseClock = bayClock = coolClock = lungeFromX = lungeToX = lastJawX = lastJawY = 0;
@@ -1083,7 +1083,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
     /** A soft, heavy body: nobody passing moves it (D291). */
-    @Override protected void react(float direction) { }
 
     // ---- drawing -------------------------------------------------------------------------------------------------------
 

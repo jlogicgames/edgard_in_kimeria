@@ -349,8 +349,8 @@ within its line).
 
 **Monster bodies (D101).** A monster killed without bursting leaves its body, in a pose no living one takes (the beetle
 on its back, the flying beetle on its back with one wing flat, the spider on its back with its legs curled up, the snail's empty shell rolled over, its mouth open upward, the wolf lying flat on its side, the bat on its side with one wing spread flat, the red mob in a low heap, the yellow mob
-face down on its skull mask), so it never looks like a monster at rest. Bodies are harmless and in nobody's way. They sway when Edgard
-or a monster walks past (the two mobs' twitch instead, the wolf's lies still, D291). The sword or landing on one crumbles it (landing bounces him as on a monster), and a
+face down on its skull mask), so it never looks like a monster at rest. Bodies are harmless and in nobody's way. A hard one (the
+beetles, the snail, the hedgehog, the spider) rocks when Edgard or a monster walks past; a soft one (the wolf, the owl, the magpie, the bat and both mobs) lies still (D291). The sword or landing on one crumbles it (landing bounces him as on a monster), and a
 fireball or a thrown torch burns it up and flies on; a thrown stone flies straight through it (D119). No weapon is used up or stopped by a body. A burst leaves no body. Bodies last
 until Edgard leaves the room. A death resets the room with the monster alive again, and a passed room shows neither the
 monster nor its body. A sword kill leaves the body too: the swing that killed the monster does not crumble it. A bat or a

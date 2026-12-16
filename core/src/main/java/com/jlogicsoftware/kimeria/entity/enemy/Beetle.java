@@ -85,7 +85,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     private boolean brightFrame, crawlFrame;
 
     public Beetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS);
+        super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS, CORNERS);
         spawnX = x;
         spawnY = y;
         // The drawn body is x 1..22 (head and legs), y 2..15 of the 24x16 frame; the hitbox covers it (D10).
@@ -325,7 +325,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
      * tint of the burn and the batch colour put back are {@link BodyEnemy#renderBody}'s. Nothing allocates.
      */
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     /**
      * The load-time checks (D100): the range plus 40 px either side inside the room, on a floor without gaps under the body's
