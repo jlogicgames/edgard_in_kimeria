@@ -208,7 +208,7 @@ class ParallaxRendererTest {
                 float camera = view.x + originOf(layer, map);
                 int cell = visibleCell(layer, camera);
                 double authored = layer.offsetX + cell % layer.columns * map.tileWidth;
-                assertDrawnAtScreenX(layer.cells[cell], view.x, authored - layer.parallaxX * camera, layer.name);
+                assertDrawnAtScreenX(layer.cells[cell], view.x, wrapped(layer, authored - layer.parallaxX * camera), layer.name);
             }
             for (ForegroundGroup group : new ForegroundGroup[]{sharp, near}) {
                 int piece = onScreenPiece(group);
@@ -264,11 +264,16 @@ class ParallaxRendererTest {
         assertEquals(0f, closest, 2e-3f, what + " at camera left " + camLeft + " is off its gliding place");
     }
 
+    /** A backdrop layer is one period of a pattern drawn in copies (#977): the screen x of the copy nearest the view's left edge. */
+    private static double wrapped(SceneryLayer layer, double screenX) {
+        return layer.wrapX <= 0 ? screenX : screenX - layer.wrapX * Math.floor((screenX + 16) / layer.wrapX);
+    }
+
     /** The index of a cell of the layer on screen at the camera x {@code camX}, in a row drawn at every vertical position (a one-row layer's only row). */
     private static int visibleCell(SceneryLayer layer, float camX) {
         for (int i = 0; i < layer.cells.length; i++) {
             int row = i / layer.columns;
-            double screenX = layer.offsetX + i % layer.columns * 16 - layer.parallaxX * camX;
+            double screenX = wrapped(layer, layer.offsetX + i % layer.columns * 16 - layer.parallaxX * camX);
             if (layer.cells[i] != null && (layer.rows == 1 || row >= 4 && row <= 18) && screenX > -16 && screenX < VIEW_W) return i;   // partly on screen counts
         }
         throw new AssertionError("nothing of " + layer.name + " is on screen at " + camX);

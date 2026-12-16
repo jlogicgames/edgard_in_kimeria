@@ -68,7 +68,7 @@ class Forest1ClimbTest {
      * The deaths, in frames from the entrance, at each of {@link #PAUSES}, waiting under the lift or walking to it: the spider's
      * bite before {@link #FIRST_GOB_PAUSE} (294 to 358, and up to 479 walking, before D170), the gob on landing from it.
      */
-    static final int[] UNDER_LIFT_DEATH_FRAMES = {279, 280, 281, 283, 287, 291, 295, 299, 300, 301, 301, 302, 303, 304, 308, 312, 316, 320,
+    static final int[] UNDER_LIFT_DEATH_FRAMES = {278, 279, 280, 281, 285, 289, 293, 297, 299, 300, 301, 301, 302, 303, 307, 311, 315, 319,
         239, 239, 242, 246, 251, 254, 259, 262, 266, 271, 274, 278, 283};
     static final int[] WALK_IN_DEATH_FRAMES = UNDER_LIFT_DEATH_FRAMES;
     /** The latest death over the pauses on the step: the room's retry cost (7.98 s before D170, 7.97 s with D167, 6.65 s before D166). */

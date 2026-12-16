@@ -283,7 +283,7 @@ class FairyOffscreenTest {
         Level level = route();
         walkToLever(level);
         followCamera = false;
-        view.set(0, 0, VIEW_W, VIEW_H); // far left of the room: the ladder (x 1536) and the lift (x 1936) are both to the right
+        view.set(OFF, 0, VIEW_W, VIEW_H); // far left of the room: the ladder (x 1536) and the lift (x 1936) are both to the right
         held.add(Input.Keys.W);
         settle(level, 5);
         var fairy = level.fairy();
@@ -446,7 +446,7 @@ class FairyOffscreenTest {
         Level level = route();
         walkToLever(level);
         followCamera = false;
-        view.set(0, 0, VIEW_W, VIEW_H); // the ladder and the lift both right of this view
+        view.set(OFF, 0, VIEW_W, VIEW_H); // the ladder and the lift both right of this view
         held.add(Input.Keys.W);
         Trace t = trace(level, 60 * 12);
         assertTrue(t.n >= 8, "twelve seconds of Up is many hops: " + t.n);
@@ -581,7 +581,7 @@ class FairyOffscreenTest {
         Level level = route();
         walkToLever(level, true); // Up held on arrival: the cue previews the lever without pulling it
         followCamera = false;
-        view.set(0, 0, VIEW_W, VIEW_H); // ladder (nearer) and lift off screen
+        view.set(OFF, 0, VIEW_W, VIEW_H); // ladder (nearer) and lift off screen
         var fairy = level.fairy();
         waitForTwinkleAt(level, ladder(level));
         int guard = 0;

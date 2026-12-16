@@ -510,14 +510,16 @@ class WindRoomsTest {
                     var layer = level.worldMap().sceneryLayers.get(WindSpots.layerIndex(level.worldMap(), d));
                     KimeriaParticleSystem p = level.glints().particles(d);
                     for (int i = 0; i < p.count(); i++) {
-                        int column = (int) p.x(i) / level.worldMap().tileWidth, row = (int) p.y(i) / level.worldMap().tileHeight;
+                        // a backdrop layer is one period of a pattern, drawn in copies: the spot is counted on from the first copy, its cell is the one of the period
+                        float spotX = layer.wrapX > 0 ? p.x(i) - layer.wrapX * (float) Math.floor(p.x(i) / layer.wrapX) : p.x(i);
+                        int column = (int) spotX / level.worldMap().tileWidth, row = (int) p.y(i) / level.worldMap().tileHeight;
                         float[] run = p.glintRuns(i);
                         // where the cell must lie for the glint's first run to sit on its own pixel
                         TextureRegion cell = layer.cell(column, row);
                         boolean aligned = false;
                         for (int q = 0; q < batch.drawnCount() && !aligned; q++) {
                             if (batch.drawnRegion(q) != Shaders.whiteQuad()) continue;
-                            float left = batch.drawnX(q) - run[0] - (p.x(i) - column * level.worldMap().tileWidth);
+                            float left = batch.drawnX(q) - run[0] - (spotX - column * level.worldMap().tileWidth);
                             float top = batch.drawnY(q) - run[1] - (p.y(i) - row * level.worldMap().tileHeight);
                             for (int c = 0; c < batch.drawnCount() && !aligned; c++)
                                 aligned = batch.drawnRegion(c) == cell && Math.abs(batch.drawnX(c) - left) < .001f && Math.abs(batch.drawnY(c) - top) < .001f;

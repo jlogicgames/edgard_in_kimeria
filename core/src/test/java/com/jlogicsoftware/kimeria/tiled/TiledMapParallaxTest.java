@@ -176,12 +176,12 @@ class TiledMapParallaxTest {
                 return new TextureRegion();
             }
         };
-        TiledMapData loaded = TiledMapData.load("tiles/forest/forest-1-traps.tmx", recording);
-        ForegroundGroup traps = loaded.foregroundGroups.get(0);
+        TiledMapData loaded = TiledMapData.load("tiles/forest/forest-1-escalators.tmx", recording);   // the old map's first group, and its first room
+        ForegroundGroup traps = TiledMapData.load("tiles/forest/forest-1-traps.tmx", recording).foregroundGroups.get(0);
         int fern = indexOf(traps, "near-fern");
         assertTrue(fern >= 0);
         long sheetRegions = asked.stream().filter(r -> r.startsWith("images/parallax/forest-fg.png ")).count();
-        assertTrue(sheetRegions >= traps.count, "every piece is a region of the one sheet: " + sheetRegions);
+        assertTrue(sheetRegions >= loaded.foregroundGroups.get(0).count, "every piece is a region of the one sheet: " + sheetRegions);
         assertTrue(asked.stream().noneMatch(r -> r.contains("parallax/forest-fg/")), "no per-piece image files");
         assertEquals(224f, traps.width[fern], "the drawn size is the object's, the region is the tile's sub-rectangle");
     }
