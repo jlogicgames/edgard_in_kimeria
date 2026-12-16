@@ -17,7 +17,19 @@ dependencies {
     implementation(project(":core"))
     implementation("com.badlogicgames.gdx:gdx:$gdxVersion")
     implementation("com.github.xpenatan.gdx-teavm:gdx-controllers-web:1.6.2")
+
+    // The backend's classes come with the line above, so the tests run the versions the build does.
+    testImplementation("org.junit.jupiter:junit-jupiter:${project.property("junitVersion")}")
+    testImplementation("org.ow2.asm:asm:${project.property("asmVersion")}")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:${project.property("junitPlatformVersion")}")
 }
+
+tasks.test {
+    useJUnitPlatform()
+    mustRunAfter(":core:allocationTest") // which runs with no other test JVM beside it
+}
+// The web tests are part of the check everyone runs, in CI too.
+project(":core").tasks.named("check") { dependsOn(tasks.named("test")) }
 
 val faviconDir = layout.projectDirectory.dir("src/main/webapp")
 val runtimeAssetsDir = layout.buildDirectory.dir("runtime-assets")

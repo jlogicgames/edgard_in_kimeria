@@ -1047,12 +1047,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /**
      * Whether a Continue's side-trip mark may move the hero: its portal stands in the room the save names, the room he went into the cave
-     * from. The web build left marks behind (#977); one of another room would send him back there, over the newer save. A save from before
-     * the room save (D226) names no room.
+     * from. The web build left marks behind (#977); one of another room would send him back there, over the newer save. Every save of
+     * today's form names its room, so a mark beside none is such a leftover too.
      */
     private boolean markOfSavedRoom() {
-        if (continueSide.isEmpty()) return false;
-        if (continueRoom == null) return true;
+        if (continueSide.isEmpty() || continueRoom == null) return false;
         RoomLayout.Decoy decoy = level.roomLayout.decoyNamed(continueSide);
         return decoy != null && level.roomLayout.rooms.get(decoy.longRoom()).id().equals(continueRoom.room());
     }

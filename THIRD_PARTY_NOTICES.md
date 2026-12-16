@@ -173,7 +173,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Build and test only, not shipped: the Android Gradle plugin (`com.android.application` 9.5.3, Apache-2.0); the `org.beryx.runtime` plugin (2.0.1, Apache-2.0), which builds the desktop
 installers; the libGDX headless backend (`gdx-backend-headless` 1.14.2, Apache-2.0), used only by the tests (`core`) and the font baker (`lwjgl3`); `gdx-freetype`, `gdx-freetype-platform` and `gdx-tools` (1.14.2), the font baker of `./gradlew lwjgl3:bakeFonts`: `gdx-tools` is Apache-2.0, and FreeType inside the `gdx-freetype-platform` natives is FTL or GPLv2 (the user's choice), a development tool here whose code is not in the game (the baked bitmap fonts carry no FreeType code);
-JUnit 5 (5.10.2) and its platform launcher (1.10.2), EPL-2.0, tests only; ASM (`asm-commons` and `asm-analysis` 9.9.1 with the `asm` and `asm-tree` they bring, BSD-3-Clause), tests only (`testsupport.BrowserFloats`); the Gradle wrapper jar (Gradle 9.7.1, Apache-2.0).
+JUnit 5 (5.10.2) and its platform launcher (1.10.2), EPL-2.0, tests only (`core` and `web`); ASM (`asm-commons` and `asm-analysis` 9.9.1 with the `asm` and `asm-tree` they bring, BSD-3-Clause), tests only (`core`: `testsupport.BrowserFloats`; `web`: `asm` alone, in `WebWiringTest`); the web module's tests also run `backend-web` and TeaVM's `teavm-jso-apis`, listed above, on the JVM; the Gradle wrapper jar (Gradle 9.7.1, Apache-2.0).
 
 ## Vendored agent skills
 

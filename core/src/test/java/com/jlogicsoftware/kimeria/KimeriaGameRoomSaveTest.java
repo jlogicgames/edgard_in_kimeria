@@ -403,6 +403,19 @@ class KimeriaGameRoomSaveTest {
         assertEquals(reached, room());
     }
 
+    /** The game never writes a level without its room, so a mark beside no readable room is a leftover (#977). */
+    @Test void aCavesMarkWithoutARoomSaveStartsTheLevel() throws Exception {
+        startAt(FOREST_3);
+        String first = room();
+        for (boolean malformed : new boolean[] {false, true}) {
+            progress.setSideTrip(FOREST_3, FORK_DEN);
+            if (malformed) prefs.putString(Settings.KEY_ROOM_SAVE, "no room save"); else prefs.remove(Settings.KEY_ROOM_SAVE);
+            prefs.flush();
+            quitAndContinue();
+            assertEquals(first, room(), "the level's start, not the portal of a cave further on");
+        }
+    }
+
     @Test void thePaymentIsNeitherLostNorRepeatedByReloading() throws Exception {
         startForestFourWithCoins(PRICE);
         gatherToTheHealer();
