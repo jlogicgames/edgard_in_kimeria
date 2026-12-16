@@ -1472,7 +1472,7 @@ class AllocationBudgetTest {
             monsters[k].setPlayer(level.player);
             monsters[k].setRoom(level.ground, level.fx);
         }
-        // A bat that passes each lying body once, so the search for another mover finds one (D119).
+        // A bat that passes each lying body once: a hard one searches for another mover and finds it (D119), a soft one does not ask (D291).
         Bat passer = new Bat(harness.assets(), harness.game(), BODY_X_PLACE, MOB_Y_PLACE, 16, 16, false, 1, 1);
         level.objects.add(passer);
         Rectangle box = new Rectangle();

@@ -50,7 +50,7 @@ public final class Sway {
      * {@code right}: where the support begins and ends, from the pivot. The result changes smoothly with the angle and with both ends.
      */
     public float lift(float[] corners, float side, float left, float right) {
-        if (angle == 0 || corners.length == 0) return 0;
+        if (angle == 0) return 0;
         return sink(corners, side, left, right, MathUtils.sinDeg(angle), MathUtils.cosDeg(angle)) - sink(corners, side, left, right, 0, 1);
     }
 
