@@ -80,8 +80,8 @@ class ForkRoomTest {
         RoomLayout layout = level.roomLayout;
         assertEquals("forest-fork", layout.rooms.get(FORK).id());
         assertEquals("forest-brow", layout.rooms.get(layout.linearCount - 1).id(), "the last room of forest-3: the boss left for forest-4 (#959)");
-        assertEquals("forest-fork-den", layout.rooms.get(layout.linearCount + 1).id());
-        assertTrue(layout.isSide(layout.linearCount + 1));
+        assertEquals("forest-fork-den", layout.rooms.get(layout.decoyNamed("forest-fork-den").sideRoom()).id());
+        assertTrue(layout.isSide(layout.decoyNamed("forest-fork-den").sideRoom()));
         assertEquals(1792f, level.currentRoomBounds().width, "about three screens (640 px each)");
         var decoy = layout.decoyNamed("forest-fork-den");
         assertEquals(FORK, decoy.longRoom());
@@ -149,7 +149,7 @@ class ForkRoomTest {
         Collectable denCoin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.COIN && c.position.y < 128).findFirst().orElseThrow();
         assertEquals(408f, denCoin.position.x - roomX, 0.01f, "hanging in the air just left of the detour ledge (x 432-496, top y 128), clear of the practised escape (the den's coin since #959)");
         assertTrue(denCoin.position.y < 128, "above the ledge");
-        Rectangle exit = level.roomLayout.rooms.get(level.roomLayout.linearCount + 1).exit();
+        Rectangle exit = level.roomLayout.rooms.get(level.roomLayout.decoyNamed("forest-fork-den").sideRoom()).exit();
         assertTrue(exit.x - roomX > 560, "the portal back is at the room's far end, in view from the entrance (640 px)");
     }
 }
