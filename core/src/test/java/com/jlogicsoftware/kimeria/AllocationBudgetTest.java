@@ -271,7 +271,7 @@ class AllocationBudgetTest {
     static final double MAGPIE_CEILING = 8;
     /** Measured in 3 runs (2026-12-11, #955, D250; the same 8 B ceiling as the other monsters; the harness does not play sounds): see {@code owlThroughTheRealLevel}. */
     static final double OWL_CEILING = 8;
-    /** Measured 0.2, 0.6 and 0.6 B/frame in 3 runs before the floor re-check, and 0.0 in the one run after it (2026-11-21, #331, D115; the same 8 B ceiling as the other monsters; the harness does not play sounds): wolves trotting, sniffing, noticing, sprinting, skidding on a turn, winding up with their breath streaks, lunging, biting, recovering and baying under a hero out of reach, or killed in the lunge and leaving a body that twitches, crumbles and burns, through the real {@code Level} of wolf-test.tmx, update and render every frame; the numbers are in D115. */
+    /** Measured 0.2, 0.6 and 0.6 B/frame in 3 runs before the floor re-check, and 0.0 in the one run after it (2026-11-21, #331, D115; the same 8 B ceiling as the other monsters; the harness does not play sounds): wolves trotting, sniffing, noticing, sprinting, skidding on a turn, winding up with their breath streaks, lunging, biting, recovering and baying under a hero out of reach, or killed in the lunge and leaving a body that crumbles and burns, through the real {@code Level} of wolf-test.tmx, update and render every frame; the numbers are in D115. */
     static final double WOLF_CEILING = 8;
     /** Measured 0.2, 0.2 and 0.2 B/frame in 3 runs (2026-11-27, #478, D101; the same 8 B ceiling as the other monsters; the harness does not play sounds): the bat, the red mob and the yellow mob alive, killed, falling, their bodies rocking or twitching, crumbling and burning; see {@link #inheritedMonsterBodiesThroughTheRealLevel}. */
     static final double INHERITED_BODIES_CEILING = 8;
@@ -1958,6 +1958,52 @@ class AllocationBudgetTest {
         assertWithinBudget("owl clock, look, dive, return, death and body", OWL_CEILING, bytes);
     }
 
+    private static final int AIR_CYCLE_FRAMES = 60, AIR_KILL_FRAME = 1, AIR_PUSH_FRAME = 4, AIR_FINISH_FRAME = 20, AIR_ENDS = 3;
+
+    /**
+     * The owl and the magpie in turn killed on their boughs of owl-test.tmx's room (#1055, D291), the hero passing them while they fall, which sways
+     * them, and finished in the air: crumbled, burnt, or stomped by the hero coming down on them. {@code update} and {@code render} of the bird and
+     * {@code Level.fx.remains} every frame. Birds are built before the probe.
+     */
+    @Test void fallingBirdsSwayedAndFinishedInTheAirThroughTheRealLevel() {
+        Level level = harness.roomOf("owl-test", 0);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        int cycles = (AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES) / AIR_CYCLE_FRAMES + 1;
+        com.jlogicsoftware.kimeria.entity.enemy.RemainsEnemy<?>[] birds = new com.jlogicsoftware.kimeria.entity.enemy.RemainsEnemy<?>[cycles];
+        for (int k = 0; k < cycles; k++) {
+            birds[k] = k % 2 == 0 ? new Owl(harness.assets(), harness.game(), OWL_X, OWL_Y, 32, 32, true, 0)
+                : new Magpie(harness.assets(), harness.game(), OWL_X, OWL_Y, MAGPIE_SIZE_W, MAGPIE_SIZE_H, true);
+            birds[k].setPlayer(level.player);
+            birds[k].setRoom(level.ground, level.fx);
+        }
+        Rectangle box = new Rectangle();
+        int[] swayed = new int[1];
+        int[] ended = new int[AIR_ENDS];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int k = i / AIR_CYCLE_FRAMES, f = i % AIR_CYCLE_FRAMES, end = k / 2 % AIR_ENDS;
+            var bird = birds[k];
+            if (f == 0) { level.player.position.set(HERO_FAR_X, HERO_Y); level.player.velocity.setZero(); }
+            if (f == AIR_KILL_FRAME) bird.collidedWithActor(true);
+            if (f == AIR_PUSH_FRAME) {
+                bird.remainsInto(box);
+                level.player.position.set(box.x + box.width / 2 - HeroBody.CENTRE, box.y);
+                level.player.velocity.set(PASSER_SPEED, 0);
+            }
+            if (f == AIR_FINISH_FRAME && bird.isRemains()) {
+                ended[end]++;
+                if (end == 0) bird.crumble();
+                else if (end == 1) bird.burnUp();
+                else { bird.remainsInto(box); level.player.position.set(box.x + box.width / 2 - HeroBody.CENTRE, box.y - 47); level.player.velocity.set(0, 300); }
+            }
+            if (!bird.isRemoved()) { bird.update(STEP); bird.render(batch); if (bird.rockAngle() != 0) swayed[0]++; }
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+        });
+        assertTrue(swayed[0] > cycles, "the falling birds must sway: " + swayed[0] + " frames");
+        for (int e = 0; e < AIR_ENDS; e++) assertTrue(ended[e] > 0, "end " + e + " must be reached in the air");
+        assertWithinBudget("owl and magpie swayed and finished while they fall", OWL_CEILING, bytes);
+    }
+
     /** Measured 416.2 B/frame in 3 runs (2026-12-11, #956, D251): the hero's own {@code Player.update} in the harness, a flat cost that the snare does not move. The same loop with the hero standing out of every loop measured 176.1 to 416.2 (the harness's jitter, as the 380 B of the forest-2 rooms), and a frame-by-frame trace of the cycle (catch, lift, 3 s hanging, a cut, the fall) stayed at 416 B on every frame, 420 on the swing's press and 440 on the one frame the cut lands (a rim and a state change in the hero's own code, one frame in 300). Ceiling = highest run + about 10 %. */
     static final double SNARE_CEILING = 460;
     private static final int SNARE_CYCLE_FRAMES = 300, SNARE_CUT_FRAME = 90;
@@ -2041,7 +2087,7 @@ class AllocationBudgetTest {
      * (0.5 s) and sprints; the hero jumps behind it as it runs, so it skids and turns; it commits, winds up with its breath streaks
      * and lunges, and the hero is gone when the jaws leave (a miss). Even wolves bite, recover, chase a hero lifted 40 px (out of
      * reach: it runs to its range end and bays), give up and trot on. Odd wolves are killed in the lunge (the body slides on),
-     * lie, are walked up to ({@value #WOLF_PUSH_AFTER_KILL} frames later: they twitch) and crumble or, one in {@value #WOLF_KINDS}, burn.
+     * lie, are walked up to ({@value #WOLF_PUSH_AFTER_KILL} frames later: they lie still, D291) and crumble or, one in {@value #WOLF_KINDS}, burn.
      * {@code update} and {@code render} of the wolf, {@code Level.fx.wolf} and {@code Level.fx.remains} every frame. Wolves are
      * built before the probe.
      */
@@ -2060,7 +2106,7 @@ class AllocationBudgetTest {
         boolean[] seen = new boolean[Wolf.State.values().length];
         boolean[] turned = new boolean[cycles], missed = new boolean[cycles], recovered = new boolean[cycles], lifted = new boolean[cycles], done = new boolean[cycles];
         int[] killedAt = new int[cycles], peak = new int[1];
-        float[] maxTwitch = new float[1];
+        float[] maxRock = new float[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             int k = i / WOLF_CYCLE_FRAMES, f = i % WOLF_CYCLE_FRAMES;
             Wolf wolf = wolves[k];
@@ -2086,7 +2132,7 @@ class AllocationBudgetTest {
             if (killedAt[k] > 0 && f == killedAt[k] + WOLF_FINISH_AFTER_KILL) { if (k % WOLF_KINDS == WOLF_BURNT) wolf.burnUp(); else wolf.crumble(); }
             if (!wolf.isRemoved()) {
                 wolf.update(STEP); wolf.render(batch); seen[wolf.state().ordinal()] = true;
-                maxTwitch[0] = Math.max(maxTwitch[0], Math.abs(wolf.twitch()));
+                maxRock[0] = Math.max(maxRock[0], Math.abs(wolf.rockAngle()));
             }
             level.fx.wolf.update(STEP);
             level.fx.wolf.render(batch);
@@ -2099,7 +2145,7 @@ class AllocationBudgetTest {
             assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
         assertTrue(peak[0] > 0, "the wolves must actually throw particles");
         assertFalse(level.player.isGotHit(), "the hero was gone before every bite");
-        assertTrue(maxTwitch[0] > 0, "an odd wolf's body must twitch when the hero walks up to it");
+        assertEquals(0, maxRock[0], 0f, "a wolf's body lies still when the hero walks up to it");
         assertWithinBudget("wolf notice, sprint, skid, wind-up, lunge, bite, recovery, bay, death and body", WOLF_CEILING, bytes);
     }
 
@@ -2733,7 +2779,7 @@ class AllocationBudgetTest {
         assertWithinBudget("falling leaves", FALLING_LEAVES_CEILING, bytes);
     }
 
-    /** A bush brushed by a walking hero every {@link #BURST_CYCLE_FRAMES} frames (its animation lasts 0.3 s): {@code notice}, {@code update} and {@code render} through the batch. */
+    /** A bush brushed by a walking hero every {@link #BURST_CYCLE_FRAMES} frames (its animation lasts 0.75 s): {@code notice}, {@code update} and {@code render} through the batch. */
     @Test void decorBrushThroughTheRealLevel() {
         Level level = harness.roomOf("forest-0", 0);
         com.jlogicsoftware.kimeria.entity.objects.Decor bush = level.decor.get(0);

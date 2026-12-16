@@ -1518,7 +1518,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D64. Feel fixes for the #239 environment effects: landing dust, bush trigger, looping wall rumble (2026-11-13)
 
-- **Status:** Implemented after the author played the game; automated checks only, the look and sound were not judged by a human yet.
+- **Status:** Implemented after the author played the game; automated checks only, the look and sound were not judged by a human yet. *Amended by [D291](#d291-bodies-and-flowers-sway-so-that-the-player-sees-it-1055-2026-12-16-amends-d64-d101-d119-d202): the bush's three frames hold 0.25 s each.*
 - **Landing dust:** a smaller puff (4 particles, same dust) and the `dust_puff` sound at 0.6 volume on an airborne-to-grounded transition with a downward speed of at least `Player.LANDING_MIN_FALL_SPEED` = 140 px/s (about a 16 px fall). Ledge walk-offs, wall slides, ladder step-offs and quicksand do not puff. New `GameContext.playSound(name, volumeScale)` (default ignores the scale).
 - **Bush trigger:** the brush starts when the hero's body box overlaps the bush's visible body (rectangle inset 3 / 2 / 6 px left / right / top, measured on the art), not the rectangle widened by 6 px. `Decor.REACH` is removed.
 - **Wall rumble:** `wall_rumble.wav` is regenerated as a seamless 1 s loop and played with `GameContext.loopSound` for `Wall.moveDurationSeconds()`, then `stopSound`; `Level.clearCameraEffects` (pause, death, retry, room change) stops it. Chosen over tiling or a longer file because the loop stops exactly with the wall for any `time` property (the shipped maps use 1.5 s, the default is 1 s) and on pause, death and room change, and both backends support `loop`/`stop(id)`.
@@ -3173,7 +3173,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D101. Monster bodies: a monster killed quietly leaves its body, posed apart from the living, which reacts to the hero and is finished by a weapon (#327, #240, #398)
 
-- **Status:** Accepted (author, 2026-11-18). *Amended by [D119](#d119-a-stone-passes-through-bodies-everyone-sways-bodies-and-bushes-amends-d101): a stone flies through a body, and any moving actor rocks it.*
+- **Status:** Accepted (author, 2026-11-18). *Amended by [D119](#d119-a-stone-passes-through-bodies-everyone-sways-bodies-and-bushes-amends-d101): a stone flies through a body, and any moving actor rocks it; and by [D291](#d291-bodies-and-flowers-sway-so-that-the-player-sees-it-1055-2026-12-16-amends-d64-d101-d119-d202): the swing is larger, the same for every small body, also while it falls, and the wolf's body does not react.*
 - **Decision:**
   - **What stays.** A monster that is killed and does not burst or explode leaves its body where it fell. A monster
     that bursts or explodes leaves nothing: the beetle's burst (whether it bursts on its own, under the sword or under a
@@ -3280,7 +3280,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Update (#328, 2026-11-19): the second body.** The spider leaves one (D102). The crumble and the burn moved out of `BeetleFx`
   into `effects/RemainsFx.java`, one per `Level`, shared by every body: each monster passes its own chip colours (the beetle's
   `BeetleFx.SHELL_CHIPS`, the spider's `SpiderFx.SPIDER_CHIPS`); pools 57 and 218 from peaks of 45 and 174 (`RemainsFxTest`:
-  three bodies crumbled and three burnt, then as many again 0.2 s later). The rocking is `entity/enemy/RemainsSwing.java`, the
+  three bodies crumbled and three burnt, then as many again 0.2 s later). The rocking is `entity/enemy/RemainsSwing.java` (`entity/Sway.java` since D291), the
   same swing for both. A sword kill leaves the body: the swing that killed a monster skips its body for the rest of that swing
   (`Player`), so the blade does not crumble what it has just killed. `RemainsTest` lists the beetle and the spider; each case
   names how its body reacts to the hero passing. `BODY_SWEEP` in `check_contrast.py` measures both bodies.
@@ -3295,7 +3295,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   - **Pose and art.** The bat gains one frame, `dead` in `bat.grid` (cell (4, 4) of `Bat.png`): lying on its side, one wing
     spread flat, eyes shut. A mob's body is its death clip's last frame (`down`); the red mob's moved 1 px down, so it rests
     on the floor line instead of a pixel above it. Closest live frames: bat 84.0 %, red mob and yellow mob 84.5 %.
-  - **Reaction.** The bat is small and rocks (`RemainsSwing`); the two mobs are big and twitch like the wolf, 1 px for 0.3 s.
+  - **Reaction.** The bat is small and rocks (`RemainsSwing`, now `Sway`, D291); the two mobs are big and twitch like the wolf, 1 px for 0.3 s.
   - **Reach.** A body's box is its drawing, not the standing hitbox: bat 16x6, red mob 26x7, yellow mob 26x9, mirrored with
     the facing. A mob falls with its standing box, so a body near a wall lands as the live mob stood.
   - **A red mob killed mid-whip** drops its attack at once.
@@ -3754,7 +3754,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
     in the same step before the enemy that spends or stops it), so a swing or a shot that also hits an enemy still breaks the
     gob it reached. The shell blocks nothing.
   - **Body (D101):** the empty shell rolled onto its back, its mouth open upward; the `dead` frame holds 0.3 s, then cross-fades
-    over 0.6 s into `monster-snail-body.png`; it rocks (`RemainsSwing`), crumbles into shell and foot chips, burns, as the others.
+    over 0.6 s into `monster-snail-body.png`; it rocks (`RemainsSwing`, now `Sway`, D291), crumbles into shell and foot chips, burns, as the others.
   - **Room rules:** D3/D6 as for every enemy: a death or a revisit brings it back calm at its spawn with no gob in the air.
     Load-time checks (`Snail.problem`, on the 24×16 snail whatever the Tiled object's size): its range inside the room on floor
     without gaps; every firing line, from every 4 px of its range facing either way, ends on a solid face or on floor inside the
@@ -4207,7 +4207,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D119. A stone passes through bodies; everyone sways bodies and bushes (amends D101)
 
-- **Status:** Accepted by the author, 2026-11-21. Amends D101 (what finishes a body, who rocks it) and D64 (who brushes a bush).
+- **Status:** Accepted by the author, 2026-11-21. Amends D101 (what finishes a body, who rocks it) and D64 (who brushes a bush). *Amended by [D291](#d291-bodies-and-flowers-sway-so-that-the-player-sees-it-1055-2026-12-16-amends-d64-d101-d119-d202): the wolf's body no longer twitches; a flower sways instead of brushing.*
 - **Author's rule (translated):** "Important! A body must not block a fireball, otherwise it will be annoying. That is: a sword hit
   or a jump from above destroys it; anyone running past (not only the player) makes it sway (bushes too: they sway from everyone);
   but a fireball flies through them, just like a stone or anything else thrown flies through bodies."
@@ -7139,6 +7139,7 @@ points above are met where the text does not say, and what was added:
 
 ## D202. Flowers: a bright harmless decoy `Decor` kind ([#833](https://github.com/jlogicgames/edgard_in_kimeria/issues/833), 2026-12-05, amends D76)
 
+- **Amended by [D291](#d291-bodies-and-flowers-sway-so-that-the-player-sees-it-1055-2026-12-16-amends-d64-d101-d119-d202):** a flower no longer plays its brush frames, it sways.
 - **Status:** Decided by the author, 2026-12-05, in chat: "flowers, not as a background like the mushrooms but active like the bushes, swaying when the player passes; bright enough like the honey fungus to confuse the player, but rare enough like the honey fungus not to confuse too much; nothing else". The author looked at the first clump in the running game and found it fine (2026-12-05). Then the author asked for three more variants (one flower, one taller flower, two flowers) and for "six times as often" ([#840](https://github.com/jlogicgames/edgard_in_kimeria/issues/840), same day; see "Update 2026-12-05 (#840)" below). The look of the variants in the running game still waits for the author's eye.
 - **Why:** [#833](https://github.com/jlogicgames/edgard_in_kimeria/issues/833) asked whether the four later decor kinds of [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189) (shrub, flowers, fern, decor mushroom) were still wanted. Three are covered: ferns, grass and reeds are in the foreground and scenery layers (D108), mushrooms and sticks are the floor decor (D177, which rejected hand-placed decor objects for stills), and a shrub is a smaller bush. The flowers were the one open idea, and the author turned them into a decoy.
 - **Decided:** a new `Decor` kind `flowers`: active (brushes when the hero walks through, D64), never glowing, harmless, bright like the honey fungus (D63) so the player stops for a moment and wonders whether it is a trap mushroom, and rare: three in the forest (as many as the honey fungi), one per map, at most two per map (changed by #840: 7 flowers in four kinds, at most 8 per map; see the update below). The shrub, fern and decor mushroom are dropped.
@@ -8096,3 +8097,30 @@ points above are met where the text does not say, and what was added:
 - **Left as it is:** the return point of `forest-logs-den` holds the hero with 5 of his 14 px on the ledge's end; he stands there, and a step to the right is a harmless drop to the floor.
 - **Gates:** `StandingPlacesTest` reads the rule off every start and door of every level and lets the real level put the hero there for a second, with a step to either side of every cave's return point; `check_standing_places` in `tools/check_tiled_links.py` reads the same rule off every shipped map; `Forest2CavesTest` and `KimeriaGameRoomSaveTest` hold the verge's three ways back.
 - **Where it is told:** `ROOMS.md` ("Where the hero stands"), `kimeria-level-authoring`.
+
+## D291. Bodies and flowers sway so that the player sees it ([#1055](https://github.com/jlogicgames/edgard_in_kimeria/issues/1055), 2026-12-16, amends D64, D101, D119, D202)
+
+- **Why:** the author noticed in the game that bodies and bushes barely move when something passes, and that each body behaved differently. Measured: a body's first peak was 7.5 degrees, 1.8 px at the top of the beetle, and over 1 px for 0.18 s; a flower moved by 1 to 2 px for 0.3 s. The Owl and the Magpie ignored everything while they fell, the FlyingBeetle did not rock in the air, the Wolf twitched.
+- **Decided by the author (2026-12-15):** strength C of three for bodies and flowers; the bush is never turned and holds its three drawn frames 0.25 s each; the Wolf's body does not react to a passer at all; every body behaves the same while it still falls.
+- **One swing, `entity.Sway`,** for the bodies and the flowers: a push of 30 degrees, 1.8 swings a second, decay 1.2, never over 36 degrees. The first peak is 24.9 degrees (the damping takes the rest), and it stands exactly still 3.5 s after the push. Nothing moves without a passer (D76).
+
+| What | Before | Now |
+| --- | --- | --- |
+| a body (beetle, 14 px high) | 7.5 degrees, 1.8 px at the top, over 1 px for 0.18 s | 24.9 degrees, 5.9 px, over 1 px for 1.1 s, still after 3.5 s |
+| `flower-tall`, `flower-one` | 2 px, 0.3 s | 24.9 degrees, 9.7 and 6.3 px, still after 3.5 s |
+| `flowers` (the clump), `flower-two` | 1 to 2 px, 0.3 s | 15.0 degrees, 4.1 and 3.9 px, still after 3.2 s |
+| `bush` | three frames, 0.3 s | the same three frames, 0.75 s |
+| the Wolf's body | 1 px twitch, 0.3 s | still |
+
+- **A body rolls on its low corner.** Turned about the middle of its bottom, a body this far over would push a corner into the floor (the owl's by 4.9 px at the first peak). Each monster lists the low corners of its drawing (`CORNERS`), and `Sway.lift` raises the picture by exactly what the lowest one would sink. [#1055](https://github.com/jlogicgames/edgard_in_kimeria/issues/1055) proposed half the width times the sine; that would have let the round ones (the beetle) float by about 3 px.
+- **Only what lies on the floor lifts a body.** A body partly over a pit that leaned towards it rose on the corner over the empty air and hung above the ledge: in the review 43 of 640 bodies killed in the Forest's rooms by more than 3 px, 12.2 at worst (`forest-roost`, the flying beetle). `Sway.lift` therefore takes the lowest point of the body's underside (`CORNERS`) between the ends of its floor, and the part past the edge hangs below it. The body looks its floor up when it lands and at each push (`RoomGround.floorInto`: what it lies on and all that joins it), never in every frame; a lift is read where it is. A new edge is taken up at 240 px/s, so the picture never jumps: at most 2.75 px in a frame, the speed of the swing itself. The same 640 bodies now: none over 1 px but one, a bat in `forest-chimes` held by less than its last pixel, which turns away from the ledge and lies beside its corner.
+- **Who passes is kept apart:** the hero and the monsters each push a body or a flower when they arrive, also while the other is there. On a flower one hid the other at first.
+- **The clump and `flower-two` take 0.6 of the swing and lean instead of turning:** each row moves sideways by its height times the sine. Turned, the clump's outer roots sink more than 1 px from 6.4 degrees and those of `flower-two` from 14.5, so no visible strength would have been left. Leaning, the roots stay on the floor line at every angle. 0.6 is the proposed number; whether it looks right is the author's to judge in the game.
+- **A flower** is pushed once per arrival, the way the actor moves, also while it still sways. The bush ignores a passer while it plays (D64). The flowers' brush frames stay in their sheets and are not drawn.
+- **From the kill on a body is a body,** in the air too, for every monster: a passer sways it, the sword and a stomp crumble it, fire burns it. A falling bird is reached in its standing box (Owl 24x28, Magpie 20x19 px) until it lands, then in its lying one (30x15, 24x10). The hooks that carried the old differences (`answers`, `rocks`, `rest`, the Wolf's twitch) are gone.
+- **The two mobs keep their 1 px twitch** (D101, #478): the decision names the Wolf, not them. `react` stays as the one hook for it.
+- **What 0.6 rests on, stated plainly:** the look, and the number proposed in [#1055](https://github.com/jlogicgames/edgard_in_kimeria/issues/1055). No test proves it: `DecorTest` holds the strength at 0.6 and the roots on the floor line, but leaning roots stay there at any strength. The issue also asks that a swaying flower falls into no more pieces than at rest. There is no such test: a turn and a lean move a whole picture at once and cannot tear a stem, and the one first written passed at 85 degrees too, so it was removed. What does part, at any visible strength, is pixels that touch only at a corner, by one screen sample.
+- **Records that moved on purpose:** `monster-bodies.txt` 51 of 107 lines, `fallen-pins.txt` 11 of 111 (all the Bat), `monster-pins.txt` 20 of 179 (bodies only), and 21 of 9,720 seeded runs in `forest-3` (1) and `forest-4` (20). In each of those runs the sword or a fireball reaches an Owl or a Magpie that is still falling; none ends on another frame or in another way, and no blind run changed.
+- **Cost:** 0.0 B/frame in `AllocationBudgetTest` for the falling birds, the flowers, the bush and the wolf.
+- **Gates:** `RemainsTest` (no low corner under or over the floor line at any angle, both ways round; a body over either edge, on a narrow platform, on a lift, and no jump; the push of a passing monster, at every arrival; everything answered in the air; the Wolf still), `DecorTest`, `SnailTest` (a gob outlives its burnt body), `AllocationBudgetTest`.
+- **Where it is told:** [ART_DIRECTION.md](ART_DIRECTION.md), the body rows in [GAME_DESIGN.md](GAME_DESIGN.md), `AGENTS.md` ("Monster bodies"), `kimeria-combat`.

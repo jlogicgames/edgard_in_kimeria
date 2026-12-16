@@ -8,10 +8,10 @@ import com.jlogicsoftware.kimeria.GameContext;
 
 /**
  * The body machine of a monster that leaves a body (D101, #977): Beetle, Hedgehog, Snail, Spider, Wolf, Owl, Magpie and
- * FlyingBeetle. Killed, it falls and lies as a harmless body; it rocks (twitches) when an actor comes near, a stomp or the sword
+ * FlyingBeetle. Killed, it falls and lies as a harmless body; it sways when an actor comes near (the Wolf's lies still), a stomp or the sword
  * crumbles it, a fireball or a torch burns it. What is the same in all eight lives here; what differs stays in the monster as a small
- * hook: where its puff is drawn ({@link #drawPoof}), when it answers ({@link #answers}, {@link #rocks}), how it falls
- * ({@link #settle}), when it is gone ({@link #finish}), what an actor's arrival does to it ({@link #react}, {@link #rest}).
+ * hook: where its puff is drawn ({@link #drawPoof}), how it falls
+ * ({@link #settle}), when it is gone ({@link #finish}), that a passer does not sway it ({@link #react}, the Wolf).
  * The fall, the lying, the stomp, the passers, the burn and the crumble are {@link RemainsEnemy}'s, which the bat, the red mob and the yellow
  * mob share through {@link FallenEnemy}. The monster's own {@code update} calls {@link #updateBody} once it is dead or burning.
  */
@@ -58,8 +58,6 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     protected void entered() { }
     /** The seconds the fade runs on: since the kill, but the Owl and Magpie wait to land. */
     protected float fadeClock() { return deadClock; }
-    /** False while nothing about the body answers yet (Owl, Magpie: until it has landed): no clock, no stomp, no rock. */
-    protected boolean answers() { return true; }
     /** Before the fall of a body: the Wolf slides on to the end of its lunge. */
     protected void slide(float dt) { }
 
@@ -72,7 +70,7 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
         slide(dt);
         if (fall(dt)) return;
         if (!lying) { stateClock += dt; burn(dt, stateClock); }
-        else if (answers()) { stateClock += dt; lie(dt); }
+        else { stateClock += dt; lie(dt); }
     }
 
     /** The death's poof, once. */
@@ -84,8 +82,8 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     /** Sets the body up at the kill; the monster enters its dead state first. */
     protected final void startBody() {
         pendingRemoval = true;
-        poofDone = heroNear = moverNear = false;
-        swing.reset();
+        poofDone = false;
+        startRemains();
         deadClock = 0;
         velocity.setZero();
     }
@@ -102,13 +100,12 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     }
 
     /**
-     * One frame of a body swung about {@code pivot} at the bottom of the frame ({@link #swing}), {@code lift} px up. Facing left the
-     * frame is mirrored about its origin by a negative scale; this x puts it where Actor's mirror about {@link #pivotX()} puts it, so the
-     * pivot stays under the body either way.
+     * One frame of a body swung about {@code pivot} at the bottom of the frame, rolling on its low {@code corners}, {@code lift} px up. Facing
+     * left, this x puts the mirrored frame where Actor's mirror about {@link #pivotX()} puts it, so the pivot stays under the body either way.
      */
-    protected final void drawSwung(Batch batch, TextureRegion frame, float width, float height, float pivot, float lift) {
+    protected final void drawSwung(Batch batch, TextureRegion frame, float width, float height, float pivot, float[] corners, float lift) {
         float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - pivot);
-        batch.draw(frame, drawX, position.y - lift, pivot, height, width, height, facingRight ? 1 : -1, 1, swing.angle());
+        drawSwung(batch, frame, drawX, width, height, pivot, height, corners, lift);
     }
 
     /** The flip of a body falling onto its back: up and down over {@code seconds} from the kill, {@code lift} px at the top (D101). */

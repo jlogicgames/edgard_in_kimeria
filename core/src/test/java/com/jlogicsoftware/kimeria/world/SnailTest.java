@@ -426,6 +426,24 @@ class SnailTest {
         assertTrue(s.isRemoved());
     }
 
+    /** The burn ends through the same {@code finish()}: a burnt body is gone from sight, and its snail is kept until its gob has ended (#1055, the review of #1061). */
+    @Test void aGobInFlightOutlivesItsBurntBody() {
+        harness.invulnerable = true;
+        Level level = level();
+        Snail s = spat(level);
+        s.collidedWithActor(true);
+        s.burnUp();
+        place(level, BEHIND);   // out of the gob's way, so it flies its whole range
+        settle(level, (int) Math.ceil(Snail.BURN_SECONDS / HeadlessLevelHarness.STEP) + 1);
+        assertTrue(s.gobActive(), "the burn is over before the gob is");
+        assertFalse(s.isRemoved(), "kept until its gob ends");
+        assertFalse(s.isRemains(), "but the body is gone");
+        until(level, () -> !s.gobActive(), 120);
+        settle(level, 2);
+        assertTrue(s.isRemoved());
+        harness.invulnerable = false;
+    }
+
     @Test void awareItTurnsToAHeroBehindItAndLosesOneOutOfSight() {
         Level level = level();
         Snail s = snail(level);

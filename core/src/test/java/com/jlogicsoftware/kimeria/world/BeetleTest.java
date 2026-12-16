@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.BeetleFx;
 import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.effects.KimeriaParticleSystem;
+import com.jlogicsoftware.kimeria.entity.Sway;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
@@ -417,9 +418,9 @@ class BeetleTest {
         harness.held.clear();
         place(level, 200);
         for (int f = 0; f < 20; f++) { frame(level); max = Math.max(max, b.rockAngle()); }
-        assertTrue(max > Beetle.KICK_DEGREES * .6f && max <= Beetle.KICK_DEGREES * 1.1f, "a push to the right, about the kick: " + max);
-        settle(level, (int) (1.6f / STEP));
-        assertEquals(0, b.rockAngle(), 0, "settled in about 1.4 s");
+        assertTrue(max > Sway.KICK_DEGREES * .6f && max <= Sway.KICK_DEGREES * 1.1f, "a push to the right, about the kick: " + max);
+        settle(level, (int) (4 / STEP));
+        assertEquals(0, b.rockAngle(), 0, "settled in about 3.5 s");
     }
 
     @Test void aStompOnTheBodyBouncesTheHeroOffAndCrumblesIt() {

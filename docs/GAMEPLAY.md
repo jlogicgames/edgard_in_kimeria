@@ -325,8 +325,8 @@ below where he stood (moving, stop or steer back in the air; already still, jump
 makes it stop, look up and run to where he will come down, and a jump right by it is met by a leaping bite (stop or turn back in the
 air); a swing as it crouches makes it hop back, and the next such swing it waits out before it crouches again. The longer-warnings
 assist turns those answers off, the bite off a perch too. A wolf with a route also leaps one-block steps and short gaps.
-It leaves its body lying flat on its side, which twitches when he
-comes near. There is no hint about it: it is met in play. Authoring: `Wolf` (48×24) in `SpawnPoints` with `offNeg`/`offPos` like the
+It leaves its body lying flat on its side, which nobody
+passing moves (D291). There is no hint about it: it is met in play. Authoring: `Wolf` (48×24) in `SpawnPoints` with `offNeg`/`offPos` like the
 mobs, checked at load (a range of at least ten tiles on floor without gaps, nothing of the entrance, exit or checkpoints in its sight,
 and four tiles of headroom over its reach). Where it is met: `forest-glade`, forest-2's fourth room, from a one-way branch ([#331](https://github.com/jlogicgames/edgard_in_kimeria/issues/331)),
 and with its route in `forest-ridge`, the seventh room, from a one-way ledge ([#525](https://github.com/jlogicgames/edgard_in_kimeria/issues/525)). A routed wolf is a polyline instead of a box
@@ -349,8 +349,8 @@ within its line).
 
 **Monster bodies (D101).** A monster killed without bursting leaves its body, in a pose no living one takes (the beetle
 on its back, the flying beetle on its back with one wing flat, the spider on its back with its legs curled up, the snail's empty shell rolled over, its mouth open upward, the wolf lying flat on its side, the bat on its side with one wing spread flat, the red mob in a low heap, the yellow mob
-face down on its skull mask), so it never looks like a monster at rest. Bodies are harmless and in nobody's way. They rock when Edgard
-or a monster walks past (the big ones, the wolf and the two mobs, twitch instead). The sword or landing on one crumbles it (landing bounces him as on a monster), and a
+face down on its skull mask), so it never looks like a monster at rest. Bodies are harmless and in nobody's way. They sway when Edgard
+or a monster walks past (the two mobs' twitch instead, the wolf's lies still, D291). The sword or landing on one crumbles it (landing bounces him as on a monster), and a
 fireball or a thrown torch burns it up and flies on; a thrown stone flies straight through it (D119). No weapon is used up or stopped by a body. A burst leaves no body. Bodies last
 until Edgard leaves the room. A death resets the room with the monster alive again, and a passed room shows neither the
 monster nor its body. A sword kill leaves the body too: the swing that killed the monster does not crumble it. A bat or a
