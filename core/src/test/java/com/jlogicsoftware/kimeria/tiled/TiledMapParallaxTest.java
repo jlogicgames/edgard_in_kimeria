@@ -3,6 +3,8 @@ package com.jlogicsoftware.kimeria.tiled;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
+import com.jlogicsoftware.kimeria.world.LevelPlan;
+import com.jlogicsoftware.kimeria.world.RoomMap;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The parser keeps the parallax scenery apart from the play layer (#236): scenery layers are recognised by a parallax attribute or the
  * property {@code scenery}, carry their factors, offsets and drift, never reach {@code backgroundGrid}; the foreground object groups
- * give one group per room of tile objects (top edge, size, flips). Checked on the real forest-1 map and on small XML.
+ * give one group per room of tile objects (top edge, size, flips). Checked on the real forest-1 (the backdrop it shares and the map of each room, #977) and on small XML.
  */
 class TiledMapParallaxTest {
     private static final float ESCALATORS_ROOM_X = RoomEdge.x("forest-1", "forest-1-escalators");
@@ -22,24 +24,40 @@ class TiledMapParallaxTest {
     private static final double FOREGROUND_FACTOR = 1.6, NEAR_FACTOR = 2.2;
     private static final float MOB_ROOM_X = RoomEdge.x("forest-1", "forest-1-mob");   // #973: the mob room lies at the end of the map
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
-    private TiledMapData map;
+    /** The distant layers every room shares, and the map of the mob room: the layers of a room and its play layer are its own. */
+    private TiledMapData map, mobMap;
+    private LevelPlan plan;
 
     @BeforeEach void setUp() {
         harness.setUp();
-        map = TiledMapData.load("tiles/forest-1.tmx", harness.assets());
+        plan = LevelPlan.load(harness.assets(), "forest-1");
+        map = plan.world;
+        mobMap = room("forest-1-mob");
+    }
+
+    private TiledMapData room(String name) {
+        for (RoomMap r : plan.rooms) if (r.room.id().equals(name)) return r.map;
+        throw new AssertionError(name);
+    }
+
+    private static String names(TiledMapData map) {
+        StringBuilder names = new StringBuilder();
+        for (SceneryLayer l : map.sceneryLayers) names.append(l.name).append(' ');
+        return names.toString();
     }
 
     @AfterEach void tearDown() { harness.restoreGlobals(); }
 
     private SceneryLayer layer(String name) {
         for (SceneryLayer l : map.sceneryLayers) if (l.name.equals(name)) return l;
+        for (SceneryLayer l : mobMap.sceneryLayers) if (l.name.equals(name)) return l;
         throw new AssertionError("no scenery layer " + name);
     }
 
     @Test void sceneryLayersKeepTheirFileOrderWhichIsTheirDrawOrder() {
-        StringBuilder names = new StringBuilder();
-        for (SceneryLayer l : map.sceneryLayers) names.append(l.name).append(' ');
-        assertEquals("sky stars moon clouds far grove mid cave cave-grain cave-far cave-face cave-rock floor-decor play-above play-below ", names.toString());
+        assertEquals("sky stars moon clouds far grove mid ", names(map), "the backdrop, drawn first");
+        assertEquals("floor-decor play-above play-below ", names(mobMap), "a room's own layers, after it");
+        assertEquals("cave cave-grain cave-far cave-face cave-rock floor-decor play-above play-below ", names(room("forest-1-guard-cave")), "a cave's rock comes before its floor");
     }
 
     @Test void factorsOffsetsAndCloudDriftAreRead() {
@@ -48,12 +66,13 @@ class TiledMapParallaxTest {
         assertEquals(0.4, layer("mid").parallaxX); assertEquals(-32f, layer("mid").offsetY);
         assertEquals(-16f, layer("far").offsetY); assertEquals(-16f, layer("grove").offsetY);
         assertEquals(1.0, layer("play-above").parallaxX); assertEquals(-16f, layer("play-above").offsetY);
-        assertEquals(map.heightPx(), layer("play-below").offsetY); assertEquals(1, layer("play-below").rows);
+        assertEquals(mobMap.heightPx(), layer("play-below").offsetY); assertEquals(1, layer("play-below").rows);
         assertEquals(3f, layer("clouds").driftX); assertEquals(1024f, layer("clouds").wrapX);
         assertEquals(0f, layer("far").driftX);
     }
 
     @Test void sceneryNeverReachesThePlayLayer() {
+        TiledMapData map = mobMap;
         for (int[] row : map.backgroundGrid) for (int gid : row) assertTrue(gid <= FOREST_TILE_COUNT, "a scenery gid in the play layer: " + gid);
         int bottom = map.heightTiles - 1;
         for (int gid : map.backgroundGrid[bottom]) assertFalse(gid >= 62 && gid <= 64, "the bottom ground row is the buried variant, not the plain tile: " + gid);
@@ -64,18 +83,23 @@ class TiledMapParallaxTest {
     }
 
     @Test void everyScenerySizeMatchesItsCells() {
-        for (SceneryLayer l : map.sceneryLayers) {
+        java.util.Map<String, Boolean> hasTile = new java.util.LinkedHashMap<>();   // a layer by its name: one room may have no tile in an edge layer another has
+        java.util.List<TiledMapData> maps = new java.util.ArrayList<>(java.util.List.of(map));
+        for (RoomMap r : plan.rooms) maps.add(r.map);
+        for (TiledMapData each : maps) for (SceneryLayer l : each.sceneryLayers) {
             assertEquals(l.columns * l.rows, l.cells.length, l.name);
             boolean any = false;
             for (TextureRegion r : l.cells) any |= r != null;
-            assertTrue(any, l.name + " has no tile");
+            hasTile.merge(l.name, any, Boolean::logicalOr);
         }
+        for (var layer : hasTile.entrySet()) assertTrue(layer.getValue(), layer.getKey() + " has no tile in any room");
     }
 
     @Test void oneForegroundGroupPerRoomWithTopEdgesAndSizes() {
-        assertEquals(24, map.foregroundGroups.size(), "every room of forest-1 has a sharp group and a near one (D143): all twelve sharp groups first, the escalators, the traps (split from the old course, #500, D110) and the mob room first (#236)");
-        ForegroundGroup escalators = map.foregroundGroups.get(0), traps = map.foregroundGroups.get(1), mob = map.foregroundGroups.get(2);
-        assertEquals(ESCALATORS_ROOM_X, escalators.roomX, "the escalators room lies at the end of the map since #973"); assertEquals(TRAPS_ROOM_X, traps.roomX); assertEquals(MOB_ROOM_X, mob.roomX);
+        assertEquals(12, plan.layout.linearCount, "forest-1 has twelve rooms");
+        for (RoomMap r : plan.rooms) if (!r.room.cave()) assertEquals(2, r.map.foregroundGroups.size(), r.room.id() + " has a sharp group and a near one (D143), the sharp one first");
+        ForegroundGroup escalators = room("forest-1-escalators").foregroundGroups.get(0), traps = room("forest-1-traps").foregroundGroups.get(0), mob = mobMap.foregroundGroups.get(0);
+        assertEquals(ESCALATORS_ROOM_X, escalators.roomX, "each room's group starts at its own x"); assertEquals(TRAPS_ROOM_X, traps.roomX); assertEquals(MOB_ROOM_X, mob.roomX);
         assertEquals(FOREGROUND_FACTOR, mob.factorX); assertEquals(FOREGROUND_FACTOR, mob.factorY);
         int canopy = indexOf(mob, "near-canopy");
         assertEquals(-88f, mob.x[canopy]); assertEquals(0f, mob.y[canopy], "Tiled stores the bottom edge (112), the parser keeps the top (0)");
@@ -89,9 +113,11 @@ class TiledMapParallaxTest {
     }
 
     @Test void everyRoomHasANearerGroupOfGiantLeavesAfterItsSharpOne() {
-        int rooms = map.foregroundGroups.size() / 2;
-        for (int i = 0; i < rooms; i++) {
-            ForegroundGroup sharp = map.foregroundGroups.get(i), near = map.foregroundGroups.get(rooms + i);
+        int checked = 0;
+        for (RoomMap r : plan.rooms) {
+            if (r.room.cave()) continue;
+            checked++;
+            ForegroundGroup sharp = r.map.foregroundGroups.get(0), near = r.map.foregroundGroups.get(1);
             assertEquals(sharp.name.replace("foreground-", "foreground-near-"), near.name, "drawn after every sharp group, so over its room's");
             assertEquals(sharp.roomX, near.roomX);
             assertEquals(NEAR_FACTOR, near.factorX); assertEquals(NEAR_FACTOR, near.factorY);
@@ -100,6 +126,7 @@ class TiledMapParallaxTest {
             for (int p = 0; p < near.count; p++) assertTrue(near.names[p].startsWith("edge-giant-"), near.names[p]);
             for (int p = 0; p < sharp.count; p++) assertFalse(sharp.names[p].startsWith("edge-giant-"), sharp.names[p]);
         }
+        assertEquals(12, checked);
     }
 
     private static int indexOf(ForegroundGroup group, String name) {
@@ -130,9 +157,9 @@ class TiledMapParallaxTest {
     }
 
     @Test void everyShippedForegroundGroupIsNamedAfterItsRoom() {
-        for (ForegroundGroup g : map.foregroundGroups) {
+        for (RoomMap r : plan.rooms) for (ForegroundGroup g : r.map.foregroundGroups) {
             boolean found = false;
-            for (TiledObject room : map.objectGroups.get("Rooms")) found |= "Room".equals(room.type) && (g.name.equals("foreground-" + room.name) || g.name.equals("foreground-near-" + room.name)) && room.x == g.roomX;
+            for (TiledObject room : r.map.objectGroups.get("Rooms")) found |= "Room".equals(room.type) && (g.name.equals("foreground-" + room.name) || g.name.equals("foreground-near-" + room.name)) && room.x == g.roomX;
             assertTrue(found, g.name);
         }
     }
@@ -149,12 +176,12 @@ class TiledMapParallaxTest {
                 return new TextureRegion();
             }
         };
-        TiledMapData loaded = TiledMapData.load("tiles/forest-1.tmx", recording);
-        ForegroundGroup traps = loaded.foregroundGroups.get(1);
+        TiledMapData loaded = TiledMapData.load("tiles/forest/forest-1-traps.tmx", recording);
+        ForegroundGroup traps = loaded.foregroundGroups.get(0);
         int fern = indexOf(traps, "near-fern");
         assertTrue(fern >= 0);
         long sheetRegions = asked.stream().filter(r -> r.startsWith("images/parallax/forest-fg.png ")).count();
-        assertTrue(sheetRegions >= loaded.foregroundGroups.get(0).count, "every piece is a region of the one sheet: " + sheetRegions);
+        assertTrue(sheetRegions >= traps.count, "every piece is a region of the one sheet: " + sheetRegions);
         assertTrue(asked.stream().noneMatch(r -> r.contains("parallax/forest-fg/")), "no per-piece image files");
         assertEquals(224f, traps.width[fern], "the drawn size is the object's, the region is the tile's sub-rectangle");
     }
