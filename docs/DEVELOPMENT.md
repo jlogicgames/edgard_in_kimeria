@@ -631,6 +631,26 @@ uncommitted edits only.
 The PostToolUse/Stop hooks also run this changed-code gate. Run
 `python3 tools/test_named_parameters.py` to verify rejection and recovery behavior.
 
+## The copy gate
+
+`./gradlew validateCopies` (`tools/check_copies.py`, part of `:core:check`, about 2 s; [D292](DECISIONS.md#d292-a-change-adds-no-copied-code-977-2026-12-16)) rejects a change that
+adds copied code to `core/src/main` and names the two places. It counts tokens that stand in a run of 50 found twice. Names are compared by their shape inside the run and
+numbers, strings and constants all look alike, so a copy with other names and numbers still counts; comments, imports, `static final` fields and rows repeated back to back do not.
+
+- **What fails:** a count over the count at the merge-base with `origin/main` (`-PcopyBase=<commit>` to compare with another), or a raised `LIMIT`.
+- **`LIMIT`:** the recorded count, on one line of the tool with the tree it was measured on. It only goes down. Two changes that each pass can add up to more on `main`; then a change
+  that adds nothing passes with a notice, and the copy is removed in a change of its own.
+- **Without `origin/main`** the count is held against `LIMIT` alone. A `--base` that cannot be read, or no common ancestor (a shallow clone cut too short), fails with exit code 2:
+  `git fetch --unshallow origin main`.
+- It is a count and not a share, so removing other code or moving a file never fails it. `python3 tools/check_copies.py --list 30` prints the count and the longest copies.
+
+When it fails, use the shared helper or base class one of the two places already has, or make one and call it from both. When they are only alike in shape and one place could not
+carry both, add the printed fingerprint to `ALLOWED` with the number of places and a reason that says what each carries.
+
+What it does not see: the same statements in another order; a copy shorter than 50 tokens (a few lines), or one changed every few tokens; a row repeated back to back; code inside a
+`static final` field (a table of lambdas); copies in tests and tools; and a change that removes as much copied code as it adds. Deleting code between two halves can join them into a
+new match, which the gate then reports.
+
 ## Levels under the browser's arithmetic
 
 TeaVM compiles a Java `float` to a JavaScript number (a double) and never rounds a result back, so a load check can pass on the desktop and refuse
