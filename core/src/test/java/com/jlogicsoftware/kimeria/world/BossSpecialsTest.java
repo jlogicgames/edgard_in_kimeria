@@ -36,7 +36,7 @@ class BossSpecialsTest {
     private static final float HERO_CENTRE = HeroBody.CENTRE, HERO_FEET = 48, HERO_HALF = HeroBody.HALF;
     /** The boss's body centre, right of its frame's left edge. */
     private static final float BOSS_CENTRE = 37; // the treant's body centre in its frame (D174)
-    /** The centre of the lower left platform, x 2688-2720 at y 240. */
+    /** The centre of the lower left platform, x 224-256 of the room's map at y 240. */
     private static final float LOW_PLATFORM_X = BOSS_ROOM_X + 144;
 
     @TempDir Path directory;
