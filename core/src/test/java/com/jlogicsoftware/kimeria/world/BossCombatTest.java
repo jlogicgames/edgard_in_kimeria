@@ -249,7 +249,7 @@ class BossCombatTest {
         for (int frame = 0; frame < 4; frame++) fade.update(.25f, () -> {
             try { enter.invoke(running); } catch (Exception e) { throw new RuntimeException(e); }
         });
-        assertEquals(2560, level.currentRoomBounds().x); // #261 (D59): the boss room moved +448 px, nothing in it changed
+        assertEquals(96, level.currentRoomBounds().x); // #261 (D59): the boss room moved +448 px, nothing in it changed; #977: it has its own map now, from x 96 (a 448 px room keeps 96 px of view on its left)
         assertEquals(new Vector2(BOSS_ROOM_X + 80, 256), level.player.position);
         assertNotNull(level.boss());
         assertFalse(level.healerAhead());
