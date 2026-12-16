@@ -447,7 +447,7 @@ class ParallaxRendererTest {
         Rectangle room = new Rectangle(1700, 0, 640, 368), view = new Rectangle(1700, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
         draw(renderer, view, room);
         Set<TextureRegion> front = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (ForegroundGroup g : room("forest-1-mob").map.foregroundGroups) for (int i = 0; i < g.count; i++) front.add(g.regions[i]);
+        for (RoomMap each : plan.rooms) for (ForegroundGroup g : each.map.foregroundGroups) for (int i = 0; i < g.count; i++) front.add(g.regions[i]);   // every room's pieces, as the old map held them all
         for (int i = 0; i < batch.drawnCount(); i++) assertFalse(front.contains(batch.drawnRegion(i)));
         assertTrue(batch.drawnCount() > 0);
     }

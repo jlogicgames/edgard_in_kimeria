@@ -56,8 +56,10 @@ class TiledMapParallaxTest {
 
     @Test void sceneryLayersKeepTheirFileOrderWhichIsTheirDrawOrder() {
         assertEquals("sky stars moon clouds far grove mid ", names(map), "the backdrop, drawn first");
-        assertEquals("floor-decor play-above play-below ", names(mobMap), "a room's own layers, after it");
-        assertEquals("cave cave-grain cave-far cave-face cave-rock floor-decor play-above play-below ", names(room("forest-1-guard-cave")), "a cave's rock comes before its floor");
+        for (RoomMap r : plan.rooms) {   // the old map held every room's layers in one list: each room's own list is read, caves too
+            String own = r.room.cave() ? "cave cave-grain cave-far cave-face cave-rock floor-decor play-above play-below " : "floor-decor play-above play-below ";
+            assertEquals(own, names(r.map), r.room.id() + ": its own layers, after the backdrop's" + (r.room.cave() ? "; a cave's rock comes before its floor" : ""));
+        }
     }
 
     @Test void factorsOffsetsAndCloudDriftAreRead() {
@@ -65,21 +67,29 @@ class TiledMapParallaxTest {
         assertEquals(0.15, layer("far").parallaxX, "a double, as the mock's 0.15, not the float 0.15000000596"); assertEquals(0.25, layer("grove").parallaxY);
         assertEquals(0.4, layer("mid").parallaxX); assertEquals(-32f, layer("mid").offsetY);
         assertEquals(-16f, layer("far").offsetY); assertEquals(-16f, layer("grove").offsetY);
-        assertEquals(1.0, layer("play-above").parallaxX); assertEquals(-16f, layer("play-above").offsetY);
-        assertEquals(mobMap.heightPx(), layer("play-below").offsetY); assertEquals(1, layer("play-below").rows);
+        for (RoomMap r : plan.rooms) {
+            SceneryLayer above = null, below = null;
+            for (SceneryLayer l : r.map.sceneryLayers) { if (l.name.equals("play-above")) above = l; if (l.name.equals("play-below")) below = l; }
+            String room = r.room.id() + ": ";
+            assertEquals(1.0, above.parallaxX, room + "play-above"); assertEquals(-16f, above.offsetY, room + "play-above");
+            assertEquals(r.map.heightPx(), below.offsetY, room + "play-below"); assertEquals(1, below.rows, room + "play-below");
+        }
         assertEquals(3f, layer("clouds").driftX); assertEquals(1024f, layer("clouds").wrapX);
         assertEquals(0f, layer("far").driftX);
     }
 
     @Test void sceneryNeverReachesThePlayLayer() {
-        TiledMapData map = mobMap;
-        for (int[] row : map.backgroundGrid) for (int gid : row) assertTrue(gid <= FOREST_TILE_COUNT, "a scenery gid in the play layer: " + gid);
-        int bottom = map.heightTiles - 1;
-        for (int gid : map.backgroundGrid[bottom]) assertFalse(gid >= 62 && gid <= 64, "the bottom ground row is the buried variant, not the plain tile: " + gid);
-        boolean buried = false;
-        for (int gid : map.backgroundGrid[bottom]) buried |= gid >= BURIED_GIDS_FIRST && gid <= BURIED_GIDS_LAST;
+        boolean buried = false;   // the level had one map: the buried variant had to be somewhere in it, now it may be in any room
+        for (RoomMap r : plan.rooms) {
+            TiledMapData map = r.map;
+            String room = r.room.id() + ": ";
+            for (int[] row : map.backgroundGrid) for (int gid : row) assertTrue(gid <= FOREST_TILE_COUNT, room + "a scenery gid in the play layer: " + gid);
+            int bottom = map.heightTiles - 1;
+            for (int gid : map.backgroundGrid[bottom]) assertFalse(gid >= 62 && gid <= 64, room + "the bottom ground row is the buried variant, not the plain tile: " + gid);
+            for (int gid : map.backgroundGrid[bottom]) buried |= gid >= BURIED_GIDS_FIRST && gid <= BURIED_GIDS_LAST;
+            assertEquals(map.widthTiles, map.backgroundGrid[0].length, room + "the grid is as wide as the map");
+        }
         assertTrue(buried);
-        assertEquals(map.widthTiles, map.backgroundGrid[0].length);
     }
 
     @Test void everyScenerySizeMatchesItsCells() {
@@ -178,6 +188,7 @@ class TiledMapParallaxTest {
         };
         TiledMapData loaded = TiledMapData.load("tiles/forest/forest-1-escalators.tmx", recording);   // the old map's first group, and its first room
         ForegroundGroup traps = TiledMapData.load("tiles/forest/forest-1-traps.tmx", recording).foregroundGroups.get(0);
+        for (RoomMap r : plan.rooms) TiledMapData.load("tiles/forest/" + r.room.id() + ".tmx", recording);   // every room of the level, caves too, as the one old map was
         int fern = indexOf(traps, "near-fern");
         assertTrue(fern >= 0);
         long sheetRegions = asked.stream().filter(r -> r.startsWith("images/parallax/forest-fg.png ")).count();

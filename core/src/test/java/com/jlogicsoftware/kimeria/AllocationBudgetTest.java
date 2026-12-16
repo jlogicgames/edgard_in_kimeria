@@ -3468,7 +3468,7 @@ class AllocationBudgetTest {
         Rectangle view = new Rectangle();
         Level level = harness.roomOf("forest-1", 8, () -> view);
         level.player.position.set(ROUTE_LEVER_X - HERO_CENTRE_OFFSET_X, ROUTE_FLOOR_Y);
-        view.set(0, 0, 640, 360);
+        view.set(ROUTE_LEVER_X - 1440, 0, 640, 360);   // far left of the route room, as the old x 0 was
         for (int i = 0; i < SELECT_FRAMES; i++) level.update(STEP);
         var fairy = level.fairy();
         var trigger = level.triggers.get(0);
