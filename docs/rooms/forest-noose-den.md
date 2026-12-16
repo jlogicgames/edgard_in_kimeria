@@ -10,7 +10,7 @@
 | Develops | - |
 | Combines | - |
 | Repeats | wolf, magpie, crumble-support, proximity-thorn, hedgehog |
-| Mastered route | the escape, measured, not a time budget (D173): 7.9, 7.9, 9.3 and 8.0 % of 1000 imprecise tries get out on seeds 77, 4242, 9001 and 31337, mean 8.3 % (aim 8 %, within D277's band; `Forest4NooseDenTest` runs 1000 on each seed). The learned route is about 11.9 s (713 frames) from the entrance, and it takes the coin. |
+| Mastered route | the escape, measured, not a time budget (D173): 6.6, 7.5, 8.1 and 7.9 % of 1000 imprecise tries get out on seeds 77, 4242, 9001 and 31337, mean 7.5 % (8.3 % before #977 PR 7d: the script was timed again, see D286) (aim 8 %, within D277's band; `Forest4NooseDenTest` runs 1000 on each seed). The learned route is about 11.9 s (713 frames) from the entrance, and it takes the coin. |
 | First learning | not measured (#135) |
 | Retry cost | the whole side room, instantly (D3). After 15 deaths in a row a violet return portal opens at the left (`ReturnPortal`). |
 | Optional | one coin on the middle log of the second arch (x 1031 @200), on the route. |

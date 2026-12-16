@@ -15,8 +15,8 @@ import java.util.List;
 final class Forest4NooseDenRoute {
     /** Where on a log (px from its left edge) the body centre lands. */
     private static final float LAND = 6, LAST_LAND = 4;
-    /** Where on each of the eight logs (from its left edge) the next take-off is. */
-    private static final float[] OFF = {28, 28, 28, 28, 28, 34, 34, 6};
+    /** Where on each of the eight logs (from its left edge) the next take-off is. #977: the last two were 34 and 6; on the room's own map the jump off the last log met the last magpie's burst by under a frame, so the seventh log is left a little later and the eighth at once. */
+    private static final float[] OFF = {28, 28, 28, 28, 28, 34, 38, 0};
     /** Between the arches: the thorn root's x and the floor spot he lands on past the first arch. */
     private static final float ROOT = 808, PAST_ARCH_ONE = 740, EXIT_JUMP = 1236;
     /** Timed actions: eight log hops, the jump over the thorn root, the two jumps off the arches and the wait for the last burst. */
