@@ -8,7 +8,7 @@ name: Gradle cache
 # headless backend, and downloaded the rest from Maven Central, six Gradle jobs at once (one was answered 429).
 # Now `warm` and the test jobs of check.yml and nightly.yml all set GRADLE_BUILD_ACTION_CACHE_KEY_JOB=core-tests, so
 # they share one job id in the key and the same-job-id tier finds this entry, not a deploy one. `warm` resolves the
-# Gradle distribution, plugins, compile classpaths and the test runtime classpath; no tests run, no secrets.
+# Gradle distribution, plugins, compile classpaths and the test runtime classpaths; only the short tests of :web run, no secrets.
 
 on:
   push:
@@ -39,5 +39,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       # testClasses compiles main and test classes; unpackTestNatives needs the test runtime classpath, which
       # resolves JUnit Jupiter, the platform launcher and the natives that :core:test, :core:allocationTest and
-      # :core:sweepTest run on.
-      - run: ./gradlew :core:testClasses :core:unpackTestNatives
+      # :core:sweepTest run on. :web:test (part of :core:check, so of gates) is run, not only compiled: its runtime
+      # classpath has about 55 modules that :web:testClasses does not resolve.
+      - run: ./gradlew :core:testClasses :core:unpackTestNatives :web:test
