@@ -210,8 +210,8 @@ class Forest4RoomsTest extends RouteHero {
 
     @Sweep
     @Test void eavesIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(12.70f, everyStart("forest-eaves", l -> eavesHero(l, true, true), false, 19.60f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(12.92f, everyStart("forest-eaves", l -> eavesHero(l, true, true), true, 19.80f, 6, 3), PIN_MARGIN),
+        assertAll(() -> assertEquals(12.58f, everyStart("forest-eaves", l -> eavesHero(l, true, true), false, 19.48f, 6, 3), PIN_MARGIN),
+            () -> assertEquals(12.80f, everyStart("forest-eaves", l -> eavesHero(l, true, true), true, 19.68f, 6, 3), PIN_MARGIN),
             () -> assertEquals(6, lastFacts[0], "eaves: required jumps"),
             () -> assertEquals(3, lastFacts[1], "eaves: jump chain"));
     }
@@ -243,15 +243,15 @@ class Forest4RoomsTest extends RouteHero {
 
     @Sweep
     @Test void nooseIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(13.35f, everyStart("forest-noose", l -> nooseHero(l, true, true, true), false, 18.20f, 7, 4), PIN_MARGIN),
-            () -> assertEquals(14.18f, everyStart("forest-noose", l -> nooseHero(l, true, true, true), true, 19.10f, 7, 4), PIN_MARGIN),
+        assertAll(() -> assertEquals(13.35f, everyStart("forest-noose", l -> nooseHero(l, true, true, true), false, 17.98f, 7, 4), PIN_MARGIN),
+            () -> assertEquals(14.18f, everyStart("forest-noose", l -> nooseHero(l, true, true, true), true, 19.40f, 7, 4), PIN_MARGIN),
             () -> assertEquals(7, lastFacts[0], "noose: required jumps"),
             () -> assertEquals(4, lastFacts[1], "noose: jump chain"));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void noosePassesFromStartZero() {
-        assertAll(() -> assertEquals(14.25f, startZero("forest-noose", l -> nooseHero(l, true, true, true), false, 7, 4), PIN_MARGIN),
+        assertAll(() -> assertEquals(14.38f, startZero("forest-noose", l -> nooseHero(l, true, true, true), false, 7, 4), PIN_MARGIN),
             () -> assertEquals(14.58f, startZero("forest-noose", l -> nooseHero(l, true, true, true), true, 7, 4), PIN_MARGIN));
     }
 
@@ -950,7 +950,7 @@ class Forest4RoomsTest extends RouteHero {
     @Sweep
     @Test void scarIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(14.23f, everyStart("forest-scar", l -> scarHero(l, true, true, true, true), false, 17.93f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(14.65f, everyStart("forest-scar", l -> scarHero(l, true, true, true, true), true, 18.00f, 6, 3), PIN_MARGIN),
+            () -> assertEquals(14.65f, everyStart("forest-scar", l -> scarHero(l, true, true, true, true), true, 17.70f, 6, 3), PIN_MARGIN),
             () -> assertEquals(6, lastFacts[0], "scar: required jumps"),
             () -> assertEquals(3, lastFacts[1], "scar: jump chain"));
     }
@@ -1127,7 +1127,7 @@ class Forest4RoomsTest extends RouteHero {
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void wakePassesFromStartZero() {
         assertAll(() -> assertEquals(16.12f, startZero("forest-wake", l -> wakeHero(l, true, true, true), false, 6, 3), PIN_MARGIN),
-            () -> assertEquals(13.38f, startZero("forest-wake", l -> wakeHero(l, true, true, true), true, 6, 3), PIN_MARGIN));
+            () -> assertEquals(14.18f, startZero("forest-wake", l -> wakeHero(l, true, true, true), true, 6, 3), PIN_MARGIN));
     }
 
     @Sweep

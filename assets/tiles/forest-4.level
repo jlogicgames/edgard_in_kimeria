@@ -1,0 +1,22 @@
+property healerBeforeBoss true
+property ingredients BAT,MUSHROOM
+property coinPrice 6
+room forest-hush
+room forest-eaves
+room forest-noose
+room forest-pebble
+room forest-roots
+room forest-gorge
+room forest-midges
+room forest-warren
+room forest-pack
+room forest-logs
+room forest-hook
+room forest-combs
+room forest-scar
+room forest-spines
+room forest-wake
+room forest-pale
+room forest-watch
+room forest-flight
+room forest-boss

@@ -38,7 +38,7 @@ class BossSummonTest {
     private static final float BOSS_CENTRE = 37;
     /** The boss far right and the hero in open floor between two platforms: nothing is over his head there. */
     private static final float BOSS_X = BOSS_ROOM_X + 370, OPEN_X = BOSS_ROOM_X + 250;
-    /** The lower left platform at rest (x 2688-2720, top 240). */
+    /** The lower left platform at rest (x 224-256 of the room's map, top 240). */
     private static final float SHELTER_X = BOSS_ROOM_X + 144;
 
     @TempDir Path directory;

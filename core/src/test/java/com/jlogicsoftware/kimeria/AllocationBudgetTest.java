@@ -650,9 +650,10 @@ class AllocationBudgetTest {
     @Test void forest1ParallaxLayersAndForeground() {
         Rectangle view = new Rectangle(0, 0, 640, 360);
         Level level = harness.room("forest-1", "forest-1-mob", () -> view);
-        assertTrue(level.worldMap().foregroundGroups.stream().anyMatch(g -> g.name.equals("foreground-near-forest-1-mob")), "the measured room draws its near group too (D143)");
+        assertTrue(level.map().foregroundGroups.stream().anyMatch(g -> g.name.equals("foreground-near-forest-1-mob")), "the measured room draws its near group too (D143)");
         Rectangle room = new Rectangle(level.currentRoomBounds());
         com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.worldMap());
+        parallax.enter(level.roomMaps().get(level.currentRoomIndex())); // the room's own layers and foreground (#977)
         float originY = com.jlogicsoftware.kimeria.world.ParallaxRenderer.originY(room, view.height);
         batch.record(1 << 16); // the log is allocated once here, then only written: the probe sees no allocation
         double bytes = AllocationProbe.bytesPerFrame(i -> {
@@ -3450,7 +3451,7 @@ class AllocationBudgetTest {
         Level level = harness.roomOf("forest-1", 8, () -> view);
         level.player.position.set(ROUTE_LEVER_X - HERO_CENTRE_OFFSET_X, ROUTE_FLOOR_Y);
         harness.held.add(com.badlogic.gdx.Input.Keys.W);
-        view.set(0, 0, 640, 360); // far left of the room: the ladder and the lift are both off screen, to the right
+        view.set(ROUTE_LEVER_X - 1440, 0, 640, 360); // far left of the room (1280 px left of its edge, as the old map's x 0 was): the ladder and the lift are both off screen, to the right
         for (int i = 0; i < SELECT_FRAMES; i++) level.update(STEP);
         var fairy = level.fairy();
         com.jlogicsoftware.kimeria.entity.Entity[] last = {null};
@@ -3473,7 +3474,7 @@ class AllocationBudgetTest {
         Rectangle view = new Rectangle();
         Level level = harness.roomOf("forest-1", 8, () -> view);
         level.player.position.set(ROUTE_LEVER_X - HERO_CENTRE_OFFSET_X, ROUTE_FLOOR_Y);
-        view.set(0, 0, 640, 360);
+        view.set(ROUTE_LEVER_X - 1440, 0, 640, 360);   // far left of the route room, as the old x 0 was
         for (int i = 0; i < SELECT_FRAMES; i++) level.update(STEP);
         var fairy = level.fairy();
         var trigger = level.triggers.get(0);

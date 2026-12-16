@@ -385,7 +385,7 @@ has a foreground, except the cave side rooms.
 
 **Which maps make a level, for the tools ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).** `tools/tmx.py` (standard library) is the one place that
 knows how a level is stored, so converting a level changes its maps and no tool. `tmx.level(name)` gives `[(room, map path)]` in play order in
-both layouts: one `assets/tiles/<level>.tmx` with `Room` and `SideRoom` markers (`forest-1` to `forest-4`), or a list `assets/tiles/<level>.level` (`property <name> <value>`
+both layouts: one `assets/tiles/<level>.tmx` with `Room` and `SideRoom` markers (`forest-1`, `forest-3` and `forest-4`), or a list `assets/tiles/<level>.level` (`property <name> <value>`
 and `room <name>` lines in play order) with one `assets/tiles/<world>/<room>.tmx` per room from x 0, a cave named by the `DecoyPortal` of its room and the
 distant layers in `<world>/backdrop.tmx`. Around it: `level_names`, `level_maps`, `room_file`, `level_name(path)` (the level a map belongs to), `map_files`,
 `is_shipped`, `read` (a root that remembers its folder, which its tileset sources are relative to) and `check_layout()`, which `check_tiled_links.py` runs
