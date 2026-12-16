@@ -203,7 +203,28 @@ answers escalator vertical false running: 309.99988,224.0,32.0,16.0 quick false 
 answers escalator vertical true idle: 320.0,224.0,32.0,16.0 quick false platform true wall false active true escalator true
 answers escalator vertical true running: 320.0,214.00008,32.0,16.0 quick false platform true wall false active true escalator true
 answers falling idle: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
-answers falling later IDLE: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 0 FALLING falling true dropped false y 32.0: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 10 FALLING falling true dropped false y 32.0: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 20 FALLING falling true dropped false y 32.0: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 28 FALLING falling true dropped false y 32.0: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 29 FALLING falling true dropped false y 32.0: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 30 FALLING falling true dropped true y 32.0: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 31 FALLING falling true dropped true y 34.22222: 64.0,34.22222,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 32 FALLING falling true dropped true y 36.444443: 64.0,36.444443,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 33 FALLING falling true dropped true y 38.666664: 64.0,38.666664,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 34 FALLING falling true dropped true y 40.888885: 64.0,40.888885,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 40 FALLING falling true dropped true y 54.222214: 64.0,54.222214,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 50 FALLING falling true dropped true y 76.44443: 64.0,76.44443,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 60 FALLING falling true dropped true y 98.66664: 64.0,98.66664,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 70 FALLING falling true dropped true y 120.888855: 64.0,120.888855,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 80 FALLING falling true dropped true y 143.11111: 64.0,143.11111,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 90 FALLING falling true dropped true y 165.3334: 64.0,165.3334,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 100 FALLING falling true dropped true y 187.5557: 64.0,187.5557,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 110 FALLING falling true dropped true y 209.77798: 64.0,209.77798,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 120 FALLING falling true dropped true y 232.00027: 64.0,232.00027,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 130 FALLING falling true dropped true y 254.22256: 64.0,254.22256,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling frame 140 FALLING falling true dropped true y 276.44485: 64.0,276.44485,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling restored IDLE: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
 answers block: 8.0,16.0,32.0,48.0 quick false platform false wall false active true escalator false
 bough OwlBough trunkLeft true at 84.0,199.0 size 48.0x10.0 right true: [images/objects/trap-owl-bough.png@0.0,0.0 42a80000 43470000 42400000 41200000 colour feffffff] 00000000473abc66
 bough MagpieBough trunkLeft true at 84.0,199.0 size 48.0x10.0 right true: [images/objects/trap-magpie-bough.png@0.0,0.0 42a80000 43470000 42400000 41200000 colour feffffff] 000000001c46b8d7

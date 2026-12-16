@@ -195,8 +195,14 @@ class TrapPinsTest {
         }
         FallingPlatform p = new FallingPlatform(harness.assets(), 64, 32, 32, 16, o -> { }, warnings(false));
         lines.add("answers falling idle: " + answers(p));
-        for (int f = 0; f < 240; f++) p.update(STEP);
-        lines.add("answers falling later " + p.getState() + ": " + answers(p));
+        FallingPlatform.Snapshot fresh = p.snapshot();
+        p.collideWithActor(); // a rider steps on: it shakes, gives way, falls and is gone
+        for (int f = 0; f < 150; f++) {
+            if (f % 10 == 0 || f >= 28 && f <= 34) lines.add("answers falling frame " + f + " " + p.getState() + " falling " + p.isFalling() + " dropped " + p.hasDropped() + " y " + p.getY() + ": " + answers(p));
+            p.update(STEP);
+        }
+        p.restore(fresh); // and a room reset brings it back
+        lines.add("answers falling restored " + p.getState() + ": " + answers(p));
         lines.add("answers block: " + answers(new CollisionBlock(8, 16, 32, 48)));
         return lines;
     }
