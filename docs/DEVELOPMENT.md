@@ -872,7 +872,7 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
   side by side, JDK 17 as in the deploy workflows. The Java tests are four shard jobs `java-tests (i/4)` (`:core:test`, sweeps out, see
   "Sweeps run nightly" below) and `allocation-tests` (`:core:allocationTest` alone); the shards, the cache and the timings are in
   "Tests in CI: shards". `gates` runs `./gradlew :core:check` without the Java tests, the allocation tests, the sweeps and the gate-test tasks, on a full-history checkout
-  (`fetch-depth: 0`, so `origin/main` and the merge-base exist). `tool-tests` runs
+  (`fetch-depth: 0`, so `origin/main` and the merge-base exist). `:core:check` also runs `:web:test` (the web build's preferences and wiring, on the JVM, #977). `tool-tests` runs
   `python -m unittest discover -s tools -p 'test_*.py'`, so every tool test runs once (`test_check_contrast.py` never re-runs the shipped-art measure of `validateContrast`: it reads the placements and the tier table, keeps the boss bar, trunk soil and tile report checks that run on the shipped files, stubs `run()` for its own loops, and proves the fairy's sensitivity on `forest-1` alone); a new `test*Gate` task joins
   the `-x` list of `gates`. Both Python jobs install Pillow (which `test_forest_trap_sprites.py` needs) and numpy (the
   contrast and parallax gates); `tool-tests` also installs `glslang-tools`, the GLSL compiler of `test_shaders.py`, which

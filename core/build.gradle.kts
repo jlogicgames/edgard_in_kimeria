@@ -1,4 +1,7 @@
 val gdxVersion = project.property("gdxVersion") as String
+val junitVersion = project.property("junitVersion") as String
+val junitPlatformVersion = project.property("junitPlatformVersion") as String
+val asmVersion = project.property("asmVersion") as String
 
 dependencies {
     api("com.badlogicgames.gdx:gdx:$gdxVersion")
@@ -6,11 +9,11 @@ dependencies {
 
     testImplementation("com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion")
     testImplementation("com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testImplementation("org.junit.jupiter:junit-jupiter:$junitVersion")
     // testsupport/BrowserFloats rewrites the compiled classes to the browser's float arithmetic (#977).
-    testImplementation("org.ow2.asm:asm-commons:9.9.1")
-    testImplementation("org.ow2.asm:asm-analysis:9.9.1")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
+    testImplementation("org.ow2.asm:asm-commons:$asmVersion")
+    testImplementation("org.ow2.asm:asm-analysis:$asmVersion")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:$junitPlatformVersion")
 }
 
 sourceSets {
