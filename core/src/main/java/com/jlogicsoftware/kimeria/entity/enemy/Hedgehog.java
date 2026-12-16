@@ -74,6 +74,8 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom of the body on its back. */
     private static final float PIVOT_X = 12;
+    /** The low corners of the lying body: x from the pivot, height above its floor line (RemainsTest measures them). */
+    private static final float[] CORNERS = {-11, 1, -9, 0, 5, 0, 12, 2};
     private static final float BODY_CENTRE_ABOVE_FLOOR = 6;
     private static final int NO_SWING = -1;
     /** The load check walks the range in whole steps; this much float slack keeps its far end in. */
@@ -311,7 +313,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     }
 
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- load-time checks (D221) -----------------------------------------------------------------------------------
 

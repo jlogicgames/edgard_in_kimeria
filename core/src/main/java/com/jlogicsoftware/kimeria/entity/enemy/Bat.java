@@ -8,7 +8,7 @@ import com.jlogicsoftware.kimeria.entity.Hitbox;
 
 /**
  * Port of Dart's {@code Bat}: patrols a fixed horizontal or vertical range and never touches the ground alive. Killed, it falls
- * and lies on the floor below, a small body that rocks; over a pit nothing stays (D101, {@link FallenEnemy}).
+ * and lies on the floor below, a small body that sways; over a pit nothing stays (D101, {@link FallenEnemy}).
  */
 public class Bat extends FallenEnemy<Bat.State> {
     public enum State {IDLE, RUN, HIT}
@@ -23,13 +23,16 @@ public class Bat extends FallenEnemy<Bat.State> {
     /** The body's crumble chips: the sooty body, the scarlet finger bones and the wine membrane (bat.grid, D117). */
     private static final float[][] CHIPS = {{.165f, .078f, .094f}, {.973f, .016f, .251f}, {.424f, 0, .078f}, {.298f, .165f, .188f}};
 
+    /** The low corners of the lying body: x from its middle, height above its floor line (bat.grid `dead`; RemainsTest measures them). */
+    private static final float[] CORNERS = {-8, 0, 7, 0};
+
     public final boolean isVertical;
     private final TextureRegion deadFrame;
 
     public Bat(Assets assets, GameContext game, float x, float y, float w, float h,
                boolean isVertical, float offNeg, float offPos) {
         super(assets, game, "Bat", x, y, w, h, offNeg, offPos, State.class, State.HIT,
-            Hitbox.rect(0, BODY_Y, FRAME_SIZE, BODY_HEIGHT), CHIPS, false);
+            Hitbox.rect(0, BODY_Y, FRAME_SIZE, BODY_HEIGHT), CHIPS, CORNERS);
         deadFrame = assets.region("images/enemy/Bat.png", DEAD_CELL_X, DEAD_CELL_Y, FRAME_SIZE, FRAME_SIZE);
         this.isVertical = isVertical;
         moveDirection = 1;

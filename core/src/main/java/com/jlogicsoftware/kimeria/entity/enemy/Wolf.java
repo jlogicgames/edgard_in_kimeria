@@ -37,7 +37,7 @@ import java.util.Map;
  * answers the lunge (its jaws run low and the load check keeps {@link #HEADROOM} px of headroom over its reach).
  *
  * <p>The sword, a fireball, a stone or a torch kill it in any state; it leaves its body (D101, {@link Remains}): lying on its
- * side along the floor, which keeps its live palette (D117), twitches (a big body does not rock) when anyone comes near, is crumbled by the sword
+ * side along the floor, which keeps its live palette (D117), lies still whoever passes (soft and heavy, D291), is crumbled by the sword
  * or a stomp and burnt by a fireball or a torch; a stone flies through it (D119). Killed in its lunge, the body slides on to the lunge's end. A bite that
  * reaches the hero lands at the start of the wolf's next frame, so a hit that kills it on the same frame wins (as the spider's).
  * Its effects are {@link WolfFx}; its sprite is one strip ({@link SpriteSheets#MONSTER_WOLF}). World Y grows downward: the floor
@@ -160,9 +160,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     /** The death: the body drops in a hop this high and long. */
     private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
-    /** The body twitches when the hero's body enters its box grown this many px left and right (D101): a 1 px shudder for this long. */
-    public static final float TWITCH_SECONDS = .3f;
-    private static final float TWITCH_STEP = .05f, TWITCH_PIXELS = 1;
     /** A wolf whose floor line is more than this many px above its leg's floor is in the air (a leap, not a stomp). */
     private static final float OFF_FLOOR_TOLERANCE = 2;
     private static final float BODY_CENTRE_ABOVE_FLOOR = BODY_HEIGHT / 2f;
@@ -176,7 +173,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     private final float spawnX;
     private final Rectangle boxScratch = new Rectangle(), nearScratch = new Rectangle(),
         sightScratch = new Rectangle(), jawScratch = new Rectangle(), commitScratch = new Rectangle(), pounceScratch = new Rectangle();
-    private float frameClock, senseClock, bayClock, coolClock, breathDue, warningTotal, speed, gallopClock, dustDue, twitchClock = TWITCH_SECONDS;
+    private float frameClock, senseClock, bayClock, coolClock, breathDue, warningTotal, speed, gallopClock, dustDue;
     private final Rectangle strikeScratch = new Rectangle();
     private boolean trotFrame, cooling, bitePending, bitThisLunge, bayed;
     private int lastGallopFrame;
@@ -246,8 +243,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     public boolean isCooling() { return cooling; }
     /** Where the wind-up's line ends (the body's x then): valid from the commit to the end of the lunge. */
     public float lungeTargetX() { return lungeToX; }
-    /** The twitch of the body, in px: 0 at rest and outside its {@link #TWITCH_SECONDS}. */
-    public float twitch() { return current == State.DEAD && twitchClock < TWITCH_SECONDS ? twitchOffset() : 0; }
 
     @Override public float centreX() { return position.x + PIVOT_X; }
     /** The jaw box's front edge, facing the way it faces: the muzzle. */
@@ -283,7 +278,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         lastGallopFrame = swingCount = 0;
         heroLeg = leg;
         recoverFor = RECOVER_SECONDS;
-        twitchClock = TWITCH_SECONDS;
         enter(State.TROT);
     }
 
@@ -1051,7 +1045,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         velocity.y = 0;
         startBody();
         bitePending = false;
-        twitchClock = TWITCH_SECONDS;
         speed = 0;
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
@@ -1082,8 +1075,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         if (ground != null && solidAt(position.x)) { position.x = was; slideLeft = 0; }
     }
 
-    private float twitchOffset() { return (((int) (twitchClock / TWITCH_STEP)) & 1) == 0 ? TWITCH_PIXELS : -TWITCH_PIXELS; }
-
     @Override
     protected void drawPoof() {
         float floor = floorY();
@@ -1091,9 +1082,8 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     }
 
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
-    /** A big body twitches; an actor's arrival starts it, and it runs its {@link #TWITCH_SECONDS} out. */
-    @Override protected void react(float direction) { twitchClock = 0; }
-    @Override protected void rest(float dt) { if (twitchClock < TWITCH_SECONDS) twitchClock += dt; }
+    /** A soft, heavy body: nobody passing moves it (D291). */
+    @Override protected void react(float direction) { }
 
     // ---- drawing -------------------------------------------------------------------------------------------------------
 
@@ -1134,12 +1124,12 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         else batch.draw(frame, x + SIDES * PIVOT_X, y, -FRAME_WIDTH, FRAME_HEIGHT);
     }
 
-    /** The body's draw: the drop and the twitch (the fade into the body sheet and the burn's tint are {@link BodyEnemy#renderBody}'s). */
+    /** The body's draw: the drop (the fade into the body sheet and the burn's tint are {@link BodyEnemy#renderBody}'s). */
     @Override
     protected void drawBody(Batch batch, TextureRegion frame) {
-        float shift = twitch(), y = position.y - flipLift(FLIP_SECONDS, FLIP_LIFT);
-        if (facingRight) batch.draw(frame, position.x + shift, y, FRAME_WIDTH, FRAME_HEIGHT);
-        else batch.draw(frame, position.x + SIDES * PIVOT_X + shift, y, -FRAME_WIDTH, FRAME_HEIGHT);
+        float y = position.y - flipLift(FLIP_SECONDS, FLIP_LIFT);
+        if (facingRight) batch.draw(frame, position.x, y, FRAME_WIDTH, FRAME_HEIGHT);
+        else batch.draw(frame, position.x + SIDES * PIVOT_X, y, -FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     // ---- load-time checks (D115, D158) ---------------------------------------------------------------------------------

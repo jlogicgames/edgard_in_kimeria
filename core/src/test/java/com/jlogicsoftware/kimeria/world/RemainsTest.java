@@ -3,9 +3,12 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.Sway;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.BodyEnemy;
 import com.jlogicsoftware.kimeria.effects.KimeriaParticleSystem;
+import com.jlogicsoftware.kimeria.testsupport.DrawLog;
+import com.jlogicsoftware.kimeria.testsupport.DrawnPixels;
 import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
@@ -16,6 +19,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.Remains;
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
+import com.jlogicsoftware.kimeria.entity.enemy.RemainsEnemy;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
@@ -44,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The gate of D101 (monster bodies): every monster that leaves a body ({@link Remains}) is listed here and, through the real
  * {@code Level}, keeps the rule. Its body lies where it was killed quietly and counts as defeated; its pose differs from every
- * live frame (the readability guarantee); any actor passing rocks it (D119); the sword and a stomp crumble it, a fireball or a torch burns it (and flies on), a stone passes through;
+ * live frame (the readability guarantee); any actor passing sways it (D119, D291), the wolf's apart; the sword and a stomp crumble it, a fireball or a torch burns it (and flies on), a stone passes through;
  * it outlives neither a room reset nor a passed room. A burst or blast leaves nothing. A new {@code Remains} class that is not
  * listed in {@link #CASES} fails {@link #everyMonsterThatLeavesABodyIsCoveredHere()}.
  */
@@ -66,7 +70,7 @@ class RemainsTest {
 
     /**
      * One monster that leaves a body: its test map, how to find it, where its art is, and how its body reacts to the hero
-     * passing (a small body rocks; a big one twitches), read as a size that is 0 at rest. Frames are counted along the rows of
+     * passing (a small body rocks; a mob's twitches; the wolf's lies still, D291), read as a size that is 0 at rest. Frames are counted along the rows of
      * a sheet; {@code bodyFrame} is the dead frame in {@code sheet}, {@code lastingFrame} the same drawing as it stays, in
      * {@code bodySheet} (a strip of its own since D101's fade, or the monster's own sheet).
      */
@@ -96,10 +100,10 @@ class RemainsTest {
         // The owl's frames 0 to 8 are its live poses (shut, lids, open, the head turned, the dive and the fall); frame 9 is the body, one wing spread, eyes shut.
         Map.entry("Owl", new Case("owl-test", RemainsTest::owl, "assets/images/objects/monster-owl.png", 32, 32,
             new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-owl-body.png", 0, b -> ((Owl) b).rockAngle())),
-        // The wolf's body lies on its side along the floor (frame 16, after its 16 live poses, 0 to 15): a big body twitches, 1 px, and never rocks.
+        // The wolf's body lies on its side along the floor (frame 16, after its 16 live poses, 0 to 15): a soft, heavy body nobody moves (D291).
         Map.entry("Wolf", new Case("wolf-test", RemainsTest::wolf, "assets/images/objects/monster-wolf.png", 48, 24,
             new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}, 16, "assets/images/objects/monster-wolf-body.png",
-            0, b -> ((Wolf) b).twitch())),
+            0, b -> ((Wolf) b).rockAngle())),
         // #478: the bat's body is its own cell (4, 4) of its 5-frame-wide sheet; its live frames are the flaps (rows 0 to 3).
         Map.entry("Bat", new Case("bat-test", level -> first(level, Bat.class), BAT_SHEET, 16, 16,
             new int[]{0, 1, 2, 3, 5, 10, 11, 12, 13, 15}, 24, BAT_SHEET, 24, b -> ((Bat) b).rockAngle())),
@@ -255,7 +259,8 @@ class RemainsTest {
             level.player.position.set(box.x - HeroBody.RIGHT + 2, box.y + box.height - 48);   // the hero's body just touching it
             float max = 0;
             for (int f = 0; f < ROCK_FRAMES; f++) { frames(level, 1); max = Math.max(max, Math.abs((float) c.reaction().applyAsDouble(body))); }
-            assertTrue(max > 0, "it reacts to the hero passing");
+            if (body instanceof Wolf) assertEquals(0, max, 0f, "the wolf's body lies still (D291)");
+            else assertTrue(max > 0, "it reacts to the hero passing");
         }
     }
 
@@ -420,7 +425,7 @@ class RemainsTest {
         float from = bat.position.y;
         frames(level, 6);
         assertTrue(bat.position.y > from, "it falls");
-        assertEquals(0, bat.rockAngle(), "nothing rocks in the air");
+        assertEquals(0, bat.rockAngle(), "nothing moves it: nobody is near");
         frames(level, SETTLE_FRAMES);
         assertTrue(bat.isRemains());
         assertEquals(320, bat.floorY(), .5f);
@@ -498,6 +503,140 @@ class RemainsTest {
             }
         }
         assertTrue(twitched, "the hero beside it moves the body once it lies");
+    }
+
+    // ---- one sway for every body (#1055, D291) ----------------------------------------------------------------------------
+
+    /** A monster of the case killed high over its floor, the hero far away: it falls for a good while, whatever it is. */
+    private RemainsEnemy<?> falling(Case c, Level level) {
+        RemainsEnemy<?> m = (RemainsEnemy<?>) c.find().apply(level);
+        level.player.position.set(32, level.player.position.y);
+        if (m instanceof Bat || m instanceof Owl || m instanceof Magpie || m instanceof FlyingBeetle) { m.collidedWithActor(true); frames(level, 3); return m; }
+        m.collidedWithActor(true);
+        m.position.y -= 80;
+        m.setOnGround(false);
+        frames(level, 3);
+        return m;
+    }
+
+    private static void assertInTheAir(String name, Remains body) {
+        Rectangle box = body.remainsInto(new Rectangle());
+        assertTrue(box.y + box.height < 320 - 4, name + ": still falling, its bottom at " + (box.y + box.height));
+    }
+
+    @Test void aPasserSwaysAFallingBodyTheSameForEveryMonsterButTheWolfs() {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) {
+            String name = entry.getKey();
+            for (int direction : new int[]{1, -1}) {
+                Level level = harness.roomOf(entry.getValue().map(), 0);
+                RemainsEnemy<?> body = falling(entry.getValue(), level);
+                float first = 0;
+                for (int f = 0; f < 8; f++) {
+                    Rectangle box = body.remainsInto(new Rectangle());
+                    level.player.position.set(box.x + box.width / 2 - HeroBody.CENTRE, box.y + box.height / 2 - 30);   // beside it all the way down
+                    level.player.velocity.set(120 * direction, 0);
+                    frames(level, 1);
+                    if (body.isRemoved()) break;
+                    if (f < 3) assertInTheAir(name, body);
+                    if (first == 0) first = body.rockAngle();
+                }
+                if (name.equals("Wolf") || name.endsWith("Mob")) assertEquals(0, first, 0f, name + ": no sway");
+                else assertTrue(first * direction > 1, name + ": pushed the way the hero goes, " + direction + ", by " + first);
+            }
+        }
+    }
+
+    @Test void aStompTheSwordAndAFireFinishABodyInTheAirForEveryMonster() {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) for (String how : new String[]{"stomp", "sword", "fire"}) {
+            String name = entry.getKey() + ", " + how;
+            Level level = harness.roomOf(entry.getValue().map(), 0);
+            RemainsEnemy<?> body = falling(entry.getValue(), level);
+            assertInTheAir(name, body);
+            assertTrue(body.isRemains(), name + ": a body from the kill on");
+            switch (how) {
+                case "stomp" -> {
+                    Rectangle box = body.remainsInto(new Rectangle());
+                    level.player.position.set(box.x + box.width / 2 - HeroBody.CENTRE, box.y - 48 - 1);
+                    level.player.velocity.set(0, 300);
+                    for (int f = 0; f < 6 && !body.isRemoved(); f++) frames(level, 1);
+                    assertTrue(level.player.velocity.y < 0, name + ": with the bounce");
+                }
+                case "sword" -> body.hitBySword();
+                default -> {
+                    body.burnUp();
+                    assertFalse(body.isRemains(), name + ": it burns");
+                    frames(level, (int) Math.ceil(RemainsEnemy.BURN_SECONDS / STEP) + 1);
+                }
+            }
+            assertTrue(body.isRemoved(), name + ": gone");
+        }
+    }
+
+    /** A falling bird is reached in the box it stood in, and in the smaller, wider one of its lying pose once it has landed (D291). */
+    @Test void aFallingBirdIsReachedInItsStandingBox() {
+        for (String name : new String[]{"Owl", "Magpie"}) {
+            Level level = harness.roomOf(CASES.get(name).map(), 0);
+            RemainsEnemy<?> bird = falling(CASES.get(name), level);
+            Rectangle air = bird.remainsInto(new Rectangle());
+            frames(level, 2 * SETTLE_FRAMES);
+            Rectangle lying = bird.remainsInto(new Rectangle());
+            boolean owl = name.equals("Owl");
+            assertEquals(owl ? "24 x 28, then 30 x 15" : "20 x 19, then 24 x 10", String.format(java.util.Locale.ROOT, "%.0f x %.0f, then %.0f x %.0f",
+                air.width, air.height, lying.width, lying.height), name);
+        }
+    }
+
+    /** A monster passing pushes a body the way it flies, not always one way (the review of #1061, its fault 6). */
+    @Test void aPassingMonsterPushesABodyTheWayItHeads() {
+        for (String name : new String[]{"Bat", "Beetle", "Owl"}) for (int direction : new int[]{1, -1}) {
+            Case c = CASES.get(name);
+            Level level = harness.roomOf(c.map(), 0);
+            RemainsEnemy<?> body = (RemainsEnemy<?>) body(c, level);
+            frames(level, SETTLE_FRAMES);
+            Rectangle box = body.remainsInto(new Rectangle());
+            Bat flying = new Bat(harness.assets(), harness.game(), box.x + box.width / 2 - 8 - 48 * direction, box.y, 16, 16, false, direction < 0 ? 6 : 0, direction < 0 ? 0 : 6);   // it turns at once at the end it starts on
+            flying.setPlayer(level.player);
+            flying.setRoom(level.ground, level.fx);
+            level.objects.add(flying);
+            float first = 0;
+            for (int f = 0; f < SETTLE_FRAMES && first == 0; f++) { frames(level, 1); first = body.rockAngle(); }
+            assertEquals(direction, Math.signum(first), 0f, name + ": pushed the way the bat flies");
+        }
+    }
+
+    /**
+     * The joint with the floor (D291): at every angle up to the cap, facing either way, the lowest drawn pixel of a swaying body is on the floor line,
+     * never under it and never over it, so the body rolls on its low corner. The corners are typed per monster ({@code CORNERS}); this measures them on
+     * the shipped sheets. At rest the frame is drawn upright on whole px.
+     */
+    @Test void aSwayingBodyRollsOnItsLowCornerAndNeverSinksIntoTheFloor() throws ReflectiveOperationException {
+        var angle = Sway.class.getDeclaredField("angle");
+        angle.setAccessible(true);
+        var swing = RemainsEnemy.class.getDeclaredField("swing");
+        swing.setAccessible(true);
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) for (boolean right : new boolean[]{true, false}) {
+            Case c = entry.getValue();
+            Level level = harness.roomOf(c.map(), 0);
+            Enemy<?> monster = c.find().apply(level);
+            RemainsEnemy<?> body = (RemainsEnemy<?>) body(c, level);
+            frames(level, 2 * SETTLE_FRAMES);
+            body.facingRight = right;
+            String name = entry.getKey() + " facing " + (right ? "right" : "left");
+            DrawLog log = new DrawLog();
+            body.render(log);
+            assertEquals(0, log.lastPlace.m01, 0f, name + ": upright at rest");
+            assertEquals(body.position.y, log.lastPlace.m12, 0f, name + ": not lifted at rest");
+            assertEquals(body.floorY(), new DrawnPixels(log, c.frameWidth(), c.frameHeight()).bottom, .001f, name + ": on the floor at rest");
+            if (monster instanceof Wolf || monster instanceof RedMob || monster instanceof YellowMob) continue;
+            for (float a = -Sway.MAX_DEGREES; a <= Sway.MAX_DEGREES; a += .5f) {
+                angle.setFloat(swing.get(body), a);
+                body.render(log);
+                DrawnPixels drawn = new DrawnPixels(log, c.frameWidth(), c.frameHeight());
+                assertEquals(body.floorY(), drawn.bottom, .1f, name + " at " + a + " degrees: its lowest corner on the floor line");
+                Rectangle frame = new Rectangle(right ? body.position.x : body.position.x + 2 * (monster.hitbox.offsetX + monster.hitbox.width / 2) - c.frameWidth(), body.position.y, c.frameWidth(), c.frameHeight());
+                assertTrue(drawn.left >= frame.x - 12 && drawn.right <= frame.x + frame.width + 12 && drawn.top >= frame.y - 12, name + " at " + a + ": within its frame grown by 12 px");
+            }
+        }
     }
 
     @Test void aFlyingBatRocksABodyItPasses() {

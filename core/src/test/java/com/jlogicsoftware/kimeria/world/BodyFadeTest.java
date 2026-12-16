@@ -68,12 +68,12 @@ class BodyFadeTest {
         if (!m.isRemoved()) m.render(log);
     }
 
-    /** Runs until the fade has run for {@code age} frames: from the kill, or for a bird from its landing (the first frame it is a body). */
+    /** Runs until the fade has run for {@code age} frames: from the kill, or for a bird from its landing (a body from the kill on, D291, it starts to fade on the floor). */
     private void runUntilAge(Mon mon, Level level, Enemy<?> m, int age) {
         int landed = -1;
         for (int f = 1; f <= 400; f++) {
             frame(level, m);
-            if (landed < 0 && ((Remains) m).isRemains()) landed = f;
+            if (landed < 0 && m.isOnGround()) landed = f;
             if ((mon.bird() ? landed < 0 ? 0 : f - landed + 1 : f) >= age) return;
         }
         fail(mon.name() + " never reached age " + age);
@@ -86,7 +86,7 @@ class BodyFadeTest {
             int landed = -1;
             for (int f = 1; f <= 400; f++) {
                 frame(level, m);
-                if (landed < 0 && m.isRemains()) landed = f;
+                if (landed < 0 && m.isOnGround()) landed = f;
                 int age = mon.bird() ? (landed < 0 ? 0 : f - landed + 1) : f;
                 if (age > 90) break;
                 float want = mon.bird() && landed < 0 ? 0 : fadeAt(age * STEP);
@@ -104,8 +104,8 @@ class BodyFadeTest {
             Level level = killed(mon);
             BodyEnemy<?> m = (BodyEnemy<?>) mon.find(level);
             int fell = 0;
-            for (int f = 1; f <= 200 && !m.isRemains(); f++) { frame(level, m); fell++; assertEquals(0f, m.bodyFade(), 0f, mon.name() + " frame " + f + ": nothing fades while it falls"); }
-            assertTrue(m.isRemains() && fell >= 2, mon.name() + ": it lands after falling for a few frames (" + fell + ")");
+            for (int f = 1; f <= 200 && !m.isOnGround(); f++) { frame(level, m); fell++; assertEquals(0f, m.bodyFade(), 0f, mon.name() + " frame " + f + ": nothing fades while it falls"); }
+            assertTrue(m.isOnGround() && fell >= 2, mon.name() + ": it lands after falling for a few frames (" + fell + ")");
             assertEquals(0f, m.bodyFade(), 0f, mon.name() + ": at the landing the fade is at 0");
             for (int f = 0; f < (int) Math.ceil(DELAY / STEP) - 1; f++) { frame(level, m); assertEquals(0f, m.bodyFade(), 1e-6f, mon.name() + ": and it holds for .3 s from the landing"); }
         }
@@ -137,7 +137,7 @@ class BodyFadeTest {
         for (Mon mon : MONSTERS) {
             Level level = killed(mon);
             BodyEnemy<?> m = (BodyEnemy<?>) mon.find(level);
-            for (int f = 0; f < 3 || !m.isRemains(); f++) frame(level, m);   // a bird burns only once it has landed
+            for (int f = 0; f < 3; f++) frame(level, m);   // a bird is still in the air here, and burns there too (D291)
             m.burnUp();
             frame(level, m);
             assertEquals(charAt(STEP), log.darkest, 2e-3f, mon.name() + ": the first frame of a burn is nearly white");

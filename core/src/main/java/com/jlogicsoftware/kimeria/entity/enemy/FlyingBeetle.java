@@ -118,6 +118,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private static final float PIT_CHIP_FALL = 64;
     /** The pivot, in the 40x32 frame facing right: the middle of the bottom row of the upturned body. */
     private static final float PIVOT_X = 19;
+    /** The low corners of the lying body: x from the pivot, height above its floor line (RemainsTest measures them). */
+    private static final float[] CORNERS = {-19, 0, 10, 0};
 
     static final String NOTICE_SOUND = "flying_beetle_notice", WINDUP_SOUND = "flying_beetle_windup",
         WINDUP_LONG_SOUND = "flying_beetle_windup_long", DIVE_SOUND = "flying_beetle_dive";
@@ -586,8 +588,6 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     }
 
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
-    /** Still falling: the body takes a stomp, but nothing rocks it in the air. */
-    @Override protected boolean rocks() { return isOnGround(); }
 
     /** The frame index drawn now. */
     int frameIndex() {
@@ -630,7 +630,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
      * batch colour put back are {@link BodyEnemy#renderBody}'s. Nothing allocates.
      */
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, 0); }
 
     /**
      * The load checks (D145, D146), on the 40x32 monster whatever the object's size, all along its route: its range inside the

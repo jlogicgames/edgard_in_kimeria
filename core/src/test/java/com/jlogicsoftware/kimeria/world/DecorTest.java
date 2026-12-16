@@ -5,6 +5,7 @@ import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.entity.Collidable;
+import com.jlogicsoftware.kimeria.entity.Sway;
 import com.jlogicsoftware.kimeria.entity.items.Actionable;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.objects.Decor;
@@ -12,6 +13,8 @@ import com.jlogicsoftware.kimeria.entity.objects.FalseHoneyFungus;
 import com.jlogicsoftware.kimeria.entity.objects.FungusTrap;
 import com.jlogicsoftware.kimeria.entity.objects.HoneyFungus;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.DrawLog;
+import com.jlogicsoftware.kimeria.testsupport.DrawnPixels;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import org.junit.jupiter.api.AfterEach;
@@ -32,6 +35,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class DecorTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
+    /** The pieces of a swaying flower are looked at from 2 to this many screen px a game px: a phone's to a large window's picture. */
+    private static final int PICTURE_SCALE = 4;
     /** Bushes authored per shipped map (docs/ART_DIRECTION.md, placement table). */
     private static final Map<String, Integer> BUSHES = Map.of("forest-0", 12, "forest-1", 4, "forest-2", 10, "forest-3", 0, "forest-4", 1);
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -79,7 +84,7 @@ class DecorTest {
         d.notice(hero(110), 100);
         assertTrue(d.playing());
         assertEquals(1, d.frameIndex());
-        // Noticing again while playing must not restart: the animation reaches its end on schedule (3 frames at 10 fps).
+        // Noticing again while playing must not restart: the animation reaches its end on schedule (3 frames of 0.25 s, D291).
         List<Integer> seen = new ArrayList<>(List.of(1));
         int frames = 0;
         while (d.playing() && frames < 60) {
@@ -89,7 +94,7 @@ class DecorTest {
             if (d.playing() && seen.get(seen.size() - 1) != d.frameIndex()) seen.add(d.frameIndex());
         }
         assertEquals(List.of(1, 2, 3), seen, "brush1, brush2, settle");
-        assertEquals(Math.round(3 / Decor.FPS / STEP), frames, 1, "0.3 s in total, not stretched by the repeated notices");
+        assertEquals(45, frames, 1, "0.75 s in total, not stretched by the repeated notices");
         assertEquals(0, d.frameIndex(), "back to the rest frame");
         // The hero is still walking through it, so it starts again, but only now that it has finished.
         d.notice(hero(110), 100);
@@ -157,6 +162,27 @@ class DecorTest {
         assertTrue(starts <= 2, "a pass of about a second restarts at most once, only after finishing");
     }
 
+    /** The bush never rotates (author, 2026-12-15, D291): whoever passes, its draw is an upright frame on the floor line, each brush frame held 0.25 s. */
+    @Test void theBushNeverRotatesAndHoldsEachBrushFrameForAQuarterOfASecond() {
+        for (boolean left : new boolean[] {false, true}) {
+            Decor d = bush();
+            DrawLog log = new DrawLog();
+            int[] held = new int[Decor.FRAMES];
+            d.notice(hero(110), left ? -100 : 100);
+            for (int f = 0; f < 60; f++) {
+                d.render(log);
+                assertEquals(0, log.lastPlace.m01, 0f, "upright");
+                assertEquals(0, log.lastPlace.m10, 0f, "upright");
+                assertEquals(FLOOR_LINE, new DrawnPixels(log, 32, 24).bottom, 0f, "on the floor line");
+                assertEquals(0, d.swayAngle(), 0f);
+                held[d.frameIndex()]++;
+                d.update(STEP);
+            }
+            for (int i = 1; i < Decor.FRAMES; i++) assertEquals(15, held[i], 1, "frame " + i);
+            assertFalse(d.playing(), "still again");
+        }
+    }
+
     @Test void everyShippedBushStandsOnAFloorHasNoCollisionAndIsNotAnObject() {
         assertFalse(Collidable.class.isAssignableFrom(Decor.class) || Actionable.class.isAssignableFrom(Decor.class),
             "a Decor object is neither collidable nor actionable");
@@ -202,7 +228,7 @@ class DecorTest {
         assertEquals(0, level.decor.get(0).frameIndex());
     }
 
-    // ---- The flower decoys (#833, #840, D202): the four flower kinds, bright and harmless, brush like the bush and are rare ----
+    // ---- The flower decoys (#833, #840, D202): the four flower kinds, bright and harmless, sway when someone passes (#1055, D291) and are rare ----
 
     /** Flower objects authored per shipped map, all four kinds together (docs/ART_DIRECTION.md, "The flower decoy"): 6 in the whole forest (#946 took the one of forest-1-escalators: a pit stands there). */
     private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 4, "forest-1", 2, "forest-2", 0, "forest-3", 0);
@@ -222,12 +248,14 @@ class DecorTest {
     private Decor flowers() { return new Decor(harness.assets(), "flowers", 100, FLOOR_LINE - FLOWERS_HEIGHT, FLOWERS_WIDTH, FLOWERS_HEIGHT, false); }
 
     /** A flower of `kind` at x 100 standing on the floor line with its own sheet's size. */
-    private Decor flower(String kind) {
+    private Decor flower(String kind) { return flower(kind, false); }
+
+    private Decor flower(String kind, boolean mirror) {
         float[] size = FLOWER_KINDS.get(kind);
-        return new Decor(harness.assets(), kind, 100, FLOOR_LINE - size[1], size[0], size[1], false);
+        return new Decor(harness.assets(), kind, 100, FLOOR_LINE - size[1], size[0], size[1], mirror);
     }
 
-    @Test void everyFlowerKindBrushesIsNotStillShowsFrameZeroAtRestAndStandsOnItsBottomEdge() {
+    @Test void everyFlowerKindSwaysIsNotStillShowsFrameZeroAndStandsExactlyAtRestWithoutAPasser() {
         assertEquals(java.util.Set.of("flowers", "flower-one", "flower-tall", "flower-two"), FLOWER_KINDS.keySet());
         for (String kind : FLOWER_KINDS.keySet()) {
             Decor d = flower(kind);
@@ -235,75 +263,136 @@ class DecorTest {
             assertFalse(d.isStill(), kind + ": not the static look-alike");
             assertFalse(Decor.isStillKind(kind), kind);
             assertFalse(d.behindTiles(), kind);
-            assertEquals(Decor.FRAMES, d.frameCount(), kind);
-            for (int i = 0; i < 120; i++) { d.update(STEP); assertFalse(d.playing(), kind); assertEquals(0, d.frameIndex(), kind + ": frame 0 with no hero"); }
+            assertEquals(1, d.frameCount(), kind + ": its rest frame is the one that sways, the brush frames of its sheet are not played");
+            for (int i = 0; i < 120; i++) {
+                d.update(STEP);
+                assertFalse(d.playing(), kind);
+                assertEquals(0, d.swayAngle(), 0f, kind + ": no motion with no hero");
+            }
+            for (boolean mirror : new boolean[] {false, true}) assertRestPose(kind, flower(kind, mirror), mirror);
             d.notice(hero(100), 100);
             assertTrue(d.playing(), kind + ": a hero walking through it brushes it");
-            for (boolean left : new boolean[] {false, true}) {
-                Decor lean = flower(kind);
-                lean.notice(hero(100), left ? -100 : 100);
-                com.jlogicsoftware.kimeria.testsupport.NoopBatch batch = new com.jlogicsoftware.kimeria.testsupport.NoopBatch();
-                batch.record(1);
-                lean.render(batch);
-                float w = FLOWER_KINDS.get(kind)[0], h = FLOWER_KINDS.get(kind)[1];
-                assertEquals(left ? -w : w, batch.drawnWidth(0), kind + ": a strip drawn leaning right is flipped to lean left");
-                assertEquals(FLOOR_LINE, batch.drawnY(0) + batch.drawnHeight(0), 0.01f, kind + " stands on its bottom edge, the floor line (Y grows downward)");
-                assertEquals(h, batch.drawnHeight(0), kind);
-            }
         }
     }
 
-    @Test void theFlowersBrushLikeTheBushButAreNotStillAndNeverMoveAtRest() {
+    /** The rest pose exact: the frame's px on whole px of the world, upright, on the floor line; `mirror` turns it about its own middle. */
+    private void assertRestPose(String kind, Decor d, boolean mirror) {
+        DrawLog log = new DrawLog();
+        d.render(log);
+        float w = FLOWER_KINDS.get(kind)[0], h = FLOWER_KINDS.get(kind)[1];
+        var at = log.lastPlace;
+        assertArrayEquals(new float[] {mirror ? -1 : 1, 0, mirror ? 100 + w : 100, 0, 1, FLOOR_LINE - h}, new float[] {at.m00, at.m01 + 0f, at.m02, at.m10 + 0f, at.m11, at.m12}, 0f, kind);
+        assertEquals(0, ((HeadlessLevelHarness.CellRegion) log.lastRegion).sheetX, 0f, kind + ": the rest frame");
+    }
+
+    @Test void theFlowersAreNotStillAndNeverMoveAtRest() {
         Decor d = flowers();
         assertTrue(d.brushes());
         assertFalse(d.isStill(), "the flowers are not the static look-alike: they react to the hero");
         assertFalse(Decor.isStillKind("flowers"));
         assertFalse(d.behindTiles());
-        assertEquals(Decor.FRAMES, d.frameCount());
         // Never glows or pulses at rest: with no hero near, frame 0 for as long as the game runs.
         for (int i = 0; i < 600; i++) {
             d.update(STEP);
             assertFalse(d.playing());
-            assertEquals(0, d.frameIndex(), "the flowers do not animate at rest");
+            assertEquals(0, d.swayAngle(), 0f, "the flowers do not move at rest");
         }
         for (int i = 0; i < 60; i++) { d.notice(new Rectangle(400, 300, HeroBody.W, HeroBody.H), 100); d.update(STEP); }
         assertFalse(d.playing(), "a hero far away starts nothing");
         assertEquals(0, d.frameIndex());
     }
 
-    @Test void aHeroWalkingThroughTheFlowersStartsTheBrushOnceAndItRestartsOnlyWhenFinished() {
-        Decor d = flowers();
-        d.notice(hero(110), 100);
-        assertTrue(d.playing());
-        assertEquals(1, d.frameIndex());
-        List<Integer> seen = new ArrayList<>(List.of(1));
-        int frames = 0;
-        while (d.playing() && frames < 60) {
-            d.notice(hero(110), 100);
-            d.update(STEP);
-            frames++;
-            if (d.playing() && seen.get(seen.size() - 1) != d.frameIndex()) seen.add(d.frameIndex());
+    /** One push per arrival (D291): a hero who stays inside adds nothing, one who comes back adds to the swing still under way, the bush's rule apart. */
+    @Test void aHeroWalkingThroughAFlowerPushesItOncePerArrivalAndItSettlesExactly() {
+        for (String kind : FLOWER_KINDS.keySet()) {
+            Decor once = flower(kind), inside = flower(kind), back = flower(kind);
+            float peakOnce = 0, peakBack = 0;
+            int frames = 0;
+            for (int f = 0; f < 300; f++) {
+                if (f == 0) once.notice(hero(100), 100);
+                if (f < 40) inside.notice(hero(100), 100);
+                if (f == 0 || f == 33) back.notice(hero(100), 100);   // 33 frames: one whole swing later, so the pushes add up
+                once.update(STEP); inside.update(STEP); back.update(STEP);
+                assertEquals(once.swayAngle(), inside.swayAngle(), 0f, kind + ": staying inside pushes it no more");
+                peakOnce = Math.max(peakOnce, once.swayAngle());
+                peakBack = Math.max(peakBack, back.swayAngle());
+                if (once.playing()) frames = f + 1;
+            }
+            float share = kind.equals("flower-one") || kind.equals("flower-tall") ? 1 : .6f;
+            assertEquals(24.9f * share, peakOnce, .3f, kind + ": the first peak");
+            assertEquals(3.5f, frames * STEP, .35f, kind + ": seconds to rest");
+            assertTrue(peakBack > peakOnce * 1.2f && peakBack <= Sway.MAX_DEGREES * share, kind + ": a second pass adds, up to the cap: " + peakBack);
+            assertEquals(0, once.swayAngle(), 0f, kind + ": exactly at rest again");
+            assertRestPose(kind, once, false);
+            Decor standing = flower(kind);
+            standing.notice(hero(100), 0);
+            standing.update(STEP);
+            assertFalse(standing.playing(), kind + ": a standing hero does not move it");
         }
-        assertEquals(List.of(1, 2, 3), seen, "brush1, brush2, settle");
-        assertEquals(Math.round(3 / Decor.FPS / STEP), frames, 1, "0.3 s in total, not stretched by the repeated notices");
-        assertEquals(0, d.frameIndex(), "back to the rest frame");
-        d.notice(hero(110), 100);
-        assertTrue(d.playing(), "still walking through it: it starts again, but only now that it has finished");
-        Decor standing = flowers();
-        standing.notice(hero(110), 0);
-        assertFalse(standing.playing(), "a standing hero does not brush it");
     }
 
-    @Test void theFlowersLeanTheWayTheHeroIsHeading() {
-        for (boolean left : new boolean[] {false, true}) {
-            Decor d = flowers();
-            d.notice(hero(110), left ? -100 : 100);
-            com.jlogicsoftware.kimeria.testsupport.NoopBatch batch = new com.jlogicsoftware.kimeria.testsupport.NoopBatch();
-            batch.record(1);
-            d.render(batch);
-            assertEquals(left ? -FLOWERS_WIDTH : FLOWERS_WIDTH, batch.drawnWidth(0), "a strip drawn leaning right is flipped to lean left");
-            assertEquals(FLOOR_LINE, batch.drawnY(0) + batch.drawnHeight(0), 0.01f, "the clump stands on its bottom edge, the floor line (Y grows downward)");
+    @Test void theFlowersLeanTheWayTheHeroIsHeadingAlsoMirrored() {
+        for (String kind : FLOWER_KINDS.keySet()) for (boolean mirror : new boolean[] {false, true}) for (boolean left : new boolean[] {false, true}) {
+            float w = FLOWER_KINDS.get(kind)[0], h = FLOWER_KINDS.get(kind)[1];
+            Decor d = flower(kind, mirror);
+            DrawLog log = new DrawLog();
+            d.notice(hero(100), left ? -100 : 100);
+            for (int f = 0; f < 8; f++) d.update(STEP);   // the first peak, after about a quarter of a swing
+            d.render(log);
+            float top = log.lastPlace.m00 * w / 2 + log.lastPlace.m02 - (100 + w / 2);   // where the middle of the frame's top edge went
+            float want = h * .42f * (kind.equals("flower-one") || kind.equals("flower-tall") ? 1 : .61f);
+            assertEquals(left ? -want : want, top, 1f, kind + " mirror " + mirror + ": its top goes " + want + " px the way the hero heads");
         }
+    }
+
+    /**
+     * Over the whole swing, at every angle up to the cap either way, mirrored or not (D291): a flower stays in the pieces it has at rest, its roots go at
+     * most 1 px under the floor line, and it stays within 12 px of its frame, so the 48 px it keeps from lethal objects and standing places hold.
+     */
+    @Test void aSwayingFlowerKeepsItsPetalsItsRootsAndItsPlace() throws Exception {
+        var angle = Sway.class.getDeclaredField("angle");
+        angle.setAccessible(true);
+        var sway = Decor.class.getDeclaredField("sway");
+        sway.setAccessible(true);
+        for (String kind : FLOWER_KINDS.keySet()) for (boolean mirror : new boolean[] {false, true}) {
+            int w = (int) FLOWER_KINDS.get(kind)[0], h = (int) FLOWER_KINDS.get(kind)[1];
+            Decor d = flower(kind, mirror);
+            DrawLog log = new DrawLog();
+            float cap = Sway.MAX_DEGREES * (kind.equals("flower-one") || kind.equals("flower-tall") ? 1 : Decor.WIDE_SWAY);
+            for (float a = -cap; a <= cap; a += .25f) {
+                angle.setFloat(sway.get(d), a);
+                d.render(log);
+                DrawnPixels p = new DrawnPixels(log, w, h);
+                String label = kind + " mirror " + mirror + " at " + a;
+                for (int scale = 2; scale <= PICTURE_SCALE; scale++) assertTrue(p.holdsTogether(scale), label + ": a petal or leaf comes loose at " + scale + " screen px a game px");
+                assertTrue(p.bottom <= FLOOR_LINE + 1, label + ": roots at " + p.bottom);
+                assertTrue(p.left >= 100 - 12 && p.right <= 100 + w + 12 && p.top >= FLOOR_LINE - h - 12, label + ": inside its frame grown by 12 px");
+            }
+        }
+    }
+
+    /** A monster walking through a flower sways it (D119), the way it heads, and one that stays inside pushes once. */
+    @Test void aMonsterPassingSwaysAFlowerTheWayItHeads() {
+        harness.playSounds = false;
+        Level level = harness.roomOf("beetle-test", 0);
+        Decor tall = new Decor(harness.assets(), "flower-tall", 280, 296, 12, 24, false);
+        level.decor.add(tall);
+        level.player.position.set(32, level.player.position.y);
+        int pushes = 0;
+        for (int f = 0; f < 60 * 8 && pushes == 0; f++) {
+            level.update(STEP);
+            harness.pressed.clear();
+            if (tall.playing()) {
+                pushes++;
+                float heading = 0;
+                for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.enemy.Beetle b) heading = Math.signum(b.velocity.x);
+                assertEquals(heading, Math.signum(tall.swayAngle()), 0f, "it leans the way the beetle crawls");
+            }
+        }
+        assertEquals(1, pushes, "the beetle crawling through it moved it");
+        float peak = 0;
+        for (int f = 0; f < 12; f++) { level.update(STEP); peak = Math.max(peak, Math.abs(tall.swayAngle())); }
+        assertEquals(24.9f, peak, .3f, "one push, though the slow beetle is inside for many frames");
     }
 
     /**

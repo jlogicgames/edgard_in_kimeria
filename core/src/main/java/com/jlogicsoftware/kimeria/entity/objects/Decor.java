@@ -2,27 +2,34 @@ package com.jlogicsoftware.kimeria.entity.objects;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Affine2;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.Sway;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 import java.util.Locale;
 
 /**
- * Cosmetic scenery (#239 step 4): a hand-placed sprite that plays its brush-past frames once when the hero walks
- * through it. No collision, not saved, never read by gameplay; {@code Level} draws it behind everything but the
+ * Cosmetic scenery (#239 step 4): a hand-placed sprite, some of which answer an actor walking through them. No collision, not saved, never read by gameplay; {@code Level} draws it behind everything but the
  * background. Tiled type {@code Decor}, properties {@code kind} (see {@link #KINDS}) and optional boolean {@code mirror}.
  * <p>
  * Five kinds brush: the bush (D64) and the four flower kinds (#833, #840, D202): the clump {@code flowers} and the single
  * {@code flower-one}, {@code flower-tall} and {@code flower-two}, harmless bright decoys that are rare on purpose. The flowers
- * never glow or pulse at rest (frame 0 without a hero); only a brush moves them, and each kind has its own body insets.
+ * never glow or pulse at rest; only a passer moves them, and each kind has its own body insets.
+ * <p>
+ * #1055 (D291): the bush never rotates, it plays its drawn brush frames, slowly; a flower's rest frame sways by the {@link Sway} it shares with the
+ * monsters' bodies. {@code flower-one} and {@code flower-tall} stand on one stem and turn about its foot. The clump and {@code flower-two} have
+ * roots as wide as they are: turned, these would dig into the floor on one side and hang over it on the other, so they lean instead (a shear:
+ * the floor line stays where it is, the tops go as far as the turn would take them) and take {@link #WIDE_SWAY} of the swing.
  * <p>
  * A {@code still} kind (#299) has one frame, ignores {@link #notice} and {@link #update}, and so never moves.
  * <p>
- * Frame 0 is the rest pose; frames 1.. play at {@link #FPS} and the object returns to frame 0. It restarts only when
- * finished, so it cannot flicker. Timing depends only on hero position and {@code dt}.
+ * Frame 0 is the rest pose; the bush's frames 1.. play at {@link #FPS} and it returns to frame 0. It restarts only when
+ * finished, so it cannot flicker. Timing depends only on the passers' positions and {@code dt}.
  * <p>
  * Y grows downward: {@code position.y + size.y} is the floor line. The sprite is drawn at its native size, centred on the
  * rectangle and standing on its bottom edge. A {@code hangs} kind (a crown, #421, #635) is placed by its top edge instead (the
@@ -31,7 +38,10 @@ import java.util.Locale;
 public final class Decor extends Entity {
     /** Frames per strip: idle, brush1, brush2, settle (tools/sprite_layouts.py DECOR_SHEETS). */
     public static final int FRAMES = 4;
-    public static final float FPS = 10f;
+    /** The brush holds each of its three drawn frames for 0.25 s, 0.75 s in all (author, 2026-12-15, D291). */
+    public static final float FPS = 4f;
+    /** The share of the swing a flower with wide roots takes (the clump, {@code flower-two}): its first peak is about 15 degrees. */
+    public static final float WIDE_SWAY = .6f;
     /**
      * The visible body of the bush inside its 32x24 frame (opaque pixels of every frame: x 3..30, y 6..24, measured on
      * {@code decor-bush.png}). The brush starts only when the hero's body box overlaps this body, not the whole rectangle.
@@ -60,13 +70,14 @@ public final class Decor extends Entity {
      * never reacts to the hero, so motion stays the cue that an active mushroom is alive. A kind that neither brushes nor is
      * still (the trunk, #349) is plain scenery: one frame, no reaction, and none of the look-alike's placement rules. A kind
      * that {@code hangs} (a crown, #421, #635) is attached by its top edge, not its bottom; read only by tools/check_tiled_links.py.
-     * A kind drawn {@code behindTiles} (the trunk, D122) is drawn before the play tiles, so a tree passes behind a ledge.
+     * {@code sway} is the share of the {@link Sway} a brushing kind takes, 0 for one that plays its frames instead (the bush); one that
+     * {@code leans} is sheared, not turned. A kind drawn {@code behindTiles} (the trunk, D122) is drawn before the play tiles, so a tree passes behind a ledge.
      */
     private record Kind(SpriteSheets.Sheet sheet, int frames, boolean brushes, boolean still, boolean hangs, boolean behindTiles,
-                        float insetLeft, float insetRight, float insetTop) {
+                        float insetLeft, float insetRight, float insetTop, float sway, boolean leans) {
         /** A kind that does not brush needs no body: its insets are never read. */
         Kind(SpriteSheets.Sheet sheet, int frames, boolean brushes, boolean still, boolean hangs, boolean behindTiles) {
-            this(sheet, frames, brushes, still, hangs, behindTiles, 0f, 0f, 0f);
+            this(sheet, frames, brushes, still, hangs, behindTiles, 0f, 0f, 0f, 0f, false);
         }
     }
 
@@ -77,18 +88,18 @@ public final class Decor extends Entity {
      */
     private static final java.util.Map<String, Kind> KINDS = java.util.Map.ofEntries(
         java.util.Map.entry("bush", new Kind(SpriteSheets.DECOR_BUSH, FRAMES, true, false, false, false,
-            BODY_INSET_LEFT, BODY_INSET_RIGHT, BODY_INSET_TOP)),
-        // #833 (D202): the harmless flower decoy, bright and rare. It brushes like the bush (D64) but is not still: it never glows or
+            BODY_INSET_LEFT, BODY_INSET_RIGHT, BODY_INSET_TOP, 0f, false)),
+        // #833 (D202): the harmless flower decoy, bright and rare. D291: a passer sways it. It is not still, but never glows or
         // pulses at rest. Its body is its whole 24x16 frame.
-        java.util.Map.entry("flowers", new Kind(SpriteSheets.DECOR_FLOWERS, FRAMES, true, false, false, false,
-            FLOWERS_INSET_LEFT, FLOWERS_INSET_RIGHT, FLOWERS_INSET_TOP)),
+        java.util.Map.entry("flowers", new Kind(SpriteSheets.DECOR_FLOWERS, 1, true, false, false, false,
+            FLOWERS_INSET_LEFT, FLOWERS_INSET_RIGHT, FLOWERS_INSET_TOP, WIDE_SWAY, true)),
         // #840 (D202 update): three single-flower kinds beside the clump, the same rules (brush, never still, stand on the floor).
-        java.util.Map.entry("flower-one", new Kind(SpriteSheets.DECOR_FLOWER_ONE, FRAMES, true, false, false, false,
-            FLOWER_ONE_INSET_LEFT, FLOWER_ONE_INSET_RIGHT, FLOWER_ONE_INSET_TOP)),
-        java.util.Map.entry("flower-tall", new Kind(SpriteSheets.DECOR_FLOWER_TALL, FRAMES, true, false, false, false,
-            FLOWER_TALL_INSET_LEFT, FLOWER_TALL_INSET_RIGHT, FLOWER_TALL_INSET_TOP)),
-        java.util.Map.entry("flower-two", new Kind(SpriteSheets.DECOR_FLOWER_TWO, FRAMES, true, false, false, false,
-            FLOWER_TWO_INSET_LEFT, FLOWER_TWO_INSET_RIGHT, FLOWER_TWO_INSET_TOP)),
+        java.util.Map.entry("flower-one", new Kind(SpriteSheets.DECOR_FLOWER_ONE, 1, true, false, false, false,
+            FLOWER_ONE_INSET_LEFT, FLOWER_ONE_INSET_RIGHT, FLOWER_ONE_INSET_TOP, 1f, false)),
+        java.util.Map.entry("flower-tall", new Kind(SpriteSheets.DECOR_FLOWER_TALL, 1, true, false, false, false,
+            FLOWER_TALL_INSET_LEFT, FLOWER_TALL_INSET_RIGHT, FLOWER_TALL_INSET_TOP, 1f, false)),
+        java.util.Map.entry("flower-two", new Kind(SpriteSheets.DECOR_FLOWER_TWO, 1, true, false, false, false,
+            FLOWER_TWO_INSET_LEFT, FLOWER_TWO_INSET_RIGHT, FLOWER_TWO_INSET_TOP, WIDE_SWAY, true)),
         java.util.Map.entry("lookalike", new Kind(SpriteSheets.DECOR_LOOKALIKE, 1, false, true, false, false)),
         // #349 (D80): the trunk behind tree branches. No brush, and not `still`, which means a look-alike mushroom. D122: every
         // branch grows from one, and it is drawn behind the play tiles (a ledge in front of it hides it).
@@ -123,6 +134,12 @@ public final class Decor extends Entity {
     private final boolean mirror;
     private boolean playing, leanLeft;
     private float elapsed;
+    /** A flower's swing; null for a kind that does not sway. */
+    private final Sway sway;
+    private final boolean leans;
+    private final Affine2 lean = new Affine2();
+    /** An actor is moving through the flower this frame; one was on the frame before. */
+    private boolean touched, wasTouched;
 
     public Decor(Assets assets, String kind, float x, float y, float w, float h, boolean mirror) {
         super(x, y, w, h);
@@ -136,6 +153,8 @@ public final class Decor extends Entity {
         insetLeft = k.insetLeft();
         insetRight = k.insetRight();
         insetTop = k.insetTop();
+        sway = k.sway() > 0 ? new Sway(k.sway()) : null;
+        leans = k.leans();
         frames = new TextureRegion[k.frames()];
         for (int i = 0; i < frames.length; i++) frames[i] = sheet.frame(assets, i, 0);
         this.mirror = mirror;
@@ -151,22 +170,31 @@ public final class Decor extends Entity {
     }
 
     /**
-     * Starts the brush when the hero's body box overlaps the kind's visible body (the rectangle inset by the kind's own left,
+     * Told of every actor near, every frame. Starts the brush, or pushes the flower, when the body box overlaps the kind's visible body (the rectangle inset by the kind's own left,
      * right and top insets, {@link #BODY_INSET_LEFT} and the like for the bush, {@link #FLOWERS_INSET_LEFT} and the like for the
      * flowers and {@link #FLOWER_ONE_INSET_LEFT} and the like for the single flowers; the bottom is the floor) and the
      * hero moves horizontally ({@code heroVelocityX}, px/s); the sprite leans the way the hero is heading. Touching
-     * edges do not count. Does nothing while playing.
+     * edges do not count. The bush does nothing while playing; a flower is pushed once per arrival, also while it still sways.
      */
     public void notice(Rectangle heroBody, float heroVelocityX) {
-        if (!brushes || playing || Math.abs(heroVelocityX) < MIN_SPEED) return;
+        if (!brushes || Math.abs(heroVelocityX) < MIN_SPEED) return;
         if (heroBody.x >= position.x + size.x - insetRight || heroBody.x + heroBody.width <= position.x + insetLeft
             || heroBody.y >= position.y + size.y || heroBody.y + heroBody.height <= position.y + insetTop) return;
+        if (sway != null) {
+            if (!touched && !wasTouched) sway.push(Math.signum(heroVelocityX));
+            touched = true;
+            return;
+        }
+        if (playing) return;
         playing = true;
         elapsed = 0f;
         leanLeft = heroVelocityX < 0;
     }
 
-    public boolean playing() { return playing; }
+    /** True while it moves: the brush plays, or the flower sways. */
+    public boolean playing() { return sway != null ? sway.moving() : playing; }
+    /** The flower's sway now, in degrees (0 at rest and for every other kind; positive: its top leans right). */
+    public float swayAngle() { return sway != null ? sway.angle() : 0; }
     /** The map's {@code kind}, lower case (a key of {@link #KINDS}: {@code bush}, {@code trunk}, {@code crown-droop}, ...). */
     public String kind() { return kind; }
     /** True for a kind that never animates (#299). */
@@ -175,15 +203,21 @@ public final class Decor extends Entity {
     public boolean behindTiles() { return behindTiles; }
     /** True when the frame is drawn flipped left to right (the map's {@code mirror}). */
     public boolean mirror() { return mirror; }
-    /** True for a kind that plays its brush-past frames when the hero walks through it (the bush, D64, and the four flower kinds, #833, #840). */
+    /** True for a kind that moves when an actor walks through it (the bush, D64, and the four flower kinds, #833, #840). */
     public boolean brushes() { return brushes; }
-    /** The frame drawn now: 0 at rest, then 1..frames-1 while playing. */
+    /** The frame drawn now: 0 at rest and for a flower, 1..frames-1 while the brush plays. */
     public int frameIndex() { return playing ? Math.min(1 + (int) (elapsed * FPS), frames.length - 1) : 0; }
     public int frameCount() { return frames.length; }
 
     @Override
     public void update(float dt) {
-        if (!brushes || !playing) return;
+        if (sway != null) {
+            wasTouched = touched;
+            touched = false;
+            sway.update(dt);
+            return;
+        }
+        if (!playing) return;
         elapsed += dt;
         if (elapsed * FPS >= frames.length - 1) { playing = false; elapsed = 0f; }
     }
@@ -192,6 +226,20 @@ public final class Decor extends Entity {
     public void render(Batch batch) {
         float w = sheet.width(), h = sheet.height();
         float x = position.x + (size.x - w) / 2f, y = position.y + size.y - h;
+        if (sway != null) {
+            if (leans) {
+                // A shear about the floor line (Y grows downward, so it is the frame's bottom, h): each row goes sideways by its height times the sine.
+                float sin = MathUtils.sinDeg(sway.angle());
+                lean.m00 = mirror ? -1 : 1;
+                lean.m01 = -sin;
+                lean.m02 = (mirror ? x + w : x) + h * sin;
+                lean.m10 = 0;
+                lean.m11 = 1;
+                lean.m12 = y;
+                batch.draw(frames[0], w, h, lean);
+            } else batch.draw(frames[0], x, y, w / 2f, h, w, h, mirror ? -1 : 1, 1, sway.angle());
+            return;
+        }
         // The strip is drawn leaning right; mirroring turns it to lean left (heading) and `mirror` flips the whole bush.
         if ((playing && leanLeft) != mirror) batch.draw(frames[frameIndex()], x + w, y, -w, h);
         else batch.draw(frames[frameIndex()], x, y, w, h);

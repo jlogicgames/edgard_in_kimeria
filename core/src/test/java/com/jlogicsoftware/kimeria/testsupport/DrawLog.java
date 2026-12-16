@@ -22,6 +22,9 @@ public final class DrawLog implements Batch {
     private final List<String> lines = new ArrayList<>();
     private long hash;
     private boolean drawing;
+    /** The last region drawn, and where its picture's px (x, y from the frame's top left) are in the world ({@link DrawnPixels}). */
+    public TextureRegion lastRegion;
+    public final Affine2 lastPlace = new Affine2();
 
     /** Forgets the hash as well as the lines: the start of a scene. */
     public void reset() { hash = 0; clear(); }
@@ -68,12 +71,24 @@ public final class DrawLog implements Batch {
     @Override public void draw(Texture texture, float x, float y, float width, float height) { }
     @Override public void draw(Texture texture, float[] spriteVertices, int offset, int count) { }
     @Override public void draw(TextureRegion region, float x, float y) { note(region, x, y); }
-    @Override public void draw(TextureRegion region, float x, float y, float width, float height) { note(region, x, y, width, height); }
+    @Override public void draw(TextureRegion region, float x, float y, float width, float height) {
+        note(region, x, y, width, height);
+        lastRegion = region;
+        lastPlace.setToTrnScl(x, y, width < 0 ? -1 : 1, 1);   // a negative width mirrors the frame about x
+    }
     @Override public void draw(TextureRegion region, float x, float y, float originX, float originY, float width, float height,
-        float scaleX, float scaleY, float rotation) { note(region, x, y, originX, originY, width, height, scaleX, scaleY, rotation); }
+        float scaleX, float scaleY, float rotation) {
+        note(region, x, y, originX, originY, width, height, scaleX, scaleY, rotation);
+        lastRegion = region;
+        lastPlace.setToTrnRotScl(x + originX, y + originY, rotation, scaleX, scaleY).translate(-originX, -originY);
+    }
     @Override public void draw(TextureRegion region, float x, float y, float originX, float originY, float width, float height,
         float scaleX, float scaleY, float rotation, boolean clockwise) { note(region, x, y, originX, originY, width, height, scaleX, scaleY, rotation); }
-    @Override public void draw(TextureRegion region, float width, float height, Affine2 transform) { }
+    @Override public void draw(TextureRegion region, float width, float height, Affine2 place) {
+        note(region, width, height, place.m00, place.m01, place.m02, place.m10, place.m11, place.m12);
+        lastRegion = region;
+        lastPlace.set(place);
+    }
     @Override public void flush() { }
     @Override public void disableBlending() { }
     @Override public void enableBlending() { }

@@ -1,18 +1,21 @@
 package com.jlogicsoftware.kimeria.entity.enemy;
 
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
+import com.jlogicsoftware.kimeria.entity.Sway;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.physics.CollideBody;
 
 /**
  * What a body does once a monster has left one (D101, #977), the same for every monster that does: it falls and lies, a stomp or the sword
- * crumbles it, a fireball or a torch burns it, and an actor passing reacts it ({@link #react}, {@link #rest}). {@link BodyEnemy} adds the
+ * crumbles it, a fireball or a torch burns it, and an actor passing sways it, while it falls as when it lies (#1055, D291). {@link BodyEnemy} adds the
  * poof, the fade into the body sheet and the burn state of eight monsters; {@link FallenEnemy} the death clip and the box of the bat, the
  * red mob and the yellow mob, which have none of those. What differs stays in the subclass as a small hook: {@link #bodyBox} (where the body
- * is), {@link #rocks} (when a passer reaches it), {@link #settle}, {@link #finish}, {@link #ignite}.
+ * is), {@link #react} (a body that does not sway), {@link #settle}, {@link #finish}, {@link #ignite}.
  */
 public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implements CollideBody, Remains {
     /** The body reacts when an actor's body enters its box grown this many px left and right (D101). */
@@ -27,7 +30,7 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     public static final String CRUMBLE_SOUND = "remains_crumble", BURN_SOUND = "remains_burn";
 
     /** The body's swing (D101). */
-    protected final RemainsSwing swing = new RemainsSwing();
+    protected final Sway swing = new Sway();
     protected final Rectangle heroScratch = new Rectangle();
     private final Rectangle nearScratch = new Rectangle(), moverScratch = new Rectangle();
     private final float[][] chips;
@@ -61,8 +64,6 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
 
     // ---- the hooks: where the monsters differ -------------------------------------------------------------------------
 
-    /** False while a passer only stomps the body and does not rock it (FlyingBeetle: until it rests on a surface; Fallen: until it lies and its clip is over). */
-    protected boolean rocks() { return true; }
     /** One step of the fall; the Owl and Magpie note their landing, the Wolf settles by its own legs. */
     protected void settle(float dt) {
         applyGravity(dt);
@@ -70,10 +71,8 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     }
     /** The body is gone: at once, or later while something it threw still flies (Snail, Magpie). */
     protected void finish() { removeFromParent(); }
-    /** An actor arrives beside the body, moving {@code direction} (+1 right, -1 left): it rocks; the Wolf twitches. */
+    /** An actor arrives beside the body, moving {@code direction} (+1 right, -1 left): it sways; a mob's twitches, the Wolf's lies still. */
     protected void react(float direction) { swing.push(direction); }
-    /** The body's reaction goes on one step. */
-    protected void rest(float dt) { swing.update(dt); }
     /** A fire reaches the body: it starts to burn (the burn's clock and flames start again). */
     protected abstract void ignite();
 
@@ -100,10 +99,9 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
         return true;
     }
 
-    /** The body lying (D101): a stomp, the pushes of whoever passes, and its reaction. */
+    /** The body falling or lying (D101): a stomp, the pushes of whoever passes, and its sway. */
     protected final void lie(float dt) {
         if (heroPresent() && stompedOn()) { player.velocity.y = -BOUNCE_HEIGHT; crumble(); return; } // the normal bounce, and it crumbles
-        if (!rocks()) return;
         boolean near = heroPresent() && grownBox().overlaps(player.hitboxBoundsInto(heroScratch));
         if (near && !heroNear) react(heroDirection());
         heroNear = near;
@@ -111,7 +109,7 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
         Enemy<?> mover = Remains.moverNear(ground, this, grownBox(), moverScratch);
         if (mover != null && !moverNear) react(Math.signum(mover.velocity.x));
         moverNear = mover != null;
-        rest(dt);
+        swing.update(dt);
     }
 
     /** The body's box grown {@link #NEAR_REACH} left and right, in {@code nearScratch}. */
@@ -143,6 +141,16 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
             if (fx != null) fx.remains.burnOut(cx, floor);
             finish();
         }
+    }
+
+    /**
+     * One frame of the body swung about {@code pivot} at {@code floor}, its floor line in the frame, rolling on the {@code corners} of its drawing
+     * ({@link Sway#lift}) and {@code lift} px higher still. Facing left the frame is mirrored about the pivot by a negative scale, which is where
+     * Actor mirrors a live frame when {@code x} puts the pivot there.
+     */
+    protected final void drawSwung(Batch batch, TextureRegion frame, float x, float width, float height, float pivot, float floor, float[] corners, float lift) {
+        float side = facingRight ? 1 : -1;
+        batch.draw(frame, x, position.y - lift - swing.lift(corners, side), pivot, floor, width, height, side, 1, swing.angle());
     }
 
     /** The tint of a body {@code clock} seconds into its burn: from white to {@link #CHAR_TINT} over the burn. */
