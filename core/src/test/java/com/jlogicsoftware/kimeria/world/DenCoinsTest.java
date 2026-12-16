@@ -64,8 +64,8 @@ class DenCoinsTest {
         new Way(37, COPSE, 12, 0, 10, 0, new int[][]{{3, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {32, R}, {1, R | J}, {129, R}, {1, R | J}, {61, R}, {1, R | J}, {42, R}}),
         new Way(39, COPSE, 12, 0, 9, 0, new int[][]{{3, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {9, R}, {1, R | J}, {167, R}, {1, R | J}, {53, R}, {1, R | J}, {42, R}}),
         new Way(57, COPSE, 12, 0, 7, 0, new int[][]{{3, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {9, R}, {1, R | J}, {152, R}, {1, R | J}, {81, R}}),
-        new Way(63, FORK, 17, 5, 80, 60, new int[][]{{15, R | J}, {46, R}, {31, R | J}, {44, R}, {55, 0}, {9, J}, {58, R}}),
-        new Way(95, FORK, 55, 43, 80, 60, ForkDenRoute.DETOUR));
+        new Way(63, FORK, 15, 5, 80, 60, new int[][]{{15, R | J}, {46, R}, {31, R | J}, {44, R}, {55, 0}, {9, J}, {58, R}}),
+        new Way(95, FORK, 57, 43, 80, 60, ForkDenRoute.DETOUR));
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 

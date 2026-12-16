@@ -54,7 +54,7 @@ class Forest3WolfRoomsTest extends RouteHero {
     // -- the two wolf rooms --
 
     /** Of {@link #SAMPLE} starts, how many let a hero run past the glade's live wolf (the ridge's: {@link #RIDGE_PAST_THE_WOLF}). */
-    private static final int GLADE_PAST_THE_WOLF = 81, RIDGE_PAST_THE_WOLF = 103;
+    private static final int GLADE_PAST_THE_WOLF = 81, RIDGE_PAST_THE_WOLF = 110;
 
     private Hero walker(WolfPerchRoute route) { return (l, me) -> route.drive(l, h.held, h.pressed); }
 

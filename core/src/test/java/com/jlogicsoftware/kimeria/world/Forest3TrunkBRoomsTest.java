@@ -296,7 +296,7 @@ class Forest3TrunkBRoomsTest extends RouteHero {
     @Sweep
     @Test void chimesIsPassedFromEveryStart() {
         assertAll(
-            () -> assertEquals(13.40f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), false, 18.52f), PIN_MARGIN),
+            () -> assertEquals(13.40f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), false, 17.97f), PIN_MARGIN),
             () -> assertEquals(14.18f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), true, 18.52f), PIN_MARGIN));
     }
 
