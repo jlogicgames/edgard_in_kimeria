@@ -675,9 +675,10 @@ class AllocationBudgetTest {
         Rectangle decoy = level.roomLayout.decoyNamed("forest-copse-den").rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();
-        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0)); // the den has a map of its own (#977): the layers are those of its map
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0)); // the den has a map of its own (#977): its rock layers are the ones entered below
         assertEquals("forest-copse-den", level.currentRoomName());
         com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.worldMap());
+        parallax.enter(level.roomMaps().get(level.currentRoomIndex())); // without it the renderer draws the shared backdrop (sky to mid), never the den's rock
         view.x = level.currentRoomBounds().x;
         batch.record(1 << 16); // the log is allocated once here, then only written: the probe sees no allocation
         double bytes = AllocationProbe.bytesPerFrame(i -> {
