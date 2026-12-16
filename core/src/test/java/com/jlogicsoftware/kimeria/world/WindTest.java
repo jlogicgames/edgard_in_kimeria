@@ -238,7 +238,7 @@ class WindTest {
         assertEquals(width, level.wind().width());
         level.enterNextRoom(player());
         assertEquals(-1, level.wind().gust(), "the next room starts its own");
-        Rectangle next = level.currentRoomBounds();
+        Rectangle next = level.ground.bounds();
         assertEquals(next.x, level.wind().frontX(0), "at its own left edge");
     }
 }

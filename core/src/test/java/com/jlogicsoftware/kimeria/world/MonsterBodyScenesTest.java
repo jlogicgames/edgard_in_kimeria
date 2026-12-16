@@ -82,13 +82,13 @@ class MonsterBodyScenesTest {
 
         void frame(Level level, boolean first) {
             frames++;
-            var hard = level.remainsFx().hard();
+            var hard = level.fx.remains.hard();
             if (chips == 0 && !state(monster).equals("BURN")) for (int i = 0; i < hard.count(); i++) chips = chips * 31 + Float.floatToIntBits(hard.red(i)) + Float.floatToIntBits(hard.green(i)) * 7 + Float.floatToIntBits(hard.blue(i)) * 13;
             if (poof == 0) poof = poofs(level);
             if (chipAt.equals("-") && chips != 0) chipAt = where(hard, KimeriaParticleSystem.KIND_GRIT, monster);
             if (state(monster).equals("BURN")) burned = true;
-            if (burned && monster.isRemoved() && wispAt.equals("-")) wispAt = where(level.remainsFx().soft(), KimeriaParticleSystem.KIND_SMOKE, monster);
-            if (flames == 0 && state(monster).equals("BURN")) { String f = where(hard, KimeriaParticleSystem.KIND_FLAME, monster); if (!f.equals("-")) { flames = 1; flameAt = f + " glow " + where(level.remainsFx().soft(), KimeriaParticleSystem.KIND_GLOW, monster); } }
+            if (burned && monster.isRemoved() && wispAt.equals("-")) wispAt = where(level.fx.remains.soft(), KimeriaParticleSystem.KIND_SMOKE, monster);
+            if (flames == 0 && state(monster).equals("BURN")) { String f = where(hard, KimeriaParticleSystem.KIND_FLAME, monster); if (!f.equals("-")) { flames = 1; flameAt = f + " glow " + where(level.fx.remains.soft(), KimeriaParticleSystem.KIND_GLOW, monster); } }
             if (monster.isRemoved() && removedAt < 0) removedAt = frames;
             float r = reaction(monster);
             rock = Math.max(rock, Math.abs(r));
@@ -119,7 +119,7 @@ class MonsterBodyScenesTest {
 
     /** Which effects draw the death's poof, how many puffs and in what colours; 0 before it is due. */
     private static int poofs(Level l) {
-        var fx = new KimeriaParticleSystem[]{l.beetleFx().soft(), l.hedgehogFx().soft(), l.snailFx().soft(), l.owlFx().soft(), l.magpieFx().soft(), l.spiderFx().soft(), l.wolfFx().soft()};
+        var fx = new KimeriaParticleSystem[]{l.fx.beetle.soft(), l.fx.hedgehog.soft(), l.fx.snail.soft(), l.fx.owl.soft(), l.fx.magpie.soft(), l.fx.spider.soft(), l.fx.wolf.soft()};
         int h = 0;
         for (int k = 0; k < fx.length; k++) for (int i = 0; i < fx[k].count(); i++) h += (k + 1) * 31 + Float.floatToIntBits(fx[k].red(i)) + Float.floatToIntBits(fx[k].green(i)) * 7 + Float.floatToIntBits(fx[k].blue(i)) * 13;
         return h;
@@ -160,7 +160,7 @@ class MonsterBodyScenesTest {
         level.player.position.set(32, level.player.position.y);
         for (int f = 0; f < WARM_UP; f++) step(level, null, true);
         harness.sounds.clear();
-        level.beetleFx().clear(); level.hedgehogFx().clear(); level.snailFx().clear(); level.owlFx().clear(); level.magpieFx().clear(); level.spiderFx().clear(); level.wolfFx().clear();
+        level.fx.beetle.clear(); level.fx.hedgehog.clear(); level.fx.snail.clear(); level.fx.owl.clear(); level.fx.magpie.clear(); level.fx.spider.clear(); level.fx.wolf.clear();
         mon.find(level).collidedWithActor(true);
         return level;
     }
@@ -196,7 +196,7 @@ class MonsterBodyScenesTest {
         Enemy<?> m = mon.find(level);
         Log log = new Log(m);
         for (int f = 0; f < SETTLE; f++) step(level, log, true);
-        m.hitBySword(level);
+        m.hitBySword();
         for (int f = 0; f < 10; f++) step(level, log, false);
         return log.line(mon.name(), "sword on the body");
     }
@@ -218,7 +218,7 @@ class MonsterBodyScenesTest {
         Enemy<?> m = mon.find(level);
         Log log = new Log(m);
         for (int f = 0; f < 2; f++) step(level, log, true);
-        if (fire) ((Remains) m).burnUp(); else m.hitBySword(level);
+        if (fire) ((Remains) m).burnUp(); else m.hitBySword();
         for (int f = 0; f < SETTLE; f++) step(level, log, false);
         return log.line(mon.name(), fire ? "fire on the fresh body" : "sword on the fresh body");
     }
@@ -261,7 +261,7 @@ class MonsterBodyScenesTest {
         Log log = new Log(s);
         for (int f = 0; f < SETTLE && !s.isRemoved(); f++) {
             if (act == 0) { level.player.position.set(463 + Math.max(0, 40 - 2 * f) - HeroBody.CENTRE, 320 - 48); level.player.velocity.set(f < 20 ? -120 : 0, 0); }
-            else if (f == 2) s.hitBySword(level);
+            else if (f == 2) s.hitBySword();
             step(level, log, false);
         }
         harness.invulnerable = false;
@@ -273,7 +273,7 @@ class MonsterBodyScenesTest {
         Level level = harness.roomOf("snail-pit", 0);
         Snail s = new Snail(harness.assets(), harness.game(), 100, 320 - 16, 24, 16, 0, 0);
         s.setPlayer(level.player);
-        s.setLevel(level);
+        s.setRoom(level.ground, level.fx);
         level.objects.add(s);
         Log log = new Log(s);
         harness.sounds.clear();
@@ -315,7 +315,7 @@ class MonsterBodyScenesTest {
         Rectangle box = ((Remains) m).remainsInto(new Rectangle());
         Bat bat = new Bat(harness.assets(), harness.game(), box.x - 48, box.y, 16, 16, false, 0, 6);
         bat.setPlayer(level.player);
-        bat.setLevel(level);
+        bat.setRoom(level.ground, level.fx);
         level.objects.add(bat);
         for (int f = 0; f < SETTLE; f++) step(level, log, false);
         return log.line(mon.name(), "passed by a monster");

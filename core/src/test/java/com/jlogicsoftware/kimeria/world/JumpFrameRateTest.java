@@ -142,7 +142,7 @@ class JumpFrameRateTest {
             Level level = new Level(h.assets(), h.game(), new Player(h.assets(), h.game(), 0, 0), "practice-test", Rectangle::new);
             YellowMob mob = new YellowMob(h.assets(), h.game(), 100, 288, 48, 32, 0, 0);
             mob.setPlayer(level.player);
-            mob.setLevel(level);
+            mob.setRoom(level.ground, level.fx);
             level.objects.add(mob);
             frame = 0;
             placeOnQuicksand(level.player, QUICKSAND_X + 20);
@@ -172,7 +172,7 @@ class JumpFrameRateTest {
     @Test void theLeverLedgeIsReachedFromTheLiftAtEveryFrameRate() {
         for (Rate rate : RATES) {
             Level level = leverRoom();
-            Escalator lift = level.escalators.get(0);
+            Escalator lift = level.ground.escalators.get(0);
             frame = 0;
             boolean hopping = false;
             int frames = 0;

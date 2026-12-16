@@ -84,7 +84,7 @@ class Forest4PaleCaveTest {
             level.update(STEP);
             if (stopOnMiss && hero.missed()) return End.MISSED;
             if (level.player.isGotHit()) return End.HIT;
-            if (level.player.hitboxBounds().y > level.currentRoomBounds().height) return End.FELL;
+            if (level.player.hitboxBounds().y > level.ground.bounds().height) return End.FELL;
             if (level.atRoomExit()) return End.OUT;
         }
         return End.STILL_THERE;
@@ -240,7 +240,7 @@ class Forest4PaleCaveTest {
         Level level = cave("forest-pale", PALE);
         End end = play(level, Forest4PaleCaveRoute.walker(level), 60 * 30);
         assertEquals(End.HIT, end, "the first hedgehog, rolled up in a passage he cannot jump");
-        assertTrue(level.player.position.x + HeroBody.CENTRE - level.currentRoomBounds().x < 300, "caught at " + level.player.position);
+        assertTrue(level.player.position.x + HeroBody.CENTRE - level.ground.bounds().x < 300, "caught at " + level.player.position);
     }
 
     @Test void aHeroWhoJumpsEverythingOnTheRunIsCaught() {
@@ -299,7 +299,7 @@ class Forest4PaleCaveTest {
         Level level = cave("forest-pale", PALE);
         for (var e : level.objects)
             if (e instanceof com.jlogicsoftware.kimeria.entity.items.Collectable c) {
-                float x = c.position.x + c.size.x / 2 - level.currentRoomBounds().x;
+                float x = c.position.x + c.size.x / 2 - level.ground.bounds().x;
                 assertTrue(x > Forest4PaleCaveRoute.SHAFT1 + 40 && x < Forest4PaleCaveRoute.SHAFT1 + 40 + 160, "in the dead end under the middle storey, right of the first shaft: x " + x);
             }
     }

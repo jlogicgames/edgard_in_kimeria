@@ -244,7 +244,7 @@ class Forest2NewRoomsTest extends RouteHero {
 
     /** The swing hero: {@code against} he walks against the platform to its near end until the vine has passed, {@code calm} he lands on the islet's edge and waits for the rain to end. */
     private Hero swingHero(Level start, boolean against, boolean calm) {
-        Escalator raft = start.escalators.get(0);
+        Escalator raft = start.ground.escalators.get(0);
         ThornVine vine = find(start, ThornVine.class);
         HangingHive hive = find(start, HangingHive.class);
         float[] last = {raft.getX(), 0};

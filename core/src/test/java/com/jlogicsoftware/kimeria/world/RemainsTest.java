@@ -302,7 +302,7 @@ class RemainsTest {
             Level level = harness.roomOf(c.map(), 0);
             Remains b = body(c, level);
             if (!(b instanceof BodyEnemy<?>)) continue;
-            KimeriaParticleSystem hard = level.remainsFx().hard();
+            KimeriaParticleSystem hard = level.fx.remains.hard();
             hard.clear();
             b.burnUp();
             int flames = 0;
@@ -325,7 +325,7 @@ class RemainsTest {
             assertFalse(((Remains) fresh).isRemains());
             Level passed = harness.roomOf(c.map(), 0);
             body(c, passed);
-            passed.secureVisit();
+            passed.memory.secure(passed.player);
             passed.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
             assertNull(c.find().apply(passed), "killed in a passed room: neither the monster nor its body");
         }
@@ -471,7 +471,7 @@ class RemainsTest {
         RedMob first = first(level, RedMob.class);
         YellowMob second = new YellowMob(harness.assets(), harness.game(), first.position.x, first.position.y, 48, 32, 0, 0);
         second.setPlayer(level.player);
-        second.setLevel(level);
+        second.setRoom(level.ground, level.fx);
         level.objects.add(second);
         // The hero just left of both, facing them: his blade reaches the two standing boxes and, after, the lying ones.
         level.player.position.set(first.position.x + first.hitbox.offsetX - 38, 320 - 48);
@@ -508,7 +508,7 @@ class RemainsTest {
         frames(level, SETTLE_FRAMES);
         Bat flying = new Bat(harness.assets(), harness.game(), lying.position.x - 48, lying.position.y, 16, 16, false, 0, 6);
         flying.setPlayer(level.player);
-        flying.setLevel(level);
+        flying.setRoom(level.ground, level.fx);
         level.objects.add(flying);
         float max = 0;
         for (int f = 0; f < SETTLE_FRAMES; f++) { frames(level, 1); max = Math.max(max, Math.abs(lying.rockAngle())); }

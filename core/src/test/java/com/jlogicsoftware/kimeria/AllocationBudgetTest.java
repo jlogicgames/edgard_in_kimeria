@@ -92,6 +92,7 @@ import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerMapping;
 import com.jlogicsoftware.kimeria.world.ForkDenRoute;
 import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.RoomFx;
 import com.jlogicsoftware.kimeria.world.SideRoomReturn;
 import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
@@ -233,7 +234,7 @@ class AllocationBudgetTest {
     static final double CAMERA_SHAKE_CEILING = 8;
     /** Measured 0.0 B/frame in 3 runs (#303: {@code Level.activateTrigger} reuses an {@code Array}; before: 4.5, the {@code HashSet} it made once per lever pull, about 270 B every 60 frames). The shake, its offset and {@code fx.update} are 0.0 (like CAMERA_SHAKE_CEILING). */
     static final double LEVER_SHAKE_CEILING = 8;
-    /** Measured 0.0 B/frame in 3 runs: a 6-particle jump puff every 60 frames through {@code Level.fx()} (spawn, update, render). */
+    /** Measured 0.0 B/frame in 3 runs: a 6-particle jump puff every 60 frames through {@code Level.fx.environment} (spawn, update, render). */
     static final double JUMP_DUST_CEILING = 8;
     /** Measured 0.1 B/frame in 3 runs (#303; before: 4.6, the {@code HashSet} of {@code Level.activateTrigger}, as in LEVER_SHAKE_CEILING): the grit burst (24 particles over 0.6 s), its update and render. */
     static final double LEVER_GRIT_CEILING = 8;
@@ -247,7 +248,7 @@ class AllocationBudgetTest {
     /** The cast's extra over the same room with no cast, B/frame (#503): one {@code new Fireball} per 60-frame cycle. Measured 5.6 B/frame (about 340 B per cast; median of 9 paired windows, full suite {@code --rerun-tasks}, 2026-11-19, 99 casts); 16 is about three times that, headroom for JIT variation. */
     static final double FIREBALL_CAST_EXTRA_CEILING = 16;
     private static final int FIREBALL_CAST_PAIRS = 9, FIREBALL_CAST_WINDOW_FRAMES = 600;
-    /** Measured 0.0 B/frame in 6 runs (2026-11-18, #397), and 0.0 in 3 more runs with the impact ring, 0.2 and 0.3 in two full-suite runs; headless there is no GL context, so the ring's shader draw is skipped ({@code Shaders.tryLoad} returns null) and the number is the particles and the ring slots: a fireball burst every 60 frames through the real {@code Level.fireballFx()} (light, heavy, burn-out in turn), updated and drawn each frame. */
+    /** Measured 0.0 B/frame in 6 runs (2026-11-18, #397), and 0.0 in 3 more runs with the impact ring, 0.2 and 0.3 in two full-suite runs; headless there is no GL context, so the ring's shader draw is skipped ({@code Shaders.tryLoad} returns null) and the number is the particles and the ring slots: a fireball burst every 60 frames through the real {@code Level.fx.fireball} (light, heavy, burn-out in turn), updated and drawn each frame. */
     static final double FIREBALL_IMPACT_CEILING = 8;
     private static final int FIREBALL_ROOM = 3, FIREBALL_SHOTS = 30, FIREBALL_BURST_KINDS = 3;
     /** Measured 0.0 B/frame in 3 runs (2026-11-18, #402); headless there is no GL context, so the ring's shader draw is skipped ({@code Shaders.tryLoad} returns null) and the number is the sparks and the ring slots: a pickup burst (12 sparks and a ring) every 60 frames through the real {@code Level.pickupSparks()}, spawn, update and render. */
@@ -317,7 +318,7 @@ class AllocationBudgetTest {
     /**
      * The boss's three special attacks in turn through the real {@code Level} (#625): every {@value #BOSS_CYCLE_FRAMES} frames
      * the boss is put back, the special made ready and the hero placed so the next kind is chosen. Update, combat and render of
-     * the boss with {@code Level.bossFx()} and the level's grit every frame.
+     * the boss with {@code Level.fx.boss} and the level's grit every frame.
      */
     @Test void bossSpecialsThroughTheRealLevel() throws Exception {
         harness.invulnerable = true;
@@ -367,12 +368,12 @@ class AllocationBudgetTest {
                 level.bossLifts().get(l).update(STEP);
                 level.bossLifts().get(l).render(batch);
             }
-            level.bossFx().update(STEP);
-            level.bossFx().render(batch);
-            level.fx().update(STEP);
-            level.fx().render(batch);
+            level.fx.boss.update(STEP);
+            level.fx.boss.render(batch);
+            level.fx.environment.update(STEP);
+            level.fx.environment.render(batch);
             seen[boss.getState().ordinal()] = true;
-            peak[0] = Math.max(peak[0], level.bossFx().hard().count());
+            peak[0] = Math.max(peak[0], level.fx.boss.hard().count());
         });
         for (Boss.State state : new Boss.State[]{Boss.State.ROCKS, Boss.State.ROOTS, Boss.State.BLOW, Boss.State.LIFT})
             assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
@@ -390,7 +391,7 @@ class AllocationBudgetTest {
      * The boss's head-stomp blast through the real {@code Level} (D204): every {@value #STOMP_CYCLE_FRAMES} frames the boss is put back
      * and the hero dropped over its head; he stomps it three times, the boss tells (specks drawn in from the zone's rim) and on the
      * fall after the third stomp it goes off (flash, ring, spray, chips and debris, the shake), the hero invulnerable so the cycle
-     * repeats. The boss's update, combat and render and the hero's fall, with {@code Level.bossFx()} and the level's grit every frame.
+     * repeats. The boss's update, combat and render and the hero's fall, with {@code Level.fx.boss} and the level's grit every frame.
      */
     @Test void bossStompBlastThroughTheRealLevel() throws Exception {
         harness.invulnerable = true;
@@ -433,12 +434,12 @@ class AllocationBudgetTest {
             boss.collidedWithActor(false);
             boss.resolveCombat();
             boss.render(batch);
-            level.bossFx().update(STEP);
-            level.bossFx().render(batch);
-            level.fx().update(STEP);
-            level.fx().render(batch);
+            level.fx.boss.update(STEP);
+            level.fx.boss.render(batch);
+            level.fx.environment.update(STEP);
+            level.fx.environment.render(batch);
             seen[boss.getState().ordinal()] = true;
-            peak[0] = Math.max(peak[0], level.bossFx().hard().count());
+            peak[0] = Math.max(peak[0], level.fx.boss.hard().count());
         });
         assertTrue(seen[Boss.State.STOMP_TELL.ordinal()], "the scenario must reach the tell");
         assertTrue(seen[Boss.State.RECOVERY.ordinal()], "and the blast, after which the boss recovers");
@@ -455,7 +456,7 @@ class AllocationBudgetTest {
      * The boss's beetle summon through the real {@code Level} (#713): every {@value #SUMMON_CYCLE_FRAMES} frames the summon is
      * made due; it winds up, the three come out into the level's objects, fly in, notice, hover and dive in turn, one killed at
      * frame {@value #SUMMON_KILL_FRAME} so a body lies and crumbles at the next summon. Update, combat and render of the boss
-     * and its beetles with {@code Level.beetleFx()} and {@code Level.remainsFx()} every frame.
+     * and its beetles with {@code Level.fx.beetle} and {@code Level.fx.remains} every frame.
      */
     @Test void bossSummonThroughTheRealLevel() throws Exception {
         harness.invulnerable = true;
@@ -500,10 +501,10 @@ class AllocationBudgetTest {
             boss.update(STEP);
             boss.resolveCombat();
             boss.render(batch);
-            level.beetleFx().update(STEP);
-            level.beetleFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
+            level.fx.beetle.update(STEP);
+            level.fx.beetle.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
         });
         for (FlyingBeetle.State state : new FlyingBeetle.State[]{FlyingBeetle.State.ARRIVE, FlyingBeetle.State.NOTICE,
             FlyingBeetle.State.CHASE, FlyingBeetle.State.WINDUP, FlyingBeetle.State.DIVE, FlyingBeetle.State.DEAD})
@@ -582,7 +583,7 @@ class AllocationBudgetTest {
     }
 
     private double blood(boolean empowered) {
-        KimeriaBloodSystem blood = new KimeriaBloodSystem(Level.BLOOD_CAPACITY, BLOOD_SEED);
+        KimeriaBloodSystem blood = new KimeriaBloodSystem(RoomFx.BLOOD_CAPACITY, BLOOD_SEED);
         // A burst lives .9 s (54 frames): a new spray every 60 frames, so the spawn is part of the average.
         return AllocationProbe.bytesPerFrame(i -> {
             if (i % BURST_CYCLE_FRAMES == 0) blood.spray(BLOOD_X, BLOOD_Y, 1, BLOOD_FLOOR, empowered);
@@ -606,7 +607,7 @@ class AllocationBudgetTest {
     private double room(String map, int index) { return roomBytes(harness.roomOf(map, index)); }
 
     private double roomBytes(Level level) {
-        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle view = new Rectangle(level.ground.bounds());
         return AllocationProbe.bytesPerFrame(i -> { level.update(STEP); level.render(batch, view); });
     }
 
@@ -618,9 +619,9 @@ class AllocationBudgetTest {
     /** The boss room with an empowered spray every {@link #BURST_CYCLE_FRAMES} frames through {@code Level.blood}: the level path, not just the system. */
     @Test void forest2Room3WithBlood() {
         Level level = bossRoom();
-        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle view = new Rectangle(level.ground.bounds());
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % BURST_CYCLE_FRAMES == 0) level.blood(BLOOD_X, BLOOD_Y, 1, BLOOD_FLOOR, true);
+            if (i % BURST_CYCLE_FRAMES == 0) level.fx.blood.spray(BLOOD_X, BLOOD_Y, 1, BLOOD_FLOOR, true);
             level.update(STEP); level.render(batch, view);
         });
         assertWithinBudget("forest-2 room 2 with blood", FOREST_2_ROOM_2_BLOOD_CEILING, bytes);
@@ -629,9 +630,9 @@ class AllocationBudgetTest {
     /** A sword kill sprays a light burst through {@code Level.mobBlood} every {@link #BURST_CYCLE_FRAMES} frames in the boss room (the level path of #319). */
     @Test void forest2Room3WithMobKillBlood() {
         Level level = bossRoom();
-        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle view = new Rectangle(level.ground.bounds());
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % BURST_CYCLE_FRAMES == 0) level.mobBlood(BLOOD_X, BLOOD_Y, 1, BLOOD_FLOOR);
+            if (i % BURST_CYCLE_FRAMES == 0) level.fx.blood.sprayLight(BLOOD_X, BLOOD_Y, 1, BLOOD_FLOOR);
             level.update(STEP); level.render(batch, view);
         });
         assertWithinBudget("forest-2 room 2 with mob kill blood", FOREST_2_ROOM_2_BLOOD_CEILING, bytes);
@@ -651,7 +652,7 @@ class AllocationBudgetTest {
         Rectangle view = new Rectangle(0, 0, 640, 360);
         Level level = harness.room("forest-1", "forest-1-mob", () -> view);
         assertTrue(level.map().foregroundGroups.stream().anyMatch(g -> g.name.equals("foreground-near-forest-1-mob")), "the measured room draws its near group too (D143)");
-        Rectangle room = new Rectangle(level.currentRoomBounds());
+        Rectangle room = new Rectangle(level.ground.bounds());
         com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.worldMap());
         parallax.enter(level.roomMaps().get(level.currentRoomIndex())); // the room's own layers and foreground (#977)
         float originY = com.jlogicsoftware.kimeria.world.ParallaxRenderer.originY(room, view.height);
@@ -680,7 +681,7 @@ class AllocationBudgetTest {
         assertEquals("forest-copse-den", level.currentRoomName());
         com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.worldMap());
         parallax.enter(level.roomMaps().get(level.currentRoomIndex())); // without it the renderer draws the shared backdrop (sky to mid), never the den's rock
-        view.x = level.currentRoomBounds().x;
+        view.x = level.ground.bounds().x;
         batch.record(1 << 16); // the log is allocated once here, then only written: the probe sees no allocation
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             parallax.update(STEP);
@@ -705,7 +706,7 @@ class AllocationBudgetTest {
     @Test void windGustsAndCrownGlintsOverWholeGusts() {
         Rectangle view = new Rectangle(0, 8, 640, 360);
         Level level = harness.room("forest-0", "forest-0-wall", () -> view);
-        Rectangle room = new Rectangle(level.currentRoomBounds());
+        Rectangle room = new Rectangle(level.ground.bounds());
         Wind wind = level.wind();
         CrownGlintFx glints = level.glints();
         ParallaxRenderer parallax = new ParallaxRenderer(level.worldMap());
@@ -779,7 +780,7 @@ class AllocationBudgetTest {
         for (int d = 0; d < 2; d++) {
             Level level = dens[d];
             boolean crowd = d == 0;
-            views[d] = new Rectangle(level.currentRoomBounds());
+            views[d] = new Rectangle(level.ground.bounds());
             Runnable reset = () -> {
                 level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
                 if (!crowd) level.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?> || o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap);
@@ -799,7 +800,7 @@ class AllocationBudgetTest {
             if (i % DEN_CYCLE_FRAMES == 0) saw[0] = Math.min(saw[0], crowdAlive(level));
             level.update(STEP); level.render(batch, views[den[0]]);
             if (level.atRoomExit() || !level.inSideRoom()) saw[2]++;
-            saw[3] = Math.max(saw[3], level.player.position.x - level.currentRoomBounds().x);
+            saw[3] = Math.max(saw[3], level.player.position.x - level.ground.bounds().x);
             if (level.player.isGotHit()) saw[4]++;
             if (i % DEN_CYCLE_FRAMES == DEN_CYCLE_FRAMES - 1) saw[1] = Math.min(saw[1], crowdAlive(level));
         };
@@ -925,13 +926,13 @@ class AllocationBudgetTest {
      */
     @Test void forest1TreeRoomRidingARottenBranchDown() {
         Level level = harness.roomOf("forest-1", 11); // the tree room (#365 put the hive room before it, #484 the two spider rooms)
-        Rectangle view = new Rectangle(level.currentRoomBounds());
-        FallingPlatform top = level.fallingPlatforms.get(level.fallingPlatforms.size() - 1);
+        Rectangle view = new Rectangle(level.ground.bounds());
+        FallingPlatform top = level.ground.fallingPlatforms.get(level.ground.fallingPlatforms.size() - 1);
         FallingPlatform.Snapshot intact = top.snapshot();
         boolean[] rode = new boolean[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % RIDE_CYCLE_FRAMES == 0) {
-                if (!level.fallingPlatforms.contains(top)) level.fallingPlatforms.add(top);
+                if (!level.ground.fallingPlatforms.contains(top)) level.ground.fallingPlatforms.add(top);
                 top.restore(intact);
                 level.player.position.set(top.getX() + top.getWidth() / 2 - HERO_CENTRE_OFFSET_X, top.getY() - HERO_FRAME_SIZE);
                 level.player.velocity.setZero();
@@ -954,7 +955,7 @@ class AllocationBudgetTest {
      */
     @Test void forest1GuardRoomWithTheGuardAwake() {
         Level level = harness.roomOf("forest-1", 9);
-        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle view = new Rectangle(level.ground.bounds());
         var guard = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.RedMob.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.enemy.RedMob.class::cast).findFirst().orElseThrow();
         boolean[] attacked = new boolean[1];
@@ -982,8 +983,8 @@ class AllocationBudgetTest {
     /** The route room with the hero standing on the lift the whole time, so the rider path of {@code Player} runs every frame (it allocated a {@code Vector2} each frame before the #187 review). */
     @Test void forest1RouteRoomRidingTheLift() {
         Level level = harness.roomOf("forest-1", 8);
-        Rectangle view = new Rectangle(level.currentRoomBounds());
-        var lift = level.escalators.get(0);
+        Rectangle view = new Rectangle(level.ground.bounds());
+        var lift = level.ground.escalators.get(0);
         level.player.position.set(lift.getX() + lift.getWidth() / 2 - HeroBody.CENTRE, lift.getY() - 48); // centred: clear of the exit ledge beside it
         level.player.setOnGround(true); // standing on it (the catch-up margin is for a hero who stood, #725)
         for (int i = 0; i < 5; i++) level.update(STEP);
@@ -998,8 +999,8 @@ class AllocationBudgetTest {
     /** The lever room with the hero standing on the lift the whole time (the rider path of {@code Player} runs every frame), as the route room's riding scene. */
     @Test void forest1LeverRoomRidingTheLift() {
         Level level = harness.roomOf("forest-1", 4);
-        Rectangle view = new Rectangle(level.currentRoomBounds());
-        var lift = level.escalators.get(0);
+        Rectangle view = new Rectangle(level.ground.bounds());
+        var lift = level.ground.escalators.get(0);
         level.player.position.set(lift.getX() + 3, lift.getY() - 48);
         for (int i = 0; i < 5; i++) level.update(STEP);
         org.junit.jupiter.api.Assertions.assertSame(lift, level.player.currentEscalator(), "the scene must have the hero riding");
@@ -1013,19 +1014,19 @@ class AllocationBudgetTest {
     /** The lever room with the hero on the slab pulling the lever (a fresh Up) every {@value #PULL_CYCLE_FRAMES} frames: the ladder moves, the lift starts and stops, the lever animates. */
     @Test void forest1LeverRoomPullingTheLever() {
         Level level = harness.roomOf("forest-1", 4);
-        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle view = new Rectangle(level.ground.bounds());
         level.player.position.set(LEVER_ROOM_X + 208 + 8 - HERO_CENTRE_OFFSET_X, 208 - HERO_FRAME_SIZE); // the lever's centre (x 4528 + 8), standing on the slab
         for (int i = 0; i < 5; i++) level.update(STEP);
         org.junit.jupiter.api.Assertions.assertTrue(level.player.canInteract(), "the scene must have the lever in reach");
         boolean[] changed = new boolean[1];
-        boolean lowered = level.ladders.get(0).isLowered();
+        boolean lowered = level.ground.ladders.get(0).isLowered();
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             int phase = i % PULL_CYCLE_FRAMES;
             harness.held.clear(); harness.pressed.clear();
             if (phase == 0 || phase == 1) harness.held.add(com.badlogic.gdx.Input.Keys.W);
             if (phase == 1) { harness.held.add(com.badlogic.gdx.Input.Keys.K); harness.pressed.add(com.badlogic.gdx.Input.Keys.K); }
             level.update(STEP); level.render(batch, view);
-            if (level.ladders.get(0).isLowered() != lowered) changed[0] = true;
+            if (level.ground.ladders.get(0).isLowered() != lowered) changed[0] = true;
         });
         harness.held.clear(); harness.pressed.clear();
         assertTrue(changed[0], "the scene must have the lever pulled");
@@ -1070,7 +1071,7 @@ class AllocationBudgetTest {
      */
     @Test void ridingARunningEscalatorCostsNoMoreThanStandingStill() {
         Level level = harness.roomOf("forest-1", 2);
-        var escalator = level.escalators.stream().filter(e -> !e.isVertical && e.isRunning()).findFirst().orElseThrow();
+        var escalator = level.ground.escalators.stream().filter(e -> !e.isVertical && e.isRunning()).findFirst().orElseThrow();
         Runnable ride = () -> {
             level.player.position.set(escalator.getX() + 3, escalator.getY() - 48);
             for (int i = 0; i < 5; i++) { escalator.update(STEP); level.player.update(STEP); }
@@ -1163,7 +1164,7 @@ class AllocationBudgetTest {
     @Test void cameraShakeQuery() {
         Level level = bossRoom();
         Rectangle view = new Rectangle();
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         float[] sum = new float[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % 10 == 0) level.shakeAfterBossAttack();
@@ -1178,11 +1179,11 @@ class AllocationBudgetTest {
     @Test void leverShakeThroughTheRealLevel() {
         Level level = harness.roomOf("forest-0", 2);
         Rectangle view = new Rectangle();
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         float[] sum = new float[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % 60 == 0) level.activateTrigger(level.triggers.get(0));
-            level.fx().update(STEP);
+            level.fx.environment.update(STEP);
             view.set(room.x, room.y, 640, 360);
             Vector2 shake = level.cameraShakeOffset(view);
             sum[0] += shake.x + shake.y;
@@ -1191,29 +1192,29 @@ class AllocationBudgetTest {
         assertWithinBudget("lever shake", LEVER_SHAKE_CEILING, bytes);
     }
 
-    /** A jump puff every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fx()} (a puff lives at most 0.4 s), with {@code fx.update} and {@code fx.render} each frame. */
+    /** A jump puff every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fx.environment} (a puff lives at most 0.4 s), with {@code fx.update} and {@code fx.render} each frame. */
     @Test void jumpDustThroughTheRealLevel() {
         Level level = harness.roomOf("forest-0", 2);
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % BURST_CYCLE_FRAMES == 0) level.fx().dustPuff(100, 200);
-            level.fx().update(STEP);
-            level.fx().render(batch);
-            peak[0] = Math.max(peak[0], level.fx().dust().count());
+            if (i % BURST_CYCLE_FRAMES == 0) level.fx.environment.dustPuff(100, 200);
+            level.fx.environment.update(STEP);
+            level.fx.environment.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.environment.dust().count());
         });
         assertTrue(peak[0] > 0, "dust must actually rise in this scenario");
         assertWithinBudget("jump dust", JUMP_DUST_CEILING, bytes);
     }
 
-    /** A landing puff every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fx()}, updated and drawn each frame. */
+    /** A landing puff every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fx.environment}, updated and drawn each frame. */
     @Test void landingDustThroughTheRealLevel() {
         Level level = harness.roomOf("forest-0", 2);
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % BURST_CYCLE_FRAMES == 0) level.fx().landingPuff(100, 200);
-            level.fx().update(STEP);
-            level.fx().render(batch);
-            peak[0] = Math.max(peak[0], level.fx().dust().count());
+            if (i % BURST_CYCLE_FRAMES == 0) level.fx.environment.landingPuff(100, 200);
+            level.fx.environment.update(STEP);
+            level.fx.environment.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.environment.dust().count());
         });
         assertTrue(peak[0] > 0, "dust must actually rise in this scenario");
         assertWithinBudget("landing dust", JUMP_DUST_CEILING, bytes);
@@ -1225,9 +1226,9 @@ class AllocationBudgetTest {
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % BURST_CYCLE_FRAMES == 0) level.activateTrigger(level.triggers.get(0));
-            level.fx().update(STEP);
-            level.fx().render(batch);
-            peak[0] = Math.max(peak[0], level.fx().grit().count());
+            level.fx.environment.update(STEP);
+            level.fx.environment.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.environment.grit().count());
         });
         assertTrue(peak[0] > 0, "grit must actually fall in this scenario");
         assertWithinBudget("lever grit", LEVER_GRIT_CEILING, bytes);
@@ -1243,11 +1244,11 @@ class AllocationBudgetTest {
         ExplosiveTrap stump = level.objects.stream().filter(ExplosiveTrap.class::isInstance).map(ExplosiveTrap.class::cast).findFirst().orElseThrow();
         float warning = TrapWarnings.DEFAULT_WARNING_SECONDS;
         ExplosiveTrap.Snapshot lastFrame = new ExplosiveTrap.Snapshot(ExplosiveTrap.Phase.WINDUP, warning, warning);
-        Rectangle view = new Rectangle(level.currentRoomBounds().x, level.currentRoomBounds().y, 320, 180);
+        Rectangle view = new Rectangle(level.ground.bounds().x, level.ground.bounds().y, 320, 180);
         int[] shaken = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % BURST_CYCLE_FRAMES == 0) stump.restore(lastFrame);
-            level.fx().update(STEP);
+            level.fx.environment.update(STEP);
             stump.update(STEP);
             stump.render(batch);
             if (level.cameraShakeOffset(view).len2() > 0) shaken[0]++;
@@ -1257,29 +1258,29 @@ class AllocationBudgetTest {
         assertWithinBudget("blast shake", BLAST_SHAKE_CEILING, bytes);
     }
 
-    /** A falling stone landing every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fx()} (#347: dust, chips and debris, plus the shake), updated and drawn each frame. */
+    /** A falling stone landing every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fx.environment} (#347: dust, chips and debris, plus the shake), updated and drawn each frame. */
     @Test void stoneImpactThroughTheRealLevel() {
         Level level = harness.roomOf("forest-0", 2);
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % BURST_CYCLE_FRAMES == 0) { level.fx().stoneImpact(100, 200, 16); level.fx().shake().start(1.5f, .15f); }
-            level.fx().update(STEP);
-            level.fx().render(batch);
-            peak[0] = Math.max(peak[0], level.fx().grit().count() + level.fx().dust().count());
+            if (i % BURST_CYCLE_FRAMES == 0) { level.fx.environment.stoneImpact(100, 200, 16); level.fx.environment.shake().start(1.5f, .15f); }
+            level.fx.environment.update(STEP);
+            level.fx.environment.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.environment.grit().count() + level.fx.environment.dust().count());
         });
         assertTrue(peak[0] > 0, "the impact must actually throw particles in this scenario");
         assertWithinBudget("stone impact", STONE_IMPACT_CEILING, bytes);
     }
 
-    /** A falling branch landing every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fx()} (#443, D155: dust, bark chips, leaves and debris), updated and drawn each frame. */
+    /** A falling branch landing every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fx.environment} (#443, D155: dust, bark chips, leaves and debris), updated and drawn each frame. */
     @Test void branchImpactThroughTheRealLevel() {
         Level level = harness.roomOf("forest-0", 2);
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % BURST_CYCLE_FRAMES == 0) level.fx().branchImpact(100, 200, 32);
-            level.fx().update(STEP);
-            level.fx().render(batch);
-            peak[0] = Math.max(peak[0], level.fx().grit().count() + level.fx().dust().count());
+            if (i % BURST_CYCLE_FRAMES == 0) level.fx.environment.branchImpact(100, 200, 32);
+            level.fx.environment.update(STEP);
+            level.fx.environment.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.environment.grit().count() + level.fx.environment.dust().count());
         });
         assertTrue(peak[0] > 0, "the impact must actually throw particles in this scenario");
         assertWithinBudget("branch impact", BRANCH_IMPACT_CEILING, bytes);
@@ -1287,26 +1288,26 @@ class AllocationBudgetTest {
 
     /**
      * A fireball shot every {@link #BURST_CYCLE_FRAMES} frames along a free line of forest-1 room 2 (#397): {@code Fireball.update}
-     * sheds its trail into {@code Level.fireballFx()}, which is updated and drawn each frame. The balls are built before the probe.
+     * sheds its trail into {@code Level.fx.fireball}, which is updated and drawn each frame. The balls are built before the probe.
      */
     @Test void fireballTrailThroughTheRealLevel() {
         Level level = harness.roomOf("forest-1", FIREBALL_ROOM);
-        Rectangle line = new Rectangle(), room = level.currentRoomBounds();
+        Rectangle line = new Rectangle(), room = level.ground.bounds();
         float reach = STEP * BURST_CYCLE_FRAMES * 280 + Fireball.BODY_SIZE;
         float startX = Float.NaN, startY = 0;
         for (float y = room.y + Fireball.BODY_SIZE; Float.isNaN(startX) && y < room.y + room.height - Fireball.BODY_SIZE; y += Fireball.BODY_SIZE)
             for (float x = room.x; x < room.x + room.width - reach; x += Fireball.BODY_SIZE)
-                if (!level.blocksObject(line.set(x, y, reach, Fireball.BODY_SIZE), false)) { startX = x; startY = y; break; }
+                if (!level.ground.blocksObject(line.set(x, y, reach, Fireball.BODY_SIZE), false)) { startX = x; startY = y; break; }
         assertFalse(Float.isNaN(startX), "the room must have a free line for this scenario");
         Fireball[] shots = new Fireball[FIREBALL_SHOTS];
-        for (int k = 0; k < shots.length; k++) shots[k] = new Fireball(level, startX, startY, true);
+        for (int k = 0; k < shots.length; k++) shots[k] = harness.fireball(level, startX, startY, true);
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             Fireball shot = shots[Math.min(i / BURST_CYCLE_FRAMES, shots.length - 1)];
             if (!shot.isRemoved()) { shot.update(STEP); shot.render(batch); }
-            level.fireballFx().update(STEP);
-            level.fireballFx().render(batch);
-            peak[0] = Math.max(peak[0], level.fireballFx().hard().count());
+            level.fx.fireball.update(STEP);
+            level.fx.fireball.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.fireball.hard().count());
         });
         assertTrue(peak[0] > 0, "the trail must actually burn in this scenario");
         assertWithinBudget("fireball trail", FIREBALL_TRAIL_CEILING, bytes);
@@ -1322,7 +1323,7 @@ class AllocationBudgetTest {
      */
     @Test void fireballCastWithTheRealKeyPress() {
         Level cast = harness.roomOf("forest-1", FIREBALL_ROOM), quiet = harness.roomOf("forest-1", FIREBALL_ROOM);
-        Rectangle view = new Rectangle(cast.currentRoomBounds());
+        Rectangle view = new Rectangle(cast.ground.bounds());
         int[] presses = new int[1], spent = new int[1], seen = new int[1];
         double extra = AllocationProbe.medianPairedDifference(FIREBALL_CAST_PAIRS, FIREBALL_CAST_WINDOW_FRAMES, () -> { },
             i -> {
@@ -1346,20 +1347,20 @@ class AllocationBudgetTest {
         assertWithinBudget("fireball cast over the same room with no cast", FIREBALL_CAST_EXTRA_CEILING, extra);
     }
 
-    /** A fireball burst every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fireballFx()} (#397): a light hit, the boss's heavy hit and a burn-out in turn, each over its whole life. */
+    /** A fireball burst every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fx.fireball} (#397): a light hit, the boss's heavy hit and a burn-out in turn, each over its whole life. */
     @Test void fireballImpactThroughTheRealLevel() {
         Level level = harness.roomOf("forest-1", FIREBALL_ROOM);
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % BURST_CYCLE_FRAMES == 0) {
                 int kind = i / BURST_CYCLE_FRAMES % FIREBALL_BURST_KINDS;
-                if (kind == 0) level.fireballFx().hit(100, 200, -1);
-                else if (kind == 1) level.fireballFx().heavyHit(100, 200, 1);
-                else level.fireballFx().fizzle(100, 200);
+                if (kind == 0) level.fx.fireball.hit(100, 200, -1);
+                else if (kind == 1) level.fx.fireball.heavyHit(100, 200, 1);
+                else level.fx.fireball.fizzle(100, 200);
             }
-            level.fireballFx().update(STEP);
-            level.fireballFx().render(batch);
-            peak[0] = Math.max(peak[0], level.fireballFx().soft().count() + level.fireballFx().hard().count());
+            level.fx.fireball.update(STEP);
+            level.fx.fireball.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.fireball.soft().count() + level.fx.fireball.hard().count());
         });
         assertTrue(peak[0] > 0, "the bursts must actually throw particles in this scenario");
         assertWithinBudget("fireball impact", FIREBALL_IMPACT_CEILING, bytes);
@@ -1378,7 +1379,7 @@ class AllocationBudgetTest {
      * of the cycle; even beetles burst, odd ones are killed at frame {@value #BEETLE_KILL_FRAME} as a fireball would (the poof)
      * and leave their body (D101): the hero walks up to it at frame {@value #BEETLE_PUSH_FRAME} (it rocks, fading into the body
      * sheet), and at frame {@value #BEETLE_FINISH_FRAME} it crumbles or, one beetle in four, burns.
-     * {@code update} and {@code render} of the beetle and {@code Level.beetleFx()} every frame. Beetles are built before the probe.
+     * {@code update} and {@code render} of the beetle and {@code Level.fx.beetle} every frame. Beetles are built before the probe.
      */
     @Test void beetleThroughTheRealLevel() {
         Level level = harness.roomOf("beetle-test", 0);
@@ -1388,7 +1389,7 @@ class AllocationBudgetTest {
         for (int k = 0; k < cycles; k++) {
             beetles[k] = new Beetle(harness.assets(), harness.game(), BEETLE_LEFT_END, BEETLE_Y, BEETLE_W, BEETLE_H, 0, BEETLE_RANGE_TILES);
             beetles[k].setPlayer(level.player);
-            beetles[k].setLevel(level);
+            beetles[k].setRoom(level.ground, level.fx);
         }
         boolean[] seen = new boolean[Beetle.State.values().length];
         int[] peak = new int[1];
@@ -1403,11 +1404,11 @@ class AllocationBudgetTest {
             if (f == BEETLE_PUSH_FRAME && k % 2 == 1) level.player.position.set(HERO_AT_BODY_X, HERO_Y);
             if (f == BEETLE_FINISH_FRAME && k % 2 == 1) { if (k % BEETLE_KINDS == BEETLE_BURNT) b.burnUp(); else b.crumble(); }
             if (!b.isRemoved()) { b.update(STEP); b.render(batch); seen[b.getState().ordinal()] = true; maxRock[0] = Math.max(maxRock[0], Math.abs(b.rockAngle())); }
-            level.beetleFx().update(STEP);
-            level.beetleFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
-            peak[0] = Math.max(peak[0], level.beetleFx().soft().count() + level.beetleFx().hard().count());
+            level.fx.beetle.update(STEP);
+            level.fx.beetle.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.beetle.soft().count() + level.fx.beetle.hard().count());
         });
         for (Beetle.State state : Beetle.State.values()) if (state != Beetle.State.CHASE) assertTrue(seen[state.ordinal()], "the scenario must reach " + state); // CHASE commits within its first frame here
         assertTrue(peak[0] > 0, "the beetles must actually throw particles");
@@ -1431,7 +1432,7 @@ class AllocationBudgetTest {
         YellowMob yellow = new YellowMob(harness.assets(), harness.game(), BODY_X_PLACE, MOB_Y_PLACE, 48, 32, 2, 2);
         for (FallenEnemy<?> mob : new FallenEnemy<?>[]{red, yellow}) {
             mob.setPlayer(level.player);
-            mob.setLevel(level);
+            mob.setRoom(level.ground, level.fx);
         }
         java.util.EnumSet<WalkingMob.Mood> seen = java.util.EnumSet.noneOf(WalkingMob.Mood.class);
         double bytes = AllocationProbe.bytesPerFrame(i -> {
@@ -1453,7 +1454,7 @@ class AllocationBudgetTest {
      * the yellow mob, each alive for a moment, killed as a fireball would at frame {@value #BODY_KILL_FRAME}, falling while the
      * death clip plays, lying; the hero walks up to the body at frame {@value #BODY_PUSH_FRAME} (the bat rocks, a mob twitches),
      * and at frame {@value #BODY_FINISH_FRAME} it crumbles or, every other round, burns. Update and render of the monster and
-     * {@code Level.remainsFx()} every frame. All are built before the probe.
+     * {@code Level.fx.remains} every frame. All are built before the probe.
      */
     @Test void inheritedMonsterBodiesThroughTheRealLevel() {
         Level level = harness.roomOf("bat-test", 0);
@@ -1468,7 +1469,7 @@ class AllocationBudgetTest {
                 default -> new YellowMob(harness.assets(), harness.game(), BODY_X_PLACE, MOB_Y_PLACE, 48, 32, 1, 1);
             };
             monsters[k].setPlayer(level.player);
-            monsters[k].setLevel(level);
+            monsters[k].setRoom(level.ground, level.fx);
         }
         // A bat that passes each lying body once, so the search for another mover finds one (D119).
         Bat passer = new Bat(harness.assets(), harness.game(), BODY_X_PLACE, MOB_Y_PLACE, 16, 16, false, 1, 1);
@@ -1502,9 +1503,9 @@ class AllocationBudgetTest {
                 if (f < BODY_PUSH_FRAME) passed[k % BODY_MONSTERS] |= moved;
                 else reacted[k % BODY_MONSTERS] |= moved;
             }
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
-            peak[0] = Math.max(peak[0], level.remainsFx().soft().count() + level.remainsFx().hard().count());
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.remains.soft().count() + level.fx.remains.hard().count());
         });
         for (int n = 0; n < BODY_MONSTERS; n++) {
             assertTrue(passed[n], "monster " + n + "'s body must react to the bat passing");
@@ -1535,7 +1536,7 @@ class AllocationBudgetTest {
      * and running down the dive line, and dives; the hero steps away at frame {@value #FLYING_ESCAPE_FRAME}; even ones burst, odd ones are
      * killed at frame {@value #FLYING_KILL_FRAME}, in the dive, as a fireball would, fall and leave their body: the hero walks up
      * to it at frame {@value #FLYING_PUSH_FRAME} (it rocks) and at frame {@value #FLYING_FINISH_FRAME} it crumbles or, one in four,
-     * burns. {@code update} and {@code render} of the monster, {@code Level.beetleFx()} and {@code Level.remainsFx()} every frame.
+     * burns. {@code update} and {@code render} of the monster, {@code Level.fx.beetle} and {@code Level.fx.remains} every frame.
      * Monsters are built before the probe.
      */
     @Test void flyingBeetleThroughTheRealLevel() {
@@ -1548,7 +1549,7 @@ class AllocationBudgetTest {
             flyers[k] = new FlyingBeetle(harness.assets(), harness.game(), FLYING_X, FLYING_Y, FLYING_W, FLYING_H, FLYING_BACK_TILES,
                 FLYING_ON_TILES);
             flyers[k].setPlayer(level.player);
-            flyers[k].setLevel(level);
+            flyers[k].setRoom(level.ground, level.fx);
             flyers[k].flyOver(java.util.List.of(new Rectangle(FLYING_LEDGE_X, FLYING_Y + FLYING_H, FLYING_LEDGE_W, FLYING_LEDGE_W)));
         }
         boolean[] seen = new boolean[FlyingBeetle.State.values().length];
@@ -1567,11 +1568,11 @@ class AllocationBudgetTest {
             if (f == FLYING_FINISH_FRAME && k % 2 == 1) { if (b.isRemains()) bodies[0]++; if (k % BEETLE_KINDS == BEETLE_BURNT) b.burnUp(); else b.crumble(); }
             if (!b.isRemoved()) { b.update(STEP); b.render(batch); seen[b.getState().ordinal()] = true; maxRock[0] = Math.max(maxRock[0], Math.abs(b.rockAngle())); }
             if (b.getState() == FlyingBeetle.State.CHASE) chased[0]++;
-            level.beetleFx().update(STEP);
-            level.beetleFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
-            peak[0] = Math.max(peak[0], level.beetleFx().soft().count() + level.beetleFx().hard().count());
+            level.fx.beetle.update(STEP);
+            level.fx.beetle.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.beetle.soft().count() + level.fx.beetle.hard().count());
         });
         for (FlyingBeetle.State state : FlyingBeetle.State.values())
             if (state != FlyingBeetle.State.ARRIVE) // only a summoned one flies in: bossSummonThroughTheRealLevel
@@ -1604,14 +1605,14 @@ class AllocationBudgetTest {
         for (int k = 0; k < cycles; k++) {
             swarms[k] = new MosquitoSwarm(harness.assets(), harness.game(), SWARM_X, SWARM_Y, k % 4 == 3, SWARM_BACK_TILES, SWARM_ON_TILES);
             swarms[k].setPlayer(level.player);
-            swarms[k].setLevel(level);
+            swarms[k].setRoom(level.ground, level.fx);
         }
         Rectangle hero = new Rectangle();
         int[] scattered = new int[1], falling = new int[1], touched = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             int k = i / SWARM_CYCLE_FRAMES, f = i % SWARM_CYCLE_FRAMES;
             MosquitoSwarm s = swarms[k];
-            if (f == SWARM_SWING_FRAME) s.hitBySword(level);
+            if (f == SWARM_SWING_FRAME) s.hitBySword();
             if (f == SWARM_KILL_FRAME) { if (k % 2 == 1) s.hitByFire(); else s.collidedWithActor(true); }
             if (!s.isRemoved()) {
                 s.update(STEP);
@@ -1690,8 +1691,8 @@ class AllocationBudgetTest {
      * of the locked bite at frame {@value #SPIDER_ESCAPE_FRAME}, so the leap and the bite miss and it recovers, then chases and
      * winds up again (an even one at a hero who gets away at frame {@value #SPIDER_AWAY_FRAME}); odd spiders are killed at frame {@value #SPIDER_KILL_FRAME} as a fireball would and leave their body
      * (D101): the hero walks up to it at frame {@value #SPIDER_PUSH_FRAME} (it rocks), and at frame {@value #SPIDER_FINISH_FRAME}
-     * it crumbles or, one spider in four, burns. {@code update} and {@code render} of the spider, {@code Level.spiderFx()} and
-     * {@code Level.remainsFx()} every frame. Spiders are built before the probe.
+     * it crumbles or, one spider in four, burns. {@code update} and {@code render} of the spider, {@code Level.fx.spider} and
+     * {@code Level.fx.remains} every frame. Spiders are built before the probe.
      */
     @Test void spiderThroughTheRealLevel() {
         Level level = harness.roomOf("spider-test", 0);
@@ -1701,7 +1702,7 @@ class AllocationBudgetTest {
         for (int k = 0; k < cycles; k++) {
             spiders[k] = new Spider(harness.assets(), harness.game(), SPIDER_LEFT_END, SPIDER_Y, SPIDER_W, SPIDER_H, 0, SPIDER_RANGE_TILES);
             spiders[k].setPlayer(level.player);
-            spiders[k].setLevel(level);
+            spiders[k].setRoom(level.ground, level.fx);
         }
         boolean[] seen = new boolean[Spider.State.values().length];
         int[] peak = new int[1];
@@ -1717,11 +1718,11 @@ class AllocationBudgetTest {
             if (f == SPIDER_PUSH_FRAME && k % 2 == 1) level.player.position.set(HERO_BESIDE_SPIDER_X, HERO_Y);
             if (f == SPIDER_FINISH_FRAME && k % 2 == 1) { if (k % SPIDER_KINDS == SPIDER_BURNT) s.burnUp(); else s.crumble(); }
             if (!s.isRemoved()) { s.update(STEP); s.render(batch); seen[s.getState().ordinal()] = true; maxRock[0] = Math.max(maxRock[0], Math.abs(s.rockAngle())); }
-            level.spiderFx().update(STEP);
-            level.spiderFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
-            peak[0] = Math.max(peak[0], level.spiderFx().soft().count() + level.spiderFx().hard().count());
+            level.fx.spider.update(STEP);
+            level.fx.spider.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.spider.soft().count() + level.fx.spider.hard().count());
         });
         for (Spider.State state : FLOOR_STATES) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
         assertTrue(peak[0] > 0, "the spiders must actually throw particles");
@@ -1744,7 +1745,7 @@ class AllocationBudgetTest {
      * gob cut by the blade, the other burnt, at frame {@value #SNAIL_BREAK_FRAME}. Odd snails are killed at frame
      * {@value #SNAIL_KILL_FRAME} with their gob in the air (it flies on), leave their body, are walked up to at frame
      * {@value #SNAIL_PUSH_FRAME} (it rocks) and crumble or, one in four, burn at frame {@value #SNAIL_FINISH_FRAME}.
-     * {@code update} and {@code render} of the snail, {@code Level.snailFx()} and {@code Level.remainsFx()} every frame. Snails are
+     * {@code update} and {@code render} of the snail, {@code Level.fx.snail} and {@code Level.fx.remains} every frame. Snails are
      * built before the probe.
      */
     @Test void snailThroughTheRealLevel() {
@@ -1757,7 +1758,7 @@ class AllocationBudgetTest {
             snails[k] = new Snail(harness.assets(), harness.game(), SNAIL_X, SNAIL_Y, SNAIL_W, SNAIL_H, k % SNAIL_AT_END == SNAIL_AT_END - 1 ? 0 : SNAIL_OFF_NEG,
                 SNAIL_OFF_POS);
             snails[k].setPlayer(level.player);
-            snails[k].setLevel(level);
+            snails[k].setRoom(level.ground, level.fx);
         }
         boolean[] seen = new boolean[Snail.State.values().length];
         int[] peak = new int[1], gobs = new int[1];
@@ -1778,11 +1779,11 @@ class AllocationBudgetTest {
                 if (s.gobActive()) gobs[0]++;
                 maxRock[0] = Math.max(maxRock[0], Math.abs(s.rockAngle()));
             }
-            level.snailFx().update(STEP);
-            level.snailFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
-            peak[0] = Math.max(peak[0], level.snailFx().soft().count() + level.snailFx().hard().count());
+            level.fx.snail.update(STEP);
+            level.fx.snail.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.snail.soft().count() + level.fx.snail.hard().count());
         });
         for (Snail.State state : Snail.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
         assertTrue(gobs[0] > 0, "the gobs must actually fly");
@@ -1805,7 +1806,7 @@ class AllocationBudgetTest {
      * clink and its sparks); at frame {@value #HEDGEHOG_FAR_FRAME} he leaves its hearing and the hedgehog loses him and shuffles on. Odd ones are
      * killed at frame {@value #HEDGEHOG_KILL_FRAME} (the blast), leave their body, are walked up to at frame
      * {@value #HEDGEHOG_PUSH_FRAME} (it rocks) and crumble or, one in four, burn at frame {@value #HEDGEHOG_FINISH_FRAME}.
-     * {@code update} and {@code render} of the hedgehog, {@code Level.hedgehogFx()} and {@code Level.remainsFx()} every frame.
+     * {@code update} and {@code render} of the hedgehog, {@code Level.fx.hedgehog} and {@code Level.fx.remains} every frame.
      * Hedgehogs are built before the probe.
      */
     @Test void hedgehogThroughTheRealLevel() {
@@ -1817,7 +1818,7 @@ class AllocationBudgetTest {
             hedgehogs[k] = new Hedgehog(harness.assets(), harness.game(), HEDGEHOG_X, HEDGEHOG_Y, HEDGEHOG_W, HEDGEHOG_H,
                 k % 3 == 2 ? 0 : HEDGEHOG_OFF_NEG, HEDGEHOG_OFF_POS);   // one in three starts at its range's left end, so it pauses there first
             hedgehogs[k].setPlayer(level.player);
-            hedgehogs[k].setLevel(level);
+            hedgehogs[k].setRoom(level.ground, level.fx);
         }
         boolean[] seen = new boolean[Hedgehog.State.values().length];
         int[] peak = new int[1];
@@ -1828,7 +1829,7 @@ class AllocationBudgetTest {
             if (f == 0) level.player.position.set(HERO_FAR_X, HERO_Y);
             if (f == HEDGEHOG_HEARD_FRAME) level.player.position.set(HERO_HEARD_X, HERO_Y);
             if (f == HEDGEHOG_SWING_FRAME) { level.player.position.set(HERO_SWORD_X, HERO_Y); level.player.velocity().setZero(); level.player.facingRight = false; }
-            if (f == HEDGEHOG_SWING_FRAME + 10) h.hitBySword(level);   // the blade meets the spines: the clink
+            if (f == HEDGEHOG_SWING_FRAME + 10) h.hitBySword();   // the blade meets the spines: the clink
             if (f == HEDGEHOG_FAR_FRAME) level.player.position.set(HERO_FAR_X, HERO_Y);
             if (f == HEDGEHOG_KILL_FRAME && k % 2 == 1) h.collidedWithActor(true);
             if (f == HEDGEHOG_PUSH_FRAME && k % 2 == 1) level.player.position.set(HERO_BESIDE_HEDGEHOG_X, HERO_Y);
@@ -1837,11 +1838,11 @@ class AllocationBudgetTest {
                 h.update(STEP); h.render(batch); seen[h.state().ordinal()] = true;
                 maxRock[0] = Math.max(maxRock[0], Math.abs(h.rockAngle()));
             }
-            level.hedgehogFx().update(STEP);
-            level.hedgehogFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
-            peak[0] = Math.max(peak[0], level.hedgehogFx().soft().count() + level.hedgehogFx().hard().count());
+            level.fx.hedgehog.update(STEP);
+            level.fx.hedgehog.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.hedgehog.soft().count() + level.fx.hedgehog.hard().count());
         });
         for (Hedgehog.State state : Hedgehog.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
         assertTrue(peak[0] > 0, "the hedgehogs must actually throw particles");
@@ -1859,7 +1860,7 @@ class AllocationBudgetTest {
      * run in from the left, notices (0.5 s), aims, throws and reloads; the hero is held still after frame {@value #MAGPIE_RUN_FRAMES},
      * short of the spot, so every cone lands on the floor in a burst. Kinds in turn: the cone cut by the blade in the air, a bird
      * killed after the landing (it lies, is walked up to and crumbles), the cone burnt in the air, and a bird killed and burnt.
-     * {@code update} and {@code render} of the magpie, {@code Level.magpieFx()} and {@code Level.remainsFx()} every frame.
+     * {@code update} and {@code render} of the magpie, {@code Level.fx.magpie} and {@code Level.fx.remains} every frame.
      */
     @Test void magpieThroughTheRealLevel() {
         Level level = harness.roomOf("magpie-test", 0);
@@ -1869,7 +1870,7 @@ class AllocationBudgetTest {
         for (int k = 0; k < cycles; k++) {
             magpies[k] = new Magpie(harness.assets(), harness.game(), MAGPIE_X, MAGPIE_Y, MAGPIE_SIZE_W, MAGPIE_SIZE_H, true);
             magpies[k].setPlayer(level.player);
-            magpies[k].setLevel(level);
+            magpies[k].setRoom(level.ground, level.fx);
         }
         boolean[] seen = new boolean[Magpie.State.values().length];
         int[] peak = new int[1], cones = new int[1];
@@ -1893,11 +1894,11 @@ class AllocationBudgetTest {
                 if (m.coneActive()) cones[0]++;
                 maxRock[0] = Math.max(maxRock[0], Math.abs(m.rockAngle()));
             }
-            level.magpieFx().update(STEP);
-            level.magpieFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
-            peak[0] = Math.max(peak[0], level.magpieFx().soft().count() + level.magpieFx().hard().count());
+            level.fx.magpie.update(STEP);
+            level.fx.magpie.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.magpie.soft().count() + level.fx.magpie.hard().count());
         });
         for (Magpie.State state : Magpie.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
         assertTrue(cones[0] > 0, "the cones must actually fly");
@@ -1914,7 +1915,7 @@ class AllocationBudgetTest {
      * Owls in turn through the real {@code Level} of owl-test.tmx (#955, D250): each runs its clock (shut, lids, open), turns to the
      * hero when he stands in range, and dives when he steps with the eyes open; the hero is invulnerable so the dive ends and the
      * owl flies home. Then a bird killed (or burnt) while diving falls, lies, is walked up to and crumbles or burns.
-     * {@code update} and {@code render} of the owl, {@code Level.owlFx()} and {@code Level.remainsFx()} every frame.
+     * {@code update} and {@code render} of the owl, {@code Level.fx.owl} and {@code Level.fx.remains} every frame.
      */
     @Test void owlThroughTheRealLevel() {
         Level level = harness.roomOf("owl-test", 0);
@@ -1924,7 +1925,7 @@ class AllocationBudgetTest {
         for (int k = 0; k < cycles; k++) {
             owls[k] = new Owl(harness.assets(), harness.game(), OWL_X, OWL_Y, 32, 32, true, 0);
             owls[k].setPlayer(level.player);
-            owls[k].setLevel(level);
+            owls[k].setRoom(level.ground, level.fx);
         }
         harness.invulnerable = true;
         boolean[] seen = new boolean[Owl.State.values().length];
@@ -1945,11 +1946,11 @@ class AllocationBudgetTest {
                 o.update(STEP); o.render(batch); seen[o.state().ordinal()] = true;
                 maxRock[0] = Math.max(maxRock[0], Math.abs(o.rockAngle()));
             }
-            level.owlFx().update(STEP);
-            level.owlFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
-            peak[0] = Math.max(peak[0], level.owlFx().soft().count() + level.owlFx().hard().count());
+            level.fx.owl.update(STEP);
+            level.fx.owl.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.owl.soft().count() + level.fx.owl.hard().count());
         });
         for (Owl.State state : Owl.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
         assertTrue(peak[0] > 0, "the owls must actually throw particles");
@@ -2040,7 +2041,7 @@ class AllocationBudgetTest {
      * and lunges, and the hero is gone when the jaws leave (a miss). Even wolves bite, recover, chase a hero lifted 40 px (out of
      * reach: it runs to its range end and bays), give up and trot on. Odd wolves are killed in the lunge (the body slides on),
      * lie, are walked up to ({@value #WOLF_PUSH_AFTER_KILL} frames later: they twitch) and crumble or, one in {@value #WOLF_KINDS}, burn.
-     * {@code update} and {@code render} of the wolf, {@code Level.wolfFx()} and {@code Level.remainsFx()} every frame. Wolves are
+     * {@code update} and {@code render} of the wolf, {@code Level.fx.wolf} and {@code Level.fx.remains} every frame. Wolves are
      * built before the probe.
      */
     @Test void wolfThroughTheRealLevel() {
@@ -2053,7 +2054,7 @@ class AllocationBudgetTest {
             wolves[k] = k % 2 == 0 ? new Wolf(harness.assets(), harness.game(), WOLF_X - WOLF_OFF * 16, WOLF_Y, WOLF_W, WOLF_H, 0, 2 * WOLF_OFF)
                 : new Wolf(harness.assets(), harness.game(), WOLF_X, WOLF_Y, WOLF_W, WOLF_H, WOLF_OFF, WOLF_OFF);
             wolves[k].setPlayer(level.player);
-            wolves[k].setLevel(level);
+            wolves[k].setRoom(level.ground, level.fx);
         }
         boolean[] seen = new boolean[Wolf.State.values().length];
         boolean[] turned = new boolean[cycles], missed = new boolean[cycles], recovered = new boolean[cycles], lifted = new boolean[cycles], done = new boolean[cycles];
@@ -2086,11 +2087,11 @@ class AllocationBudgetTest {
                 wolf.update(STEP); wolf.render(batch); seen[wolf.state().ordinal()] = true;
                 maxTwitch[0] = Math.max(maxTwitch[0], Math.abs(wolf.twitch()));
             }
-            level.wolfFx().update(STEP);
-            level.wolfFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
-            peak[0] = Math.max(peak[0], level.wolfFx().soft().count() + level.wolfFx().hard().count());
+            level.fx.wolf.update(STEP);
+            level.fx.wolf.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.wolf.soft().count() + level.fx.wolf.hard().count());
         });
         for (Wolf.State state : new Wolf.State[]{Wolf.State.TROT, Wolf.State.SNIFF, Wolf.State.NOTICE, Wolf.State.CHASE, Wolf.State.SKID,
             Wolf.State.WINDUP, Wolf.State.LUNGE, Wolf.State.BITE, Wolf.State.RECOVER, Wolf.State.BAY, Wolf.State.DEAD, Wolf.State.BURN})
@@ -2119,7 +2120,7 @@ class AllocationBudgetTest {
         for (int k = 0; k < cycles; k++) {
             wolves[k] = new Wolf(harness.assets(), harness.game(), 800, WOLF_Y, WOLF_W, WOLF_H, 20, 6);
             wolves[k].setPlayer(level.player);
-            wolves[k].setLevel(level);
+            wolves[k].setRoom(level.ground, level.fx);
         }
         var attacking = com.jlogicsoftware.kimeria.entity.player.Player.class.getDeclaredField("isAttacking");
         var swings = com.jlogicsoftware.kimeria.entity.player.Player.class.getDeclaredField("swingNumber");
@@ -2163,8 +2164,8 @@ class AllocationBudgetTest {
             }
             if (f == DEVELOP_KILL_FRAME) wolf.collidedWithActor(true);
             if (!wolf.isRemoved()) { wolf.update(STEP); wolf.render(batch); seen[wolf.state().ordinal()] = true; }
-            level.wolfFx().update(STEP);
-            level.wolfFx().render(batch);
+            level.fx.wolf.update(STEP);
+            level.fx.wolf.render(batch);
         });
         for (Wolf.State state : new Wolf.State[]{Wolf.State.READ, Wolf.State.POUNCE_COIL, Wolf.State.POUNCE, Wolf.State.FLINCH, Wolf.State.HOP, Wolf.State.HOLD})
             assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
@@ -2191,7 +2192,7 @@ class AllocationBudgetTest {
         for (int k = 0; k < cycles; k++) {
             wolves[k] = new Wolf(harness.assets(), harness.game(), 800, WOLF_Y, WOLF_W, WOLF_H, 20, 6);
             wolves[k].setPlayer(level.player);
-            wolves[k].setLevel(level);
+            wolves[k].setRoom(level.ground, level.fx);
         }
         var previousFeet = com.jlogicsoftware.kimeria.entity.player.Player.class.getDeclaredField("previousFeetY");
         previousFeet.setAccessible(true);
@@ -2223,8 +2224,8 @@ class AllocationBudgetTest {
                 coil[0] = wolf.state() == Wolf.State.POUNCE_COIL ? coil[0] + 1 : 0;
                 longestCoil[0] = Math.max(longestCoil[0], coil[0]);
             }
-            level.wolfFx().update(STEP);
-            level.wolfFx().render(batch);
+            level.fx.wolf.update(STEP);
+            level.fx.wolf.render(batch);
         });
         for (Wolf.State state : new Wolf.State[]{Wolf.State.BAY, Wolf.State.POUNCE_COIL, Wolf.State.POUNCE, Wolf.State.BITE})
             assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
@@ -2248,7 +2249,7 @@ class AllocationBudgetTest {
         for (int k = 0; k < cycles; k++) {
             wolves[k] = new Wolf(harness.assets(), harness.game(), Wolf.Route.trace(new float[]{400, 320, 640, 320, 672, 320, 880, 320, 880, 304, 1104, 304}));
             wolves[k].setPlayer(level.player);
-            wolves[k].setLevel(level);
+            wolves[k].setRoom(level.ground, level.fx);
         }
         boolean[] seen = new boolean[Wolf.State.values().length];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
@@ -2258,8 +2259,8 @@ class AllocationBudgetTest {
             level.player.velocity().setZero();
             level.player.setOnGround(true);
             if (!wolf.isRemoved()) { wolf.update(STEP); wolf.render(batch); seen[wolf.state().ordinal()] = true; }
-            level.wolfFx().update(STEP);
-            level.wolfFx().render(batch);
+            level.fx.wolf.update(STEP);
+            level.fx.wolf.render(batch);
         });
         for (Wolf.State state : new Wolf.State[]{Wolf.State.LEAP_COIL, Wolf.State.LEAP})
             assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
@@ -2294,7 +2295,7 @@ class AllocationBudgetTest {
             spiders[k] = new Spider(harness.assets(), harness.game(), route(new float[]{384, 208, 448, 208, 448, 320},
                 new Rectangle(0, 320, 640, 48), new Rectangle(320, 208, 128, 16)));
             spiders[k].setPlayer(level.player);
-            spiders[k].setLevel(level);
+            spiders[k].setRoom(level.ground, level.fx);
         }
         boolean[] seen = new boolean[Spider.State.values().length];
         int[] peak = new int[1];
@@ -2308,11 +2309,11 @@ class AllocationBudgetTest {
             if (f == ROUTE_FINISH_FRAME && k % 2 == 1) { if (k % SPIDER_KINDS == SPIDER_BURNT) s.burnUp(); else s.crumble(); }
             if (f == DROP_AGAIN_FRAME && k % 2 == 0) level.player.position.set(DROP_ASIDE_X, HERO_Y);
             if (!s.isRemoved()) { s.update(STEP); s.render(batch); seen[s.getState().ordinal()] = true; }
-            level.spiderFx().update(STEP);
-            level.spiderFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
-            peak[0] = Math.max(peak[0], level.spiderFx().soft().count() + level.spiderFx().hard().count());
+            level.fx.spider.update(STEP);
+            level.fx.spider.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.spider.soft().count() + level.fx.spider.hard().count());
         });
         for (Spider.State state : new Spider.State[]{Spider.State.NOTICE, Spider.State.CHASE, Spider.State.SET, Spider.State.DROP,
             Spider.State.DANGLE, Spider.State.HANG, Spider.State.REEL, Spider.State.DEAD, Spider.State.BURN})
@@ -2339,7 +2340,7 @@ class AllocationBudgetTest {
             spiders[k] = new Spider(harness.assets(), harness.game(), route(new float[]{320, 320, 400, 320, 400, 224, 528, 224},
                 new Rectangle(0, 320, 640, 48), new Rectangle(400, 224, 224, 96)));
             spiders[k].setPlayer(level.player);
-            spiders[k].setLevel(level);
+            spiders[k].setRoom(level.ground, level.fx);
         }
         boolean[] seen = new boolean[Spider.State.values().length], wall = new boolean[2];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
@@ -2356,10 +2357,10 @@ class AllocationBudgetTest {
                 seen[s.getState().ordinal()] = true;
                 if (s.onWall()) wall[s.headUp() ? 0 : 1] = true;
             }
-            level.spiderFx().update(STEP);
-            level.spiderFx().render(batch);
-            level.remainsFx().update(STEP);
-            level.remainsFx().render(batch);
+            level.fx.spider.update(STEP);
+            level.fx.spider.render(batch);
+            level.fx.remains.update(STEP);
+            level.fx.remains.render(batch);
         });
         assertTrue(wall[0] && wall[1], "it climbs the wall head up and comes down head first");
         for (Spider.State state : new Spider.State[]{Spider.State.NOTICE, Spider.State.CHASE, Spider.State.DEAD, Spider.State.BURN})
@@ -2494,7 +2495,7 @@ class AllocationBudgetTest {
     /** The side-room portal (D205, #854, #871): its red motes, light, halo and halo sparks spawn, update and draw every frame, placed on the fixture map's own decoy by the real {@code Level}; the real exit's portal beside it is violet. */
     @Test void sideRoomPortalThroughTheRealLevel() {
         Level level = harness.roomOf("decoy-test", 0);
-        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle view = new Rectangle(level.ground.bounds());
         int[] peak = new int[4];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             level.updateRoomChange(STEP); level.render(batch, view);
@@ -2518,7 +2519,7 @@ class AllocationBudgetTest {
         Level open = sideRoom(SideRoomReturn.DEATHS), quiet = sideRoom(0);
         for (int i = 0; i < 90; i++) { open.update(STEP); quiet.update(STEP); } // the open one opens and grows for a second
         assertTrue(open.returnPortalLive() && !quiet.returnPortal().placed(), "the way back must be open in one scene and absent in the other");
-        Rectangle view = new Rectangle(open.currentRoomBounds());
+        Rectangle view = new Rectangle(open.ground.bounds());
         Rectangle back = open.roomLayout.decoyTo(open.roomLayout.linearCount).back();
         int[] peak = new int[2];
         boolean[] seen = new boolean[1];
@@ -2571,7 +2572,7 @@ class AllocationBudgetTest {
     /** The side trip (D205, #854) through the real {@code Level}: every 60 frames the hero leaves through the decoy (the red ripple and its sound call), 30 frames later the red entry ripple plays; the red portal and the room are drawn each frame. */
     @Test void sideTripEffectsThroughTheRealLevel() {
         Level level = harness.roomOf("decoy-test", 0);
-        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle view = new Rectangle(level.ground.bounds());
         Rectangle decoy = level.roomLayout.decoyIn(0).rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         int[] peak = new int[2];
@@ -2623,7 +2624,7 @@ class AllocationBudgetTest {
     @Test void copseDenWithItsWholeCrowdThroughTheRealLevel() {
         Level whole = copseDen();
         harness.invulnerable = true;
-        Rectangle wholeView = new Rectangle(whole.currentRoomBounds());
+        Rectangle wholeView = new Rectangle(whole.ground.bounds());
         int atStart = enemiesAlive(whole);
         double total = AllocationProbe.bytesPerFrame(i -> {
             walkCopseDen(i);
@@ -2638,7 +2639,7 @@ class AllocationBudgetTest {
         for (int d = 0; d < 2; d++) {
             Level level = dens[d];
             boolean crowd = d == 0;
-            views[d] = new Rectangle(level.currentRoomBounds());
+            views[d] = new Rectangle(level.ground.bounds());
             resets[d] = () -> {
                 level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
                 if (!crowd) level.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>);
@@ -2664,7 +2665,7 @@ class AllocationBudgetTest {
     /** The room change (#553) through the real {@code Level}: every 60 frames the hero leaves, 30 frames later the next room's ripple plays (the room switch itself is a load-time event, not measured); the portal and the whole room are drawn each frame. The two {@code RippleEffect}s a change creates are an event cost and are counted. */
     @Test void roomChangeThroughTheRealLevel() {
         Level level = harness.roomOf("forest-1", PORTAL_ROOM);
-        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle view = new Rectangle(level.ground.bounds());
         int[] peak = new int[2];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % BURST_CYCLE_FRAMES == 0) level.beginLeaving();
@@ -2691,7 +2692,7 @@ class AllocationBudgetTest {
         assertTrue(boss.deathFinished());
         Gdx.input = new MockInput(); // The harness proxy allocates an argument array on each pause poll.
 
-        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle view = new Rectangle(level.ground.bounds());
         Rectangle body = level.player.hitboxBounds();
         float start = level.player.position.x + level.portal().centreX() - (body.x + body.width / 2f) - 4;
         boolean[] observed = new boolean[2];
@@ -2713,7 +2714,7 @@ class AllocationBudgetTest {
     /** The leaves of a Forest room (#473) through the real {@code Level}: the room's ten leaves come from its map, so the scenario is the game's own. */
     @Test void fallingLeavesThroughTheRealLevel() {
         Level whole = harness.roomOf("forest-1", LEAF_ROOM);
-        Rectangle view = new Rectangle(whole.currentRoomBounds());
+        Rectangle view = new Rectangle(whole.ground.bounds());
         int[] alive = new int[1];
         double room = AllocationProbe.bytesPerFrame(i -> {
             whole.update(STEP); whole.render(batch, view);
@@ -2934,9 +2935,9 @@ class AllocationBudgetTest {
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % BURST_CYCLE_FRAMES == 0) level.thornSprung(root);
-            level.fx().update(STEP);
-            level.fx().render(batch);
-            peak[0] = Math.max(peak[0], level.fx().grit().count());
+            level.fx.environment.update(STEP);
+            level.fx.environment.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.environment.grit().count());
         });
         assertTrue(peak[0] > 0, "the specks must actually fly in this scenario");
         assertWithinBudget("thorn spring", THORN_SPRING_CEILING, bytes);
@@ -2955,7 +2956,7 @@ class AllocationBudgetTest {
         AllocationProbe.bytesPerFrame(breakingFrame(level, platformsAboutToBreak(level), peak));
         double[] bytes = new double[PLATFORM_WINDOWS];
         for (int w = 0; w < bytes.length; w++) {
-            level.fx().clear();
+            level.fx.environment.clear();
             peak[0] = 0;
             FallingPlatform[] platforms = platformsAboutToBreak(level);
             bytes[w] = AllocationProbe.bytesPerFrame(breakingFrame(level, platforms, peak));
@@ -2981,10 +2982,10 @@ class AllocationBudgetTest {
 
     private AllocationProbe.Frame breakingFrame(Level level, FallingPlatform[] platforms, int[] peak) {
         return i -> {
-            level.fx().update(STEP);
+            level.fx.environment.update(STEP);
             for (int k = 0; k < platforms.length; k++) { platforms[k].update(STEP); platforms[k].render(batch); }
-            level.fx().render(batch);
-            peak[0] = Math.max(peak[0], level.fx().grit().count());
+            level.fx.environment.render(batch);
+            peak[0] = Math.max(peak[0], level.fx.environment.grit().count());
         };
     }
 
@@ -3335,7 +3336,7 @@ class AllocationBudgetTest {
         Carryable stone = level.objects.stream().filter(Carryable.class::isInstance).map(Carryable.class::cast).findFirst().orElseThrow();
         assertTrue(level.objects.stream().anyMatch(ExplosiveTrap.class::isInstance), "the stump must be in this scenario");
         Fireball[] shots = new Fireball[THROW_CYCLES];
-        for (int k = 0; k < shots.length; k++) shots[k] = new Fireball(level, THROW_X, THROW_Y, true);
+        for (int k = 0; k < shots.length; k++) shots[k] = harness.fireball(level, THROW_X, THROW_Y, true);
         Carryable.Snapshot thrown = new Carryable.Snapshot(THROW_X, THROW_Y, THROW_VX, THROW_VY, true, false);
         int[] flights = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
@@ -3356,7 +3357,7 @@ class AllocationBudgetTest {
      */
     @Test void stoneThrowWithTheRealKeyPress() {
         Level throwing = harness.roomOf("forest-0", STONE_ROOM), quiet = harness.roomOf("forest-0", STONE_ROOM);
-        Rectangle view = new Rectangle(throwing.currentRoomBounds());
+        Rectangle view = new Rectangle(throwing.ground.bounds());
         Carryable stone = throwing.objects.stream().filter(Carryable.class::isInstance).map(Carryable.class::cast).findFirst().orElseThrow();
         Carryable.Snapshot rest = stone.snapshot();
         for (float dy = -REACH_SCAN; dy <= REACH_SCAN && throwing.player.selectedCarryable() == null; dy += REACH_SCAN_STEP)

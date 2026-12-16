@@ -79,8 +79,8 @@ class Forest1LeverLessonTest {
 
     private void frame(Level level) { level.update(STEP); pressed.clear(); }
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
-    private Ladder ladder(Level level) { return level.ladders.get(0); }
-    private Escalator lift(Level level) { return level.escalators.get(0); }
+    private Ladder ladder(Level level) { return level.ground.ladders.get(0); }
+    private Escalator lift(Level level) { return level.ground.escalators.get(0); }
     private Lever lever(Level level) { return level.objects.stream().filter(Lever.class::isInstance).map(Lever.class::cast).findFirst().orElseThrow(); }
     private float feet(Level level) { Rectangle b = level.player.hitboxBounds(); return b.y + b.height; }
     private float centerX(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width / 2; }
@@ -210,13 +210,13 @@ class Forest1LeverLessonTest {
     @Test void theRoomOffersOneLeverOneRaisedLadderOneRunningLiftAndNothingElse() {
         Level level = room();
         assertEquals("forest-1-lever", level.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, 640, 368), level.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, 640, 368), level.ground.bounds());
         assertTrue(level.hasNextRoom(), "the route room follows");
         assertEquals(1, level.triggers.size());
         assertEquals(1, level.objects.stream().filter(Lever.class::isInstance).count());
-        assertEquals(1, level.ladders.size());
-        assertEquals(1, level.escalators.size());
-        assertTrue(level.fallingPlatforms.isEmpty(), "no one-shot object: a wrong pull costs nothing");
+        assertEquals(1, level.ground.ladders.size());
+        assertEquals(1, level.ground.escalators.size());
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "no one-shot object: a wrong pull costs nothing");
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof Enemy<?> || o instanceof LethalHazard || o instanceof Collectable
             || o instanceof FireballRefill || o instanceof Checkpoint || o instanceof com.jlogicsoftware.kimeria.entity.items.Wall),
             "no enemy, no hazard, no pickup: the lever is the only new thing (D72) and a wrong pull is free");
@@ -336,7 +336,7 @@ class Forest1LeverLessonTest {
 
     @Test void fromTheFloorNeitherWalkingNorJumpingGetsTheHeroUpWithoutTheLiftOrTheLadder() {
         Level level = room();
-        level.escalators.clear(); // the lift out of the way: nothing else may raise the hero
+        level.ground.escalators.clear(); // the lift out of the way: nothing else may raise the hero
         level.objects.removeIf(Escalator.class::isInstance);
         for (float x = ROOM_X + 24; x <= ROOM_END - 32; x += 4) {
             level.player.position.set(x - 24, 256);
@@ -408,7 +408,7 @@ class Forest1LeverLessonTest {
 
     @Test void theHangingRootLeavesTheFloorWalkAndNoLeapOrLadderJumpLandsOnIt() {
         Level level = room();
-        assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.getX() == HANG_X && b.getY() == HANG_TOP && b.getWidth() == HANG_RIGHT - HANG_X
+        assertTrue(level.ground.collisionBlocks.stream().anyMatch(b -> b.getX() == HANG_X && b.getY() == HANG_TOP && b.getWidth() == HANG_RIGHT - HANG_X
             && b.getHeight() == HANG_BOTTOM - HANG_TOP && !b.isPlatform()), "the root");
         assertTrue(FLOOR - HANG_BOTTOM >= 48, "48 px of passage under it");
         // Walking under it along the floor, both ways, never stops the hero.
@@ -443,7 +443,7 @@ class Forest1LeverLessonTest {
 
     @Test void withTheLadderRaisedTheFloorBelowItHasNoWayUp() {
         Level level = room();
-        level.escalators.clear();
+        level.ground.escalators.clear();
         level.objects.removeIf(Escalator.class::isInstance);
         for (float x = LADDER_X - 40; x <= LADDER_X + 16; x += 4) {
             level.player.position.set(x - 24, 256);
@@ -545,7 +545,7 @@ class Forest1LeverLessonTest {
     @Test void aWrongPullCostsNothingNoHazardNoPitNoDamage() {
         Level level = room();
         // The floor is one block along the whole room: no pit, so every drop lands on it; the kill strip lies below it.
-        assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.getX() <= ROOM_X && b.getX() + b.getWidth() >= ROOM_END && b.getY() == FLOOR && !b.isPlatform()),
+        assertTrue(level.ground.collisionBlocks.stream().anyMatch(b -> b.getX() <= ROOM_X && b.getX() + b.getWidth() >= ROOM_END && b.getY() == FLOOR && !b.isPlatform()),
             "one unbroken floor");
         rideToTheLedge(level);
         walkToLever(level);
@@ -627,7 +627,7 @@ class Forest1LeverLessonTest {
         assertEquals("forest-1-lever", level.currentRoomName());
         assertEquals(START_X, level.player.position.x, 0.01f, "the lever room's RoomStart");
         assertEquals(256, level.player.position.y, 0.01f);
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         assertEquals(new Rectangle(ROOM_X, 0, 640, 368), room);
         Vector2 cam = level.player.roomCameraTarget();
         assertTrue(cam.x >= room.x && cam.x + VIEW_W <= room.x + room.width, "the camera lies inside the room: " + cam);
@@ -643,7 +643,7 @@ class Forest1LeverLessonTest {
         assertEquals("forest-1-climb", level.currentRoomName());
         level.enterNextRoom(player()); // the climb room's exit leads to the route room, back near the start of the map
         assertEquals("forest-1-route", level.currentRoomName());
-        Rectangle route = level.currentRoomBounds();
+        Rectangle route = level.ground.bounds();
         assertEquals(ROUTE_ROOM_X, route.x, 0.01f, "the route room's left edge");
         assertEquals(ROUTE_ROOM_X + 8, level.player.position.x, 0.01f, "the route room's RoomStart");
         Vector2 cam2 = level.player.roomCameraTarget();

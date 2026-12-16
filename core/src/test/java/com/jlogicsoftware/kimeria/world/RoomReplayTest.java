@@ -417,26 +417,26 @@ class RoomReplayTest {
             float gap = Math.abs(mob.hitboxBounds().x + mob.hitboxBounds().width / 2f - legHold.centerX());
             assertTrue(gap >= 150f, "a walking enemy starts too close to the leg-hold: " + gap + " px");
         }
-        assertTrue(level.fallingPlatforms.isEmpty(), "falling platforms are not introduced in the entry room");
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "falling platforms are not introduced in the entry room");
         level.enterNextRoom(player());
-        assertTrue(level.fallingPlatforms.isEmpty(), "nor in the wall room");
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "nor in the wall room");
         assertTrue(level.objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.objects.LegHold.class::isInstance), "the leg-hold stays in the entry room");
         level.enterNextRoom(player());
-        assertTrue(level.fallingPlatforms.isEmpty(), "nor in the fissure room (#366)");
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "nor in the fissure room (#366)");
         level.enterNextRoom(player());
-        assertEquals(2, level.fallingPlatforms.size(), "the scree's two rotten logs over the pit are the first met in the forest's second level, a known element by now (#952)");
+        assertEquals(2, level.ground.fallingPlatforms.size(), "the scree's two rotten logs over the pit are the first met in the forest's second level, a known element by now (#952)");
         level.enterNextRoom(player());
-        assertTrue(level.fallingPlatforms.isEmpty(), "nor in the roost (#330)");
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "nor in the roost (#330)");
         level.enterNextRoom(player());
-        assertTrue(level.fallingPlatforms.isEmpty(), "nor in the ditch (#952)");
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "nor in the ditch (#952)");
         level.enterNextRoom(player());
-        assertTrue(level.fallingPlatforms.isEmpty(), "nor in the hollow (#645)");
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "nor in the hollow (#645)");
         level.enterNextRoom(player());
-        assertTrue(level.fallingPlatforms.isEmpty(), "nor in the weir (#952)");
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "nor in the weir (#952)");
         level.enterNextRoom(player());
-        assertEquals(3, level.fallingPlatforms.size(), "three optional falling platforms in the canopy, two of them on the way to the coin (#947)");
+        assertEquals(3, level.ground.fallingPlatforms.size(), "three optional falling platforms in the canopy, two of them on the way to the coin (#947)");
         assertTrue(level.objects.stream().noneMatch(Bomb.class::isInstance), "no bomb shares the canopy room");
-        for (var fallingPlatform : level.fallingPlatforms)
+        for (var fallingPlatform : level.ground.fallingPlatforms)
             assertTrue(level.objects.stream().noneMatch(o -> o instanceof Enemy<?> e
                 && !e.getClass().getSimpleName().equals("Bat")
                 && Math.abs(e.hitboxBounds().x - fallingPlatform.getX()) < 64f), "no walking enemy right at a falling platform");

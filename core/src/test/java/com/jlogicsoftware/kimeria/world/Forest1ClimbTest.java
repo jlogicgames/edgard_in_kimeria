@@ -130,7 +130,7 @@ class Forest1ClimbTest {
         Level l = room();
         Spider s = spider(l);
         if (plan == Plan.NO_SPIDER) s.collidedWithActor(true);
-        Escalator lift = l.escalators.get(0);
+        Escalator lift = l.ground.escalators.get(0);
         com.jlogicsoftware.kimeria.entity.objects.FallingStone stone = (com.jlogicsoftware.kimeria.entity.objects.FallingStone) l.objects.stream()
             .filter(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::isInstance).findFirst().orElseThrow();
         stoneArmed = false;
@@ -213,7 +213,7 @@ class Forest1ClimbTest {
     @Test void theRoomHoldsTheBlockTheShelfTheLiftTheStepsAndOneSpiderWhoseRouteClimbsTheBlocksFarFace() {
         Level l = room();
         assertEquals(ROOM, l.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), l.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), l.ground.bounds());
         assertEquals(START_X, l.player.position.x, 0.01f);
         assertEquals(2, l.objects.stream().filter(o -> o instanceof Enemy<?>).count(), "two monsters, the spider and the snail");
         com.jlogicsoftware.kimeria.entity.enemy.Snail snail = ScriptedAnswers.snail(l, ROOM_X, ROOM_END);
@@ -225,12 +225,12 @@ class Forest1ClimbTest {
             .filter(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::isInstance).findFirst().orElseThrow();
         assertEquals(STONE_X, stone.bodyBounds().x, 0.01f, "the stone's column is over the ledge (x 6352-6384)");
         assertTrue(stone.zone().y + stone.zone().height == LEDGE_TOP && stone.zone().x >= PIT_X + 16 - 16, "its zone stands on the ledge, not on the floor");
-        assertTrue(l.collisionBlocks.stream().noneMatch(b -> !b.isWall() && b.getY() >= FLOOR && b.getX() < LEDGE_X && b.getX() + b.getWidth() > PIT_X),
+        assertTrue(l.ground.collisionBlocks.stream().noneMatch(b -> !b.isWall() && b.getY() >= FLOOR && b.getX() < LEDGE_X && b.getX() + b.getWidth() > PIT_X),
             "a 48 px pit: no floor between x 6304 and 6352");
-        assertTrue(l.collisionBlocks.stream().anyMatch(b -> b.getX() == LEDGE_X && b.getY() == LEDGE_TOP && b.getWidth() == LEDGE_END - LEDGE_X && b.getHeight() == FLOOR - LEDGE_TOP),
+        assertTrue(l.ground.collisionBlocks.stream().anyMatch(b -> b.getX() == LEDGE_X && b.getY() == LEDGE_TOP && b.getWidth() == LEDGE_END - LEDGE_X && b.getHeight() == FLOOR - LEDGE_TOP),
             "a 32 px ledge, 32 px high, beyond it");
-        assertEquals(1, l.escalators.size(), "one lift");
-        Escalator lift = l.escalators.get(0);
+        assertEquals(1, l.ground.escalators.size(), "one lift");
+        Escalator lift = l.ground.escalators.get(0);
         assertTrue(lift.isVertical && lift.isRunning(), "a running lift (known since forest-1-traps)");
         assertEquals(LIFT_X, lift.getX(), 0.01f);
         Spider.Route r = spider(l).route();
@@ -244,7 +244,7 @@ class Forest1ClimbTest {
         assertEquals(BLOCK_TOP, r.line(2), 0.01f);
         assertFalse(r.hasThread(0) || r.hasThread(1), "no thread here: one new ability per room (D103)");
         assertTrue(r.lo(2) - 46 >= BLOCK_X + 16, "its pounce on the block top leaves the block's left 16 px out of reach");
-        assertTrue(l.ladders.isEmpty() && l.fallingPlatforms.isEmpty() && l.triggers.isEmpty());
+        assertTrue(l.ground.ladders.isEmpty() && l.ground.fallingPlatforms.isEmpty() && l.triggers.isEmpty());
         assertEquals("", l.player.zoneHint(), "no hint for a monster (D100)");
         Vector2 cam = l.player.roomCameraTarget();
         assertTrue(cam.x <= ROOM_X && ROOM_X + 640 <= cam.x + VIEW_W, "from the entrance the first 640 px, the spider's floor and face included, are in view (the deck lies beyond them since #973)");
@@ -266,15 +266,15 @@ class Forest1ClimbTest {
     @Sweep
     @Test void noJumpFromTheFloorReachesTheBlock() {
         Level probe = room();
-        assertEquals(STEP_TOP, probe.collisionBlocks.stream().filter(b -> b.isPlatform() && b.getX() == STEP_X).findFirst().orElseThrow().getY(), 0f);
-        assertEquals(1, probe.collisionBlocks.stream().filter(b -> !b.isPlatform() && b.getY() < LEDGE_TOP && b.getY() > 0 && b.getY() >= BLOCK_TOP).count(),
+        assertEquals(STEP_TOP, probe.ground.collisionBlocks.stream().filter(b -> b.isPlatform() && b.getX() == STEP_X).findFirst().orElseThrow().getY(), 0f);
+        assertEquals(1, probe.ground.collisionBlocks.stream().filter(b -> !b.isPlatform() && b.getY() < LEDGE_TOP && b.getY() > 0 && b.getY() >= BLOCK_TOP).count(),
             "the block is the only solid step up (the ledge of the approach is lower than the step)");
         for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f, .05f})
             for (float cx = BLOCK_X - 128; cx <= BLOCK_X; cx += 4)   // from the floor beyond the ledge
                 for (float jumpAt = 0; jumpAt <= .14f; jumpAt += .07f) {
                     Level l = room();
                     l.objects.clear();
-                    l.collisionBlocks.removeIf(b -> b.isPlatform() && b.getX() == STEP_X); // the floor alone under the block
+                    l.ground.collisionBlocks.removeIf(b -> b.isPlatform() && b.getX() == STEP_X); // the floor alone under the block
                     stand(l, cx, FLOOR);
                     boolean jumped = false;
                     for (float t = 0; t < 2f; t += dt) {
@@ -312,7 +312,7 @@ class Forest1ClimbTest {
         assertTrue(stoneArmed, "the hero in the air over the ledge arms the stone, and he is clear of its column when it lands");
         Level l = room();
         List<Rectangle> solids = new ArrayList<>();
-        for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var b : l.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         List<Rectangle> floorTraps = new ArrayList<>();
         for (var o : l.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap t) floorTraps.add(new Rectangle(t.getX(), t.getY(), t.getWidth(), t.getHeight()));
         assertEquals(1, floorTraps.size(), "the deck's tuft");
@@ -435,7 +435,7 @@ class Forest1ClimbTest {
     @Test void aSpiderWaitingUnderTheRunningLiftIsNeverTouchedByIt() {
         Level l = room();
         Spider s = spider(l);
-        Escalator lift = l.escalators.get(0);
+        Escalator lift = l.ground.escalators.get(0);
         while (lift.getY() < LIFT_BOTTOM - 1) l.update(STEP);   // the lift at its lowest: put the hero on it
         l.player.position.set(LIFT_X + 16 - HeroBody.CENTRE, lift.getY() - 48);
         l.player.velocity.setZero();
@@ -505,14 +505,14 @@ class Forest1ClimbTest {
     /** The deck: a solid slab over the block's right face, two rocks, a tuft and the exit at its far end (#973). */
     @Test void theDeckHoldsTwoRocksATuftAndTheExit() {
         Level l = room();
-        assertTrue(l.collisionBlocks.stream().anyMatch(b -> !b.isPlatform() && b.getX() == LIFT_X + 32 && b.getY() == DECK_TOP && b.getX() + b.getWidth() == ROOM_WALL),
+        assertTrue(l.ground.collisionBlocks.stream().anyMatch(b -> !b.isPlatform() && b.getX() == LIFT_X + 32 && b.getY() == DECK_TOP && b.getX() + b.getWidth() == ROOM_WALL),
             "a solid slab from the lift's right edge to the wall, 112 px up");
         for (float rx : new float[]{ROCK_A_X, ROCK_B_X})
-            assertTrue(l.collisionBlocks.stream().anyMatch(b -> b.getX() == rx && b.getY() == DECK_TOP - 32 && b.getWidth() == 32 && b.getHeight() == 32), "a 32 px rock at " + rx);
+            assertTrue(l.ground.collisionBlocks.stream().anyMatch(b -> b.getX() == rx && b.getY() == DECK_TOP - 32 && b.getWidth() == 32 && b.getHeight() == 32), "a 32 px rock at " + rx);
         assertEquals(TUFT_X, ScriptedAnswers.tuft(l).getX(), 0.01f);
         assertEquals(DECK_TOP - 16, ScriptedAnswers.tuft(l).getY(), 0.01f, "on the deck");
         assertTrue(ROCK_A_X + 32 + 80 <= TUFT_X && TUFT_X + 16 + 80 <= ROCK_B_X && ROCK_B_X + 32 + 80 <= EXIT_X, "80 px of deck between the rocks, the tuft and the exit");
-        assertTrue(l.collisionBlocks.stream().noneMatch(b -> b.isWall() && b.getX() > ROOM_X + 16 && b.getX() < ROOM_WALL), "no wall between the lift and the far wall: the deck is a way, never a trap");
+        assertTrue(l.ground.collisionBlocks.stream().noneMatch(b -> b.isWall() && b.getX() > ROOM_X + 16 && b.getX() < ROOM_WALL), "no wall between the lift and the far wall: the deck is a way, never a trap");
     }
 
     /** A retry rebuilds it calm on its floor at the block's foot. */

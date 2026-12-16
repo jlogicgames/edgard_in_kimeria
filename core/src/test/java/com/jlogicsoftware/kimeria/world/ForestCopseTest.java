@@ -57,7 +57,7 @@ class ForestCopseTest {
 
     @Test void theRoomIsThreeScreensWithItsDecoyOnALedgeBesideTheRealExit() {
         Level level = level();
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         assertEquals(COPSE_X, room.x, 0.01f);
         assertEquals(1920, room.width, 0.01f);
         assertEquals(5, level.roomLayout.decoys.size(), "the copse, the fork (#856), the tumble, the ruts and the thicket (#960) each hold one decoy");

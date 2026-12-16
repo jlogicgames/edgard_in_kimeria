@@ -55,9 +55,9 @@ final class ForestGuardCaveRoute {
         this.delay = delay;
         this.shifts = shifts;
         this.jumpAt = jumpAt;
-        roomX = level.currentRoomBounds().x;
+        roomX = level.ground.bounds().x;
         Escalator found = null;
-        for (int i = 0; i < level.escalators.size(); i++) if (level.escalators.get(i).position.x >= roomX) found = level.escalators.get(i);
+        for (int i = 0; i < level.ground.escalators.size(); i++) if (level.ground.escalators.get(i).position.x >= roomX) found = level.ground.escalators.get(i);
         plank = found;
         RedMob mob = null;
         for (var o : level.objects) if (o instanceof RedMob m) mob = m;

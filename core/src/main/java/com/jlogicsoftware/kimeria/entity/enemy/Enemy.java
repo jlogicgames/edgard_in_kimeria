@@ -10,7 +10,8 @@ import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.physics.CollisionUtils;
 import com.jlogicsoftware.kimeria.physics.GravityBody;
-import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.RoomFx;
+import com.jlogicsoftware.kimeria.world.RoomGround;
 
 import java.util.List;
 
@@ -33,7 +34,9 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
     protected float rangeNeg, rangePos;
     protected float moveDirection = 0;
     protected Player player;
-    protected Level level;
+    /** The room it is in and what it shows there; null in a test that gives it none. A monster knows no more of the level (#977). */
+    protected RoomGround ground;
+    protected RoomFx fx;
     /** Set true once a hit animation starts; removes the enemy once it finishes playing. */
     protected boolean pendingRemoval = false;
 
@@ -60,7 +63,10 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
         this.player = player;
     }
 
-    public void setLevel(Level level) { this.level = level; }
+    public void setRoom(RoomGround ground, RoomFx fx) {
+        this.ground = ground;
+        this.fx = fx;
+    }
 
     protected com.badlogic.gdx.graphics.g2d.Animation<com.badlogic.gdx.graphics.g2d.TextureRegion> spriteAnimation(
         int amount, float stepTime, float frameW, float frameH, float originX, float originY) {
@@ -133,13 +139,13 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
      * hit is the kill, sprays one light burst of blood away from the hero. Already defeated enemies spray nothing, and
      * fireballs, thrown stones and room resets keep calling {@code collidedWithActor} directly, so they never bleed.
      */
-    public void hitBySword(Level level) {
+    public void hitBySword() {
         if (isDefeated()) return;
         collidedWithActor(true);
         if (!pendingRemoval) return;
         Rectangle body = hitboxBounds();
-        float direction = level.player.hitboxBounds().x + level.player.hitbox.width / 2 < body.x + body.width / 2 ? 1 : -1;
-        level.mobBlood(direction > 0 ? body.x : body.x + body.width, body.y + body.height * BLOOD_IMPACT_Y_FRACTION,
+        float direction = player.hitboxBounds().x + player.hitbox.width / 2 < body.x + body.width / 2 ? 1 : -1;
+        fx.blood.sprayLight(direction > 0 ? body.x : body.x + body.width, body.y + body.height * BLOOD_IMPACT_Y_FRACTION,
             direction, bloodFloorY(body));
     }
 

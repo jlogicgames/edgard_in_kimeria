@@ -128,7 +128,7 @@ class Forest2TrapsTest {
     private FallingStone stone(Level l) { return l.objects.stream().filter(FallingStone.class::isInstance).map(FallingStone.class::cast).findFirst().orElseThrow(); }
 
     private float bodyRight(Level l) { Rectangle b = l.player.hitboxBounds(); return b.x + b.width; }
-    private boolean dead(Level l) { return l.touchesDeadline(l.player.hitboxBounds()) || l.player.isGotHit(); }
+    private boolean dead(Level l) { return l.ground.touchesDeadline(l.player.hitboxBounds()) || l.player.isGotHit(); }
     private void settle(Level l, int frames) { for (int i = 0; i < frames; i++) frame(l); }
     /** Body right edge at {@code right}, standing on the floor, hero facing right. */
     private void place(Level l, float right) { l.player.position.set(right - HeroBody.RIGHT, 256); settle(l, 3); }
@@ -259,7 +259,7 @@ class Forest2TrapsTest {
         assertEquals(0, l.map().objectGroups.values().stream().flatMap(java.util.List::stream).filter(o -> "Bomb".equals(o.type)).count(), "the Bomb left the forest for the Fortress (D128); its code and art stay");
         assertTrue(l.roomMaps().stream().filter(m -> "forest-entry".equals(m.room.id())).flatMap(m -> m.layer("SpawnPoints").stream()).anyMatch(o -> o.id == 54 && "Leg-hold".equals(o.name) && "LegHold".equals(o.type) && o.x == 496 && o.y == 304 - 16 && o.width == 32 && o.height == 16), "the leg-hold on the entry room's floor"); // the layer is drawn 16 px up (offsety -16); the file says y 304
         assertEquals(0, l.objects.stream().filter(FallingTrap.class::isInstance).filter(o -> !(o instanceof FallingStone)).count());
-        Rectangle room = l.currentRoomBounds();
+        Rectangle room = l.ground.bounds();
         assertEquals(CANOPY, room.x); assertEquals(1184, room.width, "the canopy grew by 448 px, then 64 px (#705); it moved 16 px right with the longer walls room (#794)");
     }
 
@@ -283,8 +283,8 @@ class Forest2TrapsTest {
     @Test void theBossRoomWasOnlyTranslatedBy448() {
         Level l = new Level(assets, game, player(), "forest-4", Rectangle::new, emptyStock());
         while (l.hasNextRoom()) l.enterNextRoom(player()); // the boss is the last linear room (#856 put forest-fork before it)
-        assertEquals(96, l.currentRoomBounds().x, .01f); // the boss's map keeps 96 px of view on the room's left
-        assertEquals(448, l.currentRoomBounds().width, .01f);
+        assertEquals(96, l.ground.bounds().x, .01f); // the boss's map keeps 96 px of view on the room's left
+        assertEquals(448, l.ground.bounds().width, .01f);
         assertEquals(176, l.player.position.x, .01f); // 80 px into the room
         assertEquals(256, l.player.position.y, .01f); // #572: the entrance stands on the 320 floor line (it was authored at 304, 32 px inside the floor)
     }

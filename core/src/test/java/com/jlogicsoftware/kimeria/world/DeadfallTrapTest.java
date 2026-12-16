@@ -112,11 +112,11 @@ class DeadfallTrapTest {
     @Test void theRoomHoldsOneTiedDeadfallAStoneAndARedMobBeforeTheExit() {
         Level l = room();
         assertEquals("forest-1-deadfall", l.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), l.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), l.ground.bounds());
         assertEquals(START_X, l.player.position.x, 0.01f);
         assertEquals(1, l.objects.stream().filter(DeadfallTrap.class::isInstance).count());
         assertEquals(1, l.objects.stream().filter(Enemy.class::isInstance).count(), "the RedMob at the exit, a known enemy (D105)");
-        assertTrue(l.escalators.isEmpty() && l.fallingPlatforms.isEmpty() && l.ladders.isEmpty(), "no machinery");
+        assertTrue(l.ground.escalators.isEmpty() && l.ground.fallingPlatforms.isEmpty() && l.ground.ladders.isEmpty(), "no machinery");
         assertEquals("", l.player.zoneHint(), "no hints (forest-1 has none, D33)");
         DeadfallTrap t = trap(l);
         assertEquals(DeadfallTrap.Phase.TIED, t.phase());
@@ -312,7 +312,7 @@ class DeadfallTrapTest {
         assertTrue(frames > 0, "the route reaches the exit");
         assertEquals(MASTERED_S, frames * STEP, 0.1f, "the same route as the beat time");
         List<Rectangle> solids = new ArrayList<>(), floorTraps = new ArrayList<>();
-        for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var b : l.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         floorTraps.add(new Rectangle(STUMP_X, FLOOR - 16, 16, 16));
         assertEquals(5, watch.required(solids, floorTraps), "jumps");
         watch = null;

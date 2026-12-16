@@ -44,7 +44,7 @@ final class ForestCopseDenRoute {
     /** Adds this frame's keys to {@code held} (and {@code pressed}); the caller clears both every frame. */
     void drive(Level level, Set<Integer> held, Set<Integer> pressed) {
         boolean ground = level.player.isOnGround();
-        float x = level.player.position.x - level.currentRoomBounds().x;
+        float x = level.player.position.x - level.ground.bounds().x;
         boolean carrying = level.player.carriedObject() != null;
         // pick up a stone when one is within reach and none is carried
         Object stone = level.player.selectedCarryable();

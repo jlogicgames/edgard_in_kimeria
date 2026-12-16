@@ -113,7 +113,7 @@ class Forest1MobTest {
         }
         assertTrue(l.atRoomExit());
         List<Rectangle> solids = new ArrayList<>(), floorTraps = new ArrayList<>();
-        for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var b : l.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         floorTraps.add(new Rectangle(ROOM_X + 1008, 288, 16, 16));
         assertEquals(5, watch.required(solids, floorTraps), "jumps");
     }
@@ -139,7 +139,7 @@ class Forest1MobTest {
     @Test void theLevelStartsHereAndTheRoomHoldsOneRedMobTheRefillTheExitAndTheLogBranchAndStump() {
         Level l = room(0);
         assertEquals("forest-1-mob", l.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), l.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), l.ground.bounds());
         assertEquals(START_X, l.player.position.x, 0.01f);
         RedMob m = mob(l);
         assertNotNull(m);
@@ -149,8 +149,8 @@ class Forest1MobTest {
         assertNotNull(r);
         assertEquals(REFILL_X, r.getX(), 0.01f);
         assertEquals(FLOOR - 16, r.getY() + r.getHeight(), 0.01f, "the refill floats one tile over the floor, in reach of a walking hero");
-        assertTrue(l.escalators.isEmpty(), "no machinery");
-        assertTrue(l.fallingPlatforms.isEmpty(), "no supports");
+        assertTrue(l.ground.escalators.isEmpty(), "no machinery");
+        assertTrue(l.ground.fallingPlatforms.isEmpty(), "no supports");
         assertEquals("", l.player.zoneHint(), "no hints (forest-1 has none, D33)");
         assertEquals("forest-1-deadfall", nextRoomName(l), "the deadfall room (#363) follows");
     }

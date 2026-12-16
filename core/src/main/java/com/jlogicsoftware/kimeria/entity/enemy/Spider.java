@@ -12,7 +12,7 @@ import com.jlogicsoftware.kimeria.effects.RemainsFx;
 import com.jlogicsoftware.kimeria.effects.SpiderFx;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.RoomGround;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -319,9 +319,9 @@ public class Spider extends BodyEnemy<Spider.State> {
         float was = position.x;
         position.x += velocity.x * dt;
         clampToRange(was);
-        checkHorizontalCollisions(level);
+        checkHorizontalCollisions(ground);
         applyGravity(dt);
-        checkVerticalCollisions(level, dt);
+        checkVerticalCollisions(ground, dt);
         if (heading != 0 && atEnd(heading) && hasNext(heading)) enterLeg(leg + heading, heading > 0); // round a corner onto a wall
     }
 
@@ -519,7 +519,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     private float reachableLanding(float target) {
         stoppedBySolid = false;
         solidStop = position.x;
-        if (level == null) return target;
+        if (ground == null) return target;
         float step = target > position.x ? REACH_STEP : -REACH_STEP, x = position.x, good = x;
         while (x != target) {
             x = Math.abs(target - x) <= REACH_STEP ? target : x + step;
@@ -535,14 +535,14 @@ public class Spider extends BodyEnemy<Spider.State> {
     private boolean solidAt(float x) {
         Rectangle body = leapBodyInto(fangScratch);
         body.x += x - position.x;
-        return level.blocksObject(body, false);
+        return ground.blocksObject(body, false);
     }
 
     /** True when the body at {@code x} on this floor line has authored floor under every 4 px of it (not a ladder's top step, #497). */
     private boolean floorAt(float x) {
         float floor = floorY(), left = x + BODY_X, right = left + BODY_WIDTH;
         for (float column = left; column <= right + FLOOR_PROBE - 1; column += FLOOR_PROBE) {
-            if (!level.spiderFloorAt(fangScratch.set(Math.min(column, right - 1), floor + 1, 1, 1))) return false;
+            if (!ground.spiderFloorAt(fangScratch.set(Math.min(column, right - 1), floor + 1, 1, 1))) return false;
         }
         return true;
     }
@@ -555,7 +555,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     private void windup(float dt) {
         silkDue += SILK_PER_SECOND * dt;
         float fang = fangX(), spot = leapToX + (facingRight ? FANG_RIGHT : FANG_LEFT), floor = floorY();
-        while (silkDue >= 1) { silkDue -= 1; if (level != null) level.spiderFx().silk(fang, spot, floor); }
+        while (silkDue >= 1) { silkDue -= 1; if (fx != null) fx.spider.silk(fang, spot, floor); }
         if (stateClock >= warningTotal) {
             leapFromX = position.x;
             leapFloorY = position.y;
@@ -569,7 +569,7 @@ public class Spider extends BodyEnemy<Spider.State> {
 
     /**
      * The flight: straight to the locked spot on a low arc; the fangs are lethal all the way, swept from last frame's x. A solid in
-     * the way (a wall, a crate, a block or a platform's side, as {@link Level#blocksObject} sees them) stops it: it lands against
+     * the way (a wall, a crate, a block or a platform's side, as {@link RoomGround#blocksObject} sees them) stops it: it lands against
      * it, short of the spot, and bites there (D102).
      */
     private void leap() {
@@ -577,9 +577,9 @@ public class Spider extends BodyEnemy<Spider.State> {
         position.x = leapFromX + (leapToX - leapFromX) * t;
         position.y = leapFloorY - LEAP_ARC * MathUtils.sin(MathUtils.PI * t);
         velocity.setZero();
-        if (level != null && level.blocksObject(leapBodyInto(fangScratch), false)) {
+        if (ground != null && ground.blocksObject(leapBodyInto(fangScratch), false)) {
             position.x = was;
-            position.y = level.blocksObject(leapBodyInto(fangScratch), false) ? wasY : leapFloorY;
+            position.y = ground.blocksObject(leapBodyInto(fangScratch), false) ? wasY : leapFloorY;
             land();
             return;
         }
@@ -588,7 +588,7 @@ public class Spider extends BodyEnemy<Spider.State> {
         while (lineFlown >= LINE_STEP) {   // the dots trail back from the abdomen's tip, one every LINE_STEP px flown
             lineFlown -= LINE_STEP;
             float back = facingRight ? -lineFlown : lineFlown;
-            if (level != null) level.spiderFx().line(position.x + tip + back, position.y + LINE_Y);
+            if (fx != null) fx.spider.line(position.x + tip + back, position.y + LINE_Y);
         }
         checkBite();
         if (t >= 1) {
@@ -606,7 +606,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     /** The end of the leap, at the spot or against a solid: the bite, seen and heard hit or miss (D93). */
     private void land() {
         enter(State.BITE);
-        if (level != null) level.spiderFx().bite(fangX(), floorY());
+        if (fx != null) fx.spider.bite(fangX(), floorY());
         if (game.playSounds()) game.playSound(BITE_SOUND);
         checkBite();
     }
@@ -663,7 +663,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     private void set(float dt) {
         float x = route.threadX[dropSide] + THREAD_MIDDLE, end = route.endY[dropSide] + FRAME_HEIGHT;
         silkDue += SILK_PER_SECOND * dt;
-        while (silkDue >= 1) { silkDue -= 1; if (level != null) level.spiderFx().silkDown(x, position.y + FRAME_HEIGHT, end); }
+        while (silkDue >= 1) { silkDue -= 1; if (fx != null) fx.spider.silkDown(x, position.y + FRAME_HEIGHT, end); }
         if (stateClock < warningTotal) return;
         position.y = route.anchorY[dropSide];
         lastFangY = position.y + HANG_FANG_Y;
@@ -680,12 +680,12 @@ public class Spider extends BodyEnemy<Spider.State> {
         shedFlown += position.y - was;
         while (shedFlown >= SHED_STEP) { // the thread sheds a speck every few px it pays out
             shedFlown -= SHED_STEP;
-            if (level != null) level.spiderFx().shed(route.threadX[dropSide], position.y - shedFlown);
+            if (fx != null) fx.spider.shed(route.threadX[dropSide], position.y - shedFlown);
         }
         checkDropBite();
         if (position.y < end) return;
         enter(State.DANGLE);
-        if (level != null) level.spiderFx().bite(route.threadX[dropSide] + THREAD_MIDDLE, end + FRAME_HEIGHT + HANG_GAP);
+        if (fx != null) fx.spider.bite(route.threadX[dropSide] + THREAD_MIDDLE, end + FRAME_HEIGHT + HANG_GAP);
         if (game.playSounds()) game.playSound(BITE_SOUND);
         checkDropBite();
     }
@@ -767,7 +767,7 @@ public class Spider extends BodyEnemy<Spider.State> {
         snapTop = route.anchorY[dropSide];
         snapBottom = position.y;
         snapClock = 0;
-        if (level != null) level.spiderFx().snap(snapX, snapTop, snapBottom);
+        if (fx != null) fx.spider.snap(snapX, snapTop, snapBottom);
         if (game.playSounds()) game.playSound(SNAP_SOUND);
     }
 
@@ -777,7 +777,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     @Override
     protected void drawPoof() {
         float floor = floorY();
-        level.spiderFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
+        fx.spider.poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }

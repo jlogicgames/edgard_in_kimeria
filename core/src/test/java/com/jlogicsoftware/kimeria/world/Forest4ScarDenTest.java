@@ -68,7 +68,7 @@ class Forest4ScarDenTest {
             hero.drive(h.held, h.pressed);
             level.update(STEP);
             if (level.player.isGotHit()) return End.HIT;
-            if (level.player.hitboxBounds().y > level.currentRoomBounds().height) return End.FELL;
+            if (level.player.hitboxBounds().y > level.ground.bounds().height) return End.FELL;
             if (level.atRoomExit()) return End.OUT;
         }
         return End.STILL_THERE;
@@ -131,7 +131,7 @@ class Forest4ScarDenTest {
 
     @Test void noRunningJumpFromTheScarsRespawnBankEntersItsPortal() {
         Level level = scarRoom();
-        float x0 = level.currentRoomBounds().x;
+        float x0 = level.ground.bounds().x;
         for (float x = x0 + 24; x <= x0 + 50; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
@@ -141,7 +141,7 @@ class Forest4ScarDenTest {
 
     @Test void noJumpFromTheScarsFloorEntersItsPortal() {
         Level level = scarRoom();
-        float x0 = level.currentRoomBounds().x;
+        float x0 = level.ground.bounds().x;
         for (float x = x0 + 56; x <= x0 + 80; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
@@ -163,7 +163,7 @@ class Forest4ScarDenTest {
         Level level = scarRoom();
         level.resetCurrentRoom(fresh());
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-        assertTrue(climbsIntoThePortal(level, level.currentRoomBounds().x + 38, 224), "two hops up the stacked ledges from the entrance bank");
+        assertTrue(climbsIntoThePortal(level, level.ground.bounds().x + 38, 224), "two hops up the stacked ledges from the entrance bank");
     }
 
     // ---- the den ----
@@ -181,7 +181,7 @@ class Forest4ScarDenTest {
         Level level = cave();
         End end = play(level, Forest4ScarDenRoute.walker(level), 60 * 20);
         assertEquals(End.HIT, end, "the first cloud or the first owl");
-        assertTrue(level.player.position.x + HeroBody.CENTRE - level.currentRoomBounds().x < 420, "caught at " + level.player.position);
+        assertTrue(level.player.position.x + HeroBody.CENTRE - level.ground.bounds().x < 420, "caught at " + level.player.position);
     }
 
     @Test void aHeroWhoJumpsEverythingOnTheRunIsCaughtInTheDen() {
@@ -257,8 +257,8 @@ class Forest4ScarDenTest {
         Level level = cave();
         int owls = 0;
         for (var e : level.objects) {
-            if (e instanceof com.jlogicsoftware.kimeria.entity.objects.Decor d && level.currentRoomBounds().contains(d.getX(), d.getY())) assertTrue(false, "a Decor in a cave: " + d);
-            if (e instanceof com.jlogicsoftware.kimeria.entity.objects.OwlBough b && level.currentRoomBounds().contains(b.getX(), b.getY())) assertTrue(false, "a bough in a cave");
+            if (e instanceof com.jlogicsoftware.kimeria.entity.objects.Decor d && level.ground.bounds().contains(d.getX(), d.getY())) assertTrue(false, "a Decor in a cave: " + d);
+            if (e instanceof com.jlogicsoftware.kimeria.entity.objects.OwlBough b && level.ground.bounds().contains(b.getX(), b.getY())) assertTrue(false, "a bough in a cave");
             if (e instanceof com.jlogicsoftware.kimeria.entity.enemy.Owl) owls++;
         }
         assertEquals(2, owls);
@@ -274,7 +274,7 @@ class Forest4ScarDenTest {
     private Collectable theCoin(Level level) {
         Collectable found = null;
         for (var o : level.objects)
-            if (o instanceof Collectable c && c.type() == ItemType.COIN && level.currentRoomBounds().contains(c.getX(), c.getY())) found = c;
+            if (o instanceof Collectable c && c.type() == ItemType.COIN && level.ground.bounds().contains(c.getX(), c.getY())) found = c;
         assertTrue(found != null, "a coin in the den");
         return found;
     }

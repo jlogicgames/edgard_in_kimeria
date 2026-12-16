@@ -201,7 +201,7 @@ class BossCombatTest {
         Rectangle body = boss.hitboxBounds();
         float x = right ? body.x - com.jlogicsoftware.kimeria.entity.items.Fireball.BODY_SIZE
             : body.x + body.width;
-        var fireball = new com.jlogicsoftware.kimeria.entity.items.Fireball(level, x, body.y, right);
+        var fireball = new com.jlogicsoftware.kimeria.entity.items.Fireball(assets, game, level.player, level.ground, level.fx, x, body.y, right);
         level.objects.add(fireball);
         fireball.update(REAL_STEP);
         assertTrue(fireball.isRemoved());
@@ -250,7 +250,7 @@ class BossCombatTest {
         for (int frame = 0; frame < 4; frame++) fade.update(.25f, () -> {
             try { enter.invoke(running); } catch (Exception e) { throw new RuntimeException(e); }
         });
-        assertEquals(96, level.currentRoomBounds().x); // #261 (D59): the boss room moved +448 px, nothing in it changed; #977: it has its own map now, from x 96 (a 448 px room keeps 96 px of view on its left)
+        assertEquals(96, level.ground.bounds().x); // #261 (D59): the boss room moved +448 px, nothing in it changed; #977: it has its own map now, from x 96 (a 448 px room keeps 96 px of view on its left)
         assertEquals(new Vector2(BOSS_ROOM_X + 80, 256), level.player.position);
         assertNotNull(level.boss());
         assertFalse(level.healerAhead());
@@ -481,7 +481,7 @@ class BossCombatTest {
         assertFalse(playedSounds.contains("boss_restore"), "Entering a fresh room is not a retry");
         interrupt();
         assertEquals(1, playedSounds.stream().filter("boss_hit"::equals).count());
-        assertEquals(32, level.bloodParticles().count(), "one ordinary hit sprays one 32-drop burst");
+        assertEquals(32, level.fx.blood.count(), "one ordinary hit sprays one 32-drop burst");
         assertEquals(1f, boss.feedback().lostSegmentAlpha(11));
         outsideSwing(); frames(30);
         assertEquals(1, playedSounds.stream().filter("boss_hit"::equals).count());
@@ -521,14 +521,14 @@ class BossCombatTest {
             assertEquals(protectedState, boss.getState());
             var elapsed = Boss.class.getDeclaredField("elapsed"); elapsed.setAccessible(true);
             float timer = elapsed.getFloat(boss);
-            int blood = level.bloodParticles().count();
+            int blood = level.fx.blood.count();
             int hitSounds = (int) playedSounds.stream().filter("boss_hit"::equals).count();
             float lostSegment = boss.feedback().lostSegmentAlpha(7);
             boss.collidedWithActor(true);
             fireball(true);
             assertEquals(7, boss.energy(), protectedState.toString());
             assertEquals(timer, elapsed.getFloat(boss), 0f, "A rejected hit cannot reset the timer");
-            assertEquals(blood, level.bloodParticles().count());
+            assertEquals(blood, level.fx.blood.count());
             assertEquals(hitSounds, playedSounds.stream().filter("boss_hit"::equals).count());
             assertEquals(lostSegment, boss.feedback().lostSegmentAlpha(7));
             assertEquals(Vector2.Zero, shake(), "Rejected empowered hits have no impact shake");
@@ -587,12 +587,12 @@ class BossCombatTest {
         encounter();
         fireball(true);
         assertEquals(10, boss.energy(), "the fireball landed");
-        assertEquals(0, level.bloodParticles().count(), "a fireball hit sprays no blood: blood comes only from the sword");
+        assertEquals(0, level.fx.blood.count(), "a fireball hit sprays no blood: blood comes only from the sword");
         assertEquals(1, playedSounds.stream().filter("boss_hit"::equals).count(), "the impact sound stays");
         assertEquals(1f, boss.feedback().lostSegmentAlpha(11), "the lost-slot glow stays");
         outsideSwing(); vulnerableAgain();
         boss.collidedWithActor(true);
-        assertEquals(32, level.bloodParticles().count(), "a sword hit sprays one 32-drop burst as before");
+        assertEquals(32, level.fx.blood.count(), "a sword hit sprays one 32-drop burst as before");
     }
 
     /**
@@ -611,13 +611,13 @@ class BossCombatTest {
             playedSounds.clear();
             fireball(true);
             assertEquals(10, boss.energy(), "two energy, elixir=" + (run == 1));
-            assertEquals(0, level.bloodParticles().count(), "no blood, elixir=" + (run == 1));
+            assertEquals(0, level.fx.blood.count(), "no blood, elixir=" + (run == 1));
             assertEquals(Vector2.Zero, shake(), "no shake, elixir=" + (run == 1));
-            soft[run] = level.fireballFx().soft().count();
-            hard[run] = level.fireballFx().hard().count();
-            halo[run] = level.fireballFx().soft().drawSize(0);
-            rings[run] = level.fireballFx().ringCount();
-            ring[run] = level.fireballFx().ringRadius(0);
+            soft[run] = level.fx.fireball.soft().count();
+            hard[run] = level.fx.fireball.hard().count();
+            halo[run] = level.fx.fireball.soft().drawSize(0);
+            rings[run] = level.fx.fireball.ringCount();
+            ring[run] = level.fx.fireball.ringRadius(0);
             assertNull(level.activeRipple(), "a ring only, no screen distortion, elixir=" + (run == 1));
             sounds.add(new java.util.ArrayList<>(playedSounds));
         }
@@ -643,22 +643,22 @@ class BossCombatTest {
             if (run == 1) artifacts.drinkBossElixir("forest-4");
             fireball(true);
             assertEquals(10, boss.energy(), "a vulnerable boss takes the fireball");
-            int heavyHard = level.fireballFx().hard().count();
-            float heavyRing = level.fireballFx().ringRadius(0);
+            int heavyHard = level.fx.fireball.hard().count();
+            float heavyRing = level.fx.fireball.ringRadius(0);
             assertTrue(boss.isCounterSequence(), "the landed hit starts the counter sequence");
-            level.fireballFx().clear();
+            level.fx.fireball.clear();
             playedSounds.clear();
             float glow = boss.feedback().lostSegmentAlpha(9);
             fireball(true);
             assertEquals(10, boss.energy(), "the counter sequence rejects the second fireball");
-            assertEquals(0, level.bloodParticles().count(), "no blood");
+            assertEquals(0, level.fx.blood.count(), "no blood");
             assertFalse(playedSounds.contains("boss_hit"), "no impact sound");
             assertEquals(glow, boss.feedback().lostSegmentAlpha(9), 0f, "no new slot glow");
-            int lightHard = level.fireballFx().hard().count();
-            assertEquals(1, level.fireballFx().ringCount(), "the ball still bursts with a ring");
-            assertTrue(level.fireballFx().ringRadius(0) < heavyRing, "the light ring, not the boss ring");
+            int lightHard = level.fx.fireball.hard().count();
+            assertEquals(1, level.fx.fireball.ringCount(), "the ball still bursts with a ring");
+            assertTrue(level.fx.fireball.ringRadius(0) < heavyRing, "the light ring, not the boss ring");
             assertTrue(lightHard < heavyHard, "the light burst, not the heavy one");
-            counts[run] = new int[]{heavyHard, lightHard, (int) heavyRing, (int) level.fireballFx().ringRadius(0)};
+            counts[run] = new int[]{heavyHard, lightHard, (int) heavyRing, (int) level.fx.fireball.ringRadius(0)};
         }
         assertArrayEquals(counts[0], counts[1], "the same with and without the elixir");
     }
@@ -867,7 +867,7 @@ class BossCombatTest {
         for (int frame = 0; frame < WINDUP_FRAMES; frame++) {
             inSwordRange(); frames(1);
             assertEquals(12, boss.energy(), "nothing in the wind-up, frame " + frame);
-            assertEquals(0, level.bloodParticles().count());
+            assertEquals(0, level.fx.blood.count());
         }
         strike();
         assertEquals(11, boss.energy());
@@ -954,7 +954,7 @@ class BossCombatTest {
             level.player.velocity.setZero();
             level.player.setOnGround(true);
             held.add(fromLeft ? Input.Keys.D : Input.Keys.A);
-            int drops = level.bloodParticles().count();
+            int drops = level.fx.blood.count();
             for (int frame = 0; frame < 20; frame++) {
                 frames(1);
                 assertFalse(level.player.isGotHit());
@@ -964,7 +964,7 @@ class BossCombatTest {
             }
             held.clear();
             // Drops only ever expire between sprays; a new spray would add at least 32.
-            assertTrue(level.bloodParticles().count() <= drops,
+            assertTrue(level.fx.blood.count() <= drops,
                 "Solid contact must not emit blood");
         }
     }
@@ -1164,11 +1164,11 @@ class BossCombatTest {
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain();
         boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         float portalX = room.x + room.width - 28; // 16 px margin plus half of the 24 px portal
         Rectangle body = level.player.hitboxBounds();
         level.player.position.x += portalX + 4 - (body.x + body.width / 2f);
-        assertFalse(level.blocksObject(level.player.hitboxBounds(), false), "start clear of the right wall");
+        assertFalse(level.ground.blocksObject(level.player.hitboxBounds(), false), "start clear of the right wall");
         level.player.facingRight = true;
         soundsEnabled = true;
         boss.collidedWithActor(true);
@@ -1177,7 +1177,7 @@ class BossCombatTest {
         for (int i = 0; i < 80 && level.roomRipple().distortion() == null; i++) {
             frames(1);
             assertTrue(heroBodyCentre() >= portalX, "the walk must not overshoot the portal");
-            assertFalse(level.blocksObject(level.player.hitboxBounds(), false), "stay clear of the right wall");
+            assertFalse(level.ground.blocksObject(level.player.hitboxBounds(), false), "stay clear of the right wall");
         }
         assertFalse(level.player.facingRight);
         assertEquals(portalX, heroBodyCentre(), 0f);
@@ -1210,7 +1210,7 @@ class BossCombatTest {
 
     private int empoweredDrops() {
         int empowered = 0;
-        for (int i = 0; i < level.bloodParticles().count(); i++) if (level.bloodParticles().empowered(i)) empowered++;
+        for (int i = 0; i < level.fx.blood.count(); i++) if (level.fx.blood.empowered(i)) empowered++;
         return empowered;
     }
 
@@ -1218,7 +1218,7 @@ class BossCombatTest {
         encounter();
         boss.collidedWithActor(true);
         frames(0); level.update(0);
-        assertEquals(32, level.bloodParticles().count());
+        assertEquals(32, level.fx.blood.count());
         assertEquals(0, empoweredDrops(), "an ordinary hit sprays no empowered drops");
         assertEquals(Vector2.Zero, shake(), "Ordinary hit has no empowered impact shake");
         artifacts.drinkBossElixir("forest-4");

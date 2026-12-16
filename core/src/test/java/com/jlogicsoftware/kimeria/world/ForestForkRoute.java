@@ -64,7 +64,7 @@ final class ForestForkRoute {
     private boolean root1, leg, root2, shelf, gob, crossed, leaps, back, retreats;
 
     ForestForkRoute(Level level) {
-        roomX = level.currentRoomBounds().x;
+        roomX = level.ground.bounds().x;
         Snail s = null;
         Spider p = null;
         for (var o : level.objects) {

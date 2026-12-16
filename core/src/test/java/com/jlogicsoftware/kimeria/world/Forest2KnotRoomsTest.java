@@ -78,7 +78,7 @@ class Forest2KnotRoomsTest {
         level.update(STEP);
     }
 
-    private static boolean dead(Level level) { return level.player.isGotHit() || level.touchesDeadline(level.player.hitboxBounds()); }
+    private static boolean dead(Level level) { return level.player.isGotHit() || level.ground.touchesDeadline(level.player.hitboxBounds()); }
 
     /**
      * Runs every start, normally and with the assist: the slowest time, its wait for a good start included, is pinned, and the way from

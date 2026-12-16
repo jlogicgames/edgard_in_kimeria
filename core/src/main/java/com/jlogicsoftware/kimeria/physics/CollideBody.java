@@ -5,13 +5,13 @@ import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
-import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.RoomGround;
 
 import java.util.List;
 
 /**
  * Port of Dart's {@code CollideMixin}: horizontal/vertical AABB sweeps
- * against a level's collision blocks, escalators and falling platforms.
+ * against a room's collision blocks, escalators and falling platforms.
  */
 public interface CollideBody extends GravityBody {
     /** How fast a body resting in quicksand sinks, px/s: the 9.8 px per second the 60 Hz build always had (D98). */
@@ -48,8 +48,8 @@ public interface CollideBody extends GravityBody {
     default void collidedWithFallingPlatform() {
     }
 
-    default void checkHorizontalCollisions(Level level) {
-        checkHorizontalCollisions(level.collisionBlocks);
+    default void checkHorizontalCollisions(RoomGround ground) {
+        checkHorizontalCollisions(ground.collisionBlocks);
     }
 
     /** Index loops, no iterator (AGENTS.md: no for-each over a List in per-frame code; #349, D80). */
@@ -82,13 +82,13 @@ public interface CollideBody extends GravityBody {
         }
     }
 
-    default void checkVerticalCollisions(Level level, float dt) {
+    default void checkVerticalCollisions(RoomGround ground, float dt) {
         setCurrentEscalator(null);
 
-        checkVerticalCollisions(level.collisionBlocks, dt);
+        checkVerticalCollisions(ground.collisionBlocks, dt);
 
-        for (int e = 0; e < level.escalators.size(); e++) {
-            Escalator escalator = level.escalators.get(e);
+        for (int e = 0; e < ground.escalators.size(); e++) {
+            Escalator escalator = ground.escalators.get(e);
             if (!escalator.isActive()) continue;
             if (CollisionUtils.checkCollision(this, escalator)) {
                 if (velocity().y > 0) {
@@ -101,14 +101,14 @@ public interface CollideBody extends GravityBody {
             }
         }
 
-        for (int f = 0; f < level.fallingPlatforms.size(); f++) {
-            FallingPlatform platform = level.fallingPlatforms.get(f);
+        for (int f = 0; f < ground.fallingPlatforms.size(); f++) {
+            FallingPlatform platform = ground.fallingPlatforms.get(f);
             if (CollisionUtils.checkCollision(this, (Collidable) platform)) {
                 if (velocity().y > 0) {
                     float snapY = platform.getY() - hitbox().height - hitbox().offsetY;
                     // A collapsing platform that has sunk below a solid floor keeps falling as scenery, but it
                     // must not carry the body into that floor (#355, D69): the solid pass above already stood it there.
-                    if (overlapsSolidAt(level, snapY)) continue;
+                    if (overlapsSolidAt(ground, snapY)) continue;
                     velocity().y = 0;
                     position().y = snapY;
                     setOnGround(true);
@@ -212,8 +212,8 @@ public interface CollideBody extends GravityBody {
     }
 
     /** True when the body, moved to {@code y}, would overlap a solid block (not a one-way platform or quicksand). No allocation: an index loop and no boxing, checked by `tools/check_allocations.py` (HOT_METHODS), not by a budget scene. */
-    default boolean overlapsSolidAt(Level level, float y) {
-        return overlapsSolid(level.collisionBlocks, null, y);
+    default boolean overlapsSolidAt(RoomGround ground, float y) {
+        return overlapsSolid(ground.collisionBlocks, null, y);
     }
 
     /** {@link #overlapsSolidAt} over a list of blocks, leaving out {@code except} (may be null). */

@@ -204,7 +204,7 @@ class SnailTest {
         assertTrue(lastX < MOUTH - Snail.GOB_RANGE, "it flew its range, then dropped: " + lastX);
         assertTrue(lastX > MOUTH - Snail.GOB_RANGE - 30, "and splatted on the floor just past it: " + lastX);
         assertEquals(List.of("snail_splat"), harness.sounds, "seen and heard on a miss (D93)");
-        assertTrue(level.snailFx().hard().count() > 0, "droplets and a smear");
+        assertTrue(level.fx.snail.hard().count() > 0, "droplets and a smear");
     }
 
     @Test void theBladeCutsTheGobAndTheHeroLives() {
@@ -354,7 +354,7 @@ class SnailTest {
         until(level, s::isDefeated, 120);
         assertTrue(alive(level));
         assertTrue(s.isRemains(), "the fireball flew on, unspent, and killed the snail: its body stays (D101)");
-        assertEquals(0, level.bloodParticles().count(), "no blood from fire (D99)");
+        assertEquals(0, level.fx.blood.count(), "no blood from fire (D99)");
     }
 
     /**
@@ -480,7 +480,7 @@ class SnailTest {
         press(level, Input.Keys.K);
         until(level, s::isDefeated, 30);
         assertTrue(alive(level));
-        assertTrue(level.bloodParticles().count() > 0, "the sword's light spray (D65)");
+        assertTrue(level.fx.blood.count() > 0, "the sword's light spray (D65)");
         assertTrue(harness.sounds.contains("bounce"), "the shared kill sound");
         settle(level, 60);
         assertTrue(s.isRemains(), "the empty shell stays (D101)");
@@ -499,7 +499,7 @@ class SnailTest {
     /** A spider with no hero to hear (it never acts), placed first in the level's objects at frame x {@code x}, on the floor. */
     private Spider dummySpider(Level level, float x) {
         Spider spider = new Spider(harness.assets(), harness.game(), x, FLOOR - 16, 32, 16, 0, 0);
-        spider.setLevel(level);
+        spider.setRoom(level.ground, level.fx);
         level.objects.add(0, spider);
         return spider;
     }
@@ -521,6 +521,7 @@ class SnailTest {
         place(level, AHEAD, true);
         // The gob will be in the sword's box when the blade goes live, not yet on the hero.
         until(level, () -> s.gobX() <= 262 + Snail.GOB_SPEED * Player.ATTACK_WINDUP_SECONDS, 60);
+        spider.setPlayer(level.player); // the blade throws its blood away from him; until now it stood still without one
         press(level, Input.Keys.K);
         until(level, spider::isDefeated, WINDUP_FRAMES + 10);
         assertFalse(s.gobActive(), "the gob was cut on the frame the spider was hit");
@@ -567,7 +568,7 @@ class SnailTest {
         Level level = harness.roomOf("snail-pit", 0);   // a pit x 64..200 just past the line's end (x 134): no load check made this one
         Snail s = new Snail(harness.assets(), harness.game(), 360, FLOOR - 16, 24, 16, 0, 0);
         s.setPlayer(level.player);
-        s.setLevel(level);
+        s.setRoom(level.ground, level.fx);
         level.objects.add(s);
         place(level, AHEAD);
         until(level, s::gobActive, 60 * 2);

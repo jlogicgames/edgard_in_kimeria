@@ -290,7 +290,7 @@ class DenCoinsTest {
         Vector2 view = h.game().logicalResolution();
         Level level = den(COPSE);
         Vector2 camera = level.player.roomCameraTarget();
-        float room = level.currentRoomBounds().x;
+        float room = level.ground.bounds().x;
         for (Collectable c : coins(level)) {
             assertTrue(c.position.x >= room + 640, "coin " + id(c) + " lies on the second screen: " + c.position);
             assertTrue(c.position.x + 16 > camera.x + view.x, "coin " + id(c) + " is out of view from the door");

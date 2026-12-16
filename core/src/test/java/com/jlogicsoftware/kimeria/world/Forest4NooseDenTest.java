@@ -84,7 +84,7 @@ class Forest4NooseDenTest {
             level.update(STEP);
             if (stopOnMiss && hero.missed()) return End.MISSED;
             if (level.player.isGotHit()) return End.HIT;
-            if (level.player.hitboxBounds().y > level.currentRoomBounds().height) return End.FELL;
+            if (level.player.hitboxBounds().y > level.ground.bounds().height) return End.FELL;
             if (level.atRoomExit()) return End.OUT;
         }
         return End.STILL_THERE;
@@ -192,7 +192,7 @@ class Forest4NooseDenTest {
         Level level = cave(ROOM, DEN);
         End end = play(level, Forest4NooseDenRoute.walker(level), 60 * 20);
         assertTrue(end == End.FELL || end == End.HIT, "the first pit takes him: " + end);
-        assertTrue(level.player.position.x + HeroBody.CENTRE - level.currentRoomBounds().x < 400, "in the first pit, at " + level.player.position);
+        assertTrue(level.player.position.x + HeroBody.CENTRE - level.ground.bounds().x < 400, "in the first pit, at " + level.player.position);
     }
 
     @Test void aHeroWhoJumpsEverythingOnTheRunIsCaughtInTheDen() {
@@ -244,7 +244,7 @@ class Forest4NooseDenTest {
 
     private static Collectable coinOf(Level level) {
         Collectable coin = null;
-        for (var o : level.objects) if (o instanceof Collectable c && c.type() == ItemType.COIN && level.currentRoomBounds().contains(c.getX(), c.getY())) coin = c;
+        for (var o : level.objects) if (o instanceof Collectable c && c.type() == ItemType.COIN && level.ground.bounds().contains(c.getX(), c.getY())) coin = c;
         return coin;
     }
 

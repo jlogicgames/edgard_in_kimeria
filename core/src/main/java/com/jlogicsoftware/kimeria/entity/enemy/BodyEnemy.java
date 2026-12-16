@@ -78,7 +78,7 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     /** The death's poof, once. */
     protected final void poof() {
         poofDone = true;
-        if (level != null) drawPoof();
+        if (fx != null) drawPoof();
     }
 
     /** Sets the body up at the kill; the monster enters its dead state first. */

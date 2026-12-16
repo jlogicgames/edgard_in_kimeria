@@ -120,7 +120,7 @@ class Forest1CombatTest {
 
     private void frame(Level level) { level.update(STEP); pressed.clear(); }
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
-    private Ladder ladder(Level level) { return level.ladders.get(0); }
+    private Ladder ladder(Level level) { return level.ground.ladders.get(0); }
     private Lever lever(Level level) { return level.objects.stream().filter(Lever.class::isInstance).map(Lever.class::cast).findFirst().orElseThrow(); }
     private Puffball puff(Level level) { return level.objects.stream().filter(Puffball.class::isInstance).map(Puffball.class::cast).findFirst().orElseThrow(); }
     /** The room's guard; after a retry the level builds a new one, so this looks it up (a slain guard leaves the list, then the old one is returned). */
@@ -284,13 +284,13 @@ class Forest1CombatTest {
     @Test void theRoomHoldsOneLeverOneRaisedLadderOneTunnelWithAGuardAndAPuffballTheDecoyPortalAndTheRoomExitAndNothingElse() {
         Level level = room(0);
         assertEquals("forest-1-guard", level.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), level.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), level.ground.bounds());
         assertTrue(level.hasNextRoom(), "the tree room follows (#349): the guard room's checkpoint became its RoomExit");
         assertEquals(1, level.triggers.size());
         assertEquals(1, level.objects.stream().filter(Lever.class::isInstance).count());
-        assertEquals(1, level.ladders.size());
-        assertEquals(0, level.escalators.size());
-        assertEquals(0, level.fallingPlatforms.size(), "no one-shot support: the lever is a reversible toggle");
+        assertEquals(1, level.ground.ladders.size());
+        assertEquals(0, level.ground.escalators.size());
+        assertEquals(0, level.ground.fallingPlatforms.size(), "no one-shot support: the lever is a reversible toggle");
         assertEquals(3, level.objects.stream().filter(o -> o instanceof Enemy<?>).count(), "three monsters: the RedMob, past the tunnel the beetle (#327) and over the second pit the bat (#973)");
         assertEquals(1, level.objects.stream().filter(Bat.class::isInstance).count());
         assertEquals(1, level.objects.stream().filter(Beetle.class::isInstance).count());
@@ -315,12 +315,12 @@ class Forest1CombatTest {
         Rectangle cloud = puff.cloudBounds();
         assertEquals(CLOUD_LEFT, cloud.x, 0.01f);
         assertEquals(CLOUD_RIGHT, cloud.x + cloud.width, 0.01f);
-        var roof = level.collisionBlocks.stream().filter(b -> b.getX() == ROOF_LEFT && b.getY() == 208).findFirst().orElseThrow();
+        var roof = level.ground.collisionBlocks.stream().filter(b -> b.getX() == ROOF_LEFT && b.getY() == 208).findFirst().orElseThrow();
         assertEquals(TUNNEL_CEILING, roof.getY() + roof.getHeight(), 0.01f);
         assertEquals(ROOF_RIGHT, roof.getX() + roof.getWidth(), 0.01f);
         assertEquals(new Rectangle(PORTAL_X, PORTAL_Y, 32, 48), level.roomLayout.decoyNamed("forest-1-guard-cave").rect(), "the portal over the far end of the roof (#960)");
         assertEquals(LEDGE_Y, PORTAL_Y + 48, 0f, "standing on its ledge");
-        assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.isPlatform() && b.getX() == LEDGE_X && b.getY() == LEDGE_Y && b.getWidth() == LEDGE_WIDTH), "a one-way ledge");
+        assertTrue(level.ground.collisionBlocks.stream().anyMatch(b -> b.isPlatform() && b.getX() == LEDGE_X && b.getY() == LEDGE_Y && b.getWidth() == LEDGE_WIDTH), "a one-way ledge");
         assertEquals(48, DECK - (LEDGE_Y + 16), 0f, "the roof walker's passage under it (D167)");
         Rectangle exit = LevelPlan.load(h.assets(), "forest-1").layout.rooms.get(9).exit(); // room 10 since #500 (D110), #375, #418, #363, #364 and #484
         assertEquals(CHECKPOINT_X, exit.x, 0.01f, "the exit stands 480 px right of where the checkpoint stood: the pit-and-shelves stretch of #973 lies before it");
@@ -786,7 +786,7 @@ class Forest1CombatTest {
         Level level = room(0);
         walkToLever(level); operate(level);
         level.keepPickups();
-        level.secureVisit();
+        level.memory.secure(level.player);
         level.resetCurrentRoom(player());
         assertTrue(ladder(level).isLowered(), "the ladder stays as left (D26)");
         assertTrue(lever(level).isUp());
@@ -797,13 +797,13 @@ class Forest1CombatTest {
         assertTrue(won(level));
         Level killed = room(0);
         meleeRoute(killed);                                 // guard killed, then the room exit secured the room
-        killed.secureVisit();
+        killed.memory.secure(killed.player);
         killed.resetCurrentRoom(player());
         assertTrue(killed.objects.stream().noneMatch(o -> o instanceof RedMob m && !m.isDefeated()), "a secured kill stays a kill");
         Level taken = room(0);
         roofRoute(taken);
         taken.keepPickups();
-        taken.secureVisit();
+        taken.memory.secure(taken.player);
         taken.resetCurrentRoom(player());
         assertTrue(ladder(taken).isLowered());
     }
@@ -1095,7 +1095,7 @@ class Forest1CombatTest {
         int frames = meleeRoute(level);
         assertEquals(MELEE_S, frames * STEP, PIN_MARGIN, "the same route as the beat time");
         List<Rectangle> solids = new ArrayList<>();
-        for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var b : level.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         assertEquals(4, watch.required(solids, List.of()), "jumps: " + watch.jumps());
         watch = null;
     }

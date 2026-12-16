@@ -69,7 +69,7 @@ class Forest4RoomsTest extends RouteHero {
     /** The required jumps and the longest chain beside a threat that {@code jumps} made in {@code room}, read off the map (D271). */
     private int[] jumpFacts(Level level, RouteJumps jumps) {
         TiledMapData map = level.map();
-        Rectangle bounds = level.currentRoomBounds();
+        Rectangle bounds = level.ground.bounds();
         List<Rectangle> solids = new ArrayList<>();
         for (TiledObject o : map.layer("Collisions")) if (!"QuickSand".equals(o.type) && bounds.overlaps(new Rectangle(o.x, o.y, o.width, o.height))) solids.add(new Rectangle(o.x, o.y, o.width, o.height));
         List<Rectangle> traps = RouteJumps.boxes(map.layer("SpawnPoints"), FLOOR_TRAPS, bounds.x, bounds.x + bounds.width), threats = RouteJumps.boxes(map.layer("SpawnPoints"), THREATS, bounds.x, bounds.x + bounds.width);
@@ -155,7 +155,7 @@ class Forest4RoomsTest extends RouteHero {
     // -- forest-hush --
 
     private Hero hushHero(Level start, boolean look, boolean stone) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         Snail snail = find(start, Snail.class);
         Sword sword = new Sword();
         Predicate<Level> halt = still(look, STEP_MARGIN), shardHalt = l -> shards(l, B, B + 1200);
@@ -190,7 +190,7 @@ class Forest4RoomsTest extends RouteHero {
     // -- forest-eaves --
 
     private Hero eavesHero(Level start, boolean look, boolean batWatch) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         Sword sword = new Sword();
         Bat flyer = find(start, Bat.class);
         Watch watch = new Watch(), sink = new Watch();
@@ -226,7 +226,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The noose hero: {@code hive} waits for the hive's calm before the pit, {@code jaws} stands for the jaws to shut, {@code batWatch} lands clear of the bat. */
     private Hero nooseHero(Level start, boolean hive, boolean jaws, boolean batWatch) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         HangingHive nest = find(start, HangingHive.class);
         Bat flyer = find(start, Bat.class);
         Watch watch = new Watch();
@@ -271,7 +271,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The pebble hero: {@code look} he moves only in the owl's dark, {@code wait} he waits for the leading stone to land, {@code edge} he stands under the plain stone beside its shards. */
     private Hero pebbleHero(Level start, boolean look, boolean wait, boolean edge) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         Owl owl = find(start, Owl.class);
         FallingStone lead = null;
         for (var o : start.objects) if (o instanceof FallingStone s && s.ahead()) lead = s;
@@ -322,7 +322,7 @@ class Forest4RoomsTest extends RouteHero {
     private Hero rootsHero(Level start, boolean look, boolean lance, boolean draw, boolean batWatch, int lag) { return rootsHero(start, look, lance, draw, batWatch, lag, false); }
 
     private Hero rootsHero(Level start, boolean look, boolean lance, boolean draw, boolean batWatch, int lag, boolean mushroom) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         Owl owl = find(start, Owl.class);
         List<LanceRoot> roots = new ArrayList<>();
         for (var o : start.objects) if (o instanceof LanceRoot r) roots.add(r);
@@ -387,7 +387,7 @@ class Forest4RoomsTest extends RouteHero {
             }
             assertTrue(taken * STEP <= COLLECTION_LIMIT, "the Mushroom is taken within the collection limit (L4, as RoomReplayTest's limit): " + taken * STEP + " s from start " + d);
             Rectangle at = level.player.hitboxBounds();
-            assertTrue(got && !dead(level), "the Mushroom is reached from start " + d + ": dead " + dead(level) + " right " + (int) (right(at) - level.currentRoomBounds().x) + " feet " + (int) feet(at));
+            assertTrue(got && !dead(level), "the Mushroom is reached from start " + d + ": dead " + dead(level) + " right " + (int) (right(at) - level.ground.bounds().x) + " feet " + (int) feet(at));
         }
     }
 
@@ -418,8 +418,8 @@ class Forest4RoomsTest extends RouteHero {
      * The gorge hero: {@code vineWatch} he walks on the running platform so that the swinging vine never touches him, {@code batWatch} he leaves the log when the bat is low, {@code tower} he climbs on to the shelf for the Bat instead of going on.
      */
     private Hero gorgeHero(Level start, boolean vineWatch, boolean batWatch, boolean tower) {
-        float B = start.currentRoomBounds().x;
-        Escalator raft = start.escalators.get(0);
+        float B = start.ground.bounds().x;
+        Escalator raft = start.ground.escalators.get(0);
         ThornVine vine = find(start, ThornVine.class);
         Bat flyer = find(start, Bat.class);
         Watch watch = new Watch();
@@ -525,7 +525,7 @@ class Forest4RoomsTest extends RouteHero {
             }
             assertTrue(taken * STEP <= COLLECTION_LIMIT, "the Bat is taken within the collection limit (L4): " + taken * STEP + " s from start " + d);
             Rectangle at = level.player.hitboxBounds();
-            assertTrue(got && !dead(level), "the Bat is reached from start " + d + ": dead " + dead(level) + " right " + (int) (right(at) - level.currentRoomBounds().x) + " feet " + (int) feet(at));
+            assertTrue(got && !dead(level), "the Bat is reached from start " + d + ": dead " + dead(level) + " right " + (int) (right(at) - level.ground.bounds().x) + " feet " + (int) feet(at));
         }
     }
 
@@ -556,7 +556,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** As above; without {@code jaws} he does not wait for the jaws to shut. */
     private Hero midgesHero(Level start, boolean sinkWatch, boolean sweepWatch, boolean loops, boolean sweepJump, boolean jaws) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         List<MosquitoSwarm> swarms = new ArrayList<>();
         for (var o : start.objects) if (o instanceof MosquitoSwarm m) swarms.add(m);
         MosquitoSwarm sinking = swarms.get(0), sweeping = swarms.get(1);
@@ -614,7 +614,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** As above; {@code stand} he stands under the flying beetle after the pit instead of walking on. */
     private Hero warrenHero(Level start, boolean jaws, boolean strike, boolean shardWait, boolean stand) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         LegHold hold = find(start, LegHold.class);
         List<Hedgehog> pigs = new ArrayList<>();
         for (var o : start.objects) if (o instanceof Hedgehog g) pigs.add(g);
@@ -665,7 +665,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** As above; {@code run} he never stops for the wolf and runs on past it. */
     private Hero packHero(Level start, boolean dodge, boolean wait, boolean loop, boolean run) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         Wolf wolf = find(start, Wolf.class);
         Sword sword = new Sword();
         FallingStone lead = null;
@@ -746,7 +746,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The logs hero: {@code hide} he goes back into the hollow from the trunk (else he stands where he crossed the line); {@code jaws} waits for the leg-hold to shut; {@code wait} for the leading stone; {@code root} jumps the thorn root. */
     private Hero logsHero(Level start, boolean hide, boolean jaws, boolean wait, boolean root) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         RollingTrunk a = trunksOf(start).get(0);
         LegHold hold = find(start, LegHold.class);
         FallingStone lead = null;
@@ -788,7 +788,7 @@ class Forest4RoomsTest extends RouteHero {
     @Test void logsLeavesNoPlaceBehindTheHollow() {
         for (float perch : new float[]{52, 64, 76}) {
             Level level = h.room("forest-4", "forest-logs");
-            float B = level.currentRoomBounds().x;
+            float B = level.ground.bounds().x;
             int alive = 0;
             for (int d = 0; d < STARTS; d += STRIDE) {
                 level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
@@ -816,7 +816,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The hook hero: {@code look} he moves only in the owl's dark, {@code stone} he waits for the leading stone, {@code hops} he jumps the snare and the puffball. */
     private Hero hookHero(Level start, boolean look, boolean stone, boolean hops) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         Owl owl = find(start, Owl.class);
         Sword sword = new Sword();
         Predicate<Level> halt = still(look, STEP_MARGIN), shardHalt = l -> shards(l, B, B + 1110);
@@ -886,7 +886,7 @@ class Forest4RoomsTest extends RouteHero {
     private Hero combsHero(Level start, boolean wait, boolean jaws, boolean bait, boolean mob) { return combsHero(start, wait, jaws, bait, mob, true); }
 
     private Hero combsHero(Level start, boolean wait, boolean jaws, boolean bait, boolean mob, boolean root) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         List<HangingHive> hives = new ArrayList<>();
         for (var o : start.objects) if (o instanceof HangingHive v) hives.add(v);
         LegHold hold = find(start, LegHold.class);
@@ -895,7 +895,7 @@ class Forest4RoomsTest extends RouteHero {
         for (var o : start.objects) if (o instanceof FallingStone st && st.ahead()) lead = st;
         FallingStone leading = lead;
         Sword sword = new Sword();
-        Escalator lift1 = start.escalators.get(0), lift2 = start.escalators.get(1);
+        Escalator lift1 = start.ground.escalators.get(0), lift2 = start.ground.escalators.get(1);
         Predicate<Level> clear = l -> !wait || calmFor(hives.get(0), 20, .8f);
         Hero route = script(hop(B + 62, B + 108), ride(lift1, B + 148, B + 215, 296, 248),
             hop(B + 216, B + 280, l -> lift1.getY() <= 248 + 22 && clear.test(l)), hop(B + 286, B + 344), ride(lift2, B + 344, B + 405, 240, 192),
@@ -931,7 +931,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The scar hero: {@code look} he moves only in the owl's dark; {@code hide} he goes back into the hollow when the trunk stirs (else he stands where he crossed the line); {@code root} he jumps the thorn root; {@code mob} he strikes the yellow mob. */
     private Hero scarHero(Level start, boolean look, boolean hide, boolean root, boolean mob) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         Owl owl = find(start, Owl.class);
         RollingTrunk trunk = trunksOf(start).get(0);
         Sword sword = new Sword();
@@ -973,7 +973,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The spines hero: {@code strike} strikes the hedgehogs soft (else walks on); {@code hopA} hops the first hedgehog under the swarm instead of striking it; {@code mob} strikes the yellow mob. */
     private Hero spinesHero(Level start, boolean strike, boolean hopA, boolean mob) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         List<Hedgehog> pigs = new ArrayList<>();
         for (var o : start.objects) if (o instanceof Hedgehog g) pigs.add(g);
         Sword sword = new Sword();
@@ -1014,7 +1014,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The pale hero: {@code arms} he reads both arms before he crosses them; {@code lance} he waits for the lance root; {@code batWatch} he looks at the bat. */
     private Hero paleHero(Level start, boolean arms, boolean lance, boolean batWatch) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         List<Bramble> canes = new ArrayList<>();
         for (var o : start.objects) if (o instanceof Bramble r) canes.add(r);
         Bramble a = canes.get(0), b = canes.get(1);
@@ -1056,7 +1056,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The watch hero: {@code look} he moves in the dark of the owl that sees him and rests under the slab that hides him from both. */
     private Hero watchHero(Level start, boolean look, boolean rest) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         Owl first = null, second = null;
         for (var o : start.objects) if (o instanceof Owl w) { if (first == null) first = w; else second = w; }
         Owl a = first, b = second;
@@ -1103,7 +1103,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The wake hero: {@code look} he moves in the owl's dark, {@code strike} he strikes the hedgehog soft (else walks on), {@code batWatch} he looks at the bat. */
     private Hero wakeHero(Level start, boolean look, boolean strike, boolean batWatch) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         Owl owl = find(start, Owl.class);
         Hedgehog pig = find(start, Hedgehog.class);
         Bat flyer = find(start, Bat.class);
@@ -1141,7 +1141,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The flight hero: {@code wait} he stops for the leading stone, {@code climb} he takes the branches (else he runs on along the floor), {@code stop} frames he stands still at x 470 once the wall is moving. */
     private Hero flightHero(Level start, boolean wait, boolean climb, int stop) {
-        float B = start.currentRoomBounds().x;
+        float B = start.ground.bounds().x;
         FallingStone lead = null;
         for (var o : start.objects) if (o instanceof FallingStone s && s.ahead()) lead = s;
         FallingStone leading = lead;
@@ -1186,7 +1186,7 @@ class Forest4RoomsTest extends RouteHero {
         assertEquals(List.of("forest-hush", "forest-eaves", "forest-noose", "forest-pebble", "forest-roots", "forest-gorge", "forest-midges", "forest-warren", "forest-pack", "forest-logs", "forest-hook",
             "forest-combs", "forest-scar", "forest-spines", "forest-wake", "forest-pale", "forest-watch", "forest-flight", "forest-boss"), order);
         assertTrue(level.hasBossEncounter(), "the boss's room is the end of the level");
-        assertTrue(level.currentRoomBounds().contains(level.player.centerX(), level.player.centerY()), "he arrives inside the boss's room");
+        assertTrue(level.ground.bounds().contains(level.player.centerX(), level.player.centerY()), "he arrives inside the boss's room");
     }
 
     @Test void flightsExitLeadsToTheBossRoomFromTheEnd() {
@@ -1199,7 +1199,7 @@ class Forest4RoomsTest extends RouteHero {
         for (int f = 0; f < 60; f++) level.update(STEP); // the fight itself is the boss tests' own: he arrives, alive and on the floor
         assertFalse(dead(level), "the hero stands in the boss's room unhurt");
         assertTrue(level.player.isOnGround(), "on the floor");
-        assertTrue(level.currentRoomBounds().contains(level.player.centerX(), level.player.centerY()));
+        assertTrue(level.ground.bounds().contains(level.player.centerX(), level.player.centerY()));
     }
 
     // -- everyStart / goodOfSample, as in Forest3NewRoomsTest, on forest-4 --
@@ -1212,11 +1212,11 @@ class Forest4RoomsTest extends RouteHero {
     }
     @Override protected String deathNote(Level level) {
         String note = "";
-        for (var o : level.objects) { if (o instanceof Owl ow) note += " owl " + ow.state() + " " + ow.stateClock(); if (o instanceof Snail sn) note += " snail " + (int) (sn.getX() - level.currentRoomBounds().x) + (sn.isDefeated() ? " dead" : ""); if (o instanceof MosquitoSwarm m) note += " swarm " + (int) (m.getX() - level.currentRoomBounds().x) + "," + (int) m.position.y; }
+        for (var o : level.objects) { if (o instanceof Owl ow) note += " owl " + ow.state() + " " + ow.stateClock(); if (o instanceof Snail sn) note += " snail " + (int) (sn.getX() - level.ground.bounds().x) + (sn.isDefeated() ? " dead" : ""); if (o instanceof MosquitoSwarm m) note += " swarm " + (int) (m.getX() - level.ground.bounds().x) + "," + (int) m.position.y; }
         return note;
     }
     @Override protected void firstStart(String room, Level level, int frames) {
-        StringBuilder js = new StringBuilder(); for (var j : tracker.jumps()) js.append(" ").append((int) (j.fromX() - level.currentRoomBounds().x)).append(">").append((int) (j.toX() - level.currentRoomBounds().x)).append("@").append((int) j.toY());
+        StringBuilder js = new StringBuilder(); for (var j : tracker.jumps()) js.append(" ").append((int) (j.fromX() - level.ground.bounds().x)).append(">").append((int) (j.toX() - level.ground.bounds().x)).append("@").append((int) j.toY());
         System.out.println("NEW " + room + " start 0: frames " + frames + ", " + ended + ", jumps made " + tracker.jumps().size() + js);
         if (wantJumps >= 0) { lastFacts = jumpFacts(level, tracker); assertEquals(wantJumps, lastFacts[0], room + ": jumps"); assertEquals(wantChain, lastFacts[1], room + ": chain"); }
         watching = null; wantJumps = -1;

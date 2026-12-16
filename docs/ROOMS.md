@@ -1516,7 +1516,7 @@ listed in `Rooms` so that the order is lever, **spider**, bramble, **climb**, ro
   block's far edge 10.77 s; baiting and striking it on the block top 13.33 s; even a shot during its leap wins (D102's tie rule);
   waiting under the lift is bitten 5.33 to 6.38 s in, walking to the lift once it holds the block top 5.57 to 6.92 s in (the
   retry cost), each pinned at every pause. **Finding (re-review):** with the lift's lowest stop at y 176 its underside touched
-  the spider's frame, and twice in 31 pauses it cut the spider's leap short (the lift counts as a solid, `Level.blocksObject`),
+  the spider's frame, and twice in 31 pauses it cut the spider's leap short (the lift counts as a solid, `RoomGround.blocksObject`),
   so a hero waiting under it lived; the lift and the shelf moved up 16 px, and a full-cycle test keeps a spider under the lift. **Finding (review):** the first layout, a ledge climbed beside its face, let the jump onto the ledge stomp it as
   it came over the lip in 1,700 of 1,736 runs, so the room taught nothing; here the hero must wait for the lift, and the climb
   is what brings the spider to him. Contrast on the block's right face: wall frames 0.296 to 0.376.

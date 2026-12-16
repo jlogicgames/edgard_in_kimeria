@@ -75,7 +75,7 @@ class Forest4LogsDenTest {
             hero.drive(h.held, h.pressed);
             level.update(STEP);
             if (level.player.isGotHit()) return End.HIT;
-            if (level.player.hitboxBounds().y > level.currentRoomBounds().height) return End.FELL;
+            if (level.player.hitboxBounds().y > level.ground.bounds().height) return End.FELL;
             if (level.atRoomExit()) return End.OUT;
         }
         return End.STILL_THERE;
@@ -111,7 +111,7 @@ class Forest4LogsDenTest {
                 h.pressed.clear();
                 hero.drive(h.held, h.pressed);
                 level.update(STEP);
-                if (level.player.isGotHit() || level.player.hitboxBounds().y > level.currentRoomBounds().height) break;
+                if (level.player.isGotHit() || level.player.hitboxBounds().y > level.ground.bounds().height) break;
                 if (level.atRoomExit()) { out++; break; }
                 if (hero.stepFrames() > 60 * 15) break;   // stuck in a hollow, waiting for a step that will not come
             }
@@ -221,7 +221,7 @@ class Forest4LogsDenTest {
         Level level = cave();
         End end = play(level, Forest4LogsDenRoute.walker(level), 60 * 20);
         assertNotEquals(End.OUT, end);
-        assertTrue(level.player.position.x + HeroBody.CENTRE - level.currentRoomBounds().x < 400, "no further than the first row, at " + level.player.position);
+        assertTrue(level.player.position.x + HeroBody.CENTRE - level.ground.bounds().x < 400, "no further than the first row, at " + level.player.position);
     }
 
     @Test void aHeroWhoJumpsEverythingOnTheRunNeverLeavesTheDen() {

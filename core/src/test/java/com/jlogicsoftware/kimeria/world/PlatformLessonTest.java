@@ -110,7 +110,7 @@ class PlatformLessonTest {
         return level;
     }
 
-    private Escalator platform(Level level) { return level.escalators.get(0); }
+    private Escalator platform(Level level) { return level.ground.escalators.get(0); }
 
     private Lever lever(Level level) {
         return level.objects.stream().filter(Lever.class::isInstance).map(Lever.class::cast).findFirst().orElseThrow();
@@ -186,11 +186,11 @@ class PlatformLessonTest {
 
     @Test void theRoomOffersOneLeverAndOneStoppedPlatformAndNothingElse() {
         Level level = freshRoom();
-        assertEquals(1, level.escalators.size());
+        assertEquals(1, level.ground.escalators.size());
         assertEquals(1, level.objects.stream().filter(Lever.class::isInstance).count());
         assertEquals(1, level.triggers.size());
-        assertTrue(level.ladders.isEmpty());
-        assertTrue(level.fallingPlatforms.isEmpty());
+        assertTrue(level.ground.ladders.isEmpty());
+        assertTrue(level.ground.fallingPlatforms.isEmpty());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.items.Wall));
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>));
         assertEquals("forest-0-platform", level.currentRoomName());
@@ -480,7 +480,7 @@ class PlatformLessonTest {
         Level level = freshRoom();
         var stone = stone(level);
         assertEquals(1, level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.FallingTrap.class::isInstance).count());
-        assertEquals(level.currentRoomBounds().y + 112, stone.bodyBounds().y, .01f, "starts at its lip's top, 112 px under the room top (#792, raised a tile)");
+        assertEquals(level.ground.bounds().y + 112, stone.bodyBounds().y, .01f, "starts at its lip's top, 112 px under the room top (#792, raised a tile)");
         assertEquals(stone.lipBounds().y, stone.bodyBounds().y, .01f, "where its lip is drawn");
         assertEquals(STONE_COLUMN_X, stone.bodyBounds().x, .01f);
         assertEquals(304, stone.landingBottom(), .01f, "lands on the flat floor");

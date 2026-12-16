@@ -57,7 +57,7 @@ class ForestFissureTest {
 
     private void frame(Level level) { level.update(STEP); pressed.clear(); }
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
-    private boolean alive(Level level) { return !level.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
+    private boolean alive(Level level) { return !level.ground.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
 
     // -- the room --
 
@@ -81,7 +81,7 @@ class ForestFissureTest {
         assertEquals(ForestFissureRoute.BRANCH_TOP, over.getY(), 0.01f, "a one-way branch stands over the second fissure");
         assertTrue(level.staticPlatforms().stream().noneMatch(p -> p.getX() <= floor.centerX() && floor.centerX() <= p.getX() + p.getWidth()),
             "the first fissure is met alone, on open floor");
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         assertEquals(832f, room.width, 0.01f, "a screen and a third (#974)");
         assertTrue(branch.centerX() + EmberFissure.JET_WIDTH < room.x + 640f, "both fissures are in view from the entrance");
         assertEquals(2, level.objects.stream().filter(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.LethalHazard).count(), "no other trap");

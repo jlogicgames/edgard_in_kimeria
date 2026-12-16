@@ -63,7 +63,7 @@ class HoneyFungusTest {
 
     private void frame(Level level) { level.update(STEP); harness.pressed.clear(); }
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
-    private boolean alive(Level level) { return !level.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
+    private boolean alive(Level level) { return !level.ground.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
     /** Stands the hero with its body's right edge at {@code right} on the floor, still. */
     private void place(Level level, float right) { level.player.position.set(right - BODY_RIGHT_OFFSET, STAND_Y); level.player.velocity().setZero(); harness.held.clear(); }
     private void retry(Level level) { level.resetCurrentRoom(player()); settle(level, 2); }

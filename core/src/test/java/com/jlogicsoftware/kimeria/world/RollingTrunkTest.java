@@ -329,8 +329,8 @@ class RollingTrunkTest {
         assertEquals(RollingTrunk.BREAK_CHIPS, t.specks().count(), "bark chips");
         assertTrue(h.sounds.contains("trunk_break"), h.sounds.toString());
         assertTrue(h.sounds.stream().filter("trunk_rumble"::equals).count() >= 6, "a rumble every 0.35 s while it rolled: " + h.sounds);
-        assertTrue(l.fx().shake().running(), "a light shake at the break");
-        assertTrue(l.fx().shake().currentAmplitude() > 0.75f * ScreenShake.TRUNK_AMPLITUDE_PX && l.fx().shake().currentAmplitude() <= ScreenShake.TRUNK_AMPLITUDE_PX);
+        assertTrue(l.fx.environment.shake().running(), "a light shake at the break");
+        assertTrue(l.fx.environment.shake().currentAmplitude() > 0.75f * ScreenShake.TRUNK_AMPLITUDE_PX && l.fx.environment.shake().currentAmplitude() <= ScreenShake.TRUNK_AMPLITUDE_PX);
         place(l, WALL_CENTRE, FLOOR);
         frames(l, 30);
         assertTrue(alive(l), "the broken trunk leaves nothing lethal");
@@ -348,7 +348,7 @@ class RollingTrunkTest {
         place(l, 40);
         until(l, t, RollingTrunk.Phase.BROKEN, 400);
         assertTrue(h.sounds.isEmpty(), "nothing off screen is heard: " + h.sounds);
-        assertFalse(l.fx().shake().running(), "or shakes the picture");
+        assertFalse(l.fx.environment.shake().running(), "or shakes the picture");
         assertEquals(RollingTrunk.BREAK_CHIPS, t.specks().count(), "the chips are there all the same");
     }
 
@@ -359,7 +359,7 @@ class RollingTrunkTest {
         trigger(l, 1);
         place(l, 40);
         until(l, t, RollingTrunk.Phase.BROKEN, 400);
-        assertEquals(0f, l.fx().shake().offset(l.currentRoomBounds(), new Rectangle(0, 0, 640, 360)).len(), 0.0001f);
+        assertEquals(0f, l.fx.environment.shake().offset(l.ground.bounds(), new Rectangle(0, 0, 640, 360)).len(), 0.0001f);
     }
 
     @Test void atAPitWiderThan32ItDropsAndBreaksOnTheLip() {

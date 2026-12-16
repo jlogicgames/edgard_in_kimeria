@@ -21,9 +21,9 @@ may revise them. Update the affected rule alongside the implementation.
 ## Locate the state owners
 
 Under `core/src/main/java/com/jlogicsoftware/kimeria/`:
-- `world/Level.java`: room activation, `keepPickups`, `secureVisit`,
+- `world/Level.java`: room activation, `keepPickups`,
   `resetCurrentRoom`, `returnForCollection` and queued objects.
-- `world/RoomMemory.java`: pickups, the dead, each room as it was left and the side trip; an object
+- `world/RoomMemory.java`: which room is played, pickups, the dead, each room as it was left (`secure`) and the side trip; an object
   with a state to restore implements `entity/Restorable.java` and needs nothing else. `world/Spawner.java`
   rebuilds the room.
 - `KimeriaGame.java`: room/level-entry coin snapshots, player replacement, fade,

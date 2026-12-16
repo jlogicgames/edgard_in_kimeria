@@ -87,7 +87,7 @@ class ForestGuardCaveTest {
     }
 
     private boolean refillThere(Level level) {
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         return level.objects.stream().anyMatch(o -> o instanceof FireballRefill r && !r.isRemoved() && room.contains(r.getX(), r.getY()));
     }
 
@@ -108,7 +108,7 @@ class ForestGuardCaveTest {
             atLip = hero.atLipAt();
             boarded = hero.boardedAt();
             if (level.player.isGotHit()) return End.HIT;
-            if (level.player.hitboxBounds().y > level.currentRoomBounds().height) return End.FELL;
+            if (level.player.hitboxBounds().y > level.ground.bounds().height) return End.FELL;
             if (level.atRoomExit()) return End.OUT;
         }
         return End.STILL_THERE;
@@ -152,7 +152,7 @@ class ForestGuardCaveTest {
 
     @Test void aRiderWhoDoesNothingIsCaughtAndOneJumpIsNotEnough() {
         Level level = cave(0);
-        float x = level.currentRoomBounds().x;
+        float x = level.ground.bounds().x;
         assertEquals(End.HIT, replay(level, 0, null), "a rider who never jumps nor swings is caught");
         float first = level.player.hitboxBounds().x - x;
         assertEquals(End.HIT, replay(level, 0, null, ForestGuardCaveRoute.FIRST_JUMP_AT), "and one who jumps only once");
@@ -236,7 +236,7 @@ class ForestGuardCaveTest {
                 if (f >= start) harness.held.add(Input.Keys.D);
                 level.update(STEP);
                 left = level.atRoomExit();
-                if (level.player.hitboxBounds().y > level.currentRoomBounds().height) break;
+                if (level.player.hitboxBounds().y > level.ground.bounds().height) break;
             }
             assertFalse(left, "started " + start + " frames in");
         }

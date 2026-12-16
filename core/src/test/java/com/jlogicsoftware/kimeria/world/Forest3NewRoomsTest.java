@@ -204,7 +204,7 @@ class Forest3NewRoomsTest extends RouteHero {
         };
         Hero route = script(walkTo(PERCH + 300), waitFor(l -> bird.state() == Magpie.State.AIM), spendA ? spend(bird) : (l, me) -> true, hop(PERCH + 304 + takeOff, PERCH + 440),
             walkTo(PERCH + 514), cut, walkTo(PERCH + 520), waitFor(l -> bird.state() == Magpie.State.AIM), spendB ? spend(bird) : (l, me) -> true, hop(PERCH + 544 + takeOff, PERCH + 680), walkTo(PERCH + 764, l -> spendB && cones.ahead(l)), hop(PERCH + 764, PERCH + 836, l -> !spendB || !cones.ahead(l)), walkTo(PERCH + 890, l -> spendB && cones.ahead(l)), perchShelves());
-        return (l, me) -> { l.fallingPlatforms.clear(); l.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.FallingPlatform); cones.look(); if (flyer != null) watch.see(flyer.getY()); route.act(l, me); };
+        return (l, me) -> { l.ground.fallingPlatforms.clear(); l.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.FallingPlatform); cones.look(); if (flyer != null) watch.see(flyer.getY()); route.act(l, me); };
     }
 
     /** Steps back until the magpie has committed to a spot behind him. */
@@ -421,7 +421,7 @@ class Forest3NewRoomsTest extends RouteHero {
     /** The wolfrun hero on the healer's return: the two logs fell before and stay fallen (D26). */
     private Hero wolfrunWithoutLogs(Level start) {
         Hero route = wolfrunHero(start, true, true);
-        return (l, me) -> { l.fallingPlatforms.clear(); l.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.FallingPlatform); route.act(l, me); };
+        return (l, me) -> { l.ground.fallingPlatforms.clear(); l.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.FallingPlatform); route.act(l, me); };
     }
 
     @Test void theWolfrunAsksForJumps() {
@@ -438,7 +438,7 @@ class Forest3NewRoomsTest extends RouteHero {
     private static final class Lift {
         private final Escalator plank;
         private final Watch watch = new Watch();
-        Lift(Level level) { plank = level.escalators.get(0); }
+        Lift(Level level) { plank = level.ground.escalators.get(0); }
         void look() { watch.see(plank.getY()); }
         float in(float seconds) { return watch.in(seconds, plank.moveSpeed(), LIFT_HIGH, LIFT_LOW); }
         boolean known() { return watch.way != 0; }

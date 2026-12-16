@@ -216,7 +216,7 @@ class BrambleTest {
 
     // ---- the ladder exit: wait on the ladder, climb out in the window ----
 
-    private Ladder ladder(Level level) { return level.ladders.get(0); }
+    private Ladder ladder(Level level) { return level.ground.ladders.get(0); }
 
     private void walkToLadder(Level level) {
         for (int i = 0; level.player.hitboxBounds().x + level.player.hitboxBounds().width / 2 < LADDER_X + 1; i++) {

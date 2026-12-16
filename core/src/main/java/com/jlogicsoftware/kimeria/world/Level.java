@@ -9,29 +9,17 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.TimeUtils;
 import com.jlogicsoftware.kimeria.Assets;
-import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.RoomObject;
 import com.jlogicsoftware.kimeria.RoomSave;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.entity.items.Fireball;
-import com.jlogicsoftware.kimeria.effects.BeetleFx;
-import com.jlogicsoftware.kimeria.effects.BossFx;
-import com.jlogicsoftware.kimeria.effects.RemainsFx;
 import com.jlogicsoftware.kimeria.effects.ParticleTextures;
-import com.jlogicsoftware.kimeria.effects.MagpieFx;
-import com.jlogicsoftware.kimeria.effects.SnailFx;
-import com.jlogicsoftware.kimeria.effects.HedgehogFx;
-import com.jlogicsoftware.kimeria.effects.OwlFx;
-import com.jlogicsoftware.kimeria.effects.WolfFx;
-import com.jlogicsoftware.kimeria.effects.SpiderFx;
 import com.jlogicsoftware.kimeria.effects.EnvironmentFx;
-import com.jlogicsoftware.kimeria.effects.FireballFx;
 import com.jlogicsoftware.kimeria.effects.PickupSparksFx;
 import com.jlogicsoftware.kimeria.effects.PortalFx;
 import com.jlogicsoftware.kimeria.effects.RoomRippleFx;
-import com.jlogicsoftware.kimeria.effects.KimeriaBloodSystem;
 import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.effects.Firefly;
 import com.jlogicsoftware.kimeria.effects.CrownGlintFx;
@@ -89,8 +77,6 @@ import java.util.function.Supplier;
  * map, and owns the per-frame update and render passes for the whole scene.
  */
 public class Level implements WorldObject {
-    private static final float CARRYABLE_SUPPORT_OVERLAP = 0.1f;
-    private static final float CARRYABLE_SEARCH_STEP = 1f;
     public final String name;
     /** What the level's files say (D286): its rooms, each with its map, its properties and the world's backdrop. */
     private final LevelPlan plan;
@@ -100,25 +86,18 @@ public class Level implements WorldObject {
     public final RangedStock rangedStock;
     private int roomStartAmmo;
 
-    public com.badlogic.gdx.graphics.g2d.TextureRegion objectSprite(SpriteSheets.Sheet sheet) {
-        return sheet.frame(assets);
-    }
-
-    public final List<CollisionBlock> collisionBlocks = new ArrayList<>();
-    public final List<Escalator> escalators = new ArrayList<>();
-    /** The forest boss's lifted platforms (#699, D174), also in {@link #escalators} so they carry riders. */
+    /** The forest boss's lifted platforms (#699, D174), also in {@link RoomGround#escalators} so they carry riders. */
     final List<BossLift> bossLifts = new ArrayList<>();
     private final List<BossLift> bossLiftsView = java.util.Collections.unmodifiableList(bossLifts);
     public final List<Trigger> triggers = new ArrayList<>();
-    public final List<Ladder> ladders = new ArrayList<>();
-    public final List<FallingPlatform> fallingPlatforms = new ArrayList<>();
-    /** The lethal strip under the current room ({@link RoomMap#deadline}). */
-    private Rectangle deadline;
     final List<StaticPlatform> staticPlatforms = new ArrayList<>();
-    /** The static one-way platforms of the current room as drawn (their colliders are in {@link #collisionBlocks}). */
+    /** The static one-way platforms of the current room as drawn (their colliders are in {@link RoomGround#collisionBlocks}). */
     public List<StaticPlatform> staticPlatforms() { return java.util.Collections.unmodifiableList(staticPlatforms); }
     /** Everything else: enemies, collectables, bombs, checkpoints, torches, fireflies. */
     public final List<WorldObject> objects = new ArrayList<>();
+    /** What monsters and thrown things know of the room: what is solid in it, and what they show there. They never take the level itself (#977). */
+    public final RoomGround ground = new RoomGround(objects);
+    public final RoomFx fx;
     /** Cosmetic scenery (#239): drawn right after the background, behind platforms, objects and the hero; no collision. */
     public final List<Decor> decor = new ArrayList<>();
     /** Scenery vines (#239 step 5): drawn with {@link #decor}, swaying when a falling stone lands within reach. */
@@ -136,7 +115,7 @@ public class Level implements WorldObject {
     final DeadfallTrap.Listener deadfallListener = new DeadfallTrap.Listener() {
         @Override public void tripped(DeadfallTrap trap) { if (game.playSounds()) game.playSound(DEADFALL_CREAK_SOUND); }
         @Override public void caught(DeadfallTrap trap) {
-            fx.barkChips(trap.snagX(), trap.snagY());
+            fx.environment.barkChips(trap.snagX(), trap.snagY());
             if (game.playSounds()) game.playSound(DEADFALL_KNOCK_SOUND);
         }
     };
@@ -147,7 +126,7 @@ public class Level implements WorldObject {
         @Override public void rumbled(RollingTrunk trunk) { trunkSound(trunk, TRUNK_RUMBLE_SOUND); }
         @Override public void broke(RollingTrunk trunk) {
             if (!trunkInView(trunk)) return;
-            fx.shake().start(ScreenShake.TRUNK_AMPLITUDE_PX, ScreenShake.TRUNK_SECONDS);
+            fx.environment.shake().start(ScreenShake.TRUNK_AMPLITUDE_PX, ScreenShake.TRUNK_SECONDS);
             if (game.playSounds()) game.playSound(TRUNK_BREAK_SOUND);
         }
     };
@@ -160,23 +139,11 @@ public class Level implements WorldObject {
      * into {@code objects} once per frame, after that iteration is over.
      */
     private final List<WorldObject> pendingSpawns = new ArrayList<>();
-    /**
-     * Capacity of {@link #blood}: the boss cannot be hit again for HURT + WARNING (1.35 s), longer than a drop lives (.9 s),
-     * so at most one burst of 48 drops is alive; twice that is the headroom (KimeriaBloodSystemCapacityTest measures the peak).
-     */
-    public static final int BLOOD_CAPACITY = 96;
     /** The map's {@code background} when it sets none (D92): only test maps fall back here; every shipped map sets it (ShippedBackgroundTest, check_contrast.py). */
     public static final String DEFAULT_BACKGROUND = "#4a92b8";
     /** Forest firefly light: the menu backdrop's lime (#472). Not a reserved hue (aqua, warm white, fire orange). */
     private static final Color FIREFLY_LIGHT = Color.valueOf("b8f23a");
     private static final int RGB = 3, HEX_RGB = 6, HEX_ARGB = 8, OPAQUE = 0xff, BYTE = 0xff, BITS_PER_CHANNEL = 8, HEX_RADIX = 16;
-    private static final long BLOOD_SEED_MIX = 0x9E3779B97F4A7C15L;
-    private static final long FX_SEED_MIX = 0xC2B2AE3D27D4EB4FL;
-    /** All blood of the level: no object is queued per hit. Cleared with the room. */
-    private final KimeriaBloodSystem blood = new KimeriaBloodSystem(BLOOD_CAPACITY, TimeUtils.nanoTime() ^ BLOOD_SEED_MIX);
-    private static final long FIREBALL_FX_SEED_MIX = 0x94D049BB133111EBL;
-    /** The fireballs' trails and hits (#397): one for the level, like the blood. Cleared with the room. */
-    private final FireballFx fireballFx = new FireballFx(TimeUtils.nanoTime() ^ FIREBALL_FX_SEED_MIX);
     private static final long PICKUP_SPARKS_SEED_MIX = 0xD6E8FEB86659FD93L;
     /** The spark burst of every pickup (#402): one for the level. Cleared with the room, so a pickup that returns after a death replays nothing. */
     private final PickupSparksFx pickupSparks = new PickupSparksFx(TimeUtils.nanoTime() ^ PICKUP_SPARKS_SEED_MIX);
@@ -216,32 +183,6 @@ public class Level implements WorldObject {
     private float leaveClock;
     /** True from the middle of the leaving pause until the next room starts: the hero has gone into the portal (drawing only). */
     private boolean heroLeft;
-    private static final long BOSS_FX_SEED_MIX = 0x3C79AC492BA7B653L;
-    private static final long BEETLE_FX_SEED_MIX = 0xBF58476D1CE4E5B9L;
-    /** The beetles' wind-up specks, bursts and deaths (#327, D100): one for the level, like the blood. Cleared with the room. */
-    private final BossFx bossFx = new BossFx(TimeUtils.nanoTime() ^ BOSS_FX_SEED_MIX);
-    private final BeetleFx beetleFx = new BeetleFx(TimeUtils.nanoTime() ^ BEETLE_FX_SEED_MIX);
-    private static final long SPIDER_FX_SEED_MIX = 0x94D049BB133111EBL, REMAINS_FX_SEED_MIX = 0x2545F4914F6CDD1DL;
-    /** The spiders' silk glints, leap line, bites, drops and deaths (#328, D102, D103): one for the level. Cleared with the room. */
-    private final SpiderFx spiderFx = new SpiderFx(TimeUtils.nanoTime() ^ SPIDER_FX_SEED_MIX);
-    private static final long SNAIL_FX_SEED_MIX = 0xD1B54A32D192ED03L;
-    private static final long HEDGEHOG_FX_SEED_MIX = 0x8CB92BA72F3D8DD7L;
-    /** The snails' wind-up specks, gob drips and splats and deaths (#329, D106): one for the level. Cleared with the room. */
-    private final SnailFx snailFx = new SnailFx(TimeUtils.nanoTime() ^ SNAIL_FX_SEED_MIX);
-    /** The hedgehogs' roll-up specks, clink sparks and deaths (#950, D221): one for the level. Cleared with the room. */
-    private final HedgehogFx hedgehogFx = new HedgehogFx(TimeUtils.nanoTime() ^ HEDGEHOG_FX_SEED_MIX);
-    private static final long MAGPIE_FX_SEED_MIX = 0x9FB21C651E98DF25L;
-    /** The magpies' cone sparks, landing bursts, cuts and deaths (#949, D221): one for the level. Cleared with the room. */
-    private final MagpieFx magpieFx = new MagpieFx(TimeUtils.nanoTime() ^ MAGPIE_FX_SEED_MIX);
-    private static final long WOLF_FX_SEED_MIX = 0xFF51AFD7ED558CCDL;
-    /** The wolves' wind-up breath, skid and bite dust, jaw glints and deaths (#331, D115): one for the level. Cleared with the room. */
-    private final WolfFx wolfFx = new WolfFx(TimeUtils.nanoTime() ^ WOLF_FX_SEED_MIX);
-    private static final long OWL_FX_SEED_MIX = 0xA24BAED4963EE407L;
-    /** The owls' dive feathers and deaths (#955, D250): one for the level. Cleared with the room. */
-    private final OwlFx owlFx = new OwlFx(TimeUtils.nanoTime() ^ OWL_FX_SEED_MIX);
-    /** Every monster body's crumble and burn (D101, #478): one for the level. Cleared with the room. */
-    private final RemainsFx remainsFx = new RemainsFx(TimeUtils.nanoTime() ^ REMAINS_FX_SEED_MIX);
-
     private final Assets assets;
     private final GameContext game;
     /** The camera's visible world rect; the bramble's cues are heard only while it overlaps it (D89). */
@@ -258,13 +199,12 @@ public class Level implements WorldObject {
     private final List<RoomChecks> checks = new ArrayList<>();
     /** What the level holds and what its healer asks. */
     private final LevelFacts facts;
-    private int currentRoom;
     /** The hints of every room, under the room's index: only the current room speaks, as rooms share their coordinates. */
     private final List<RoomHints> hints = new ArrayList<>();
     /** What the current room teaches. */
-    public RoomHints hints() { return hints.get(currentRoom); }
+    public RoomHints hints() { return hints.get(memory.room); }
 
-    /** What is remembered of the rooms, and what makes their objects. */
+    /** What is remembered of the rooms, which of them is played, and what makes their objects. */
     final RoomMemory memory;
     private final Spawner spawner;
     private final List<WorldObject> ambience = new ArrayList<>();
@@ -319,10 +259,6 @@ public class Level implements WorldObject {
         @Override public void crept(float volume) { if (game.playSounds()) game.playSound(CHASE_CREEP_SOUND, volume); }
         @Override public void lashed() { if (game.playSounds()) game.playSound(CHASE_LASH_SOUND); }
     };
-    /** The fireball going out on terrain or at the end of its life (#397); the burn-out plays it quieter. */
-    static final String FIREBALL_FIZZLE_SOUND = "fireball_fizzle";
-    private static final float BURN_OUT_VOLUME = .6f;
-    private final EnvironmentFx fx;
     private final LeafFx leafFx = new LeafFx();
     public LeafFx leafFx() { return leafFx; }
     /** Objects whose column or cloud must stay clear of falling leaves (#473): the traps. Package-private: {@code LeafRoomsTest} checks it covers every trap of the catalogue (docs/TRAPS.md). */
@@ -331,7 +267,7 @@ public class Level implements WorldObject {
         "FalseHoneyFungus", "HoneyFungus", "FallingPlatform", "Puffball", "Bomb", "RollingTrunk", "Snare", "BrambleChase");
     private static final float LEAF_AVOID_MARGIN_PX = 24;
     private void startLeaves() {
-        RoomLayout.Room room = roomLayout.rooms.get(currentRoom);
+        RoomLayout.Room room = room().room;
         if (!VisualFx.enabled || room.leaves() <= 0) { leafFx.start(room.bounds(), 0); return; }
         leafFx.start(room.bounds(), room.leaves(), trapColumns());
     }
@@ -371,12 +307,12 @@ public class Level implements WorldObject {
     /** Room start, death, retry and revisit: the same gusts from the beginning (the seed is the room's id). */
     private void startWind() {
         glints.clear();
-        windy = VisualFx.enabled && plan.world.propBool(WIND_PROPERTY, false) && !roomLayout.rooms.get(currentRoom).cave(); // a cave has no leaf and no wind (#873)
+        windy = VisualFx.enabled && plan.world.propBool(WIND_PROPERTY, false) && !room().room.cave(); // a cave has no leaf and no wind (#873)
         if (!windy) return;
         if (windSpots == null) windSpots = WindSpots.load();
         midLayer = WindSpots.layerIndex(plan.world, CrownGlintFx.MID);
         groveLayer = WindSpots.layerIndex(plan.world, CrownGlintFx.GROVE);
-        RoomLayout.Room room = roomLayout.rooms.get(currentRoom);
+        RoomLayout.Room room = room().room;
         Rectangle bounds = room.bounds();
         int seed = room.id().hashCode();
         wind.reset(seed, bounds.x, bounds.x + bounds.width);
@@ -416,12 +352,9 @@ public class Level implements WorldObject {
         if (layerIndex < 0) return;
         com.jlogicsoftware.kimeria.tiled.SceneryLayer layer = plan.world.sceneryLayers.get(layerIndex);
         glints.setLayerBase(depth, parallax.sharedBaseX(layerIndex, view.x),
-            ParallaxRenderer.layerBaseY(layer, view.y, ParallaxRenderer.originY(currentRoomBounds(), view.height)));
+            ParallaxRenderer.layerBaseY(layer, view.y, ParallaxRenderer.originY(ground.bounds(), view.height)));
     }
     private final FairyGuide fairy;
-
-    /** The environment effects of this level (screen shake, jump dust, ceiling grit). */
-    public EnvironmentFx fx() { return fx; }
 
     /** The fairy helper (D82): shows the interaction target the hero's Up will affect. */
     public FairyGuide fairy() { return fairy; }
@@ -461,14 +394,9 @@ public class Level implements WorldObject {
         game.setNormalTime();
     }
 
-    public void shakeAfterBossAttack() { if (!victory) fx.shake().start(ScreenShake.BOSS_AMPLITUDE_PX, ScreenShake.BOSS_SECONDS); }
-    public void shakeAfterEmpoweredHit() { fx.shake().start(ScreenShake.BOSS_AMPLITUDE_PX, ScreenShake.BOSS_SECONDS); }
-    /**
-     * The jolt of a blast the hero survived, at any distance (#448, D156). Call it after the blast's kill test: a lethal
-     * one starts none, because {@link #playerDied} has cleared the camera and the death beat is its feedback.
-     */
-    public void shakeAfterBlast(float amplitudePx, float seconds) { if (!player.isGotHit()) fx.shake().start(amplitudePx, seconds); }
-    public void clearCameraEffects() { fx.clear(); stopRumble(); }
+    public void shakeAfterBossAttack() { if (!victory) fx.environment.shake().start(ScreenShake.BOSS_AMPLITUDE_PX, ScreenShake.BOSS_SECONDS); }
+    public void shakeAfterEmpoweredHit() { fx.environment.shake().start(ScreenShake.BOSS_AMPLITUDE_PX, ScreenShake.BOSS_SECONDS); }
+    public void clearCameraEffects() { fx.environment.clear(); stopRumble(); }
 
     private void stopRumble() {
         if (!rumbling) return;
@@ -484,104 +412,33 @@ public class Level implements WorldObject {
      * {@code y} at once and do not store it (copy it with {@code new Vector2(offset)} outside per-frame code if
      * it must be kept). It is not safe to mutate.
      */
-    public Vector2 cameraShakeOffset(Rectangle view) { return fx.shake().offset(currentRoomBounds(), view); }
+    public Vector2 cameraShakeOffset(Rectangle view) { return fx.environment.shake().offset(ground.bounds(), view); }
 
-    private RoomMap room() { return rooms.get(currentRoom); }
+    private RoomMap room() { return rooms.get(memory.room); }
     /** The current room's map. */
     public TiledMapData map() { return room().map; }
     /** The map with the distant layers, the colour behind them and the wind ({@link LevelPlan#world}). */
     public TiledMapData worldMap() { return plan.world; }
     /** Every room's own objects, under the indices of {@link #roomLayout}; read at load. */
     public List<RoomMap> roomMaps() { return rooms; }
-    public Rectangle currentRoomBounds() { return roomLayout.rooms.get(currentRoom).bounds(); }
-    public String currentRoomName() { return roomLayout.rooms.get(currentRoom).id(); }
+    public String currentRoomName() { return room().room.id(); }
     /** The current room's place in the level's straight list, counted from 1 (the label of #869); in a side room, the number of the room it hangs off is not meaningful. */
-    public int currentRoomNumber() { return currentRoom + 1; }
+    public int currentRoomNumber() { return memory.room + 1; }
     /** The current location's index in {@link RoomLayout#rooms}: a room of the straight list or a side room (cave), each its own (D276). */
-    public int currentRoomIndex() { return currentRoom; }
+    public int currentRoomIndex() { return memory.room; }
     /** How many locations the level holds, side rooms counted. */
     public int roomCount() { return roomLayout.rooms.size(); }
     /** How many rooms the level's straight list holds, side rooms not counted. */
     public int linearRoomCount() { return roomLayout.linearCount; }
     /** The healer's short tale the current room opens on entering (#773: {@code "witch"}, {@code "fire"}), or an empty string; a stored value, nothing is built. */
-    public String currentRoomTale() { return roomLayout.rooms.get(currentRoom).tale(); }
+    public String currentRoomTale() { return room().room.tale(); }
 
-    /** Finds the nearest clear, supported location for a room-owned carryable. */
-    public Rectangle findSafeCarryablePlacement(float carryableSize) {
-        Rectangle room = currentRoomBounds();
-        Vector2 entrance = roomLayout.rooms.get(currentRoom).entrance();
-        float standingY = entrance.y + player.size.y;
-        Rectangle best = null;
-        float bestVerticalDistance = Float.POSITIVE_INFINITY;
-        float bestHorizontalDistance = Float.POSITIVE_INFINITY;
-        for (var block : collisionBlocks) {
-            if (!block.isActive() || block.isQuickSand()) continue;
-            Rectangle candidate = supportedCandidate(entrance.x, standingY, room, carryableSize,
-                block.getX(), block.getY(), block.getWidth());
-            if (candidate != null) {
-                float verticalDistance = Math.abs(candidate.y + carryableSize - standingY);
-                float horizontalDistance = Math.abs(candidate.x - entrance.x);
-                if (verticalDistance < bestVerticalDistance
-                    || (verticalDistance == bestVerticalDistance && horizontalDistance < bestHorizontalDistance)) {
-                    best = candidate;
-                    bestVerticalDistance = verticalDistance;
-                    bestHorizontalDistance = horizontalDistance;
-                }
-            }
-        }
-        return best;
-    }
-
-    private Rectangle supportedCandidate(float anchorX, float standingY, Rectangle room,
-                                         float carryableSize, float supportX, float supportY,
-                                         float supportWidth) {
-        float minimumX = Math.max(room.x, supportX + CARRYABLE_SUPPORT_OVERLAP);
-        float maximumX = Math.min(room.x + room.width - carryableSize,
-            supportX + supportWidth - carryableSize - CARRYABLE_SUPPORT_OVERLAP);
-        minimumX = Math.max(minimumX, anchorX - player.size.x);
-        maximumX = Math.min(maximumX, anchorX + player.size.x);
-        if (minimumX > maximumX) return null;
-        float candidateY = supportY - carryableSize;
-        if (Math.abs(supportY - standingY) > player.size.y) return null;
-        float nearestX = Math.max(minimumX, Math.min(maximumX, anchorX));
-        int steps = (int) Math.ceil((maximumX - minimumX) / CARRYABLE_SEARCH_STEP);
-        for (int step = 0; step <= steps; step++) {
-            float offset = step * CARRYABLE_SEARCH_STEP;
-            Rectangle right = candidateAt(nearestX + offset, candidateY, carryableSize, room,
-                minimumX, maximumX);
-            if (right != null) return right;
-            if (step > 0) {
-                Rectangle left = candidateAt(nearestX - offset, candidateY, carryableSize, room,
-                    minimumX, maximumX);
-                if (left != null) return left;
-            }
-        }
-        return null;
-    }
-
-    private Rectangle candidateAt(float x, float y, float carryableSize, Rectangle room,
-                                  float minimumX, float maximumX) {
-        if (x < minimumX || x > maximumX) return null;
-        Rectangle candidate = new Rectangle(x, y, carryableSize, carryableSize);
-        if (x < room.x || x > room.x + room.width - carryableSize
-            || !room.contains(candidate) || blocksObject(candidate, true) || overlapsQuickSand(candidate)) return null;
-        return candidate;
-    }
-
-    private boolean overlapsQuickSand(Rectangle bounds) {
-        for (var block : collisionBlocks) {
-            if (!block.isActive() || !block.isQuickSand()) continue;
-            if (bounds.overlaps(new Rectangle(block.getX(), block.getY(), block.getWidth(), block.getHeight())))
-                return true;
-        }
-        return false;
-    }
     /**
      * True when the hero stands in the room's exit, once it is live (D206), or in the side room's return portal once it has grown ({@link #atReturnPortal}, #872):
      * both leave the same way, so the door test and {@link #beginLeaving} need no second case.
      */
     public boolean atRoomExit() {
-        Rectangle exit = roomLayout.rooms.get(currentRoom).exit();
+        Rectangle exit = room().room.exit();
         return (!victory && exit != null && exitLive() && player.canLeaveRoom() && exit.overlaps(player.hitboxBoundsInto(exitBodyScratch))) || atReturnPortal();
     }
 
@@ -628,7 +485,7 @@ public class Level implements WorldObject {
 
     /** True when the hero stands in the decoy portal of this room (D205): his body box in its rectangle, the same test as {@link #atRoomExit}. */
     public boolean atDecoy() {
-        RoomLayout.Decoy decoy = roomLayout.decoyIn(currentRoom);
+        RoomLayout.Decoy decoy = roomLayout.decoyIn(memory.room);
         return decoy != null && !victory && player.canLeaveRoom() && decoy.rect().overlaps(player.hitboxBoundsInto(exitBodyScratch));
     }
 
@@ -636,13 +493,13 @@ public class Level implements WorldObject {
     public boolean atDoor() { return atRoomExit() || atDecoy(); }
 
     /** True while the hero is in a side room (D205). */
-    public boolean inSideRoom() { return roomLayout.isSide(currentRoom); }
+    public boolean inSideRoom() { return roomLayout.isSide(memory.room); }
 
     /** True when the room change that {@link #beginLeaving} started goes into a side room (D205). */
     public boolean decoyLeaving() { return decoyLeave; }
 
     /** The side room the hero is in, or the empty string. */
-    public String sideRoomName() { return inSideRoom() ? roomLayout.rooms.get(currentRoom).id() : ""; }
+    public String sideRoomName() { return inSideRoom() ? room().room.id() : ""; }
 
     /** The decoy's portal, for tests and the preview: placed in a room that has a decoy. */
     public PortalFx decoyPortal() { return decoyPortal; }
@@ -654,16 +511,15 @@ public class Level implements WorldObject {
     }
     public Set<RoomObject> keptPickups() { return Set.copyOf(memory.kept); }
 
-    public boolean hasNextRoom() { return currentRoom + 1 < roomLayout.linearCount; }
+    public boolean hasNextRoom() { return memory.room + 1 < roomLayout.linearCount; }
 
     public void enterNextRoom(Player nextPlayer) {
         if (decoyLeave) { enterSideRoom(nextPlayer); return; }
         if (inSideRoom()) { returnFromSideRoom(nextPlayer); return; }
         if (!hasNextRoom()) throw new IllegalStateException("No next room");
         keepPickups();
-        secureVisit();
-        currentRoom++;
-        activateRoom(nextPlayer, true);
+        memory.secure(player);
+        activateRoom(memory.room + 1, nextPlayer, true);
         roomRipple.enter(player.centerX(), player.centerY());
     }
 
@@ -672,8 +528,7 @@ public class Level implements WorldObject {
         for (int i = 0; i < roomLayout.rooms.size(); i++) {
             if (roomLayout.rooms.get(i).id().equals(room) && roomLayout.rooms.get(i).bounds().contains(savedPosition.x + player.size.x / 2,
                                                         savedPosition.y + player.size.y / 2)) {
-                currentRoom = i;
-                resetCurrentRoom(player);
+                activateRoom(i, player, false);
                 player.position.set(savedPosition);
                 player.resetCamera();
                 return;
@@ -688,15 +543,13 @@ public class Level implements WorldObject {
      * later still resets it. {@code KimeriaGame} keeps the coins and writes the side-trip mark of the level save.
      */
     private void enterSideRoom(Player nextPlayer) {
-        RoomLayout.Decoy decoy = roomLayout.decoyIn(currentRoom);
+        RoomLayout.Decoy decoy = roomLayout.decoyIn(memory.room);
         decoyLeave = false;
         sideReturn.reset(); // a new visit: the count starts at 0 (#872)
-        player.releaseCarriedForRoomSecure();
-        memory.startTrip();
+        memory.startTrip(player);
         tripStartAmmoLead = roomStartAmmo - rangedStock.count();
         game.artifacts().shelve();
-        currentRoom = decoy.sideRoom();
-        activateRoom(nextPlayer, true);
+        activateRoom(decoy.sideRoom(), nextPlayer, true);
         roomRipple.enter(player.centerX(), player.centerY(), true);
         game.sideTripChanged(decoy.side());
     }
@@ -706,13 +559,12 @@ public class Level implements WorldObject {
      * carried into the side room back and his ammunition kept as it stands (a charge won in the side room is his), and he stands beside the decoy.
      */
     private void returnFromSideRoom(Player nextPlayer) {
-        RoomLayout.Decoy decoy = roomLayout.decoyTo(currentRoom);
+        RoomLayout.Decoy decoy = roomLayout.decoyTo(memory.room);
         sideReturn.reset(); // left by a portal: the count and the open way back are gone (#872)
         keepPickups(); // the side room's pickups: secured on return (the default)
         game.artifacts().unshelve();
-        currentRoom = decoy.longRoom();
         memory.comeBack();
-        activateRoom(nextPlayer, true);
+        activateRoom(decoy.longRoom(), nextPlayer, true);
         memory.endTrip();
         roomStartAmmo = Math.max(0, Math.min(RangedStock.CAPACITY, tripStartAmmoLead + rangedStock.count()));
         placePlayerAt(decoy.start());
@@ -728,8 +580,7 @@ public class Level implements WorldObject {
         RoomLayout.Decoy decoy = roomLayout.decoyNamed(side);
         if (decoy == null) return false;
         sideReturn.reset();
-        currentRoom = decoy.longRoom();
-        activateRoom(nextPlayer, true);
+        activateRoom(decoy.longRoom(), nextPlayer, true);
         placePlayerAt(decoy.start());
         return true;
     }
@@ -745,9 +596,8 @@ public class Level implements WorldObject {
         memory.restore(save);
         healerMet |= save.healerMet(); // a meeting seeded from an earlier visit (the thread, #959) survives the continue room
         brewed = save.elixir();
-        currentRoom = room;
         fightCommitted = facts.healerBeforeBoss && room == facts.bossRoom; // the boss's room is entered only from the healer
-        activateRoom(nextPlayer, true);
+        activateRoom(room, nextPlayer, true);
     }
 
     /** The level's main route has a room of this name. */
@@ -773,21 +623,19 @@ public class Level implements WorldObject {
     }
 
     public void resetCurrentRoom(Player nextPlayer) {
-        activateRoom(nextPlayer, false);
+        activateRoom(memory.room, nextPlayer, false);
     }
 
-    private void activateRoom(Player nextPlayer, boolean revisit) {
+    private void activateRoom(int room, Player nextPlayer, boolean revisit) {
         if (game.keyCoach() != null) game.keyCoach().restart(); // a room starts, is retried or is entered again: its key prompts are open again (#979, D282)
         if (revisit) roomStartAmmo = rangedStock.count();
         else rangedStock.restore(roomStartAmmo);
-        memory.enter(currentRoom, revisit);
+        memory.enter(room, revisit);
         if (!memory.comingBack) game.artifacts().resetRoom();
-        objects.clear(); decor.clear(); vines.clear(); collisionBlocks.clear(); escalators.clear(); bossLifts.clear(); triggers.clear(); ladders.clear();
-        fallingPlatforms.clear(); staticPlatforms.clear();
-        pendingSpawns.clear(); blood.clear(); fireballFx.clear(); pickupSparks.clear(); beetleFx.clear(); spiderFx.clear(); snailFx.clear(); hedgehogFx.clear(); magpieFx.clear(); wolfFx.clear(); remainsFx.clear(); bossFx.clear();
+        objects.clear(); decor.clear(); vines.clear(); bossLifts.clear(); triggers.clear(); staticPlatforms.clear();
+        pendingSpawns.clear(); fx.clear(); pickupSparks.clear();
         enterMap();
         startLeaves();
-        owlFx.clear();
         startWind();
         boss = null;
         chase = null;
@@ -799,8 +647,8 @@ public class Level implements WorldObject {
         leaveClock = 0;
         roomRipple.clear();
         resetGatedExit();
-        spawner.fill(checks.get(currentRoom));
-        memory.restoreObjects(this);
+        spawner.fill(checks.get(memory.room));
+        memory.restoreObjects(ground);
         placePlayerAt(room().room.entrance());
         placePortal();
         if (boss != null && retryBossEnergy >= 0) boss.showRestoration(retryBossEnergy);
@@ -808,23 +656,12 @@ public class Level implements WorldObject {
     }
 
     private static final float VICTORY_PORTAL_HEIGHT = 48;
-    /** How far above the hero's feet a block's top may sit and still be the floor under him: rounding only. */
-    private static final float VICTORY_FLOOR_SLACK = .5f;
-
-    /**
-     * Puts a summoned beetle into the room just before its boss, so a sword or a fireball that reaches both meets it first
-     * (D175). Called outside every pass over {@link #objects}; the instance is reused, so a stale entry goes first.
-     */
-    public void addSummoned(FlyingBeetle beetle, Boss owner) {
-        objects.remove(beetle);
-        objects.add(objects.indexOf(owner), beetle);
-    }
 
     private void placePortal() {
-        RoomLayout.Decoy decoy = roomLayout.decoyIn(currentRoom);
+        RoomLayout.Decoy decoy = roomLayout.decoyIn(memory.room);
         if (decoy != null) decoyPortal.placeDecoy(decoy.rect().x, decoy.rect().y, decoy.rect().width, decoy.rect().height); else decoyPortal.clear();
         placeReturnPortal();
-        Rectangle exit = roomLayout.rooms.get(currentRoom).exit();
+        Rectangle exit = room().room.exit();
         if (exit != null && gatedExitId >= 0) { portal.placeDormant(exit.x, exit.y, exit.width, exit.height); return; } // #852: nothing drawn until the lever is pulled
         if (exit != null) { portal.place(exit.x, exit.y, exit.width, exit.height); return; }
         portal.clear();
@@ -841,7 +678,7 @@ public class Level implements WorldObject {
         returnPortal.clear();
         returnClock = -1;
         returnRect = null;
-        RoomLayout.Decoy side = roomLayout.decoyTo(currentRoom);
+        RoomLayout.Decoy side = roomLayout.decoyTo(memory.room);
         if (side == null) return;
         Rectangle back = side.back();
         returnRect = back;
@@ -852,32 +689,9 @@ public class Level implements WorldObject {
     /** The boss is dead: the amber portal opens at the right end of the room, where the victory walk leaves, on the floor there (#605). */
     private void placeVictoryPortal() {
         float x = room().levelEnd.x;
-        float floor = floorBelow(x, RoomMap.VICTORY_PORTAL_WIDTH, player.position.y + player.hitbox.offsetY + player.hitbox.height);
+        float floor = ground.floorBelow(x, RoomMap.VICTORY_PORTAL_WIDTH, player.position.y + player.hitbox.offsetY + player.hitbox.height);
         player.setVictoryFloor(floor);
         portal.placeLevelEnd(x, floor - VICTORY_PORTAL_HEIGHT, RoomMap.VICTORY_PORTAL_WIDTH, VICTORY_PORTAL_HEIGHT);
-    }
-
-    /** True when a solid block of the room (not a one-way platform, not quicksand) overlaps the square of half side {@code half} round (x, y): the fairy's wall clearance (#728). Index loop, no allocation. */
-    private boolean solidWithin(float x, float y, float half) {
-        for (int i = 0; i < collisionBlocks.size(); i++) {
-            CollisionBlock block = collisionBlocks.get(i);
-            if (!block.isActive() || block.isPlatform() || block.isQuickSand()) continue;
-            if (block.getX() < x + half && block.getX() + block.getWidth() > x - half
-                && block.getY() < y + half && block.getY() + block.getHeight() > y - half) return true;
-        }
-        return false;
-    }
-
-    /** The top of the highest solid block under the span {@code x} to {@code x + width} at or below {@code from} (larger Y is lower); {@code from} if there is none. */
-    private float floorBelow(float x, float width, float from) {
-        float floor = Float.MAX_VALUE;
-        for (int i = 0; i < collisionBlocks.size(); i++) {
-            CollisionBlock block = collisionBlocks.get(i);
-            if (!block.isActive() || block.isPlatform() || block.isQuickSand()) continue;
-            if (block.getX() >= x + width || block.getX() + block.getWidth() <= x) continue;
-            if (block.getY() >= from - VICTORY_FLOOR_SLACK) floor = Math.min(floor, block.getY());
-        }
-        return floor == Float.MAX_VALUE ? from : floor;
     }
 
     /** The portal of the current room, for tests: violet on a room exit, amber where the level ends (a boss level shows it only after the kill). */
@@ -917,50 +731,8 @@ public class Level implements WorldObject {
         pendingSpawns.add(obj);
     }
 
-    /** Sprays blood from a landed hit (see {@link KimeriaBloodSystem#spray}); it joins the very next update, like a queued object. */
-    public void blood(float x, float y, float direction, float floorY, boolean empowered) {
-        blood.spray(x, y, direction, floorY, empowered);
-    }
-
-    /** Sprays the light blood of a monster killed by the sword (#319); fireballs and other killers never call this. */
-    public void mobBlood(float x, float y, float direction, float floorY) {
-        blood.sprayLight(x, y, direction, floorY);
-    }
-
-    /** The level's blood, for tests. */
-    public KimeriaBloodSystem bloodParticles() { return blood; }
-
-    /** The fireballs' trail and hit particles (#397); the fireball writes into them, tests read them. */
-    public FireballFx fireballFx() { return fireballFx; }
     /** The spark burst and ring of every pickup (#402); {@code Collectable}'s callback fires it, tests read it. */
     public PickupSparksFx pickupSparks() { return pickupSparks; }
-    /** The forest boss's blow and root particles (#625); its attacks write into them, tests read them. */
-    public BossFx bossFx() { return bossFx; }
-    /** One of the boss's rocks lands: the falling stone's dust and chips (#625, D157). */
-    public void bossRockImpact(float centreX, float floorY, float width) { fx.stoneImpact(centreX, floorY, width); }
-    /** The beetles' specks, bursts and deaths (#327); {@code Beetle} writes into them, tests read them. */
-    public BeetleFx beetleFx() { return beetleFx; }
-    /** The spiders' silk, leap, bite and death effects (#328); {@code Spider} writes into them, tests read them. */
-    public SpiderFx spiderFx() { return spiderFx; }
-    /** The snails' specks, gob drips and splats and deaths (#329, D106); {@code Snail} writes into them, tests read them. */
-    public SnailFx snailFx() { return snailFx; }
-
-    /** The hedgehogs' specks, sparks and deaths (#950, D221); {@code Hedgehog} writes into them, tests read them. */
-    public HedgehogFx hedgehogFx() { return hedgehogFx; }
-    /** The magpies' cone sparks, landing bursts, cuts and deaths (#949, D221); {@code Magpie} writes into them, tests read them. */
-    public MagpieFx magpieFx() { return magpieFx; }
-    /** The wolves' breath, dust, jaw glints and deaths (#331, D115); {@code Wolf} writes into them, tests read them. */
-    public WolfFx wolfFx() { return wolfFx; }
-    /** The owls' dive feathers and deaths (#955, D250); {@code Owl} writes into them, tests read them. */
-    public OwlFx owlFx() { return owlFx; }
-    /** Every monster body's crumble and burn (D101, #478); the bodies write into them, tests read them. */
-    public RemainsFx remainsFx() { return remainsFx; }
-
-    /** The fireball's fizzle (#397): a hit on terrain at full volume, a burn-out at the end of its life quieter. */
-    public void fireballFizzle(boolean burnOut) {
-        if (game.playSounds()) game.playSound(FIREBALL_FIZZLE_SOUND, burnOut ? BURN_OUT_VOLUME : 1);
-    }
-
     public Level(Assets assets, GameContext game, Player player, String levelName,
                  Supplier<Rectangle> visibleWorldRect) {
         this(assets, game, player, levelName, visibleWorldRect, new RangedStock());
@@ -972,11 +744,11 @@ public class Level implements WorldObject {
         roomStartAmmo = rangedStock.count();
         this.assets = assets;
         this.game = game;
-        fx = new EnvironmentFx(() -> !game.screenShakeDisabled(), TimeUtils.nanoTime() ^ FX_SEED_MIX);
+        fx = new RoomFx(() -> !game.screenShakeDisabled(), visibleWorldRect);
         fairy = new FairyGuide(assets);
         ParticleTextures.prepare(); // the shared particle textures, once at load, never on the first frame that draws one (#483)
         fairy.setView(visibleWorldRect);
-        fairy.setSolids(this::solidWithin);
+        fairy.setSolids(ground::solidWithin);
         this.visibleWorldRect = visibleWorldRect;
         this.player = player;
         this.name = levelName;
@@ -992,7 +764,7 @@ public class Level implements WorldObject {
         spawner = new Spawner(this, assets, game, memory);
         enterMap();
         resetGatedExit();
-        spawner.fill(checks.get(currentRoom));
+        spawner.fill(checks.get(memory.room));
 
         startLeaves();
         startWind();
@@ -1009,7 +781,7 @@ public class Level implements WorldObject {
     /** Turns to the current room's map: what lies behind it, its lethal strip and its own fireflies; a retry keeps the swarm as it flies. */
     private void enterMap() {
         parallax.enter(room());
-        deadline = room().deadline();
+        ground.enter(room());
         if (firefliesOf == map()) return;
         firefliesOf = map();
         ambience.clear();
@@ -1040,12 +812,7 @@ public class Level implements WorldObject {
 
     public boolean healerAhead() {
         if (decoyLeave || inSideRoom()) return false; // a side trip never goes to the next room, so no healer waits at it (D205)
-        return facts.healerBeforeBoss && !fightCommitted && currentRoom + 1 == facts.bossRoom;
-    }
-
-    /** True when the player's body has fallen into the strip under the room. */
-    public boolean touchesDeadline(Rectangle playerBounds) {
-        return playerBounds.overlaps(deadline);
+        return facts.healerBeforeBoss && !fightCommitted && memory.room + 1 == facts.bossRoom;
     }
 
     /** Records one genuine pre-boss dialogue entry and reports whether it is a return visit. */
@@ -1060,7 +827,7 @@ public class Level implements WorldObject {
     public void prepareHealer() {
         if (!healerAhead()) throw new IllegalStateException("No healer before this room");
         keepPickups();
-        secureVisit();
+        memory.secure(player);
         roomStartAmmo = rangedStock.count();
     }
 
@@ -1105,8 +872,7 @@ public class Level implements WorldObject {
     public void returnForCollection(Player nextPlayer) {
         if (!healerAhead()) throw new IllegalStateException("Collection return unavailable");
         prepareHealer();
-        currentRoom = wayBackRoom();
-        activateRoom(nextPlayer, true);
+        activateRoom(wayBackRoom(), nextPlayer, true);
     }
 
     /**
@@ -1139,14 +905,13 @@ public class Level implements WorldObject {
     public String roomName(int room) { return roomLayout.rooms.get(room).id(); }
 
     /** The level holds the boss in the room the hero is in. */
-    public boolean inBossRoom() { return currentRoom == facts.bossRoom; }
+    public boolean inBossRoom() { return memory.room == facts.bossRoom; }
 
     /** The silver thread pulls the hero to the healer's room (#959): this room's gains are secured as a way out of it secures them. */
     public void pullToHealer(Player nextPlayer) {
         keepPickups();
-        secureVisit();
-        currentRoom = healerRoom();
-        activateRoom(nextPlayer, true);
+        memory.secure(player);
+        activateRoom(healerRoom(), nextPlayer, true);
     }
 
     /** The coins taken so far in this level, secured or not: what a way out of it must remember. */
@@ -1173,19 +938,12 @@ public class Level implements WorldObject {
         fightCommitted = false;
         retryOffers.reset();
         memory.forgetAllButTheDead();
-        currentRoom = wayBackRoom(); // the same rule as the healer's own way back (#959)
-        activateRoom(nextPlayer, true);
-    }
-
-    /** Package-private for the tests that secure a room the way a forward exit does. */
-    void secureVisit() {
-        player.releaseCarriedForRoomSecure();
-        memory.secure();
+        activateRoom(wayBackRoom(), nextPlayer, true); // the same rule as the healer's own way back (#959)
     }
 
     /** The room's exit is lever-gated or plain, and shut: every entry of a room starts here, so a death, a restart and a collection return close it again (#852, D206). Before the levers spawn. */
     private void resetGatedExit() {
-        RoomLayout.Room room = roomLayout.rooms.get(currentRoom);
+        RoomLayout.Room room = room().room;
         gatedExitId = room.exit() != null && room.dormantExit() ? room.exitId() : -1;
         gatedExitKey = gatedExitId < 0 ? "" : "#" + gatedExitId;
         exitOpenClock = -1;
@@ -1194,12 +952,6 @@ public class Level implements WorldObject {
     /** The puffball's clocked release is heard only while the puffball is inside the camera view (#445): off screen it must not puff every period. */
     void puffballSound(Puffball puffball) {
         if (game.playSounds() && puffballInView(puffball)) game.playSound(PUFFBALL_BURST_SOUND);
-    }
-
-    /** True when {@code box} is within the camera's visible world rect: a cue that is heard only while it is on screen (D89, D90). */
-    public boolean inCameraView(Rectangle box) {
-        Rectangle view = visibleWorldRect.get();
-        return view != null && view.width > 0 && view.height > 0 && view.overlaps(box);
     }
 
     boolean puffballInView(Puffball puffball) {
@@ -1216,19 +968,19 @@ public class Level implements WorldObject {
     public void thornSprung(ThornTrap thorn) {
         if (game.playSounds()) game.playSound(THORN_SPRING_SOUND);
         if (thorn.kind() == ThornTrap.Kind.ROOT)
-            fx.thornSpecks(thorn.position.x + thorn.size.x / 2f, thorn.position.y + thorn.size.y);
+            fx.environment.thornSpecks(thorn.position.x + thorn.size.x / 2f, thorn.position.y + thorn.size.y);
     }
 
     /** A stump or a root goes off (D47): its sound, then the jolt for a hero it did not kill (#448). */
     void explosiveBlast() {
         if (game.playSounds()) game.playSound("explosion");
-        shakeAfterBlast(ScreenShake.BLAST_AMPLITUDE_PX, ScreenShake.BLAST_SECONDS);
+        fx.shakeAfterBlast(player, ScreenShake.BLAST_AMPLITUDE_PX, ScreenShake.BLAST_SECONDS);
     }
 
     /** A falling platform starts to drop (#444, D93): the crack, hit or miss, and splinters from the break. */
     public void platformGaveWay(FallingPlatform platform) {
         if (game.playSounds()) game.playSound(PLATFORM_CRACK_SOUND);
-        fx.splinters(platform.getX() + platform.getWidth() / 2f, platform.getY() + platform.getHeight() * PLATFORM_CRACK_DEPTH,
+        fx.environment.splinters(platform.getX() + platform.getWidth() / 2f, platform.getY() + platform.getHeight() * PLATFORM_CRACK_DEPTH,
             platform.getY() + platform.getHeight(), platform.skin() == FallingPlatform.Skin.BRANCH);
     }
 
@@ -1246,14 +998,14 @@ public class Level implements WorldObject {
     /** A falling stone lands at {@code x}: the ground shakes, dust and chips fly. */
     void stoneLanded(float x, float floor, float width) {
         groundShake(x, HangingVine.STONE_STRENGTH);
-        fx.stoneImpact(x, floor, width);
-        fx.shake().start(ScreenShake.STONE_AMPLITUDE_PX, ScreenShake.STONE_SECONDS);
+        fx.environment.stoneImpact(x, floor, width);
+        fx.environment.shake().start(ScreenShake.STONE_AMPLITUDE_PX, ScreenShake.STONE_SECONDS);
         if (game.playSounds()) game.playSound(STONE_IMPACT_SOUND);
     }
 
     /** A falling branch lands at {@code x}: lighter than the stone (D155), with no shake and no swaying vines. */
     void branchLanded(float x, float floor, float width) {
-        fx.branchImpact(x, floor, width);
+        fx.environment.branchImpact(x, floor, width);
         if (game.playSounds()) game.playSound(BRANCH_IMPACT_SOUND);
     }
 
@@ -1304,80 +1056,8 @@ public class Level implements WorldObject {
 
     /** A falling stone landed at {@code x}: every scenery vine within reach sways, unless the Screen shake option is off. */
     private void groundShake(float x, float strength) {
-        if (!fx.shake().enabled()) return;
+        if (!fx.environment.shake().enabled()) return;
         for (int i = 0; i < vines.size(); i++) vines.get(i).shake(x, strength);
-    }
-
-    /** How thick the invisible ceiling is: far more than one frame of jump travel, so nothing tunnels through. */
-    static final float CEILING_THICKNESS = 64f;
-
-    /**
-     * Every room is closed from above (D38, #215). Walls cannot be grabbed since D121, so the slab no longer
-     * stops a climb; it still closes the room from above, so no jump, thrown object or push can leave the
-     * level through the top. The slab sits entirely above the room (its underside is the room's top edge), so it cuts no jump, ladder,
-     * platform or hint zone inside the room. Added here rather than authored in each map so that
-     * every present and future room, in every level, has it.
-     */
-    static CollisionBlock ceiling(Rectangle room) {
-        return CollisionBlock.plain(room.x, room.y - CEILING_THICKNESS, room.width, CEILING_THICKNESS);
-    }
-
-    /** {@code Rectangle.overlaps} against an object's box, without building the rectangle. */
-    private static boolean overlapsBox(Rectangle bounds, Entity box) {
-        return CollisionUtils.aabb(bounds.x, bounds.y, bounds.width, bounds.height, box.getX(), box.getY(), box.getWidth(), box.getHeight());
-    }
-
-    /** Solid placement/flight check. One-way platforms only block placement, never horizontal flight. */
-    public boolean blocksObject(Rectangle bounds, boolean placement) {
-        if (!currentRoomBounds().contains(bounds)) return true;
-        for (int i = 0; i < collisionBlocks.size(); i++) {
-            CollisionBlock block = collisionBlocks.get(i);
-            if (!block.isActive() || block.isQuickSand() || (!placement && block.isPlatform())) continue;
-            if (overlapsBox(bounds, block)) return true;
-        }
-        for (int i = 0; i < escalators.size(); i++) if (overlapsBox(bounds, escalators.get(i))) return true;
-        for (int i = 0; i < fallingPlatforms.size(); i++) if (overlapsBox(bounds, fallingPlatforms.get(i))) return true;
-        return false;
-    }
-
-    /**
-     * The top of the highest solid, one-way platform or moving platform at {@code x} whose top lies between {@code fromY} and
-     * {@code toY} (larger is lower), or {@code NaN} when there is none: what a flying beetle (D145) dives on and falls to. No
-     * allocation.
-     */
-    public float surfaceUnder(float x, float fromY, float toY) {
-        float surface = Float.NaN;
-        for (int i = 0; i < collisionBlocks.size(); i++) {
-            CollisionBlock block = collisionBlocks.get(i);
-            if (block.isActive() && !block.isQuickSand()) surface = higherTop(block, x, fromY, toY, surface);
-        }
-        for (int i = 0; i < escalators.size(); i++) surface = higherTop(escalators.get(i), x, fromY, toY, surface);
-        for (int i = 0; i < fallingPlatforms.size(); i++) if (!fallingPlatforms.get(i).hasDropped()) surface = higherTop(fallingPlatforms.get(i), x, fromY, toY, surface);
-        return surface;
-    }
-
-    private static float higherTop(Entity box, float x, float fromY, float toY, float best) {
-        float top = box.getY();
-        if (x < box.getX() || x > box.getX() + box.getWidth() || top < fromY || top > toY) return best;
-        return Float.isNaN(best) || top < best ? top : best;
-    }
-
-    /**
-     * True when floor a spider could have crawled on covers {@code bounds}: an authored collision box (what the load checks of a
-     * spider count as floor, {@link RoomMap#floors}), not quicksand, a ladder's top step or an object that moves (#497).
-     */
-    public boolean spiderFloorAt(Rectangle bounds) {
-        for (int i = 0; i < collisionBlocks.size(); i++) {
-            CollisionBlock block = collisionBlocks.get(i);
-            if (!block.isActive() || block.isQuickSand() || !overlapsBox(bounds, block)) continue;
-            if (!isLadderTop(block)) return true;
-        }
-        return false;
-    }
-
-    private boolean isLadderTop(CollisionBlock block) {
-        for (int i = 0; i < ladders.size(); i++) if (ladders.get(i).topSupport() == block) return true;
-        return false;
     }
 
     /** Feedback belongs to a visible linked object, never to the invisible trigger rectangle. */
@@ -1394,8 +1074,8 @@ public class Level implements WorldObject {
                 nearest = nearerFeedbackTarget(trigger, nearest, entity);
             }
         }
-        for (int i = 0; i < escalators.size(); i++) {
-            Escalator escalator = escalators.get(i);
+        for (int i = 0; i < ground.escalators.size(); i++) {
+            Escalator escalator = ground.escalators.get(i);
             if (!escalator.isRemoved() && trigger.targetId.equals(escalator.getTargetId()))
                 nearest = nearerFeedbackTarget(trigger, nearest, escalator);
         }
@@ -1413,8 +1093,8 @@ public class Level implements WorldObject {
             if (object instanceof Entity entity && object instanceof Actionable actionable && !object.isRemoved()
                 && trigger.targetId.equals(actionable.getTargetId()) && !out.contains(entity, true)) out.add(entity);
         }
-        for (int i = 0; i < escalators.size(); i++) {
-            Escalator escalator = escalators.get(i);
+        for (int i = 0; i < ground.escalators.size(); i++) {
+            Escalator escalator = ground.escalators.get(i);
             if (!escalator.isRemoved() && trigger.targetId.equals(escalator.getTargetId()) && !out.contains(escalator, true))
                 out.add(escalator);
         }
@@ -1465,14 +1145,14 @@ public class Level implements WorldObject {
                 perform(actionable);
             }
         }
-        for (int i = 0; i < collisionBlocks.size(); i++) {
-            if (collisionBlocks.get(i) instanceof Actionable actionable && trigger.targetId.equals(actionable.getTargetId())
+        for (int i = 0; i < ground.collisionBlocks.size(); i++) {
+            if (ground.collisionBlocks.get(i) instanceof Actionable actionable && trigger.targetId.equals(actionable.getTargetId())
                 && markActivated(activated, actionable)) {
                 perform(actionable);
             }
         }
-        for (int i = 0; i < escalators.size(); i++) {
-            Escalator escalator = escalators.get(i);
+        for (int i = 0; i < ground.escalators.size(); i++) {
+            Escalator escalator = ground.escalators.get(i);
             if (trigger.targetId.equals(escalator.getTargetId()) && markActivated(activated, escalator)) {
                 escalator.performAction();
             }
@@ -1488,8 +1168,8 @@ public class Level implements WorldObject {
     private void perform(Actionable actionable) {
         actionable.performAction();
         if (actionable instanceof Wall wall && wall.movesVertically() && wall.isActive()) {
-            fx.shake().start(ScreenShake.LEVER_AMPLITUDE_PX, wall.moveDurationSeconds());
-            fx.ceilingGrit(wall.getX() + wall.getWidth() / 2f, wall.getWidth(), currentRoomBounds().y);
+            fx.environment.shake().start(ScreenShake.LEVER_AMPLITUDE_PX, wall.moveDurationSeconds());
+            fx.environment.ceilingGrit(wall.getX() + wall.getWidth() / 2f, wall.getWidth(), ground.bounds().y);
             if (game.playSounds()) {
                 // The rumble loops for exactly the wall's move time (stopped in update, or by clearCameraEffects).
                 game.loopSound(WALL_RUMBLE_SOUND);
@@ -1536,9 +1216,9 @@ public class Level implements WorldObject {
     public List<BossLift> bossLifts() { return bossLiftsView; }
 
     private void bossLiftMove() {
-        Rectangle room = currentRoomBounds();
-        fx.shake().start(ScreenShake.LEVER_AMPLITUDE_PX, BossLift.MOVE_SECONDS);
-        fx.ceilingGrit(room.x + room.width / 2f, room.width - 2 * EnvironmentFx.GRIT_EXTRA_SPREAD_PX, room.y, EnvironmentFx.GRIT_CAPACITY);
+        Rectangle room = ground.bounds();
+        fx.environment.shake().start(ScreenShake.LEVER_AMPLITUDE_PX, BossLift.MOVE_SECONDS);
+        fx.environment.ceilingGrit(room.x + room.width / 2f, room.width - 2 * EnvironmentFx.GRIT_EXTRA_SPREAD_PX, room.y, EnvironmentFx.GRIT_CAPACITY);
         if (game.playSounds()) {
             game.loopSound(WALL_RUMBLE_SOUND);
             rumbling = true;
@@ -1562,7 +1242,7 @@ public class Level implements WorldObject {
 
     @Override
     public void update(float dt) {
-        fx.update(dt);
+        fx.environment.update(dt);
         if (rumbling && (rumbleSeconds -= dt) <= 0) stopRumble();
         if (victory) {
             if (player.victoryPausePressed()) { game.togglePause(); return; }
@@ -1635,9 +1315,7 @@ public class Level implements WorldObject {
     /** The world keeps moving during victory; only the hero uses a protected scripted walk. */
     private void updateWorld(float dt) {
         if (VisualFx.enabled) for (int i = 0; i < ambience.size(); i++) ambience.get(i).update(dt);
-        // Before the objects: a hit this frame sprays after this point, so its drops first move next frame, as queued objects did.
-        blood.update(dt);
-        fireballFx.update(dt);
+        fx.update(dt);
         pickupSparks.update(dt);
         portal.update(dt);
         if (exitOpenClock >= 0 && exitOpenClock < PortalFx.GROW_SECONDS) exitOpenClock += dt;
@@ -1646,19 +1324,10 @@ public class Level implements WorldObject {
         if (returnClock >= 0 && returnClock < PortalFx.GROW_SECONDS) returnClock += dt;
         returnPortal.update(dt);
         roomRipple.update(dt);
-        bossFx.update(dt);
-        beetleFx.update(dt);
-        spiderFx.update(dt);
-        snailFx.update(dt);
-        hedgehogFx.update(dt);
-        magpieFx.update(dt);
-        wolfFx.update(dt);
-        owlFx.update(dt);
-        remainsFx.update(dt);
         if (VisualFx.enabled) leafFx.update(dt);
         if (windy) updateWind(dt);
-        for (int i = 0; i < escalators.size(); i++) escalators.get(i).update(dt);
-        for (int i = 0; i < fallingPlatforms.size(); i++) fallingPlatforms.get(i).update(dt);
+        for (int i = 0; i < ground.escalators.size(); i++) ground.escalators.get(i).update(dt);
+        for (int i = 0; i < ground.fallingPlatforms.size(); i++) ground.fallingPlatforms.get(i).update(dt);
         updateDecor(dt);
         for (int i = 0; i < vines.size(); i++) vines.get(i).update(dt);
         for (int i = 0; i < objects.size(); i++) objects.get(i).update(dt);
@@ -1684,9 +1353,7 @@ public class Level implements WorldObject {
      * The one early return, the victory pause, opens the pause menu before the world steps: she holds with it on purpose.
      */
     private void finishUpdate(float dt) {
-        escalators.removeIf(WorldObject::isRemoved);
-        fallingPlatforms.removeIf(WorldObject::isRemoved);
-        collisionBlocks.removeIf(CollisionBlock::isRemoved);
+        ground.sweep();
         objects.removeIf(WorldObject::isRemoved);
 
         if (!pendingSpawns.isEmpty()) {
@@ -1722,8 +1389,8 @@ public class Level implements WorldObject {
     }
 
     public void render(Batch batch, Rectangle visibleWorldRect) {
-        if (!parallax.isEmpty()) parallax.renderBack(batch, visibleWorldRect, ParallaxRenderer.originY(currentRoomBounds(), visibleWorldRect.height), glintOverlay,
-            roomLayout.rooms.get(currentRoom).cave());
+        if (!parallax.isEmpty()) parallax.renderBack(batch, visibleWorldRect, ParallaxRenderer.originY(ground.bounds(), visibleWorldRect.height), glintOverlay,
+            room().room.cave());
         // D122: a trunk is drawn behind the play tiles, so a tree whose branch hangs under a ledge passes behind that ledge.
         for (int i = 0; i < decor.size(); i++) if (decor.get(i).behindTiles()) decor.get(i).render(batch);
         renderBackground(batch, visibleWorldRect);
@@ -1735,21 +1402,11 @@ public class Level implements WorldObject {
         decoyPortal.render(batch); // the side-room portal (D205): the same, in red with its halo
         returnPortal.render(batch); // the side room's way back (#872): the violet portal of D123, grown from its centre
         for (int i = 0; i < staticPlatforms.size(); i++) staticPlatforms.get(i).render(batch);
-        for (int i = 0; i < escalators.size(); i++) escalators.get(i).render(batch);
-        for (int i = 0; i < fallingPlatforms.size(); i++) fallingPlatforms.get(i).render(batch);
+        for (int i = 0; i < ground.escalators.size(); i++) ground.escalators.get(i).render(batch);
+        for (int i = 0; i < ground.fallingPlatforms.size(); i++) ground.fallingPlatforms.get(i).render(batch);
         for (int i = 0; i < objects.size(); i++) objects.get(i).render(batch);
-        blood.render(batch);
-        fireballFx.render(batch);
-        bossFx.render(batch);
-        beetleFx.render(batch);
-        spiderFx.render(batch);
-        snailFx.render(batch);
-        hedgehogFx.render(batch);
-        magpieFx.render(batch);
-        wolfFx.render(batch);
-        owlFx.render(batch);
-        remainsFx.render(batch);
         fx.render(batch);
+        fx.environment.render(batch);
         leafFx.render(batch);
         if (chase != null) chase.renderWall(batch, visibleWorldRect); // D252: over the room and its monsters, under the hero
         // Fireflies are small lights: added onto the scene like the menu's, then the normal blend is restored.
@@ -1763,7 +1420,7 @@ public class Level implements WorldObject {
         roomRipple.render(batch);
         pickupSparks.render(batch); // over the hero: the item is at his hand when he takes it, and behind him the burst stays hidden until it leaves his outline
         fairy.renderFront(batch);
-        if (!parallax.isEmpty()) parallax.renderFront(batch, visibleWorldRect, ParallaxRenderer.originY(currentRoomBounds(), visibleWorldRect.height));
+        if (!parallax.isEmpty()) parallax.renderFront(batch, visibleWorldRect, ParallaxRenderer.originY(ground.bounds(), visibleWorldRect.height));
     }
 
     private final Rectangle debugBodyScratch = new Rectangle();
@@ -1771,20 +1428,20 @@ public class Level implements WorldObject {
     /** F1 debug gizmos: collision blocks in green, the lethal strip in orange, actor hitboxes in red. */
     public void renderDebug(ShapeRenderer sr) {
         sr.setColor(0.2f, 0.9f, 0.4f, 1f);
-        for (CollisionBlock block : collisionBlocks) {
+        for (CollisionBlock block : ground.collisionBlocks) {
             if (block.isActive()) {
                 sr.rect(block.getX(), block.getY(), block.getWidth(), block.getHeight());
             }
         }
-        for (Escalator e : escalators) {
+        for (Escalator e : ground.escalators) {
             sr.rect(e.getX(), e.getY(), e.getWidth(), e.getHeight());
         }
 
         sr.setColor(com.badlogic.gdx.graphics.Color.SKY);
-        for (Ladder ladder : ladders) sr.rect(ladder.getX(), ladder.getY(), ladder.getWidth(), ladder.getHeight());
+        for (Ladder ladder : ground.ladders) sr.rect(ladder.getX(), ladder.getY(), ladder.getWidth(), ladder.getHeight());
 
         sr.setColor(1f, 0.55f, 0.1f, 1f);
-        sr.rect(deadline.x, deadline.y, deadline.width, deadline.height);
+        sr.rect(ground.deadline.x, ground.deadline.y, ground.deadline.width, ground.deadline.height);
 
         sr.setColor(0.9f, 0.3f, 0.3f, 1f);
         drawHitbox(sr, player);

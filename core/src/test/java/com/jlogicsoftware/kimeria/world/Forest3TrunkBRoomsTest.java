@@ -227,7 +227,7 @@ class Forest3TrunkBRoomsTest extends RouteHero {
     /** A hero who runs back past the hollow and stands on any place he can reach behind it is alive when the trunk breaks, from none of the starts. */
     private void theRunBackFails(String room, int number, Function<Level, Hero> hero, float... perches) {
         Level level = h.room("forest-3", room);
-        float roomX = level.currentRoomBounds().x;
+        float roomX = level.ground.bounds().x;
         fled = number;
         for (float at : perches) {
             perch = roomX + at;
@@ -258,7 +258,7 @@ class Forest3TrunkBRoomsTest extends RouteHero {
             Rectangle me = level.player.hitboxBounds();
             boolean hit = trunk.phase() == RollingTrunk.Phase.ROLLING && trunk.lethalTo(me);
             if (hit && dead(level)) byTrunk++;
-            ended = String.format(Locale.ROOT, "%s right %.0f feet %.0f frame %d trunk %s", dead(level) ? "dead" : "alive", right(me) - level.currentRoomBounds().x, feet(me), f, trunk.phase());
+            ended = String.format(Locale.ROOT, "%s right %.0f feet %.0f frame %d trunk %s", dead(level) ? "dead" : "alive", right(me) - level.ground.bounds().x, feet(me), f, trunk.phase());
             if (dead(level)) return trunk.phase() == RollingTrunk.Phase.ROLLING;
             if (trunk.phase() == RollingTrunk.Phase.BROKEN) return false;
         }
@@ -270,7 +270,7 @@ class Forest3TrunkBRoomsTest extends RouteHero {
         Level level = h.room("forest-3", room);
         level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
         Rectangle me = level.player.hitboxBounds();
-        float edge = level.currentRoomBounds().x + wall;
+        float edge = level.ground.bounds().x + wall;
         level.player.position.x += edge + 1 - me.x;
         level.player.position.y += 304 - feet(me);
         for (int f = 0; f < 600; f++) {

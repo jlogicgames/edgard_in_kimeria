@@ -1971,7 +1971,7 @@ def spider_body_spots(root, boxes, x, y, props, polyline, blocks=(), name='map')
     for leg in legs:
         if leg['kind'] == 'floor':
             line = leg['line']
-            # Level.spiderFloorAt counts active falling platforms, escalators and deadfalls as floor; the widening reads static
+            # RoomGround.spiderFloorAt counts active falling platforms, escalators and deadfalls as floor; the widening reads static
             # floor only, so fail when such a block continues the floor anywhere in the pounce band.
             band = [b for b in blocks if b[0] != 'QuickSand']
             check_static_column(band, name, 'Spider', leg['lo'] - SPIDER_POUNCE_REACH,

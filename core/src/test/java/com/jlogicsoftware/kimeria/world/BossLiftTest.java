@@ -250,7 +250,7 @@ class BossLiftTest {
         assertTrue(lift(0).isRaised(), "the platforms start up as the wind-up ends");
         assertTrue(harness.loops.contains("wall_rumble"));
         assertTrue(harness.sounds.contains("grit_fall"));
-        assertTrue(level.fx().shake().running());
+        assertTrue(level.fx.environment.shake().running());
         frames(seconds(BossLift.MOVE_SECONDS) + 1);
         assertTops(BossLift.RISE_PX);
         assertTrue(level.bossLiftsFullyRaised());
@@ -262,7 +262,7 @@ class BossLiftTest {
         frames(7);
         assertFalse(lift(0).isRaised(), "they come down after the hold");
         assertTrue(harness.loops.contains("wall_rumble"), "heard on the way down too");
-        assertTrue(level.fx().shake().running());
+        assertTrue(level.fx.environment.shake().running());
         frames(seconds(BossLift.MOVE_SECONDS) + 1);
         assertTops(0);
         assertTrue(level.bossLiftsAtRest());

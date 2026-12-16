@@ -47,7 +47,7 @@ class PlatformCrackTest {
     private long cracks() { return h.sounds.stream().filter(CRACK::equals).count(); }
     private Level traps() { return h.room("forest-0", "forest-0-traps"); }
     private static FallingPlatform topBranch(Level level) {
-        return level.fallingPlatforms.stream().filter(p -> p.skin() == FallingPlatform.Skin.BRANCH)
+        return level.ground.fallingPlatforms.stream().filter(p -> p.skin() == FallingPlatform.Skin.BRANCH)
             .min((a, b) -> Float.compare(a.getY(), b.getY())).orElseThrow();
     }
 
@@ -65,7 +65,7 @@ class PlatformCrackTest {
      * the crack frame each still sits at its random start beside the break and all six can be on one side of it (1 in 32).
      */
     private void assertSplinters(Level level, FallingPlatform platform, float restY, float[][] wood) {
-        KimeriaParticleSystem grit = level.fx().grit();
+        KimeriaParticleSystem grit = level.fx.environment.grit();
         assertEquals(EnvironmentFx.SPLINTERS, grit.count(), "the splinters of one break");
         for (int i = 0; i < grit.count(); i++) {
             int n = i;
@@ -87,21 +87,21 @@ class PlatformCrackTest {
 
     @Test void theLogCracksOnceAtTheDropAndNotAtTheLanding() {
         Level level = traps();
-        FallingPlatform log = level.fallingPlatforms.get(0);
+        FallingPlatform log = level.ground.fallingPlatforms.get(0);
         float restY = log.getY();
         land(level, log);
         assertEquals(0, cracks(), "silent at the landing: the warning is the shake and the split");
         run(level, Math.round(WARNING * SECONDS) - MARGIN_FRAMES);
         assertEquals(0, cracks(), "and through the warning");
         assertEquals(restY, log.getY(), .01f);
-        assertEquals(0, level.fx().grit().count());
+        assertEquals(0, level.fx.environment.grit().count());
         for (int i = 0; i < 2 * MARGIN_FRAMES && cracks() == 0; i++) run(level, 1);
         assertEquals(1, cracks(), "the crack as it gives way");
         assertSplinters(level, log, restY, LOG_WOOD);
         run(level, 3 * SECONDS);
         assertEquals(1, cracks(), "once per fall");
-        assertTrue(level.fallingPlatforms.isEmpty(), "it fell and is gone");
-        assertEquals(0, level.fx().grit().count(), "the splinters have faded");
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "it fell and is gone");
+        assertEquals(0, level.fx.environment.grit().count(), "the splinters have faded");
     }
 
     @Test void theRottenBranchCracksWithTheSameSoundAndGreySplinters() {
@@ -120,13 +120,13 @@ class PlatformCrackTest {
 
     @Test void theSplintersStayCloseUnderThePlatformSoNoneIsDrawnIntoAFloor() {
         Level level = traps();
-        FallingPlatform log = level.fallingPlatforms.get(0);
+        FallingPlatform log = level.ground.fallingPlatforms.get(0);
         float bottom = log.getY() + log.getHeight();
         float lowest = 0;
         for (int burst = 0; burst < 40; burst++) {
-            level.fx().clear();
+            level.fx.environment.clear();
             level.platformGaveWay(log);
-            KimeriaParticleSystem grit = level.fx().grit();
+            KimeriaParticleSystem grit = level.fx.environment.grit();
             while (grit.count() > 0) {
                 for (int i = 0; i < grit.count(); i++) lowest = Math.max(lowest, grit.y(i) + grit.drawSize(i) / 2f);
                 grit.update(STEP);
@@ -140,7 +140,7 @@ class PlatformCrackTest {
         h.game().trapWarnings().toggle(new Settings(new HeadlessPreferences(new FileHandle(directory.resolve("prefs.xml").toFile()))));
         assertTrue(h.game().trapWarnings().longer());
         Level level = traps();
-        land(level, level.fallingPlatforms.get(0));
+        land(level, level.ground.fallingPlatforms.get(0));
         run(level, Math.round(h.game().trapWarnings().duration(WARNING) * SECONDS) - MARGIN_FRAMES);
         assertEquals(0, cracks(), "still warning after the base time");
         run(level, 2 * MARGIN_FRAMES);
@@ -149,7 +149,7 @@ class PlatformCrackTest {
 
     @Test void aRestoredWarningStillCracksOnceAndARestoredFallDoesNotCrackAgain() {
         Level level = traps();
-        FallingPlatform log = level.fallingPlatforms.get(0);
+        FallingPlatform log = level.ground.fallingPlatforms.get(0);
         float x = log.getX(), y = log.getY();
         log.restore(new FallingPlatform.Snapshot(x, y, true, -STEP, .2f, true, 0f, false)); // already dropping
         run(level, SECONDS / 2);
@@ -162,8 +162,8 @@ class PlatformCrackTest {
     @Test void withSoundOffTheSplintersStillFly() {
         h.playSounds = false;
         Level level = traps();
-        level.platformGaveWay(level.fallingPlatforms.get(0));
+        level.platformGaveWay(level.ground.fallingPlatforms.get(0));
         assertTrue(h.sounds.isEmpty());
-        assertEquals(EnvironmentFx.SPLINTERS, level.fx().grit().count());
+        assertEquals(EnvironmentFx.SPLINTERS, level.fx.environment.grit().count());
     }
 }

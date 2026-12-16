@@ -289,13 +289,13 @@ class HedgehogTest {
         place(level, body.x + body.width + 10, false);   // 10 px to its right, facing it: the blade (22 px) reaches, his body does not
         harness.sounds.clear();
         press(level, Input.Keys.K);
-        int sparks = level.hedgehogFx().hard().count();
-        for (int f = 0; f < 40; f++) { frame(level); sparks = Math.max(sparks, level.hedgehogFx().hard().count()); }   // the whole swing: the blade is live for 0.3 s
+        int sparks = level.fx.hedgehog.hard().count();
+        for (int f = 0; f < 40; f++) { frame(level); sparks = Math.max(sparks, level.fx.hedgehog.hard().count()); }   // the whole swing: the blade is live for 0.3 s
         assertEquals(List.of("hedgehog_clink"), harness.sounds, "one clink, however many frames the blade is live");
         assertTrue(alive(level), "the spines never touched him");
         assertFalse(h.isDefeated(), "the sword does nothing to the spines");
         assertEquals(Hedgehog.State.ROLLED, h.state());
-        assertEquals(0, level.bloodParticles().count(), "no blood");
+        assertEquals(0, level.fx.blood.count(), "no blood");
         assertTrue(sparks > 0, "pale sparks");
 
         harness.sounds.clear();
@@ -317,7 +317,7 @@ class HedgehogTest {
             press(level, Input.Keys.K);
             until(level, h::isDefeated, 30);
             assertTrue(alive(level), "he is not hurt: " + state);
-            assertTrue(level.bloodParticles().count() > 0, "the usual light spray (D65): " + state);
+            assertTrue(level.fx.blood.count() > 0, "the usual light spray (D65): " + state);
             assertTrue(harness.sounds.contains("bounce"), "the shared kill sound");
             settle(level, 60);
             assertTrue(h.isRemains(), "its body stays (D101)");
@@ -328,7 +328,7 @@ class HedgehogTest {
     private com.jlogicsoftware.kimeria.entity.enemy.Snail snailAt(Level level, float x, boolean beforeHedgehog, Hedgehog h) {
         var snail = new com.jlogicsoftware.kimeria.entity.enemy.Snail(harness.assets(), harness.game(), x, 304, 24, 16, 0, 0);
         snail.setPlayer(level.player);
-        snail.setLevel(level);
+        snail.setRoom(level.ground, level.fx);
         level.objects.add(snail);
         if (beforeHedgehog) { level.objects.remove(h); level.objects.add(h); }   // the snail now comes first in the map's list
         return snail;
@@ -399,7 +399,7 @@ class HedgehogTest {
                 else {   // a real thrown stone (collidedWithActor(true)) and a real thrown torch (hitByFire), through Carryable's flight
                     Rectangle body = h.hitboxBounds();
                     var kind = weapon == 1 ? com.jlogicsoftware.kimeria.entity.items.Carryable.Kind.STONE : com.jlogicsoftware.kimeria.entity.items.Carryable.Kind.TORCH;
-                    var thrown = new com.jlogicsoftware.kimeria.entity.items.Carryable(level, 9000 + weapon, kind, body.x + 2, body.y - 8);
+                    var thrown = harness.carryable(level, 9000 + weapon, kind, body.x + 2, body.y - 8);
                     level.objects.add(thrown);
                     thrown.release(body.x + 2, body.y - 8, true, true);
                     for (int f = 0; f < 30 && !h.isDefeated(); f++) frame(level);
@@ -407,7 +407,7 @@ class HedgehogTest {
                 assertTrue(h.isDefeated(), name);
                 settle(level, 30);
                 assertTrue(h.isRemains(), "body left: " + name);
-                assertEquals(0, level.bloodParticles().count(), "no blood from a missile: " + name);
+                assertEquals(0, level.fx.blood.count(), "no blood from a missile: " + name);
             }
         }
     }
@@ -421,7 +421,7 @@ class HedgehogTest {
         until(level, h::isDefeated, 120);
         assertTrue(alive(level));
         assertTrue(h.isRemains());
-        assertEquals(0, level.bloodParticles().count(), "no blood from fire (D99)");
+        assertEquals(0, level.fx.blood.count(), "no blood from fire (D99)");
     }
 
     @Test void aThrownStoneKillsItInAnyState() {

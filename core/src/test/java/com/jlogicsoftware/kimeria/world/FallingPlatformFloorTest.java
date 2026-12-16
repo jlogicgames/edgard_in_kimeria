@@ -128,14 +128,14 @@ class FallingPlatformFloorTest {
     }
 
     private FallingPlatform platformAt(Level l, float x, float y) {
-        return l.fallingPlatforms.stream().filter(f -> f.getX() == x && f.getY() == y).findFirst()
-            .orElseThrow(() -> new AssertionError("no platform at " + x + "," + y + " among " + l.fallingPlatforms.stream().map(f -> f.getX() + "," + f.getY()).toList() + " room " + l.currentRoomBounds()));
+        return l.ground.fallingPlatforms.stream().filter(f -> f.getX() == x && f.getY() == y).findFirst()
+            .orElseThrow(() -> new AssertionError("no platform at " + x + "," + y + " among " + l.ground.fallingPlatforms.stream().map(f -> f.getX() + "," + f.getY()).toList() + " room " + l.ground.bounds()));
     }
 
     /** Top of the highest solid block under the platform's span, at or below the platform's top: the floor line. */
     private float floorLine(Level l, FallingPlatform p) {
         float top = Float.MAX_VALUE;
-        for (CollisionBlock b : l.collisionBlocks) {
+        for (CollisionBlock b : l.ground.collisionBlocks) {
             if (!b.isActive() || b.isPlatform() || b.isQuickSand() || b.isWall()) continue;
             if (b.getX() < p.getX() + p.getWidth() && b.getX() + b.getWidth() > p.getX() && b.getY() >= p.getY()) top = Math.min(top, b.getY());
         }
@@ -146,7 +146,7 @@ class FallingPlatformFloorTest {
     private float floorUnderBody(Level l, float from) {
         Rectangle body = l.player.hitboxBounds();
         float top = Float.MAX_VALUE;
-        for (CollisionBlock b : l.collisionBlocks) {
+        for (CollisionBlock b : l.ground.collisionBlocks) {
             if (!b.isActive() || b.isPlatform() || b.isQuickSand() || b.isWall()) continue;
             if (b.getX() < body.x + body.width && b.getX() + b.getWidth() > body.x && b.getY() >= from) top = Math.min(top, b.getY());
         }

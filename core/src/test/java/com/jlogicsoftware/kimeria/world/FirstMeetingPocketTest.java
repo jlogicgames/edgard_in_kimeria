@@ -110,13 +110,13 @@ class FirstMeetingPocketTest {
         float edge = RoomEdge.x(map, room);
         Rectangle view = new Rectangle();
         Level level = h.room(map, room, () -> view);
-        Rectangle bounds = level.currentRoomBounds();
+        Rectangle bounds = level.ground.bounds();
         assertEquals(edge, bounds.x, 0.01f, room + ": the room's left edge");
         Entity target = null;
         for (var o : level.objects)
             if (type.isInstance(o) && ((Entity) o).getX() >= bounds.x && ((Entity) o).getX() < bounds.x + bounds.width
                 && (target == null || ((Entity) o).getX() < target.getX())) target = (Entity) o;
-        for (var o : level.escalators) // escalators are kept apart from the other objects
+        for (var o : level.ground.escalators) // escalators are kept apart from the other objects
             if (type.isInstance(o) && o.getX() >= bounds.x && o.getX() < bounds.x + bounds.width && (target == null || o.getX() < target.getX())) target = o;
         assertNotNull(target, room + " holds no " + type.getSimpleName() + " (" + element + ")");
         level.player.position.x = edge + pocketX - level.player.getWidth() / 2;
@@ -166,9 +166,9 @@ class FirstMeetingPocketTest {
         float edge = RoomEdge.x(map, room);
         Rectangle view = new Rectangle();
         Level level = h.room(map, room, () -> view);
-        Rectangle bounds = level.currentRoomBounds();
+        Rectangle bounds = level.ground.bounds();
         CollisionBlock wall = null;
-        for (CollisionBlock b : level.collisionBlocks)
+        for (CollisionBlock b : level.ground.collisionBlocks)
             if ((b.isWall() || b.isPlatform()) && b.getX() == edge + geometryX && b.getX() >= bounds.x && b.getX() < bounds.x + bounds.width) wall = b;
         assertNotNull(wall, room + NO_OBSTACLE + geometryX + " (" + element + ")");
         level.player.position.x = edge + pocketX - level.player.getWidth() / 2;
@@ -176,7 +176,7 @@ class FirstMeetingPocketTest {
         java.util.List<Entity> watched = new java.util.ArrayList<>();
         java.util.List<String> rest = new java.util.ArrayList<>();
         for (var o : level.objects) if (lethal(o)) { watched.add((Entity) o); rest.add(stir((Entity) o)); }
-        for (var o : level.escalators) if (lethal(o)) { watched.add(o); rest.add(stir(o)); }
+        for (var o : level.ground.escalators) if (lethal(o)) { watched.add(o); rest.add(stir(o)); }
         Vector2 resolution = h.game().logicalResolution();
         Rectangle box = new Rectangle();
         for (int f = 0; f < POCKET_SECONDS / STEP; f++) {

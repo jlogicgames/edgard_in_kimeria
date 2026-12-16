@@ -260,14 +260,14 @@ class BeetleTest {
             harness.held.clear(); harness.held.add(Input.Keys.L); harness.pressed.add(Input.Keys.L); frame(level); harness.held.clear();
             until(level, b::isDefeated, 60);
             assertEquals(Beetle.State.DEAD, b.getState(), "killed, not burst");
-            assertEquals(0, kinds(level.beetleFx().soft(), KimeriaParticleSystem.KIND_DOME), "no burst flash (specks of the wind-up may still be fading)");
+            assertEquals(0, kinds(level.fx.beetle.soft(), KimeriaParticleSystem.KIND_DOME), "no burst flash (specks of the wind-up may still be fading)");
             assertTrue(harness.sounds.contains("bounce"), "the kill sound");
             assertFalse(harness.sounds.contains("beetle_pop"), "no burst sound");
             settle(level, 60 * 2);
             assertTrue(alive(level), "the hero lives (windingUp " + windingUp + ")");
             assertFalse(b.isRemoved(), "its body stays (D101)");
             assertTrue(b.isRemains());
-            assertEquals(0, level.bloodParticles().count(), "no blood");
+            assertEquals(0, level.fx.blood.count(), "no blood");
         }
     }
 
@@ -315,9 +315,9 @@ class BeetleTest {
             harness.held.add(Input.Keys.K); harness.pressed.add(Input.Keys.K); frame(level); harness.held.clear();
             settle(level, 20);
             assertTrue(b.isRemoved(), "burst at once (windingUp " + windingUp + ")");
-            assertTrue(flames(level.beetleFx().hard()) > 0 || level.beetleFx().soft().count() > 0, "the burst's effects");
+            assertTrue(flames(level.fx.beetle.hard()) > 0 || level.fx.beetle.soft().count() > 0, "the burst's effects");
             assertFalse(alive(level), "the swordsman is inside the dome");
-            assertEquals(0, level.bloodParticles().count(), "no blood from the beetle");
+            assertEquals(0, level.fx.blood.count(), "no blood from the beetle");
         }
     }
 
@@ -387,11 +387,11 @@ class BeetleTest {
         until(level, () -> b.getState() == Beetle.State.CHASE, 60 * 5);
         b.collidedWithActor(true);
         assertEquals(0, b.bodyFade(), 0, "the active dead frame at the kill");
-        int smokeAtKill = kinds(level.beetleFx().soft(), KimeriaParticleSystem.KIND_SMOKE);
+        int smokeAtKill = kinds(level.fx.beetle.soft(), KimeriaParticleSystem.KIND_SMOKE);
         frame(level);
-        assertEquals(smokeAtKill, kinds(level.beetleFx().soft(), KimeriaParticleSystem.KIND_SMOKE), "no poof on the hit frame: the fireball's flash first");
+        assertEquals(smokeAtKill, kinds(level.fx.beetle.soft(), KimeriaParticleSystem.KIND_SMOKE), "no poof on the hit frame: the fireball's flash first");
         settle(level, (int) Math.ceil(Beetle.POOF_DELAY / STEP) + 1);
-        assertTrue(kinds(level.beetleFx().soft(), KimeriaParticleSystem.KIND_SMOKE) > smokeAtKill, "the poof follows");
+        assertTrue(kinds(level.fx.beetle.soft(), KimeriaParticleSystem.KIND_SMOKE) > smokeAtKill, "the poof follows");
         settle(level, (int) Math.ceil((Beetle.BODY_FADE_DELAY + Beetle.BODY_FADE_SECONDS) / STEP));
         assertEquals(1, b.bodyFade(), 0, "settled into the body sheet");
         assertTrue(b.isDefeated(), "counted as defeated for the room (D6)");
@@ -433,7 +433,7 @@ class BeetleTest {
         for (int f = 0; f < 60 && !b.isRemoved(); f++) { frame(level); bounced |= level.player.velocity.y < 0; }
         assertTrue(b.isRemoved(), "a stomp crumbles the body, as the sword does");
         assertTrue(bounced, "the normal stomp bounce");
-        assertTrue(kinds(level.remainsFx().hard(), KimeriaParticleSystem.KIND_GRIT) >= 10, "brown chips fall");
+        assertTrue(kinds(level.fx.remains.hard(), KimeriaParticleSystem.KIND_GRIT) >= 10, "brown chips fall");
         assertTrue(harness.sounds.contains(Beetle.CRUMBLE_SOUND));
         assertTrue(alive(level));
     }
@@ -445,11 +445,11 @@ class BeetleTest {
         place(level, 254);
         harness.held.add(Input.Keys.K); harness.pressed.add(Input.Keys.K); frame(level); harness.held.clear();
         until(level, b::isRemoved, 30);
-        assertTrue(kinds(level.remainsFx().hard(), KimeriaParticleSystem.KIND_GRIT) >= 10, "brown chips fall");
+        assertTrue(kinds(level.fx.remains.hard(), KimeriaParticleSystem.KIND_GRIT) >= 10, "brown chips fall");
         assertTrue(harness.sounds.contains(Beetle.CRUMBLE_SOUND));
         assertFalse(harness.sounds.contains("beetle_pop"), "a body does not burst");
         assertTrue(alive(level));
-        assertEquals(0, level.bloodParticles().count(), "no blood");
+        assertEquals(0, level.fx.blood.count(), "no blood");
     }
 
     /** D119: a thrown stone flies through the body; the body stays whole and the stone is not stopped. */
@@ -497,7 +497,7 @@ class BeetleTest {
             if (b.getState() == Beetle.State.BURN) {
                 burnt = true;
                 assertFalse(b.isRemains(), "a burning body is out of reach (frame " + f + ")");
-                maxFlames = Math.max(maxFlames, flames(level.remainsFx().hard()));
+                maxFlames = Math.max(maxFlames, flames(level.fx.remains.hard()));
             }
             if (ball != null) {
                 assertFalse(ball.isRemoved(), "the ball is not spent on the body (frame " + f + ")");
@@ -515,7 +515,7 @@ class BeetleTest {
         assertTrue(ball.getX() > bodyRight, "the ball got past the body, unspent");
         assertTrue(burnt, "the body burns");
         assertTrue(harness.sounds.contains(Beetle.BURN_SOUND));
-        for (int f = 0; f < 3 && !b.isRemoved(); f++) { frame(level); maxFlames = Math.max(maxFlames, flames(level.remainsFx().hard())); }
+        for (int f = 0; f < 3 && !b.isRemoved(); f++) { frame(level); maxFlames = Math.max(maxFlames, flames(level.fx.remains.hard())); }
         assertTrue(maxFlames > 0, "flames in the fireball's ramp");
         until(level, b::isRemoved, (int) Math.ceil(Beetle.BURN_SECONDS / STEP) + 2);
         assertTrue(alive(level));
@@ -529,7 +529,7 @@ class BeetleTest {
         Rectangle box = dead.hitboxBounds();
         Beetle walker = new Beetle(harness.assets(), harness.game(), box.x + 60, box.y - 2, 24, 16, 60, 0);
         walker.setPlayer(level.player);
-        walker.setLevel(level);
+        walker.setRoom(level.ground, level.fx);
         level.objects.add(walker);
         place(level, 32 + 29);
         float max = 0;
@@ -542,7 +542,7 @@ class BeetleTest {
         Beetle b = body(level);
         harness.sounds.clear();
         Rectangle body = b.hitboxBounds();
-        var torch = new com.jlogicsoftware.kimeria.entity.items.Carryable(level, 9001,
+        var torch = harness.carryable(level, 9001,
             com.jlogicsoftware.kimeria.entity.items.Carryable.Kind.TORCH, body.x - 14, body.y + 2);
         level.objects.add(torch);
         torch.release(body.x - 14, body.y + 2, true, true);
@@ -558,7 +558,7 @@ class BeetleTest {
         Rectangle body = dead.hitboxBounds();
         Beetle live = new Beetle(harness.assets(), harness.game(), body.x, body.y - 2, 24, 16, 0, 0);
         live.setPlayer(level.player);
-        live.setLevel(level);
+        live.setRoom(level.ground, level.fx);
         level.objects.add(live);   // after the body in the list: a body that shielded would be met first
         place(level, body.x - 3);
         harness.held.add(Input.Keys.K); harness.pressed.add(Input.Keys.K); frame(level); harness.held.clear();
@@ -587,9 +587,9 @@ class BeetleTest {
             place(level, 200);
             until(level, () -> b.getState() == Beetle.State.CHASE, 60 * 5);
             b.collidedWithActor(true);
-            int smoke = kinds(level.beetleFx().soft(), KimeriaParticleSystem.KIND_SMOKE);
+            int smoke = kinds(level.fx.beetle.soft(), KimeriaParticleSystem.KIND_SMOKE);
             if (burn) b.burnUp(); else b.crumble();
-            assertTrue(kinds(level.beetleFx().soft(), KimeriaParticleSystem.KIND_SMOKE) > smoke, "the kill's poof still plays (burn " + burn + ")");
+            assertTrue(kinds(level.fx.beetle.soft(), KimeriaParticleSystem.KIND_SMOKE) > smoke, "the kill's poof still plays (burn " + burn + ")");
             if (burn) {
                 frame(level);
                 assertTrue(b.bodyFade() < 1, "an early burn keeps the hold and the fade instead of jumping to the body");
@@ -607,7 +607,7 @@ class BeetleTest {
         settle(level, 60);
         assertEquals(FLOOR, b.floorY(), .5f, "the body falls and lies on the floor");
         assertFalse(b.isRemoved());
-        b.position.y = level.currentRoomBounds().y + level.currentRoomBounds().height + 1;
+        b.position.y = level.ground.bounds().y + level.ground.bounds().height + 1;
         frame(level);
         assertTrue(b.isRemoved(), "a body below the room (over a pit) is gone");
     }
@@ -622,7 +622,7 @@ class BeetleTest {
         assertEquals(Beetle.State.CRAWL, fresh.getState());
         Level passed = level();
         body(passed);
-        passed.secureVisit();
+        passed.memory.secure(passed.player);
         passed.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
         assertNull(beetle(passed), "killed in a passed room: no beetle and no body (D6)");
     }
@@ -642,14 +642,14 @@ class BeetleTest {
         Beetle burst = committed(level);
         until(level, burst::isRemoved, 120);
         assertNull(beetle(level), "a burst leaves no body (D101)");
-        assertTrue(level.beetleFx().soft().count() + level.beetleFx().hard().count() > 0);
+        assertTrue(level.fx.beetle.soft().count() + level.fx.beetle.hard().count() > 0);
         level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
         Beetle fresh = beetle(level);
         assertNotNull(fresh, "rebuilt from the map");
         assertNotSame(burst, fresh);
         assertEquals(SPAWN_X, fresh.position.x, .01f);
         assertEquals(Beetle.State.CRAWL, fresh.getState());
-        assertEquals(0, level.beetleFx().soft().count() + level.beetleFx().hard().count(), "effects cleared with the room");
+        assertEquals(0, level.fx.beetle.soft().count() + level.fx.beetle.hard().count(), "effects cleared with the room");
     }
 
     @Test void aBeetleLeftWindingUpReturnsCalmAtItsSpawn() {
@@ -673,10 +673,10 @@ class BeetleTest {
         until(level, b::isRemoved, 120);
         harness.held.clear();
         assertTrue(alive(level));
-        assertTrue(level.fx().shake().running(), "a survivor feels the burst");
-        assertEquals(ScreenShake.BURST_AMPLITUDE_PX, level.fx().shake().currentAmplitude(), .1f, "the burst's amplitude, at most a frame decayed");
+        assertTrue(level.fx.environment.shake().running(), "a survivor feels the burst");
+        assertEquals(ScreenShake.BURST_AMPLITUDE_PX, level.fx.environment.shake().currentAmplitude(), .1f, "the burst's amplitude, at most a frame decayed");
         boolean moved = false;
-        for (int f = 0; f < 4; f++) { frame(level); moved |= level.fx().shake().offset(ROOM, VIEW).len() > 0; }
+        for (int f = 0; f < 4; f++) { frame(level); moved |= level.fx.environment.shake().offset(ROOM, VIEW).len() > 0; }
         assertTrue(moved, "the camera is displaced while it runs");
     }
 
@@ -685,7 +685,7 @@ class BeetleTest {
         Beetle b = committed(level);
         until(level, b::isRemoved, 120);
         assertFalse(alive(level));
-        assertFalse(level.fx().shake().running(), "the death beat is the feedback");
+        assertFalse(level.fx.environment.shake().running(), "the death beat is the feedback");
     }
 
     @Test void aFarHeroFeelsTheShakeToo() {
@@ -694,7 +694,7 @@ class BeetleTest {
         level.player.position.set(b.centreX() + FAR_FROM_BURST, FLOOR - 48);
         b.burst();
         assertTrue(alive(level));
-        assertEquals(ScreenShake.BURST_AMPLITUDE_PX, level.fx().shake().currentAmplitude(), 1e-4f, "no range: any survivor feels it (D156)");
+        assertEquals(ScreenShake.BURST_AMPLITUDE_PX, level.fx.environment.shake().currentAmplitude(), 1e-4f, "no range: any survivor feels it (D156)");
     }
 
     @Test void theShakeIsZeroWithTheAssistOptionOff() {
@@ -706,9 +706,9 @@ class BeetleTest {
             until(level, b::isRemoved, 120);
             harness.held.clear();
             assertTrue(alive(level));
-            assertTrue(level.fx().shake().running(), "the shake starts either way; the option only zeroes its offset");
+            assertTrue(level.fx.environment.shake().running(), "the shake starts either way; the option only zeroes its offset");
             boolean moved = false;
-            for (int f = 0; f < 4; f++) { frame(level); moved |= level.fx().shake().offset(ROOM, VIEW).len() > 0; }
+            for (int f = 0; f < 4; f++) { frame(level); moved |= level.fx.environment.shake().offset(ROOM, VIEW).len() > 0; }
             assertEquals(!off, moved, off ? "option off: no offset" : "option on: an offset");
         }
         harness.screenShakeDisabled = false;

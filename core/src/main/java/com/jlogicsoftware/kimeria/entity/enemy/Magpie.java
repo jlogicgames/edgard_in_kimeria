@@ -14,7 +14,6 @@ import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.MagpieBough;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.physics.ProjectileStep;
-import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.List;
 import java.util.Map;
@@ -34,7 +33,7 @@ import java.util.Map;
  * <p>The spot is where the hero's speed will have carried him by the throw's landing, worked out from his speed, never rolled: his
  * centre plus {@code vx * (TrapWarnings.DEFAULT_WARNING_SECONDS + FLIGHT_SECONDS)} plus {@link #SPOT_LEAD} (against his travel),
  * always with the base warning, so that with the longer-warnings assist the cone lands behind a runner (D220). It is clamped inside
- * the room; the surface it lands on is the first one at or below his feet at that column ({@code Level.surfaceUnder}: a solid, a
+ * the room; the surface it lands on is the first one at or below his feet at that column ({@code RoomGround.surfaceUnder}: a solid, a
  * one-way or moving platform), fixed then; over a pit or inside a wall it moves to the nearest edge of floor, {@link #LIP_INSET}
  * px onto it. The cone crosses the heights a jumping hero's body can be at (0 to 105 px above the floor) in about 0.1 s, centred on
  * the moment a runner passes, so a hero who jumps at an even run is hit as one who runs on the floor is.
@@ -336,12 +335,12 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
 
     /** True when no solid lies on the straight line between the two points, traced in steps of {@link #SIGHT_STEP} (a missing level is a wall). */
     private boolean clearLine(float fromX, float fromY, float toX, float toY) {
-        if (level == null) return false;
+        if (ground == null) return false;
         float dx = toX - fromX, dy = toY - fromY;
         int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / SIGHT_STEP));
         for (int i = 1; i < steps; i++) {
             float px = fromX + dx * i / steps, py = fromY + dy * i / steps;
-            if (level.blocksObject(boxScratch.set(px - SIGHT_PROBE / 2, py - SIGHT_PROBE / 2, SIGHT_PROBE, SIGHT_PROBE), false)) return false;
+            if (ground.blocksObject(boxScratch.set(px - SIGHT_PROBE / 2, py - SIGHT_PROBE / 2, SIGHT_PROBE, SIGHT_PROBE), false)) return false;
         }
         return true;
     }
@@ -358,7 +357,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private void chooseSpot() {
         Rectangle hero = player.hitboxBoundsInto(heroScratch);
         float feet = hero.y + hero.height, vx = player.velocity.x, dir = Math.signum(vx), centre = hero.x + hero.width / 2f;
-        Rectangle room = level != null ? level.currentRoomBounds() : null;
+        Rectangle room = ground != null ? ground.bounds() : null;
         float x = centre + vx * (TrapWarnings.DEFAULT_WARNING_SECONDS + FLIGHT_SECONDS) + dir * SPOT_LEAD;
         if (room == null) { spotX = x; spotY = feet; shadowFrom = x - SHADOW_WIDTH / 2f; shadowTo = x + SHADOW_WIDTH / 2f; return; }
         float low = room.x + SPOT_MARGIN, high = room.x + room.width - SPOT_MARGIN;
@@ -407,8 +406,8 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
 
     /** True when the spot's floor goes on in column {@code x}: a standing surface at its height, with nothing solid on it. */
     private boolean shadowFloorAt(float x) {
-        return !Float.isNaN(level.surfaceUnder(x, spotY - SHADOW_PROBE, spotY + SHADOW_PROBE))
-            && !level.blocksObject(boxScratch.set(x - SHADOW_PROBE / 2, spotY - SHADOW_HEIGHT, SHADOW_PROBE, SHADOW_HEIGHT - 1), false);
+        return !Float.isNaN(ground.surfaceUnder(x, spotY - SHADOW_PROBE, spotY + SHADOW_PROBE))
+            && !ground.blocksObject(boxScratch.set(x - SHADOW_PROBE / 2, spotY - SHADOW_HEIGHT, SHADOW_PROBE, SHADOW_HEIGHT - 1), false);
     }
 
     /**
@@ -416,10 +415,10 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
      * {@code heroFeet} down, with the column from the cone's apex to it free of solids; NaN when there is none.
      */
     private float surfaceAt(float x, float heroFeet) {
-        Rectangle room = level.currentRoomBounds();
-        float surface = level.surfaceUnder(x, heroFeet - JUMP_REACH, room.y + room.height), apex = beakY() - TOSS_RISE - CONE_CORE / 2f;
+        Rectangle room = ground.bounds();
+        float surface = ground.surfaceUnder(x, heroFeet - JUMP_REACH, room.y + room.height), apex = beakY() - TOSS_RISE - CONE_CORE / 2f;
         if (Float.isNaN(surface) || surface - CONE_DRAW <= apex) return Float.NaN;
-        if (level.blocksObject(boxScratch.set(x - CONE_CORE / 2f, apex, CONE_CORE, surface - 1 - apex), false)) return Float.NaN;
+        if (ground.blocksObject(boxScratch.set(x - CONE_CORE / 2f, apex, CONE_CORE, surface - 1 - apex), false)) return Float.NaN;
         return surface;
     }
 
@@ -460,7 +459,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
             burstLeft = Math.max(0, burstLeft - dt);
             if (burstLeft > 0 && heroPresent() && !player.isGotHit() && heroInBurst()) hitPending = true;
         }
-        if (!coneActive || level == null) return;
+        if (!coneActive || ground == null) return;
         int steps = ProjectileStep.count(dt);
         float step = ProjectileStep.frameSeconds(dt) / steps;
         for (int i = 0; i < steps && coneActive; i++) {
@@ -471,7 +470,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
             coneAt(coneClock);
             boolean stopped = stoppedBySolid(fromX, fromY);
             sparkDue += (float) Math.hypot(coneX - fromX, coneY - fromY);
-            for (; sparkDue >= SPARK_SPACING; sparkDue -= SPARK_SPACING) { sparkTip = !sparkTip; level.magpieFx().spark(coneX, coneY, sparkTip); }
+            for (; sparkDue >= SPARK_SPACING; sparkDue -= SPARK_SPACING) { sparkTip = !sparkTip; fx.magpie.spark(coneX, coneY, sparkTip); }
             float half = CONE_CORE / 2f, left = Math.min(fromX, coneX) - half, top = Math.min(fromY, coneY) - half;
             Rectangle swept = coneScratch.set(left, top, Math.abs(coneX - fromX) + CONE_CORE, Math.abs(coneY - fromY) + CONE_CORE);
             if (heroPresent() && !player.isGotHit() && swept.overlaps(player.hitboxBoundsInto(heroScratch))) { hitPending = true; return; }
@@ -489,7 +488,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / SOLID_STEP));
         for (int i = 1; i <= steps; i++) {
             float px = fromX + dx * i / steps, py = fromY + dy * i / steps;
-            if (level.blocksObject(boxScratch.set(px - half, py - half, CONE_CORE, CONE_CORE), false)) {
+            if (ground.blocksObject(boxScratch.set(px - half, py - half, CONE_CORE, CONE_CORE), false)) {
                 coneX = lastX;
                 coneY = lastY;
                 return true;
@@ -505,7 +504,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         coneActive = false;
         shadowOn = false;
         burstLeft = BURST_SECONDS;
-        if (level != null) level.magpieFx().burst(spotX, spotY);
+        if (fx != null) fx.magpie.burst(spotX, spotY);
         if (game.playSounds()) game.playSound(BURST_SOUND);
         if (heroPresent() && !player.isGotHit() && heroInBurst()) hitPending = true;
     }
@@ -518,7 +517,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private void endCone() {
         coneActive = false;
         shadowOn = false;
-        if (level != null) level.magpieFx().burst(coneX, coneY);
+        if (fx != null) fx.magpie.burst(coneX, coneY);
         if (game.playSounds()) game.playSound(BURST_SOUND);
     }
 
@@ -532,9 +531,9 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     @Override public void breakApart(boolean fire) {
         if (!coneActive) return;
         coneActive = hitPending = shadowOn = false;
-        if (level != null) {
-            if (fire) level.magpieFx().steam(coneX, coneY);
-            else level.magpieFx().cut(coneX, coneY);
+        if (ground != null) {
+            if (fire) fx.magpie.steam(coneX, coneY);
+            else fx.magpie.cut(coneX, coneY);
         }
         if (game.playSounds()) game.playSound(BURST_SOUND);
     }
@@ -542,7 +541,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     // ---- death and the body (D101) -------------------------------------------------------------------------------------
 
     @Override
-    protected void drawPoof() { level.magpieFx().poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR); }
+    protected void drawPoof() { fx.magpie.poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR); }
 
     @Override public boolean isRemains() { return current == State.DEAD && landed && !gone && !isRemoved(); }
     @Override protected float fadeClock() { return landed ? landClock : 0; }

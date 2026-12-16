@@ -217,6 +217,7 @@ final class RoomChecks {
      */
     void trigger(TiledObject o) {
         String key = triggerKey(o);
+        if (key.isEmpty()) require(o, "needs a name or a target"); // what has no name either is no link
         if (room.dormantExit() && key.equals("#" + room.exitId())) return;
         int found = 0, escalators = 0;
         for (TiledObject other : spawns) {

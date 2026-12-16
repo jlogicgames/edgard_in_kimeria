@@ -119,7 +119,7 @@ class WindRoomsTest {
     }
 
     private static Rectangle view(Level level, int camera) {
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         return new Rectangle(cameraX(room, camera), ParallaxRenderer.originY(room, VIEW_H), VIEW_W, VIEW_H);
     }
 
@@ -131,7 +131,7 @@ class WindRoomsTest {
         for (int d = MID; d < DEPTHS; d++) {
             var layer = level.worldMap().sceneryLayers.get(WindSpots.layerIndex(level.worldMap(), d));
             glints.setLayerBase(d, ParallaxRenderer.worldX(layer.offsetX, layer.parallaxX, view.x, -level.roomMaps().get(level.currentRoomIndex()).backdropX()),
-                ParallaxRenderer.layerBaseY(layer, view.y, ParallaxRenderer.originY(level.currentRoomBounds(), view.height)));
+                ParallaxRenderer.layerBaseY(layer, view.y, ParallaxRenderer.originY(level.ground.bounds(), view.height)));
         }
         glints.update(STEP, wind, view);
     }
@@ -152,7 +152,7 @@ class WindRoomsTest {
         assertTrue(spot >= 0, where + " is no listed spot");
         float width = glints.spotWidth(depth, spot), height = glints.spotHeight(depth, spot);
         assertTrue(view.overlaps(new Rectangle(left, top, width, height)), where + " off screen");
-        Rectangle bounds = level.currentRoomBounds();
+        Rectangle bounds = level.ground.bounds();
         assertTrue(left >= bounds.x && left <= bounds.x + bounds.width, where + " outside the room");
         for (TiledObject o : objectsOfRoom(level, room, Level.LEAF_AVOIDED))
             assertTrue(left + width < o.x - COLUMN_MARGIN - DRIFT[depth] || left > o.x + o.width + COLUMN_MARGIN + DRIFT[depth],
@@ -234,7 +234,7 @@ class WindRoomsTest {
             for (TiledObject o : objectsOfRoom(level, room, Level.LEAF_AVOIDED)) columns.add(o.x - COLUMN_MARGIN, o.x + o.width + COLUMN_MARGIN);
             FloatArray boxes = new FloatArray();
             for (TiledObject o : objectsOfRoom(level, room, Level.GLINT_PROTECTED)) boxes.add(o.x, o.y, o.width, o.height);
-            Rectangle bounds = level.currentRoomBounds();
+            Rectangle bounds = level.ground.bounds();
             int spawned = 0, skipped = 0;
             for (int seed = 0; seed < SEEDS; seed++) {
                 for (int camera = 0; camera < CAMERAS; camera++) {

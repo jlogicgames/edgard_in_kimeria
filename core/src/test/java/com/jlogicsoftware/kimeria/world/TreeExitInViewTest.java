@@ -34,7 +34,7 @@ class TreeExitInViewTest {
         for (int i = 0; i < TREE_ROOM; i++) level.enterNextRoom(player());
         PortalFx portal = level.portal();
         assertTrue(portal.placed() && portal.levelEnd(), "the amber portal marks the level's end");
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         float top = portal.centreY() - OUTER_RHO * portal.radiusY();
         level.player.position.set(portal.centreX() - 24, portal.centreY() + 16 - 40); // standing on the crown: feet at its top (y 64), 40 px figure
         Vector2 camera = level.player.roomCameraTarget();

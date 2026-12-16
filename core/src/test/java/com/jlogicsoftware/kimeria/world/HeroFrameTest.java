@@ -152,7 +152,7 @@ class HeroFrameTest {
 
     private Carryable stoneAtTheHerosFeet(Level level) {
         Player hero = level.player;
-        Carryable stone = new Carryable(level, STONE_ID, Carryable.Kind.STONE, hero.hitboxBounds().x, FLOOR - STONE_DROP);
+        Carryable stone = harness.carryable(level, STONE_ID, Carryable.Kind.STONE, hero.hitboxBounds().x, FLOOR - STONE_DROP);
         level.objects.add(stone);
         for (int i = 0; i < 5; i++) frame(level);
         held.clear(); frame(level); held.add(Input.Keys.W); frame(level); // Up alone interacts (D126)
@@ -279,7 +279,7 @@ class HeroFrameTest {
     @Test void aLadderPlaysUpHoldAndDownAsSeparateClips() {
         Level level = harness.roomOf("forest-0", 1);
         level.objects.removeIf(ThornTrap.class::isInstance);
-        if (!level.ladders.get(0).isLowered()) level.ladders.get(0).performAction();
+        if (!level.ground.ladders.get(0).isLowered()) level.ground.ladders.get(0).performAction();
         for (int i = 0; i < 120; i++) frame(level);
         Player hero = level.player;
         hero.position.set(LADDER_CENTRE - HeroBody.CENTRE, FLOOR - 48);

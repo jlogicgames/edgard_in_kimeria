@@ -65,7 +65,7 @@ class ForestCopseDenTest {
         Level level = den();
         assertTrue(level.inSideRoom());
         assertEquals("forest-copse-den", level.sideRoomName());
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         assertEquals(ROOM_X, room.x, 0.01f);
         assertEquals(1280, room.width, 0.01f, "two screens wide (#960): the portal is out of view from the start");
         assertEquals(4, all(level, Beetle.class).size());

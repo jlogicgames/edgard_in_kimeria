@@ -1,7 +1,7 @@
 package com.jlogicsoftware.kimeria.entity.enemy;
 
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.RoomGround;
 
 /**
  * The body a killed monster leaves (D101, amended by D119): harmless, in nobody's way, rocked by any actor passing, and finished
@@ -26,10 +26,10 @@ public interface Remains {
      * D119: the first live actor other than {@code self} (a monster, the boss) that is moving sideways and whose body touches
      * {@code near}, or null. It rocks a body as the hero does. {@code scratch} receives each candidate's box; no allocation.
      */
-    static Enemy<?> moverNear(Level level, Enemy<?> self, Rectangle near, Rectangle scratch) {
-        if (level == null) return null;
-        for (int i = 0; i < level.objects.size(); i++)
-            if (level.objects.get(i) instanceof Enemy<?> other && other != self && !other.isDefeated() && other.velocity.x != 0
+    static Enemy<?> moverNear(RoomGround ground, Enemy<?> self, Rectangle near, Rectangle scratch) {
+        if (ground == null) return null;
+        for (int i = 0; i < ground.objects.size(); i++)
+            if (ground.objects.get(i) instanceof Enemy<?> other && other != self && !other.isDefeated() && other.velocity.x != 0
                 && other.hitboxBoundsInto(scratch).overlaps(near)) return other;
         return null;
     }

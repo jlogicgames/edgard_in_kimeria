@@ -99,7 +99,7 @@ class Forest1EscalatorsTest {
 
     private List<Rectangle> solids(Level level) {
         List<Rectangle> solids = new ArrayList<>();
-        for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var b : level.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         return solids;
     }
 

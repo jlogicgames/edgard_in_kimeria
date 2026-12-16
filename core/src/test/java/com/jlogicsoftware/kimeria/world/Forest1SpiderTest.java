@@ -103,7 +103,7 @@ class Forest1SpiderTest {
     @Test void theRoomHoldsTheSpiderTheSnailAStoneATuftTheStepAndTheExit() {
         Level l = room();
         assertEquals("forest-1-spider", l.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), l.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), l.ground.bounds());
         assertEquals(START_X, l.player.position.x, 0.01f);
         assertEquals(2, l.objects.stream().filter(o -> o instanceof Enemy<?>).count(), "two monsters, the spider and the snail");
         Spider s = spider(l);
@@ -121,7 +121,7 @@ class Forest1SpiderTest {
         assertEquals(STONE_X, stone(l).getX(), 0.01f);
         assertEquals(TUFT_X, ScriptedAnswers.tuft(l).getX(), 0.01f);
         assertEquals(List.of(TUFT_X, TUFT_TWO_X), tufts(l).stream().map(t -> t.getX()).toList(), "two tufts, the second in the stretch of #973");
-        assertTrue(l.ladders.isEmpty() && l.escalators.isEmpty() && l.fallingPlatforms.isEmpty() && l.triggers.isEmpty(), "nothing else");
+        assertTrue(l.ground.ladders.isEmpty() && l.ground.escalators.isEmpty() && l.ground.fallingPlatforms.isEmpty() && l.triggers.isEmpty(), "nothing else");
         assertEquals("", l.player.zoneHint(), "no hint for a monster (D100)");
         l.enterNextRoom(new Player(h.assets(), h.game(), 0, 0));
         assertEquals("forest-1-bramble", l.currentRoomName(), "the bramble room follows");
@@ -221,7 +221,7 @@ class Forest1SpiderTest {
         for (int i = 0; i < 60 && !l.player.isOnGround(); i++) { held.clear(); pressed.clear(); held.add(Input.Keys.D); l.update(STEP); watch.observe(l.player); }
         assertTrue(l.player.isOnGround(), "he lands past the tuft");
         List<Rectangle> solids = new ArrayList<>(), floorTraps = new ArrayList<>();
-        for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var b : l.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         for (ThornTrap tuft : tufts(l)) floorTraps.add(new Rectangle(tuft.getX(), tuft.getY(), 16, 16));
         assertEquals(7, watch.required(solids, floorTraps), "jumps");
         assertFalse(snail(l).isDefeated(), "no jump of his was a stomp");

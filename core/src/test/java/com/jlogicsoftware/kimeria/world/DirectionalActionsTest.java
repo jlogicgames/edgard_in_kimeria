@@ -173,9 +173,9 @@ class DirectionalActionsTest {
         // Exact overlap, reverse list order: the lower authored ID must win.
         level.triggers.add(new com.jlogicsoftware.kimeria.entity.items.Trigger(9, 32, 268, 64, 48, "second"));
         level.triggers.add(new com.jlogicsoftware.kimeria.entity.items.Trigger(7, 32, 268, 64, 48, "first"));
-        level.objects.add(new com.jlogicsoftware.kimeria.entity.items.Carryable(level, 21,
+        level.objects.add(new com.jlogicsoftware.kimeria.entity.items.Carryable(assets, level.ground, level.player, level::throwHitsLever, 21,
             com.jlogicsoftware.kimeria.entity.items.Carryable.Kind.TORCH, 60, 308));
-        level.objects.add(new com.jlogicsoftware.kimeria.entity.items.Carryable(level, 20,
+        level.objects.add(new com.jlogicsoftware.kimeria.entity.items.Carryable(assets, level.ground, level.player, level::throwHitsLever, 20,
             com.jlogicsoftware.kimeria.entity.items.Carryable.Kind.STONE, 60, 308));
         frames(2);
     }
@@ -602,11 +602,11 @@ class DirectionalActionsTest {
     @Test void blockedPlacementKeepsTheObjectAndNeverSpendsACharge() {
         scene(false); pickup();
         var block = com.jlogicsoftware.kimeria.entity.environment.CollisionBlock.plain(63, 300, 16, 20);
-        level.collisionBlocks.add(block);
+        level.ground.collisionBlocks.add(block);
         tap(down());
         assertNotNull(level.player.carriedObject(), "A blocked put down keeps the object");
         assertEquals(3, level.player.ammunition());
-        level.collisionBlocks.remove(block);
+        level.ground.collisionBlocks.remove(block);
         tap(down());
         assertNull(level.player.carriedObject(), "With the way clear a fresh Down puts it down");
         assertEquals(3, level.player.ammunition());
@@ -622,7 +622,7 @@ class DirectionalActionsTest {
         assertTrue(level.player.contextHint().contains(Input.Keys.toString(down()) + ": Put down"));
         assertFalse(level.player.contextHint().contains("Blocked"), "clear ground: no Blocked");
         var body = level.player.hitboxBounds();
-        level.collisionBlocks.add(com.jlogicsoftware.kimeria.entity.environment.CollisionBlock.plain(body.x - 40, body.y, body.width + 80, body.height));
+        level.ground.collisionBlocks.add(com.jlogicsoftware.kimeria.entity.environment.CollisionBlock.plain(body.x - 40, body.y, body.width + 80, body.height));
         frames(1);
         assertTrue(level.player.contextHint().contains(Input.Keys.toString(down()) + ": Put down - Blocked"), level.player.contextHint());
         tap(down());
@@ -642,21 +642,21 @@ class DirectionalActionsTest {
     @Test void projectilesHitOrdinaryEnemiesAndDamageBossForTwoEnergy() {
         scene(false);
         var mob = new com.jlogicsoftware.kimeria.entity.enemy.YellowMob(assets, game, 100, 288, 48, 32, 0, 0);
-        mob.setPlayer(level.player); mob.setLevel(level); level.objects.add(mob);
+        mob.setPlayer(level.player); mob.setRoom(level.ground, level.fx); level.objects.add(mob);
         tap(ranged()); frames(20);
         assertTrue(mob.isDefeated());
         level = new Level(assets, game, player(), "forest-4", Rectangle::new);
         while (level.hasNextRoom()) level.enterNextRoom(player()); // the boss room is the last linear room (D243)
         frames(2);
         var boss = level.boss();
-        var fireball = new com.jlogicsoftware.kimeria.entity.items.Fireball(level, boss.hitboxBounds().x, boss.hitboxBounds().y, true);
+        var fireball = new com.jlogicsoftware.kimeria.entity.items.Fireball(assets, game, level.player, level.ground, level.fx, boss.hitboxBounds().x, boss.hitboxBounds().y, true);
         level.objects.add(fireball); fireball.update(REAL_STEP);
         assertTrue(fireball.isRemoved()); assertEquals(10, boss.energy());
     }
 
     private com.jlogicsoftware.kimeria.entity.enemy.YellowMob blood_mob(float x) {
         var mob = new com.jlogicsoftware.kimeria.entity.enemy.YellowMob(assets, game, x, 288, 48, 32, 0, 0);
-        mob.setPlayer(level.player); mob.setLevel(level); level.objects.add(mob);
+        mob.setPlayer(level.player); mob.setRoom(level.ground, level.fx); level.objects.add(mob);
         return mob;
     }
     /** Hero beside the mob (side -1: hero on its left, facing right; +1: hero on its right, facing left), ready to swing. */
@@ -675,7 +675,7 @@ class DirectionalActionsTest {
         scene(false); level.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.items.Carryable);
         var mob = blood_mob(100); frames(2);
         swordBeside(mob, side);
-        var blood = level.bloodParticles();
+        var blood = level.fx.blood;
         assertEquals(0, blood.count());
         swing();
         assertTrue(mob.isDefeated(), "the sword hit is the kill");
@@ -696,27 +696,27 @@ class DirectionalActionsTest {
         var mob = blood_mob(100);
         tap(ranged()); frames(20);
         assertTrue(mob.isDefeated());
-        assertEquals(0, level.bloodParticles().count());
+        assertEquals(0, level.fx.blood.count());
     }
 
     @Test void aSwordMissAnAlreadyDefeatedMobAndARetryResetSprayNothing() {
         scene(false); level.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.items.Carryable);
         var mob = blood_mob(100); frames(2);
         level.player.position.set(200, 272); swing(); frames(20); // on room one's floor, far from the mob
-        assertFalse(mob.isDefeated()); assertEquals(0, level.bloodParticles().count(), "a swing that touches nothing");
+        assertFalse(mob.isDefeated()); assertEquals(0, level.fx.blood.count(), "a swing that touches nothing");
         swordBeside(mob, -1); frames(1); swing();
-        int burst = level.bloodParticles().count();
+        int burst = level.fx.blood.count();
         assertEquals(com.jlogicsoftware.kimeria.effects.KimeriaBloodSystem.LIGHT_DROPLETS, burst);
-        mob.hitBySword(level); mob.hitBySword(level);
-        assertEquals(burst, level.bloodParticles().count(), "a defeated mob bleeds no more");
+        mob.hitBySword(); mob.hitBySword();
+        assertEquals(burst, level.fx.blood.count(), "a defeated mob bleeds no more");
         level.resetCurrentRoom(player()); frames(1);
-        assertEquals(0, level.bloodParticles().count(), "a retry clears the blood");
+        assertEquals(0, level.fx.blood.count(), "a retry clears the blood");
     }
 
     @Test void bloodOnlyMovesWhenTheLevelIsUpdatedSoAPauseFreezesIt() {
         scene(false); level.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.items.Carryable);
         var mob = blood_mob(100); frames(2); swordBeside(mob, -1); swing();
-        var blood = level.bloodParticles();
+        var blood = level.fx.blood;
         float x = blood.x(1), y = blood.y(1), age = blood.age(1);
         // A paused game does not call Level.update, the only thing that ages and moves the drops.
         assertEquals(x, blood.x(1)); assertEquals(y, blood.y(1)); assertEquals(age, blood.age(1));
@@ -924,7 +924,7 @@ class DirectionalActionsTest {
         standByEntranceStone();
         var stone = level.player.selectedCarryable();
         assertNotNull(stone);
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         float[][] probes = {{room.x + 8, room.y + 8},
             {room.x + room.width - 8, room.y + 8},
             {room.x + 8, room.y + room.height - 8},
@@ -981,7 +981,7 @@ class DirectionalActionsTest {
         assertTrue(level.player.contextHint().contains("Turn off - Lever"));
         tap(up()); frames(1);
         assertTrue(level.player.contextHint().contains("Turn on - Lever"));
-        level.player.position.x = level.currentRoomBounds().x + 700;
+        level.player.position.x = level.ground.bounds().x + 700;
         frames(1);
         assertNull(level.player.selectedMechanism());
         assertEquals("", level.player.contextHint(), "Camera scrolling consumes this pickup's carrying reminder");
@@ -1149,7 +1149,7 @@ class DirectionalActionsTest {
     @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
     void aStoneLyingOnTheLadderIsPickedUpFirstAndTheNextFreshUpClimbsWithIt(boolean left) {
         ladderScene(left); standAt(LADDER_X - 6, FLOOR_Y);
-        level.objects.add(new com.jlogicsoftware.kimeria.entity.items.Carryable(level, 40,
+        level.objects.add(new com.jlogicsoftware.kimeria.entity.items.Carryable(assets, level.ground, level.player, level::throwHitsLever, 40,
             com.jlogicsoftware.kimeria.entity.items.Carryable.Kind.STONE, bodyCentre() - 4, feet() - 8));
         frames(1);
         held.add(up()); frames(15);
@@ -1163,7 +1163,7 @@ class DirectionalActionsTest {
     @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
     void atTheLadderTopAFreshDownDescendsKeepingTheObjectAndTheLadderWinsOverPutDown(boolean left) {
         ladderScene(left); standAt(LADDER_X, LEDGE_Y);
-        level.objects.add(new com.jlogicsoftware.kimeria.entity.items.Carryable(level, 41,
+        level.objects.add(new com.jlogicsoftware.kimeria.entity.items.Carryable(assets, level.ground, level.player, level::throwHitsLever, 41,
             com.jlogicsoftware.kimeria.entity.items.Carryable.Kind.STONE, bodyCentre() - 4, feet() - 8));
         frames(1); tap(up());
         assertNotNull(level.player.carriedObject());
@@ -1218,7 +1218,7 @@ class DirectionalActionsTest {
     @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
     void aFreshDownRightAfterSteppingOffALadderTopStillKeepsTheObject(boolean left) {
         ladderScene(left); standAt(LADDER_X, LEDGE_Y);
-        level.objects.add(new com.jlogicsoftware.kimeria.entity.items.Carryable(level, 41,
+        level.objects.add(new com.jlogicsoftware.kimeria.entity.items.Carryable(assets, level.ground, level.player, level::throwHitsLever, 41,
             com.jlogicsoftware.kimeria.entity.items.Carryable.Kind.STONE, bodyCentre() - 4, feet() - 8));
         frames(1); tap(up());
         assertNotNull(level.player.carriedObject());
@@ -1244,7 +1244,7 @@ class DirectionalActionsTest {
         ladderScene(left); standAt(LADDER_X - 6, FLOOR_Y);
         held.add(up()); frames(30); held.clear(); frames(1);
         assertTrue(level.player.onLadder());
-        var stone = new com.jlogicsoftware.kimeria.entity.items.Carryable(level, 40,
+        var stone = new com.jlogicsoftware.kimeria.entity.items.Carryable(assets, level.ground, level.player, level::throwHitsLever, 40,
             com.jlogicsoftware.kimeria.entity.items.Carryable.Kind.STONE, bodyCentre() - 4, feet() - 8);
         level.objects.add(stone); frames(1);
         float height = feet();
@@ -1435,8 +1435,8 @@ class DirectionalActionsTest {
             level.enterNextRoom(player());
         }
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.objects.HangingHive.class::isInstance);
-        var ladder = level.ladders.get(level.ladders.size() - 1);
-        for (var candidate : level.ladders) if (level.currentRoomBounds().contains(candidate.centerX(), candidate.topY())) ladder = candidate;
+        var ladder = level.ground.ladders.get(level.ground.ladders.size() - 1);
+        for (var candidate : level.ground.ladders) if (level.ground.bounds().contains(candidate.centerX(), candidate.topY())) ladder = candidate;
         standAt(ladder.centerX(), ladder.bottomY());
         drag(24, -40); frames(2); // about 31 degrees off vertical: the old rule let go at 17
         assertTrue(level.player.onLadder());
@@ -1478,7 +1478,7 @@ class DirectionalActionsTest {
         scene(false);
         level = new Level(assets, game, player(), PRACTICE_MAP, Rectangle::new);
         frames(2);
-        var ladder = level.ladders.get(0);
+        var ladder = level.ground.ladders.get(0);
         standAt(ladder.centerX(), ladder.bottomY());
         assertEquals("W: Climb", level.player.contextHint());
         held.add(up()); frames(2);
@@ -1560,7 +1560,7 @@ class DirectionalActionsTest {
         // bottom edge anchor.y must clear the hero's head at y 272.
         assertTrue(anchor.y - 40 > 60 && anchor.y < 272, "mid-screen, above the hero: " + anchor.y);
         // The hero's body centre is tested, so the hint must survive a jump: the zone spans the room.
-        var room = level.currentRoomBounds();
+        var room = level.ground.bounds();
         assertEquals(room.y, zone.bounds().y, .001); assertEquals(room.height, zone.bounds().height, .001);
         level.player.position.y -= 120; frames(1);
         assertEquals("Drag the stick right to find the way out", level.player.zoneHint(), "Still shown at jump height");

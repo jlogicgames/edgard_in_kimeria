@@ -27,8 +27,8 @@ final class Forest4NooseDenRoute {
     /** The logs of the room, left edge and top, room x, in order. */
     private static List<float[]> logs(Level level) {
         List<float[]> out = new ArrayList<>();
-        float rx = level.currentRoomBounds().x;
-        for (FallingPlatform f : level.fallingPlatforms) if (f.getX() >= rx) out.add(new float[]{f.getX() - rx, f.getY()});
+        float rx = level.ground.bounds().x;
+        for (FallingPlatform f : level.ground.fallingPlatforms) if (f.getX() >= rx) out.add(new float[]{f.getX() - rx, f.getY()});
         out.sort(Comparator.comparingDouble(a -> a[0]));
         return out;
     }

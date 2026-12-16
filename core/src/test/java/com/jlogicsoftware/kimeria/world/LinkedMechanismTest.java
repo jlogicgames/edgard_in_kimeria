@@ -40,8 +40,8 @@ class LinkedMechanismTest {
 
     @Test void leverTogglesTheEscalatorItPointsAtAndNoOther() {
         Level level = level();
-        var first = level.escalators.stream().filter(e -> e.getX() == 300).findFirst().orElseThrow();
-        var second = level.escalators.stream().filter(e -> e.getX() == 400).findFirst().orElseThrow();
+        var first = level.ground.escalators.stream().filter(e -> e.getX() == 300).findFirst().orElseThrow();
+        var second = level.ground.escalators.stream().filter(e -> e.getX() == 400).findFirst().orElseThrow();
         var trigger = level.triggers.stream().filter(t -> t.id == 11).findFirst().orElseThrow();
         assertTrue(first.isRunning());
         level.activateTrigger(trigger);

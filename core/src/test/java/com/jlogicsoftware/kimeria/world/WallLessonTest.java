@@ -193,7 +193,7 @@ class WallLessonTest {
         assertEquals(1, level.objects.stream().filter(Wall.class::isInstance).count());
         assertEquals(1, level.objects.stream().filter(Lever.class::isInstance).count());
         assertEquals(1, level.triggers.size());
-        assertTrue(level.ladders.isEmpty());
+        assertTrue(level.ground.ladders.isEmpty());
         assertFalse(wall(level).isRaised(), "The wall starts down, blocking the route");
         assertFalse(lever(level).isUp());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>));
@@ -517,22 +517,22 @@ class WallLessonTest {
 
     @Test void aLeverThatMovesTheWallStartsOneShakeForItsMoveTime() {
         Level level = freshRoom();
-        assertFalse(level.fx().shake().running());
+        assertFalse(level.fx.environment.shake().running());
         walkToLever(level);
         operate(level);
         assertTrue(wall(level).isRaised());
-        assertTrue(level.fx().shake().running());
+        assertTrue(level.fx.environment.shake().running());
         // Started with the lever amplitude; at most the three operating frames have decayed it.
-        float amplitude = level.fx().shake().currentAmplitude();
+        float amplitude = level.fx.environment.shake().currentAmplitude();
         assertTrue(amplitude > com.jlogicsoftware.kimeria.effects.ScreenShake.LEVER_AMPLITUDE_PX * .95f
             && amplitude <= com.jlogicsoftware.kimeria.effects.ScreenShake.LEVER_AMPLITUDE_PX, "amplitude " + amplitude);
         // It lasts the wall's own move time (authored 1.5 s in forest-0; 1 s when the map says nothing) and then stops.
         float seconds = wall(level).moveDurationSeconds();
         assertTrue(seconds >= Wall.DEFAULT_MOVE_DURATION_SECONDS);
         settle(level, Math.round(seconds * 60) - 10);
-        assertTrue(level.fx().shake().running(), "still running shortly before the move time is over");
+        assertTrue(level.fx.environment.shake().running(), "still running shortly before the move time is over");
         settle(level, 20);
-        assertFalse(level.fx().shake().running());
+        assertFalse(level.fx.environment.shake().running());
     }
 
     @Test void aWallThatCannotMoveStartsNoShake() {
@@ -540,7 +540,7 @@ class WallLessonTest {
         walkToLever(level);
         wall(level).setActive(false);
         operate(level);
-        assertFalse(level.fx().shake().running());
+        assertFalse(level.fx.environment.shake().running());
     }
 
     @Test void aLeverThatLowersTheWallStartsOneGritBurstAndOneRumbleAndOneGritSound() {
@@ -548,16 +548,16 @@ class WallLessonTest {
         withoutTheBranch(level);
         walkToLever(level);
         sounds.clear(); loops.clear();
-        assertEquals(0, level.fx().grit().count());
+        assertEquals(0, level.fx.environment.grit().count());
         operate(level);
-        assertTrue(level.fx().grit().count() > 0, "the burst started");
+        assertTrue(level.fx.environment.grit().count() > 0, "the burst started");
         assertEquals(1, loops.stream().filter("loop:wall_rumble"::equals).count());
         assertEquals(1, sounds.stream().filter("grit_fall"::equals).count());
-        float top = level.currentRoomBounds().y;
-        for (int i = 0; i < level.fx().grit().count(); i++) assertTrue(level.fx().grit().y(i) >= top);
+        float top = level.ground.bounds().y;
+        for (int i = 0; i < level.fx.environment.grit().count(); i++) assertTrue(level.fx.environment.grit().y(i) >= top);
         // The burst is a single one of 24: after it is over nothing is left and nothing more is requested.
         settle(level, 120);
-        assertEquals(0, level.fx().grit().count());
+        assertEquals(0, level.fx.environment.grit().count());
         assertEquals(1, loops.stream().filter("loop:wall_rumble"::equals).count());
     }
 
@@ -568,7 +568,7 @@ class WallLessonTest {
         walkToLever(level);
         operate(level);
         assertTrue(sounds.isEmpty() && loops.isEmpty(), sounds + " " + loops);
-        assertTrue(level.fx().grit().count() > 0);
+        assertTrue(level.fx.environment.grit().count() > 0);
     }
 
     @Test void aWallThatCannotMoveStartsNoGritAndNoSound() {
@@ -578,7 +578,7 @@ class WallLessonTest {
         wall(level).setActive(false);
         sounds.clear(); loops.clear();
         operate(level);
-        assertEquals(0, level.fx().grit().count());
+        assertEquals(0, level.fx.environment.grit().count());
         assertTrue(sounds.stream().noneMatch("grit_fall"::equals) && loops.isEmpty(), sounds + " " + loops);
     }
 
@@ -594,10 +594,10 @@ class WallLessonTest {
         held.clear();
         assertEquals(1, sounds.stream().filter("dust_puff"::equals).count());
         assertEquals(1, sounds.stream().filter("jump"::equals).count());
-        assertEquals(com.jlogicsoftware.kimeria.effects.EnvironmentFx.DUST_PER_PUFF, level.fx().dust().count());
-        for (int i = 0; i < level.fx().dust().count(); i++) {
-            assertEquals(feetY, level.fx().dust().y(i), 3f, "puffs start at the feet line, not the sprite top");
-            assertTrue(Math.abs(level.fx().dust().x(i) - centreX) <= 9f);
+        assertEquals(com.jlogicsoftware.kimeria.effects.EnvironmentFx.DUST_PER_PUFF, level.fx.environment.dust().count());
+        for (int i = 0; i < level.fx.environment.dust().count(); i++) {
+            assertEquals(feetY, level.fx.environment.dust().y(i), 3f, "puffs start at the feet line, not the sprite top");
+            assertTrue(Math.abs(level.fx.environment.dust().x(i) - centreX) <= 9f);
         }
     }
 
@@ -608,7 +608,7 @@ class WallLessonTest {
         held.clear(); held.add(Input.Keys.J); pressed.add(Input.Keys.J);
         frame(level);
         assertTrue(sounds.isEmpty(), sounds.toString());
-        assertEquals(com.jlogicsoftware.kimeria.effects.EnvironmentFx.DUST_PER_PUFF, level.fx().dust().count());
+        assertEquals(com.jlogicsoftware.kimeria.effects.EnvironmentFx.DUST_PER_PUFF, level.fx.environment.dust().count());
     }
 
     // ---- landing dust (feel fix)
@@ -619,7 +619,7 @@ class WallLessonTest {
         held.clear(); held.add(Input.Keys.J); pressed.add(Input.Keys.J);
         frame(level);
         held.clear();
-        sounds.clear(); volumes.clear(); level.fx().clear();
+        sounds.clear(); volumes.clear(); level.fx.environment.clear();
         int landed = -1;
         for (int i = 0; i < 200 && landed < 0; i++) {
             frame(level);
@@ -629,36 +629,36 @@ class WallLessonTest {
         assertEquals(1, sounds.stream().filter("dust_puff"::equals).count(), "one scuff for one landing");
         assertEquals(1, volumes.size());
         assertTrue(volumes.get(0) > 0 && volumes.get(0) < 1, "quieter than the jump's scuff: " + volumes);
-        assertEquals(com.jlogicsoftware.kimeria.effects.EnvironmentFx.DUST_PER_LANDING, level.fx().dust().count());
+        assertEquals(com.jlogicsoftware.kimeria.effects.EnvironmentFx.DUST_PER_LANDING, level.fx.environment.dust().count());
         Rectangle body = level.player.hitboxBounds();
-        for (int i = 0; i < level.fx().dust().count(); i++) {
-            assertEquals(body.y + body.height, level.fx().dust().y(i), 3f, "landing puffs start at the floor line");
-            assertTrue(Math.abs(level.fx().dust().x(i) - (body.x + body.width / 2f)) <= 9f);
+        for (int i = 0; i < level.fx.environment.dust().count(); i++) {
+            assertEquals(body.y + body.height, level.fx.environment.dust().y(i), 3f, "landing puffs start at the floor line");
+            assertTrue(Math.abs(level.fx.environment.dust().x(i) - (body.x + body.width / 2f)) <= 9f);
         }
     }
 
     @Test void standingOrWalkingOnTheGroundMakesNoLandingPuff() {
         Level level = freshRoom();
         settle(level, 60);
-        level.fx().clear(); sounds.clear();
+        level.fx.environment.clear(); sounds.clear();
         held.add(Input.Keys.D);
         settle(level, 60);
         held.clear();
         settle(level, 60);
-        assertEquals(0, level.fx().dust().count());
+        assertEquals(0, level.fx.environment.dust().count());
         assertFalse(sounds.contains("dust_puff"), sounds.toString());
     }
 
     @Test void aShortStepDownBelowTheMinimumFallSpeedMakesNoPuff() {
         Level level = freshRoom();
         settle(level, 30);
-        level.fx().clear(); sounds.clear();
+        level.fx.environment.clear(); sounds.clear();
         // Lift the hero 8 px: it falls about 8 px, far slower than LANDING_MIN_FALL_SPEED when it touches the floor.
         level.player.position.y -= 8;
         level.player.setOnGround(false);
         settle(level, 20);
         assertTrue(level.player.isOnGround());
-        assertEquals(0, level.fx().dust().count());
+        assertEquals(0, level.fx.environment.dust().count());
         assertFalse(sounds.contains("dust_puff"), sounds.toString());
     }
 

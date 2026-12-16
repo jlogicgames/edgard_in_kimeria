@@ -68,7 +68,7 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     @Override boolean stands(Level level) {
         if (bird == null || !stops || shown < REACT || !level.player.isOnGround()) return false;
         Rectangle me = level.player.hitboxBounds();
-        if (me.x - (level.currentRoomBounds().x + ORIGIN) > stopsUntil) return false;
+        if (me.x - (level.ground.bounds().x + ORIGIN) > stopsUntil) return false;
         return bird.spotX() > me.x - ON_HIM && bird.spotX() < me.x + me.width + IN_HIS_WAY;
     }
 
@@ -93,7 +93,7 @@ final class ForestRidgeRoute extends WolfPerchRoute {
             if (backing) {
                 if (ledgeWait > 0) { ledgeWait--; return; }
                 Rectangle b = level.player.hitboxBounds();
-                if (b.x + b.width > level.currentRoomBounds().x + LEDGE_LEFT) { held.add(Input.Keys.A); return; }
+                if (b.x + b.width > level.ground.bounds().x + LEDGE_LEFT) { held.add(Input.Keys.A); return; }
                 if (!onFeet(level, FLOOR)) return;
                 down = true;
             }
@@ -109,7 +109,7 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     @Override boolean jumps(Level level) {
         if (!level.player.isOnGround()) return false;
         Rectangle b = level.player.hitboxBounds();
-        float origin = level.currentRoomBounds().x + ORIGIN, x = level.player.position.x - origin, front = b.x + b.width - origin;
+        float origin = level.ground.bounds().x + ORIGIN, x = level.player.position.x - origin, front = b.x + b.width - origin;
         if (hurdles < 3) {
             if (x < (hurdles == 0 ? HURDLE1 : hurdles == 1 ? HURDLE2 : HURDLE3)) return false;
             int at = hurdles++;

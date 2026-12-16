@@ -67,9 +67,9 @@ public class RedMob extends WalkingMob<RedMob.State> {
             if (attackTouchesPlayer()) performAttack();
             else live(dt);
         }
-        checkHorizontalCollisions(level);
+        checkHorizontalCollisions(ground);
         applyGravity(dt);
-        checkVerticalCollisions(level, dt);
+        checkVerticalCollisions(ground, dt);
         checkAttackCollision();
     }
 

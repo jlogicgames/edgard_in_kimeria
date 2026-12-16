@@ -72,7 +72,7 @@ class Forest4CombsCaveTest {
             hero.drive(h.held, h.pressed);
             level.update(STEP);
             if (level.player.isGotHit()) return End.HIT;
-            if (level.player.hitboxBounds().y > level.currentRoomBounds().height) return End.FELL;
+            if (level.player.hitboxBounds().y > level.ground.bounds().height) return End.FELL;
             if (level.atRoomExit()) return End.OUT;
         }
         return End.STILL_THERE;
@@ -218,7 +218,7 @@ class Forest4CombsCaveTest {
         Level level = cave();
         End end = play(level, Forest4CombsCaveRoute.walker(level), 60 * 20);
         assertTrue(end == End.HIT, "the beetle's burst or the first root catches him: " + end);
-        assertTrue(level.player.position.x + HeroBody.CENTRE - level.currentRoomBounds().x < 500, "no further than the first root, at " + level.player.position);
+        assertTrue(level.player.position.x + HeroBody.CENTRE - level.ground.bounds().x < 500, "no further than the first root, at " + level.player.position);
     }
 
     @Test void aHeroWhoJumpsEverythingOnTheRunIsCaught() {

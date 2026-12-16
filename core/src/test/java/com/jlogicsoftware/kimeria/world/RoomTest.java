@@ -385,7 +385,7 @@ class RoomTest {
         float canopy = RoomEdge.x("forest-2", "forest-canopy");
         level.reloadAt("forest-canopy", new Vector2(canopy + 220, 256));
         assertEquals(new Vector2(canopy + 220, 256), level.player.position);
-        assertEquals(canopy, level.currentRoomBounds().x);
+        assertEquals(canopy, level.ground.bounds().x);
         level.resetCurrentRoom(player());
         assertEquals(new Vector2(canopy + 16, 256), level.player.position);
         assertEquals(Player.State.IDLE, level.player.getState());
@@ -497,21 +497,21 @@ class RoomTest {
             .map(com.jlogicsoftware.kimeria.entity.items.Wall.class::cast).findFirst().orElseThrow();
         level.activateTrigger(level.triggers.stream().filter(t -> t.targetId.equals("door")).findFirst().orElseThrow());
         assertTrue(wall.isRemoved());
-        var platform = level.fallingPlatforms.get(0);
+        var platform = level.ground.fallingPlatforms.get(0);
         platform.collideWithActor(); platform.update(1.25f); platform.update(0.1f);
         assertTrue(platform.getY() > 272);
-        var lift = level.escalators.get(0);
+        var lift = level.ground.escalators.get(0);
         lift.update(1);
         level.queueSpawn(new com.jlogicsoftware.kimeria.effects.RippleEffect(0, 0, 1, 10, 1, 1, 1));
         level.resetCurrentRoom(player());
-        assertFalse(level.collisionBlocks.contains(wall));
+        assertFalse(level.ground.collisionBlocks.contains(wall));
         var restored = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Wall.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.items.Wall.class::cast).findFirst().orElseThrow();
         assertTrue(restored.isActive());
-        assertTrue(level.collisionBlocks.contains(restored));
-        assertEquals(272, level.fallingPlatforms.get(0).getY());
-        assertNotSame(platform, level.fallingPlatforms.get(0));
-        assertNotSame(lift, level.escalators.get(0));
+        assertTrue(level.ground.collisionBlocks.contains(restored));
+        assertEquals(272, level.ground.fallingPlatforms.get(0).getY());
+        assertNotSame(platform, level.ground.fallingPlatforms.get(0));
+        assertNotSame(lift, level.ground.escalators.get(0));
         int count = level.objects.size();
         level.update(0);
         assertEquals(count, level.objects.size());
@@ -592,19 +592,19 @@ class RoomTest {
         Player oldPlayer = level.player;
         var carriedField = Player.class.getDeclaredField("carried");
         carriedField.setAccessible(true);
-        var authoredCollisionBlocks = new java.util.ArrayList<>(level.collisionBlocks);
-        level.collisionBlocks.clear();
-        level.collisionBlocks.add(com.jlogicsoftware.kimeria.entity.environment.CollisionBlock.platform(48, 320, 12, 16));
-        assertNull(level.findSafeCarryablePlacement(12), "A support too narrow for the full tool footprint is not a safe fallback");
-        level.collisionBlocks.clear();
-        level.collisionBlocks.add(com.jlogicsoftware.kimeria.entity.environment.CollisionBlock.platform(400, 320, 200, 16));
-        assertNull(level.findSafeCarryablePlacement(12), "A distant wide floor is outside the reachable entrance search");
-        level.collisionBlocks.clear();
-        level.collisionBlocks.addAll(authoredCollisionBlocks);
+        var authoredCollisionBlocks = new java.util.ArrayList<>(level.ground.collisionBlocks);
+        level.ground.collisionBlocks.clear();
+        level.ground.collisionBlocks.add(com.jlogicsoftware.kimeria.entity.environment.CollisionBlock.platform(48, 320, 12, 16));
+        assertNull(level.ground.findSafeCarryablePlacement(12, level.player.size), "A support too narrow for the full tool footprint is not a safe fallback");
+        level.ground.collisionBlocks.clear();
+        level.ground.collisionBlocks.add(com.jlogicsoftware.kimeria.entity.environment.CollisionBlock.platform(400, 320, 200, 16));
+        assertNull(level.ground.findSafeCarryablePlacement(12, level.player.size), "A distant wide floor is outside the reachable entrance search");
+        level.ground.collisionBlocks.clear();
+        level.ground.collisionBlocks.addAll(authoredCollisionBlocks);
         var blockedAnchor = com.jlogicsoftware.kimeria.entity.environment.CollisionBlock.wall(64, 308, 12, 12);
         var higherSupport = com.jlogicsoftware.kimeria.entity.environment.CollisionBlock.platform(64, 240, 96, 16);
-        level.collisionBlocks.add(blockedAnchor);
-        level.collisionBlocks.add(higherSupport);
+        level.ground.collisionBlocks.add(blockedAnchor);
+        level.ground.collisionBlocks.add(higherSupport);
         carriedField.set(oldPlayer, tool);
         oldPlayer.position.set(250, 272); // The held hand is over the authored quicksand pit.
         tool.pickUp(oldPlayer);
@@ -727,9 +727,9 @@ class RoomTest {
     }
 
     private void assertSupportedAndRetrievable(Level level, com.jlogicsoftware.kimeria.entity.items.Carryable carryable) {
-        assertTrue(level.currentRoomBounds().contains(carryable.bounds()));
-        assertFalse(level.blocksObject(carryable.bounds(), true));
-        assertTrue(level.collisionBlocks.stream().filter(block -> block.isActive() && !block.isQuickSand())
+        assertTrue(level.ground.bounds().contains(carryable.bounds()));
+        assertFalse(level.ground.blocksObject(carryable.bounds(), true));
+        assertTrue(level.ground.collisionBlocks.stream().filter(block -> block.isActive() && !block.isQuickSand())
             .anyMatch(block -> Math.abs(carryable.getY() + carryable.getHeight() - block.getY()) <= .1f
                 && carryable.getX() >= block.getX()
                 && carryable.getX() + carryable.getWidth() <= block.getX() + block.getWidth()),
@@ -968,12 +968,12 @@ class RoomTest {
         lift.properties.put("offPos", "2");
         level.map().layer("SpawnPoints").add(lift);
         level.resetCurrentRoom(player());
-        var initialFalling = level.fallingPlatforms.get(0);
+        var initialFalling = level.ground.fallingPlatforms.get(0);
         assertEquals(256, initialFalling.getY());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.BAT), "the Bat lies in the gorge");
         var initialDoor = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Wall.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.items.Wall.class::cast).findFirst().orElseThrow();
-        var initialLift = level.escalators.get(0);
+        var initialLift = level.ground.escalators.get(0);
         assertTrue(initialDoor.isActive());
         assertEquals(com.jlogicsoftware.kimeria.entity.objects.Escalator.State.RUN, initialLift.getState());
         initialLift.update(1.5f);
@@ -990,10 +990,10 @@ class RoomTest {
         toTheHealer(level);
         level.prepareHealer(); level.returnForCollection(player()); to(level, "forest-hush");
         assertTrue(roomOwner(level, 2002).isRemoved());
-        assertFalse(level.collisionBlocks.contains(roomOwner(level, 2002)), "The removed wall must not block collision");
+        assertFalse(level.ground.collisionBlocks.contains(roomOwner(level, 2002)), "The removed wall must not block collision");
         assertTrue(roomOwner(level, 2000).isRemoved(), "A spent one-shot platform remains spent after collection return");
-        assertFalse(level.fallingPlatforms.contains(roomOwner(level, 2000)), "Removed platform is pruned from live lists");
-        var restoredLift = level.escalators.get(0);
+        assertFalse(level.ground.fallingPlatforms.contains(roomOwner(level, 2000)), "Removed platform is pruned from live lists");
+        var restoredLift = level.ground.escalators.get(0);
         assertEquals(com.jlogicsoftware.kimeria.entity.objects.Escalator.State.IDLE, restoredLift.getState());
         assertEquals(savedLiftX, restoredLift.getX());
         assertEquals(expectedLiftSnapshot, restoredLift.snapshot(), "Direction, activity, facing, and animation time survive return");
@@ -1012,10 +1012,10 @@ class RoomTest {
             toTheHealer(level);
             level.prepareHealer();
             level.returnForCollection(player()); to(level, "forest-hush");
-            restoredLift = level.escalators.get(0);
+            restoredLift = level.ground.escalators.get(0);
             assertTrue(roomOwner(level, 2002).isRemoved());
             assertTrue(roomOwner(level, 2000).isRemoved());
-            assertFalse(level.fallingPlatforms.contains(roomOwner(level, 2000)));
+            assertFalse(level.ground.fallingPlatforms.contains(roomOwner(level, 2000)));
             assertEquals(expectedLiftState, restoredLift.getState());
             assertEquals(savedLiftX, restoredLift.getX());
             assertEquals(expectedLiftSnapshot, restoredLift.snapshot(), "The latest bounded room snapshot wins after each trip");
@@ -1041,7 +1041,7 @@ class RoomTest {
         var afterReturn = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2010);
         assertNotSame(first, afterReturn);
         assertTrue(afterReturn.isRemoved());
-        assertTrue(level.fallingPlatforms.isEmpty());
+        assertTrue(level.ground.fallingPlatforms.isEmpty());
         afterReturn.collideWithActor(); // A removed platform cannot be rearmed by contact.
         assertTrue(afterReturn.isRemoved());
 
@@ -1049,7 +1049,7 @@ class RoomTest {
         var afterDeath = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2010);
         assertNotSame(afterReturn, afterDeath);
         assertTrue(afterDeath.isRemoved(), "Death restores the latest secured collapsed snapshot");
-        assertFalse(level.fallingPlatforms.contains(afterDeath));
+        assertFalse(level.ground.fallingPlatforms.contains(afterDeath));
     }
 
     @Test void fallingPlatformWarningSnapshotResumesFreshAndFreezesWhileInactive() throws Exception {
@@ -1098,7 +1098,7 @@ class RoomTest {
         level.returnForCollection(player()); to(level, "forest-hush");
         var removedResume = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
         assertTrue(removedResume.isRemoved());
-        assertFalse(level.fallingPlatforms.contains(removedResume), "Removed owner is pruned after restore");
+        assertFalse(level.ground.fallingPlatforms.contains(removedResume), "Removed owner is pruned after restore");
     }
 
     @Test void aLevelWithNoCoinPriceSellsNoElixir() {

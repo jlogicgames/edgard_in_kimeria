@@ -207,7 +207,7 @@ class SideRoomReturnTest {
 
     private void denOpensAtTheLeftAndTheHeroWalksIn(String map, String longRoom, String den, float expectedX, float expectedRight) {
         Level level = den(map, longRoom, den);
-        Rectangle room = level.currentRoomBounds(), back = back(level);
+        Rectangle room = level.ground.bounds(), back = back(level);
         assertEquals(expectedX, back.x - room.x, .01f, den + ": at the left, flush with the wall");
         assertEquals(expectedRight, back.x + back.width - room.x, .01f);
         assertEquals(256, back.y, .01f);

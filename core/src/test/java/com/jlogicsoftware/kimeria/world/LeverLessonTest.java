@@ -101,7 +101,7 @@ class LeverLessonTest {
 
     /** D127: the lever drives a lift (an Escalator) beside it, not the torch of D34. */
     private Escalator lift(Level level) {
-        return level.escalators.get(0);
+        return level.ground.escalators.get(0);
     }
 
     private Lever lever(Level level) {
@@ -143,13 +143,13 @@ class LeverLessonTest {
     @Test void theRoomOffersOneLeverAndOneStoppedLiftAndNothingElse() {
         Level level = freshLevel();
         assertEquals(1, level.objects.stream().filter(Lever.class::isInstance).count());
-        assertEquals(1, level.escalators.size());
+        assertEquals(1, level.ground.escalators.size());
         assertEquals(1, level.triggers.size());
         assertFalse(lift(level).isRunning(), "The effect starts off, so pulling visibly changes it");
         assertFalse(lever(level).isUp());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>));
         assertTrue(Math.abs(lift(level).getX() - lever(level).getX()) < 160, "The lift is in the lever's view");
-        assertEquals(0, level.ladders.size(), "no ladder: Up here only interacts");
+        assertEquals(0, level.ground.ladders.size(), "no ladder: Up here only interacts");
     }
 
     @Test void walkingToTheLeverAndPressingUpStartsAndStopsTheLiftBothWays() {

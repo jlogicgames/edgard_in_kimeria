@@ -111,7 +111,7 @@ class ProximityTrapsTest {
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
     private float bodyLeft(Level level) { return level.player.hitboxBounds().x; }
     private float bodyRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
-    private boolean alive(Level level) { return !level.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
+    private boolean alive(Level level) { return !level.ground.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
     /** Stands the hero (body right edge at {@code right}) on the floor, still. */
     private void place(Level level, float right) { level.player.position.set(right - HeroBody.RIGHT, 272); level.player.velocity().setZero(); held.clear(); }
     private void retry(Level level) { level.resetCurrentRoom(new Player(assets, game, 0, 0)); settle(level, 2); }
@@ -329,16 +329,16 @@ class ProximityTrapsTest {
         assertEquals(0, root(level).frameIndex());
         assertEquals(ThornTrap.Phase.DORMANT, root(fresh()).phase(), "Restart Level builds the room again");
         sounds.clear();
-        int specks = level.fx().grit().count();
+        int specks = level.fx.environment.grit().count();
         settle(level, 2);
         retry(level);
         assertFalse(sounds.contains("thorn_spring"), "a reset is not a spring");
-        assertEquals(0, level.fx().grit().count() - specks, "no specks from a reset");
+        assertEquals(0, level.fx.environment.grit().count() - specks, "no specks from a reset");
         sounds.clear();
         Level again = fresh();
         settle(again, 2);
         assertTrue(sounds.isEmpty(), "room entry plays no spring");
-        assertEquals(0, again.fx().grit().count(), "room entry throws no specks");
+        assertEquals(0, again.fx.environment.grit().count(), "room entry throws no specks");
     }
 
     // -- tuft behaviour --
@@ -397,7 +397,7 @@ class ProximityTrapsTest {
             Level level = fresh();
             ThornTrap t = trap(level, kind);
             sounds.clear();
-            int specksBefore = level.fx().grit().count();
+            int specksBefore = level.fx.environment.grit().count();
             place(level, kind == ThornTrap.Kind.ROOT ? ROOT_X - 70 : TUFT_X - 70);
             int frames = 0;
             while (!t.isLethal() && frames++ < 60 * 5) {
@@ -407,7 +407,7 @@ class ProximityTrapsTest {
             }
             assertTrue(t.isLethal());
             assertEquals(java.util.List.of("thorn_spring"), sounds, kind + ": one cue, in the frame it turns lethal");
-            int specks = level.fx().grit().count() - specksBefore;
+            int specks = level.fx.environment.grit().count() - specksBefore;
             assertEquals(kind == ThornTrap.Kind.ROOT ? EnvironmentFx.THORN_SPECKS : 0, specks, kind + ": only the root has a mound to throw specks from");
             settle(level, 60);
             assertEquals(1, sounds.size(), kind + ": never again while it stays up");

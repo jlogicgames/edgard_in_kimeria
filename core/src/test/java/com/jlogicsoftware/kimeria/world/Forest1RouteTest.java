@@ -124,8 +124,8 @@ class Forest1RouteTest {
             || (left && b.x <= STUMP_X + 16 + 6 && b.x >= STUMP_X + 16)) jump();
     }
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
-    private Ladder ladder(Level level) { return level.ladders.get(0); }
-    private Escalator lift(Level level) { return level.escalators.get(0); }
+    private Ladder ladder(Level level) { return level.ground.ladders.get(0); }
+    private Escalator lift(Level level) { return level.ground.escalators.get(0); }
     private Lever lever(Level level) { return level.objects.stream().filter(Lever.class::isInstance).map(Lever.class::cast).findFirst().orElseThrow(); }
     private float feet(Level level) { Rectangle b = level.player.hitboxBounds(); return b.y + b.height; }
     private float centerX(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width / 2; }
@@ -278,7 +278,7 @@ class Forest1RouteTest {
     private int slabWindUps;
 
     private float bodyRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
-    private FallingPlatform step(Level level) { return level.fallingPlatforms.get(0); }
+    private FallingPlatform step(Level level) { return level.ground.fallingPlatforms.get(0); }
 
     /** The optional detour from a standing start: lever, ladder, refill, back to the lever, lever again; the hero ends by the lever with the lift running. */
     private int detour(Level level) {
@@ -319,13 +319,13 @@ class Forest1RouteTest {
     @Test void theRoomOffersOneLeverOneRaisedLadderOneRunningLiftAndOneRefillAndNothingElse() {
         Level level = room();
         assertEquals("forest-1-route", level.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), level.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), level.ground.bounds());
         assertEquals(1, level.triggers.size());
         assertEquals(1, level.objects.stream().filter(Lever.class::isInstance).count());
-        assertEquals(1, level.ladders.size());
-        assertEquals(1, level.escalators.size());
+        assertEquals(1, level.ground.ladders.size());
+        assertEquals(1, level.ground.escalators.size());
         assertEquals(1, level.objects.stream().filter(FireballRefill.class::isInstance).count());
-        assertEquals(1, level.fallingPlatforms.size(), "exactly one one-shot object: the step to the refill pad");
+        assertEquals(1, level.ground.fallingPlatforms.size(), "exactly one one-shot object: the step to the refill pad");
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.items.Wall));
         assertEquals(3, level.objects.stream().filter(o -> o instanceof Enemy<?>).count(), "three monsters: the snail under the slab (#500), the spider on it (#484) and the bat");
         assertEquals(SNAIL_X, snail(level).position.x, 0.01f);
@@ -498,7 +498,7 @@ class Forest1RouteTest {
         int frames = mandatory(level);
         assertEquals(REQUIRED_S, frames * STEP, 0.1f, "the same route as the beat time");
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
-        for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var b : level.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap t) floorTraps.add(new Rectangle(t.getX(), t.getY(), t.getWidth(), t.getHeight()));
         assertEquals(1, floorTraps.size(), "the one thorn tuft");
         assertEquals(5, watch.required(solids, floorTraps), "jumps");
@@ -805,7 +805,7 @@ class Forest1RouteTest {
         assertFalse(step.isFalling());
         spendTheStep(level);
         assertTrue(step.isRemoved());
-        assertTrue(level.fallingPlatforms.isEmpty() || level.fallingPlatforms.stream().allMatch(FallingPlatform::isRemoved));
+        assertTrue(level.ground.fallingPlatforms.isEmpty() || level.ground.fallingPlatforms.stream().allMatch(FallingPlatform::isRemoved));
         settle(level, 60 * 5);
         assertTrue(step.isRemoved(), "a one-shot: nothing brings it back");
     }
@@ -947,9 +947,9 @@ class Forest1RouteTest {
         reachTheSlab(level);
         spendTheStep(level);
         float liftStopped = lift(level).getY();
-        level.secureVisit();
+        level.memory.secure(level.player);
         level.resetCurrentRoom(player());
-        assertTrue(level.fallingPlatforms.isEmpty(), "the secured room keeps the step spent");
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "the secured room keeps the step spent");
         assertFalse(refillGone(level), "the refill is still there, out of reach");
         assertTrue(ladder(level).isLowered(), "the ladder stays as left (D26)");
         assertFalse(lift(level).isRunning(), "the lift stays stopped where it was");
@@ -1098,9 +1098,7 @@ class Forest1RouteTest {
         // Secured (the forward exit into the guard room, #104, or a healer return): the defeated bat stays defeated.
         Level secured = room();
         mandatory(secured);
-        var secure = Level.class.getDeclaredMethod("secureVisit");
-        secure.setAccessible(true);
-        secure.invoke(secured);
+        secured.memory.secure(secured.player);
         secured.resetCurrentRoom(player());
         assertTrue(secured.objects.stream().noneMatch(o -> o instanceof Bat b && !b.isDefeated()), "no living bat after a secured kill");
     }

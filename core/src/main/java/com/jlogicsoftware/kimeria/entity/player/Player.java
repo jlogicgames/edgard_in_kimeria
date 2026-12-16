@@ -216,6 +216,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     }
     private final InteractionTarget interaction = new InteractionTarget();
 
+    private final Assets assets;
     private final GameContext game;
     private Level level;
 
@@ -312,6 +313,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     public Player(Assets assets, GameContext game, float x, float y) {
         super(x, y, BOX_SIZE, BOX_SIZE, State.class);
+        this.assets = assets;
         this.game = game;
         startingPosition.set(x, y);
         viewHalfWidth = game.logicalResolution().x / 2f;
@@ -552,11 +554,11 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (snare != null) holdInSnare();
         if (ladder == null && snare == null) {
             updatePlayerMovement(stepDt);
-            checkHorizontalCollisions(level);
+            checkHorizontalCollisions(level.ground);
             applyGravity(stepDt);
             boolean airborne = !onGround;
             float fallSpeed = velocity.y;
-            checkVerticalCollisions(level, stepDt);
+            checkVerticalCollisions(level.ground, stepDt);
             if (airborne && onGround && fallSpeed >= LANDING_MIN_FALL_SPEED && !inQuickSand) landingPuff();
         }
         // Landing or grabbing a wall can make a buffered press usable in this very frame.
@@ -645,8 +647,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (level == null || ladder != null) return null;
         Rectangle body = hitboxBoundsInto(bodyScratch);
         float feet = body.y + body.height, bodyCenter = body.x + body.width / 2f;
-        for (int i = 0, n = level.ladders.size(); i < n; i++) {
-            Ladder candidate = level.ladders.get(i);
+        for (int i = 0, n = level.ground.ladders.size(); i < n; i++) {
+            Ladder candidate = level.ground.ladders.get(i);
             if (bodyCenter < candidate.getX() || bodyCenter > candidate.getX() + candidate.getWidth()) continue;
             float top = candidate.topY(), bottom = candidate.bottomY();
             if (onGround && Math.abs(feet - top) <= LADDER_TOP_REACH)
@@ -744,7 +746,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     /** Writes into {@code out} the camera's top-left corner for the two focus coordinates, clamped to the room. */
     private Vector2 cameraTarget(float focusX, float focusY, Vector2 out) {
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         float viewWidth = viewHalfWidth * 2;
         float x = room.width <= viewWidth ? room.x + (room.width - viewWidth) / 2
             : Math.max(room.x, Math.min(room.x + room.width - viewWidth, focusX - viewHalfWidth));
@@ -816,7 +818,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     /** Releases the room-owned tool before a secured room snapshot is captured. */
     public void releaseCarriedForRoomSecure() {
         if (carried == null) return;
-        Rectangle destination = level.findSafeCarryablePlacement(Carryable.BODY_SIZE);
+        Rectangle destination = level.ground.findSafeCarryablePlacement(Carryable.BODY_SIZE, size);
         if (destination == null) {
             throw new IllegalStateException("No supported carryable placement in room " + level.currentRoomName());
         }
@@ -1093,7 +1095,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private boolean putDownCarried() {
         if (!canFight() || carried == null || isAttacking || ladder != null) return false;
         Rectangle place = placementBounds();
-        if (level.blocksObject(place, true)) return false;
+        if (level.ground.blocksObject(place, true)) return false;
         carried.release(place.x, place.y, false, facingRight);
         carried = null;
         gestureLeft = GESTURE_SECONDS;
@@ -1128,7 +1130,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             gestureLeft = GESTURE_SECONDS;
         } else if (level.rangedStock.spend()) {
             Rectangle body = hitboxBounds();
-            level.queueSpawn(new Fireball(level, body.x + (body.width - Fireball.BODY_SIZE) / 2, body.y + FIREBALL_SPAWN_OFFSET_Y, facingRight));
+            level.queueSpawn(new Fireball(assets, game, this, level.ground, level.fx, body.x + (body.width - Fireball.BODY_SIZE) / 2, body.y + FIREBALL_SPAWN_OFFSET_Y, facingRight));
             gestureLeft = GESTURE_SECONDS;
         }
     }
@@ -1269,7 +1271,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             Trigger mechanism = selectedMechanism();
             if (!carryHintVisible) return mechanism == null ? "" : mechanismHint(mechanism);
             String place = prompt(directionBinding(false, true), Msg.PUT_DOWN.t(game.language()));
-            if (level.blocksObject(placementBounds(), true)) place += " - " + Msg.PLACE_BLOCKED.t(game.language());
+            if (level.ground.blocksObject(placementBounds(), true)) place += " - " + Msg.PLACE_BLOCKED.t(game.language());
             String carrying = place + "\n" + rangedPrompt();
             return mechanism == null ? carrying : mechanismHint(mechanism) + "\n" + carrying;
         }
@@ -1402,7 +1404,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     /** A puff at the feet (the floor line, larger Y is lower) and a quieter scuff than the jump's. */
     private void landingPuff() {
         if (carried == null) landTime = 0;
-        if (level != null) level.fx().landingPuff(position.x + hitbox.offsetX + hitbox.width / 2f, position.y + hitbox.offsetY + hitbox.height);
+        if (level != null) level.fx.environment.landingPuff(position.x + hitbox.offsetX + hitbox.width / 2f, position.y + hitbox.offsetY + hitbox.height);
         if (game.playSounds()) game.playSound("dust_puff", LANDING_SOUND_VOLUME);
     }
 
@@ -1415,7 +1417,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             releaseLadder();
         } else {
             // Ordinary ground jump only: a puff at the feet (feetY is the floor line, larger Y is lower) and its scuff.
-            if (level != null) level.fx().dustPuff(position.x + hitbox.offsetX + hitbox.width / 2f, position.y + hitbox.offsetY + hitbox.height);
+            if (level != null) level.fx.environment.dustPuff(position.x + hitbox.offsetX + hitbox.width / 2f, position.y + hitbox.offsetY + hitbox.height);
             if (game.playSounds()) game.playSound("dust_puff");
             velocity.y = -jumpForce();
             if (inQuickSand) velocity.y *= QUICKSAND_SPEED_FACTOR;
@@ -1442,8 +1444,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     private void stopAtCeiling(float headBefore) {
         float head = position.y + hitbox.offsetY, stop = head;
-        for (int i = 0; i < level.collisionBlocks.size(); i++) {
-            CollisionBlock block = level.collisionBlocks.get(i);
+        for (int i = 0; i < level.ground.collisionBlocks.size(); i++) {
+            CollisionBlock block = level.ground.collisionBlocks.get(i);
             if (!block.isActive() || block.isPlatform() || block.isQuickSand() || !CollisionUtils.checkCollision(this, block)) continue;
             float underside = block.getY() + block.getHeight();
             if (underside > head && underside <= headBefore + CEILING_SLACK && underside > stop) stop = underside;
@@ -1659,7 +1661,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         // listed first, never hides it; it is never the swing's kill, whose body the swing must leave (D101).
         for (int i = 0, n = level.objects.size(); i < n; i++)
             if (level.objects.get(i) instanceof Enemy<?> enemy && !enemy.stopsSword() && enemy.hitboxOverlaps(attackHitbox))
-                enemy.hitBySword(level);
+                enemy.hitBySword();
         float shield = Float.MAX_VALUE;   // a hit that kills nothing (the hedgehog's clink) stops the blade only for targets farther from the hero
         for (int i = 0, n = level.objects.size(); i < n; i++) {
             var obj = level.objects.get(i);
@@ -1672,7 +1674,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
                 if (enemy.hitboxOverlaps(attackHitbox) && !(shield < Float.MAX_VALUE && targetDistance(enemy) >= shield)) {
                     if (enemy instanceof Boss boss) { if (bossesHit.add(boss)) boss.collidedWithActor(true); }
                     else {
-                        enemy.hitBySword(level);
+                        enemy.hitBySword();
                         if (enemy.isDefeated()) swordKills.add(enemy);
                         else { shield = targetDistance(enemy); continue; }
                     }
@@ -1695,7 +1697,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private void checkGameplayOverlaps() {
         if (isReachedCheckpoint) return;
 
-        if (level.touchesDeadline(hitboxBoundsInto(bodyScratch))) {
+        if (level.ground.touchesDeadline(hitboxBoundsInto(bodyScratch))) {
             die(false);
             return;
         }

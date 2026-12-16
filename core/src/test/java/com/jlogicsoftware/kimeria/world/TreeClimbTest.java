@@ -76,10 +76,10 @@ class TreeClimbTest {
     private void alive(Level level) { assertFalse(level.player.isGotHit(), "died at " + level.player.position); }
     private void jump() { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
     private boolean standingAt(Level level, float top) { return level.player.isOnGround() && Math.abs(feet(level) - top) < 0.5f; }
-    private List<FallingPlatform> rotten(Level level) { return level.fallingPlatforms; }
+    private List<FallingPlatform> rotten(Level level) { return level.ground.fallingPlatforms; }
     /** The rotten branch whose top is {@code top}, or null once it has fallen out of the list. */
     private FallingPlatform rottenAt(Level level, float top) {
-        for (FallingPlatform f : level.fallingPlatforms) if (!f.isFalling() && f.getY() == top) return f;
+        for (FallingPlatform f : level.ground.fallingPlatforms) if (!f.isFalling() && f.getY() == top) return f;
         return null;
     }
 
@@ -154,7 +154,7 @@ class TreeClimbTest {
     @Test void theRoomIsTwoTreesThreeRottenBranchesFourSoundOnesAndTheCheckpointOnTheCrownAndNothingElse() {
         Level level = room();
         assertEquals("forest-1-tree", level.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, ROOM_W, 368), level.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_W, 368), level.ground.bounds());
         assertFalse(level.hasNextRoom(), "the tree room is forest-1's last: its checkpoint ends the level");
         assertEquals(START_X, level.player.position.x, 0.01f);
         assertEquals(TOPS.length, rotten(level).size());
@@ -172,7 +172,7 @@ class TreeClimbTest {
             assertEquals(StaticPlatform.Skin.BRANCH, s.skin());
             assertEquals(i < TOPS.length ? soundX(i) : CROWN_X, s.getX(), 0.01f);
             assertEquals(i < TOPS.length ? TOPS[i] : CROWN, s.getY(), 0.01f);
-            assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.isPlatform() && b.getX() == s.getX() && b.getY() == s.getY()),
+            assertTrue(level.ground.collisionBlocks.stream().anyMatch(b -> b.isPlatform() && b.getX() == s.getX() && b.getY() == s.getY()),
                 "a sound branch is a one-way platform");
         }
         // The two climbing trees, and the forest's tree at x 3480 (#635, D162), whose crown ends left of the rotten column.
@@ -190,7 +190,7 @@ class TreeClimbTest {
             trunk.notice(new Rectangle(trunk.getX(), trunk.getY() + 100, HeroBody.W, HeroBody.H), 100f); // a hero body inside the trunk, moving
             assertFalse(trunk.playing(), "a trunk never reacts to the hero");
             assertEquals(FLOOR, trunk.getY() + trunk.getHeight(), 0.01f, "a trunk stands on the floor");
-            assertTrue(level.collisionBlocks.stream().noneMatch(b -> b.getX() == trunk.getX() && b.getY() == trunk.getY()), "a trunk is not solid");
+            assertTrue(level.ground.collisionBlocks.stream().noneMatch(b -> b.getX() == trunk.getX() && b.getY() == trunk.getY()), "a trunk is not solid");
         }
         var checkpoint = level.objects.stream().filter(Checkpoint.class::isInstance).map(Checkpoint.class::cast).findFirst().orElseThrow();
         assertEquals(CHECKPOINT_X, checkpoint.getX(), 0.01f);
@@ -234,7 +234,7 @@ class TreeClimbTest {
     /** The D69 corner is ruled out by placement: nothing one-way lies under the rotten column, even counting a hero overhanging its end. */
     @Test void noSoundBranchLiesUnderTheRottenColumnAndTheTwoTreesAreSixteenPixelsApart() {
         Level level = room();
-        for (CollisionBlock b : level.collisionBlocks) {
+        for (CollisionBlock b : level.ground.collisionBlocks) {
             if (!b.isPlatform()) continue;
             assertTrue(b.getX() >= ROTTEN_X + BRANCH_W + FallingPlatform.BRANCH_SIDE_MARGIN || b.getX() + b.getWidth() <= ROTTEN_X - FallingPlatform.BRANCH_SIDE_MARGIN,
                 "a one-way platform at x " + b.getX() + " lies under the rotten column");
@@ -312,7 +312,7 @@ class TreeClimbTest {
     @Test void withAnySubsetOfRottenBranchesGoneTheSoundTreeStillReachesTheTop() {
         for (int mask = 0; mask < 1 << TOPS.length; mask++) {
             Level level = room();
-            for (int i = TOPS.length - 1; i >= 0; i--) if ((mask & 1 << i) != 0) level.fallingPlatforms.remove(i);
+            for (int i = TOPS.length - 1; i >= 0; i--) if ((mask & 1 << i) != 0) level.ground.fallingPlatforms.remove(i);
             climb(level, soundLine());
             assertTrue(won(level), "mask " + mask);
         }
@@ -335,7 +335,7 @@ class TreeClimbTest {
                         assertTrue(++frames < LIMIT, "stuck at " + level.player.position);
                     }
                     Rectangle body = level.player.hitboxBounds();
-                    for (CollisionBlock b : level.collisionBlocks)
+                    for (CollisionBlock b : level.ground.collisionBlocks)
                         if (b.isActive() && !b.isPlatform() && !b.isQuickSand())
                             assertFalse(body.overlaps(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight())),
                                 "inside a solid after leaving y " + top + " key " + key + " delay " + delay + ": " + body);

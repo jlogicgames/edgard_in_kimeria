@@ -204,7 +204,7 @@ class FlyingBeetleTest {
             assertEquals(ExpectedWarnings.standard(longer), hang * STEP, STEP * 1.5f, "hangs for the warning");
             assertEquals(x, b.position.x, .01f, "committed on the spot");
             assertEquals(y, b.position.y, .01f);
-            assertTrue(level.beetleFx().hard().count() > 0, "the gathering and the line are drawn");
+            assertTrue(level.fx.beetle.hard().count() > 0, "the gathering and the line are drawn");
             assertTrue(harness.sounds.contains("flying_beetle_dive"));
             Rectangle last = new Rectangle();
             int dive = until(level, () -> { if (!b.isRemoved()) b.blastBoundsInto(last); return b.isRemoved(); }, 60);
@@ -280,7 +280,7 @@ class FlyingBeetleTest {
         Level level = level();
         FlyingBeetle b = committed(level);
         until(level, () -> b.state() == FlyingBeetle.State.DIVE, LONG_LIMIT);
-        level.collisionBlocks.add(CollisionBlock.platform(180, 280, 140, 8)); // over the standing hero's head (292, D166)
+        level.ground.collisionBlocks.add(CollisionBlock.platform(180, 280, 140, 8)); // over the standing hero's head (292, D166)
         float[] lowest = {0};
         until(level, () -> { if (!b.isRemoved()) lowest[0] = Math.max(lowest[0], b.centreY()); return b.isRemoved(); }, 60);
         assertTrue(lowest[0] < 280, "it never passes through: " + lowest[0]);
@@ -333,7 +333,7 @@ class FlyingBeetleTest {
 
     /** The fixtures hold no torch: one is laid on the floor beside the stone and picked up the same way. */
     private void pickUpTorch(Level level) {
-        level.objects.add(new Carryable(level, TORCH_ID, Carryable.Kind.TORCH, TORCH_X, FLOOR - CARRY_SIZE));
+        level.objects.add(harness.carryable(level, TORCH_ID, Carryable.Kind.TORCH, TORCH_X, FLOOR - CARRY_SIZE));
         pickUp(level, TORCH_X);
         assertEquals(Carryable.Kind.TORCH.name(), level.player.carriedObject().label().name(), "the torch, not the stone");
     }
@@ -382,7 +382,7 @@ class FlyingBeetleTest {
             assertEquals(FLOOR, b.floorY(), .5f, "it falls and lies on the floor below");
             assertTrue(harness.sounds.contains("bounce"));
             assertFalse(harness.sounds.contains("beetle_pop"), "no burst");
-            assertEquals(0, level.bloodParticles().count(), "no blood");
+            assertEquals(0, level.fx.blood.count(), "no blood");
         }
     }
 
@@ -392,7 +392,7 @@ class FlyingBeetleTest {
             Level level = level();
             FlyingBeetle b = reached(level, state);
             Rectangle body = b.hitboxBounds();
-            Carryable torch = new Carryable(level, TORCH_ID, Carryable.Kind.TORCH, body.x, body.y);
+            Carryable torch = harness.carryable(level, TORCH_ID, Carryable.Kind.TORCH, body.x, body.y);
             level.objects.add(torch);
             torch.release(body.x - 2, body.y + 2, true, true);
             frame(level);
@@ -419,12 +419,12 @@ class FlyingBeetleTest {
             harness.sounds.clear();
             Level level = level();
             FlyingBeetle b = reached(level, state);
-            b.hitBySword(level);
+            b.hitBySword();
             assertTrue(b.isRemoved(), state.toString());
             assertFalse(b.isRemains(), "a burst leaves nothing: " + state);
             assertFalse(alive(level), state.toString());
             assertTrue(harness.sounds.contains("beetle_pop"), state.toString());
-            assertEquals(0, level.bloodParticles().count(), "no blood: " + state);
+            assertEquals(0, level.fx.blood.count(), "no blood: " + state);
         }
     }
 
@@ -437,7 +437,7 @@ class FlyingBeetleTest {
             harness.sounds.clear();
             Level level = level();
             FlyingBeetle b = reached(level, state);
-            level.collisionBlocks.add(CollisionBlock.wall(160, FLOOR - 16, 256, 16));
+            level.ground.collisionBlocks.add(CollisionBlock.wall(160, FLOOR - 16, 256, 16));
             place(level, b.centreX() - 28);
             level.player.position.y -= 16;
             frame(level); // he stands on the step
@@ -485,7 +485,7 @@ class FlyingBeetleTest {
         until(level, b::isRemoved, 60);
         assertFalse(alive(level), "the blast reaches whoever cuts it");
         assertTrue(harness.sounds.contains("beetle_pop"));
-        assertEquals(0, level.bloodParticles().count(), "no blood");
+        assertEquals(0, level.fx.blood.count(), "no blood");
     }
 
     @Test void aStompBeforeItCommitsBurstsItUnderTheHero() {
@@ -585,7 +585,7 @@ class FlyingBeetleTest {
     @Test void killedBesideAStepOrALedgeItFallsToTheFloor() {
         for (boolean platform : new boolean[]{false, true}) {
             Level level = level();
-            level.collisionBlocks.add(platform ? CollisionBlock.platform(192, 308, 32, 16) : CollisionBlock.wall(208, 272, 16, 48));
+            level.ground.collisionBlocks.add(platform ? CollisionBlock.platform(192, 308, 32, 16) : CollisionBlock.wall(208, 272, 16, 48));
             FlyingBeetle b = committed(level);
             framesToArrive(level, b);
             assertTrue(b.hitboxBounds().x < 224, "the arriving body overlaps it sideways (platform " + platform + ")");
@@ -603,7 +603,7 @@ class FlyingBeetleTest {
         Level level = level();
         FlyingBeetle b = committed(level);
         framesToArrive(level, b);
-        level.collisionBlocks.clear();
+        level.ground.collisionBlocks.clear();
         Rectangle box = b.blastBoundsInto(new Rectangle());
         assertEquals(b.targetSurface(), box.y + box.height, .001f);
         assertEquals(BeetleFx.BLAST_HEIGHT, box.height, .01f);
@@ -654,7 +654,7 @@ class FlyingBeetleTest {
         Level level = level();
         FlyingBeetle b = committed(level);
         float fromX = b.centreX(), fromY = b.centreY(), toX = b.targetX(), toY = b.targetY();
-        KimeriaParticleSystem specks = level.beetleFx().hard();
+        KimeriaParticleSystem specks = level.fx.beetle.hard();
         int onLine = 0, round = 0, frames = 0;
         while (b.state() == FlyingBeetle.State.WINDUP && ++frames < LONG_LIMIT) { // the whole wind-up, whatever its length
             frame(level);
@@ -674,7 +674,7 @@ class FlyingBeetleTest {
         }
         assertTrue(onLine > 0, "specks run down the line to the target");
         assertTrue(round > 0, "and gather into it from all round, above it too");
-        assertEquals(0, level.beetleFx().soft().count(), "no flash before the burst");
+        assertEquals(0, level.fx.beetle.soft().count(), "no flash before the burst");
         assertEquals(specks.count(), kinds(specks, KimeriaParticleSystem.KIND_FLAME));
     }
 
@@ -685,7 +685,7 @@ class FlyingBeetleTest {
         level.player.position.set(b.centreX() + FAR_FROM_BURST, FLOOR - 48);
         b.burst();
         assertTrue(alive(level));
-        assertEquals(ScreenShake.BURST_AMPLITUDE_PX, level.fx().shake().currentAmplitude(), 1e-4f);
+        assertEquals(ScreenShake.BURST_AMPLITUDE_PX, level.fx.environment.shake().currentAmplitude(), 1e-4f);
     }
 
     @Test void aLethalBurstStartsNoShake() {
@@ -693,7 +693,7 @@ class FlyingBeetleTest {
         FlyingBeetle b = committed(level);
         until(level, b::isRemoved, LONG_LIMIT);
         assertFalse(alive(level));
-        assertFalse(level.fx().shake().running(), "the death beat is the feedback");
+        assertFalse(level.fx.environment.shake().running(), "the death beat is the feedback");
     }
 
     private static int kinds(KimeriaParticleSystem system, int kind) {
@@ -736,7 +736,7 @@ class FlyingBeetleTest {
         Rectangle hero = level.player.hitboxBoundsInto(new Rectangle());
         assertFalse(FlyingBeetle.reaches(hero, b.centreX(), b.centreY(), b.centreY() + BeetleFx.BLAST_AIR_HALF_HEIGHT),
             "outside the oval: " + hero + " from " + b.centreX() + ", " + b.centreY());
-        b.hitBySword(level);
+        b.hitBySword();
         assertFalse(alive(level), "melee is punished (D145)");
     }
 

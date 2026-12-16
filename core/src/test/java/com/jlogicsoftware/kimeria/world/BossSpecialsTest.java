@@ -372,7 +372,7 @@ class BossSpecialsTest {
 
     @Test void aBlowThatMissesShakesTheScreen() {
         blowEnds(BOSS_ROOM_X + 300 - 80, FLOOR);
-        assertTrue(level.bossFx().soft().count() > 0, "the flash");
+        assertTrue(level.fx.boss.soft().count() > 0, "the flash");
         frames(1);
         Vector2 shake = level.cameraShakeOffset(new Rectangle(BOSS_ROOM_X - 96, 0, 640, 360));
         assertNotEquals(Vector2.Zero, shake);
@@ -476,7 +476,7 @@ class BossSpecialsTest {
         assertEquals(Boss.State.ROOTS, chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 240, FLOOR));
         boss.hitByFireball();
         Rectangle body = boss.hitboxBounds();
-        Fireball second = new Fireball(level, body.x - Fireball.BODY_SIZE, body.y, true);
+        Fireball second = harness.fireball(level, body.x - Fireball.BODY_SIZE, body.y, true);
         level.objects.add(second);
         second.update(STEP);
         assertTrue(second.isRemoved());
@@ -549,7 +549,7 @@ class BossSpecialsTest {
         harness.sounds.clear();
         framesWhile(() -> attacks().kind() != BossAttacks.Kind.NONE, 120);
         assertEquals(1, count("boss_blow"));
-        assertTrue(level.bossFx().soft().count() > 0, "the flash");
+        assertTrue(level.fx.boss.soft().count() > 0, "the flash");
         assertFalse(hit());
     }
 
@@ -563,7 +563,7 @@ class BossSpecialsTest {
         assertEquals(Boss.MAX_ENERGY, rebuilt.energy());
         assertEquals(BossAttacks.Kind.NONE, rebuilt.attacks().kind());
         assertFalse(rebuilt.specialReady());
-        assertEquals(0, level.bossFx().hard().count());
+        assertEquals(0, level.fx.boss.hard().count());
         boss = rebuilt;
         frames(600);
         assertEquals(Boss.State.THRONE, boss.getState(), "a respawned hero meets a sleeping boss");

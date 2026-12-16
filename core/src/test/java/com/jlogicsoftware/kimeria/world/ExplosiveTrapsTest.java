@@ -119,7 +119,7 @@ class ExplosiveTrapsTest {
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
     private float bodyLeft(Level level) { return level.player.hitboxBounds().x; }
     private float bodyRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
-    private boolean alive(Level level) { return !level.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
+    private boolean alive(Level level) { return !level.ground.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
     /** Stands the hero (body right edge at {@code right}) on the floor, still, facing right. */
     private void place(Level level, float right) {
         level.player.position.set(right - HeroBody.RIGHT, 272);
@@ -434,7 +434,7 @@ class ExplosiveTrapsTest {
             Carryable stone = stone(level);
             assertFalse(stone.isRemoved(), "the stone was not consumed by the hit");
             assertTrue(stone.available(), "it lies at rest again, D39: it can be picked up and thrown once more");
-            assertTrue(level.currentRoomBounds().contains(stone.bounds()));
+            assertTrue(level.ground.bounds().contains(stone.bounds()));
         }
         assertTrue(hits >= 5, "stones thrown from the right range reach the stump (found " + hits + " distances)");
     }
@@ -610,9 +610,7 @@ class ExplosiveTrapsTest {
         assertTrue(before.isSpent());
         level.enterNextRoom(new Player(assets, game, 0, 0));
         assertEquals(0, level.objects.stream().filter(ExplosiveTrap.class::isInstance).count(), "room two has none");
-        var room = Level.class.getDeclaredField("currentRoom");
-        room.setAccessible(true);
-        room.setInt(level, 0);
+        level.memory.room = 0;
         level.resetCurrentRoom(new Player(assets, game, 0, 0));
         settle(level, 2);
         assertEquals(ExplosiveTrap.Phase.SPENT, stump(level).phase(), "back in room one it is still charred and harmless");
@@ -628,9 +626,7 @@ class ExplosiveTrapsTest {
         settle(level, 20);
         float remaining = stump(level).warningRemaining();
         level.enterNextRoom(new Player(assets, game, 0, 0));
-        var room = Level.class.getDeclaredField("currentRoom");
-        room.setAccessible(true);
-        room.setInt(level, 0);
+        level.memory.room = 0;
         level.resetCurrentRoom(new Player(assets, game, 0, 0));
         assertEquals(ExplosiveTrap.Phase.WINDUP, stump(level).phase());
         assertEquals(remaining, stump(level).warningRemaining(), 1e-6f);

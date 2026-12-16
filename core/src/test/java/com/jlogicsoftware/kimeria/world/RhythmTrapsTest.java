@@ -118,7 +118,7 @@ class RhythmTrapsTest {
     private void retry(Level level) { level.resetCurrentRoom(new Player(assets, game, 0, 0)); }
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
     private void run(Level level, float seconds) { settle(level, Math.round(seconds * 60)); }
-    private boolean alive(Level level) { return !level.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
+    private boolean alive(Level level) { return !level.ground.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
     private float bodyLeft(Level level) { return level.player.hitboxBounds().x; }
 
     private Puffball puffball(Level level) {
@@ -178,7 +178,7 @@ class RhythmTrapsTest {
         assertEquals(0f, p.cycleTime(), 0f, "a room starts at the authored phase");
         assertEquals(Puffball.Phase.CALM, p.currentPhase());
         assertEquals(4.5f, vine(room(VINE)).period(), 0f);
-        assertEquals(1, room(LOG).fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).count());
+        assertEquals(1, room(LOG).ground.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).count());
     }
 
     @Test void theSwellTellIsTheSharedWarningAndTheAssistLengthensIt() {
@@ -451,7 +451,7 @@ class RhythmTrapsTest {
     // -- rotten log --
 
     private FallingPlatform log(Level level) {
-        return level.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).findFirst().orElseThrow();
+        return level.ground.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).findFirst().orElseThrow();
     }
 
     @Test void theRottenLogIsTheOnlyFallingPlatformLookAndFallsAfterTheSharedWarning() {
@@ -486,7 +486,7 @@ class RhythmTrapsTest {
             assertTrue(SHIPPED_ALLOWANCE.get(name).containsAll(used), name + " uses " + used + ", allowed " + SHIPPED_ALLOWANCE.get(name));
             // Loading runs the strict validation of every trap in the map (rhythm, room, entrance, exit, checkpoints).
             Level level = new Level(assets, game, new Player(assets, game, 0, 0), name, Rectangle::new);
-            if (!name.equals("forest-1")) assertTrue(level.fallingPlatforms.stream().allMatch(f -> f.skin() == FallingPlatform.Skin.LOG), name);
+            if (!name.equals("forest-1")) assertTrue(level.ground.fallingPlatforms.stream().allMatch(f -> f.skin() == FallingPlatform.Skin.LOG), name);
         }
     }
 

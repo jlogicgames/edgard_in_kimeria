@@ -352,7 +352,7 @@ class OwlTest {
         assertFalse(alive(level), "it does not miss, though he ran on");
         assertEquals(DIVE, t, STEP * 3, "0.35 s from the leap to the hit");
         assertTrue(harness.sounds.contains("owl_dive"));
-        assertTrue(level.owlFx().hard().count() > 0, "feathers");
+        assertTrue(level.fx.owl.hard().count() > 0, "feathers");
     }
 
     @Test void theDiveIsNotScaledByTheAssistAndTheLidsAreItsWarning() throws Exception {
@@ -495,7 +495,7 @@ class OwlTest {
             place(level, 100);
             if (how == 0) o.collidedWithActor(true);
             else if (how == 1) o.hitByFire();
-            else o.hitBySword(level);
+            else o.hitBySword();
             assertTrue(o.isDefeated(), "kill " + how);
             frames(level, 120);
             assertTrue(o.isRemains(), "it fell to the floor and lies there");
