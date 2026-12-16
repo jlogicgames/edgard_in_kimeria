@@ -24,6 +24,8 @@ import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.enemy.YellowMob;
+import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
+import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
@@ -637,6 +639,240 @@ class RemainsTest {
                 assertTrue(drawn.left >= frame.x - 12 && drawn.right <= frame.x + frame.width + 12 && drawn.top >= frame.y - 12, name + " at " + a + ": within its frame grown by 12 px");
             }
         }
+    }
+
+    // ---- a body over an edge (#1055, the review of PR 1074) ----------------------------------------------------------------
+
+    /** Where the test floors lie, clear of every test map's own things. */
+    private static final float LEDGE = 200;
+    /**
+     * The most (px) a body may be farther from its floor than at rest, up to the peak of one push and up to the cap, and the most it may dig into it: measured 1.22
+     * (a snail's shell held by its last px), 2.41 and 0.52. The most its picture may move up or down in a frame: 2.75 measured, the owl's wide wing at the fastest.
+     */
+    private static final float OFF_FLOOR = 1.3f, OFF_FLOOR_AT_CAP = 2.5f, IN_FLOOR = .6f, MAX_STEP = 2.9f, ONE_PUSH_DEGREES = 25;
+
+    private static boolean sways(Case c) { return !Set.of("wolf-test", "redmob-test", "yellowmob-test").contains(c.map()); }
+
+    /** A body of the case in a room whose only floors are the hero's, far away, and what {@code floors} adds round the body's box; it falls onto them and lies. */
+    private RemainsEnemy<?> bodyOn(Case c, Level level, boolean right, java.util.function.Consumer<Rectangle> floors) {
+        RemainsEnemy<?> body = (RemainsEnemy<?>) c.find().apply(level);
+        body.facingRight = right;
+        body(c, level);
+        body.facingRight = right;
+        level.ground.collisionBlocks.clear();
+        level.ground.escalators.clear();
+        level.ground.collisionBlocks.add(CollisionBlock.plain(level.player.position.x - 64, 320, 160, 32));
+        body.position.y += LEDGE - 30 - body.floorY();   // over the 24 px from which a one-way platform catches a body at rest
+        body.velocity.setZero();
+        floors.accept(body.remainsInto(new Rectangle()));
+        frames(level, SETTLE_FRAMES);
+        assertFalse(body.isRemoved(), c.map() + ": it lies on the test floor");
+        return body;
+    }
+
+    /** The swing of a body put at {@code degrees}, drawn. */
+    private static DrawnPixels drawnAt(Case c, RemainsEnemy<?> body, float degrees) throws ReflectiveOperationException {
+        var swing = RemainsEnemy.class.getDeclaredField("swing");
+        var angle = Sway.class.getDeclaredField("angle");
+        swing.setAccessible(true);
+        angle.setAccessible(true);
+        angle.setFloat(swing.get(body), degrees);
+        DrawLog log = new DrawLog();
+        body.render(log);
+        return new DrawnPixels(log, c.frameWidth(), c.frameHeight());
+    }
+
+    /** At every angle up to the cap the part of the body between {@code from} and {@code to} stays as near its floor as at rest, within the bounds above. */
+    private static void assertRests(Case c, RemainsEnemy<?> body, float from, float to, String label) throws ReflectiveOperationException {
+        float rest = Math.max(0, drawnAt(c, body, 0).offFloor(body.floorY(), from, to));
+        for (float a = -Sway.MAX_DEGREES; a <= Sway.MAX_DEGREES; a += 4) {
+            float off = drawnAt(c, body, a).offFloor(body.floorY(), from, to);
+            assertTrue(off - rest <= (Math.abs(a) <= ONE_PUSH_DEGREES ? OFF_FLOOR : OFF_FLOOR_AT_CAP), label + " at " + a + " degrees: " + off + " px over its floor, " + rest + " at rest");
+            assertTrue(-off <= IN_FLOOR, label + " at " + a + " degrees: " + -off + " px in its floor");
+        }
+    }
+
+    /** The fault of the review: a body leaning towards the pit it hangs over stayed up on the corner that had nothing under it, up to 12 px in the air. */
+    @Test void aBodyOverAnEdgeRollsOnThePartItsFloorHolds() throws ReflectiveOperationException {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue()))
+            for (boolean right : new boolean[]{true, false}) for (boolean pitRight : new boolean[]{true, false}) for (float held = 1; held <= 25; held += 4) {
+                Case c = entry.getValue();
+                Level level = harness.roomOf(c.map(), 0);
+                float[] edge = new float[1];
+                float share = held;
+                RemainsEnemy<?> body = bodyOn(c, level, right, box -> {
+                    edge[0] = pitRight ? box.x + Math.min(share, box.width) : box.x + box.width - Math.min(share, box.width);
+                    level.ground.collisionBlocks.add(CollisionBlock.plain(pitRight ? edge[0] - 160 : edge[0], LEDGE, 160, 32));
+                });
+                assertEquals(LEDGE, body.floorY(), .01f);
+                assertRests(c, body, pitRight ? -10_000 : edge[0], pitRight ? edge[0] : 10_000,
+                    entry.getKey() + " facing " + (right ? "right" : "left") + ", the pit " + (pitRight ? "right" : "left") + ", held by " + held + " px");
+            }
+    }
+
+    /** On a one-way platform narrower than the body, and on one in two pieces that join. */
+    @Test void aBodyOnANarrowPlatformRollsOnIt() throws ReflectiveOperationException {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue()))
+            for (boolean right : new boolean[]{true, false}) for (float at = -4; at <= 20; at += 6) {
+                Case c = entry.getValue();
+                Level level = harness.roomOf(c.map(), 0);
+                float[] from = new float[1];
+                float offset = at;
+                RemainsEnemy<?> body = bodyOn(c, level, right, box -> {
+                    from[0] = box.x + Math.min(offset, box.width - 2);
+                    level.ground.collisionBlocks.add(CollisionBlock.platform(from[0] + 4, LEDGE, 4, 8));
+                    level.ground.collisionBlocks.add(CollisionBlock.platform(from[0], LEDGE, 4, 8));
+                });
+                assertRests(c, body, from[0], from[0] + 8, entry.getKey() + " facing " + (right ? "right" : "left") + ", a platform 8 px wide at " + at);
+            }
+    }
+
+    /** On a lift, up and down, and on one that slides away under it: the edge is the lift's own, where it is now. */
+    @Test void aBodyOverTheEdgeOfALiftRollsOnIt() throws ReflectiveOperationException {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue())) for (boolean vertical : new boolean[]{true, false}) {
+            Case c = entry.getValue();
+            Level level = harness.roomOf(c.map(), 0);
+            Escalator[] lift = new Escalator[1];
+            RemainsEnemy<?> body = bodyOn(c, level, true, box -> {
+                lift[0] = new Escalator(harness.assets(), box.x + box.width / 2 - 32, LEDGE, 32, 16, vertical, vertical ? 2 : 0, 2, "", true);
+                level.ground.escalators.add(lift[0]);
+                level.objects.add(lift[0]);
+            });
+            for (int f = 0; f < SETTLE_FRAMES; f++) {
+                drawnAt(c, body, 0);
+                frames(level, 1);
+                if (body.currentEscalator() == null || f % 6 != 0) continue;
+                // Both are drawn after the update; the lift may have moved on by one frame after it carried the body.
+                assertRests(c, body, lift[0].getX(), lift[0].getX() + lift[0].getWidth(), entry.getKey() + " on a lift, " + (vertical ? "up and down" : "sideways") + ", frame " + f);
+            }
+        }
+    }
+
+    /** A floor that shrank under a lying body (a lift that left, a platform that broke off) counts at the next push. */
+    @Test void aPushLooksAtTheFloorAnew() throws ReflectiveOperationException {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue())) {
+            Case c = entry.getValue();
+            Level level = harness.roomOf(c.map(), 0);
+            RemainsEnemy<?> body = bodyOn(c, level, true, box -> level.ground.collisionBlocks.add(CollisionBlock.plain(box.x - 80, LEDGE, 200, 32)));
+            Rectangle box = body.remainsInto(new Rectangle());
+            float edge = box.x + 5;
+            level.ground.collisionBlocks.remove(level.ground.collisionBlocks.size() - 1);
+            level.ground.collisionBlocks.add(CollisionBlock.plain(edge - 160, LEDGE, 160, 32));
+            Bat passer = passer(level, box);
+            for (int f = 0; f < 30; f++) stepWith(level, body, passer, box.x + box.width / 2 - 8);
+            assertRests(c, body, -10_000, edge, entry.getKey() + " on a floor that broke off");
+        }
+    }
+
+    /** A kill starts the body still, whatever the swing was: the boss's flying beetle is the same object at every summons. */
+    @Test void aKillStartsTheBodyStill() throws ReflectiveOperationException {
+        var swing = RemainsEnemy.class.getDeclaredField("swing");
+        swing.setAccessible(true);
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) {
+            Level level = harness.roomOf(entry.getValue().map(), 0);
+            RemainsEnemy<?> monster = (RemainsEnemy<?>) entry.getValue().find().apply(level);
+            ((Sway) swing.get(monster)).push(1);
+            ((Sway) swing.get(monster)).update(STEP);
+            level.player.position.set(32, level.player.position.y);
+            monster.collidedWithActor(true);
+            assertEquals(0, monster.rockAngle(), 0f, entry.getKey());
+        }
+    }
+
+    /** No jump: wherever the edge is, also just under a corner, and when the body lands on it in mid swing, the picture never moves up or down by more than a swing does. */
+    @Test void aSwayingBodyOverAnEdgeNeverJumps() throws ReflectiveOperationException {
+        var swingField = RemainsEnemy.class.getDeclaredField("swing");
+        swingField.setAccessible(true);
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue()))
+            for (boolean right : new boolean[]{true, false}) for (float held = 1; held <= 25; held += 2) for (float push : new float[]{1, -1}) for (float falls : new float[]{0, 6, 24}) {
+                Case c = entry.getValue();
+                Level level = harness.roomOf(c.map(), 0);
+                float share = held;
+                RemainsEnemy<?> body = bodyOn(c, level, right, box -> level.ground.collisionBlocks.add(
+                    CollisionBlock.plain(box.x + Math.min(share, box.width) - 160, LEDGE, 160, 32)));
+                body.position.y -= falls;   // 6 px: it lands at the first peak
+                ((Sway) swingField.get(body)).push(push);
+                DrawLog log = new DrawLog();
+                body.render(log);
+                float was = lift(log, c, body);
+                for (int f = 0; f < 240; f++) {
+                    frames(level, 1);
+                    body.render(log);
+                    float now = lift(log, c, body);
+                    assertTrue(Math.abs(now - was) <= MAX_STEP, entry.getKey() + " facing " + (right ? "right" : "left") + " held by " + held + " pushed " + push + " falling " + falls + " px"
+                        + ", frame " + f + ": lifted from " + was + " to " + now);
+                    was = now;
+                }
+                assertEquals(0, body.rockAngle(), 0f);
+                assertEquals(0, was, 0f, "back at rest exactly where it lay");
+            }
+    }
+
+    /** How far the picture is drawn above where the body is: the pivot, the point that does not turn, is the middle of the turn at the floor line. */
+    private static float lift(DrawLog log, Case c, RemainsEnemy<?> body) {
+        double a = Math.toRadians(body.rockAngle());
+        var m = log.lastPlace;
+        // The pivot p (frame px) goes to its own x: solve from the mirrored or plain turn about (p, floor).
+        float side = Math.signum(m.m00), floor = body.floorY() - body.position.y;
+        float middle = body instanceof Bat ? 8 : pivot(body);
+        float y = m.m10 * middle + m.m11 * floor + m.m12;
+        assertEquals(Math.cos(a), m.m00 * side, .001, c.map());
+        return body.floorY() - y;
+    }
+
+    private static float pivot(RemainsEnemy<?> body) {
+        try {
+            var field = body.getClass().getDeclaredField("PIVOT_X");
+            field.setAccessible(true);
+            return ((Number) field.get(null)).floatValue();
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+
+    /** A monster's every arrival pushes the body again, and neither the hero nor a monster hides the other's (the review's faults 16 and 29). */
+    @Test void theHeroAndMonstersPushABodyApartAndAtEveryArrival() {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue())) {
+            Case c = entry.getValue();
+            Level level = harness.roomOf(c.map(), 0);
+            RemainsEnemy<?> body = (RemainsEnemy<?>) body(c, level);
+            for (var o : List.copyOf(level.objects)) if (o instanceof Enemy<?> e && e != body) level.objects.remove(o);
+            frames(level, SETTLE_FRAMES);
+            Rectangle box = body.remainsInto(new Rectangle());
+            Bat passer = passer(level, box);
+            float far = passer.position.x + 2000, near = passer.position.x;
+            for (int arrival = 0; arrival < 3; arrival++) {
+                assertTrue(stepWith(level, body, passer, near) > 3, entry.getKey() + ", arrival " + arrival + ": the monster pushes it");
+                assertTrue(stepWith(level, body, passer, near) < 5.5f, entry.getKey() + ": once while it stays");
+                while (body.rockAngle() != 0) stepWith(level, body, passer, far);
+            }
+            for (boolean heroFirst : new boolean[]{true, false}) {
+                float hero = box.x + box.width / 2 - HeroBody.CENTRE, away = level.player.position.x, floor = level.player.position.y;
+                if (heroFirst) level.player.position.x = hero;
+                stepWith(level, body, passer, heroFirst ? far : near);
+                for (int f = 0; f < 240; f++) { if (heroFirst) level.player.position.set(hero, floor); stepWith(level, body, passer, heroFirst ? far : near); }
+                assertEquals(0, body.rockAngle(), 0f, entry.getKey() + ": still, though one passer stays");
+                level.player.position.set(hero, floor);
+                stepWith(level, body, passer, near);
+                assertNotEquals(0, body.rockAngle(), entry.getKey() + ": the other's arrival pushes it, the hero first: " + heroFirst);
+                level.player.position.set(away, floor);
+                for (int f = 0; f < 240; f++) stepWith(level, body, passer, far);
+            }
+        }
+    }
+
+    private Bat passer(Level level, Rectangle box) {
+        Bat bat = new Bat(harness.assets(), harness.game(), box.x + box.width / 2 - 8, box.y + box.height - 16, 16, 16, false, 0, 1);
+        bat.setPlayer(level.player);
+        level.objects.add(bat);
+        return bat;
+    }
+
+    /** One frame with the bat held at {@code x}, moving right; how far the body's swing went in it. */
+    private float stepWith(Level level, RemainsEnemy<?> body, Bat passer, float x) {
+        float before = body.rockAngle(), y = body.floorY() - 16;
+        passer.position.set(x, y);
+        passer.velocity.set(60, 0);
+        body.update(STEP);
+        return body.rockAngle() - before;
     }
 
     @Test void aFlyingBatRocksABodyItPasses() {

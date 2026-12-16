@@ -118,8 +118,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private static final float PIT_CHIP_FALL = 64;
     /** The pivot, in the 40x32 frame facing right: the middle of the bottom row of the upturned body. */
     private static final float PIVOT_X = 19;
-    /** The low corners of the lying body: x from the pivot, height above its floor line (RemainsTest measures them). */
-    private static final float[] CORNERS = {-19, 0, 10, 0};
+    /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
+    private static final float[] CORNERS = {-19, 0, 10, 0, 11, 1};
 
     static final String NOTICE_SOUND = "flying_beetle_notice", WINDUP_SOUND = "flying_beetle_windup",
         WINDUP_LONG_SOUND = "flying_beetle_windup_long", DIVE_SOUND = "flying_beetle_dive";
@@ -176,9 +176,9 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         velocity.setZero();
         setOnGround(false);
         setCurrentEscalator(null);
-        swing.reset();
+        startRemains();
         deadClock = 0;
-        poofDone = heroNear = moverNear = false;
+        poofDone = false;
         enter(State.ARRIVE);
         aimHover();
         facingRight = hoverX > position.x;

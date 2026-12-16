@@ -138,8 +138,8 @@ public final class Decor extends Entity {
     private final Sway sway;
     private final boolean leans;
     private final Affine2 lean = new Affine2();
-    /** An actor is moving through the flower this frame; one was on the frame before. */
-    private boolean touched, wasTouched;
+    /** The hero, or a monster, is moving through the flower this frame, and was on the frame before: apart, so neither hides the other. */
+    private boolean heroIn, heroWasIn, monsterIn, monsterWasIn;
 
     public Decor(Assets assets, String kind, float x, float y, float w, float h, boolean mirror) {
         super(x, y, w, h);
@@ -170,25 +170,37 @@ public final class Decor extends Entity {
     }
 
     /**
-     * Told of every actor near, every frame. Starts the brush, or pushes the flower, when the body box overlaps the kind's visible body (the rectangle inset by the kind's own left,
+     * Told of the hero, every frame. Starts the brush, or pushes the flower, when the body box overlaps the kind's visible body (the rectangle inset by the kind's own left,
      * right and top insets, {@link #BODY_INSET_LEFT} and the like for the bush, {@link #FLOWERS_INSET_LEFT} and the like for the
      * flowers and {@link #FLOWER_ONE_INSET_LEFT} and the like for the single flowers; the bottom is the floor) and the
      * hero moves horizontally ({@code heroVelocityX}, px/s); the sprite leans the way the hero is heading. Touching
      * edges do not count. The bush does nothing while playing; a flower is pushed once per arrival, also while it still sways.
      */
     public void notice(Rectangle heroBody, float heroVelocityX) {
-        if (!brushes || Math.abs(heroVelocityX) < MIN_SPEED) return;
-        if (heroBody.x >= position.x + size.x - insetRight || heroBody.x + heroBody.width <= position.x + insetLeft
-            || heroBody.y >= position.y + size.y || heroBody.y + heroBody.height <= position.y + insetTop) return;
-        if (sway != null) {
-            if (!touched && !wasTouched) sway.push(Math.signum(heroVelocityX));
-            touched = true;
-            return;
-        }
+        if (!touches(heroBody, heroVelocityX)) return;
+        brush(heroVelocityX, heroIn || heroWasIn);
+        heroIn = true;
+    }
+
+    /** As {@link #notice} for every monster and the boss (D119): the hero in the flower does not keep one from pushing it, nor the other way round. */
+    public void noticeMonster(Rectangle body, float velocityX) {
+        if (!touches(body, velocityX)) return;
+        brush(velocityX, monsterIn || monsterWasIn);
+        monsterIn = true;
+    }
+
+    private boolean touches(Rectangle body, float velocityX) {
+        return brushes && Math.abs(velocityX) >= MIN_SPEED
+            && body.x < position.x + size.x - insetRight && body.x + body.width > position.x + insetLeft
+            && body.y < position.y + size.y && body.y + body.height > position.y + insetTop;
+    }
+
+    private void brush(float velocityX, boolean alreadyIn) {
+        if (sway != null) { if (!alreadyIn) sway.push(Math.signum(velocityX)); return; }
         if (playing) return;
         playing = true;
         elapsed = 0f;
-        leanLeft = heroVelocityX < 0;
+        leanLeft = velocityX < 0;
     }
 
     /** True while it moves: the brush plays, or the flower sways. */
@@ -212,8 +224,9 @@ public final class Decor extends Entity {
     @Override
     public void update(float dt) {
         if (sway != null) {
-            wasTouched = touched;
-            touched = false;
+            heroWasIn = heroIn;
+            monsterWasIn = monsterIn;
+            heroIn = monsterIn = false;
             sway.update(dt);
             return;
         }

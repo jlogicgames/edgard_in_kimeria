@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -23,6 +22,7 @@ public final class DrawnPixels {
     private static final Map<String, BufferedImage> SHEETS = new HashMap<>();
     /** The edges of every opaque pixel's corners in the world. */
     public final float left, right, top, bottom;
+    private static final int SAMPLES = 4;
     private final boolean[][] mask;
     private final Affine2 place;
 
@@ -52,41 +52,19 @@ public final class DrawnPixels {
     }
 
     /**
-     * Whether every piece of the frame (pixels that touch at a side or a corner) still shows as one piece at {@code scale} screen px per world px with
-     * nearest sampling, as the game shows it. A break thinner than one world px is none: two pixels that meet at a corner only can miss each other by
-     * one sample, finer than any pixel of the drawing; a petal that comes loose leaves a gap of a whole pixel.
+     * How far (px) the drawing is from a floor at {@code floor} whose top runs from {@code from} to {@code to}: the shortest way from any of its pixels to
+     * that top, 0 when it touches; less than 0, how deep it is under it.
      */
-    public boolean holdsTogether(int scale) {
-        int margin = 2, w = (int) Math.ceil((right - left + 2 * margin) * scale), h = (int) Math.ceil((bottom - top + 2 * margin) * scale);
-        int[][] pieces = new int[mask.length][mask[0].length];
-        int count = label(mask, 1, pieces);
-        Affine2 back = new Affine2(place).inv();
-        for (int piece = 1; piece <= count; piece++) {
-            boolean[][] seen = new boolean[h][w];
-            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
-                float wx = left - margin + (x + .5f) / scale, wy = top - margin + (y + .5f) / scale;
-                int px = (int) Math.floor(back.m00 * wx + back.m01 * wy + back.m02), py = (int) Math.floor(back.m10 * wx + back.m11 * wy + back.m12);
-                seen[y][x] = py >= 0 && py < mask.length && px >= 0 && px < mask[0].length && pieces[py][px] == piece;
+    public float offFloor(float floor, float from, float to) {
+        float nearest = Float.MAX_VALUE, deepest = 0;
+        for (int y = 0; y < mask.length; y++) for (int x = 0; x < mask[0].length; x++) if (mask[y][x])
+            for (int i = 0; i <= SAMPLES; i++) for (int j = 0; j <= SAMPLES; j++) {
+                float cx = x + i / (float) SAMPLES, cy = y + j / (float) SAMPLES;
+                float wx = place.m00 * cx + place.m01 * cy + place.m02, wy = place.m10 * cx + place.m11 * cy + place.m12;
+                float aside = Math.max(0, Math.max(from - wx, wx - to));
+                if (aside == 0) deepest = Math.max(deepest, wy - floor);
+                nearest = Math.min(nearest, (float) Math.hypot(aside, floor - wy));
             }
-            if (label(seen, scale, new int[h][w]) != 1) return false;   // neighbours up to a gap of scale - 1 samples
-        }
-        return true;
-    }
-
-    /** Numbers the pieces of {@code picture} from 1 into {@code out}, pixels up to {@code reach} apart being neighbours; returns how many. */
-    private static int label(boolean[][] picture, int reach, int[][] out) {
-        int count = 0, h = picture.length, w = picture[0].length;
-        ArrayDeque<int[]> queue = new ArrayDeque<>();
-        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (picture[y][x] && out[y][x] == 0) {
-            out[y][x] = ++count;
-            queue.add(new int[]{x, y});
-            while (!queue.isEmpty()) {
-                int[] at = queue.poll();
-                for (int ny = Math.max(0, at[1] - reach); ny <= Math.min(h - 1, at[1] + reach); ny++)
-                    for (int nx = Math.max(0, at[0] - reach); nx <= Math.min(w - 1, at[0] + reach); nx++)
-                        if (picture[ny][nx] && out[ny][nx] == 0) { out[ny][nx] = count; queue.add(new int[]{nx, ny}); }
-            }
-        }
-        return count;
+        return deepest > 0 ? -deepest : nearest;
     }
 }

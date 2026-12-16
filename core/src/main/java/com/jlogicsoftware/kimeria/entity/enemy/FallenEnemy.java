@@ -64,8 +64,7 @@ public abstract class FallenEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     protected void setDefeated() {
         setState(deathState);
         body = Body.LYING;
-        heroNear = moverNear = false;
-        swing.reset();
+        startRemains();
         twitchClock = TWITCH_SECONDS;
         velocity.setZero();
         setOnGround(false);

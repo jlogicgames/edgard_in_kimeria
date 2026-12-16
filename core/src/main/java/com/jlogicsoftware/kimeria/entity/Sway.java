@@ -44,14 +44,32 @@ public final class Sway {
     }
 
     /**
-     * How far (px) a thing swung now must be lifted so that it rolls on its lowest corner: none under the floor, none above it.
-     * {@code corners}: the low corners of the drawing, pairs of x from the pivot and height above the floor line; {@code side} is -1 when the
-     * drawing is mirrored about the pivot, else 1.
+     * How far (px) a thing swung now must be lifted (under 0: lowered) so that the part of it over its support keeps the height it has at rest: it rolls
+     * on the lowest point there, and what hangs over an edge may hang below it. {@code corners}: the low corners of the drawing from left to right, pairs
+     * of x from the pivot and height above the floor line (a tip that rises steeper than 45 degrees is left out, or an edge under it would throw the body about); {@code side} is -1 when the drawing is mirrored about the pivot, else 1; {@code left} and
+     * {@code right}: where the support begins and ends, from the pivot. The result changes smoothly with the angle and with both ends.
      */
-    public float lift(float[] corners, float side) {
-        float sin = MathUtils.sinDeg(angle), cos = MathUtils.cosDeg(angle), lift = 0;
-        for (int i = 0; i < corners.length; i += TWO) lift = Math.max(lift, corners[i] * side * sin - corners[i + 1] * cos);
-        return lift;
+    public float lift(float[] corners, float side, float left, float right) {
+        if (angle == 0 || corners.length == 0) return 0;
+        return sink(corners, side, left, right, MathUtils.sinDeg(angle), MathUtils.cosDeg(angle)) - sink(corners, side, left, right, 0, 1);
+    }
+
+    /** How far the line through the corners, turned, reaches under the floor line between {@code left} and {@code right}; the nearest end of it when it has nothing there. */
+    private static float sink(float[] corners, float side, float left, float right, float sin, float cos) {
+        int last = corners.length - TWO;
+        float first = corners[0] * side * cos + corners[1] * sin, end = corners[last] * side * cos + corners[last + 1] * sin;
+        float low = Math.min(first, end), high = Math.max(first, end);
+        float from = MathUtils.clamp(left, low, high), to = MathUtils.clamp(right, low, high), deepest = -Float.MAX_VALUE;
+        for (int i = 0; i < last; i += TWO) {
+            float ax = corners[i] * side * cos + corners[i + 1] * sin, ay = corners[i] * side * sin - corners[i + 1] * cos;
+            float bx = corners[i + TWO] * side * cos + corners[i + TWO + 1] * sin, by = corners[i + TWO] * side * sin - corners[i + TWO + 1] * cos;
+            float start = Math.max(from, Math.min(ax, bx)), stop = Math.min(to, Math.max(ax, bx));
+            if (start > stop) continue;
+            // The line is straight, so its deepest point here is an end of this stretch: the corner itself, to the bit, unless the floor ends before it.
+            float at = by > ay == bx > ax ? stop : start;
+            deepest = Math.max(deepest, at == ax ? ay : at == bx ? by : ay + (by - ay) * (at - ax) / (bx - ax));
+        }
+        return deepest;
     }
 
     public void reset() { angle = speed = 0; }

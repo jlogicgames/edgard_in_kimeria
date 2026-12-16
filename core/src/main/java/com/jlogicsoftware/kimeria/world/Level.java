@@ -1165,7 +1165,7 @@ public class Level implements WorldObject {
             if (hero) d.notice(heroBodyScratch, player.velocity.x);
             // D119: a bush and a flower sway for every actor moving through them (monsters, the boss), not only the hero.
             if (d.brushes()) for (int o = 0; o < objects.size(); o++)
-                if (objects.get(o) instanceof Enemy<?> e && !e.isDefeated() && !e.isRemoved()) d.notice(e.hitboxBoundsInto(actorBodyScratch), e.velocity.x);
+                if (objects.get(o) instanceof Enemy<?> e && !e.isDefeated() && !e.isRemoved()) d.noticeMonster(e.hitboxBoundsInto(actorBodyScratch), e.velocity.x);
             d.update(dt);
         }
     }

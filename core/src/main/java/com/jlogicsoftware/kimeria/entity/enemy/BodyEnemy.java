@@ -82,8 +82,8 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     /** Sets the body up at the kill; the monster enters its dead state first. */
     protected final void startBody() {
         pendingRemoval = true;
-        poofDone = heroNear = moverNear = false;
-        swing.reset();
+        poofDone = false;
+        startRemains();
         deadClock = 0;
         velocity.setZero();
     }

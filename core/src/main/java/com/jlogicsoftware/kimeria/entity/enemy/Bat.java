@@ -24,7 +24,7 @@ public class Bat extends FallenEnemy<Bat.State> {
     private static final float[][] CHIPS = {{.165f, .078f, .094f}, {.973f, .016f, .251f}, {.424f, 0, .078f}, {.298f, .165f, .188f}};
 
     /** The low corners of the lying body: x from its middle, height above its floor line (bat.grid `dead`; RemainsTest measures them). */
-    private static final float[] CORNERS = {-8, 0, 7, 0};
+    private static final float[] CORNERS = {-8, 0, 7, 0, 8, 1};
 
     public final boolean isVertical;
     private final TextureRegion deadFrame;

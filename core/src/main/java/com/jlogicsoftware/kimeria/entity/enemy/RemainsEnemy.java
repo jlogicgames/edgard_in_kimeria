@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.entity.enemy;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
@@ -26,15 +27,22 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     /** A hero falls onto the body when its feet were this close above the body's top on the previous frame (as a stomp). */
     private static final float LANDING_TOLERANCE = 2;
     private static final int SIDES = 2;
+    /** How far (px) from its middle a body's drawing can need support, and how fast (px/s) it takes up a new one: an edge or a lift never makes it jump. */
+    private static final float REACH = 32, SETTLE_SPEED = 240;
     /** D101: shared by every monster's body; the rocking is silent. */
     public static final String CRUMBLE_SOUND = "remains_crumble", BURN_SOUND = "remains_burn";
 
     /** The body's swing (D101). */
     protected final Sway swing = new Sway();
     protected final Rectangle heroScratch = new Rectangle();
-    private final Rectangle nearScratch = new Rectangle(), moverScratch = new Rectangle();
+    private final Rectangle nearScratch = new Rectangle(), moverScratch = new Rectangle(), floorScratch = new Rectangle();
     private final float[][] chips;
-    protected boolean heroNear, moverNear;
+    protected boolean heroNear;
+    private boolean moverNear;
+    /** The floor under the body is known; it is looked up when the body lands and again at a push, never in every frame. */
+    private boolean floorKnown;
+    /** Where the floor holding the body begins and ends, and the same as the drawing takes it now, all from {@code position.x}. */
+    private float floorLeft, floorRight, heldLeft, heldRight;
     /** Flames due while it burns. */
     protected float flameDue;
     private boolean inQuickSand;
@@ -99,17 +107,59 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
         return true;
     }
 
-    /** The body falling or lying (D101): a stomp, the pushes of whoever passes, and its sway. */
+    /** A fresh body: nobody has touched it, it stands still and holds on to no floor yet. */
+    protected final void startRemains() {
+        heroNear = moverNear = floorKnown = false;
+        swing.reset();
+        inTheAir();
+        heldLeft = floorLeft;
+        heldRight = floorRight;
+    }
+
+    private void inTheAir() {
+        float middle = centreX() - position.x;
+        floorLeft = middle - REACH;
+        floorRight = middle + REACH;
+    }
+
+    /** Which part of the body its floor holds (#1055, D291): a lift is read as it moves; a floor is looked up once ({@link RoomGround#floorInto}). */
+    private void holdOn(float dt) {
+        Escalator lift = currentEscalator;
+        if (velocity.y != 0) { inTheAir(); floorKnown = false; }
+        else if (lift != null) { floorLeft = lift.getX() - position.x; floorRight = floorLeft + lift.getWidth(); floorKnown = false; }
+        else if (!floorKnown) {
+            Rectangle body = remainsInto(nearScratch);
+            if (ground.floorInto(floorY(), body.x, body.x + body.width, floorScratch)) {
+                floorLeft = floorScratch.x - position.x;
+                floorRight = floorLeft + floorScratch.width;
+            } else inTheAir();
+            floorKnown = true;
+        }
+        float middle = centreX() - position.x, step = SETTLE_SPEED * dt;
+        heldLeft = towards(heldLeft, MathUtils.clamp(floorLeft, middle - REACH, middle + REACH), step);
+        heldRight = towards(heldRight, MathUtils.clamp(floorRight, middle - REACH, middle + REACH), step);
+    }
+
+    private static float towards(float from, float to, float step) { return from < to ? Math.min(to, from + step) : Math.max(to, from - step); }
+
+    /** A passer arrives: the body looks at its floor anew, which may have changed since it landed, and reacts. */
+    private void pushed(float direction) {
+        floorKnown = false;
+        react(direction);
+    }
+
+    /** The body falling or lying (D101): a stomp, the pushes of whoever passes (the hero and the monsters apart, so neither hides the other), and its sway. */
     protected final void lie(float dt) {
         if (heroPresent() && stompedOn()) { player.velocity.y = -BOUNCE_HEIGHT; crumble(); return; } // the normal bounce, and it crumbles
         boolean near = heroPresent() && grownBox().overlaps(player.hitboxBoundsInto(heroScratch));
-        if (near && !heroNear) react(heroDirection());
+        if (near && !heroNear) pushed(heroDirection());
         heroNear = near;
         // D119: anyone moving through the body moves it, not only the hero (monsters, the boss).
         Enemy<?> mover = Remains.moverNear(ground, this, grownBox(), moverScratch);
-        if (mover != null && !moverNear) react(Math.signum(mover.velocity.x));
+        if (mover != null && !moverNear) pushed(Math.signum(mover.velocity.x));
         moverNear = mover != null;
         swing.update(dt);
+        holdOn(dt);
     }
 
     /** The body's box grown {@link #NEAR_REACH} left and right, in {@code nearScratch}. */
@@ -145,12 +195,12 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
 
     /**
      * One frame of the body swung about {@code pivot} at {@code floor}, its floor line in the frame, rolling on the {@code corners} of its drawing
-     * ({@link Sway#lift}) and {@code lift} px higher still. Facing left the frame is mirrored about the pivot by a negative scale, which is where
+     * over its floor ({@link Sway#lift}) and {@code lift} px higher still. Facing left the frame is mirrored about the pivot by a negative scale, which is where
      * Actor mirrors a live frame when {@code x} puts the pivot there.
      */
     protected final void drawSwung(Batch batch, TextureRegion frame, float x, float width, float height, float pivot, float floor, float[] corners, float lift) {
-        float side = facingRight ? 1 : -1;
-        batch.draw(frame, x, position.y - lift - swing.lift(corners, side), pivot, floor, width, height, side, 1, swing.angle());
+        float side = facingRight ? 1 : -1, turn = x + pivot - position.x;
+        batch.draw(frame, x, position.y - lift - swing.lift(corners, side, heldLeft - turn, heldRight - turn), pivot, floor, width, height, side, 1, swing.angle());
     }
 
     /** The tint of a body {@code clock} seconds into its burn: from white to {@link #CHAR_TINT} over the burn. */

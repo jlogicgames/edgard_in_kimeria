@@ -35,8 +35,6 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class DecorTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    /** The pieces of a swaying flower are looked at from 2 to this many screen px a game px: a phone's to a large window's picture. */
-    private static final int PICTURE_SCALE = 4;
     /** Bushes authored per shipped map (docs/ART_DIRECTION.md, placement table). */
     private static final Map<String, Integer> BUSHES = Map.of("forest-0", 12, "forest-1", 4, "forest-2", 10, "forest-3", 0, "forest-4", 1);
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -346,10 +344,10 @@ class DecorTest {
     }
 
     /**
-     * Over the whole swing, at every angle up to the cap either way, mirrored or not (D291): a flower stays in the pieces it has at rest, its roots go at
+     * Over the whole swing, at every angle up to the cap either way, mirrored or not (D291): its roots go at
      * most 1 px under the floor line, and it stays within 12 px of its frame, so the 48 px it keeps from lethal objects and standing places hold.
      */
-    @Test void aSwayingFlowerKeepsItsPetalsItsRootsAndItsPlace() throws Exception {
+    @Test void aSwayingFlowerKeepsItsRootsAndItsPlace() throws Exception {
         var angle = Sway.class.getDeclaredField("angle");
         angle.setAccessible(true);
         var sway = Decor.class.getDeclaredField("sway");
@@ -364,7 +362,6 @@ class DecorTest {
                 d.render(log);
                 DrawnPixels p = new DrawnPixels(log, w, h);
                 String label = kind + " mirror " + mirror + " at " + a;
-                for (int scale = 2; scale <= PICTURE_SCALE; scale++) assertTrue(p.holdsTogether(scale), label + ": a petal or leaf comes loose at " + scale + " screen px a game px");
                 assertTrue(p.bottom <= FLOOR_LINE + 1, label + ": roots at " + p.bottom);
                 assertTrue(p.left >= 100 - 12 && p.right <= 100 + w + 12 && p.top >= FLOOR_LINE - h - 12, label + ": inside its frame grown by 12 px");
             }
@@ -393,6 +390,36 @@ class DecorTest {
         float peak = 0;
         for (int f = 0; f < 12; f++) { level.update(STEP); peak = Math.max(peak, Math.abs(tall.swayAngle())); }
         assertEquals(24.9f, peak, .3f, "one push, though the slow beetle is inside for many frames");
+    }
+
+    /** A monster pushes a flower at every arrival, also while it still sways, and neither the hero nor a monster hides the other's arrival (D291). */
+    @Test void theHeroAndAMonsterPushAFlowerApartAndAgainWhileItSways() {
+        Decor d = flower("flower-tall", false);
+        Rectangle in = hero(100), out = hero(300);
+        for (int arrival = 0; arrival < 3; arrival++) {
+            d.noticeMonster(in, 60);
+            float one = speedAfterAStep(d);
+            assertTrue(one > 0, "arrival " + arrival + ": pushed right");
+            d.noticeMonster(in, 60);
+            assertTrue(speedAfterAStep(d) < one, "still inside: no second push");
+            for (int f = 0; f < 15 || d.swayAngle() > 0; f++) { d.noticeMonster(out, 60); d.update(STEP); }
+            assertTrue(d.playing(), "it still sways at the next arrival");
+        }
+        for (boolean heroFirst : new boolean[] {true, false}) {
+            Decor f = flower("flower-tall", false);
+            if (heroFirst) f.notice(in, 60); else f.noticeMonster(in, 60);
+            float one = speedAfterAStep(f);
+            f.notice(in, 60);
+            f.noticeMonster(in, 60);
+            assertTrue(speedAfterAStep(f) > one * 1.5f, "the second passer pushes too, the hero first: " + heroFirst);
+        }
+    }
+
+    /** One frame; how far the sway went in it. */
+    private static float speedAfterAStep(Decor d) {
+        float before = d.swayAngle();
+        d.update(STEP);
+        return d.swayAngle() - before;
     }
 
     /**

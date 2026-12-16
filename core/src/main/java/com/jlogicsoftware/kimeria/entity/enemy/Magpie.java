@@ -45,7 +45,7 @@ import java.util.Map;
  *
  * <p>Touching the bird is harmless. A stomp (from a ledge above the bough), a fireball, a thrown stone or torch and the sword (from a
  * ledge) kill it in any state; it falls to the floor below and lies there with its wings open as its body (D101, {@link Remains}),
- * which keeps its live palette (D117), rocks when anyone passes, is crumbled by the sword or a stomp and burnt by a fireball or a
+ * which keeps its live palette (D117), sways when anyone passes (D291), is crumbled by the sword or a stomp and burnt by a fireball or a
  * torch; a stone flies through it (D119). Its effects are {@link com.jlogicsoftware.kimeria.effects.MagpieFx}; its sprites are one
  * strip ({@link SpriteSheets#MONSTER_MAGPIE}). World Y grows downward: the floor line is the body's bottom edge, a smaller Y is higher.
  */
@@ -122,7 +122,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
 
     /** The pivot, in the 32x24 frame facing right: the middle of the bottom of the lying body. */
     private static final float PIVOT_X = BODY_X + BODY_WIDTH / 2f;
-    /** The low corners of the lying body: x from the pivot, height above its floor line (RemainsTest measures them). */
+    /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
     private static final float[] CORNERS = {-19, 0, 11, 0, 13, 1};
     private static final float BODY_CENTRE_ABOVE_FLOOR = 10;
 
