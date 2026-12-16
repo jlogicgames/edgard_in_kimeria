@@ -8096,3 +8096,13 @@ points above are met where the text does not say, and what was added:
 - **Left as it is:** the return point of `forest-logs-den` holds the hero with 5 of his 14 px on the ledge's end; he stands there, and a step to the right is a harmless drop to the floor.
 - **Gates:** `StandingPlacesTest` reads the rule off every start and door of every level and lets the real level put the hero there for a second, with a step to either side of every cave's return point; `check_standing_places` in `tools/check_tiled_links.py` reads the same rule off every shipped map; `Forest2CavesTest` and `KimeriaGameRoomSaveTest` hold the verge's three ways back.
 - **Where it is told:** `ROOMS.md` ("Where the hero stands"), `kimeria-level-authoring`.
+
+## D292. A change adds no copied code ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977), 2026-12-16)
+
+- **Why:** the author wants the copies gone before the levels grow two to three times and new worlds bring new monsters. Six packages removed those that could go; without a gate they come back. The author rejects a limit that was written down without a measurement.
+- **Measured** on `core/src/main`, PMD CPD with 50 tokens, share of code lines, the same way before and after: 6.1 % exact and 15.1 % with names and numbers ignored at `c48bf3b5`; 3.0 % and 10.9 % at `0ec6b09d`, after the last package.
+- **Rule:** `tools/check_copies.py` (`validateCopies`) counts the tokens in runs of 50 found twice, names renamed consistently and literals and constants alike. `LIMIT` is 22118, its count at `0ec6b09d` (32168 at `c48bf3b5`). A change fails when the count is over `LIMIT` or over the count at its merge-base; `LIMIT` only goes down.
+- **A count, not a share or a list:** a share rises when other code is removed (it would have failed #1069, which only removed code). A list of known copies keyed by file or class fails a move or a rename and needs a row for each of over 200 pairs. A rule that fails any new matching run, whatever the count does, would have failed most of the packages that removed copies. The comparison with the merge-base keeps removed code from being spent on a new copy while `LIMIT` is not yet lowered.
+- **Trial:** of the last 30 commits on `main` the rule fails one, #1072 (+97), and rightly: a second loop over the room's blocks in `RoomGround` like `solidWithin`, and a blood spray that became the same in `Boss` and `Enemy`.
+- **Not seen:** other order of statements, copies under 50 tokens or changed every few tokens, a change that removes as much as it adds ([DEVELOPMENT.md](DEVELOPMENT.md#the-copy-gate)). No other gate, limit or test changes.
+

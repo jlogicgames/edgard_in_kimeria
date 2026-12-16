@@ -43,6 +43,14 @@ text layouts. Constructors, level load and error paths may allocate. A claim of 
 number from the budget test (`AllocationBudgetTest`), not a reading of the code. An exception goes in the allowlist of
 `tools/check_allocations.py` with a reason that says what it carries.
 
+## No new copied code (D292)
+
+A change adds no copy to `core/src/main`: what two places share goes into one method or base class. `tools/check_copies.py`
+(`validateCopies`, part of `:core:check`) counts the tokens that stand in runs of 50 found twice, with other names and numbers still a match,
+and fails when the count rises or is over `LIMIT`; it names both places. `LIMIT` only goes down: lower it when you remove a copy. Places that are
+alike in shape only go in `ALLOWED` with a reason that says what each carries. Run it by hand: `python3 tools/check_copies.py`
+(`docs/DEVELOPMENT.md`, "The copy gate").
+
 ## Tests are not to be weakened silently
 
 If a threshold or tolerance must change, say so in the report and in `docs/DECISIONS.md`,

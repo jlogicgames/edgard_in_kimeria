@@ -2,9 +2,9 @@
 # Creates the Android release key once and stores it as the repository secrets the release workflow reads (D178, #623).
 #
 # Run it yourself in a terminal (it asks for the key password), as the repository's account, which needs admin rights on
-# the repository to set secrets (AGENTS.md: repo writes are made as a-merezany; the gh keyring entry has the old name):
+# the repository to set secrets (AGENTS.md: repo writes are made as a-merezany):
 #
-#   GH_TOKEN=$(gh auth token --user a-merezhanyi) tools/android_release_key.sh [keystore-path]
+#   GH_TOKEN=$(gh auth token --user a-merezany) tools/android_release_key.sh [keystore-path]
 #
 # The keystore defaults to ~/.kimeria/kimeria-release.p12 and is never overwritten. Passwords reach keytool and gh through
 # the environment or stdin, never through argv, so `ps` does not show them. Back the file and the password up outside GitHub:

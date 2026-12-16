@@ -72,6 +72,7 @@ API 26 and newer); no iOS (D61).
 
 ## Tests and text
 
+- Share, do not copy: `tools/check_copies.py` (`./gradlew validateCopies`, D292) fails a change that adds copied code to `core/src/main`.
 - Never weaken a threshold or tolerance silently: say so in the report and record it in
   `docs/DECISIONS.md` with the measured value and why (AGENTS.md).
 - Tuning and geometry literals are named constants (`tools/check_named_parameters.py`: production Java, `tools/`

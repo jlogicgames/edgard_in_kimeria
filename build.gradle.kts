@@ -107,6 +107,15 @@ project(":core").tasks.named("check") { dependsOn(validateAllocations) }
 project(":lwjgl3").tasks.matching { it.name == "jar" }.configureEach { dependsOn(validateAllocations) }
 project(":web").tasks.matching { it.name == "gdx_teavm_web_js_release_build" }.configureEach { dependsOn(validateAllocations) }
 
+val validateCopies = tasks.register<Exec>("validateCopies") {
+    group = "verification"
+    description = "Rejects a change that adds copied code to core/src/main (docs/DEVELOPMENT.md, The copy gate)."
+    workingDir = rootDir
+    commandLine(if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3",
+        "tools/check_copies.py", "--base", providers.gradleProperty("copyBase").getOrElse("auto"))
+}
+project(":core").tasks.named("check") { dependsOn(validateCopies) }
+
 val testTextStyleGate = tasks.register<Exec>("testTextStyleGate") {
     group = "verification"
     description = "Runs the unit tests of tools/check_text_style.py, so a broken gate fails the build."
