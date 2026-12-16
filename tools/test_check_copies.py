@@ -106,6 +106,11 @@ class CopyCountTest(unittest.TestCase):
         mixed = ''.join(f'static final int R{i} = {" ".join(f"1 {m}" for m in marks(12, seed=i))} 1;\n' for i in range(9))
         self.assertEqual(0, count(tree(A=java('A', mixed), B=java('B', mixed))))
 
+    def test_a_constant_takes_only_its_own_modifiers_away(self):
+        code = [token for token, _ in gate.code_tokens(method())]
+        for constant in ('private static final int A = 1;', 'static final int A = 1;'):
+            self.assertEqual(code, [token for token, _ in gate.code_tokens(method() + constant)], constant)
+
     def test_a_static_final_method_is_code_and_counts(self):
         member = method().replace('void', 'static final void') + 'int tail;'
         self.assertGreater(count(tree(A=java('A', member), B=java('B', member))), 2 * gate.WINDOW)
