@@ -87,6 +87,8 @@ class KimeriaGameRoomSaveTest {
         assertEquals("forest-4", level().name);
     }
 
+    private void walkOn() throws Exception { call("enterNextRoom"); }
+
     private void walkTo(String room) throws Exception {
         while (!room.equals(room())) call("enterNextRoom");
     }
@@ -383,6 +385,35 @@ class KimeriaGameRoomSaveTest {
         assertEquals(LEVEL_COINS, game.coinsCollected());
         enterDen(FORK_DEN);
         assertTrue(collectables(ItemType.COIN).isEmpty(), "the coins are not there twice");
+    }
+
+    /** The web build left the mark of a cave behind (#977): it counts only beside the save of the room the cave is entered from. */
+    @Test void aCavesMarkLeftBehindNeverThrowsTheHeroBack() throws Exception {
+        startAt(FOREST_3);
+        walkTo("forest-fork");
+        walkOn();
+        String reached = room();
+        int coins = game.coinsCollected();
+        progress.setSideTrip(FOREST_3, FORK_DEN); // the mark of a cave he left a room ago
+        quitAndContinue();
+        assertEquals(reached, room(), "the newer save, not the room of the cave's portal");
+        assertEquals(coins, game.coinsCollected());
+        assertEquals("", progress.sideTrip(), "and the mark is gone");
+        quitAndContinue();
+        assertEquals(reached, room());
+    }
+
+    /** The game never writes a level without its room, so a mark beside no readable room is a leftover (#977). */
+    @Test void aCavesMarkWithoutARoomSaveStartsTheLevel() throws Exception {
+        startAt(FOREST_3);
+        String first = room();
+        for (boolean malformed : new boolean[] {false, true}) {
+            progress.setSideTrip(FOREST_3, FORK_DEN);
+            if (malformed) prefs.putString(Settings.KEY_ROOM_SAVE, "no room save"); else prefs.remove(Settings.KEY_ROOM_SAVE);
+            prefs.flush();
+            quitAndContinue();
+            assertEquals(first, room(), "the level's start, not the portal of a cave further on");
+        }
     }
 
     @Test void thePaymentIsNeitherLostNorRepeatedByReloading() throws Exception {

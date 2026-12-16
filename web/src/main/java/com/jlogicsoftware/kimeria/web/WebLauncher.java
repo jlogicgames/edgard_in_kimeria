@@ -1,6 +1,5 @@
 package com.jlogicsoftware.kimeria.web;
 
-import com.github.xpenatan.gdx.teavm.backends.web.WebApplication;
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplicationConfiguration;
 import com.jlogicsoftware.kimeria.DisplayControl;
 import com.jlogicsoftware.kimeria.KimeriaGame;
@@ -36,7 +35,7 @@ public class WebLauncher {
             }
         };
         // The loading screen is ours (the closed book and a bar), not libGDX's stock logo.
-        new WebApplication(game, new KimeriaPreloader(touch, screen), config);
+        new KimeriaWebApplication(game, new KimeriaPreloader(touch, screen), config);
         // D164: a page that stays visible but loses focus pauses too; the backend only reports a hidden page.
         // Not in a developer run, where developer tools take the focus beside the game.
         if (!developerRun) pauseOnFocusLoss(game);
