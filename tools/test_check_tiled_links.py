@@ -148,6 +148,21 @@ class TiledLinksTest(unittest.TestCase):
         self.assertIn('height', bramble({'root': 'left'}, height=16)[0])
         self.assertIn('root edge', bramble({'root': 'right'})[0])
 
+    def test_the_shortest_period_of_a_bramble_and_a_puffball_passes_whichever_way_the_sum_rounds(self):
+        # #977 (LoadMargin): each sum below comes out a hair over the decimal it stands for, so without the margin the shortest period is refused.
+        wall = '<object id="8" type="Wall" x="0" y="0" width="16" height="320"/><object id="7" x="0" y="320" width="640" height="48"/>'
+
+        def trap(kind_, box_, **props):
+            body = ''.join(f'<property name="{k}" value="{v}"/>' for k, v in props.items())
+            return check(tmx(f'<object id="2" type="{kind_}" {box_}><properties>{body}</properties></object>', collisions=wall))
+        bramble, puffball = 'x="16" y="296" width="64" height="24"', 'x="200" y="304" width="16" height="16"'
+        for hold, period, short in (('0.8', '3.15', '3.14'), ('1.3', '3.65', '3.64')):   # 0.8 + 0.25 + hold + 0.5 + 0.8
+            self.assertEqual([], trap('Bramble', bramble, root='left', hold=hold, period=period))
+            self.assertIn('shorter than', trap('Bramble', bramble, root='left', hold=hold, period=short)[0])
+        for cloud, period, short in (('0.3', '1.9', '1.89'), ('1.3', '2.9', '2.89')):   # cloud + 0.8 + 0.8
+            self.assertEqual([], trap('Puffball', puffball, cloud=cloud, period=period))
+            self.assertIn('must be at least', trap('Puffball', puffball, cloud=cloud, period=short)[0])
+
     def test_bramble_accepts_a_split_face_a_split_floor_and_a_half_pixel_offset(self):
         """Bramble.placementProblem merges spans within FLOOR_TOLERANCE, as DeadfallTrap does (review of #364)."""
         def bramble(collisions):
@@ -316,6 +331,15 @@ class FallingTrapLinksTest(unittest.TestCase):
         self.assertIn('finite', check(fmap(falling('FallingBranch', zone='zoneX=Infinity zoneY=2 zoneWidth=3 zoneHeight=4')))[0])
         self.assertIn('positive', check(fmap(falling('FallingStone', 'zoneX=1 zoneY=2 zoneWidth=0 zoneHeight=4', box=STONE_BOX)))[0])
         self.assertIn('unknown skin', check(fmap(falling('FallingStone', STONE_ZONE, '<property name="skin" value="castle"/>', STONE_BOX)))[0])
+
+    def test_the_shortest_fall_passes_whichever_way_the_drop_rounds(self):
+        # #977 (LoadMargin): the drop is 40.5 px, 0.3 s exactly, but 256.4 - (199.9 + 16) is a hair less in Python.
+        floor = '<object id="7" x="0" y="256.4" width="640" height="48"/>'
+
+        def branch(y):
+            return check(fmap(falling('FallingBranch', 'zoneX=144 zoneY=160 zoneWidth=48 zoneHeight=96', box=f'x="160" y="{y}" width="32" height="16"'), floor))
+        self.assertEqual([], branch('199.9'))
+        self.assertIn('too short', branch('200.4')[0])
 
     def test_geometry_gaps_are_rejected(self):
         self.assertIn('no solid floor', check(fmap(falling('FallingBranch'), collisions=''))[0])
@@ -1699,6 +1723,13 @@ class HangingHiveLinksTest(unittest.TestCase):
         self.assertEqual([], self.run_map(self.hive(props='<property name="period" value="3.0"/>')))
         self.assertIn('shorter than curtain', self.run_map(self.hive(props='<property name="period" value="2.9"/>'))[0])
 
+    def test_the_shortest_period_passes_whichever_way_the_sum_rounds(self):
+        # #977 (LoadMargin): y 222 leaves a band of 72 px, 0.3 s of fall; 1.0 + 0.3 + 0.8 + 0.8 is 2.9000000000000004 in Python.
+        for curtain, period, short in (('1.0', '2.9', '2.89'), ('1.5', '3.4', '3.39')):
+            props = f'<property name="curtain" value="{curtain}"/><property name="period" value="%s"/>'
+            self.assertEqual([], self.run_map(self.hive(y=222, props=props % period)), curtain)
+            self.assertIn('shorter than curtain', self.run_map(self.hive(y=222, props=props % short))[0])
+
     def test_band_stops_on_the_first_solid_and_never_covers_a_standing_place(self):
         ledge = self.FLOOR + '<object id="10" x="280" y="260" width="40" height="16"/>'
         self.assertEqual([], self.run_map(self.hive(), collisions=ledge))  # band ends on the ledge, 34 px deep
@@ -1730,6 +1761,8 @@ class EmberFissureLinksTest(unittest.TestCase):
         self.assertIn('must be 16x12', self.run_map(self.fissure(w=24))[0])
         self.assertEqual([], self.run_map(self.fissure(props='<property name="period" value="2.6"/>')))  # 1.0 + 0.8 + 0.8
         self.assertIn('shorter than jet', self.run_map(self.fissure(props='<property name="period" value="2.5"/>'))[0])
+        self.assertIn('jet 0.5', self.run_map(self.fissure(props='<property name="jet" value="0.5"/>'))[0])
+        self.assertIn('multiple of 16', self.run_map(self.fissure(props='<property name="height" value="100"/>'))[0])
 
     def test_the_shortest_period_passes_whichever_way_the_sum_rounds(self):
         # #977: 1.3 + 0.8 + 0.8 is 2.9000000000000004 in Python and 1.2 + 0.8 + 0.8 is 2.80000007 in the browser.
@@ -1737,8 +1770,6 @@ class EmberFissureLinksTest(unittest.TestCase):
             props = f'<property name="jet" value="{jet}"/><property name="period" value="%s"/>'
             self.assertEqual([], self.run_map(self.fissure(props=props % period)), jet)
             self.assertIn('shorter than jet', self.run_map(self.fissure(props=props % short))[0])
-        self.assertIn('jet 0.5', self.run_map(self.fissure(props='<property name="jet" value="0.5"/>'))[0])
-        self.assertIn('multiple of 16', self.run_map(self.fissure(props='<property name="height" value="100"/>'))[0])
 
     def test_floor_ceiling_and_platforms(self):
         self.assertIn('needs a solid floor', self.run_map(self.fissure(y=300))[0])
@@ -2083,6 +2114,96 @@ class DecoyLinksTest(unittest.TestCase):
                   '<object name="two" type="ReturnPortal" x="656" y="640" width="16" height="48"/>')
         errors = check(decoy_map(second))
         self.assertTrue(any("already holds the decoy" in e for e in errors), errors)
+
+
+class StandingPlacesTest(unittest.TestCase):
+    """#1010: where the game puts the hero he stands in the room, in no solid and no door, on a floor; in a door he can stand. Mirrors StandingPlacesTest.java."""
+    BLOCKS = ('<object id="1" type="Wall" x="0" y="0" width="16" height="304"/><object id="2" type="Wall" x="912" y="0" width="16" height="304"/>'
+              '<object id="3" x="0" y="304" width="928" height="64"/><object id="4" type="Platform" x="816" y="240" width="64" height="16"/>')
+
+    @staticmethod
+    def text(back=(856, 256), start=(8, 256), exit_='x="896" y="256" width="16" height="48"', blocks=BLOCKS, spawn='', side=''):
+        """The room forest-verge as it is now, its cave's return point 9 px from its exit."""
+        return ('<map width="58" height="23" tilewidth="16" tileheight="16"><objectgroup name="Rooms">'
+                '<object id="10" name="verge" type="Room" x="0" y="0" width="928" height="368"/>'
+                f'<object id="11" name="verge" type="RoomStart" x="{start[0]}" y="{start[1]}"/><object id="12" name="verge" type="RoomExit" {exit_}/>'
+                '<object id="13" name="den" type="DecoyPortal" x="832" y="192" width="32" height="48"/>'
+                f'<object id="14" name="den" type="DecoyStart" x="{back[0]}" y="{back[1]}"/>{side}</objectgroup>'
+                f'<objectgroup name="SpawnPoints">{spawn}</objectgroup><objectgroup name="Collisions">{blocks}</objectgroup></map>')
+
+    def problems(self, **changes):
+        return links.check_standing_places(links.layers(ET.fromstring(self.text(**changes))))
+
+    def one(self, words, **changes):
+        errors = self.problems(**changes)
+        self.assertEqual(1, len(errors), errors)
+        self.assertIn(words, errors[0])
+
+    def test_the_verge_as_it_is_passes(self):
+        self.assertEqual([], self.problems())
+
+    def test_the_return_point_of_issue_1010_is_named(self):
+        self.one("room 'verge': the hero at DecoyStart", back=(908, 256))
+        self.one('leaves the room', back=(908, 256))
+
+    def test_a_start_in_a_wall_or_in_the_ground_fails(self):
+        self.one('stands in the solid', back=(882, 256))    # his body 1 px in the right wall
+        self.one('stands in the RoomExit', back=(881, 256))
+        self.one('lies in no room', start=(-2, 256))
+        self.one('stands in the solid', start=(8, 257))
+        wall = '<object id="20" type="Actionable" x="40" y="240" width="16" height="64"><properties><property name="type" value="Wall"/></properties></object>'
+        self.one('stands in the solid', start=(16, 256), spawn=wall)
+        self.assertEqual([], self.problems(start=(16, 256), spawn=wall.replace('"Wall"', '"Torch"')))
+
+    def test_a_start_over_the_floor_or_past_a_ledges_end_fails(self):
+        self.one('no floor under its feet', start=(8, 240))
+        self.assertEqual([], self.problems(back=(800, 192)), 'one px on a one-way ledge holds him')
+        self.one('no floor under its feet', back=(785, 192))
+        sand = self.BLOCKS.replace('<object id="3" x="0"', '<object id="3" type="QuickSand" x="0"')
+        self.assertTrue(any('no floor under its feet' in e for e in self.problems(blocks=sand)))
+
+    def test_a_start_in_a_door_fails(self):
+        self.one('stands in the RoomExit', back=(866, 256))
+        self.assertEqual([], self.problems(back=(865, 256)))
+        self.one('stands in the DecoyPortal', back=(820, 192))
+        self.one('stands in the Checkpoint', back=(700, 256), spawn='<object id="20" type="Checkpoint" x="720" y="256" width="16" height="48"/>')
+
+    def test_a_door_the_hero_cannot_stand_in_fails(self):
+        self.one('no floor lets the hero stand in RoomExit', exit_='x="896" y="100" width="16" height="48"')
+        self.one('no floor lets the hero stand in RoomExit', exit_='x="916" y="256" width="8" height="48"')    # inside the right wall
+        self.one('no floor lets the hero stand in RoomExit', exit_='x="904" y="256" width="32" height="48"')    # past the room's edge
+        self.one('lies in no room', exit_='x="920" y="256" width="16" height="48"')
+        self.one('no floor lets the hero stand in Checkpoint', spawn='<object id="20" type="Checkpoint" x="400" y="100" width="16" height="48"/>')
+
+    def test_a_cave_is_read_by_itself_and_each_room_of_a_long_map_too(self):
+        cave = ('<object id="15" name="den" type="SideRoom" x="0" y="0" width="928" height="368"/><object id="16" name="den" type="RoomStart" x="32" y="{}"/>'
+                '<object id="17" name="den" type="ReturnPortal" x="{}" y="256" width="8" height="48"/>')
+        text = ('<map><objectgroup name="Rooms">{}</objectgroup><objectgroup name="Collisions">' + self.BLOCKS + '</objectgroup></map>')
+
+        def problems(*at):
+            return links.check_standing_places(links.layers(ET.fromstring(text.format(cave.format(*at)))))
+        self.assertEqual([], problems(256, 16))
+        self.assertIn('no floor under its feet', problems(250, 16)[0])
+        self.assertIn('stand in ReturnPortal', problems(256, 4)[0])
+        self.assertIn('stands in the ReturnPortal', problems(256, 50)[0])
+        # A second room right of the first: its floor is no floor of the first, whose last 8 px lie over nothing.
+        beside = ('<map><objectgroup name="Rooms"><object id="1" name="a" type="Room" x="0" y="0" width="100" height="368"/><object id="2" name="a" type="RoomStart" x="50" y="256"/>'
+                  '<object id="3" name="b" type="Room" x="100" y="0" width="400" height="368"/></objectgroup><objectgroup name="Collisions">'
+                  '<object id="4" x="0" y="304" width="40" height="64"/><object id="5" x="60" y="304" width="440" height="64"/></objectgroup></map>')
+        self.assertIn('no floor under its feet', links.check_standing_places(links.layers(ET.fromstring(beside)))[0])
+
+    def test_the_gate_runs_the_rule_on_every_shipped_map(self):
+        """check_map calls it for a shipped map, a room's or a long one; the fixtures of the tests are bare rooms."""
+        def named(path):
+            return [e for e in links.check_map(path) if '#1010' in e]
+        for shipped in links.tmx.map_files():
+            self.assertEqual([], named(shipped))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'forest-verge.tmx'
+            path.write_text(self.text(back=(908, 256)), encoding='utf-8')
+            self.assertEqual([], named(path))
+            with unittest.mock.patch.object(links.tmx, 'is_shipped', return_value=True):
+                self.assertEqual(1, len(named(path)))
 
 
 class LevelOfRoomMapsTest(unittest.TestCase):

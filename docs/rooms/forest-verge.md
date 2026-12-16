@@ -18,7 +18,7 @@
 | Jumps | 4 (`Forest2NewRoomsTest`) |
 | Jump chain | 2 beside mosquito-swarm (`Forest2NewRoomsTest`) |
 | First meeting | none required: nothing is introduced; all four are known |
-| Optional | the decoy portal (`DecoyPortal`, x 832-864, y 192-240) on a new one-way ledge (x 816-880, top y 240) at the end of the room, after its last stone and before the Checkpoint (x 896), reached by one jump from the floor; it takes a hero to the side room `forest-verge-den` (a coin, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). The hero who comes back stands at x 908 on the floor by the Checkpoint and the room is as it was |
+| Optional | the decoy portal (`DecoyPortal`, x 832-864, y 192-240) on a new one-way ledge (x 816-880, top y 240) at the end of the room, after its last stone and before the Checkpoint (x 896), reached by one jump from the floor; it takes a hero to the side room `forest-verge-den` (a coin, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). The hero who comes back, by the cave's exit, by its return portal or by Continue, stands on the floor by the Checkpoint (`DecoyStart` (856, 256), his body x 873-887, 9 px from the portal above him on the left and 9 px from the Checkpoint) and the room is as it was. Until [#1010](https://github.com/jlogicgames/edgard_in_kimeria/issues/1010) the point was x 908, inside the right wall |
 | D26 | the exit is reachable: both stones fall once and stay down, the swarm and the root repeat for ever, and no pit is wider than 64 px |
 | Hints | none (forest-2 has none, D33) |
 | Landmark | the two rocks with a stone under each, over the first wait and over the last pit |

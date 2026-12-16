@@ -10,11 +10,11 @@
 | Develops | - |
 | Combines | - |
 | Repeats | lever, redmob, leg-hold, falling-stone |
-| Mastered route | 7.50 s from the entrance (the 16 px start step of D272 adds 0.10 s; #974: two blocks, 32 and 48 px, stand before the RedMob and are jumped one after the other, a third after the jaws, and a 48 px terrace carries the portal; 6.95 s before; `RoomReplayTest`, three identical attempts; no healer sends him back here since D243): beat the RedMob, stand short of the leg-hold until it snaps empty, walk over the shut jaws and stop short of the shards of the stone that strikes ahead until it has landed, pull the lever, walk the 96 px to the portal; 7.95 s from the slowest of 720 starts, 8.78 s with the longer-warnings assist (`Forest2KnotRoomsTest`); far under the 20 s of D19 |
+| Mastered route | 7.40 s from the entrance (7.50 s until [#1010](https://github.com/jlogicgames/edgard_in_kimeria/issues/1010): the entrance hung 16 px over the floor beside the start step of D272 and the fall took 0.10 s; #974: two blocks, 32 and 48 px, stand before the RedMob and are jumped one after the other, a third after the jaws, and a 48 px terrace carries the portal; 6.95 s before; `RoomReplayTest`, three identical attempts; no healer sends him back here since D243): beat the RedMob, stand short of the leg-hold until it snaps empty, walk over the shut jaws and stop short of the shards of the stone that strikes ahead until it has landed, pull the lever, walk the 96 px to the portal; 8.40 s from the slowest of 720 starts, 9.23 s with the longer-warnings assist (`Forest2KnotRoomsTest`); far under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the most expensive death is at the leg-hold, 4.28 s into the route (`RoomReplayTest`); a death or a restart closes the portal again and the lever stands unpulled, so a retry always pulls it again. Nothing lethal lies between the lever and the exit, so no death comes after the pull |
+| Retry cost | the whole room: the most expensive death is at the leg-hold, 4.18 s into the route (`RoomReplayTest`); a death or a restart closes the portal again and the lever stands unpulled, so a retry always pulls it again. Nothing lethal lies between the lever and the exit, so no death comes after the pull |
 | Beats | redmob@336, leg-hold@496, falling-stone@628, lever@672 |
-| Beat time | 7.50 (`RoomReplayTest`) |
+| Beat time | 7.40 (`RoomReplayTest`) |
 | Jumps | 4 (`RoomReplayTest`) |
 | Jump chain | 2 beside redmob (`RoomReplayTest`) |
 | First meeting | none required: `lever-portal` is `harmless` (it kills nothing), and the lever is a known element. The lever stands calm all the same: the stone before it has fallen when the hero gets there and stays down, the leg-hold is 176 px short and nothing lies past it, and the portal is in the camera's view when it is pulled (the lever at x 672, the portal at x 776, the camera's right stop shows x 160-800) |
@@ -34,7 +34,7 @@ y 288 |@                    r         x       s L     E  |
 y 304 ==================================================
 ```
 
-- `Room` (`leaves` 10), `RoomStart` (32, 256), `RoomExit` (id 3594) x 768-784, y 256-304, on the floor against the right wall, with the property `dormant` = true.
+- `Room` (`leaves` 10), `RoomStart` (32, 256), on the floor beside the start step (x 16-48, top y 288), `RoomExit` (id 3594) x 768-784, y 256-304, on the floor against the right wall, with the property `dormant` = true.
 - The map keeps the plain shape of the late rooms: a gapless floor, the two room walls, no pit (the pace comes from the four known dangers, not from a jump).
 - `RedMob` at x 336 (a short patrol; no cover block, since nothing in the room is met for the first time); `LegHold` x 496; `FallingStone` x 628 (`ahead`); the lever `Trigger` x 672 whose `target` is the `RoomExit`; one `Hint` zone x 544-800 (the right 256 px).
 - Tree (D162): a `Decor` trunk at x 288 under a `crown-droop-fine` crown at x 192 (208 x 160, centred on the trunk), kept left of the moon (screen x 432-512) at every camera of the room, because a crown over the moon lifts its body past the decor tier at the room's left camera (`validateContrast` measured 0.226 against the 0.200 limit there with the crown at x 304; 0.160 at x 192).
