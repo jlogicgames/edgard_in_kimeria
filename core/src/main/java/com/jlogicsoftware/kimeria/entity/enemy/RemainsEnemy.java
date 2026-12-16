@@ -27,7 +27,6 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     /** D101: shared by every monster's body; the rocking is silent. */
     public static final String CRUMBLE_SOUND = "remains_crumble", BURN_SOUND = "remains_burn";
 
-    protected Level level;
     /** The body's swing (D101). */
     protected final RemainsSwing swing = new RemainsSwing();
     protected final Rectangle heroScratch = new Rectangle();
@@ -45,8 +44,6 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
         super(assets, game, spriteName, x, y, w, h, offNeg, offPos, stateType);
         this.chips = chips;
     }
-
-    public void setLevel(Level level) { this.level = level; }
 
     /** The body's swing now, in degrees (0 at rest; positive: its top leans right). */
     public float rockAngle() { return swing.angle(); }

@@ -8,6 +8,7 @@ import com.jlogicsoftware.kimeria.effects.Torch;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.physics.ProjectileStep;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.Breakable;
@@ -21,7 +22,7 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.world.Level;
 
 /** One reusable object: rest, held, placed, thrown, then rest again. */
-public final class Carryable extends Entity {
+public final class Carryable extends Entity implements Restorable<Carryable.Snapshot> {
     public static final float BODY_SIZE = 12;
     private static final float THROW_SPEED = 220, THROW_UPWARD_SPEED = 110;
     private static final float GRAVITY = 600, MAX_FALL_SPEED = 300;
@@ -102,11 +103,11 @@ public final class Carryable extends Entity {
     public record Snapshot(float x, float y, float velocityX, float velocityY,
                            boolean thrown, boolean removed) { }
 
-    public Snapshot snapshot() {
+    @Override public Snapshot snapshot() {
         return new Snapshot(getX(), getY(), velocity.x, velocity.y, thrown, removed);
     }
 
-    public void restore(Snapshot snapshot) {
+    @Override public void restore(Snapshot snapshot) {
         holder = null;
         position.set(snapshot.x(), snapshot.y());
         velocity.set(snapshot.velocityX(), snapshot.velocityY());

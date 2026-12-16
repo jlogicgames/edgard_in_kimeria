@@ -37,67 +37,40 @@ import com.jlogicsoftware.kimeria.effects.Firefly;
 import com.jlogicsoftware.kimeria.effects.CrownGlintFx;
 import com.jlogicsoftware.kimeria.effects.LeafFx;
 import com.jlogicsoftware.kimeria.effects.RippleEffect;
-import com.jlogicsoftware.kimeria.localization.Msg;
-import com.jlogicsoftware.kimeria.effects.Torch;
 import com.jlogicsoftware.kimeria.effects.VisualFx;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.ui.FairyGuide;
-import com.jlogicsoftware.kimeria.ui.KeyCoach;
-import com.jlogicsoftware.kimeria.ui.TouchCoach;
 import com.jlogicsoftware.kimeria.physics.CollisionUtils;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.WorldObject;
-import com.jlogicsoftware.kimeria.entity.enemy.Bat;
-import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
-import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
-import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
-import com.jlogicsoftware.kimeria.entity.enemy.Snail;
-import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
-import com.jlogicsoftware.kimeria.entity.enemy.Owl;
-import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
-import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
-import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.Remains;
-import com.jlogicsoftware.kimeria.entity.enemy.YellowMob;
 import com.jlogicsoftware.kimeria.entity.environment.Checkpoint;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.items.Actionable;
-import com.jlogicsoftware.kimeria.entity.items.Bomb;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
-import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
-import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
 import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
-import com.jlogicsoftware.kimeria.entity.objects.FallingBranch;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
-import com.jlogicsoftware.kimeria.entity.objects.OwlBough;
 import com.jlogicsoftware.kimeria.entity.objects.LethalHazard;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
-import com.jlogicsoftware.kimeria.entity.objects.MagpieBough;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
-import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.Snare;
-import com.jlogicsoftware.kimeria.entity.objects.FalseHoneyFungus;
-import com.jlogicsoftware.kimeria.entity.objects.HoneyFungus;
-import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
 import com.jlogicsoftware.kimeria.entity.objects.Decor;
 import com.jlogicsoftware.kimeria.entity.objects.HangingVine;
-import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
-import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.objects.StaticPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -105,8 +78,6 @@ import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 import java.util.EnumSet;
-import java.util.Map;
-import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -136,14 +107,14 @@ public class Level implements WorldObject {
     public final List<CollisionBlock> collisionBlocks = new ArrayList<>();
     public final List<Escalator> escalators = new ArrayList<>();
     /** The forest boss's lifted platforms (#699, D174), also in {@link #escalators} so they carry riders. */
-    private final List<BossLift> bossLifts = new ArrayList<>();
+    final List<BossLift> bossLifts = new ArrayList<>();
     private final List<BossLift> bossLiftsView = java.util.Collections.unmodifiableList(bossLifts);
     public final List<Trigger> triggers = new ArrayList<>();
     public final List<Ladder> ladders = new ArrayList<>();
     public final List<FallingPlatform> fallingPlatforms = new ArrayList<>();
     /** The lethal strip under the current room ({@link RoomMap#deadline}). */
     private Rectangle deadline;
-    private final List<StaticPlatform> staticPlatforms = new ArrayList<>();
+    final List<StaticPlatform> staticPlatforms = new ArrayList<>();
     /** The static one-way platforms of the current room as drawn (their colliders are in {@link #collisionBlocks}). */
     public List<StaticPlatform> staticPlatforms() { return java.util.Collections.unmodifiableList(staticPlatforms); }
     /** Everything else: enemies, collectables, bombs, checkpoints, torches, fireflies. */
@@ -152,8 +123,8 @@ public class Level implements WorldObject {
     public final List<Decor> decor = new ArrayList<>();
     /** Scenery vines (#239 step 5): drawn with {@link #decor}, swaying when a falling stone lands within reach. */
     public final List<HangingVine> vines = new ArrayList<>();
-    private final Rectangle heroBodyScratch = new Rectangle(), actorBodyScratch = new Rectangle(), hintBodyScratch = new Rectangle(), lethalBodyScratch = new Rectangle(),
-        exitBodyScratch = new Rectangle(), trapHeroScratch = new Rectangle();
+    private final Rectangle heroBodyScratch = new Rectangle(), actorBodyScratch = new Rectangle(), lethalBodyScratch = new Rectangle(),
+        exitBodyScratch = new Rectangle();
     /** The targets one lever pull has already performed, so a target listed twice acts once (reused, never allocated per pull). */
     private static final int ACTIVATED_CAPACITY = 8;
     private final Array<Actionable> activatedScratch = new Array<>(false, ACTIVATED_CAPACITY);
@@ -162,7 +133,7 @@ public class Level implements WorldObject {
     /** A fissure's frame and column, tested against the camera view for its sounds (D91); reused, never allocated per frame. */
     private final Rectangle fissureViewScratch = new Rectangle();
     /** The deadfalls' sounds and bark chips (D88, D75): one listener for every deadfall, built once. */
-    private final DeadfallTrap.Listener deadfallListener = new DeadfallTrap.Listener() {
+    final DeadfallTrap.Listener deadfallListener = new DeadfallTrap.Listener() {
         @Override public void tripped(DeadfallTrap trap) { if (game.playSounds()) game.playSound(DEADFALL_CREAK_SOUND); }
         @Override public void caught(DeadfallTrap trap) {
             fx.barkChips(trap.snagX(), trap.snagY());
@@ -170,7 +141,7 @@ public class Level implements WorldObject {
         }
     };
     /** The rolling trunks' sounds and shake (#951, D221, D93): one listener for every trunk; each beat is heard only while the trunk is in the camera's view. */
-    private final RollingTrunk.Listener trunkListener = new RollingTrunk.Listener() {
+    final RollingTrunk.Listener trunkListener = new RollingTrunk.Listener() {
         @Override public void warned(RollingTrunk trunk) { trunkSound(trunk, DEADFALL_CREAK_SOUND); }
         @Override public void released(RollingTrunk trunk) { trunkSound(trunk, PLATFORM_CRACK_SOUND); }
         @Override public void rumbled(RollingTrunk trunk) { trunkSound(trunk, TRUNK_RUMBLE_SOUND); }
@@ -180,8 +151,6 @@ public class Level implements WorldObject {
             if (game.playSounds()) game.playSound(TRUNK_BREAK_SOUND);
         }
     };
-    /** The hero's body for the honey fungi's zone test (D63): one box refilled on every ask, so no frame allocates. */
-    private final Rectangle fungusHeroScratch = new Rectangle();
     /**
      * Objects spawned mid-frame (a coin's pickup ripple, a bomb's explosion,
      * ...) land here instead of straight into {@link #objects}: they're
@@ -236,18 +205,9 @@ public class Level implements WorldObject {
     private final SideRoomReturn sideReturn = new SideRoomReturn();
     private Rectangle returnRect;
     private float returnClock = -1;
-    /**
-     * The side trip (D205): while the hero is in a side room, the long room he left, what a retry would not undo there (a snapshot taken as he went in), the pickups
-     * and ammunition he held, kept apart from the room's own secured visit so that a death in the long room afterwards still resets it as D3 says. All of this is made at a
-     * room change, never per frame.
-     */
     private static final String DECOY_ENTER_SOUND = "decoy_enter", DECOY_RETURN_SOUND = "decoy_return";
-    private int tripLongRoom = -1, tripLongStartAmmo, tripSideEntryAmmo;
-    private Visit tripVisit;
-    private final Set<RoomObject> tripPending = new HashSet<>();
-    private final Set<Integer> tripDefeated = new HashSet<>();
-    /** True while the long room is rebuilt from the trip's snapshot: its provisional pickups are kept, not rolled back. */
-    private boolean restoringTrip;
+    /** The side trip (D205): what the long room he left started with over what he held as he left it. */
+    private int tripStartAmmoLead;
     /**
      * A room change that {@link #beginLeaving} started is under way, and how long it has run; only that sets {@link #heroLeft}, so the fade-in of the
      * next room, a boss fight's fade and the debug fade, which never begin a leave, cannot hide the hero.
@@ -294,135 +254,23 @@ public class Level implements WorldObject {
     public final RoomLayout roomLayout;
     /** The rooms of {@link #roomLayout}, each with its own objects, under the same indices. */
     private final List<RoomMap> rooms;
-    /** The load checks of each of {@link #rooms}, kept for the traps a spawn builds through them. */
+    /** The load checks of each of {@link #rooms}, kept for what the spawner builds through them. */
     private final List<RoomChecks> checks = new ArrayList<>();
     /** What the level holds and what its healer asks. */
     private final LevelFacts facts;
     private int currentRoom;
-    /**
-     * A map-authored hint zone (object type {@code Hint} in the {@code Hints} layer). The hero's body
-     * inside the zone shows {@code message} (a {@link Msg} name) and/or, when {@code controls} is
-     * set, the contextual pickup/lever/ladder instructions. Zones are stateless: they apply again
-     * on every retry and return. A level without zones never shows tutorial hints.
-     *
-     * <p>{@code touchMessage} (a {@link Msg} name, optional) replaces {@code message} while the player is guided by touch
-     * ({@code TouchControls.touchGuided}, D139); {@code coach} (optional) names the touch tutorial step this zone arms
-     * ({@link TouchCoach.Step}, D139). Both default to null.
-     *
-     * <p>{@code textY} (float, optional, the Tiled property of the same name) is the world y of the message's top edge; without it the
-     * message hangs 45 % down the zone (D33). A zone keeps covering the whole room height so every standing place is inside it, so
-     * a message that would hide a ledge, wall or lever takes its own {@code textY} above the object (D181, #726).
-     */
-    public record HintZone(String id, Rectangle bounds, Msg message, boolean controls, Msg touchMessage, TouchCoach.Step coach, KeyCoach.Step keyCoach, float textY) {
-        /** The world y of the message's top edge: the authored {@code textY}, or 45 % down the zone (D33) when none is set (#726). */
-        public float anchorY(float defaultFraction) { return Float.isNaN(textY) ? bounds.y + bounds.height * defaultFraction : textY; }
-    }
-    /** The zones of every room, under the room's index: only the current room speaks, as rooms share their coordinates. */
-    private final List<List<HintZone>> hintZones = new ArrayList<>();
-    /** The zones of the current room. */
-    public List<HintZone> hintZones() { return hintZones.get(currentRoom); }
+    /** The hints of every room, under the room's index: only the current room speaks, as rooms share their coordinates. */
+    private final List<RoomHints> hints = new ArrayList<>();
+    /** What the current room teaches. */
+    public RoomHints hints() { return hints.get(currentRoom); }
 
-    private static boolean insideZone(HintZone zone, Rectangle body) {
-        return zone.bounds.contains(body.x + body.width / 2, body.y + body.height / 2);
-    }
-
-    /** True while the hero stands in a zone that teaches the contextual controls. */
-    public boolean controlHintsActive() {
-        Rectangle body = player.hitboxBoundsInto(hintBodyScratch);
-        List<HintZone> zones = hintZones();
-        for (int i = 0; i < zones.size(); i++) if (zones.get(i).controls && insideZone(zones.get(i), body)) return true;
-        return false;
-    }
-
-    /** The authored message zone holding the hero, or null. */
-    public HintZone messageHint() {
-        Rectangle body = player.hitboxBoundsInto(hintBodyScratch);
-        List<HintZone> zones = hintZones();
-        for (int i = 0; i < zones.size(); i++) {
-            HintZone zone = zones.get(i);
-            if (zone.message != null && insideZone(zone, body)) return zone;
-        }
-        return null;
-    }
-
-    /** Sets the bit of every touch coach step whose zone holds the hero (D139); allocation free, so the touch controls can ask every frame. */
-    public void coachZones(TouchCoach.Signals out) {
-        Rectangle body = player.hitboxBoundsInto(hintBodyScratch);
-        List<HintZone> zones = hintZones();
-        for (int i = 0; i < zones.size(); i++) {
-            HintZone zone = zones.get(i);
-            if (zone.coach != null && insideZone(zone, body)) out.zone(zone.coach);
-        }
-    }
-
-    /** One bit per keyboard tutorial step whose zone holds the hero (#979, D282); allocation free. */
-    public int keyCoachZones() {
-        Rectangle body = player.hitboxBoundsInto(hintBodyScratch);
-        List<HintZone> zones = hintZones();
-        int steps = 0;
-        for (int i = 0; i < zones.size(); i++) {
-            HintZone zone = zones.get(i);
-            if (zone.keyCoach != null && insideZone(zone, body)) steps |= KeyCoach.zoneBit(zone.keyCoach);
-        }
-        return steps;
-    }
-
-    private void loadHintZones() {
-        for (RoomMap room : rooms) hintZones.add(hintZones(room));
-    }
-
-    private static List<HintZone> hintZones(RoomMap room) {
-        List<HintZone> found = new ArrayList<>();
-        for (TiledObject o : room.layer(RoomMap.HINTS)) {
-            if (!"Hint".equals(o.type))
-                throw new IllegalArgumentException("Hints layer holds only Hint objects: " + o.describe());
-            if (o.width <= 0 || o.height <= 0)
-                throw new IllegalArgumentException("Hint needs positive bounds: " + o.describe());
-            Rectangle zone = RoomLayout.rect(o);
-            if (!room.holds(zone)) // A zone belongs to exactly one room.
-                throw new IllegalArgumentException("Hint crosses a room boundary: " + o.describe());
-            String message = o.prop("message", "");
-            boolean controls = o.propBool("controls", false);
-            String coach = o.prop("coach", ""), touchMessage = o.prop("touchMessage", "");
-            if (message.isEmpty() && !controls && coach.isEmpty())
-                throw new IllegalArgumentException("Hint needs a message, controls or a coach step: " + o.describe());
-            if (!touchMessage.isEmpty() && message.isEmpty())
-                throw new IllegalArgumentException("Hint touchMessage needs a message to replace: " + o.describe());
-            KeyCoach.Step keyStep = KeyCoach.Step.find(coach); // key-move, key-jump, key-throw, key-sword (#979); other values are touch steps
-            Msg msg = message.isEmpty() ? null : Msg.valueOf(message); // A mistyped key fails loudly.
-            Msg touchMsg = touchMessage.isEmpty() ? null : Msg.valueOf(touchMessage);
-            found.add(new HintZone(o.name, zone, msg, controls, touchMsg, keyStep != null || coach.isEmpty() ? null : TouchCoach.Step.parse(coach), keyStep,
-                o.properties.containsKey("textY") ? o.propFloat("textY", Float.NaN) : Float.NaN));
-        }
-        return List.copyOf(found);
-    }
-
+    /** What is remembered of the rooms, and what makes their objects. */
+    final RoomMemory memory;
+    private final Spawner spawner;
     private final List<WorldObject> ambience = new ArrayList<>();
-    private sealed interface ObjectSnapshot permits CarryableState, TorchState, WallState,
-        EscalatorState, FallingPlatformState, LadderState, ExplosiveState { }
-    private record CarryableState(Carryable.Snapshot value) implements ObjectSnapshot { }
-    private record TorchState(float x, float y, int intensity, boolean burning,
-                              boolean removed) implements ObjectSnapshot { }
-    private record WallState(boolean active, boolean removed, float y, boolean raised) implements ObjectSnapshot { }
-    private record EscalatorState(Escalator.Snapshot value) implements ObjectSnapshot { }
-    private record FallingPlatformState(FallingPlatform.Snapshot value) implements ObjectSnapshot { }
-    private record LadderState(Ladder.Snapshot value) implements ObjectSnapshot { }
-    private record ExplosiveState(ExplosiveTrap.Snapshot value) implements ObjectSnapshot { }
+    private boolean fightCommitted, brewed, healerMet;
 
-    /** One bounded secured entry per room, including immutable snapshots of mutable world owners. */
-    private record Visit(Map<Integer, Enemy<?>> enemies, Set<Integer> defeated,
-                         Map<Integer, Bomb.Snapshot> traps,
-                         Map<Integer, ObjectSnapshot> objects) { }
-    private final Map<Integer, Visit> visits = new HashMap<>();
-    private final Map<Integer, Enemy<?>> roomEnemies = new HashMap<>();
-    private final Map<Integer, Bomb> roomTraps = new HashMap<>();
-    /** Current-room owner registry retains identity even after an owner leaves a live list. */
-    private final Map<Integer, WorldObject> roomStateOwners = new HashMap<>();
-    private boolean revisiting, fightCommitted, brewed, healerMet;
-    private final Set<RoomObject> pendingPickups = new HashSet<>();
-    private final Set<RoomObject> keptPickups = new HashSet<>();
-
-    private Boss boss;
+    Boss boss;
     private int retryBossEnergy = -1;
     /** Deaths in the boss fight without the elixir and when the healer offers the way back (#763); run state of this level. */
     private final BossRetryOffers retryOffers = new BossRetryOffers();
@@ -453,7 +301,7 @@ public class Level implements WorldObject {
     /** Where the break shows in the platform's frame: this share of its height under its top edge. */
     private static final float PLATFORM_CRACK_DEPTH = .4f;
     /** The hanging hive's sounds (#365): the warning buzz, the stinger patter of a release, the knock-down. */
-    private static final String HIVE_BUZZ_SOUND = "hive_buzz", STINGER_RAIN_SOUND = "stinger_rain", HIVE_FALL_SOUND = "hive_fall";
+    static final String HIVE_BUZZ_SOUND = "hive_buzz", STINGER_RAIN_SOUND = "stinger_rain", HIVE_FALL_SOUND = "hive_fall";
     /** The ember fissure's sounds (#366): the warning rumble and the jet's roar. */
     static final String FISSURE_RUMBLE_SOUND = "fissure_rumble", EMBER_JET_SOUND = "ember_jet";
     /** The lance root's sounds (#562, D129): the warning creak and the thrust. */
@@ -465,8 +313,8 @@ public class Level implements WorldObject {
     /** The bramble chase's sounds (#957, D252): the warning's rustle (and the assist's), its creep as it comes, the lash that takes the hero. */
     static final String CHASE_RUSTLE_SOUND = "chase_rustle", CHASE_RUSTLE_LONG_SOUND = "chase_rustle_long", CHASE_CREEP_SOUND = "chase_creep", CHASE_LASH_SOUND = "chase_lash";
     /** The room's bramble chase or null: its wall is drawn over everything else in the room, and it stands still once it has caught the hero. */
-    private BrambleChase chase;
-    private final BrambleChase.Listener chaseListener = new BrambleChase.Listener() {
+    BrambleChase chase;
+    final BrambleChase.Listener chaseListener = new BrambleChase.Listener() {
         @Override public void warned(boolean assisted) { if (game.playSounds()) game.playSound(assisted ? CHASE_RUSTLE_LONG_SOUND : CHASE_RUSTLE_SOUND); }
         @Override public void crept(float volume) { if (game.playSounds()) game.playSound(CHASE_CREEP_SOUND, volume); }
         @Override public void lashed() { if (game.playSounds()) game.playSound(CHASE_LASH_SOUND); }
@@ -767,6 +615,9 @@ public class Level implements WorldObject {
     /** True when the current room's exit is lever-gated (#852, D206), pulled or not. */
     public boolean exitGated() { return gatedExitId >= 0; }
 
+    /** The lever of this room's dormant exit (#852). */
+    boolean drivesExit(Trigger trigger) { return gatedExitId >= 0 && trigger.targetId.equals(gatedExitKey); }
+
     /** The lever is pulled (#852, D206): the dormant portal starts to grow and the exit goes live when it is done. Pulling it again does nothing: the way out can never be shut. */
     private void openGatedExit() {
         if (gatedExitId < 0 || exitOpenClock >= 0) return;
@@ -796,17 +647,12 @@ public class Level implements WorldObject {
     /** The decoy's portal, for tests and the preview: placed in a room that has a decoy. */
     public PortalFx decoyPortal() { return decoyPortal; }
 
-    public void recordPickup(int id) { pendingPickups.add(here(id)); }
-    /** An object of the current room, as the run remembers it (D286). */
-    private RoomObject here(int id) { return new RoomObject(currentRoomName(), id); }
-    /** The pickup is the hero's already: secured, or still provisional in a long room rebuilt from a side trip's snapshot. */
-    private boolean taken(int id) { return keptPickups.contains(here(id)) || (restoringTrip && pendingPickups.contains(here(id))); }
+    public void recordPickup(int id) { memory.pending.add(memory.at(id)); }
     public void keepPickups() {
-        keptPickups.addAll(pendingPickups);
-        pendingPickups.clear();
+        memory.keepPickups();
         game.artifacts().keepRoom();
     }
-    public Set<RoomObject> keptPickups() { return Set.copyOf(keptPickups); }
+    public Set<RoomObject> keptPickups() { return Set.copyOf(memory.kept); }
 
     public boolean hasNextRoom() { return currentRoom + 1 < roomLayout.linearCount; }
 
@@ -845,11 +691,9 @@ public class Level implements WorldObject {
         RoomLayout.Decoy decoy = roomLayout.decoyIn(currentRoom);
         decoyLeave = false;
         sideReturn.reset(); // a new visit: the count starts at 0 (#872)
-        tripVisit = snapshotVisit();
-        tripLongRoom = currentRoom;
-        tripLongStartAmmo = roomStartAmmo;
-        tripSideEntryAmmo = rangedStock.count();
-        tripPending.clear(); tripPending.addAll(pendingPickups);
+        player.releaseCarriedForRoomSecure();
+        memory.startTrip();
+        tripStartAmmoLead = roomStartAmmo - rangedStock.count();
         game.artifacts().shelve();
         currentRoom = decoy.sideRoom();
         activateRoom(nextPlayer, true);
@@ -865,20 +709,12 @@ public class Level implements WorldObject {
         RoomLayout.Decoy decoy = roomLayout.decoyTo(currentRoom);
         sideReturn.reset(); // left by a portal: the count and the open way back are gone (#872)
         keepPickups(); // the side room's pickups: secured on return (the default)
-        int gained = rangedStock.count() - tripSideEntryAmmo;
         game.artifacts().unshelve();
-        pendingPickups.clear(); pendingPickups.addAll(tripPending);
-        Visit previous = visits.get(tripLongRoom);
-        visits.put(tripLongRoom, tripVisit);
-        currentRoom = tripLongRoom;
-        restoringTrip = true;
+        currentRoom = decoy.longRoom();
+        memory.comeBack();
         activateRoom(nextPlayer, true);
-        restoringTrip = false;
-        if (previous == null) visits.remove(currentRoom); else visits.put(currentRoom, previous);
-        tripDefeated.clear(); tripDefeated.addAll(tripVisit.defeated());
-        roomStartAmmo = Math.max(0, Math.min(RangedStock.CAPACITY, tripLongStartAmmo + gained));
-        tripLongRoom = -1;
-        tripVisit = null;
+        memory.endTrip();
+        roomStartAmmo = Math.max(0, Math.min(RangedStock.CAPACITY, tripStartAmmoLead + rangedStock.count()));
         placePlayerAt(decoy.start());
         roomRipple.enter(player.centerX(), player.centerY());
         game.sideTripChanged("");
@@ -906,15 +742,7 @@ public class Level implements WorldObject {
     public void restore(RoomSave save, Player nextPlayer) {
         int room = linearRoom(save.room());
         if (room < 0) throw new IllegalArgumentException("No room " + save.room());
-        for (int r = 0; r < rooms.size(); r++) {
-            Set<Integer> dead = new HashSet<>();
-            for (TiledObject o : rooms.get(r).layer(RoomMap.SPAWN_POINTS)) {
-                RoomObject at = new RoomObject(rooms.get(r).room.id(), o.id);
-                if (save.taken().contains(at)) keptPickups.add(at);
-                if (save.defeated().contains(at)) dead.add(o.id);
-            }
-            if (!dead.isEmpty()) visits.put(r, new Visit(Map.of(), Set.copyOf(dead), Map.of(), Map.of()));
-        }
+        memory.restore(save);
         healerMet |= save.healerMet(); // a meeting seeded from an earlier visit (the thread, #959) survives the continue room
         brewed = save.elixir();
         currentRoom = room;
@@ -931,11 +759,7 @@ public class Level implements WorldObject {
     }
 
     /** What the room save (D226) writes about this level beside {@link #keptPickups}: the killed monsters of the rooms left behind. */
-    public Set<RoomObject> defeatedMonsters() {
-        Set<RoomObject> out = new HashSet<>();
-        visits.forEach((room, visit) -> { for (int id : visit.defeated()) out.add(new RoomObject(roomName(room), id)); });
-        return out;
-    }
+    public Set<RoomObject> defeatedMonsters() { return memory.defeated(); }
     /** The healer has been met in this level. */
     public boolean healerMet() { return healerMet; }
     /** The fireballs a death in this room goes back to. */
@@ -956,19 +780,17 @@ public class Level implements WorldObject {
         if (game.keyCoach() != null) game.keyCoach().restart(); // a room starts, is retried or is entered again: its key prompts are open again (#979, D282)
         if (revisit) roomStartAmmo = rangedStock.count();
         else rangedStock.restore(roomStartAmmo);
-        revisiting = revisit;
-        if (!restoringTrip) game.artifacts().resetRoom();
-        if (!restoringTrip) tripDefeated.clear();
+        memory.enter(currentRoom, revisit);
+        if (!memory.comingBack) game.artifacts().resetRoom();
         objects.clear(); decor.clear(); vines.clear(); collisionBlocks.clear(); escalators.clear(); bossLifts.clear(); triggers.clear(); ladders.clear();
         fallingPlatforms.clear(); staticPlatforms.clear();
-        pendingSpawns.clear(); if (!restoringTrip) pendingPickups.clear(); blood.clear(); fireballFx.clear(); pickupSparks.clear(); beetleFx.clear(); spiderFx.clear(); snailFx.clear(); hedgehogFx.clear(); magpieFx.clear(); wolfFx.clear(); remainsFx.clear(); bossFx.clear();
+        pendingSpawns.clear(); blood.clear(); fireballFx.clear(); pickupSparks.clear(); beetleFx.clear(); spiderFx.clear(); snailFx.clear(); hedgehogFx.clear(); magpieFx.clear(); wolfFx.clear(); remainsFx.clear(); bossFx.clear();
         enterMap();
         startLeaves();
         owlFx.clear();
         startWind();
         boss = null;
         chase = null;
-        roomEnemies.clear(); roomTraps.clear(); roomStateOwners.clear();
         victory = completionSent = false;
         clearCameraEffects();
         fairy.reset(); // the marks belong to the room that was left (D87)
@@ -976,10 +798,10 @@ public class Level implements WorldObject {
         heroLeft = leaving = decoyLeave = false;
         leaveClock = 0;
         roomRipple.clear();
-        spawnObjects();
-        addCollisions();
-        restoreRoomObjects();
-        placePlayer();
+        resetGatedExit();
+        spawner.fill(checks.get(currentRoom));
+        memory.restoreObjects(this);
+        placePlayerAt(room().room.entrance());
         placePortal();
         if (boss != null && retryBossEnergy >= 0) boss.showRestoration(retryBossEnergy);
         retryBossEnergy = -1;
@@ -1090,13 +912,6 @@ public class Level implements WorldObject {
         if (leaveClock >= RoomRippleFx.LEAVE_HOLD_SECONDS / 2f) heroLeft = true;
     }
 
-    private void placePlayer() {
-        player.position.set(roomLayout.rooms.get(currentRoom).entrance());
-        player.facingRight = true;
-        player.setLevel(this);
-        player.spawned();
-    }
-
     /** Queues {@code obj} to join {@link #objects} after the current update pass finishes. */
     public void queueSpawn(WorldObject obj) {
         pendingSpawns.add(obj);
@@ -1172,17 +987,19 @@ public class Level implements WorldObject {
         facts = new LevelFacts(plan);
         for (RoomMap room : rooms) checks.add(new RoomChecks(room, assets, game));
         for (RoomChecks room : checks) room.run(); // every room, at load: a broken one never waits for the hero to reach it
-        loadHintZones();
+        for (RoomMap room : rooms) hints.add(new RoomHints(room));
+        memory = new RoomMemory(rooms);
+        spawner = new Spawner(this, assets, game, memory);
         enterMap();
-        spawnObjects();
-        addCollisions();
+        resetGatedExit();
+        spawner.fill(checks.get(currentRoom));
 
         startLeaves();
         startWind();
         game.artifacts().requireForLevel(name, facts.ingredients);
         parseBackground(plan.world.prop("background", DEFAULT_BACKGROUND), background);
 
-        placePlayer();
+        placePlayerAt(room().room.entrance());
         placePortal();
     }
 
@@ -1264,7 +1081,7 @@ public class Level implements WorldObject {
         return new LevelFinds(game.artifacts().pagesSecured(name, facts.pages), facts.pages.size(), forestCoinsSecured(), facts.coins.size());
     }
     public int forestCoinsSecured() {
-        return (int) facts.coins.stream().filter(keptPickups::contains).count();
+        return (int) facts.coins.stream().filter(memory.kept::contains).count();
     }
     public boolean canBrew() {
         return !brewed && healerAhead() && priceMet()
@@ -1310,11 +1127,11 @@ public class Level implements WorldObject {
         for (ItemType type : game.artifacts().requiredForLevel(name)) if (!game.artifacts().hasIngredient(type)) lacking.add(type);
         int coinsWanted = Math.max(0, facts.coinPrice - coinsHeld());
         if (lacking.isEmpty() && coinsWanted == 0) return facts.ingredients.isEmpty() ? 0 : healerRoom(); // a level that sells nothing sends him to its start, as before
-        return facts.lastRoomWith(lacking, coinsWanted, keptPickups);
+        return facts.lastRoomWith(lacking, coinsWanted, memory.kept);
     }
 
     /** The coins of this level not taken yet, those in caves too. */
-    public int untakenCoins() { return (int) facts.coins.stream().filter(id -> !keptPickups.contains(id)).count(); }
+    public int untakenCoins() { return (int) facts.coins.stream().filter(id -> !memory.kept.contains(id)).count(); }
 
     /** The room where the healer waits ({@link LevelFacts#healerRoom}). */
     public int healerRoom() { return facts.healerRoom(); }
@@ -1335,13 +1152,13 @@ public class Level implements WorldObject {
     /** The coins taken so far in this level, secured or not: what a way out of it must remember. */
     public Set<RoomObject> keptCoins() {
         Set<RoomObject> out = new HashSet<>();
-        for (RoomObject at : keptPickups) if (facts.coins.contains(at)) out.add(at);
+        for (RoomObject at : memory.kept) if (facts.coins.contains(at)) out.add(at);
         return out;
     }
 
     /** A visit to a level that was left before (#959): its coins are taken already, and the healer, if any, has been met. */
     public void seedEarlier(Set<RoomObject> coins, boolean healerWasMet) {
-        for (RoomObject at : coins) if (facts.coins.contains(at)) keptPickups.add(at);
+        for (RoomObject at : coins) if (facts.coins.contains(at)) memory.kept.add(at);
         healerMet |= healerWasMet;
     }
 
@@ -1355,94 +1172,15 @@ public class Level implements WorldObject {
         if (!fightCommitted || boss == null) throw new IllegalStateException("No committed boss fight to leave");
         fightCommitted = false;
         retryOffers.reset();
-        visits.replaceAll((room, visit) -> new Visit(Map.of(), visit.defeated(), Map.of(), Map.of()));
+        memory.forgetAllButTheDead();
         currentRoom = wayBackRoom(); // the same rule as the healer's own way back (#959)
         activateRoom(nextPlayer, true);
     }
 
     /** Package-private for the tests that secure a room the way a forward exit does. */
-    void secureVisit() { visits.put(currentRoom, snapshotVisit()); }
-
-    /** What a room leaves behind as it is left: the room's monsters, its dead, its traps and every mutable owner. Allocates; room changes only. */
-    private Visit snapshotVisit() {
+    void secureVisit() {
         player.releaseCarriedForRoomSecure();
-        Set<Integer> defeated = new HashSet<>(tripDefeated); // the dead of a side trip's snapshot stay dead while this room is still the same visit
-        Visit previous = visits.get(currentRoom);
-        if (previous != null) defeated.addAll(previous.defeated());
-        roomEnemies.forEach((id, enemy) -> { if (enemy.isDefeated()) defeated.add(id); });
-        Map<Integer, Bomb.Snapshot> traps = new HashMap<>();
-        roomTraps.forEach((id, bomb) -> traps.put(id, bomb.snapshot()));
-        Map<Integer, ObjectSnapshot> objectSnapshots = new HashMap<>();
-        roomStateOwners.forEach((id, owner) -> {
-            ObjectSnapshot snapshot = snapshotRoomObject(owner);
-            if (snapshot != null) objectSnapshots.put(id, snapshot);
-        });
-        return new Visit(Map.copyOf(roomEnemies), Set.copyOf(defeated), Map.copyOf(traps), Map.copyOf(objectSnapshots));
-    }
-
-    private ObjectSnapshot snapshotRoomObject(WorldObject owner) {
-        if (owner instanceof Carryable carryable) return new CarryableState(carryable.snapshot());
-        if (owner instanceof Torch torch) return new TorchState(torch.getX(), torch.getY(),
-            torch.intensity(), torch.isBurning(), torch.isRemoved());
-        if (owner instanceof Wall wall) return new WallState(wall.isActive(), wall.isRemoved(), wall.getY(), wall.isRaised());
-        if (owner instanceof Escalator escalator) return new EscalatorState(escalator.snapshot());
-        if (owner instanceof FallingPlatform platform) return new FallingPlatformState(platform.snapshot());
-        if (owner instanceof Ladder ladder) return new LadderState(ladder.snapshot());
-        if (owner instanceof ExplosiveTrap trap) return new ExplosiveState(trap.snapshot());
-        return null;
-    }
-
-    private void restoreRoomObjects() {
-        Visit saved = visits.get(currentRoom);
-        if (saved == null) return;
-        saved.objects().forEach((id, snapshot) -> {
-            WorldObject owner = roomStateOwners.get(id);
-            if (owner == null) return;
-            if (owner instanceof Carryable carryable && snapshot instanceof CarryableState state) {
-                carryable.restore(state.value());
-            } else if (owner instanceof Torch torch && snapshot instanceof TorchState state) {
-                torch.position.set(state.x(), state.y());
-                torch.restoreState(state.intensity(), state.burning());
-                if (state.removed()) torch.removeFromParent();
-            } else if (owner instanceof Wall wall && snapshot instanceof WallState state) {
-                wall.restoreState(state.active(), state.removed(), state.y(), state.raised());
-            } else if (owner instanceof Escalator escalator && snapshot instanceof EscalatorState state) {
-                escalator.restore(state.value());
-            } else if (owner instanceof FallingPlatform platform && snapshot instanceof FallingPlatformState state) {
-                platform.restore(state.value());
-            } else if (owner instanceof Ladder ladder && snapshot instanceof LadderState state) {
-                ladder.restore(state.value());
-            } else if (owner instanceof ExplosiveTrap trap && snapshot instanceof ExplosiveState state) {
-                trap.restore(state.value());
-            }
-        });
-        roomStateOwners.forEach((id, owner) -> {
-            if (owner.isRemoved()) {
-                objects.remove(owner);
-                escalators.remove(owner);
-                fallingPlatforms.remove(owner);
-                collisionBlocks.remove(owner);
-            }
-        });
-    }
-
-    private void registerRoomStateOwner(int id, WorldObject owner) {
-        if (roomStateOwners.put(id, owner) != null)
-            throw new IllegalArgumentException("Duplicate mutable room-state object ID: " + id);
-    }
-
-    private boolean restoreRetainedObject(TiledObject o) {
-        Visit saved = visits.get(currentRoom);
-        if (saved == null) return false;
-        if (saved.defeated().contains(o.id)) return true;
-        Enemy<?> enemy = saved.enemies().get(o.id);
-        if (revisiting && enemy != null) {
-            enemy.revisit(player);
-            roomEnemies.put(o.id, enemy);
-            objects.add(enemy);
-            return true;
-        }
-        return false;
+        memory.secure();
     }
 
     /** The room's exit is lever-gated or plain, and shut: every entry of a room starts here, so a death, a restart and a collection return close it again (#852, D206). Before the levers spawn. */
@@ -1453,252 +1191,8 @@ public class Level implements WorldObject {
         exitOpenClock = -1;
     }
 
-    private void spawnObjects() {
-        resetGatedExit();
-        RoomChecks checks = this.checks.get(currentRoom);
-        for (TiledObject o : room().layer(RoomMap.SPAWN_POINTS)) {
-            if (restoreRetainedObject(o)) continue;
-            switch (o.type) {
-                case "Player" -> {
-                    player.position.set(o.x, o.y);
-                    player.facingRight = true;
-                }
-                case "Collectable" -> spawnCollectable(o, ItemType.fromMapName(o.name));
-                case "FireballRefill" -> {
-                    if (!taken(o.id)) objects.add(new com.jlogicsoftware.kimeria.entity.items.FireballRefill(this, game, o.id, o.x, o.y));
-                }
-                case "Bat" -> {
-                    boolean vertical = o.propBool("isVertical", false);
-                    Bat bat = new Bat(assets, game, o.x, o.y, o.width, o.height, vertical,
-                        o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
-                    bat.setPlayer(player);
-                    bat.setLevel(this);
-                    objects.add(bat);
-                    roomEnemies.put(o.id, bat);
-                }
-                case "Checkpoint" -> objects.add(new Checkpoint(o.x, o.y, o.width, o.height));
-                case "Beetle" -> {
-                    Beetle beetle = new Beetle(assets, game, o.x, o.y, o.width, o.height,
-                        o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
-                    beetle.setPlayer(player);
-                    beetle.setLevel(this);
-                    objects.add(beetle);
-                    roomEnemies.put(o.id, beetle);
-                }
-                case "FlyingBeetle" -> {
-                    FlyingBeetle beetle = new FlyingBeetle(assets, game, o.x, o.y, o.width, o.height,
-                        o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
-                    beetle.setPlayer(player);
-                    beetle.setLevel(this);
-                    beetle.flyOver(room().floors());
-                    objects.add(beetle);
-                    roomEnemies.put(o.id, beetle);
-                }
-                case "MosquitoSwarm" -> {
-                    MosquitoSwarm swarm = new MosquitoSwarm(assets, game, o.x, o.y, o.propBool("isVertical", false),
-                        o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
-                    swarm.setPlayer(player);
-                    swarm.setLevel(this);
-                    objects.add(swarm);
-                    roomEnemies.put(o.id, swarm);
-                }
-                case "Spider" -> {
-                    Spider spider = o.polyline != null ? new Spider(assets, game, Spider.Route.trace(o.polyline, room().solids()))
-                        : new Spider(assets, game, o.x, o.y, o.width, o.height, o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
-                    spider.setPlayer(player);
-                    spider.setLevel(this);
-                    objects.add(spider);
-                    roomEnemies.put(o.id, spider);
-                }
-                case "Snail" -> {
-                    Snail snail = new Snail(assets, game, o.x, o.y, o.width, o.height, o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
-                    snail.setPlayer(player);
-                    snail.setLevel(this);
-                    objects.add(snail);
-                    roomEnemies.put(o.id, snail);
-                }
-                case "Hedgehog" -> {
-                    Hedgehog hedgehog = new Hedgehog(assets, game, o.x, o.y, o.width, o.height, o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
-                    hedgehog.setPlayer(player);
-                    hedgehog.setLevel(this);
-                    objects.add(hedgehog);
-                    roomEnemies.put(o.id, hedgehog);
-                }
-                case "Magpie" -> {
-                    boolean trunkLeft = "left".equals(o.prop("trunk", ""));
-                    objects.add(new MagpieBough(assets, o.x, o.y + Magpie.FRAME_HEIGHT, Magpie.FRAME_WIDTH, trunkLeft, Magpie.PERCH_ROCK.equals(o.prop("perch", ""))));
-                    Magpie magpie = new Magpie(assets, game, o.x, o.y, o.width, o.height, trunkLeft);
-                    magpie.setPlayer(player);
-                    magpie.setLevel(this);
-                    objects.add(magpie);
-                    roomEnemies.put(o.id, magpie);
-                }
-                case "Wolf" -> {
-                    Wolf wolf = o.polyline != null ? new Wolf(assets, game, Wolf.Route.trace(o.polyline))
-                        : new Wolf(assets, game, o.x, o.y, o.width, o.height, o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
-                    wolf.setPlayer(player);
-                    wolf.setLevel(this);
-                    objects.add(wolf);
-                    roomEnemies.put(o.id, wolf);
-                }
-                case "Owl" -> {
-                    boolean trunkLeft = "left".equals(o.prop("trunk", ""));
-                    if (!Owl.PERCH_ROCK.equals(o.prop("perch", ""))) objects.add(new OwlBough(assets, o.x, o.y + Owl.FRAME_HEIGHT, Owl.FRAME_WIDTH, trunkLeft));
-                    Owl owl = new Owl(assets, game, o.x, o.y, o.width, o.height, trunkLeft, Owl.parsePhase(o.prop("phase", "")));
-                    owl.setPlayer(player);
-                    owl.setLevel(this);
-                    objects.add(owl);
-                    roomEnemies.put(o.id, owl);
-                }
-                case "YellowMob" -> {
-                    YellowMob mob = new YellowMob(assets, game, o.x, o.y, o.width, o.height,
-                        o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
-                    mob.setRhythmSeed((int) o.propFloat("rhythm", o.id)); // D173
-                    mob.setPlayer(player);
-                    mob.setLevel(this);
-                    objects.add(mob);
-                    roomEnemies.put(o.id, mob);
-                }
-                case "Boss" -> {
-                    boss = new Boss(assets, game, this, o.x, o.y, checks.bossArena(o));
-                    boss.setPlayer(player);
-                    objects.add(boss);
-                }
-                case "RedMob" -> {
-                    RedMob mob = new RedMob(assets, game, o.x, o.y, o.width, o.height,
-                        o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
-                    mob.setRhythmSeed((int) o.propFloat("rhythm", o.id)); // D173
-                    mob.setPlayer(player);
-                    mob.setLevel(this);
-                    objects.add(mob);
-                    roomEnemies.put(o.id, mob);
-                }
-                case "Bomb" -> {
-                    Bomb bomb = new Bomb(assets, game, this::queueSpawn, blast -> {
-                        if (blast.overlaps(player.hitboxBoundsInto(trapHeroScratch))) player.collidedWithActor(false);
-                        shakeAfterBlast(ScreenShake.BLAST_AMPLITUDE_PX, ScreenShake.BLAST_SECONDS);
-                    }, o.x, o.y, o.width, o.height);
-                    Visit saved = visits.get(currentRoom);
-                    if (saved != null && saved.traps().containsKey(o.id)) bomb.restore(saved.traps().get(o.id));
-                    roomTraps.put(o.id, bomb);
-                    if (!bomb.isRemoved()) objects.add(bomb);
-                }
-                case "Torch" -> {
-                    int intensity = (int) o.propFloat("Intensity", 80);
-                    Torch torch = new Torch(assets, o.x + o.width / 2f, o.y + o.height / 2f, o.width, o.height, intensity, "");
-                    objects.add(torch);
-                    registerRoomStateOwner(o.id, torch);
-                }
-                case "Stone", "CarryableTorch" -> {
-                    Carryable carryable = new Carryable(this, o.id,
-                        "Stone".equals(o.type) ? Carryable.Kind.STONE : Carryable.Kind.TORCH, o.x, o.y);
-                    carryable.setRespawns(o.propBool("respawn", false));
-                    objects.add(carryable);
-                    registerRoomStateOwner(o.id, carryable);
-                }
-                case "Trigger" -> {
-                    Trigger trigger = new Trigger(o.id, o.x, o.y, o.width, o.height, triggerKey(o));
-                    trigger.throwActivated = o.propBool("throwActivated", false);
-                    trigger.throwReach = o.propFloat("throwReach", 0);
-                    objects.add(trigger);
-                    triggers.add(trigger);
-                }
-                case "Actionable" -> spawnActionable(o);
-                case "Ladder" -> {
-                    Ladder ladder = new Ladder(assets, o.x, o.y, o.width, o.height, mechanismKey(o),
-                        o.propFloat("dropDistance", 0));
-                    ladders.add(ladder);
-                    objects.add(ladder);
-                    // Resolve the ladder top before the floor platform underneath it, so a
-                    // falling player lands on the nearest support instead of the lower floor.
-                    collisionBlocks.add(0, ladder.topSupport());
-                    if (o.propFloat("dropDistance", 0) > 0) registerRoomStateOwner(o.id, ladder);
-                }
-                case "Escalator" -> {
-                    Escalator escalator = new Escalator(assets, o.x, o.y, o.width, o.height,
-                        o.propBool("isVertical", false), o.propFloat("offNeg", 0), o.propFloat("offPos", 0), mechanismKey(o), o.propBool("running", true),
-                        o.propBool("startNeg", false));
-                    escalators.add(escalator);
-                    registerRoomStateOwner(o.id, escalator);
-                }
-                case "BossLift" -> {
-                    BossLift lift = new BossLift(assets, o.x, o.y, o.width, o.height);
-                    escalators.add(lift);
-                    bossLifts.add(lift);
-                }
-                case "FallingPlatform" -> {
-                    FallingPlatform platform = new FallingPlatform(assets, o.x, o.y, o.width, o.height, this::queueSpawn, game.trapWarnings(),
-                        FallingPlatform.Skin.fromMap(o.prop("skin", "")), o.propBool("mirror", false));
-                    platform.onGiveWay(() -> platformGaveWay(platform));
-                    fallingPlatforms.add(platform);
-                    registerRoomStateOwner(o.id, platform);
-                }
-                case "FallingBranch", "FallingStone" -> spawnFallingTrap(checks.fallingTrap(o));
-                case "ThornRoot", "ThornTuft" -> {
-                    ThornTrap thorn = ThornTrap.fromMap(assets, game.trapWarnings(), o,
-                        this::trapHero, () -> player.collidedWithActor(false));
-                    thorn.onSpring(() -> thornSprung(thorn));
-                    objects.add(thorn);
-                }
-                case "ExplosiveStump", "ExplosiveRoot" -> {
-                    ExplosiveTrap trap = ExplosiveTrap.fromMap(assets, game.trapWarnings(), o,
-                        this::trapHero, () -> player.collidedWithActor(false),
-                        this::explosiveBlast);
-                    objects.add(trap);
-                    registerRoomStateOwner(o.id, trap);
-                }
-                case "Deadfall" -> objects.add(DeadfallTrap.fromMap(assets, game.trapWarnings(), o,
-                    this::trapHero, () -> player.collidedWithActor(false),
-                    deadfallListener));
-                case "Puffball" -> {
-                    Puffball puffball = checks.puffball(o);
-                    puffball.onRelease(() -> puffballSound(puffball));
-                    objects.add(puffball);
-                }
-                case "Bramble" -> {
-                    Bramble bramble = Bramble.fromMap(assets, o, game.trapWarnings(), o.describe()); // placement checked at load (D89)
-                    bramble.onCues(() -> brambleSound(bramble, BRAMBLE_RUSTLE_SOUND), () -> brambleSound(bramble, BRAMBLE_LASH_SOUND));
-                    objects.add(bramble);
-                }
-                case "HangingHive" -> spawnHive(checks.hive(o));
-                case "EmberFissure", "LanceRoot" -> spawnFissure(checks.fissure(o));
-                case "LegHold" -> {
-                    LegHold legHold = checks.legHold(o, this::trapHero);
-                    legHold.onWarning(() -> legHoldSound(legHold, LEGHOLD_RATTLE_SOUND));
-                    legHold.onSnap(() -> legHoldSound(legHold, LEGHOLD_SNAP_SOUND));
-                    objects.add(legHold);
-                }
-                case "RollingTrunk" -> objects.add(checks.rollingTrunk(o, this::trapHero, trunkListener));
-                case "Snare" -> {
-                    Snare snare = checks.snare(o);
-                    snare.setPlayer(player);
-                    snare.onWhip(() -> snareSound(snare, SNARE_WHIP_SOUND));
-                    snare.onFray(() -> snareSound(snare, SNARE_FRAY_SOUND));
-                    snare.onCut(() -> snareSound(snare, SNARE_CUT_SOUND));
-                    objects.add(snare);
-                }
-                case "BrambleChase" -> objects.add(chase = checks.chase(o, this::trapHero, chaseListener));
-                case "HoneyFungus" -> {
-                    HoneyFungus fungus = HoneyFungus.fromMap(assets, game.trapWarnings(), o, this::fungusHero);
-                    fungus.onBurst(this::sporePuff);
-                    objects.add(fungus);
-                }
-                case "FalseHoneyFungus" -> {
-                    FalseHoneyFungus fungus = FalseHoneyFungus.fromMap(assets, game.trapWarnings(), o, this::fungusHero);
-                    fungus.onBurst(this::sporePuff);
-                    objects.add(fungus);
-                }
-                case "Decor" -> decor.add(Decor.fromMap(assets, o, o.describe()));
-                case "HangingVine" -> vines.add(HangingVine.fromMap(assets, o, o.describe()));
-                case "ThornVine" -> objects.add(checks.thornVine(o));
-                default -> throw new IllegalArgumentException("Nothing spawns a " + o.type + ": " + o.describe());
-            }
-        }
-        spawnLevers();
-    }
-
     /** The puffball's clocked release is heard only while the puffball is inside the camera view (#445): off screen it must not puff every period. */
-    private void puffballSound(Puffball puffball) {
+    void puffballSound(Puffball puffball) {
         if (game.playSounds() && puffballInView(puffball)) game.playSound(PUFFBALL_BURST_SOUND);
     }
 
@@ -1714,7 +1208,7 @@ public class Level implements WorldObject {
     }
 
     /** Both honey fungi burst with this one sound (D63: it must not tell which one kills); the hero's own trigger puts them in view. */
-    private void sporePuff() {
+    void sporePuff() {
         if (game.playSounds()) game.playSound(SPORE_PUFF_SOUND);
     }
 
@@ -1726,7 +1220,7 @@ public class Level implements WorldObject {
     }
 
     /** A stump or a root goes off (D47): its sound, then the jolt for a hero it did not kill (#448). */
-    private void explosiveBlast() {
+    void explosiveBlast() {
         if (game.playSounds()) game.playSound("explosion");
         shakeAfterBlast(ScreenShake.BLAST_AMPLITUDE_PX, ScreenShake.BLAST_SECONDS);
     }
@@ -1739,7 +1233,7 @@ public class Level implements WorldObject {
     }
 
     /** A bramble cue is heard only while the bramble is inside the camera view: a clocked trap off screen must not tick every period. */
-    private void brambleSound(Bramble bramble, String sound) {
+    void brambleSound(Bramble bramble, String sound) {
         if (game.playSounds() && brambleInView(bramble)) game.playSound(sound);
     }
 
@@ -1749,48 +1243,22 @@ public class Level implements WorldObject {
         return view != null && view.width > 0 && view.height > 0 && bramble.boxOverlaps(view);
     }
 
-    /**
-     * FallingBranch / FallingStone (D45, #232). Properties: {@code zoneX, zoneY, zoneWidth, zoneHeight} (the
-     * trigger zone, absolute world px, required, inside this room); stone only: {@code skin} (default forest) and {@code ahead} (it strikes ahead of a runner, #945). A stone's y is where its lip hangs (#792); {@code lipTop} was removed.
-     * The object's own rectangle is the hanging position and the lethal footprint; it falls to the first solid
-     * (Collisions layer, not QuickSand) below it. Traps are rebuilt with every room activation, so retry,
-     * Restart Level and room re-entry all re-arm them.
-     */
-    private void spawnFallingTrap(FallingTrapLayout.Spec spec) {
-        java.util.function.Supplier<Rectangle> hero = () -> player.hitboxBoundsInto(trapHeroScratch);
-        java.util.function.BooleanSupplier grounded = () -> player.isOnGround();
-        Runnable kill = () -> player.collidedWithActor(false);
-        float x = spec.body().x + spec.body().width / 2f;
-        float floor = spec.landing(), width = spec.body().width;
-        FallingTrap trap;
-        if (spec.stone()) {
-            trap = new FallingStone(assets, spec.skin(), spec.ahead(), spec.body(), spec.zone(), spec.landing(), spec.lipTop(), game.trapWarnings(), hero, grounded, kill);
-            trap.onImpact(() -> {
-                groundShake(x, HangingVine.STONE_STRENGTH);
-                fx.stoneImpact(x, floor, width);
-                fx.shake().start(ScreenShake.STONE_AMPLITUDE_PX, ScreenShake.STONE_SECONDS);
-                if (game.playSounds()) game.playSound(STONE_IMPACT_SOUND);
-            });
-        } else {
-            trap = new FallingBranch(assets, spec.body(), spec.zone(), spec.landing(), game.trapWarnings(), hero, grounded, kill);
-            // D155: lighter than the stone, with no shake and no swaying vines.
-            trap.onImpact(() -> {
-                fx.branchImpact(x, floor, width);
-                if (game.playSounds()) game.playSound(BRANCH_IMPACT_SOUND);
-            });
-        }
-        objects.add(trap);
+    /** A falling stone lands at {@code x}: the ground shakes, dust and chips fly. */
+    void stoneLanded(float x, float floor, float width) {
+        groundShake(x, HangingVine.STONE_STRENGTH);
+        fx.stoneImpact(x, floor, width);
+        fx.shake().start(ScreenShake.STONE_AMPLITUDE_PX, ScreenShake.STONE_SECONDS);
+        if (game.playSounds()) game.playSound(STONE_IMPACT_SOUND);
     }
 
-    private void spawnHive(HangingHive hive) {
-        hive.onWarning(() -> hiveSound(hive, HIVE_BUZZ_SOUND));
-        hive.onRelease(() -> hiveSound(hive, STINGER_RAIN_SOUND));
-        hive.onKnockDown(() -> hiveSound(hive, HIVE_FALL_SOUND));
-        objects.add(hive);
+    /** A falling branch lands at {@code x}: lighter than the stone (D155), with no shake and no swaying vines. */
+    void branchLanded(float x, float floor, float width) {
+        fx.branchImpact(x, floor, width);
+        if (game.playSounds()) game.playSound(BRANCH_IMPACT_SOUND);
     }
 
     /** A hive's sound is heard only while the hive or its band is inside the camera view: a clocked trap off screen must not buzz. */
-    private void hiveSound(HangingHive hive, String sound) {
+    void hiveSound(HangingHive hive, String sound) {
         if (game.playSounds() && hiveInView(hive)) game.playSound(sound);
     }
 
@@ -1799,13 +1267,6 @@ public class Level implements WorldObject {
         Rectangle view = visibleWorldRect.get();
         return view != null && view.width > 0 && view.height > 0
             && hive.extentInto(hiveViewScratch).overlaps(view);
-    }
-
-    private void spawnFissure(EmberFissure fissure) {
-        boolean root = fissure instanceof LanceRoot;
-        fissure.onWarning(() -> fissureSound(fissure, root ? ROOT_CREAK_SOUND : FISSURE_RUMBLE_SOUND));
-        fissure.onJet(() -> fissureSound(fissure, root ? ROOT_THRUST_SOUND : EMBER_JET_SOUND));
-        objects.add(fissure);
     }
 
     /** True while the trunk's sprite box is inside the camera's view (D93: nothing off screen is heard or shakes the picture). */
@@ -1819,19 +1280,19 @@ public class Level implements WorldObject {
     }
 
     /** The snare's sounds are heard only while its picture is inside the camera view (D93). */
-    private void snareSound(Snare snare, String sound) {
+    void snareSound(Snare snare, String sound) {
         Rectangle view = visibleWorldRect.get();
         if (game.playSounds() && view != null && view.width > 0 && view.height > 0 && snare.extentInto(fissureViewScratch).overlaps(view)) game.playSound(sound);
     }
 
     /** The leg-hold's sounds are heard only while its frame or its specks' reach is inside the camera view (D93). */
-    private void legHoldSound(LegHold legHold, String sound) {
+    void legHoldSound(LegHold legHold, String sound) {
         Rectangle view = visibleWorldRect.get();
         if (game.playSounds() && view != null && view.width > 0 && view.height > 0 && legHold.extentInto(fissureViewScratch).overlaps(view)) game.playSound(sound);
     }
 
     /** A fissure's sound is heard only while its frame or column is inside the camera view: a clocked trap off screen is silent. */
-    private void fissureSound(EmberFissure fissure, String sound) {
+    void fissureSound(EmberFissure fissure, String sound) {
         if (game.playSounds() && fissureInView(fissure)) game.playSound(sound);
     }
 
@@ -1845,104 +1306,6 @@ public class Level implements WorldObject {
     private void groundShake(float x, float strength) {
         if (!fx.shake().enabled()) return;
         for (int i = 0; i < vines.size(); i++) vines.get(i).shake(x, strength);
-    }
-
-    /** The hero's body box for the traps that watch for him, or null while he cannot be hurt. */
-    private Rectangle trapHero() { return player.canLeaveRoom() ? player.hitboxBoundsInto(trapHeroScratch) : null; }
-
-    /** The hero's body box for the honey fungi, or null while the hero cannot be hurt (the thorn traps' rule). */
-    private Rectangle fungusHero() {
-        return player.canLeaveRoom() ? player.hitboxBoundsInto(fungusHeroScratch) : null;
-    }
-
-    /** Link key a Trigger uses: the referenced object's id when {@code target} is set, else its legacy name. */
-    private static String triggerKey(TiledObject o) {
-        String target = o.prop("target", "").trim();
-        return target.isEmpty() ? o.name : "#" + target;
-    }
-
-    /** Link key a mechanism answers to: "#id" when some Trigger references it, else its legacy name. */
-    private String mechanismKey(TiledObject o) {
-        String key = "#" + o.id;
-        for (TiledObject t : room().layer(RoomMap.SPAWN_POINTS)) if ("Trigger".equals(t.type) && triggerKey(t).equals(key)) return key;
-        return o.name;
-    }
-
-    private void spawnLevers() {
-        for (TiledObject o : room().layer(RoomMap.SPAWN_POINTS)) {
-            if (!"Trigger".equals(o.type)) continue;
-            Trigger trigger = triggers.stream().filter(t -> t.id == o.id).findFirst().orElseThrow();
-            if (!gatedExitKey.isEmpty() && trigger.targetId.equals(gatedExitKey)) { objects.add(new Lever(assets, trigger, () -> exitOpenClock >= 0)); continue; } // #852: down once pulled
-            List<Actionable> linked = new ArrayList<>();
-            for (WorldObject object : objects)
-                if (object instanceof Actionable actionable && trigger.targetId.equals(actionable.getTargetId()))
-                    linked.add(actionable);
-            // Escalators only supply the lever's visual state when nothing else shares the link
-            // (a name shared by a wall and a lift keeps the wall as the lever's face).
-            if (linked.isEmpty()) for (Escalator escalator : escalators)
-                if (trigger.targetId.equals(escalator.getTargetId())) linked.add(escalator);
-            if (linked.size() != 1) throw new IllegalArgumentException("Trigger " + o.describe()
-                + " needs exactly one linked mechanism in SpawnPoints (Actionable, Escalator or Ladder), found "
-                + linked.size() + (o.prop("target", "").isEmpty() ? " by name; set its 'target' property" : ""));
-            Actionable target = linked.get(0);
-            if (target instanceof Torch torch) objects.add(new Lever(assets, trigger, torch));
-            else if (target instanceof Ladder ladder) objects.add(new Lever(assets, trigger, ladder::isLowered));
-            else if (target instanceof Wall wall) objects.add(new Lever(assets, trigger, wall::isRaised));
-            else if (target instanceof Escalator escalator) objects.add(new Lever(assets, trigger, escalator::isRunning));
-            else throw new IllegalArgumentException("Trigger " + o.describe() + " has no lever visual for its linked mechanism");
-        }
-    }
-
-    private void spawnCollectable(TiledObject o, ItemType type) {
-        // A lore page (#777, D199) names which page of the tale it is: the int property "page", 1 to 6; a missing or bad one fails the load.
-        int page = type == ItemType.PAGE ? (int) o.propFloat("page", 0) : 0;
-        if (type == ItemType.PAGE && (page < 1 || page > ItemType.PAGE_COUNT))
-            throw new IllegalArgumentException("Page " + o.describe() + " needs the property page, 1 to " + ItemType.PAGE_COUNT);
-        RoomObject at = here(o.id);
-        if (taken(o.id) || (type != ItemType.COIN && game.artifacts().contains(name, at))) return;
-        objects.add(new Collectable(assets, game, type.name(), o.x, o.y, o.width, o.height, () -> {
-            recordPickup(o.id);
-            pickupSparks.burst(o.x + o.width / 2f, o.y + o.height / 2f);
-            if (type == ItemType.PAGE) game.artifacts().collectPage(name, at, page);
-            else if (type != ItemType.COIN) game.artifacts().collect(name, at, type);
-        }));
-    }
-
-    private void spawnActionable(TiledObject o) {
-        String type = o.prop("type", "");
-        String targetId = mechanismKey(o);
-        if ("Torch".equals(type)) {
-            int intensity = (int) o.propFloat("Intensity", 0);
-            Torch torch = new Torch(assets, o.x + o.width / 2f, o.y + o.height / 2f, o.width, o.height, intensity, targetId);
-            objects.add(torch);
-            registerRoomStateOwner(o.id, torch);
-            if (intensity == 0) torch.toggleFire(false);
-        } else if ("Wall".equals(type)) {
-            boolean verticalMovement = "vertical".equals(o.prop("movement", ""));
-            float moveDurationSeconds = o.propFloat("time", Wall.DEFAULT_MOVE_DURATION_SECONDS);
-            Wall wall = new Wall(assets, o.x, o.y, o.width, o.height, targetId,
-                verticalMovement, moveDurationSeconds);
-            objects.add(wall);
-            collisionBlocks.add(wall);
-            registerRoomStateOwner(o.id, wall);
-        }
-    }
-
-    private void addCollisions() {
-        for (TiledObject o : room().layer(RoomMap.COLLISIONS)) {
-            CollisionBlock block = switch (o.type) {
-                case "Platform" -> {
-                    staticPlatforms.add(new StaticPlatform(assets, o.x, o.y, o.width, o.height,
-                        StaticPlatform.Skin.fromMap(o.prop("skin", "")), o.propBool("mirror", false)));
-                    yield CollisionBlock.platform(o.x, o.y, o.width, o.height);
-                }
-                case "QuickSand" -> CollisionBlock.quickSand(o.x, o.y, o.width, o.height);
-                case "Wall" -> CollisionBlock.wall(o.x, o.y, o.width, o.height);
-                default -> CollisionBlock.plain(o.x, o.y, o.width, o.height);
-            };
-            collisionBlocks.add(block);
-        }
-        collisionBlocks.add(ceiling(currentRoomBounds()));
     }
 
     /** How thick the invisible ceiling is: far more than one frame of jump travel, so nothing tunnels through. */
@@ -2093,7 +1456,7 @@ public class Level implements WorldObject {
     }
 
     public void activateTrigger(Trigger trigger) {
-        if (gatedExitId >= 0 && trigger.targetId.equals(gatedExitKey)) { openGatedExit(); return; } // #852: the lever of a dormant exit drives no mechanism
+        if (drivesExit(trigger)) { openGatedExit(); return; } // #852: the lever of a dormant exit drives no mechanism
         Array<Actionable> activated = activatedScratch;
         activated.clear();
         for (int i = 0; i < objects.size(); i++) {

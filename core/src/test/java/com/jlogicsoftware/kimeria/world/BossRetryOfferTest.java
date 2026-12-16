@@ -26,7 +26,6 @@ import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -92,12 +91,7 @@ class BossRetryOfferTest {
         return f.getInt(level);
     }
 
-    @SuppressWarnings("unchecked")
-    private static WorldObject roomOwner(Level level, int id) throws Exception {
-        Field f = Level.class.getDeclaredField("roomStateOwners");
-        f.setAccessible(true);
-        return ((Map<Integer, WorldObject>) f.get(level)).get(id);
-    }
+    private static WorldObject roomOwner(Level level, int id) { return level.memory.owners.get(id); }
 
     private static Enemy<?> bat(Level level) {
         return level.objects.stream().filter(Bat.class::isInstance).map(o -> (Enemy<?>) o).findFirst().orElseThrow();

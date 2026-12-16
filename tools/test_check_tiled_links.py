@@ -948,10 +948,6 @@ class PitLinksTest(unittest.TestCase):
             self.assertIn('the pit at x 112 has a floor at y 376', errors[0])
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class BranchRootLinksTest(unittest.TestCase):
     """D122: a branch always grows from a trunk; its root lies at least MIN_ROOT_OVERLAP px over a trunk's bark."""
 
@@ -1685,7 +1681,7 @@ class FlowersDecorLinksTest(unittest.TestCase):
 
 
 class HangingHiveLinksTest(unittest.TestCase):
-    """#365 (D90): mirror of HangingHive.fromMap / floorBelow / movingSolidProblem / validate and Level.spawnHive."""
+    """#365 (D90): mirror of HangingHive.fromMap / floorBelow / movingSolidProblem / validate and RoomChecks.hive."""
     FLOOR = '<object id="9" x="0" y="320" width="640" height="48"/>'
     ROOM = HoneyFungusLinksTest.ROOM
 
@@ -2355,3 +2351,7 @@ class HedgehogProblemsTest(unittest.TestCase):
     def test_its_hearing_is_a_reach_of_the_flowers_gate(self):
         self.assertEqual(160.0, links.java_constant(links.ENEMY_JAVA / 'Hedgehog.java', 'HEAR_RANGE'))
         self.assertIn('Hedgehog', links.MONSTER_REACH)
+
+
+if __name__ == '__main__':
+    unittest.main()

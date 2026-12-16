@@ -3,7 +3,7 @@
 
 A Trigger links to a mechanism (Actionable, Escalator or Ladder, in SpawnPoints) through its
 `target` object property. A Trigger with no `target` is a legacy name link and must match by name.
-The rules mirror Level.spawnLevers, so a map that passes here loads in the game.
+The rules mirror RoomChecks.trigger, so a map that passes here loads in the game.
 """
 import argparse
 import math
@@ -258,7 +258,7 @@ def check_rhythm_traps(root, spawn):
 
 
 def hive_problems(root, spawn, o):
-    """The hive's load checks (HangingHive.fromMap, Level.spawnHive): properties, size, the solid under the band, the period."""
+    """The hive's load checks (HangingHive.fromMap, RoomChecks.hive): properties, size, the solid under the band, the period."""
     errors = []
     unknown = sorted(k for k in props_of(o) if k not in HIVE_PROPERTIES)
     if unknown:

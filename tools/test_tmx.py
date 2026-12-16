@@ -8,10 +8,14 @@ from pathlib import Path
 import tmx
 
 
+# Written out here, not taken from tmx.ROOM_MARKERS: a marker that tmx forgets must fail a test.
+MARKERS = {'Room': ('RoomStart', 'RoomExit'), 'SideRoom': ('RoomStart', 'RoomExit', 'ReturnPortal')}
+
+
 def room_map(name, cave=False, extra='', without=()):
     """A room's own map. Every room uses the same object ids."""
     kind, first = 'SideRoom' if cave else 'Room', 100
-    extra += ''.join(f'<object id="{first + i}" name="{name}" type="{m}" x="16" y="0"/>' for i, m in enumerate(tmx.ROOM_MARKERS[kind], 1) if m not in without)
+    extra += ''.join(f'<object id="{first + i}" name="{name}" type="{m}" x="16" y="0"/>' for i, m in enumerate(MARKERS[kind], 1) if m not in without)
     return (f'<map width="10" height="4" tilewidth="16" tileheight="16"><tileset firstgid="1" source="../T.tsx"/><objectgroup name="Rooms">'
             f'<object id="{first}" name="{name}" type="{kind}" x="0" y="0" width="160" height="64"/>{extra}</objectgroup></map>')
 
@@ -169,11 +173,11 @@ class LayoutErrorTest(Fixture):
         self.error("r-one-cave.tmx must hold one SideRoom named 'r-one-cave'", tmx.level, 'forest-1')
 
     def test_a_room_or_a_cave_without_one_of_its_markers(self):
-        for marker in tmx.ROOM_MARKERS['Room']:
+        for marker in MARKERS['Room']:
             self.rooms_level()
             self.put('forest/r-two.tmx', room_map('r-two', without=(marker,)))
             self.error(f"r-two.tmx needs one {marker} named 'r-two', found 0", tmx.level, 'forest-1')
-        for marker in tmx.ROOM_MARKERS['SideRoom']:
+        for marker in MARKERS['SideRoom']:
             self.rooms_level()
             self.put('forest/r-one-cave.tmx', room_map('r-one-cave', cave=True, without=(marker,)))
             self.error(f"r-one-cave.tmx needs one {marker} named 'r-one-cave', found 0", tmx.level, 'forest-1')

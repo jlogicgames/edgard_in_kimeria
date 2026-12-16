@@ -4,7 +4,6 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
-import com.jlogicsoftware.kimeria.effects.Torch;
 import com.jlogicsoftware.kimeria.entity.Entity;
 
 import java.util.function.BooleanSupplier;
@@ -14,10 +13,6 @@ public final class Lever extends Entity {
     public final Trigger trigger;
     private final BooleanSupplier active;
     private final TextureRegion on, off;
-
-    public Lever(Assets assets, Trigger trigger, Torch torch) {
-        this(assets, trigger, torch::isBurning);
-    }
 
     public Lever(Assets assets, Trigger trigger, BooleanSupplier active) {
         super(trigger.centerX() - SpriteSheets.LEVER.width() / 2f,

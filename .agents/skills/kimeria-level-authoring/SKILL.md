@@ -31,7 +31,7 @@ Inspect the target map and referenced TSX files before editing. A level is a lis
 Where a level is stored, how to change a room, start one or start a world: [ROOMS.md](../../../docs/ROOMS.md).
 The custom loader is `tiled/TiledMapData.java`; `world/LevelPlan.java` reads the list and its maps, `world/RoomLayout.java` validates
 the markers, `world/RoomChecks.java` checks each room's objects at load
-and `world/Level.java` maps object types to game entities,
+and `world/Spawner.java` maps object types to their checks and the entities they become (`TYPES`),
 under `core/src/main/java/com/jlogicsoftware/kimeria/`. Check supported types and
 properties there rather than assuming libGDX's standard tiled loader behavior.
 
@@ -48,7 +48,7 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
   solid and no door, inside the room (D290; `check_standing_places` and `StandingPlacesTest`). Keep a safe 48-by-48 area and supporting ground. Bounds are positive and inside the map; entrances
   and exits fit inside their own room.
 - Keep the diagnostics for duplicate, missing, orphaned and unknown markers, and for an object of an unknown type: a new type gets its
-  case in `Level` and in `RoomChecks`, or the load fails.
+  line in `Spawner.TYPES`, or the load fails.
 - Keep collision shapes, patrol routes and linked objects within the room's bounds. A trigger's target is in the same map.
 - `Decor` (SpawnPoints, 32x24, property `kind` = `bush`, optional `mirror`) is cosmetic scenery: place it with
   `y = floor - 24` (add 16 in a layer offset by -16, as the SpawnPoints of forest-2 and forest-3 are); `tools/check_tiled_links.py`

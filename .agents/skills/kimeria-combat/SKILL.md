@@ -21,7 +21,8 @@ mechanic changes may revise these rules and their documentation.
 Implementation is under `core/src/main/java/com/jlogicsoftware/kimeria/`:
 `entity/Actor.java`, `entity/Hitbox.java`, `entity/enemy/{Enemy,BodyEnemy,FallenEnemy,RedMob,Bat,MosquitoSwarm,Boss}.java`,
 `entity/player/Player.java`, `physics/{CollideBody,CollisionUtils}.java` and
-`world/Level.java`. Combat ordering lives across Player, enemy and Level updates.
+`world/Level.java`. A new monster is one line in `Spawner.TYPES` (`world/Spawner.java`): its check in `world/RoomChecks.java`
+and its maker, which hands it to `add`. Combat ordering lives across Player, enemy and Level updates.
 
 ## A new monster (D100)
 

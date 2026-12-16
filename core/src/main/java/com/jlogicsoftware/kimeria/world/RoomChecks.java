@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.TrapWarnings;
+import com.jlogicsoftware.kimeria.entity.WorldObject;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.BossArena;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
@@ -15,22 +16,28 @@ import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
+import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
+import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
+import com.jlogicsoftware.kimeria.entity.objects.Decor;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.FungusTrap;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
+import com.jlogicsoftware.kimeria.entity.objects.HangingVine;
+import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.LethalHazard;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.Snare;
+import com.jlogicsoftware.kimeria.entity.objects.StaticPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -42,13 +49,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
  * The authoring checks of one room (#977): a broken object, link or marker fails the load with the object named, never mid-play. {@link #run} covers the
- * room when its level loads. A trap whose check needs the built trap is built and checked by one method, which the spawn calls too. Most rules have a
- * mirror in {@code tools/check_tiled_links.py}. Load and room change only: it allocates.
+ * room when its level loads, each object by the check of its type in {@link Spawner#TYPES}. What can only be judged once it is built is built and checked by
+ * one method, which the spawner calls too. Most rules have a mirror in {@code tools/check_tiled_links.py}. Load and room change only: it allocates.
  */
 final class RoomChecks {
     /** D126: nothing the hero picks up or operates stands within this gap of a ladder zone (px), so Up never means two things. */
@@ -60,14 +68,10 @@ final class RoomChecks {
         "HangingVine", "ThornVine", "HangingHive", "Deadfall");
     /** The boss's marker is its frame's top left; its feet stand {@value} px under it. */
     private static final float BOSS_FEET_BELOW_MARKER = 32;
-    /** What a room spawns with nothing to check here; any other type fails the load, or a mistyped trap would silently be missing. */
-    private static final Set<String> UNCHECKED_TYPES = Set.of("Player", "Collectable", "FireballRefill", "Bat", "RedMob", "YellowMob", "Bomb", "Torch", "Stone", "CarryableTorch",
-        "Actionable", "Ladder", "Escalator", "BossLift", "Decor", "HangingVine");
-    private static final Set<String> COLLISION_TYPES = Set.of("", "Platform", "QuickSand", "Wall");
     /** A check builds its trap for nobody: no hero stands in a room that is only being read. */
     private static final Supplier<Rectangle> NOBODY = () -> null;
 
-    private final RoomMap map;
+    final RoomMap map;
     private final RoomLayout.Room room;
     private final Rectangle bounds;
     private final Assets assets;
@@ -96,42 +100,25 @@ final class RoomChecks {
     /** Every check of the room. */
     void run() {
         portalStarts();
-        for (TiledObject o : collisions) if (!COLLISION_TYPES.contains(o.type)) require(o, "unknown collision type");
+        for (TiledObject o : collisions) solid(o);
         for (TiledObject o : spawns) check(o);
+        for (TiledObject o : collisions) if ("Platform".equals(o.type)) platform(o);
         ladderClearance();
         gatedExit();
     }
 
     private void check(TiledObject o) {
-        switch (o.type) {
-            case "FallingBranch", "FallingStone" -> fallingTrap(o); // D45
-            case "ThornRoot", "ThornTuft" -> thorn(o); // D44
-            case "ExplosiveStump", "ExplosiveRoot" -> explosive(o); // D47
-            case "HoneyFungus", "FalseHoneyFungus" -> fungus(o); // D63
-            case "Puffball" -> puffball(o); // D46
-            case "ThornVine" -> thornVine(o); // D46
-            case "FallingPlatform" -> { if ("branch".equals(o.prop("skin", ""))) branch(o); } // D80
-            case "Deadfall" -> deadfall(o); // D88
-            case "Bramble" -> bramble(o); // D89
-            case "HangingHive" -> hive(o); // D90
-            case "EmberFissure", "LanceRoot" -> fissure(o); // D91, D129
-            case "LegHold" -> legHold(o, NOBODY); // D128
-            case "RollingTrunk" -> rollingTrunk(o, NOBODY, null); // D221
-            case "Snare" -> snare(o); // D251
-            case "BrambleChase" -> chase(o, NOBODY, null); // D252
-            case "Boss" -> boss(o); // D157, D175
-            case "Beetle" -> beetle(o); // D100
-            case "FlyingBeetle" -> flyingBeetle(o); // D145
-            case "MosquitoSwarm" -> swarm(o); // D151
-            case "Spider" -> spider(o); // D102
-            case "Snail" -> snail(o); // D106
-            case "Hedgehog" -> hedgehog(o); // D221
-            case "Magpie" -> magpie(o); // D221
-            case "Wolf" -> wolf(o); // D115
-            case "Owl" -> owl(o); // D250
-            case "Trigger" -> trigger(o);
-            case "Checkpoint" -> { if (o != map.checkpoint) require(o, "no map holds one: the exit of the last room ends the level"); }
-            default -> { if (!UNCHECKED_TYPES.contains(o.type)) require(o, "unknown object type"); }
+        Spawner.Type type = Spawner.TYPES.get(o.type);
+        if (type == null) require(o, "unknown object type"); // or a mistyped trap would silently be missing
+        type.check().accept(this, o);
+    }
+
+    /** {@code build}, whose refusal does not say which object it is about. */
+    private static <T> T built(TiledObject o, Supplier<T> build) {
+        try {
+            return build.get();
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(o.type + " " + o.describe() + ": " + e.getMessage(), e);
         }
     }
 
@@ -211,19 +198,75 @@ final class RoomChecks {
         if (levers != 1) throw new IllegalArgumentException("The dormant exit of room " + room.id() + " needs exactly one Trigger whose target is it, found " + levers);
     }
 
-    /**
-     * A lever drives a mechanism of its own room: the object its {@code target} names (an Actionable, an Escalator, a Ladder or the room's dormant exit, #852),
-     * or, without a target, one that shares its name.
-     */
-    private void trigger(TiledObject o) {
+    /** What a lever's trigger names: the object its {@code target} holds the id of, "#id", or without one its own name. */
+    static String triggerKey(TiledObject o) {
         String target = o.prop("target", "").trim();
-        if (room.dormantExit() && target.equals(String.valueOf(room.exitId()))) return;
+        return target.isEmpty() ? o.name : "#" + target;
+    }
+
+    /** What a mechanism answers to: "#id" when a trigger of the room names its id, else its name. */
+    String mechanismKey(TiledObject o) {
+        String key = "#" + o.id;
+        for (TiledObject t : spawns) if ("Trigger".equals(t.type) && triggerKey(t).equals(key)) return key;
+        return o.name;
+    }
+
+    /**
+     * A lever shows the state of one mechanism of its own room: the object its {@code target} names (an Actionable, a Ladder, an Escalator or the room's dormant
+     * exit, #852), or, without a target, the one that shares its name. An Escalator counts only when nothing else shares the link.
+     */
+    void trigger(TiledObject o) {
+        String key = triggerKey(o);
+        if (room.dormantExit() && key.equals("#" + room.exitId())) return;
+        int found = 0, escalators = 0;
         for (TiledObject other : spawns) {
-            boolean mechanism = "Actionable".equals(other.type) || "Escalator".equals(other.type) || "Ladder".equals(other.type);
-            if (mechanism && (target.isEmpty() ? o.name.equals(other.name) : target.equals(String.valueOf(other.id)))) return;
+            if (("Actionable".equals(other.type) || "Ladder".equals(other.type)) && mechanismKey(other).equals(key)) found++;
+            if ("Escalator".equals(other.type) && mechanismKey(other).equals(key)) escalators++;
         }
-        require(o, (target.isEmpty() ? "no mechanism of its room has its name" : "its target [" + target + "] is no mechanism of its room")
+        if (found == 0) found = escalators;
+        if (found > 1) require(o, found + " mechanisms of its room have its name; set its property target to the id of one");
+        if (found == 0) require(o, (key.equals(o.name) ? "no mechanism of its room has its name" : "its target [" + key.substring(1) + "] is no mechanism of its room")
             + "; it drives an Actionable, an Escalator or a Ladder, or the room's RoomExit with dormant = true");
+    }
+
+    // ---- what stands in the room ----
+
+    /** What the hero stands on or runs against. */
+    CollisionBlock solid(TiledObject o) {
+        return switch (o.type) {
+            case "Platform" -> CollisionBlock.platform(o.x, o.y, o.width, o.height);
+            case "QuickSand" -> CollisionBlock.quickSand(o.x, o.y, o.width, o.height);
+            case "Wall" -> CollisionBlock.wall(o.x, o.y, o.width, o.height);
+            case "" -> CollisionBlock.plain(o.x, o.y, o.width, o.height);
+            default -> throw new IllegalArgumentException(o.type + " " + o.describe() + ": unknown collision type");
+        };
+    }
+
+    /** A one-way platform as drawn. */
+    StaticPlatform platform(TiledObject o) {
+        return built(o, () -> new StaticPlatform(assets, o.x, o.y, o.width, o.height, StaticPlatform.Skin.fromMap(o.prop("skin", "")), o.propBool("mirror", false)));
+    }
+
+    Decor decor(TiledObject o) { return Decor.fromMap(assets, o, o.describe()); }
+    HangingVine vine(TiledObject o) { return HangingVine.fromMap(assets, o, o.describe()); }
+
+    Ladder ladder(TiledObject o) {
+        return built(o, () -> new Ladder(assets, o.x, o.y, o.width, o.height, mechanismKey(o), o.propFloat("dropDistance", 0)));
+    }
+
+    void actionable(TiledObject o) {
+        String type = o.prop("type", "");
+        if (!"Torch".equals(type) && !"Wall".equals(type)) require(o, "its property type is Torch or Wall, not '" + type + "'");
+    }
+
+    void checkpoint(TiledObject o) { if (o != map.checkpoint) require(o, "no map holds one: the exit of the last room ends the level"); }
+
+    /** Which page of the tale a lore page is (#777, D199), the int property {@code page}; 0 for every other collectable. */
+    int page(TiledObject o) {
+        if (built(o, () -> ItemType.fromMapName(o.name)) != ItemType.PAGE) return 0;
+        int page = (int) o.propFloat("page", 0);
+        if (page < 1 || page > ItemType.PAGE_COUNT) require(o, "needs the property page, 1 to " + ItemType.PAGE_COUNT);
+        return page;
     }
 
     // ---- traps ----
@@ -231,22 +274,31 @@ final class RoomChecks {
     FallingTrapLayout.Spec fallingTrap(TiledObject o) { return FallingTrapLayout.validate(o, map, viewHeight); }
 
     /** Proximity traps (D44) fail at load when they could not be jumped, float, or start triggered. */
-    private void thorn(TiledObject o) { require(o, ThornTrap.problem(o, collisions, spawns, bounds, standing.get("entrance"))); }
+    void thorn(TiledObject o) { require(o, ThornTrap.problem(o, collisions, spawns, bounds, standing.get("entrance"))); }
 
     /** Honey fungi (D63) fail at load without open floor and a bypass, or with the zone over the entrance, or a lethal cloud near a standing place. */
-    private void fungus(TiledObject o) { require(o, FungusTrap.problem(o, "FalseHoneyFungus".equals(o.type), collisions, spawns, bounds, standing)); }
+    void fungus(TiledObject o) { require(o, FungusTrap.problem(o, "FalseHoneyFungus".equals(o.type), collisions, spawns, bounds, standing)); }
 
     /**
      * Explosive traps (D47) fail at load when they have no bypass (open floor and headroom around them) or when their
      * blast square leaves the room or covers a standing place.
      */
-    private void explosive(TiledObject o) { require(o, ExplosiveTrap.problem(o, collisions, spawns, bounds, standing)); }
+    void explosive(TiledObject o) { require(o, ExplosiveTrap.problem(o, collisions, spawns, bounds, standing)); }
 
     /**
      * The trip-line deadfall (D88) fails at load without its floor run and free swing, with its vine under the entrance, or
      * with its log passing a standing place at body height.
      */
-    private void deadfall(TiledObject o) { require(o, DeadfallTrap.problem(o, collisions, spawns, bounds, standing)); }
+    void deadfall(TiledObject o) { require(o, DeadfallTrap.problem(o, collisions, spawns, bounds, standing)); }
+
+    void fallingPlatform(TiledObject o) {
+        if (fallingPlatform(o, null).skin() == FallingPlatform.Skin.BRANCH) branch(o);
+    }
+
+    FallingPlatform fallingPlatform(TiledObject o, Consumer<WorldObject> spawner) {
+        return built(o, () -> new FallingPlatform(assets, o.x, o.y, o.width, o.height, spawner, warnings,
+            FallingPlatform.Skin.fromMap(o.prop("skin", "")), o.propBool("mirror", false)));
+    }
 
     /** Rotten tree branches (D80) fail at load above a sound branch (D69) or when they are the only way up (D26). */
     private void branch(TiledObject o) {
@@ -256,10 +308,11 @@ final class RoomChecks {
     }
 
     /** D89: the bramble's root is against a solid face over its band, and the tip end has floor and room to stand beyond it. */
-    private void bramble(TiledObject o) {
+    Bramble bramble(TiledObject o) {
         Bramble bramble = Bramble.fromMap(assets, o, warnings, o.describe());
         require(o, Bramble.placementProblem(RoomLayout.rect(o), bramble.rootRight(), solids, floors));
         requireSafeSetting(o, bramble, bramble.fullBounds());
+        return bramble;
     }
 
     Puffball puffball(TiledObject o) {
@@ -309,6 +362,8 @@ final class RoomChecks {
     }
 
     /** The leg-hold (#561, D128): the floor and headroom of {@link LegHold#problem}, its snapped arch inside the room and never over a standing place. */
+    void legHold(TiledObject o) { legHold(o, NOBODY); }
+
     LegHold legHold(TiledObject o, Supplier<Rectangle> hero) {
         LegHold legHold = LegHold.fromMap(assets, warnings, o, hero, o.describe());
         require(o, LegHold.problem(o, collisions));
@@ -317,6 +372,8 @@ final class RoomChecks {
     }
 
     /** The rolling trunk (#951, D221): {@link RollingTrunk#problem} reads the floor it rolls on, its hollows, the trigger line and the standing places. */
+    void rollingTrunk(TiledObject o) { rollingTrunk(o, NOBODY, null); }
+
     RollingTrunk rollingTrunk(TiledObject o, Supplier<Rectangle> hero, RollingTrunk.Listener listener) {
         return RollingTrunk.fromMap(assets, warnings, o, collisions, spawns, bounds, standing, hero, listener, o.describe());
     }
@@ -333,6 +390,8 @@ final class RoomChecks {
     }
 
     /** The bramble chase (#957, D252). */
+    void chase(TiledObject o) { chase(o, NOBODY, null); }
+
     BrambleChase chase(TiledObject o, Supplier<Rectangle> hero, BrambleChase.Listener listener) {
         List<TiledObject> others = new ArrayList<>(spawns);
         others.remove(o);
@@ -345,8 +404,8 @@ final class RoomChecks {
     // ---- monsters and the boss ----
 
     /** The route a monster without a polyline crawls or flies, in tiles either way of its marker. */
-    private static float back(TiledObject o) { return o.propFloat("offNeg", 0); }
-    private static float ahead(TiledObject o) { return o.propFloat("offPos", 0); }
+    static float back(TiledObject o) { return o.propFloat("offNeg", 0); }
+    static float ahead(TiledObject o) { return o.propFloat("offPos", 0); }
 
     private float cameraTop() { return FallingTrapLayout.floorCameraTop(bounds, viewHeight); }
 
@@ -362,7 +421,7 @@ final class RoomChecks {
     }
 
     /** The boss's arena (D157) and the places its beetles come out of (D175). */
-    private void boss(TiledObject o) {
+    void boss(TiledObject o) {
         if (map.levelEnd == null) require(o, "stands in a room that is not the last of its level");
         List<Rectangle> blockers = new ArrayList<>(floors), platforms = map.boxes(RoomMap.COLLISIONS, c -> "Platform".equals(c.type));
         for (TiledObject lift : spawns)
@@ -375,14 +434,14 @@ final class RoomChecks {
     }
 
     /** The beetle (D100) fails at load when its range and blast leave the room, its floor has a gap, or a burst could cover a standing place. */
-    private void beetle(TiledObject o) { require(o, Beetle.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, bounds, standing)); }
+    void beetle(TiledObject o) { require(o, Beetle.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, bounds, standing)); }
 
     /**
      * The flying beetle (D145, D146) fails at load when its route leaves the room or the camera's view, meets a platform or a
      * solid too tall to fly over, a hanging object or anything a moving one passes through, runs lower or higher than its
      * allowed height over a surface, or lets a burst or a dive reach a standing place.
      */
-    private void flyingBeetle(TiledObject o) {
+    void flyingBeetle(TiledObject o) {
         List<Rectangle> movers = movingAreas(), blockers = new ArrayList<>(floors);
         blockers.addAll(spiderBlockers());
         blockers.addAll(movers);
@@ -394,7 +453,7 @@ final class RoomChecks {
      * meets anything solid, one-way, hanging or moving or the fall of a branch or stone, flies over a standing place or open air,
      * or leaves no free way past.
      */
-    private void swarm(TiledObject o) {
+    void swarm(TiledObject o) {
         List<Rectangle> blockers = new ArrayList<>(floors);
         blockers.addAll(spiderBlockers());
         blockers.addAll(movingAreas());
@@ -407,7 +466,7 @@ final class RoomChecks {
      * place. A spider on a traced route (a Tiled polyline, D103) also fails when a piece is not a floor, a wall or a thread, when it
      * leaves the camera's view, or when a drop could not be stepped out of or could fall on a standing place.
      */
-    private void spider(TiledObject o) {
+    void spider(TiledObject o) {
         require(o, o.polyline != null ? Spider.routeProblem(o.polyline, floors, solids, spiderBlockers(), spiderNoDrop(), bounds, cameraTop(), standing)
             : Spider.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, bounds, standing));
     }
@@ -417,19 +476,19 @@ final class RoomChecks {
      * its range facing either way, does not end on a solid face or a floor inside the room, rises above the camera's view, or
      * crosses a standing place.
      */
-    private void snail(TiledObject o) { require(o, Snail.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, solids, bounds, cameraTop(), standing)); }
+    void snail(TiledObject o) { require(o, Snail.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, solids, bounds, cameraTop(), standing)); }
 
     /**
      * The hedgehog (D221) fails at load when its range leaves the room or has a gap under it, when its body would stand in a solid, or
      * when the entrance, a checkpoint or the return portal is within {@link Hedgehog#HEAR_RANGE} px (horizontally) of its range.
      */
-    private void hedgehog(TiledObject o) { require(o, Hedgehog.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, solids, bounds, standing)); }
+    void hedgehog(TiledObject o) { require(o, Hedgehog.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, solids, bounds, standing)); }
 
     /**
      * The magpie (D221) fails at load without a {@code trunk} side, when its bird, bough or toss leaves the room, when it stands in a
      * solid, when its floor is not 120 to 200 px under it, or when a spawn or a checkpoint of its room is within its sight.
      */
-    private void magpie(TiledObject o) {
+    void magpie(TiledObject o) {
         require(o, Magpie.perchProblem(o.prop("perch", ""), room.cave()));
         require(o, Magpie.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), floors, solids, bounds, standing));
     }
@@ -440,7 +499,7 @@ final class RoomChecks {
      * the {@link Wolf#HEADROOM} px above its floor over its reach. A wolf on a route (a Tiled polyline, D158) also fails when the
      * polyline is not a route of steps and gaps it can leap, or a solid is in the way of a leap.
      */
-    private void wolf(TiledObject o) {
+    void wolf(TiledObject o) {
         require(o, o.polyline != null ? Wolf.routeProblem(o.polyline, floors, solids, bounds, standing)
             : Wolf.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, solids, bounds, standing));
     }
@@ -450,7 +509,7 @@ final class RoomChecks {
      * when its bird, eyes or bough leave the room, when it stands in a solid, when its floor is less than 64 px under it, or when a
      * spawn or a checkpoint of its room is within its sight and not hidden by a solid.
      */
-    private void owl(TiledObject o) {
+    void owl(TiledObject o) {
         require(o, Owl.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), o.prop("phase", ""), o.prop("perch", ""), room.cave(), floors, solids, bounds, standing));
     }
 

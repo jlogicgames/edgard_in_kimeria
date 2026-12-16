@@ -8,10 +8,11 @@ import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Collidable;
+import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.entity.items.Actionable;
 
 /** Port of Dart's {@code Escalator}: a moving platform that can be paused by a {@link Actionable} trigger. */
-public class Escalator extends Actor<Escalator.State> implements Collidable, Actionable {
+public class Escalator extends Actor<Escalator.State> implements Collidable, Actionable, Restorable<Escalator.Snapshot> {
     public enum State {IDLE, RUN}
 
     private static final float TILE_SIZE = 32f;
@@ -123,12 +124,12 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
     public record Snapshot(float x, float y, int direction, boolean facingRight,
                            State state, boolean active, float animationTime, boolean removed) { }
 
-    public Snapshot snapshot() {
+    @Override public Snapshot snapshot() {
         return new Snapshot(position.x, position.y, moveDirection, facingRight, current,
             active, animationTime(), removed);
     }
 
-    public void restore(Snapshot snapshot) {
+    @Override public void restore(Snapshot snapshot) {
         position.set(snapshot.x(), snapshot.y());
         moveDirection = snapshot.direction();
         facingRight = snapshot.facingRight();

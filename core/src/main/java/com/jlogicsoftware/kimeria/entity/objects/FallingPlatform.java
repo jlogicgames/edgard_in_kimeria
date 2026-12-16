@@ -9,6 +9,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.Torch;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Collidable;
+import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.entity.WorldObject;
 
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
@@ -21,7 +22,7 @@ import java.util.function.Consumer;
  * A one-shot platform that lights up, then collapses after a shared warning delay once the player lands on it. The moment
  * it gives way is reported once through {@link #onGiveWay} (#444): the crack and the splinters.
  */
-public class FallingPlatform extends Actor<FallingPlatform.State> implements Collidable {
+public class FallingPlatform extends Actor<FallingPlatform.State> implements Collidable, Restorable<FallingPlatform.Snapshot> {
     public enum State {IDLE, FALLING}
 
     /**
@@ -92,13 +93,13 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
                            float fallSeconds, boolean facingRight, float animationTime,
                            boolean removed) { }
 
-    public Snapshot snapshot() {
+    @Override public Snapshot snapshot() {
         return new Snapshot(position.x, position.y, falling, fallDelay, fallVelocity,
             facingRight, animationTime(), removed);
     }
 
     /** Restores platform progress and reconstructs only a live warning light. */
-    public void restore(Snapshot snapshot) {
+    @Override public void restore(Snapshot snapshot) {
         removeWarningTorch();
         position.set(snapshot.x(), snapshot.y());
         falling = snapshot.falling();

@@ -89,7 +89,8 @@ A trap's teaching room in `docs/TRAPS.md` must match the room cards (`TrapTeachi
 Every room and every cave is its own Tiled map with coordinates from 0, `assets/tiles/<world>/<room>.tmx`, and a level is a short list of its rooms in play order,
 `assets/tiles/<level>.level` (D286). There is no other way to load a level, in the game, the tests or the tools. To add a room: the card, a map copied from a room of the same kind,
 its line in the list (a cave gets none, the `DecoyPortal` of its room names it). A room never names or reads another room but its cave (`RoomAloneTest` plays each one alone);
-an object is named by its room and its id, never by the id alone. `docs/ROOMS.md`, the opening of "Rooms" and the recipes.
+an object is named by its room and its id, never by the id alone. A new object type, monster or trap is one line in `Spawner.TYPES`: its
+load check and its maker. `docs/ROOMS.md`, the opening of "Rooms" and the recipes.
 
 ## Rooms are dense (D105)
 

@@ -762,7 +762,7 @@ class StoneLessonTest {
                     Rectangle body = level.player.hitboxBounds();
                     float centre = body.x + body.width / 2;
                     assertEquals(centre <= THROW_ZONE_END ? throwText : centre <= STUMP_ZONE_END ? stumpText : centre <= FAR ? exitText : acrossText, zone, where);
-                    assertEquals(level.messageHint().message().t(Language.ENGLISH), zone, where);
+                    assertEquals(level.hints().message(level.player).message().t(Language.ENGLISH), zone, where);
                     messages.add(zone);
                     assertFalse(zone.contains("Up") || zone.contains("Action") || zone.contains("Ranged"), "no key names in the text");
                 }

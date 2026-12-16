@@ -33,6 +33,7 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
     protected float rangeNeg, rangePos;
     protected float moveDirection = 0;
     protected Player player;
+    protected Level level;
     /** Set true once a hit animation starts; removes the enemy once it finishes playing. */
     protected boolean pendingRemoval = false;
 
@@ -58,6 +59,8 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
     public void setPlayer(Player player) {
         this.player = player;
     }
+
+    public void setLevel(Level level) { this.level = level; }
 
     protected com.badlogic.gdx.graphics.g2d.Animation<com.badlogic.gdx.graphics.g2d.TextureRegion> spriteAnimation(
         int amount, float stepTime, float frameW, float frameH, float originX, float originY) {

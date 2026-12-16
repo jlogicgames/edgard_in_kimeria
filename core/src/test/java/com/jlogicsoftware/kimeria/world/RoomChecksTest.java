@@ -16,8 +16,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -142,7 +144,22 @@ class RoomChecksTest {
             spawn("wolf", "needs a range of at least", object(2, "Wolf", 640, 296, 48, 24)),
             spawn("owl", "needs a trunk property", object(2, "Owl", 640, 64, 32, 32)),
             spawnAtTheEnd("boss", "summon place", object(2, "Boss", 480, 288, 48, 32), object(4, "BossLift", 0, 40, 960, 16)),
+            // what used to fail only when the room was entered
+            spawn("a page without its number", "needs the property page, 1 to 6", object(2, "Page", "Collectable", 240, 288, 16, 16)),
+            spawn("a page past the last", "needs the property page, 1 to 6", object(2, "Page", "Collectable", 240, 288, 16, 16, "page", "7")),
+            spawn("an unknown collectable", "Unknown collectable: Coyn", object(2, "Coyn", "Collectable", 240, 288, 16, 16)),
+            spawn("decor of no kind", "Decor 'n2' [2]", object(2, "Decor", 240, 288, 32, 32, "kind", "bosh")),
+            spawn("a vine of no size", "HangingVine 'n2' [2]", object(2, "HangingVine", 240, 0, 16, 0)),
+            spawn("a falling platform's skin", "FallingPlatform 'n2' [2] at (240, 200): Unknown FallingPlatform skin 'bark'", object(2, "FallingPlatform", 240, 200, 48, 16, "skin", "bark")),
+            spawn("a mirrored log", "mirror applies to the branch skin only", object(2, "FallingPlatform", 240, 200, 48, 16, "mirror", "true")),
+            arguments("a platform's skin", with("Collisions", object(2, "Platform", 240, 200, 48, 16, "skin", "log")), "Unknown Platform skin 'log'"),
+            spawn("a ladder of half a frame", "Ladder must be one frame wide", object(2, "Ladder", 240, 208, 16, 100)),
+            spawn("an actionable of no kind", "its property type is Torch or Wall, not ''", object(2, "Actionable", 240, 208, 16, 112)),
             // the levers, ladders, doors and zones
+            spawn("a lever's name on two", "2 mechanisms of its room have its name", object(2, "door", "Trigger", 240, 304, 16, 16),
+                object(4, "door", "Actionable", 400, 208, 16, 112, "type", "Wall"), object(5, "door", "Actionable", 500, 288, 16, 16, "type", "Torch")),
+            spawn("a lever's name on two lifts", "2 mechanisms of its room have its name", object(2, "lift", "Trigger", 240, 304, 16, 16),
+                object(4, "lift", "Escalator", 400, 208, 48, 16), object(5, "lift", "Escalator", 500, 208, 48, 16)),
             spawn("a lever's target", "is no mechanism of its room", object(2, "Trigger", 240, 304, 16, 16, "target", "999")),
             spawn("a lever's name", "no mechanism of its room has its name", object(2, "Trigger", 240, 304, 16, 16)),
             spawn("ladder clearance", "(D126)", object(2, "Ladder", 240, 208, 16, 112), object(4, "Stone", 270, 308, 12, 12)),
@@ -181,6 +198,21 @@ class RoomChecksTest {
         Level level = load(Map.of());
         assertEquals(List.of("entry", "tested", "last", "side"), level.roomLayout.rooms.stream().map(RoomLayout.Room::id).toList());
         assertEquals(FLOOR, level.map().layer("Collisions").get(0).y);
+    }
+
+    /** A type cannot be in {@link Spawner#TYPES} without a check; one that has a check has a map here that the check refuses. */
+    @Test void everyCheckedTypeHasABrokenMap() {
+        Set<String> broken = new HashSet<>();
+        brokenMaps().forEach(c -> {
+            String map = ((Map<?, ?>) c.get()[1]).values().toString();
+            for (String type : Spawner.TYPES.keySet()) if (map.contains("type=\"" + type + "\"")) broken.add(type);
+        });
+        Spawner.TYPES.forEach((type, t) -> assertTrue(t.check() == Spawner.NOTHING || broken.contains(type), type));
+    }
+
+    @Test void aTypeNeedsACheckAndAMaker() {
+        assertThrows(NullPointerException.class, () -> new Spawner.Type(null, (spawner, o) -> { }));
+        assertThrows(NullPointerException.class, () -> new Spawner.Type(Spawner.NOTHING, null));
     }
 
     @ParameterizedTest(name = "{0}")

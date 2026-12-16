@@ -215,7 +215,7 @@ class LeverLessonTest {
                     String hint = level.player.contextHint(), zone = level.player.zoneHint();
                     String where = "x=" + x + " lit=" + lit + ": " + hint + " / " + zone;
                     // #211: the zone message is never replaced by the live lever label; both show together.
-                    assertEquals(level.messageHint().message().t(Language.ENGLISH), zone, where);
+                    assertEquals(level.hints().message(level.player).message().t(Language.ENGLISH), zone, where);
                     messages.add(zone);
                     if (level.player.canInteract()) {
                         assertTrue(hint.contains(Msg.LEVER.t(Language.ENGLISH)), where);

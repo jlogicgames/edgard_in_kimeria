@@ -97,7 +97,6 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
     public final boolean isVertical;
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
     private final float spawnX, spawnY;
-    private Level level;
     private float clock;
     /** Seconds into the scatter, or negative when gathered; the side it is blown to (+1 right, -1 left). */
     private float scatterClock = -1;
@@ -122,8 +121,6 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
         facingRight = true; // the box is never mirrored: the mosquitoes face their own ways
         current = State.FLY;
     }
-
-    public void setLevel(Level level) { this.level = level; }
 
     @Override
     public void revisit(Player nextPlayer) {

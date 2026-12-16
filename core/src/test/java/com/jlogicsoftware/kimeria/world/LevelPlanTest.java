@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.RoomObject;
+import com.jlogicsoftware.kimeria.RoomSave;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
@@ -186,6 +187,92 @@ class LevelPlanTest {
         assertEquals(4 - 1, level.finds().coinsTotal(), "near, end and the den hold one each");
     }
 
+    /** Continue gives back the pickups and the dead of the room they are from, not those with the same id in another room (#977). */
+    @Test void continueMatchesPickupsAndKillsByRoomAndId() throws IOException {
+        String same = object(4, "Coin", "Collectable", 200, 288, 16, 16) + object(8, "", "RedMob", 360, 256, 48, 48);
+        for (String room : List.of("near", "mid", "end"))
+            write("plan/" + room + ".tmx", room(room, "Room", room.equals("near") ? NEAR : END, same, ""));
+        write("plan-1.level", "room near\nroom mid\nroom end\n");
+        Level level = harness.roomOf("plan-1", 0);
+        level.restore(new RoomSave("plan-1", "end", 1, 1, 0, 0, false, false, Set.of(new RoomObject("near", 4)), Set.of(new RoomObject("mid", 8)), List.of()), level.player);
+        assertEquals(Set.of(new RoomObject("near", 4)), level.keptPickups());
+        assertEquals(Set.of(new RoomObject("mid", 8)), level.defeatedMonsters());
+        assertEquals(List.of(1L, 1L), List.of(coins(level), mobs(level)), "end's own coin and mob");
+        for (int room = 0; room < 2; room++) {
+            level.reloadAt(room == 0 ? "near" : "mid", new com.badlogic.gdx.math.Vector2(64, 256));
+            assertEquals(List.of((long) room, 1L - room), List.of(coins(level), mobs(level)), level.currentRoomName());
+        }
+    }
+
+    /** Room near with the coin 4, the mob 8 and the portal to the den; the hero takes the one, kills the other and goes through the den and back. */
+    private Level backFromTheDen() throws IOException {
+        write("plan/near.tmx", room("near", "Room", NEAR, object(4, "Coin", "Collectable", 200, 288, 16, 16) + object(8, "", "RedMob", 360, 256, 48, 48),
+            object(13, "den", "DecoyPortal", 500, 256, 32, 48) + object(14, "den", "DecoyStart", 440, 256, 0, 0)));
+        Level level = harness.roomOf("plan-1", 0);
+        for (var o : List.copyOf(level.objects)) {
+            if (o instanceof Collectable coin) coin.collideWithPlayer();
+            else if (o instanceof Enemy<?> enemy) enemy.hitByFire();
+        }
+        level.rangedStock.restore(1); // two of the three fireballs he came with are gone
+        stand(level, level.roomLayout.decoyIn(0).rect());
+        next(level);
+        assertTrue(level.rangedStock.refill());
+        stand(level, level.roomLayout.rooms.get(2).exit());
+        next(level);
+        assertEquals("near", level.currentRoomName());
+        assertEquals(List.of(0L, 0L), List.of(coins(level), mobs(level)), "the room as he left it");
+        return level;
+    }
+
+    private void next(Level level) {
+        level.beginLeaving();
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+    }
+
+    @Test void whatTheHeroHadInTheLongRoomIsSecuredWhenHeGoesOnAfterATrip() throws IOException {
+        Level level = backFromTheDen();
+        stand(level, level.roomLayout.rooms.get(0).exit());
+        next(level);
+        assertEquals("end", level.currentRoomName());
+        assertEquals(Set.of(new RoomObject("near", 4)), level.keptPickups());
+        assertEquals(Set.of(new RoomObject("near", 8)), level.defeatedMonsters());
+    }
+
+    @Test void aDeathAfterATripTakesBackWhatWasNotSecured() throws IOException {
+        Level level = backFromTheDen();
+        assertEquals(3, level.roomStartAmmo(), "what the room started with and the charge of the den, never more than the hero can hold");
+        level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        assertEquals(List.of(1L, 1L), List.of(coins(level), mobs(level)));
+        assertEquals(3, level.rangedStock.count());
+    }
+
+    /** A return gives back the living monster itself; a death makes a new one. */
+    @Test void aReturnKeepsTheLivingMonsterAndADeathMakesANewOne() throws IOException {
+        Level level = backFromTheDen();
+        level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        Enemy<?> mob = mob(level);
+        stand(level, level.roomLayout.decoyIn(0).rect());
+        next(level);
+        stand(level, level.roomLayout.rooms.get(2).exit());
+        next(level);
+        assertSame(mob, mob(level));
+        level.secureVisit();
+        level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        assertNotSame(mob, mob(level));
+    }
+
+    /** The hero falls past a ladder's top on to it, never through to the platform under it: the first support of the list wins. */
+    @Test void aLaddersTopIsTheFirstSupportOfItsRoom() {
+        Level level = harness.roomOf("forest-0", 1);
+        assertSame(level.ladders.get(0).topSupport(), level.collisionBlocks.get(0));
+    }
+
+    private static Enemy<?> mob(Level level) {
+        return level.objects.stream().filter(Enemy.class::isInstance).map(o -> (Enemy<?>) o).findFirst().orElseThrow();
+    }
+
+    private static long mobs(Level level) { return level.objects.stream().filter(Enemy.class::isInstance).count(); }
+
     @Test void theLevelCountsTheCoinsOfEveryRoomAndCave() {
         LevelFacts facts = LevelFacts.load(harness.assets(), "plan-1");
         assertEquals(Set.of(new RoomObject("near", 4), new RoomObject("end", 5), new RoomObject("end", 6), new RoomObject("den", 7)), facts.coins);
@@ -227,10 +314,11 @@ class LevelPlanTest {
     @Test void aRoomsHintIsSilentInTheOthers() throws IOException {
         String hints = "<objectgroup name=\"Hints\">", zone = "<object id=\"30\" name=\"zone\" type=\"Hint\" x=\"0\" y=\"0\" width=\"400\" height=\"368\"><properties><property name=\"message\" value=\"HINT_LEVER_BOTH\"/></properties></object>";
         write("plan/near.tmx", Files.readString(folder.resolve("tiles/plan/near.tmx")).replace(hints, hints + zone));
-        assertEquals("HINT_LEVER_BOTH", harness.roomOf("plan-1", 0).messageHint().message().name());
+        Level first = harness.roomOf("plan-1", 0);
+        assertEquals("HINT_LEVER_BOTH", first.hints().message(first.player).message().name());
         Level end = harness.roomOf("plan-1", 1);
-        assertEquals(0, end.hintZones().size());
-        assertNull(end.messageHint());
+        assertEquals(0, end.hints().zones().size());
+        assertNull(end.hints().message(end.player));
     }
 
     @Test void aFallOutOfTheRoomKills() {

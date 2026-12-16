@@ -257,7 +257,7 @@ class Forest1LeverLessonTest {
     /** #554: one message-only zone over the whole room says the lever works the ladder and the platform; no contextual labels turn on. */
     @Test void aZoneMessageOverTheWholeRoomSaysTheLeverMovesTheLadderAndThePlatform() {
         Level level = room();
-        var zones = level.hintZones().stream().filter(z -> z.keyCoach() == null).toList(); // the sword's key prompt is another zone (#979)
+        var zones = level.hints().zones().stream().filter(z -> z.keyCoach() == null).toList(); // the sword's key prompt is another zone (#979)
         assertEquals(1, zones.size(), "one zone in the room");
         var zone = zones.get(0);
         assertEquals(Msg.HINT_LEVER_BOTH, zone.message());
@@ -265,10 +265,10 @@ class Forest1LeverLessonTest {
         assertEquals(ROOM_X, zone.bounds().x, 0.01f);
         assertEquals(640, zone.bounds().width, 0.01f);
         settle(level, 30);
-        assertEquals(zone.message(), level.messageHint().message(), "the hero stands in it on arrival");
+        assertEquals(zone.message(), level.hints().message(level.player).message(), "the hero stands in it on arrival");
         level.player.position.set(LEVER_X - 6, TOP - 31);
         settle(level, 5);
-        assertNotNull(level.messageHint(), "and still at the lever");
+        assertNotNull(level.hints().message(level.player), "and still at the lever");
     }
 
     @Test void theLeverTheLadderAndTheLiftAreInOneCameraViewAtTheMomentOfThePull() {

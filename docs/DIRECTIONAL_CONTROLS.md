@@ -213,7 +213,7 @@ separate illustrated HUD texture and native 16×16 world sprite are reused.
 | `forest-1` / `forest-1-route` (room 3) | 51 | (1712, 96) | Optional pad above a one-shot falling step, reached by lowering a ladder with the lever (which also stops the lift that is the mandatory way); spending the step loses it until Restart Level ([D67](DECISIONS.md#d67-forest-1-grows-a-route-room-one-lever-two-supports-in-opposite-states-and-a-one-shot-step-to-the-refill-187-2026-11-15)) |
 | `forest-1` / `forest-1-guard` (room 4, #104) | 76 | (2640, 176) | Optional, on the far part of the roof above a tunnel with a RedMob and a spore puffball (the roof is lowered by the lever and nothing threatens it); a hero below a full stock wins a charge, one at a full stock gains nothing ([D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15)) |
 
-`Level.pendingPickups` / `keptPickups` track the authored map IDs, separately from
+`RoomMemory.pending` / `kept` track the authored map IDs, separately from
 recipe artifacts. Full-stock contact records nothing. Death restores room-entry stock
 and unsecure refills together; securing a room/healer visit retains both the charge
 and consumed identity. Spending a secured charge never respawns its pickup on a
