@@ -936,7 +936,7 @@ def trunk_problems(o, collisions, spawn, room, standing):
 # The magpie (#949, D221): mirrors Magpie.problem. The bird is its own 32x24 frame whatever the object's size; the bough is 48 px wide
 # and starts 16 px before it (trunk=left) or ends 16 px after it (trunk=right).
 MAGPIE_JAVA = OBJECTS_JAVA.parent / 'enemy' / 'Magpie.java'
-MAGPIE_BOUGH_JAVA = OBJECTS_JAVA / 'MagpieBough.java'
+MAGPIE_BOUGH_JAVA = OBJECTS_JAVA / 'PerchBough.java'  # both boughs' shared constants
 
 
 def magpie_constant(name):
@@ -989,7 +989,7 @@ def magpie_problems(o, collisions, room, standing, cave=False):
 # The owl (#955, D250): mirrors Owl.problem. The bird is its own 32x32 frame whatever the object's size; the bough is 48 px wide and
 # starts 16 px before it (trunk=left) or ends 16 px after it (trunk=right).
 OWL_JAVA = OBJECTS_JAVA.parent / 'enemy' / 'Owl.java'
-OWL_BOUGH_JAVA = OBJECTS_JAVA / 'OwlBough.java'
+OWL_BOUGH_JAVA = OBJECTS_JAVA / 'PerchBough.java'
 TRAP_WARNINGS_JAVA = OBJECTS_JAVA.parent.parent / 'TrapWarnings.java'
 
 

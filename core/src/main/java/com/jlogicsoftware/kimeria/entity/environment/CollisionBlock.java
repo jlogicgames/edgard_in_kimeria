@@ -67,9 +67,4 @@ public class CollisionBlock extends Entity implements Collidable {
     protected void setWall(boolean wall) {
         this.wall = wall;
     }
-
-    @Override
-    public boolean isEscalator() {
-        return false;
-    }
 }
