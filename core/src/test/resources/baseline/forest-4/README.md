@@ -4,8 +4,8 @@
 moved by the room's old x and nothing else; the `side-trips.txt` hashes follow the places in room x. The blind-runner report and the pinned cards did not change.
 
 647 of 9,720 runs in 15 rooms end on another frame (0 on another end); every one is the same kind of end as before (death or pass). The other runs differ only in the
-position bits and the path hash, which is rounding (measured by the 7c session of #977: at large x a float step is about 0.001 px, so the long map's patrols drifted by up to 1.7 px; the room maps have none).
-Falls into a pit end 1 to 3 frames later, because the kill strip lies 16 px under the room and on the long map it touched the room's edge.
+position bits and the path hash, which is rounding. No patrol drifts in place here; the causes, where they were looked at: in noose the bat's cycle has 156 frames in place of 154; in pack and the noose den the wolves' timing shifts (one frame in pack); in eaves, wake and scar the patrols are equal within 0.1 px and the hero reaches the script's line a frame earlier or later; in wake runs 103, 106 and 111 the snare catches him a frame apart.
+Falls into a pit end 1 to 4 frames later, because the kill strip lies 16 px under the room and on the long map it touched the room's edge.
 `forest-pale-cave` was recorded a second time after its first top-storey bat was moved 1 px (`y` 137 to 138, D286): only that cave's 120 runs and its digest lines changed; the list below is against the long map.
 Runs (run: old frame, new frame):
 

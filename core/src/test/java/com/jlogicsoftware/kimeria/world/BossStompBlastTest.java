@@ -35,8 +35,8 @@ class BossStompBlastTest {
     /** The body is 24 x 46: its head's top is this far over the floor, and its centre is at {@code BOSS_CENTRE} from the frame's left. */
     private static final float BODY_HEIGHT = 46, HEAD = FLOOR - BODY_HEIGHT, BODY_HALF = 12, BOSS_CENTRE = 37;
     /**
-     * The arena's clear ground is 2688 to 2968 (the entrance's frame ends at 2688, the exit's place starts at 2968): a boss at
-     * {@code MIDDLE} has all of the blast's zone on clear ground (the zone is not cut at the spans, D204). The four lifts at rest (x 2688, 2752, 2832 and 2896, 32 wide) are platforms the
+     * The arena's clear ground is x 224 to 504 of the boss room's map (the entrance's frame ends at 224, the exit's place starts at 504): a boss at
+     * {@code MIDDLE} has all of the blast's zone on clear ground (the zone is not cut at the spans, D204). The four lifts at rest (x 224, 288, 368 and 432, 32 wide) are platforms the
      * hero can land on; {@code EDGE} is the gap right of the last one, where he can steer right onto open floor, and 12 px from the
      * exit's span.
      */
@@ -387,9 +387,9 @@ class BossStompBlastTest {
     /** The boss stands on the entrance's frame, the exit's place or against the wall: the hero on its head is answered all the same (#851). */
     private static final float ON_ENTRANCE = BOSS_ROOM_X + 104, ON_EXIT = BOSS_ROOM_X + 420, AT_THE_LEFT_WALL = BOSS_ROOM_X + 28;
     /**
-     * The arena's walls are x 2576 on the left and 2992 on the right (the wall block that holds the exit's place): the boss's body,
-     * 24 wide, stands against the right wall at 2980, so there the wall and the exit's span are one and the boss is on the span.
-     * Left of the entrance's frame (2640) is 64 px of ground beside the left wall.
+     * The arena's walls are x 112 on the left and 528 on the right (the wall block that holds the exit's place): the boss's body,
+     * 24 wide, stands against the right wall at 516, so there the wall and the exit's span are one and the boss is on the span.
+     * Left of the entrance's frame (176) is 64 px of ground beside the left wall.
      */
     private static final float ROOM_LEFT = BOSS_ROOM_X + 16, ROOM_RIGHT = BOSS_ROOM_X + 432;
 

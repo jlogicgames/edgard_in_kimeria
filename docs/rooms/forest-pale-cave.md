@@ -33,7 +33,7 @@
 | top floor (solid) | x 1000-1264, top y 176, 16 thick | a wall x 1000-1016 from y 192 closes the right of the second shaft; the shafts are x 560-640 and x 920-1000 (80 px) |
 | `Hedgehog` | floor x 250 (low); middle storey x 740, 850 | |
 | `Snail` | floor x 470 | |
-| `Bat` (vertical) | x 1050 and 1140, top y 121, offsets 2.6875 and 2.9375 | top storey |
+| `Bat` (vertical) | x 1050 and 1140, top y 122 (the first bat 1 px lower, #977 PR 7d), offsets 2.6875 and 2.9375 | top storey |
 | `FallingStone` (ahead) | x 1235 | zone y 128, 48 high |
 | `Collectable` page 6 | x 700 | dead end |
 | `RoomExit` | x 1248, top storey | |
