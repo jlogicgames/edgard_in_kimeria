@@ -1,5 +1,7 @@
 package com.jlogicsoftware.kimeria.entity;
 
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 
 /**
@@ -43,6 +45,15 @@ public abstract class Entity implements WorldObject {
 
     public float centerY() {
         return position.y + size.y / 2f;
+    }
+
+    /**
+     * Draws {@code region} {@code w} x {@code h} at ({@code x}, {@code y}); {@code turned} left to right, it is drawn leftwards from
+     * {@code span} px right of {@code x}: {@code w} turns it in its own box, twice an {@link Actor}'s pivot about the pivot.
+     */
+    protected static void drawTurned(Batch batch, TextureRegion region, float x, float y, float w, float h, boolean turned, float span) {
+        if (turned) batch.draw(region, x + span, y, -w, h);
+        else batch.draw(region, x, y, w, h);
     }
 
     public void removeFromParent() {

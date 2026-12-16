@@ -84,7 +84,6 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     static final String NOTICE_SOUND = "hedgehog_notice", ROLL_SOUND = "hedgehog_roll", ROLL_LONG_SOUND = "hedgehog_roll_long",
         CLINK_SOUND = "hedgehog_clink", DEATH_SOUND = "bounce";
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES];
     private final float spawnX, spawnY;
     private final Rectangle nearScratch = new Rectangle(), hearScratch = new Rectangle();
     private float frameClock, lostClock, speckDue, warningTotal;
@@ -92,12 +91,11 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     private int lastClink = NO_SWING;
 
     public Hedgehog(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "hedgehog", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.HedgehogFx.HEDGEHOG_CHIPS);
+        super(assets, game, "hedgehog", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.HedgehogFx.HEDGEHOG_CHIPS,
+            SpriteSheets.MONSTER_HEDGEHOG, FRAMES, SpriteSheets.MONSTER_HEDGEHOG_BODY);
         spawnX = x;
         spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
-        for (int i = 0; i < FRAMES; i++) frames[i] = SpriteSheets.MONSTER_HEDGEHOG.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_HEDGEHOG_BODY.frame(assets, 0, 0);
         rangeNeg = x - offNeg * TILE_SIZE;
         rangePos = x + offPos * TILE_SIZE;
         moveDirection = -1;
@@ -138,13 +136,6 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
 
     @Override protected void entered() {
         frameClock = speckDue = 0;
-    }
-
-    @Override
-    public void update(float dt) {
-        if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) { updateBody(dt, current == State.DEAD); return; }
-        updateEnemy(dt);
     }
 
     @Override
@@ -307,8 +298,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         if (current == State.DEAD || current == State.BURN) renderBody(batch, frames[DEAD_FRAME]);
         else {
             TextureRegion frame = frames[frameIndex()];
-            if (facingRight) batch.draw(frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
-            else batch.draw(frame, position.x + SIDES * pivotX(), position.y, -FRAME_WIDTH, FRAME_HEIGHT);
+            drawFacing(batch, frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
         }
     }
 

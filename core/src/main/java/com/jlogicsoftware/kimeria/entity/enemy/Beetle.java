@@ -78,20 +78,18 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     static final String NOTICE_SOUND = "beetle_notice", WINDUP_SOUND = "beetle_windup", WINDUP_LONG_SOUND = "beetle_windup_long",
         POP_SOUND = "beetle_pop", DEATH_SOUND = "bounce";
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES];
     private final float spawnX, spawnY;
     private final Rectangle triggerScratch = new Rectangle();
     private float frameClock, outOfBand, blinkClock, speckDue, warningTotal;
     private boolean brightFrame, crawlFrame;
 
     public Beetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS);
+        super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS,
+            SpriteSheets.MONSTER_BEETLE, FRAMES, SpriteSheets.MONSTER_BEETLE_BODY);
         spawnX = x;
         spawnY = y;
         // The drawn body is x 1..22 (head and legs), y 2..15 of the 24x16 frame; the hitbox covers it (D10).
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
-        for (int i = 0; i < FRAMES; i++) frames[i] = SpriteSheets.MONSTER_BEETLE.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_BEETLE_BODY.frame(assets, 0, 0);
         rangeNeg = x - offNeg * TILE_SIZE;
         rangePos = x + offPos * TILE_SIZE;
         moveDirection = -1;
@@ -144,13 +142,6 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     @Override protected void entered() {
         frameClock = blinkClock = speckDue = outOfBand = 0;
         brightFrame = false;
-    }
-
-    @Override
-    public void update(float dt) {
-        if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) { updateBody(dt, current == State.DEAD); return; }
-        updateEnemy(dt);
     }
 
     @Override
@@ -316,8 +307,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         float dy = index == AIR ? -HOP_LIFT : 0;
         TextureRegion frame = frames[index];
         float x = position.x + dx, y = position.y + dy;
-        if (facingRight) batch.draw(frame, x, y, FRAME_WIDTH, FRAME_HEIGHT);
-        else batch.draw(frame, x + SIDES * pivotX(), y, -FRAME_WIDTH, FRAME_HEIGHT);
+        drawFacing(batch, frame, x, y, FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     /**

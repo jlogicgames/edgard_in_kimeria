@@ -91,7 +91,6 @@ public class Owl extends BodyEnemy<Owl.State> {
 
     private static final Hitbox STANDING_HITBOX = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT), LYING_HITBOX = Hitbox.rect(LYING_X, LYING_Y, LYING_WIDTH, LYING_HEIGHT);
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES + 1];
     private final float spawnX, spawnY, phase;
     private final boolean trunkLeft;
     private final Rectangle boxScratch = new Rectangle();
@@ -104,14 +103,13 @@ public class Owl extends BodyEnemy<Owl.State> {
     private float diveX, diveY, targetX, targetY, fromX, fromY;
 
     public Owl(Assets assets, GameContext game, float x, float y, float w, float h, boolean trunkLeft, float phase) {
-        super(assets, game, "owl", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, OwlFx.OWL_CHIPS);
+        super(assets, game, "owl", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, OwlFx.OWL_CHIPS,
+            SpriteSheets.MONSTER_OWL, FRAMES + 1, SpriteSheets.MONSTER_OWL_BODY);
         spawnX = x;
         spawnY = y;
         this.trunkLeft = trunkLeft;
         this.phase = phase;
         hitbox = STANDING_HITBOX;
-        for (int i = 0; i <= FRAMES; i++) frames[i] = SpriteSheets.MONSTER_OWL.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_OWL_BODY.frame(assets, 0, 0);
         facingRight = trunkLeft;
         startClock();
     }
@@ -155,16 +153,6 @@ public class Owl extends BodyEnemy<Owl.State> {
         warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (stateClock >= SHUT_SECONDS) { current = State.LIDS; stateClock -= SHUT_SECONDS; }
         if (current == State.LIDS && stateClock >= warningTotal) { current = State.OPEN; stateClock -= warningTotal; }
-    }
-
-    @Override
-    public void update(float dt) {
-        if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) {
-            updateBody(dt, current == State.DEAD);
-            return;
-        }
-        updateEnemy(dt);
     }
 
     @Override
@@ -371,8 +359,7 @@ public class Owl extends BodyEnemy<Owl.State> {
         if (current == State.DEAD || current == State.BURN) { renderBody(batch, frames[frameIndex()]); return; }
         TextureRegion frame = frames[frameIndex()];
         float y = position.y + bob();
-        if (facingRight) batch.draw(frame, position.x, y, FRAME_WIDTH, FRAME_HEIGHT);
-        else batch.draw(frame, position.x + SIDES * pivotX(), y, -FRAME_WIDTH, FRAME_HEIGHT);
+        drawFacing(batch, frame, position.x, y, FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
+import com.jlogicsoftware.kimeria.SpriteSheets;
 
 /**
  * The body machine of a monster that leaves a body (D101, #977): Beetle, Hedgehog, Snail, Spider, Wolf, Owl, Magpie and
@@ -13,7 +14,8 @@ import com.jlogicsoftware.kimeria.GameContext;
  * hook: where its puff is drawn ({@link #drawPoof}), how it falls
  * ({@link #settle}), when it is gone ({@link #finish}), that a passer does not sway it ({@link #react}, the Wolf).
  * The fall, the lying, the stomp, the passers, the burn and the crumble are {@link RemainsEnemy}'s, which the bat, the red mob and the yellow
- * mob share through {@link FallenEnemy}. The monster's own {@code update} calls {@link #updateBody} once it is dead or burning.
+ * mob share through {@link FallenEnemy}. {@link #update} runs the living monster's {@code updateEnemy} or the dead one's body; a
+ * monster with a thing of its own still flying (Snail, Magpie) moves that first and calls {@link #updateBodyOrEnemy}.
  */
 public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     /** The death's poof starts this long after the hit, once the fireball's own flash is spent; a crumble or a burn before it plays it at once. */
@@ -22,8 +24,9 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
     private static final int SIDES = 2;
 
-    /** The body sheet's cell, the frame the active {@code dead} frame fades into; the monster loads it in its constructor. */
-    protected TextureRegion bodyFrame;
+    /** The monster's strip, and the body sheet's cell, which the active {@code dead} frame fades into. */
+    protected final TextureRegion[] frames;
+    private final TextureRegion bodyFrame;
     private final S deadState, burnState;
     /** Seconds in the state; the burn runs on it. */
     protected float stateClock;
@@ -33,12 +36,19 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     /** The step of its notice's body language it is in (0 outside it; the Owl has none). */
     protected int noticeStep;
 
-    /** @param deadState the state of a body lying or falling, {@code burnState} that of a burning one; @param chips the crumble chips, rgb triples of the monster's live palette */
+    /**
+     * @param deadState the state of a body lying or falling, {@code burnState} that of a burning one
+     * @param chips     the crumble chips, rgb triples of the monster's live palette
+     * @param sheet     the live strip, of which the first {@code frameCount} frames are the monster's; {@code bodySheet} its body
+     */
     protected BodyEnemy(Assets assets, GameContext game, String spriteName, float x, float y, float w, float h,
-                        float offNeg, float offPos, Class<S> stateType, S deadState, S burnState, float[][] chips) {
+                        float offNeg, float offPos, Class<S> stateType, S deadState, S burnState, float[][] chips,
+                        SpriteSheets.Sheet sheet, int frameCount, SpriteSheets.Sheet bodySheet) {
         super(assets, game, spriteName, x, y, w, h, offNeg, offPos, stateType, chips);
         this.deadState = deadState;
         this.burnState = burnState;
+        frames = sheet.row(assets, frameCount);
+        bodyFrame = bodySheet.frame(assets);
     }
 
     // ---- the hooks: where the eight differ ----------------------------------------------------------------------------
@@ -58,16 +68,30 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     protected void entered() { }
     /** The seconds the fade runs on: since the kill, but the Owl and Magpie wait to land. */
     protected float fadeClock() { return deadClock; }
-    /** Before the fall of a body: the Wolf slides on to the end of its lunge. */
-    protected void slide(float dt) { }
+    /** Before the fall of a body: the Wolf slides on to the end of its lunge, the Spider's snapped thread fades. */
+    protected void beforeFall(float dt) { }
+
+    // ---- the frame ---------------------------------------------------------------------------------------------------
+
+    @Override
+    public void update(float dt) {
+        if (!game.isGameStarted() || isRemoved()) return;
+        updateBodyOrEnemy(dt);
+    }
+
+    /** The dead or burning monster's body, or else the living monster. */
+    protected final void updateBodyOrEnemy(float dt) {
+        if (current == deadState || current == burnState) updateBody(dt, current == deadState);
+        else updateEnemy(dt);
+    }
 
     // ---- the dead ----------------------------------------------------------------------------------------------------
 
-    /** The dead monster's frame: the poof when due, the fall, then lying or burning. Called by the monster's {@code update}. */
-    protected final void updateBody(float dt, boolean lying) {
+    /** The dead monster's frame: the poof when due, the fall, then lying or burning. */
+    private void updateBody(float dt, boolean lying) {
         deadClock += dt;
         if (!poofDone && deadClock >= POOF_DELAY) poof();
-        slide(dt);
+        beforeFall(dt);
         if (fall(dt)) return;
         if (!lying) { stateClock += dt; burn(dt, stateClock); }
         else { stateClock += dt; lie(dt); }

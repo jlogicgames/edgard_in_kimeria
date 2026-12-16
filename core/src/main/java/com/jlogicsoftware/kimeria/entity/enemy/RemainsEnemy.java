@@ -122,11 +122,11 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
         floorRight = middle + REACH;
     }
 
-    /** Which part of the body its floor holds (#1055, D291): a lift is read as it moves; a floor is looked up once ({@link RoomGround#floorInto}). */
+    /** Which part of the body its floor holds (#1055, D291): a running lift is read as it moves; a floor is looked up once ({@link RoomGround#floorInto}), a stopped lift with what it docks at. */
     private void holdOn(float dt) {
         Escalator lift = currentEscalator;
         if (velocity.y != 0) { inTheAir(); floorKnown = false; }
-        else if (lift != null) { floorLeft = lift.getX() - position.x; floorRight = floorLeft + lift.getWidth(); floorKnown = false; }
+        else if (lift != null && lift.isRunning()) { floorLeft = lift.getX() - position.x; floorRight = floorLeft + lift.getWidth(); floorKnown = false; }
         else if (!floorKnown) {
             Rectangle body = remainsInto(nearScratch);
             if (ground.floorInto(floorY(), body.x, body.x + body.width, floorScratch)) {

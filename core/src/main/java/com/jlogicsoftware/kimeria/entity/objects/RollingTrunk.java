@@ -457,9 +457,7 @@ public class RollingTrunk extends Entity implements LethalHazard {
         }
         if (phase != Phase.BROKEN) batch.draw(frames[trunkFrame()], centreX() - SIZE / TWO + rockOffset(), bottom - SIZE, SIZE, SIZE);
         TextureRegion stake = stakeFrames[stakeFrame()];
-        float sx = stakeLeft();
-        if (dir < 0) batch.draw(stake, sx, floor0 - STAKE_HEIGHT, STAKE_WIDTH, STAKE_HEIGHT);
-        else batch.draw(stake, sx + STAKE_WIDTH, floor0 - STAKE_HEIGHT, -STAKE_WIDTH, STAKE_HEIGHT);
+        drawTurned(batch, stake, stakeLeft(), floor0 - STAKE_HEIGHT, STAKE_WIDTH, STAKE_HEIGHT, dir >= 0, STAKE_WIDTH);
         if (specks.count() > 0) specks.render(batch, Shaders.whiteQuad());
     }
 }

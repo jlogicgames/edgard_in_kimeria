@@ -254,7 +254,6 @@ public final class Decor extends Entity {
             return;
         }
         // The strip is drawn leaning right; mirroring turns it to lean left (heading) and `mirror` flips the whole bush.
-        if ((playing && leanLeft) != mirror) batch.draw(frames[frameIndex()], x + w, y, -w, h);
-        else batch.draw(frames[frameIndex()], x, y, w, h);
+        drawTurned(batch, frames[frameIndex()], x, y, w, h, (playing && leanLeft) != mirror, w);
     }
 }

@@ -422,6 +422,37 @@ class DecorTest {
         return d.swayAngle() - before;
     }
 
+    /** Through the level too a monster's arrival pushes a flower that still sways: the second arrival swings it further than the first alone does. */
+    @Test void aMonsterPushesAStillSwayingFlowerAgainThroughTheLevel() {
+        float again = peakAfterAPush(true), alone = peakAfterAPush(false);
+        assertTrue(again > alone + 5, "the second arrival adds to the swing: " + again + " and without it " + alone);
+    }
+
+    /** The beetle walks into the flower, is taken away until the swing comes back the way it first went, and is put back or not; the widest the flower then leans. */
+    private float peakAfterAPush(boolean comesBack) {
+        harness.playSounds = false;
+        Level level = harness.roomOf("beetle-test", 0);
+        Decor tall = new Decor(harness.assets(), "flower-tall", 280, 296, 12, 24, false);
+        level.decor.add(tall);
+        level.player.position.set(32, level.player.position.y);
+        com.jlogicsoftware.kimeria.entity.enemy.Beetle beetle = null;
+        for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.enemy.Beetle b) beetle = b;
+        for (int f = 0; f < 60 * 8 && !tall.playing(); f++) { level.update(STEP); harness.pressed.clear(); }
+        assertTrue(tall.playing(), "the beetle reaches the flower");
+        float in = beetle.position.x, side = Math.signum(tall.swayAngle());
+        // Away until the flower has swung over to the other side and is on its way back, where a push the same way adds to it.
+        for (int f = 0; f < 15 || tall.swayAngle() * side > 0; f++) { beetle.position.x = in + 100; level.update(STEP); }
+        while (tall.swayAngle() * side <= 0) { beetle.position.x = in + 100; level.update(STEP); }
+        assertTrue(tall.playing(), "it still sways");
+        float peak = 0;
+        for (int f = 0; f < 40; f++) {
+            beetle.position.x = comesBack ? in : in + 100;
+            level.update(STEP);
+            peak = Math.max(peak, Math.abs(tall.swayAngle()));
+        }
+        return peak;
+    }
+
     /**
      * Each brushing kind has its own body insets (the bush keeps exactly its measured ones: x 3..30, y 6..24 of 32x24; the clump fills
      * its whole 24x16 frame, so every inset is 0; the three single flowers (#840) have one pixel of empty column or row, measured over
