@@ -10,7 +10,6 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.physics.ProjectileStep;
-import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -197,9 +196,9 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         position.x += velocity.x * dt;
         if (position.x < rangeNeg) position.x = rangeNeg;
         else if (position.x > rangePos) position.x = rangePos;
-        checkHorizontalCollisions(level);
+        checkHorizontalCollisions(ground);
         applyGravity(dt);
-        checkVerticalCollisions(level, dt);
+        checkVerticalCollisions(ground, dt);
     }
 
     private void crawl(float dt) {
@@ -277,13 +276,13 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
 
     private void windup(float dt) {
         float progress = Math.min(1f, stateClock / warningTotal);
-        if (level != null) {
+        if (ground != null) {
             float mouth = mouthX(), y = lineY();
             float far = lineEnd(facingRight);
             speckDue += SPECKS_PER_SECOND * dt;
-            while (speckDue >= 1) { speckDue -= 1; level.snailFx().speck(mouth, far, y); }
+            while (speckDue >= 1) { speckDue -= 1; fx.snail.speck(mouth, far, y); }
             swellDue += SWELLS_PER_SECOND * dt;
-            while (swellDue >= 1) { swellDue -= 1; level.snailFx().swell(mouth, y, progress); }
+            while (swellDue >= 1) { swellDue -= 1; fx.snail.swell(mouth, y, progress); }
         }
         if (stateClock >= warningTotal) spit();
     }
@@ -307,10 +306,10 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     /** The x where the firing line ends facing that way: the first solid at the gob's height, or {@link #GOB_RANGE} px out. */
     private float lineEnd(boolean right) {
         float start = mouthX(), dir = right ? 1 : -1, y = lineY() - GOB_CORE / 2f;
-        if (level == null) return start + dir * GOB_RANGE;
+        if (ground == null) return start + dir * GOB_RANGE;
         for (float d = 0; d < GOB_RANGE; d += TRACE_STEP) {
             float x = start + dir * d;
-            if (level.blocksObject(boxScratch.set(right ? x : x - GOB_CORE, y, GOB_CORE, GOB_CORE), false)) return x;
+            if (ground.blocksObject(boxScratch.set(right ? x : x - GOB_CORE, y, GOB_CORE, GOB_CORE), false)) return x;
         }
         return start + dir * GOB_RANGE;
     }
@@ -328,10 +327,10 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     /** As {@link #lineEnd} but from {@code from} (the body's edge), the way it faces or behind it. */
     private float lineEndFrom(float from, boolean right) {
         float dir = right ? 1 : -1, y = lineY() - GOB_CORE / 2f;
-        if (level == null) return from + dir * SIGHT_RANGE;
+        if (ground == null) return from + dir * SIGHT_RANGE;
         for (float d = 0; d < SIGHT_RANGE; d += TRACE_STEP) {
             float x = from + dir * d;
-            if (level.blocksObject(boxScratch.set(right ? x : x - GOB_CORE, y, GOB_CORE, GOB_CORE), false)) return x;
+            if (ground.blocksObject(boxScratch.set(right ? x : x - GOB_CORE, y, GOB_CORE, GOB_CORE), false)) return x;
         }
         return from + dir * SIGHT_RANGE;
     }
@@ -358,7 +357,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
                 endGob(gobRight ? -1 : 1, false);
             }
         }
-        if (!gobActive || level == null) return;
+        if (!gobActive || ground == null) return;
         gobClock += dt;
         int steps = ProjectileStep.count(dt);
         float step = ProjectileStep.frameSeconds(dt) / steps, dir = gobRight ? 1 : -1;
@@ -367,21 +366,21 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
             gobX += dx;
             gobFlown += Math.abs(dx);
             if (gobFalling) { gobVy += GOB_GRAVITY * step; gobY += gobVy * step; }
-            for (gobDripDue += Math.abs(dx); gobDripDue >= DRIP_SPACING; gobDripDue -= DRIP_SPACING) level.snailFx().drip(gobX - dir * GOB_CORE, gobY, gobFloor);
+            for (gobDripDue += Math.abs(dx); gobDripDue >= DRIP_SPACING; gobDripDue -= DRIP_SPACING) fx.snail.drip(gobX - dir * GOB_CORE, gobY, gobFloor);
             float half = GOB_CORE / 2f, left = Math.min(fromX, gobX) - half;
             Rectangle swept = gobScratch.set(left, gobY - half, Math.abs(gobX - fromX) + GOB_CORE, GOB_CORE);
-            if (level.blocksObject(swept, gobFalling)) {
+            if (ground.blocksObject(swept, gobFalling)) {
                 // A wall face stops it when the level move alone is blocked (one-way platforms never are); else it fell onto floor.
-                boolean wall = !gobFalling || level.blocksObject(gobScratch.set(left, fromY - half, Math.abs(gobX - fromX) + GOB_CORE, GOB_CORE), false);
+                boolean wall = !gobFalling || ground.blocksObject(gobScratch.set(left, fromY - half, Math.abs(gobX - fromX) + GOB_CORE, GOB_CORE), false);
                 if (wall) { gobX = fromX; gobY = fromY; endGob(-dir, true); }
                 else endGob(-dir, false);
                 return;
             }
             if (heroPresent() && !player.isGotHit() && swept.overlaps(player.hitboxBoundsInto(heroScratch))) { gobHitPending = true; return; }
             if (!gobFalling && gobFlown >= GOB_RANGE) { gobFalling = true; gobVy = 0; }
-            Rectangle room = level.currentRoomBounds();
+            Rectangle room = ground.bounds();
             // The load check keeps every drop on floor inside the room. Should a future map let one fall out, leaving the room counts
-            // as blocked above (Level.blocksObject), so it splats at the bottom edge; this is the backstop, never a silent end (D93).
+            // as blocked above (RoomGround.blocksObject), so it splats at the bottom edge; this is the backstop, never a silent end (D93).
             if (gobY > room.y + room.height) { gobY = room.y + room.height; endGob(-dir, false); return; }
         }
     }
@@ -389,7 +388,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     /** The gob ends where it is, hit or miss (D93): its splat, thrown back the way {@code away} points, and its sound. */
     private void endGob(float away, boolean onWall) {
         gobActive = gobHitPending = false;
-        if (level != null) level.snailFx().splat(onWall ? gobX + (away < 0 ? GOB_CORE / 2f : -GOB_CORE / 2f) : gobX, gobY + (onWall ? 0 : GOB_CORE / 2f), away, onWall);
+        if (fx != null) fx.snail.splat(onWall ? gobX + (away < 0 ? GOB_CORE / 2f : -GOB_CORE / 2f) : gobX, gobY + (onWall ? 0 : GOB_CORE / 2f), away, onWall);
         if (game.playSounds()) game.playSound(SPLAT_SOUND);
     }
 
@@ -404,9 +403,9 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         if (!gobActive) return;
         gobActive = gobHitPending = false;
         float away = gobRight ? -1 : 1;
-        if (level != null) {
-            if (fire) level.snailFx().steam(gobX, gobY, away);
-            else level.snailFx().splat(gobX, gobY, away, false);
+        if (ground != null) {
+            if (fire) fx.snail.steam(gobX, gobY, away);
+            else fx.snail.splat(gobX, gobY, away, false);
         }
         if (game.playSounds()) game.playSound(SPLAT_SOUND);
     }
@@ -416,7 +415,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     @Override
     protected void drawPoof() {
         float floor = floorY();
-        level.snailFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
+        fx.snail.poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
     @Override public boolean isRemains() { return current == State.DEAD && !gone && !isRemoved(); }
@@ -441,7 +440,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     /** Killed: it rolls onto its back and stays as the empty shell (D101). Killed winding up, its gob pops on its lips. */
     private void die() {
         if (current == State.WINDUP) {
-            if (level != null) level.snailFx().splat(mouthX(), lineY(), facingRight ? -1 : 1, false);
+            if (fx != null) fx.snail.splat(mouthX(), lineY(), facingRight ? -1 : 1, false);
             if (game.playSounds()) game.playSound(SPLAT_SOUND);
         }
         enter(State.DEAD);

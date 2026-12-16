@@ -800,7 +800,7 @@ class KimeriaGameRoomSaveTest {
         assertEquals("forest-verge", room());
         set("touchControls", harness.game().touch()); // the hero reads it as he plays
         Level level = level();
-        var bounds = level.currentRoomBounds();
+        var bounds = level.ground.bounds();
         for (int f = 0; f <= 60; f++) {
             var body = level.player.hitboxBounds();
             assertTrue(bounds.contains(body), "in the room in frame " + f + ": " + body);

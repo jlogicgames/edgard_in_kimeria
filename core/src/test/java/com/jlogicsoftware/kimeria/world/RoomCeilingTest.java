@@ -40,12 +40,12 @@ class RoomCeilingTest {
 
     /** How far above the entrance's height the hero must stand to be out of the solid blocks at that wall (a bank, a mound or a ledge). */
     private float groundLift(Level level, boolean leftWall) {
-        Rectangle room = level.currentRoomBounds(), body = new Rectangle(level.player.hitboxBounds());
+        Rectangle room = level.ground.bounds(), body = new Rectangle(level.player.hitboxBounds());
         float y = body.y;
         body.x = leftWall ? room.x + 16 + 1 : room.x + room.width - 16 - 1 - body.width;
         for (boolean moved = true; moved; ) {
             moved = false;
-            for (var b : level.collisionBlocks) if (!b.isPlatform() && body.x < b.getX() + b.getWidth() && body.x + body.width > b.getX() && body.y < b.getY() + b.getHeight() && body.y + body.height > b.getY() + .5f) {
+            for (var b : level.ground.collisionBlocks) if (!b.isPlatform() && body.x < b.getX() + b.getWidth() && body.x + body.width > b.getX() && body.y < b.getY() + b.getHeight() && body.y + body.height > b.getY() + .5f) {
                 body.y = b.getY() - body.height;
                 moved = true;
             }
@@ -55,7 +55,7 @@ class RoomCeilingTest {
 
     /** {@code lift} stands the hero that many px higher, e.g. on a ledge instead of the floor. */
     private float highestPointReached(Level level, boolean leftWall, int frames, float lift) {
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         Player p = level.player;
         Rectangle b = p.hitboxBounds();
         float dx = leftWall ? room.x + 16 + 1 - b.x : room.x + room.width - 16 - 1 - (b.x + b.width);
@@ -134,9 +134,9 @@ class RoomCeilingTest {
         for (String map : new String[]{"forest-0", "forest-1", "forest-2", "forest-3"}) {
             for (int index = 0; index < roomCount(map); index++) {
                 Level level = roomOf(map, index);
-                Rectangle room = level.currentRoomBounds();
+                Rectangle room = level.ground.bounds();
                 String where = map + " room " + index;
-                var slab = level.collisionBlocks.stream().filter(b -> b.getY() + b.getHeight() == room.y).findFirst().orElseThrow();
+                var slab = level.ground.collisionBlocks.stream().filter(b -> b.getY() + b.getHeight() == room.y).findFirst().orElseThrow();
                 assertEquals(room.x, slab.getX(), 0.01f, where);
                 assertEquals(room.width, slab.getWidth(), 0.01f, where);
                 assertTrue(slab.getHeight() >= 32, where + ": thick enough that no frame of jump travel tunnels through");
@@ -160,12 +160,12 @@ class RoomCeilingTest {
     /** D48, #792: the platform room's falling stone starts where its lip hangs (y 128, under the soil block), inside the room and below the D38 slab. */
     @Test void theFallingStoneOfThePlatformRoomStartsInsideTheRoomUnderTheSlab() {
         Level level = roomOf("forest-0", 3);
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         var stone = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::cast).findFirst().orElseThrow();
         assertEquals(room.y + PLATFORM_STONE_OFFSET, stone.bodyBounds().y, 0.01f, "at its lip's top, 112 px under the room top (#792, raised a tile)");
         assertEquals(stone.lipBounds().y, stone.bodyBounds().y, 0.01f, "the stone leaves from where its lip is drawn (#792)");
-        assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.getY() + b.getHeight() == room.y
+        assertTrue(level.ground.collisionBlocks.stream().anyMatch(b -> b.getY() + b.getHeight() == room.y
             && b.getX() <= stone.bodyBounds().x && b.getX() + b.getWidth() >= stone.bodyBounds().x + stone.bodyBounds().width), "the slab lies over it");
         assertTrue(stone.bodyBounds().x >= room.x && stone.bodyBounds().x + stone.bodyBounds().width <= room.x + room.width);
     }

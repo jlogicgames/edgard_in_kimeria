@@ -7,12 +7,11 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
-import com.jlogicsoftware.kimeria.effects.BossFx;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
-import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.RoomFx;
 
 /**
  * The forest boss's three special attacks (#625, D157; the card is in docs/BOSS.md): falling rocks, roots from the ground and
@@ -67,7 +66,7 @@ public final class BossAttacks {
         BLOW_ACT_SOUND = "boss_blow", STOMP_BLAST_SOUND = "boss_stomp_blast";
 
     private final GameContext game;
-    private final Level level;
+    private final RoomFx fx;
     private final BossArena arena;
     private final FallingStone.Skin skin;
     private final TextureRegion[] stoneFrames = new TextureRegion[STONE_FRAMES];
@@ -95,9 +94,9 @@ public final class BossAttacks {
     private boolean settling;
     private final Rectangle scratch = new Rectangle();
 
-    public BossAttacks(Assets assets, GameContext game, Level level, BossArena arena) {
+    public BossAttacks(Assets assets, GameContext game, RoomFx fx, BossArena arena) {
         this.game = game;
-        this.level = level;
+        this.fx = fx;
         this.arena = arena;
         skin = FallingStone.skin(FallingStone.DEFAULT_SKIN);
         for (int i = 0; i < STONE_FRAMES; i++) stoneFrames[i] = skin.stone().frame(assets, i, 0);
@@ -207,7 +206,7 @@ public final class BossAttacks {
             if (rockY[i] + ROCK_SIZE >= arena.floor()) {
                 rockY[i] = arena.floor() - ROCK_SIZE;
                 rockLanded[i] = true;
-                level.bossRockImpact(rockLeft[i] + ROCK_HALF, arena.floor(), ROCK_SIZE);
+                fx.environment.stoneImpact(rockLeft[i] + ROCK_HALF, arena.floor(), ROCK_SIZE);
                 play(ROCK_IMPACT_SOUND);
             }
         }
@@ -218,12 +217,11 @@ public final class BossAttacks {
 
     private void updateRoots(float dt) {
         float since = clock - warning;
-        BossFx fx = level.bossFx();
         if (since < 0) {
             soilDue += dt;
             while (soilDue >= LanceRoot.HOP_PERIOD) {
                 soilDue -= LanceRoot.HOP_PERIOD;
-                for (int i = 0; i < ROOTS; i++) if (rootStands[i]) fx.soil(rootX[i], arena.floor() - LIP_RISE);
+                for (int i = 0; i < ROOTS; i++) if (rootStands[i]) fx.boss.soil(rootX[i], arena.floor() - LIP_RISE);
             }
             return;
         }
@@ -232,7 +230,7 @@ public final class BossAttacks {
         if (!sinking && since >= ROOT_JET_SECONDS - EmberFissure.SINK_SECONDS) {
             sinking = true;
             for (int i = 0; i < ROOTS; i++)
-                if (rootStands[i]) fx.bark(rootX[i], arena.floor(), ROOT_HEIGHT, EmberFissure.JET_WIDTH, LanceRoot.CHIPS);
+                if (rootStands[i]) fx.boss.bark(rootX[i], arena.floor(), ROOT_HEIGHT, EmberFissure.JET_WIDTH, LanceRoot.CHIPS);
         }
         if (since >= ROOT_JET_SECONDS + EmberFissure.SPENT_SECONDS) kind = Kind.NONE;
     }
@@ -249,14 +247,14 @@ public final class BossAttacks {
         if (blowDue) return;
         if (clock >= warning) { blowDue = true; return; }
         speckDue += (SPECKS_START + (SPECKS_END - SPECKS_START) * clock / warning) * dt;
-        while (speckDue >= 1) { speckDue -= 1; level.bossFx().speck(bossX, bossY, arena.floor()); }
+        while (speckDue >= 1) { speckDue -= 1; fx.boss.speck(bossX, bossY, arena.floor()); }
     }
 
     /** The head-stomp tell: specks drawn in from the zone's rim, quickening over the tell's own length (one bounce's flight, two with the assist). */
     private void updateStompTell(float dt, float bossX, float bossY) {
         float ramp = Math.min(1f, clock / warning);
         speckDue += (STOMP_SPECKS_START + (STOMP_SPECKS_END - STOMP_SPECKS_START) * ramp) * dt;
-        while (speckDue >= 1) { speckDue -= 1; level.bossFx().stompSpeck(bossX, bossY, arena.floor(), arena.left(), arena.right()); }
+        while (speckDue >= 1) { speckDue -= 1; fx.boss.stompSpeck(bossX, bossY, arena.floor(), arena.left(), arena.right()); }
     }
 
     /** True when a falling or landing rock, or a root's column, touches {@code heroBody} this frame. */
@@ -280,7 +278,7 @@ public final class BossAttacks {
     public boolean detonate(float bossX, Rectangle heroBody) {
         blowDue = false;
         kind = Kind.NONE;
-        level.bossFx().burst(bossX, arena.floor());
+        fx.boss.burst(bossX, arena.floor());
         play(BLOW_ACT_SOUND);
         return blowReaches(heroBody, bossX, arena.floor());
     }
@@ -304,7 +302,7 @@ public final class BossAttacks {
      */
     public boolean detonateStomp(float bossX, float bossY, Rectangle heroBody) {
         kind = Kind.NONE;
-        level.bossFx().stompBlast(bossX, bossY, arena.floor(), arena.left(), arena.right());
+        fx.boss.stompBlast(bossX, bossY, arena.floor(), arena.left(), arena.right());
         play(STOMP_BLAST_SOUND);
         return stompBlastReaches(heroBody, bossX, bossY, arena.floor(), arena.left(), arena.right());
     }

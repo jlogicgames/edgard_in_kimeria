@@ -114,10 +114,10 @@ class Forest1BrambleTest {
     @Test void theRoomFollowsTheLeverRoomAndHoldsOneBrambleAndOneStaticLadder() {
         Level level = room();
         assertEquals("forest-1-bramble", level.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, 640, 368), level.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, 640, 368), level.ground.bounds());
         assertEquals(1, level.objects.stream().filter(Bramble.class::isInstance).count());
-        assertEquals(1, level.ladders.size());
-        Ladder ladder = level.ladders.get(0);
+        assertEquals(1, level.ground.ladders.size());
+        Ladder ladder = level.ground.ladders.get(0);
         assertEquals(LADDER_X, ladder.getX(), 0f);
         assertEquals(SHELF_TOP, ladder.topY(), 0f, "the ladder is down from the start, no lever");
         assertEquals(FLOOR, ladder.bottomY(), 0f);
@@ -187,7 +187,7 @@ class Forest1BrambleTest {
         int frames = solve(level);
         assertEquals(MASTERED_S, frames * STEP, 0.1f, "the same route as the beat time");
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
-        for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var b : level.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap t) floorTraps.add(new Rectangle(t.getX(), t.getY(), t.getWidth(), t.getHeight()));
         assertEquals(3, floorTraps.size(), "two thorn roots on the floor and the tuft on the shelf");
         assertEquals(7, watch.required(solids, floorTraps), "jumps");

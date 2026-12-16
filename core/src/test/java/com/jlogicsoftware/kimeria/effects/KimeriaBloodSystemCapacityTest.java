@@ -2,7 +2,7 @@ package com.jlogicsoftware.kimeria.effects;
 
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.RoomFx;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * several frame rates, with an empowered spray (48 drops, the larger one) every time the boss can be hit again.
  */
 class KimeriaBloodSystemCapacityTest {
-    private static final int LEVEL_CAPACITY = Level.BLOOD_CAPACITY;
+    private static final int LEVEL_CAPACITY = RoomFx.BLOOD_CAPACITY;
     private static final int SEEDS = 40, SECONDS = 300;
     private static final float[] STEPS = {1f / 30f, 1f / 60f, 1f / 144f};
     /** After a landed hit the boss is in HURT then WARNING and cannot be hit; this is the shortest gap between two sprays. */

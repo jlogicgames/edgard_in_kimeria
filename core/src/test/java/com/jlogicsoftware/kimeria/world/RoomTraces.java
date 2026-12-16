@@ -129,7 +129,7 @@ final class RoomTraces {
         if (armed) level.rangedStock.restore(AMMO);
         int delay = random.nextInt(DELAY_FRAMES), k = JUMP_MIN + random.nextInt(JUMP_SPAN), jumpFramesLeft = 0;
         Player player = level.player;
-        Rectangle room = level.currentRoomBounds(), flag = levelEnd(level, room);
+        Rectangle room = level.ground.bounds(), flag = levelEnd(level, room);
         long hash = 0;
         for (int frame = 0; frame < MAX_FRAMES; frame++) {
             harness.held.clear(); harness.pressed.clear();
@@ -170,8 +170,8 @@ final class RoomTraces {
     /** The hero's place and the sum of every live object's state (the escalators and falling platforms, which are lists of their own, too), all from the room's left and top edge. */
     private static long frameHash(Level level, Rectangle room) {
         long sum = 0;
-        for (int i = 0; i < level.escalators.size(); i++) sum += entity(level.escalators.get(i), room);
-        for (int i = 0; i < level.fallingPlatforms.size(); i++) sum += entity(level.fallingPlatforms.get(i), room);
+        for (int i = 0; i < level.ground.escalators.size(); i++) sum += entity(level.ground.escalators.get(i), room);
+        for (int i = 0; i < level.ground.fallingPlatforms.size(); i++) sum += entity(level.ground.fallingPlatforms.get(i), room);
         for (int i = 0; i < level.objects.size(); i++) {
             WorldObject o = level.objects.get(i);
             if (!(o instanceof Entity e) || e.isRemoved()) continue;

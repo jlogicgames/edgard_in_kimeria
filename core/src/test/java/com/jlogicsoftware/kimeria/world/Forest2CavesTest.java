@@ -75,7 +75,7 @@ class Forest2CavesTest {
             level.update(STEP);
             if (stopOnMiss && hero.missed()) return End.MISSED;
             if (level.player.isGotHit()) return End.HIT;
-            if (level.player.hitboxBounds().y > level.currentRoomBounds().height) return End.FELL;
+            if (level.player.hitboxBounds().y > level.ground.bounds().height) return End.FELL;
             if (level.atRoomExit()) return End.OUT;
         }
         return End.STILL_THERE;
@@ -114,7 +114,7 @@ class Forest2CavesTest {
                     h.pressed.clear();
                     hero.drive(h.held, h.pressed);
                     level.update(STEP);
-                    if (hero.missed() || level.player.isGotHit() || level.player.hitboxBounds().y > level.currentRoomBounds().height) break;
+                    if (hero.missed() || level.player.isGotHit() || level.player.hitboxBounds().y > level.ground.bounds().height) break;
                     past = hero.stepIndex() > stepsAfter || level.atRoomExit();
                 }
                 if (past) n++;
@@ -205,12 +205,12 @@ class Forest2CavesTest {
 
     /** #1010: he came back inside the room's right wall, was pushed up over the view and fell to his death with the first step. */
     private void standsOnTheVergesFloor(Level level, String how) {
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         assertEquals("forest-verge", level.currentRoomName(), how);
         for (int f = 0; f <= 60; f++) {
             Rectangle body = level.player.hitboxBounds();
             assertTrue(room.contains(body), how + ": in the room in frame " + f + ", body " + body);
-            assertTrue(level.collisionBlocks.stream().noneMatch(b -> !b.isPlatform() && b.isActive() && body.overlaps(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()))), how + ": in no solid in frame " + f + ", body " + body);
+            assertTrue(level.ground.collisionBlocks.stream().noneMatch(b -> !b.isPlatform() && b.isActive() && body.overlaps(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()))), how + ": in no solid in frame " + f + ", body " + body);
             assertEquals(304, body.y + body.height, .01f, how + ": feet on the floor in frame " + f);
             assertFalse(level.atDoor() || level.player.isGotHit(), how + ": in no door, unhurt in frame " + f);
             level.update(STEP);
@@ -377,7 +377,7 @@ class Forest2CavesTest {
     @Test void theCoinOnTheFarLedgeIsTakenAndKeptWhenCarriedOut() {
         Level level = cave("forest-verge", DEN);
         Collectable coin = null;
-        for (var o : level.objects) if (o instanceof Collectable c && c.type() == ItemType.COIN && level.currentRoomBounds().contains(c.getX(), c.getY())) coin = c;
+        for (var o : level.objects) if (o instanceof Collectable c && c.type() == ItemType.COIN && level.ground.bounds().contains(c.getX(), c.getY())) coin = c;
         assertTrue(coin != null && !coin.isRemoved(), "a coin in the den");
         Collectable theCoin = coin;
         CaveHero hero = ForestVergeDenRoute.withTheCoin(level, 0, null);

@@ -56,7 +56,7 @@ class ForkRoomTest {
     /** Walks the route after {@code delay} idle frames (the beats start in whatever phase the entrance lands in) until the exit, a hit or 60 s. */
     private Run run(int delay) {
         Level level = fork();
-        float roomX = level.currentRoomBounds().x;
+        float roomX = level.ground.bounds().x;
         ForestForkRoute route = new ForestForkRoute(level);
         boolean decoy = false;
         int lastBeat = -1;
@@ -82,10 +82,10 @@ class ForkRoomTest {
         assertEquals("forest-brow", layout.rooms.get(layout.linearCount - 1).id(), "the last room of forest-3: the boss left for forest-4 (#959)");
         assertEquals("forest-fork-den", layout.rooms.get(layout.decoyNamed("forest-fork-den").sideRoom()).id());
         assertTrue(layout.isSide(layout.decoyNamed("forest-fork-den").sideRoom()));
-        assertEquals(1792f, level.currentRoomBounds().width, "about three screens (640 px each)");
+        assertEquals(1792f, level.ground.bounds().width, "about three screens (640 px each)");
         var decoy = layout.decoyNamed("forest-fork-den");
         assertEquals(FORK, decoy.longRoom());
-        Rectangle d = decoy.rect(), room = level.currentRoomBounds(), exit = layout.rooms.get(FORK).exit();
+        Rectangle d = decoy.rect(), room = level.ground.bounds(), exit = layout.rooms.get(FORK).exit();
         assertTrue(d.x - room.x > 640, "the decoy lies beyond the first view");
         assertTrue(exit.x - (d.x + d.width) < 320, "the real exit comes into view from the decoy's side");
         assertEquals(240f, d.y + d.height, 0.01f, "the portal stands on a ledge 64 px over the floor (D167)");
@@ -145,7 +145,7 @@ class ForkRoomTest {
     @Test void theMushroomLiesOnTheDetourLedgeOverTheSecondPlatform() {
         Level level = fork();
         enterTheDen(level);
-        float roomX = level.currentRoomBounds().x;
+        float roomX = level.ground.bounds().x;
         Collectable denCoin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.COIN && c.position.y < 128).findFirst().orElseThrow();
         assertEquals(408f, denCoin.position.x - roomX, 0.01f, "hanging in the air just left of the detour ledge (x 432-496, top y 128), clear of the practised escape (the den's coin since #959)");
         assertTrue(denCoin.position.y < 128, "above the ledge");

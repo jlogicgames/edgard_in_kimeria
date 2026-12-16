@@ -6,7 +6,6 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.physics.CollideBody;
-import com.jlogicsoftware.kimeria.world.Level;
 
 /**
  * What a body does once a monster has left one (D101, #977), the same for every monster that does: it falls and lies, a stomp or the sword
@@ -67,7 +66,7 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     /** One step of the fall; the Owl and Magpie note their landing, the Wolf settles by its own legs. */
     protected void settle(float dt) {
         applyGravity(dt);
-        checkVerticalCollisions(level, dt);
+        checkVerticalCollisions(ground, dt);
     }
     /** The body is gone: at once, or later while something it threw still flies (Snail, Magpie). */
     protected void finish() { removeFromParent(); }
@@ -80,22 +79,22 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
 
     /** The sword: on the body it crumbles it (D101); on the living it {@link #strike}s. */
     @Override
-    public final void hitBySword(Level level) {
+    public final void hitBySword() {
         if (isRemains()) crumble();
-        else strike(level);
+        else strike();
     }
 
     /** The sword on a monster that lives: the base class's kill with the light spray of D65, unless the monster answers it otherwise. */
-    protected void strike(Level level) { super.hitBySword(level); }
+    protected void strike() { super.hitBySword(); }
 
     // ---- the dead ----------------------------------------------------------------------------------------------------
 
     /** It falls and settles on the surface under it, like any enemy; one that falls below the room, over a pit, is gone. True when it is. */
     protected final boolean fall(float dt) {
-        if (level == null) return false;
+        if (ground == null) return false;
         velocity.x = 0;
         settle(dt);
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = ground.bounds();
         if (position.y <= room.y + room.height) return false;
         finish();
         return true;
@@ -109,7 +108,7 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
         if (near && !heroNear) react(heroDirection());
         heroNear = near;
         // D119: anyone moving through the body moves it, not only the hero (monsters, the boss).
-        Enemy<?> mover = Remains.moverNear(level, this, grownBox(), moverScratch);
+        Enemy<?> mover = Remains.moverNear(ground, this, grownBox(), moverScratch);
         if (mover != null && !moverNear) react(Math.signum(mover.velocity.x));
         moverNear = mover != null;
         rest(dt);
@@ -139,9 +138,9 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     protected final void burn(float dt, float clock) {
         float cx = centreX(), floor = floorY();
         flameDue += BURN_FLAMES_PER_SECOND * dt;
-        while (flameDue >= 1) { flameDue -= 1; if (level != null) level.remainsFx().burnFlame(cx, floor); }
+        while (flameDue >= 1) { flameDue -= 1; if (fx != null) fx.remains.burnFlame(cx, floor); }
         if (clock >= BURN_SECONDS) {
-            if (level != null) level.remainsFx().burnOut(cx, floor);
+            if (fx != null) fx.remains.burnOut(cx, floor);
             finish();
         }
     }
@@ -152,7 +151,7 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     @Override
     public void crumble() {
         if (!isRemains()) return;
-        if (level != null) level.remainsFx().crumble(centreX(), floorY(), chips);
+        if (fx != null) fx.remains.crumble(centreX(), floorY(), chips);
         if (game.playSounds()) game.playSound(CRUMBLE_SOUND);
         finish();
     }
@@ -161,7 +160,7 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     public void burnUp() {
         if (!isRemains()) return;
         ignite();
-        if (level != null) level.remainsFx().burnGlow(centreX(), floorY(), BURN_SECONDS);
+        if (fx != null) fx.remains.burnGlow(centreX(), floorY(), BURN_SECONDS);
         if (game.playSounds()) game.playSound(BURN_SOUND);
     }
 

@@ -5,7 +5,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.RoomFx;
+import com.jlogicsoftware.kimeria.world.RoomGround;
 
 /**
  * The forest boss's beetle summon (#713, D175; the card is in docs/BOSS.md): {@value #BEETLES} flying beetles that come out of
@@ -26,21 +27,23 @@ public final class BossSummon {
     private static final String CALL_SOUND = "boss_summon_call", ARRIVE_SOUND = "boss_summon_arrive";
 
     private final GameContext game;
-    private final Level level;
+    private final RoomGround ground;
+    private final RoomFx fx;
     private final BossArena arena;
     private final Boss boss;
     private final FlyingBeetle[] beetles = new FlyingBeetle[BEETLES];
     private final Rectangle placeScratch = new Rectangle();
     private float quiet = QUIET_SECONDS, windup, speckDue;
 
-    BossSummon(Assets assets, GameContext game, Level level, BossArena arena, Boss boss) {
+    BossSummon(Assets assets, GameContext game, RoomGround ground, RoomFx fx, BossArena arena, Boss boss) {
         this.game = game;
-        this.level = level;
+        this.ground = ground;
+        this.fx = fx;
         this.arena = arena;
         this.boss = boss;
         for (int i = 0; i < BEETLES; i++) {
             beetles[i] = new FlyingBeetle(assets, game, 0, 0, FlyingBeetle.FRAME_WIDTH, FlyingBeetle.FRAME_HEIGHT, 0, 0);
-            beetles[i].setLevel(level);
+            beetles[i].setRoom(ground, fx);
             beetles[i].join(this, (i - BEETLES / 2) * HOVER_SPACING);
         }
     }
@@ -77,7 +80,7 @@ public final class BossSummon {
         speckDue += (SPECKS_START + (SPECKS_END - SPECKS_START) * progress) * dt;
         while (speckDue >= 1) {
             speckDue -= 1;
-            for (int i = 0; i < BEETLES; i++) level.beetleFx().gather(arena.entryCentreX(i), arena.entryCentreY());
+            for (int i = 0; i < BEETLES; i++) fx.beetle.gather(arena.entryCentreX(i), arena.entryCentreY());
         }
     }
 
@@ -88,7 +91,7 @@ public final class BossSummon {
     }
 
     /**
-     * The three come out of their places, before the boss in the level's objects, so a sword or a fireball that reaches both
+     * The three come out of their places, before the boss in the room's objects, so a sword or a fireball that reaches both
      * meets the beetle first. A body still lying from the last summon crumbles, since its storage is used again.
      */
     void release() {
@@ -96,9 +99,10 @@ public final class BossSummon {
         for (int i = 0; i < BEETLES; i++) {
             FlyingBeetle beetle = beetles[i];
             beetle.crumble(); // nothing when no body lies here
-            level.addSummoned(beetle, boss);
+            ground.objects.remove(beetle); // its body may still lie there
+            ground.objects.add(ground.objects.indexOf(boss), beetle);
             beetle.arrive(arena.entryCentreX(i), arena.entryCentreY());
-            level.beetleFx().arrive(arena.entryCentreX(i), arena.entryCentreY());
+            fx.beetle.arrive(arena.entryCentreX(i), arena.entryCentreY());
         }
         if (game.playSounds()) game.playSound(ARRIVE_SOUND);
     }
@@ -126,7 +130,7 @@ public final class BossSummon {
      */
     boolean sheltered(float heroX, float heroTop) {
         float ceiling = arena.ceilingOver(heroX - HALF, heroX + HALF) + HALF;
-        return !Float.isNaN(level.surfaceUnder(heroX, ceiling, heroTop));
+        return !Float.isNaN(ground.surfaceUnder(heroX, ceiling, heroTop));
     }
 
     /** The beetle's body middle kept between the arena's walls. */

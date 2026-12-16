@@ -90,7 +90,8 @@ Every room and every cave is its own Tiled map with coordinates from 0, `assets/
 `assets/tiles/<level>.level` (D286). There is no other way to load a level, in the game, the tests or the tools. To add a room: the card, a map copied from a room of the same kind,
 its line in the list (a cave gets none, the `DecoyPortal` of its room names it). A room never names or reads another room but its cave (`RoomAloneTest` plays each one alone);
 an object is named by its room and its id, never by the id alone. A new object type, monster or trap is one line in `Spawner.TYPES`: its
-load check and its maker. `docs/ROOMS.md`, the opening of "Rooms" and the recipes.
+load check and its maker. The gates then ask for the rest: a map its check refuses (`RoomChecksTest`), the row in `docs/TRAPS.md` (`TrapCatalogTest`) and in the element registry
+(`RoomCardsTest`), a trap in `Level.LEAF_AVOIDED` (`LeafRoomsTest`), its mirror in `tools/check_tiled_links.py`, a scene in `AllocationBudgetTest`; with a state to keep it is `Restorable`. `docs/ROOMS.md`, the opening of "Rooms" and the recipes.
 
 ## Rooms are dense (D105)
 
@@ -170,7 +171,7 @@ wind-up takes its length from `TrapWarnings`. A monster that only walks or flies
 looks random is a fixed rhythm per monster, never rolled (D173, the mob card).
 New monsters are met in play: no teaching room, no hint text; their first room is a dense room with a pocket around the monster's whole reach (D105). Design the
 monster's card in `docs/GAME_DESIGN.md` ("Forest monster ideas") first; the beetle, the spider (D102) and the snail (D106) are
-the templates (`Beetle`, `BeetleFx`; `Spider`, `SpiderFx`; `Snail`, `SnailFx`). A monster's effect class extends `TwoPoolFx` (the two pools, the ring of a poof, the chips, the dust, the steam) and hands it its own numbers; every call of it has scenes in `EffectSpawnRecordingTest` (`kimeria-particles`). A ranged monster owns its projectile, one per
+the templates (`Beetle`, `BeetleFx`; `Spider`, `SpiderFx`; `Snail`, `SnailFx`). A monster and a thrown thing never take the `Level` (#977): they ask `RoomGround` (what is solid, the room's edges, its objects) and show through `RoomFx` (effects, shake, the camera's view), both handed over by `setRoom`; a trap takes callbacks. `LevelUsersTest` holds the list of files that may name `Level`, which only shrinks. A monster's effect class extends `TwoPoolFx` (the two pools, the ring of a poof, the chips, the dust, the steam) and hands it its own numbers; every call of it has scenes in `EffectSpawnRecordingTest` (`kimeria-particles`). A ranged monster owns its projectile, one per
 monster with no allocation, and every weapon breaks it and flies on (`Breakable`, the snail's gob). A monster that leaves its floor (the spider's walls and silk thread, D103) moves
 on a route checked at load and strikes only along a line its wind-up has drawn; never from a wall. The mosquito swarm
 (D151) is the exception the sword cannot kill: it flies like the bat at half its speed and never reacts to the hero (no notice, no wind-up),

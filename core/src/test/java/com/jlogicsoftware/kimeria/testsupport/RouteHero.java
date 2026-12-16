@@ -77,7 +77,7 @@ public abstract class RouteHero {
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
-    protected static boolean dead(Level level) { return level.player.isGotHit() || level.touchesDeadline(level.player.hitboxBounds()); }
+    protected static boolean dead(Level level) { return level.player.isGotHit() || level.ground.touchesDeadline(level.player.hitboxBounds()); }
     protected static float right(Rectangle body) { return body.x + body.width; }
     protected static float feet(Rectangle body) { return body.y + body.height; }
     protected final void walk(boolean right) { h.held.add(right ? Input.Keys.D : Input.Keys.A); }
@@ -95,7 +95,7 @@ public abstract class RouteHero {
             level.update(STEP);
             if (watching != null) watching.observe(level.player);
             Rectangle me = level.player.hitboxBounds();
-            ended = String.format(Locale.ROOT, "%s right %.0f feet %.0f frame %d", dead(level) ? "dead" : "alive", right(me) - level.currentRoomBounds().x, feet(me), f);
+            ended = String.format(Locale.ROOT, "%s right %.0f feet %.0f frame %d", dead(level) ? "dead" : "alive", right(me) - level.ground.bounds().x, feet(me), f);
             if (dead(level)) { ended += deathNote(level); return -1; }
             if (level.atRoomExit() || level.player.getState() == Player.State.DISAPPEARING) { // the last room ends the level on its Checkpoint
                 if (settlesAfterExit) for (int settle = 0; settle < 120 && !level.player.isOnGround(); settle++) { h.held.clear(); h.pressed.clear(); level.update(STEP); if (watching != null) watching.observe(level.player); }
@@ -198,7 +198,7 @@ public abstract class RouteHero {
         Level level = h.room(levelName, room);
         TiledMapData map = level.map();
         level.rangedStock.restore(0);
-        Rectangle bounds = level.currentRoomBounds();
+        Rectangle bounds = level.ground.bounds();
         List<Rectangle> solids = new ArrayList<>();
         for (TiledObject c : map.layer("Collisions")) if (!"Wall".equals(c.type) && c.x + c.width > bounds.x && c.x < bounds.x + bounds.width) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
         List<Rectangle> traps = RouteJumps.boxes(map.layer("SpawnPoints"), FLOOR_TRAPS, bounds.x, bounds.x + bounds.width);

@@ -36,7 +36,7 @@ final class ForestGladeRoute extends WolfPerchRoute {
 
     private ForestGladeRoute(Level level, boolean patient, int pause, boolean jumpsSecondRoot, boolean waitsForStone) {
         super(level, patient, pause);
-        left = level.currentRoomBounds().x;
+        left = level.ground.bounds().x;
         root2Jump = left + ROOT2_JUMP;
         this.jumpsSecondRoot = jumpsSecondRoot;
         this.waitsForStone = waitsForStone;

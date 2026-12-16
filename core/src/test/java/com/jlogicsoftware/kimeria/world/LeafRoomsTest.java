@@ -53,7 +53,7 @@ class LeafRoomsTest {
         for (int f = 0; f < 600; f++) level.update(STEP);
         level.resetCurrentRoom(player());
         assertEquals(LEAVES, level.leafFx().particles().count(), "a fresh set, not the old one plus new");
-        level.fx().clear();
+        level.fx.environment.clear();
         assertEquals(LEAVES, level.leafFx().particles().count(), "the screen-effect clear (death, camera) is not the room's");
     }
 

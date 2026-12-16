@@ -39,7 +39,7 @@ final class WolfRoomRuns {
      */
     static void assertOpenGroundHasTopTiles(HeadlessLevelHarness h, String room, int atLeast) {
         Level level = h.room("forest-3", room);
-        Rectangle bounds = level.currentRoomBounds();
+        Rectangle bounds = level.ground.bounds();
         TiledMapData map = level.map();
         int tops = 0;
         for (TiledObject c : map.layer("Collisions")) {

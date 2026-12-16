@@ -123,7 +123,7 @@ class StoneLessonTest {
     /** The stone/lever lesson tests below walk, teleport and throw all over the near floor; the stump has its own tests. */
     private void withoutTheStump(Level level) { level.objects.removeIf(com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap.class::isInstance); }
 
-    private Escalator platform(Level level) { return level.escalators.get(0); }
+    private Escalator platform(Level level) { return level.ground.escalators.get(0); }
 
     private Lever lever(Level level) {
         return level.objects.stream().filter(Lever.class::isInstance).map(Lever.class::cast).findFirst().orElseThrow();
@@ -136,7 +136,7 @@ class StoneLessonTest {
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
     private float bodyLeft(Level level) { return level.player.hitboxBounds().x; }
     private float bodyRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
-    private boolean alive(Level level) { return !level.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
+    private boolean alive(Level level) { return !level.ground.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
     /** Stands the hero with the body's right edge at x. */
     private void place(Level level, float bodyRight) { level.player.position.set(bodyRight - HeroBody.RIGHT, 256); settle(level, 2); }
 
@@ -284,7 +284,7 @@ class StoneLessonTest {
     private void assertRetrievable(Level level, String where) {
         Carryable stone = stone(level);
         assertTrue(stone.available(), where);
-        assertTrue(level.currentRoomBounds().contains(stone.bounds()), where);
+        assertTrue(level.ground.bounds().contains(stone.bounds()), where);
         assertTrue(atHome(level) || (stone.getX() + 12 <= FAR && stone.getY() + 12 == 304),
             where + ": neither home nor on the entrance side floor or platform: " + stone.getX() + "," + stone.getY());
     }
@@ -307,19 +307,19 @@ class StoneLessonTest {
         assertEquals(1, level.objects.stream().filter(Lever.class::isInstance).count());
         assertEquals(1, level.triggers.size());
         assertTrue(level.triggers.get(0).throwActivated, "The lever answers to a thrown object");
-        assertEquals(1, level.escalators.size());
+        assertEquals(1, level.ground.escalators.size());
         assertFalse(platform(level).isVertical, "The platform crosses the chasm sideways");
         assertFalse(platform(level).isRunning(), "and starts stopped");
         assertEquals(LIP - 64, platform(level).getX(), .01f);
         assertEquals(304, platform(level).getY(), .01f);
-        assertTrue(level.ladders.isEmpty()); assertTrue(level.fallingPlatforms.isEmpty());
+        assertTrue(level.ground.ladders.isEmpty()); assertTrue(level.ground.fallingPlatforms.isEmpty());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>));
         assertFalse(lever(level).isUp());
         assertEquals(STONE_X, stone(level).getX(), .01f); assertEquals(STONE_Y, stone(level).getY(), .01f);
         assertTrue(stone(level).getX() - level.player.getX() >= 160, "The stone lies well ahead of the entrance so its hint can be read first");
         // The chasm has no floor at all between the two lips.
         Rectangle chasm = new Rectangle(LIP + 1, 304, FAR - LIP - 2, 48);
-        for (var block : level.collisionBlocks) if (!block.isEscalator())
+        for (var block : level.ground.collisionBlocks) if (!block.isEscalator())
             assertFalse(chasm.overlaps(new Rectangle(block.getX(), block.getY(), block.getWidth(), block.getHeight())), "a floor in the chasm");
     }
 
@@ -353,7 +353,7 @@ class StoneLessonTest {
             for (float jumpAt = 0; jumpAt <= 1f; jumpAt += step) {
                 held.clear(); pressed.clear();
                 Level level = freshRoom();
-                level.escalators.clear();
+                level.ground.escalators.clear();
                 place(level, x);
                 boolean jumped = false;
                 for (float t = 0; t < 2.5f && alive(level); t += step) {
@@ -504,7 +504,7 @@ class StoneLessonTest {
             Carryable stone = stone(level);
             String where = (left ? "left" : "right") + " wall, gap " + gap + ": " + stone.getX() + "," + stone.getY();
             assertTrue(stone.available(), where);
-            assertTrue(level.currentRoomBounds().contains(stone.bounds()), where);
+            assertTrue(level.ground.bounds().contains(stone.bounds()), where);
             assertTrue(atHome(level) || Math.abs(stone.getY() + 12 - 304) < .01f, where);
         }
     }
@@ -538,7 +538,7 @@ class StoneLessonTest {
             assertTrue(++frames < 60 * 20, "never fell");
         }
         held.clear();
-        assertTrue(level.player.position.y > 256 + 20 || level.touchesDeadline(level.player.hitboxBounds()), "fell into the chasm");
+        assertTrue(level.player.position.y > 256 + 20 || level.ground.touchesDeadline(level.player.hitboxBounds()), "fell into the chasm");
         level.resetCurrentRoom(new Player(assets, game, 0, 0));
         assertFalse(platform(level).isRunning()); assertEquals(LIP - 64, platform(level).getX(), .01f);
         assertFalse(lever(level).isUp());

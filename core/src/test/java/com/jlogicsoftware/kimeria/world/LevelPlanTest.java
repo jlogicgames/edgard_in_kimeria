@@ -256,7 +256,7 @@ class LevelPlanTest {
         stand(level, level.roomLayout.rooms.get(2).exit());
         next(level);
         assertSame(mob, mob(level));
-        level.secureVisit();
+        level.memory.secure(level.player);
         level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
         assertNotSame(mob, mob(level));
     }
@@ -264,7 +264,7 @@ class LevelPlanTest {
     /** The hero falls past a ladder's top on to it, never through to the platform under it: the first support of the list wins. */
     @Test void aLaddersTopIsTheFirstSupportOfItsRoom() {
         Level level = harness.roomOf("forest-0", 1);
-        assertSame(level.ladders.get(0).topSupport(), level.collisionBlocks.get(0));
+        assertSame(level.ground.ladders.get(0).topSupport(), level.ground.collisionBlocks.get(0));
     }
 
     private static Enemy<?> mob(Level level) {
@@ -303,7 +303,7 @@ class LevelPlanTest {
         assertEquals(2, coins(level), "only the room's own coins");
         assertEquals(64, level.player.position.x, 0f, "at this room's entrance");
         assertEquals(END, level.map().widthPx());
-        assertEquals(new Rectangle(0, 0, END, ROWS * TILE), level.currentRoomBounds());
+        assertEquals(new Rectangle(0, 0, END, ROWS * TILE), level.ground.bounds());
     }
 
     private static long coins(Level level) {

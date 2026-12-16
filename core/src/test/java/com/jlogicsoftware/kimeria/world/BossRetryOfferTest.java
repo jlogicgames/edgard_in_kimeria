@@ -85,11 +85,7 @@ class BossRetryOfferTest {
         return f.getBoolean(level);
     }
 
-    private static int currentRoom(Level level) throws Exception {
-        Field f = Level.class.getDeclaredField("currentRoom");
-        f.setAccessible(true);
-        return f.getInt(level);
-    }
+    private static int currentRoom(Level level) { return level.memory.room; }
 
     private static WorldObject roomOwner(Level level, int id) { return level.memory.owners.get(id); }
 
@@ -243,7 +239,7 @@ class BossRetryOfferTest {
         assertNotSame(platform, restored);
         assertFalse(restored.isRemoved());
         assertFalse(restored.isFalling());
-        assertTrue(level.fallingPlatforms.contains(restored), "back among the live platforms");
+        assertTrue(level.ground.fallingPlatforms.contains(restored), "back among the live platforms");
     }
 
     /**
@@ -281,12 +277,12 @@ class BossRetryOfferTest {
 
         killed.collidedWithActor(true);
         surviving.position.x += 8;
-        var spentPlatform = level.fallingPlatforms.get(0);
+        var spentPlatform = level.ground.fallingPlatforms.get(0);
         spentPlatform.collideWithActor(); spentPlatform.update(8f); spentPlatform.update(2f);
         assertTrue(spentPlatform.isRemoved());
         level.activateTrigger(level.triggers.stream().filter(t -> t.targetId.equals("approach")).findFirst().orElseThrow());
         assertTrue(roomOwner(level, 2002).isRemoved(), "the door is open");
-        var movedLift = level.escalators.get(0);
+        var movedLift = level.ground.escalators.get(0);
         assertEquals(Escalator.State.IDLE, movedLift.getState(), "the lever stopped the lift");
         collect(level, ItemType.COIN);
         while (!level.currentRoomName().equals("forest-roots")) level.enterNextRoom(player());
@@ -315,8 +311,8 @@ class BossRetryOfferTest {
         var wall = level.objects.stream().filter(Wall.class::isInstance).map(Wall.class::cast).findFirst().orElseThrow();
         assertTrue(wall.isActive(), "the door is shut again");
         assertFalse(wall.isRemoved());
-        assertTrue(level.collisionBlocks.contains(wall));
-        assertEquals(Escalator.State.RUN, level.escalators.get(0).getState(), "the lift runs as authored");
+        assertTrue(level.ground.collisionBlocks.contains(wall));
+        assertEquals(Escalator.State.RUN, level.ground.escalators.get(0).getState(), "the lift runs as authored");
         while (!level.currentRoomName().equals("forest-roots")) level.enterNextRoom(player());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.MUSHROOM),
             "the secured Mushroom is not on its ledge again");

@@ -4,6 +4,7 @@ import com.jlogicsoftware.kimeria.RoomObject;
 import com.jlogicsoftware.kimeria.RoomSave;
 import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 import java.util.HashMap;
@@ -30,7 +31,8 @@ final class RoomMemory {
     private record Trip(Visit visit, Set<RoomObject> pending) { }
 
     private final List<RoomMap> rooms;
-    private int room;
+    /** The room being played, by its index. */
+    int room;
     /** The hero enters the room, where a death or a retry builds it again. */
     private boolean revisiting;
     /** The last secured visit of each room, by its index. */
@@ -76,9 +78,11 @@ final class RoomMemory {
 
     // ---- the rooms as they were left ----
 
-    void secure() { visits.put(room, snapshot()); }
+    void secure(Player hero) { visits.put(room, snapshot(hero)); }
 
-    private Visit snapshot() {
+    /** What the hero carries belongs to the room: he puts it down first. */
+    private Visit snapshot(Player hero) {
+        hero.releaseCarriedForRoomSecure();
         Set<Integer> defeated = new HashSet<>(tripDefeated);
         if (visits.get(room) != null) defeated.addAll(visits.get(room).defeated);
         enemies.forEach((id, enemy) -> { if (enemy.isDefeated()) defeated.add(id); });
@@ -89,30 +93,30 @@ final class RoomMemory {
 
     private Visit saved() { return comingBack ? trip.visit : visits.get(room); }
 
-    /** The monster of a room entered before is not made again: it is dead, or it is back in {@code level} as it was left. */
-    boolean retains(int id, Level level) {
+    /** The monster of a room entered before is not made again: it is dead, or it is back in {@code ground} as it was left. */
+    boolean retains(int id, RoomGround ground, Player hero) {
         Visit saved = saved();
         if (saved == null) return false;
         if (saved.defeated.contains(id)) return true;
         Enemy<?> enemy = saved.enemies.get(id);
         if (!revisiting || enemy == null) return false;
-        enemy.revisit(level.player);
+        enemy.revisit(hero);
         enemies.put(id, enemy);
-        level.objects.add(enemy);
+        ground.objects.add(enemy);
         return true;
     }
 
     /** Puts every {@link Restorable} of the rebuilt room into the state it was left in; one that was gone by then leaves the level's lists again. */
-    void restoreObjects(Level level) {
+    void restoreObjects(RoomGround ground) {
         Visit saved = saved();
         if (saved == null) return;
         saved.states.forEach((id, state) -> restore(owners.get(id), state));
         for (Restorable<?> owner : owners.values()) {
             if (!owner.isRemoved()) continue;
-            level.objects.remove(owner);
-            level.escalators.remove(owner);
-            level.fallingPlatforms.remove(owner);
-            level.collisionBlocks.remove(owner);
+            ground.objects.remove(owner);
+            ground.escalators.remove(owner);
+            ground.fallingPlatforms.remove(owner);
+            ground.collisionBlocks.remove(owner);
         }
     }
 
@@ -125,7 +129,7 @@ final class RoomMemory {
 
     // ---- the side trip ----
 
-    void startTrip() { trip = new Trip(snapshot(), Set.copyOf(pending)); }
+    void startTrip(Player hero) { trip = new Trip(snapshot(hero), Set.copyOf(pending)); }
 
     /** From here to {@link #endTrip} the long room is rebuilt as the hero left it. */
     void comeBack() {

@@ -123,8 +123,8 @@ class KimeriaGameLongFrameTest {
     }
 
     private Escalator liftInRoom() {
-        Rectangle room = level.currentRoomBounds();
-        for (Escalator lift : level.escalators) if (room.contains(lift.getX(), lift.getY())) return lift;
+        Rectangle room = level.ground.bounds();
+        for (Escalator lift : level.ground.escalators) if (room.contains(lift.getX(), lift.getY())) return lift;
         throw new AssertionError("no lift in " + level.currentRoomName());
     }
 

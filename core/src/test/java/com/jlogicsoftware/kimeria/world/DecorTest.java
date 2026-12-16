@@ -171,14 +171,14 @@ class DecorTest {
                     Rectangle rect = new Rectangle(d.getX(), d.getY(), d.getWidth(), d.getHeight());
                     String label = map + " bush at " + rect;
                     boolean onFloor = false;
-                    for (CollisionBlock block : level.collisionBlocks) {
+                    for (CollisionBlock block : level.ground.collisionBlocks) {
                         Rectangle b = new Rectangle(block.getX(), block.getY(), block.getWidth(), block.getHeight());
                         assertFalse(block.isActive() && !block.isQuickSand() && rect.overlaps(b),
                             label + " overlaps a solid block " + b + ": a bush has no collision and must not sink into one");
                         if (!block.isQuickSand() && rect.x < b.x + b.width && b.x < rect.x + rect.width && b.y == rect.y + rect.height) onFloor = true;
                     }
                     assertTrue(onFloor, label + ": y + height must equal the top of a solid block (floor line), world Y grows downward");
-                    assertTrue(level.currentRoomBounds().contains(rect), label + " must lie inside its room");
+                    assertTrue(level.ground.bounds().contains(rect), label + " must lie inside its room");
                     assertEquals(24f, d.getHeight(), label);
                 }
                 for (var o : level.objects) {
@@ -419,23 +419,23 @@ class DecorTest {
                         assertFalse(o.overlaps(rect), label + " lies within 16 px of the " + other.kind() + " at " + other.getX());
                     }
                     boolean onFloor = false;
-                    for (CollisionBlock block : level.collisionBlocks) {
+                    for (CollisionBlock block : level.ground.collisionBlocks) {
                         Rectangle b = new Rectangle(block.getX(), block.getY(), block.getWidth(), block.getHeight());
                         assertFalse(block.isActive() && !block.isQuickSand() && rect.overlaps(b), label + " sinks into a solid block " + b);
                         if (!block.isQuickSand() && rect.x < b.x + b.width && b.x < rect.x + rect.width && b.y == rect.y + rect.height) onFloor = true;
                     }
                     assertTrue(onFloor, label + ": y + height must equal the top of a solid block (floor line), world Y grows downward");
                     // Doubting a flower must never cost a life: unbroken floor FLOWERS_LETHAL_GAP either side, no pit edge or floor end within a hesitant step.
-                    Rectangle bounds = level.currentRoomBounds(); // the room's wall closes the floor: a floor end at the wall is no pit
+                    Rectangle bounds = level.ground.bounds(); // the room's wall closes the floor: a floor end at the wall is no pit
                     float covered = Math.max(rect.x - FLOWERS_LETHAL_GAP, bounds.x);
-                    for (int pass = 0; pass < level.collisionBlocks.size(); pass++) {
-                        for (CollisionBlock block : level.collisionBlocks) {
+                    for (int pass = 0; pass < level.ground.collisionBlocks.size(); pass++) {
+                        for (CollisionBlock block : level.ground.collisionBlocks) {
                             if (block.isQuickSand() || Math.abs(block.getY() - (rect.y + rect.height)) > 0.5f) continue;
                             if (block.getX() <= covered + 0.5f) covered = Math.max(covered, block.getX() + block.getWidth());
                         }
                     }
                     assertTrue(covered >= Math.min(rect.x + rect.width + FLOWERS_LETHAL_GAP, bounds.x + bounds.width), label + ": solid floor must run " + FLOWERS_LETHAL_GAP + " px either side of the flowers (floor covered to x " + covered + ")");
-                    assertTrue(level.currentRoomBounds().contains(rect), label + " must lie inside its room");
+                    assertTrue(level.ground.bounds().contains(rect), label + " must lie inside its room");
                     for (var o : level.objects) {
                         if (o instanceof FungusTrap f) assertFalse(rect.overlaps(f.triggerZone()), label + " lies on the zone of " + f.getClass().getSimpleName());
                     }
@@ -503,7 +503,7 @@ class DecorTest {
                     String label = map + " look-alike mushroom at " + rect;
                     assertEquals(LOOKALIKE_HEIGHT, d.getHeight(), label);
                     boolean onFloor = false;
-                    for (CollisionBlock block : level.collisionBlocks) {
+                    for (CollisionBlock block : level.ground.collisionBlocks) {
                         Rectangle b = new Rectangle(block.getX(), block.getY(), block.getWidth(), block.getHeight());
                         if (!block.isQuickSand() && rect.x < b.x + b.width && b.x < rect.x + rect.width && b.y == rect.y + rect.height) onFloor = true;
                     }
@@ -634,11 +634,11 @@ class DecorTest {
                 gameplay.add(new Rectangle(e.getX(), e.getY(), e.getWidth(), e.getHeight()));
             }
         }
-        List<com.jlogicsoftware.kimeria.entity.Entity> parts = new ArrayList<>(level.collisionBlocks);
-        parts.addAll(level.ladders);
-        parts.addAll(level.escalators);
+        List<com.jlogicsoftware.kimeria.entity.Entity> parts = new ArrayList<>(level.ground.collisionBlocks);
+        parts.addAll(level.ground.ladders);
+        parts.addAll(level.ground.escalators);
         parts.addAll(level.triggers);
-        parts.addAll(level.fallingPlatforms);
+        parts.addAll(level.ground.fallingPlatforms);
         parts.addAll(level.staticPlatforms());
         for (var e : parts) gameplay.add(new Rectangle(e.getX(), e.getY(), e.getWidth(), e.getHeight()));
         for (Decor d : level.decor) {

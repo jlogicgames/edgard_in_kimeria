@@ -991,20 +991,20 @@ depends on it.
 - `Torch` owns one `KimeriaParticleSystem` of **96 slots** (`PARTICLE_CAPACITY`) for its flame core, embers,
   sparkles and smoke, drawn with `SoftDot.region()`. Its sprite body is `SpriteSheets.TORCH`; its glow is
   one more additive `SoftDot` quad, not a translucent sprite.
-- `effects.KimeriaBloodSystem` is owned by `Level` (`Level.blood(...)` sprays, `bloodParticles()` for tests), with its own
-  arrays because a drop is ballistic (velocity, gravity, a floor), not a lerp. It is updated and rendered by
-  `Level` and cleared with `blood.clear()` on the room rebuild.
+- `effects.KimeriaBloodSystem` is owned by `RoomFx`, one per `Level` (`RoomFx.blood.spray(...)`), with its own
+  arrays because a drop is ballistic (velocity, gravity, a floor), not a lerp. It is updated, rendered and cleared
+  with the room by `RoomFx`.
 - `SoftDot.region()`, `SoftDot.glowRegion()` and `Shaders.whiteQuad()` return cached regions. `Level.cameraShakeOffset`
   returns one reused `Vector2` field (and the doc comment says it must not be kept or mutated).
 - Guards: `AllocationBudgetTest` (runtime ceilings in bytes per frame, scenarios include one torch, one blood
   spray, a camera-shake query and the forest rooms) and `tools/check_allocations.py` (a changed-line scan of
   `update*`, `render*`, `draw*` and listed helpers). Both are described in `docs/DEVELOPMENT.md`, "Particles and the allocation guard".
 - Life cycle, verified in the code and still true: pause works because `Level.update` is not called; a room
-  rebuild clears `objects` and `blood` and calls `clearCameraEffects()`; `Torch.toggleFire(false)` and
-  `restoreState` clear the torch's particles.
+  rebuild clears `objects` and `RoomFx` and calls `clearCameraEffects()`; `Torch.toggleFire(false)` and
+  `Torch.restore` clear the torch's particles.
 - The dust and grit of #239 are two more `KimeriaParticleSystem` instances on this base (**built in step 5 of
   [#285](https://github.com/jlogicgames/edgard_in_kimeria/issues/285)**): `effects.EnvironmentFx` owns them (dust 24 slots,
-  grit 32 slots) with the `ScreenShake` manager; `Level.fx()` exposes it. Section 3 records the design and how it was built.
+  grit 32 slots) with the `ScreenShake` manager; `RoomFx.environment` holds it. Section 3 records the design and how it was built.
 
 #### 2. The four items
 
@@ -1072,7 +1072,7 @@ depends on it.
   no shipped room has a stone beside a branch.
 - **Blast shake (#448, [D156](DECISIONS.md#d156-every-blast-the-hero-survives-shakes-the-camera-at-any-distance-448-2026-11-28-amends-d93-d136); the author, 2026-11-28).** The exploding stump and root and the bomb shake **5 px
   for 0.35 s** when they go off, the beetles' bursts 3.5 px for 0.25 s, through `ScreenShake` only (off with the Screen shake
-  option, D62; the blast frames, the shader blast and the sounds stay). One rule for all five (`Level.shakeAfterBlast`): felt at
+  option, D62; the blast frames, the shader blast and the sounds stay). One rule for all five (`RoomFx.shakeAfterBlast`): felt at
   any distance by a hero who survives, none when the blast kills him, whose feedback is the death beat (D81). Accepted by the
   author in the running game, 2026-11-28 (the first values, 2 px for 0.2 s, were barely noticeable).
 - **Which shared texture is needed.** Only the two that exist: `SoftDot` (dust) and the 1×1 white quad
@@ -1379,7 +1379,7 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
 #### 5. Shared design
 
 - **One manager for events, per-object code for motion.** An `effects.EnvironmentFx` owned by `Level`
-  (`level.fx()`): the screen-shake state, the two particle pools, and a broadcast of ground-shake
+  (`RoomFx.environment`): the screen-shake state, the two particle pools, and a broadcast of ground-shake
   events. `HangingVine` and `Decor` keep their own animation state, because it belongs to the object.
 - **Camera shake model.** `ScreenShake.start(amplitudePx, seconds)` keeps the stronger of the running
   and the new shake. The offset is `amplitude * remaining/total * sin(...)`. The **existing boss shake

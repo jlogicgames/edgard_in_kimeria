@@ -712,11 +712,11 @@ so death slow motion does not stretch it, and visual state never affects combat 
 
 Blood uses code particles with gravity, streaks and brief floor splashes (up to 0.9 s),
 including on the lethal hit; contact and stomping emit none. Since #285 step 3 the drops live in
-`effects.KimeriaBloodSystem`, one fixed-array, allocation-free system owned by the `Level` (`level.blood(...)`
+`effects.KimeriaBloodSystem`, one fixed-array, allocation-free system owned by the level's `RoomFx` (`RoomFx.blood.spray(...)`
 from `Boss`; no object is created per hit, 0.0 B/frame measured by `AllocationBudgetTest`), with the same
 formulas and random-call order as the earlier per-hit object (pinned by `ParticleGoldenTest`).
 A monster killed by the player's sword gets a light version of the same spray (#319, D65): 12 drops
-(`KimeriaBloodSystem.LIGHT_DROPLETS`) through `Level.mobBlood` via `Enemy.hitBySword`, same crimson, slower and
+(`KimeriaBloodSystem.LIGHT_DROPLETS`) through `RoomFx.blood.sprayLight` via `Enemy.hitBySword`, same crimson, slower and
 smaller drops with shorter streaks, from the near edge of the body away from the hero. Fireballs (on the boss too), thrown stones and stomps
 spray nothing.
 The star texture has been removed.
@@ -791,11 +791,11 @@ terrain is respected when the boss crowds the hero against a wall. Falling onto 
 still bounces, and jumping into the underside is blocked. Active sweep and counter strikes remain lethal.
 
 The impact-star image and its render/timer code were deleted. Each landed sword hit now
-sprays 32 blood droplets (48 empowered) through `Level.blood` into `effects.KimeriaBloodSystem`, directed away from the attacker, with
+sprays 32 blood droplets (48 empowered) through `RoomFx.blood` into `effects.KimeriaBloodSystem`, directed away from the attacker, with
 gravity, red streaks and brief floor splashes. It lasts up to 0.9 s, survives lethal hits
 and is cleared with the room on a retry. The system draws with the cached white
 quad like other procedural effects, so no new image or particle texture is required. Its capacity is 96 drops
-(`Level.BLOOD_CAPACITY`); the measured peak is one empowered spray, 48 (`KimeriaBloodSystemCapacityTest`); with sword-kill sprays (12 each, one kill per 0.5 s swing, D169) beside it the measured peak is 72 and the capacity stays 96 (D65).
+(`RoomFx.BLOOD_CAPACITY`); the measured peak is one empowered spray, 48 (`KimeriaBloodSystemCapacityTest`); with sword-kill sprays (12 each, one kill per 0.5 s swing, D169) beside it the measured peak is 72 and the capacity stays 96 (D65).
 
 At the time, all **104 core tests** passed, and desktop/web builds succeeded. Regression
 checks covered blocking held movement from both sides without damage, safe stomp and close

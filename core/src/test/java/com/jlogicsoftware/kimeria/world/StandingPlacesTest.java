@@ -103,7 +103,7 @@ class StandingPlacesTest {
     /** The real level, with its monsters and traps: put there, he stays where the map says, unhurt and in no door, for a second without a key. */
     private void standsStill(Level level, Vector2 start, String where) {
         assertEquals(start, level.player.position, where);
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         for (int f = 0; f < 60; f++) {
             level.update(STEP);
             assertFalse(level.player.isGotHit(), where + ": hit in frame " + f);
@@ -154,7 +154,7 @@ class StandingPlacesTest {
                     for (int f = 0; f < 30; f++) {
                         continued.update(STEP);
                         assertFalse(continued.player.isGotHit(), where + ": a step " + Input.Keys.toString(key) + " kills");
-                        assertTrue(continued.currentRoomBounds().contains(continued.player.hitboxBounds()), where + ": a step " + Input.Keys.toString(key) + " leaves the room");
+                        assertTrue(continued.ground.bounds().contains(continued.player.hitboxBounds()), where + ": a step " + Input.Keys.toString(key) + " leaves the room");
                     }
                     h.held.clear();
                     assertNotEquals(decoy.start().x, continued.player.position.x, 1f, where + ": he can walk " + Input.Keys.toString(key));

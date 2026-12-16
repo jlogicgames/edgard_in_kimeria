@@ -11,7 +11,6 @@ import com.jlogicsoftware.kimeria.effects.OwlFx;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.objects.OwlBough;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.List;
 import java.util.Map;
@@ -239,12 +238,12 @@ public class Owl extends BodyEnemy<Owl.State> {
 
     /** True when no solid lies on the line from the eyes to the point, traced in steps of {@link #SIGHT_STEP} (a missing level is a wall). */
     private boolean clearLine(float toX, float toY) {
-        if (level == null) return false;
+        if (ground == null) return false;
         float fromX = eyeX(), fromY = eyeY(), dx = toX - fromX, dy = toY - fromY;
         int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / SIGHT_STEP));
         for (int i = 1; i < steps; i++) {
             float px = fromX + dx * i / steps, py = fromY + dy * i / steps;
-            if (level.blocksObject(boxScratch.set(px - PROBE_HALF, py - PROBE_HALF, PROBE, PROBE), false)) return false;
+            if (ground.blocksObject(boxScratch.set(px - PROBE_HALF, py - PROBE_HALF, PROBE, PROBE), false)) return false;
         }
         return true;
     }
@@ -261,7 +260,7 @@ public class Owl extends BodyEnemy<Owl.State> {
         flapClock = 0;
         stateClock = 0;
         aim();
-        if (level != null) level.owlFx().launch(diveX, diveY);
+        if (fx != null) fx.owl.launch(diveX, diveY);
         if (game.playSounds()) game.playSound(DIVE_SOUND);
     }
 
@@ -283,7 +282,7 @@ public class Owl extends BodyEnemy<Owl.State> {
         diveY += (targetY - diveY) * fraction;
         position.set(diveX - BODY_X - BODY_WIDTH / 2f, diveY - BODY_Y - BODY_HEIGHT / 2f);
         shedDue += (float) Math.hypot(diveX - fromX, diveY - fromY);
-        for (; shedDue >= SHED_SPACING; shedDue -= SHED_SPACING) if (level != null) level.owlFx().shed(diveX, diveY, ((int) (shedDue + flapClock * SHED_PALE_RATE)) % SIDES == 0);
+        for (; shedDue >= SHED_SPACING; shedDue -= SHED_SPACING) if (fx != null) fx.owl.shed(diveX, diveY, ((int) (shedDue + flapClock * SHED_PALE_RATE)) % SIDES == 0);
         if (heroPresent() && !player.isGotHit() && hitboxBoundsInto(bodyScratch).overlaps(player.hitboxBoundsInto(heroScratch))) hitPending = true;
         else if (stateClock >= DIVE_SECONDS) beginReturn();
     }
@@ -313,7 +312,7 @@ public class Owl extends BodyEnemy<Owl.State> {
     // ---- death and the body (D101) -------------------------------------------------------------------------------------------
 
     @Override
-    protected void drawPoof() { level.owlFx().poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR); }
+    protected void drawPoof() { fx.owl.poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR); }
 
     @Override public boolean isRemains() { return current == State.DEAD && landed && !isRemoved(); }
     @Override protected float fadeClock() { return landed ? landClock : 0; }

@@ -9,7 +9,6 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.List;
 import java.util.Map;
@@ -214,12 +213,12 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
 
     /** The sword only scatters it, once per swing, away from the hero (D151). */
     @Override
-    public void hitBySword(Level level) {
+    public void hitBySword() {
         if (isDefeated()) return;
-        int swing = level.player.swingNumber();
+        int swing = player.swingNumber();
         if (swing == lastSwing) return;
         lastSwing = swing;
-        Rectangle hero = level.player.hitboxBoundsInto(otherScratch);
+        Rectangle hero = player.hitboxBoundsInto(otherScratch);
         int away = position.x + WIDTH * HALF >= hero.x + hero.width * HALF ? 1 : -1;
         // Blown again the same way while still apart, it goes on from where it is; the other way, it starts gathered.
         float amount = away == blow ? scatterAmount() : 0;
@@ -249,9 +248,9 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
 
     /** How far mosquito {@code i} falls: its own drop, cut at the surface under it. */
     private float fall(int i) {
-        if (level == null) return FALL[i];
+        if (ground == null) return FALL[i];
         float bottom = deadY[i] + MOSQUITO_HEIGHT;
-        float surface = level.surfaceUnder(deadX[i] + MOSQUITO_WIDTH * HALF, bottom, bottom + FALL[i]);
+        float surface = ground.surfaceUnder(deadX[i] + MOSQUITO_WIDTH * HALF, bottom, bottom + FALL[i]);
         return Float.isNaN(surface) ? FALL[i] : surface - bottom;
     }
 

@@ -133,7 +133,7 @@ class LevelBaselineTest {
     private static String state(Level level) {
         TreeMap<String, Integer> kinds = new TreeMap<>();
         for (var o : level.objects) kinds.merge(o.getClass().getSimpleName(), 1, Integer::sum);
-        var b = level.currentRoomBounds();
+        var b = level.ground.bounds();
         return level.currentRoomName() + " bounds=" + b.x + "," + b.y + "," + b.width + "," + b.height + " hero=" + level.player.position.x + "," + level.player.position.y
             + "\nobjects=" + kinds + "\ndefeated=" + new TreeSet<>(level.defeatedMonsters()) + " coins=" + new TreeSet<>(level.keptCoins())
             + " healerMet=" + level.healerMet() + " rooms=" + level.roomCount() + "/" + level.linearRoomCount();

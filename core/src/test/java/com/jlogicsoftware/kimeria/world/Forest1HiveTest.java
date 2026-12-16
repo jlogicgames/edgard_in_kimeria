@@ -75,7 +75,7 @@ class Forest1HiveTest {
 
     private void frame(Level level) { level.update(STEP); pressed.clear(); }
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
-    private boolean alive(Level level) { return !level.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
+    private boolean alive(Level level) { return !level.ground.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
     private Rectangle body(Level level) { return level.player.hitboxBounds(); }
 
     private static List<HangingHive> hives(Level level) {
@@ -100,7 +100,7 @@ class Forest1HiveTest {
         Rectangle band = ladder.columnInto(new Rectangle());
         assertTrue(band.x >= l.getX() && band.x + band.width <= l.getX() + l.getWidth(), "the band runs down the ladder");
         assertEquals(1, level.objects.stream().filter(Carryable.class::isInstance).count(), "one stone");
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         float entrance = room.x + 32;
         assertTrue(floor.centerX() - entrance < 600, "the floor hive is in view from the entrance (it stood within 320 px before the room was lengthened, #973)");
         assertTrue(ladder.centerX() - floor.centerX() < 320, "the ladder hive is seen from the floor hive's waiting strip: both are in the same screen there (the lengthened room, #973)");
@@ -205,7 +205,7 @@ class Forest1HiveTest {
         float t = route(level, 0f);
         assertEquals(MASTERED_S, t, 0.1f, "the same route as the beat time");
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
-        for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var b : level.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         floorTraps.add(new Rectangle(STUMP_X, 288, 16, 16));
         assertEquals(6, watch.required(solids, floorTraps), "jumps");
         watch = null;

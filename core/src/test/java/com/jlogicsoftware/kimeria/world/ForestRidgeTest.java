@@ -70,7 +70,7 @@ class ForestRidgeTest {
         for (int f = 0; f < SECOND * 40; f++) {
             h.held.clear(); h.pressed.clear();
             route.drive(level, h.held, h.pressed);
-            if (level.player.position.x - (level.currentRoomBounds().x + ForestRidgeRoute.ORIGIN) >= noJumpFrom) { h.held.remove(Input.Keys.J); h.pressed.remove(Input.Keys.J); }
+            if (level.player.position.x - (level.ground.bounds().x + ForestRidgeRoute.ORIGIN) >= noJumpFrom) { h.held.remove(Input.Keys.J); h.pressed.remove(Input.Keys.J); }
             level.update(STEP);
             if (states != null) states.add(w.state() + " " + w.leg());
             if (level.player.isGotHit()) return -(f + 1) * STEP;

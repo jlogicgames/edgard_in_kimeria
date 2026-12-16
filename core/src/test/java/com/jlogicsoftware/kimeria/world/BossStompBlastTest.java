@@ -253,7 +253,7 @@ class BossStompBlastTest {
         int frames = 0;
         while (boss.isStompTell() && frames < 200) {
             assertEquals(x, boss.getX(), 0f, "the boss stands still in its tell");
-            if (frames > 5) assertTrue(level.bossFx().hard().count() > 0, "specks are drawn in");
+            if (frames > 5) assertTrue(level.fx.boss.hard().count() > 0, "specks are drawn in");
             frames(1);
             frames++;
         }
@@ -288,8 +288,8 @@ class BossStompBlastTest {
         assertEquals(Boss.State.RECOVERY, boss.getState(), "it recovers like the other specials");
         assertEquals(0, boss.stompCount());
         assertEquals(BossAttacks.Kind.NONE, boss.attacks().kind(), "the tell is over");
-        assertTrue(level.bossFx().soft().count() > 0, "the flash");
-        assertTrue(level.bossFx().hard().count() > 100, "the burst");
+        assertTrue(level.fx.boss.soft().count() > 0, "the flash");
+        assertTrue(level.fx.boss.hard().count() > 100, "the burst");
         frames((int) (Boss.RECOVERY_DURATION / STEP) + 2);
         assertEquals(Boss.State.WALK, boss.getState());
     }
@@ -307,14 +307,14 @@ class BossStompBlastTest {
         fight(MIDDLE);
         stompsTo(3);
         until(() -> count("boss_stomp_blast") > 0, 200);
-        assertEquals(ScreenShake.STOMP_BLAST_AMPLITUDE_PX, level.fx().shake().currentAmplitude(), .01f);
+        assertEquals(ScreenShake.STOMP_BLAST_AMPLITUDE_PX, level.fx.environment.shake().currentAmplitude(), .01f);
         assertTrue(ScreenShake.STOMP_BLAST_AMPLITUDE_PX > ScreenShake.BLAST_AMPLITUDE_PX - 1.5f);
         assertTrue(ScreenShake.STOMP_BLAST_AMPLITUDE_PX > 3 * ScreenShake.BOSS_AMPLITUDE_PX);
         harness.invulnerable = false;
         fight(MIDDLE);
         stompsTo(3);
         until(this::hit, 200);
-        assertFalse(level.fx().shake().running(), "a kill shakes nothing (shakeAfterBlast)");
+        assertFalse(level.fx.environment.shake().running(), "a kill shakes nothing (shakeAfterBlast)");
     }
 
     // ---------------------------------------------------------------- the zone
@@ -366,18 +366,18 @@ class BossStompBlastTest {
         assertEquals(Boss.State.STOMP_TELL, boss.getState());
         boolean specks = false;
         while (boss.isStompTell()) {
-            for (int i = 0; i < level.bossFx().hard().count(); i++) {
+            for (int i = 0; i < level.fx.boss.hard().count(); i++) {
                 specks = true;
-                assertTrue(level.bossFx().hard().x(i) <= ROOM_RIGHT + .01f, "speck past the wall: " + level.bossFx().hard().x(i));
+                assertTrue(level.fx.boss.hard().x(i) <= ROOM_RIGHT + .01f, "speck past the wall: " + level.fx.boss.hard().x(i));
             }
             frames(1);
         }
         assertTrue(specks);
         float widest = 0;
         for (int frame = 0; frame < 40; frame++) {
-            for (int i = 0; i < level.bossFx().hard().count(); i++) {
-                widest = Math.max(widest, level.bossFx().hard().x(i));
-                assertTrue(level.bossFx().hard().x(i) <= ROOM_RIGHT + .01f, "particle past the wall: " + level.bossFx().hard().x(i));
+            for (int i = 0; i < level.fx.boss.hard().count(); i++) {
+                widest = Math.max(widest, level.fx.boss.hard().x(i));
+                assertTrue(level.fx.boss.hard().x(i) <= ROOM_RIGHT + .01f, "particle past the wall: " + level.fx.boss.hard().x(i));
             }
             frames(1);
         }
@@ -488,18 +488,18 @@ class BossStompBlastTest {
     /** The particles alive this frame lie inside the room and over the floor line, and each blob has a size; returns the widest blob and the most dots seen. */
     private float[] seenInTheRoom(float at) {
         float widest = 0;
-        for (int i = 0; i < level.bossFx().hard().count(); i++) {
-            float x = level.bossFx().hard().x(i), y = level.bossFx().hard().y(i);
+        for (int i = 0; i < level.fx.boss.hard().count(); i++) {
+            float x = level.fx.boss.hard().x(i), y = level.fx.boss.hard().y(i);
             assertTrue(Float.isFinite(x) && Float.isFinite(y) && x >= ROOM_LEFT && x <= ROOM_RIGHT && y <= FLOOR, at + ": a dot outside the room " + x + " " + y);
         }
-        for (int i = 0; i < level.bossFx().soft().count(); i++) {
-            float w = level.bossFx().soft().drawWidth(i), h = level.bossFx().soft().drawHeight(i), x = level.bossFx().soft().x(i);
+        for (int i = 0; i < level.fx.boss.soft().count(); i++) {
+            float w = level.fx.boss.soft().drawWidth(i), h = level.fx.boss.soft().drawHeight(i), x = level.fx.boss.soft().x(i);
             assertTrue(Float.isFinite(w) && w > 0 && Float.isFinite(h) && h > 0, at + ": a blob with no size " + w + " " + h);
-            if (level.bossFx().soft().alpha(i) < .2f) continue; // the soft edge of a fading puff is not the place it is seen at
+            if (level.fx.boss.soft().alpha(i) < .2f) continue; // the soft edge of a fading puff is not the place it is seen at
             assertTrue(x - w / 2 >= ROOM_LEFT - .01f && x + w / 2 <= ROOM_RIGHT + .01f, at + ": a blob leaves the room " + x + " " + w);
             widest = Math.max(widest, w);
         }
-        return new float[]{widest, level.bossFx().hard().count()};
+        return new float[]{widest, level.fx.boss.hard().count()};
     }
 
     /** Where it stands on a span or at a wall the tell's specks and the explosion stay inside the room and are drawn, never empty or NaN. */
@@ -513,7 +513,7 @@ class BossStompBlastTest {
             int specks = 0;
             for (int f = 0; f < 400 && boss.isStompTell(); f++) {
                 seenInTheRoom(at);
-                specks = Math.max(specks, level.bossFx().hard().count());
+                specks = Math.max(specks, level.fx.boss.hard().count());
                 frames(1);
             }
             assertTrue(specks > 10, at + ": the tell draws its specks " + specks);
@@ -522,7 +522,7 @@ class BossStompBlastTest {
                 float[] seen = seenInTheRoom(at);
                 widest = Math.max(widest, seen[0]);
                 dots = Math.max(dots, seen[1]);
-                for (int i = 0; i < level.bossFx().hard().count(); i++) reach = Math.max(reach, Math.abs(level.bossFx().hard().x(i) - at));
+                for (int i = 0; i < level.fx.boss.hard().count(); i++) reach = Math.max(reach, Math.abs(level.fx.boss.hard().x(i) - at));
                 frames(1);
             }
             assertTrue(dots > 150, at + ": the burst is an explosion, " + dots + " dots");
@@ -557,7 +557,7 @@ class BossStompBlastTest {
         assertEquals(0, count("boss_stomp_blast"), "no blast when the hero leaves");
         assertEquals(0, boss.stompCount());
         assertNotEquals(Boss.State.STOMP_TELL, boss.getState());
-        assertEquals(0, level.bossFx().soft().count());
+        assertEquals(0, level.fx.boss.soft().count());
     }
 
     /**

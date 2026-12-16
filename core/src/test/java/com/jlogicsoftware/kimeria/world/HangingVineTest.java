@@ -159,9 +159,9 @@ class HangingVineTest {
                     found++;
                     Rectangle rect = new Rectangle(v.getX(), v.getY(), v.getWidth(), v.getHeight());
                     String label = map + " vine at " + rect;
-                    Rectangle bounds = level.currentRoomBounds();
+                    Rectangle bounds = level.ground.bounds();
                     // #550: the room's ceiling line, or the underside of a collision block over the vine (the rule of check_tiled_links.py).
-                    boolean underBlock = level.collisionBlocks.stream().anyMatch(b -> b.isActive() && !b.isQuickSand()
+                    boolean underBlock = level.ground.collisionBlocks.stream().anyMatch(b -> b.isActive() && !b.isQuickSand()
                         && b.getY() + b.getHeight() == rect.y && rect.x < b.getX() + b.getWidth() && rect.x + rect.width > b.getX());
                     assertTrue(rect.y == bounds.y || underBlock, label + ": the top edge is the room's ceiling line or the underside of a solid block (world Y grows downward)");
                     // Rectangle.contains is strict at the edges, and the vine touches the top edge by design.
@@ -173,7 +173,7 @@ class HangingVineTest {
                     boolean stoneNear = level.objects.stream().filter(FallingStone.class::isInstance).map(FallingStone.class::cast)
                         .anyMatch(s -> Math.abs(s.getX() + s.getWidth() / 2f - v.anchorX()) < HangingVine.REACH);
                     assertTrue(stoneNear, label + ": a falling stone of its room within reach, or nothing can move it");
-                    for (var b : level.collisionBlocks)
+                    for (var b : level.ground.collisionBlocks)
                         assertFalse(b.isActive() && !b.isQuickSand() && rect.overlaps(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight())),
                             label + " overlaps a solid block");
                 }

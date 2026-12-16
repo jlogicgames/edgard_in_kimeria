@@ -36,8 +36,8 @@ public class YellowMob extends WalkingMob<YellowMob.State> {
     public void updateEnemy(float dt) {
         turnToHeading();
         live(dt);
-        checkHorizontalCollisions(level);
+        checkHorizontalCollisions(ground);
         applyGravity(dt);
-        checkVerticalCollisions(level, dt);
+        checkVerticalCollisions(ground, dt);
     }
 }

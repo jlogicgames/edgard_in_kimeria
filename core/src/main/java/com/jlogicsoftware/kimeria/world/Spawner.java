@@ -82,7 +82,7 @@ final class Spawner {
     static final Map<String, Type> TYPES = new LinkedHashMap<>();
 
     static {
-        type("Player", NOTHING, Spawner::player);
+        type("Player", NOTHING, (spawner, o) -> { }); // the hero is placed by his room's start
         type("Collectable", RoomChecks::page, Spawner::collectable);
         type("FireballRefill", NOTHING, Spawner::refill);
         type("Checkpoint", RoomChecks::checkpoint, Spawner::checkpoint);
@@ -157,13 +157,13 @@ final class Spawner {
     /** Fills the level's empty lists with the room {@code checks} read: its objects in the order of its map, then the levers, then what is solid. */
     void fill(RoomChecks checks) {
         this.checks = checks;
-        for (TiledObject o : checks.map.layer(RoomMap.SPAWN_POINTS)) if (!memory.retains(o.id, level)) TYPES.get(o.type).maker.accept(this, o);
+        for (TiledObject o : checks.map.layer(RoomMap.SPAWN_POINTS)) if (!memory.retains(o.id, level.ground, level.player)) TYPES.get(o.type).maker.accept(this, o);
         for (Trigger trigger : level.triggers) level.objects.add(new Lever(assets, trigger, face(trigger)));
         for (TiledObject o : checks.map.layer(RoomMap.COLLISIONS)) {
             if ("Platform".equals(o.type)) level.staticPlatforms.add(checks.platform(o));
-            level.collisionBlocks.add(checks.solid(o));
+            level.ground.collisionBlocks.add(checks.solid(o));
         }
-        level.collisionBlocks.add(Level.ceiling(level.currentRoomBounds()));
+        level.ground.collisionBlocks.add(RoomGround.ceiling(level.ground.bounds()));
     }
 
     /** The one way into the room for an object of the map: it plays, and one with a state is found as it was left. */
@@ -175,17 +175,12 @@ final class Spawner {
     /** The same for a monster, which comes back as it was left, alive or dead. */
     private void add(TiledObject o, Enemy<?> monster) {
         monster.setPlayer(level.player);
-        monster.setLevel(level);
+        monster.setRoom(level.ground, level.fx);
         level.objects.add(monster);
         memory.enemies.put(o.id, monster);
     }
 
-    // ---- the hero, what he takes and what he sees ----
-
-    private void player(TiledObject o) {
-        level.player.position.set(o.x, o.y);
-        level.player.facingRight = true;
-    }
+    // ---- what the hero takes and what he sees ----
 
     private void collectable(TiledObject o) {
         ItemType type = ItemType.fromMapName(o.name);
@@ -200,12 +195,13 @@ final class Spawner {
         }));
     }
 
-    private void refill(TiledObject o) { if (!memory.taken(o.id)) add(o, new FireballRefill(level, game, o.id, o.x, o.y)); }
+    private void refill(TiledObject o) { if (!memory.taken(o.id)) add(o, new FireballRefill(assets, game, level.rangedStock, () -> level.recordPickup(o.id), o.x, o.y)); }
 
     private void checkpoint(TiledObject o) { add(o, new Checkpoint(o.x, o.y, o.width, o.height)); }
 
     private void carryable(TiledObject o) {
-        Carryable carryable = new Carryable(level, o.id, "Stone".equals(o.type) ? Carryable.Kind.STONE : Carryable.Kind.TORCH, o.x, o.y);
+        Carryable carryable = new Carryable(assets, level.ground, level.player, level::throwHitsLever, o.id,
+            "Stone".equals(o.type) ? Carryable.Kind.STONE : Carryable.Kind.TORCH, o.x, o.y);
         carryable.setRespawns(o.propBool("respawn", false));
         add(o, carryable);
     }
@@ -237,7 +233,7 @@ final class Spawner {
             if (target instanceof Wall wall) return wall::isRaised;
         }
         // An escalator only supplies the state when nothing else shares the link (a name shared by a wall and a lift keeps the wall as the lever's face).
-        for (Escalator escalator : level.escalators) if (trigger.targetId.equals(escalator.getTargetId())) return escalator::isRunning;
+        for (Escalator escalator : level.ground.escalators) if (trigger.targetId.equals(escalator.getTargetId())) return escalator::isRunning;
         throw new IllegalStateException("The lever " + trigger.id + " drives nothing");
     }
 
@@ -251,37 +247,37 @@ final class Spawner {
             Wall wall = new Wall(assets, o.x, o.y, o.width, o.height, key, "vertical".equals(o.prop("movement", "")),
                 o.propFloat("time", Wall.DEFAULT_MOVE_DURATION_SECONDS));
             add(o, wall);
-            level.collisionBlocks.add(wall);
+            level.ground.collisionBlocks.add(wall);
         }
     }
 
     private void ladder(TiledObject o) {
         Ladder ladder = checks.ladder(o);
-        level.ladders.add(ladder);
+        level.ground.ladders.add(ladder);
         add(o, ladder);
         // Resolve the ladder top before the floor platform underneath it, so a
         // falling player lands on the nearest support instead of the lower floor.
-        level.collisionBlocks.add(0, ladder.topSupport());
+        level.ground.collisionBlocks.add(0, ladder.topSupport());
     }
 
     private void escalator(TiledObject o) {
         Escalator escalator = new Escalator(assets, o.x, o.y, o.width, o.height, o.propBool("isVertical", false), RoomChecks.back(o), RoomChecks.ahead(o),
             checks.mechanismKey(o), o.propBool("running", true), o.propBool("startNeg", false));
-        level.escalators.add(escalator);
+        level.ground.escalators.add(escalator);
         memory.owners.put(o.id, escalator);
     }
 
     /** The boss raises and lowers its lifts, so they start at rest like the fight and no state is kept. */
     private void bossLift(TiledObject o) {
         BossLift lift = new BossLift(assets, o.x, o.y, o.width, o.height);
-        level.escalators.add(lift);
+        level.ground.escalators.add(lift);
         level.bossLifts.add(lift);
     }
 
     private void fallingPlatform(TiledObject o) {
         FallingPlatform platform = checks.fallingPlatform(o, level::queueSpawn);
         platform.onGiveWay(() -> level.platformGaveWay(platform));
-        level.fallingPlatforms.add(platform);
+        level.ground.fallingPlatforms.add(platform);
         memory.owners.put(o.id, platform);
     }
 
@@ -340,6 +336,7 @@ final class Spawner {
     private void boss(TiledObject o) {
         level.boss = new Boss(assets, game, level, o.x, o.y, checks.bossArena(o));
         level.boss.setPlayer(level.player);
+        level.boss.setRoom(level.ground, level.fx);
         level.objects.add(level.boss);
     }
 
@@ -353,7 +350,7 @@ final class Spawner {
     private void bomb(TiledObject o) {
         add(o, new Bomb(assets, game, level::queueSpawn, blast -> {
             if (blast.overlaps(level.player.hitboxBoundsInto(trapHeroScratch))) kill();
-            level.shakeAfterBlast(ScreenShake.BLAST_AMPLITUDE_PX, ScreenShake.BLAST_SECONDS);
+            level.fx.shakeAfterBlast(level.player, ScreenShake.BLAST_AMPLITUDE_PX, ScreenShake.BLAST_SECONDS);
         }, o.x, o.y, o.width, o.height));
     }
 

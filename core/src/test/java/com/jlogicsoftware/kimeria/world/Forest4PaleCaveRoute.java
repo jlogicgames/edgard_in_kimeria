@@ -60,12 +60,12 @@ final class Forest4PaleCaveRoute {
 
     /** Waits at {@code stand} for the hedgehog to unroll and walks on to {@code past}, rightwards. */
     private static void passRight(CaveHero hero, Level level, Hedgehog h) {
-        float c = h.centreX() - level.currentRoomBounds().x;
+        float c = h.centreX() - level.ground.bounds().x;
         hero.walkTo(c - CLEAR).waitFor(softBegins(h)).walkTo(c + CLEAR);
     }
 
     private static void passLeft(CaveHero hero, Level level, Hedgehog h) {
-        float c = h.centreX() - level.currentRoomBounds().x;
+        float c = h.centreX() - level.ground.bounds().x;
         hero.walkBackTo(c + CLEAR).waitFor(softBegins(h)).walkBackTo(c - CLEAR);
     }
 

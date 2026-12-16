@@ -125,8 +125,8 @@ class FairyOffscreenTest {
         pressed.clear();
     }
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
-    private Ladder ladder(Level level) { return level.ladders.get(0); }
-    private Escalator lift(Level level) { return level.escalators.get(0); }
+    private Ladder ladder(Level level) { return level.ground.ladders.get(0); }
+    private Escalator lift(Level level) { return level.ground.escalators.get(0); }
     private float centerX(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width / 2; }
 
     private void walkToLever(Level level) { walkToLever(level, false); }

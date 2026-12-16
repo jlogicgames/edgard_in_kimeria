@@ -242,12 +242,12 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
     private boolean canStep(float way, float dt) {
         float dx = way * WALK_SPEED * dt, next = position.x + dx;
         if (way > 0 ? next > rangePos : next < rangeNeg) return false;
-        if (level == null) return true;
+        if (ground == null) return true;
         Rectangle body = hitboxBoundsInto(bodyScratch);
         float edge = way > 0 ? body.x + body.width + dx : body.x + dx - 1;
         float floor = body.y + body.height;
-        return level.spiderFloorAt(probe.set(edge, floor + 1, 1, 1))
-            && !level.blocksObject(probe.set(edge, body.y, 1, body.height - 1), false);
+        return ground.spiderFloorAt(probe.set(edge, floor + 1, 1, 1))
+            && !ground.blocksObject(probe.set(edge, body.y, 1, body.height - 1), false);
     }
 
     /** The notice plays its two frames by its own clock; every other state animates as any actor. */

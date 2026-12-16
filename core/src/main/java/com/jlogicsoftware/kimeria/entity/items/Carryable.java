@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.effects.Torch;
+import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.physics.ProjectileStep;
 import com.jlogicsoftware.kimeria.entity.Entity;
@@ -19,7 +20,9 @@ import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.localization.Msg;
-import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.RoomGround;
+
+import java.util.function.Predicate;
 
 /** One reusable object: rest, held, placed, thrown, then rest again. */
 public final class Carryable extends Entity implements Restorable<Carryable.Snapshot> {
@@ -35,7 +38,10 @@ public final class Carryable extends Entity implements Restorable<Carryable.Snap
     public enum Kind { STONE, TORCH }
     public final int id;
     public final Kind kind;
-    private final Level level;
+    private final RoomGround ground;
+    private final Player hero;
+    /** Asked while a throw flies: true when it has reached a lever and pulled it (D39). */
+    private final Predicate<Carryable> hitsLever;
     private final Vector2 velocity = new Vector2();
     private final Torch flame;
     private final TextureRegion sprite;
@@ -43,7 +49,7 @@ public final class Carryable extends Entity implements Restorable<Carryable.Snap
     private final Rectangle boundsScratch = new Rectangle(), blockBox = new Rectangle(), trapBox = new Rectangle();
     private Player holder;
     private boolean thrown;
-    /** True from a throw until the object first moves (#505): {@link Level} flies it that step on its release frame. */
+    /** True from a throw until the object first moves (#505): the level flies it that step on its release frame. */
     private boolean firstStepPending;
     /** True from a throw until the object comes to rest: a throw-activated Trigger (a lever) touched meanwhile fires once (D39). */
     private boolean leverFlight;
@@ -51,15 +57,17 @@ public final class Carryable extends Entity implements Restorable<Carryable.Snap
     /** Tiled bool {@code respawn}: the object returns to where it was authored when it falls out of the room or hits a lever (D39). */
     private boolean respawns;
 
-    public Carryable(Level level, int id, Kind kind, float x, float y) {
+    public Carryable(Assets assets, RoomGround ground, Player hero, Predicate<Carryable> hitsLever, int id, Kind kind, float x, float y) {
         super(x, y, BODY_SIZE, BODY_SIZE);
-        this.level = level;
+        this.ground = ground;
+        this.hero = hero;
+        this.hitsLever = hitsLever;
         this.id = id;
         this.kind = kind;
         homeX = x;
         homeY = y;
         artwork = kind == Kind.STONE ? SpriteSheets.STONE : SpriteSheets.TORCH;
-        sprite = level.objectSprite(artwork);
+        sprite = artwork.frame(assets);
         flame = kind == Kind.TORCH ? new Torch(x, y, FLAME_BOUNDS_WIDTH, FLAME_BOUNDS_HEIGHT, FLAME_INTENSITY, "") : null;
     }
 
@@ -145,11 +153,11 @@ public final class Carryable extends Entity implements Restorable<Carryable.Snap
             float oldY = position.y;
             boolean landed = false;
             position.x += velocity.x * step;
-            if (level.blocksObject(bounds(), false)) { position.x -= velocity.x * step; velocity.x = 0; thrown = false; }
+            if (ground.blocksObject(bounds(), false)) { position.x -= velocity.x * step; velocity.x = 0; thrown = false; }
             velocity.y = Math.min(MAX_FALL_SPEED, velocity.y + GRAVITY * step);
             position.y += velocity.y * step;
-            for (int b = 0; b < level.collisionBlocks.size(); b++) {
-                var block = level.collisionBlocks.get(b);
+            for (int b = 0; b < ground.collisionBlocks.size(); b++) {
+                var block = ground.collisionBlocks.get(b);
                 if (!block.isActive() || block.isQuickSand()) continue;
                 if (!bounds().overlaps(blockBox.set(block.getX(), block.getY(), block.getWidth(), block.getHeight()))) continue;
                 if (block.isPlatform() && (velocity.y < 0 || oldY + size.y > blockBox.y + PLATFORM_TOLERANCE)) continue;
@@ -158,19 +166,19 @@ public final class Carryable extends Entity implements Restorable<Carryable.Snap
                 break;
             }
             // Checked before a landing ends the flight, so a stone dropping onto the lever still counts.
-            if (leverFlight && level.throwHitsLever(this)) {
+            if (leverFlight && hitsLever.test(this)) {
                 leverFlight = false;
                 if (respawns) { returnHome(); break; }
             }
             if (landed) leverFlight = false;
             // D106: a thrown stone breaks every snail's gob it reaches apart, a thrown torch burns it away; either flies on.
             // Tested before the enemies, so a throw stopped by an enemy in the same step still breaks the gob it reached.
-            if (thrown && level.player.canFight()) for (int o = 0; o < level.objects.size(); o++) {
-                if (level.objects.get(o) instanceof Breakable gob && gob.isBreakable() && gob.breakableInto(trapBox).overlaps(bounds()))
+            if (thrown && hero.canFight()) for (int o = 0; o < ground.objects.size(); o++) {
+                if (ground.objects.get(o) instanceof Breakable gob && gob.isBreakable() && gob.breakableInto(trapBox).overlaps(bounds()))
                     gob.breakApart(kind != Kind.STONE);
             }
-            if (thrown && level.player.canFight()) for (int o = 0; o < level.objects.size(); o++) {
-                if (level.objects.get(o) instanceof Enemy<?> enemy && !enemy.isDefeated() && enemy.hitboxOverlaps(bounds())) {
+            if (thrown && hero.canFight()) for (int o = 0; o < ground.objects.size(); o++) {
+                if (ground.objects.get(o) instanceof Enemy<?> enemy && !enemy.isDefeated() && enemy.hitboxOverlaps(bounds())) {
                     if (!(enemy instanceof Boss)) {
                         if (kind == Kind.STONE) enemy.collidedWithActor(true); else enemy.hitByFire();
                     }
@@ -180,42 +188,42 @@ public final class Carryable extends Entity implements Restorable<Carryable.Snap
             }
             // D119: a thrown stone flies through a monster's body (Remains), which it does not crumble; a thrown torch burns it
             // and flies on (the author accepted that, 2026-11-21).
-            if (thrown && kind == Kind.TORCH && level.player.canFight()) for (int o = 0; o < level.objects.size(); o++) {
-                if (level.objects.get(o) instanceof Remains body && body.isRemains() && body.remainsInto(trapBox).overlaps(bounds())) body.burnUp();
+            if (thrown && kind == Kind.TORCH && hero.canFight()) for (int o = 0; o < ground.objects.size(); o++) {
+                if (ground.objects.get(o) instanceof Remains body && body.isRemains() && body.remainsInto(trapBox).overlaps(bounds())) body.burnUp();
             }
             // D47: a thrown stone that reaches an intact explosive trap lights it from afar, then drops like after any hit
             // (it is not consumed and can be picked up again). A torch does not: only the stone is ammunition for this.
-            if (thrown && kind == Kind.STONE && level.player.canFight()) for (int o = 0; o < level.objects.size(); o++) {
-                if (level.objects.get(o) instanceof ExplosiveTrap trap && trap.triggerBoxInto(trapBox).overlaps(bounds()) && trap.igniteFromAfar()) {
+            if (thrown && kind == Kind.STONE && hero.canFight()) for (int o = 0; o < ground.objects.size(); o++) {
+                if (ground.objects.get(o) instanceof ExplosiveTrap trap && trap.triggerBoxInto(trapBox).overlaps(bounds()) && trap.igniteFromAfar()) {
                     velocity.x = 0; thrown = false;
                     break;
                 }
             }
             // #561 (D128): a thrown stone that reaches open leg-hold jaws snaps them empty, then drops (not consumed), as above. A fireball cannot: it flies over the 6 px litter.
-            if (thrown && kind == Kind.STONE && level.player.canFight()) for (int o = 0; o < level.objects.size(); o++) {
-                if (level.objects.get(o) instanceof LegHold legHold && legHold.openBoxInto(trapBox).overlaps(bounds()) && legHold.snapFromAfar()) {
+            if (thrown && kind == Kind.STONE && hero.canFight()) for (int o = 0; o < ground.objects.size(); o++) {
+                if (ground.objects.get(o) instanceof LegHold legHold && legHold.openBoxInto(trapBox).overlaps(bounds()) && legHold.snapFromAfar()) {
                     velocity.x = 0; thrown = false;
                     break;
                 }
             }
             // #956 (D251): a thrown stone or torch that reaches a snare's loop springs the tree empty, then drops (not consumed), as above. A fireball and the monsters do nothing.
-            if (thrown && level.player.canFight()) for (int o = 0; o < level.objects.size(); o++) {
-                if (level.objects.get(o) instanceof Snare snare && snare.loopBoxInto(trapBox).overlaps(bounds()) && snare.springFromAfar()) {
+            if (thrown && hero.canFight()) for (int o = 0; o < ground.objects.size(); o++) {
+                if (ground.objects.get(o) instanceof Snare snare && snare.loopBoxInto(trapBox).overlaps(bounds()) && snare.springFromAfar()) {
                     velocity.x = 0; thrown = false;
                     break;
                 }
             }
             // #365 (D90): a thrown stone that reaches a hanging hive knocks it down, then drops (not consumed), as above.
-            if (thrown && kind == Kind.STONE && level.player.canFight()) for (int o = 0; o < level.objects.size(); o++) {
-                if (level.objects.get(o) instanceof HangingHive hive && hive.bodyInto(trapBox).overlaps(bounds()) && hive.knockDown()) {
+            if (thrown && kind == Kind.STONE && hero.canFight()) for (int o = 0; o < ground.objects.size(); o++) {
+                if (ground.objects.get(o) instanceof HangingHive hive && hive.bodyInto(trapBox).overlaps(bounds()) && hive.knockDown()) {
                     velocity.x = 0; thrown = false;
                     break;
                 }
             }
         }
         // A throw that starts inside a wall the hero presses against is lifted onto that wall's top, outside the room.
-        if (respawns && getY() + size.y <= level.currentRoomBounds().y) returnHome();
-        if (getY() > level.currentRoomBounds().y + level.currentRoomBounds().height) {
+        if (respawns && getY() + size.y <= ground.bounds().y) returnHome();
+        if (getY() > ground.bounds().y + ground.bounds().height) {
             if (respawns) returnHome(); else removeFromParent();
         }
     }

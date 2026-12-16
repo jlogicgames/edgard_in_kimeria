@@ -217,9 +217,9 @@ class BlindRunnerTest {
     }
 
     private static Spot spot(Level level) {
-        Rectangle room = level.currentRoomBounds(), body = level.player.hitboxBounds();
+        Rectangle room = level.ground.bounds(), body = level.player.hitboxBounds();
         float cx = body.x + body.width / 2, cy = body.y + body.height / 2;
-        boolean pit = level.touchesDeadline(body);
+        boolean pit = level.ground.touchesDeadline(body);
         String near = "none";
         float best = Float.MAX_VALUE;
         for (TiledObject o : threatsOf(level, level.currentRoomNumber() - 1)) {

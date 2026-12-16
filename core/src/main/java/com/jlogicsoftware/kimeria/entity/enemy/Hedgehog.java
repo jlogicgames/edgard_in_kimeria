@@ -9,7 +9,6 @@ import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -170,9 +169,9 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         position.x += velocity.x * dt;
         if (position.x < rangeNeg) position.x = rangeNeg;
         else if (position.x > rangePos) position.x = rangePos;
-        checkHorizontalCollisions(level);
+        checkHorizontalCollisions(ground);
         applyGravity(dt);
-        checkVerticalCollisions(level, dt);
+        checkVerticalCollisions(ground, dt);
     }
 
     /** The hero's body is in the hearing box; solids do not cut it. */
@@ -220,9 +219,9 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     }
 
     private void roll(float dt) {
-        if (level != null) {
+        if (ground != null) {
             speckDue += SPECKS_PER_SECOND * dt;
-            while (speckDue >= 1) { speckDue -= 1; level.hedgehogFx().speck(centreX(), floorY() - BALL_CENTRE_ABOVE_FLOOR, BALL_RADIUS); }
+            while (speckDue >= 1) { speckDue -= 1; fx.hedgehog.speck(centreX(), floorY() - BALL_CENTRE_ABOVE_FLOOR, BALL_RADIUS); }
         }
         if (stateClock >= warningTotal) enter(State.ROLLED);   // the act (D93): the spines are out, seen and heard (the roll's last sound)
     }
@@ -239,7 +238,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     @Override
     protected void drawPoof() {
         float floor = floorY();
-        level.hedgehogFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
+        fx.hedgehog.poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
@@ -263,15 +262,15 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
      * swing, and kills nothing.
      */
     @Override
-    protected void strike(Level level) {
+    protected void strike() {
         if (isDefeated()) return;
-        if (current != State.ROLLED) { super.strike(level); return; }
-        int swingNumber = level.player.swingNumber();
+        if (current != State.ROLLED) { super.strike(); return; }
+        int swingNumber = player.swingNumber();
         if (swingNumber == lastClink) return;
         lastClink = swingNumber;
         Rectangle body = hitboxBoundsInto(nearScratch);
-        boolean fromRight = level.player.hitboxBoundsInto(heroScratch).x > body.x;
-        level.hedgehogFx().clink(fromRight ? body.x + body.width : body.x, floorY() - BALL_CENTRE_ABOVE_FLOOR, fromRight ? 1 : -1);
+        boolean fromRight = player.hitboxBoundsInto(heroScratch).x > body.x;
+        fx.hedgehog.clink(fromRight ? body.x + body.width : body.x, floorY() - BALL_CENTRE_ABOVE_FLOOR, fromRight ? 1 : -1);
         if (game.playSounds()) game.playSound(CLINK_SOUND);
     }
 

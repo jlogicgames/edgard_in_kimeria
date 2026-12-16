@@ -11,7 +11,6 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.WolfFx;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -337,7 +336,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         float was = position.x;
         position.x += velocity.x * dt;
         clampToRange(was);
-        checkHorizontalCollisions(level);
+        checkHorizontalCollisions(ground);
         // A bay step a solid stops is holding still: a stand point it cannot reach must not keep it stepping forever.
         if (current == State.BAY && bayStepping && Math.abs(position.x - was) <= STALL_SLACK) bayClock += dt;
         settle(dt);
@@ -358,7 +357,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
             position.y = line - FRAME_HEIGHT;
             if (floorAt(position.x)) { velocity.y = 0; return; }
         }
-        checkVerticalCollisions(level, dt);
+        checkVerticalCollisions(ground, dt);
     }
 
     // ---- patrol ----------------------------------------------------------------------------------------------------
@@ -529,7 +528,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         dustDue += dt;
         while (dustDue >= SKID_DUST_SECONDS) {
             dustDue -= SKID_DUST_SECONDS;
-            if (level != null) level.wolfFx().skid(centreX(), floorY(), facingRight ? 1 : -1);
+            if (fx != null) fx.wolf.skid(centreX(), floorY(), facingRight ? 1 : -1);
         }
         if (speed <= 0) { facingRight = !facingRight; enter(State.CHASE); }
     }
@@ -538,7 +537,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     private void gallop(float dt) {
         gallopClock += dt * speed / CHASE_SPEED;
         int frame = ((int) (gallopClock / GALLOP_FRAME_SECONDS)) % RUN_FRAMES;
-        if (frame == 0 && lastGallopFrame != 0 && game.playSounds() && level != null && level.inCameraView(bodyBoundsInto())) game.playSound(RUN_SOUND);
+        if (frame == 0 && lastGallopFrame != 0 && game.playSounds() && fx != null && fx.inCameraView(bodyBoundsInto())) game.playSound(RUN_SOUND);
         lastGallopFrame = frame;
     }
 
@@ -586,11 +585,11 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     /** The x where sight from {@code start} is cut: the first solid at eye height, or {@link #SIGHT_RANGE} px out. */
     private float sightEnd(float start, boolean right) {
         float dir = right ? 1 : -1;
-        if (level == null) return start + dir * SIGHT_RANGE;
+        if (ground == null) return start + dir * SIGHT_RANGE;
         float y = floorY() - EYE_HEIGHT - SIGHT_PROBE / 2f;
         for (float d = 0; d < SIGHT_RANGE; d += SIGHT_STEP) {
             float x = start + dir * d;
-            if (level.blocksObject(boxScratch.set(right ? x : x - SIGHT_PROBE, y, SIGHT_PROBE, SIGHT_PROBE), false)) return x;
+            if (ground.blocksObject(boxScratch.set(right ? x : x - SIGHT_PROBE, y, SIGHT_PROBE, SIGHT_PROBE), false)) return x;
         }
         return start + dir * SIGHT_RANGE;
     }
@@ -613,7 +612,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         lungeFromX = position.x;
         lungeToX = reachableEnd();
         enter(State.WINDUP);
-        if (level != null) level.wolfFx().skid(centreX(), floorY(), facingRight ? 1 : -1);
+        if (fx != null) fx.wolf.skid(centreX(), floorY(), facingRight ? 1 : -1);
         warningTotal = warningSeconds(TrapWarnings.BITE_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.BITE_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
         bayClock = 0;
@@ -628,7 +627,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
      */
     private float reachableEnd() {
         float dir = facingRight ? 1 : -1;
-        if (level == null) return position.x + dir * LUNGE_REACH;
+        if (ground == null) return position.x + dir * LUNGE_REACH;
         float good = position.x;
         for (float d = REACH_STEP; d <= LUNGE_REACH + REACH_SLACK; d += REACH_STEP) {
             float x = position.x + dir * d;
@@ -643,7 +642,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         float floor = floorY(), left = x + BODY_X, right = left + BODY_WIDTH;
         for (float column = left; column <= right + FLOOR_PROBE - 1; column += FLOOR_PROBE) {
             // A probe thinner than the float slack, so neither end of the body may hang past the floor's edge, whatever the frame's step.
-            if (!level.spiderFloorAt(boxScratch.set(Math.min(column, right - REACH_SLACK), floor + 1, REACH_SLACK, 1))) return false;
+            if (!ground.spiderFloorAt(boxScratch.set(Math.min(column, right - REACH_SLACK), floor + 1, REACH_SLACK, 1))) return false;
         }
         return true;
     }
@@ -654,7 +653,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     private boolean solidAt(float x, float y) {
         Rectangle body = hitboxBoundsInto(boxScratch);
         body.set(body.x + x - position.x, body.y + y - position.y, body.width, body.height - 1);
-        return level.blocksObject(body, false);
+        return ground.blocksObject(body, false);
     }
 
     private void windup(float dt) {
@@ -670,7 +669,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     private void breathe(float dt) {
         breathDue += BREATH_PER_SECOND * dt;
         float jaw = jawFrontX(), end = lungeToX + (jaw - position.x), floor = floorY();
-        while (breathDue >= 1) { breathDue -= 1; if (level != null) level.wolfFx().breath(jaw, end, floor); }
+        while (breathDue >= 1) { breathDue -= 1; if (fx != null) fx.wolf.breath(jaw, end, floor); }
     }
 
     /** The jaws start to sweep here: one bite at most until the next start. */
@@ -691,7 +690,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         velocity.setZero();
         // The line was traced at the commit; a floor that has gone since (a support that crumbled) or a solid that came stops it at the last
         // good place: it never flies over air.
-        if (level != null && (solidAt(position.x) || !floorAt(position.x))) { position.x = was; land(); return; }
+        if (ground != null && (solidAt(position.x) || !floorAt(position.x))) { position.x = was; land(); return; }
         checkBite();
         if (flown >= line) land();
     }
@@ -700,9 +699,9 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     private void land() {
         enter(State.BITE);
         recoverFor = RECOVER_SECONDS;
-        if (level != null) {
-            if (floorY() < route.floorY(leg) - OFF_FLOOR_TOLERANCE) level.wolfFx().snap(jawFrontX(), floorY()); // in the air: no dust
-            else level.wolfFx().bite(jawFrontX(), floorY());
+        if (ground != null) {
+            if (floorY() < route.floorY(leg) - OFF_FLOOR_TOLERANCE) fx.wolf.snap(jawFrontX(), floorY()); // in the air: no dust
+            else fx.wolf.bite(jawFrontX(), floorY());
         }
         if (game.playSounds()) game.playSound(BITE_SOUND);
         checkBite();
@@ -825,7 +824,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         velocity.x = (facingRight ? 1 : -1) * speed;
         if (speed <= 0) facingRight = readSpotX > centreX();
         markDue += MARK_PER_SECOND * dt;
-        while (markDue >= 1) { markDue -= 1; if (level != null) level.wolfFx().mark(readSpotX, route.floorY(leg)); }
+        while (markDue >= 1) { markDue -= 1; if (fx != null) fx.wolf.mark(readSpotX, route.floorY(leg)); }
         if (stateClock < tellTotal) return;
         readPending = !heroStanding();
         senseClock = 0;
@@ -866,7 +865,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
      */
     private boolean clearPath(float x, float y) {
         if (!clearGround(x)) return false;
-        if (level == null) return true;
+        if (ground == null) return true;
         for (int i = 1; i <= PATH_STEPS; i++) {
             float s = i / PATH_STEPS;
             if (solidAt(MathUtils.lerp(position.x, x, s), position.y + (y - position.y) * rise(s))) return false;
@@ -906,9 +905,9 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         arcDue += ARC_PER_SECOND * dt;
         while (arcDue >= 1) {
             arcDue -= 1;
-            if (level == null) continue;
-            float s = level.wolfFx().arcPoint(), jaw = jawFrontX() - position.x;
-            level.wolfFx().arc(MathUtils.lerp(fromX, toX, s) + jaw, fromY + (toY - fromY) * rise(s) + JAW_CENTRE_Y);
+            if (ground == null) continue;
+            float s = fx.wolf.arcPoint(), jaw = jawFrontX() - position.x;
+            fx.wolf.arc(MathUtils.lerp(fromX, toX, s) + jaw, fromY + (toY - fromY) * rise(s) + JAW_CENTRE_Y);
         }
         if (stateClock >= tellTotal) {
             startSweep();
@@ -922,7 +921,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         float s = Math.min(1, stateClock / POUNCE_SECONDS);
         float x = MathUtils.lerp(fromX, toX, s), y = fromY + (toY - fromY) * rise(s);
         velocity.setZero();
-        if (level != null && solidAt(x, y)) { land(); return; }
+        if (ground != null && solidAt(x, y)) { land(); return; }
         position.set(x, y);
         checkBite();
         if (s >= 1) land();
@@ -956,7 +955,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     /** True when it can move along its floor to {@code end}: floor and no solid all the way, within its range plus its reach. */
     private boolean clearGround(float end) {
         if (end < rangeNeg - LUNGE_REACH || end > rangePos + LUNGE_REACH) return false;
-        if (level == null) return true;
+        if (ground == null) return true;
         float way = end > position.x ? 1 : -1, distance = Math.abs(end - position.x);
         for (float d = Math.min(REACH_STEP, distance); ; d = Math.min(d + REACH_STEP, distance)) {
             float x = position.x + way * d;
@@ -971,7 +970,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     private void hop() {
         float x = MathUtils.lerp(fromX, toX, Math.min(1, stateClock / HOP_SECONDS));
-        boolean blocked = level != null && (solidAt(x) || !floorAt(x));
+        boolean blocked = ground != null && (solidAt(x) || !floorAt(x));
         if (!blocked) position.x = x;
         if (blocked || stateClock >= HOP_SECONDS) {
             recoverFor = HOP_RECOVER_SECONDS;
@@ -1001,13 +1000,13 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         toX = step > 0 ? route.lo[leg + step] : route.hi[leg + step];
         toY = route.floorY(leg + step) - FRAME_HEIGHT;
         enter(State.LEAP_COIL);
-        if (game.playSounds() && level != null && level.inCameraView(bodyBoundsInto())) game.playSound(LEAP_SOUND);
+        if (game.playSounds() && fx != null && fx.inCameraView(bodyBoundsInto())) game.playSound(LEAP_SOUND);
     }
 
     private void leapCoil() {
         if (stateClock < TrapWarnings.WOLF_LEAP_SECONDS) return; // movement: not scaled by the assist
         fromY = position.y;
-        if (level != null) level.wolfFx().skid(centreX(), floorY(), leapStep);
+        if (fx != null) fx.wolf.skid(centreX(), floorY(), leapStep);
         enter(State.LEAP);
     }
 
@@ -1021,7 +1020,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         if (s < 1) return;
         setLeg(leg + leapStep);
         moveDirection = leapStep;
-        if (level != null) level.wolfFx().skid(centreX(), floorY(), leapStep);
+        if (fx != null) fx.wolf.skid(centreX(), floorY(), leapStep);
         enter(leapChasing ? State.CHASE : State.TROT);
     }
 
@@ -1080,7 +1079,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         float move = Math.min(slideLeft, LUNGE_SPEED * dt), was = position.x;
         position.x += facingRight ? move : -move;
         slideLeft -= move;
-        if (level != null && solidAt(position.x)) { position.x = was; slideLeft = 0; }
+        if (ground != null && solidAt(position.x)) { position.x = was; slideLeft = 0; }
     }
 
     private float twitchOffset() { return (((int) (twitchClock / TWITCH_STEP)) & 1) == 0 ? TWITCH_PIXELS : -TWITCH_PIXELS; }
@@ -1088,7 +1087,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     @Override
     protected void drawPoof() {
         float floor = floorY();
-        level.wolfFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
+        fx.wolf.poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }

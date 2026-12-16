@@ -156,7 +156,7 @@ class SpiderTest {
         Level level = level();
         Spider s = committed(level);
         settle(level, 10);
-        KimeriaParticleSystem hard = level.spiderFx().hard();
+        KimeriaParticleSystem hard = level.fx.spider.hard();
         int silk = 0;
         float spot = s.leapTarget() + FANG_LEFT;
         for (int i = 0; i < hard.count(); i++) {
@@ -203,7 +203,7 @@ class SpiderTest {
         assertTrue(s.isDefeated(), "a live swing meets it in the air");
         assertTrue(alive(level), "the blade wins");
         assertTrue(s.isRemains(), "a quiet kill: the body stays (D101)");
-        assertTrue(level.bloodParticles().count() > 0, "the sword's light spray (D65)");
+        assertTrue(level.fx.blood.count() > 0, "the sword's light spray (D65)");
     }
 
     @Test void rushingInDuringTheWindUpWins() {
@@ -430,7 +430,7 @@ class SpiderTest {
             settle(level, 60);
             assertTrue(alive(level), "windingUp " + windingUp);
             assertTrue(s.isRemains(), "its body stays (D101)");
-            assertEquals(0, level.bloodParticles().count(), "no blood from fire (D99)");
+            assertEquals(0, level.fx.blood.count(), "no blood from fire (D99)");
         }
     }
 
@@ -468,7 +468,7 @@ class SpiderTest {
         press(level, Input.Keys.K);
         until(level, s::isRemoved, 30);
         assertTrue(harness.sounds.contains(Spider.CRUMBLE_SOUND));
-        assertTrue(level.remainsFx().hard().count() >= 10, "chips fall");
+        assertTrue(level.fx.remains.hard().count() >= 10, "chips fall");
 
         Level burnt = level();
         Spider b = spider(burnt);
@@ -521,7 +521,7 @@ class SpiderTest {
         assertNotSame(s, fresh);
         assertEquals(SPAWN_X, fresh.position.x, .01f);
         assertEquals(Spider.State.CRAWL, fresh.state());
-        assertEquals(0, level.spiderFx().soft().count() + level.spiderFx().hard().count(), "effects cleared with the room");
+        assertEquals(0, level.fx.spider.soft().count() + level.fx.spider.hard().count(), "effects cleared with the room");
         Level other = level();
         Spider left = committed(other);
         left.revisit(other.player);
@@ -682,7 +682,7 @@ class SpiderTest {
             assertEquals(SHELF - 1, s.position.y, 0, "drawn back up a pixel");
             assertFalse(s.isRemoved());
             frame(level);
-            assertTrue(level.spiderFx().hard().count() > 0, "silk glints run down the column");
+            assertTrue(level.fx.spider.hard().count() > 0, "silk glints run down the column");
             int frames = until(level, () -> s.state() == Spider.State.DROP, 120);
             assertEquals(expected, (frames + 1) * STEP, STEP * 1.5f, "the wind-up lasts the warning");
             assertTrue(alive(level), "the wind-up is harmless");
@@ -743,7 +743,7 @@ class SpiderTest {
         until(level, s::isDefeated, 30);
         assertTrue(harness.sounds.contains("spider_snap"), "the thread is heard snapping");
         assertTrue(s.threadSnapping(), "the stub fades");
-        assertTrue(level.bloodParticles().count() > 0, "the sword's light spray (D65)");
+        assertTrue(level.fx.blood.count() > 0, "the sword's light spray (D65)");
         settle(level, 60);
         assertFalse(s.threadSnapping(), "gone after 0.4 s");
         assertTrue(s.isRemains(), "its body stays (D101)");
@@ -907,11 +907,11 @@ class SpiderTest {
         placeOn(level, UNDER, FLOOR);
         until(level, () -> s.state() == Spider.State.SET, 60 * 3);
         harness.sounds.clear();
-        int hard = level.spiderFx().hard().count();
+        int hard = level.fx.spider.hard().count();
         s.collidedWithActor(true);
         assertFalse(harness.sounds.contains("spider_snap"), "no thread is drawn yet, so none snaps");
         assertFalse(s.threadSnapping());
-        assertTrue(level.spiderFx().hard().count() <= hard, "no snap specks");
+        assertTrue(level.fx.spider.hard().count() <= hard, "no snap specks");
         placeOn(level, ASIDE, FLOOR);
         settle(level, 60);
         assertTrue(s.isRemains());

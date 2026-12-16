@@ -87,7 +87,7 @@ public final class RoomPictures extends ApplicationAdapter {
     private int draw(Level level, SpriteBatch batch, FrameBuffer buffer) {
         level.roomRipple().clear();
         level.objects.removeIf(Torch.class::isInstance); // a torch's fire flickers from a clock-seeded stream, at rest too
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         float spare = room.width - VIEW_W, top = ParallaxRenderer.originY(room, VIEW_H);
         OrthographicCamera camera = new OrthographicCamera();
         for (int i = 0; i < CAMERAS.length; i++) {

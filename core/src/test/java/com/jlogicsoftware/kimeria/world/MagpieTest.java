@@ -245,9 +245,9 @@ class MagpieTest {
             assertEquals(warning + Magpie.FLIGHT_SECONDS, run.landingTime - run.commitTime, 2 * run.dt, "the cone lands the warning plus 0.6 s after the commit");
             assertTrue(harness.sounds.contains("magpie_throw"));
             assertTrue(harness.sounds.contains("magpie_burst"), "seen and heard on a miss (D93)");
-            assertTrue(run.level.magpieFx().hard().count() > 0, "scales and sparks");
+            assertTrue(run.level.fx.magpie.hard().count() > 0, "scales and sparks");
             assertFalse(m.shadowOn(), "the shadow is gone with the cone");
-            assertTrue(m.burstActive() || run.level.magpieFx().soft().count() > 0);
+            assertTrue(m.burstActive() || run.level.fx.magpie.soft().count() > 0);
         }
     }
 
@@ -714,7 +714,7 @@ class MagpieTest {
         Run run = new Run("magpie-lift", 64, true, 60, -1);   // out of sight while the platform runs out to its stop
         harness.held.clear();
         for (int f = 0; f < 60 * 4.6f; f++) run.step();
-        float x = run.level.escalators.get(0).getX();
+        float x = run.level.ground.escalators.get(0).getX();
         assertTrue(x > 520 && x < 576, "near its stop at 576: " + x);
         run.level.player.position.set(x + 32 - HeroBody.CENTRE, 288 - 48);
         run.level.player.velocity().setZero();
@@ -751,7 +751,7 @@ class MagpieTest {
         harness.held.clear();
         m.collidedWithActor(true);
         harness.sounds.clear();
-        m.position.y = run.level.currentRoomBounds().y + run.level.currentRoomBounds().height + 40;   // the body is out of the room
+        m.position.y = run.level.ground.bounds().y + run.level.ground.bounds().height + 40;   // the body is out of the room
         run.step();
         assertFalse(m.isRemoved(), "not removed while its cone flies");
         assertTrue(m.coneActive(), "the cone flies on");
@@ -771,7 +771,7 @@ class MagpieTest {
         assertTrue(m.burstActive(), "the cone burst");
         assertFalse(m.coneActive(), "the cone has landed");
         m.collidedWithActor(true);
-        m.position.y = run.level.currentRoomBounds().y + run.level.currentRoomBounds().height + 40;   // the body is out of the room
+        m.position.y = run.level.ground.bounds().y + run.level.ground.bounds().height + 40;   // the body is out of the room
         place(run.level, 100);
         run.step();
         assertTrue(m.burstActive(), "the burst still burns");
@@ -784,12 +784,12 @@ class MagpieTest {
     /** magpie-fall.tmx: a log 32 px over the floor. It is a surface while it holds; once it has given way it is not, though it has not yet fallen away. */
     @Test void aFallingPlatformThatHasGivenWayIsNoSurfaceForTheSpot() {
         Level level = level("magpie-fall");
-        assertEquals(288, level.surfaceUnder(730, 200, 400), .01f, "the log holds: its top is the surface");
+        assertEquals(288, level.ground.surfaceUnder(730, 200, 400), .01f, "the log holds: its top is the surface");
         place(level, 732);
         level.player.position.y = 288 - 48;
-        for (int f = 0; f < 240 && !level.fallingPlatforms.get(0).hasDropped(); f++) { level.player.velocity().setZero(); level.player.position.y = 288 - 48; frame(level); }
-        assertTrue(level.fallingPlatforms.get(0).hasDropped(), "the log gave way under him");
-        assertEquals(320, level.surfaceUnder(730, 200, 400), .01f, "a log on its way down is no place to throw at: the floor under it is");
+        for (int f = 0; f < 240 && !level.ground.fallingPlatforms.get(0).hasDropped(); f++) { level.player.velocity().setZero(); level.player.position.y = 288 - 48; frame(level); }
+        assertTrue(level.ground.fallingPlatforms.get(0).hasDropped(), "the log gave way under him");
+        assertEquals(320, level.ground.surfaceUnder(730, 200, 400), .01f, "a log on its way down is no place to throw at: the floor under it is");
     }
 
     // ---- the room retry and the load checks ------------------------------------------------------------------------------

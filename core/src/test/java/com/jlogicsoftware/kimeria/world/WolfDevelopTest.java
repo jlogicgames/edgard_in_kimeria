@@ -365,7 +365,7 @@ class WolfDevelopTest {
         int tell = 0;
         while (w.state() == Wolf.State.POUNCE_COIL) { frame(level); tell++; assertTrue(alive(level), "the tell is harmless"); }
         assertEquals(TrapWarnings.WOLF_POUNCE_SECONDS, tell * STEP, STEP * 1.5f);
-        assertTrue(level.wolfFx().hard().count() > 0, "seen: the glints along its arc");
+        assertTrue(level.fx.wolf.hard().count() > 0, "seen: the glints along its arc");
         settle(level, SECOND / 3);
         assertFalse(alive(level), "a hero who goes on is bitten");
     }
@@ -433,7 +433,7 @@ class WolfDevelopTest {
         assertTrue(harness.sounds.contains("wolf_read"), "seen and heard");
         float locked = w.readTargetX();
         settle(level, 3);
-        assertTrue(level.wolfFx().hard().count() > 0, "the marks where he will land");
+        assertTrue(level.fx.wolf.hard().count() > 0, "the marks where he will land");
         int tell = 3;
         while (w.state() == Wolf.State.READ) { frame(level); tell++; assertTrue(tell < SECOND); }
         assertEquals(TrapWarnings.WOLF_READ_SECONDS, tell * STEP, STEP * 1.5f);
@@ -486,7 +486,7 @@ class WolfDevelopTest {
         int tell = 0;
         while (w.state() == Wolf.State.POUNCE_COIL) { frame(level); tell++; assertTrue(alive(level), "the tell is harmless"); }
         assertEquals(TrapWarnings.WOLF_POUNCE_SECONDS, tell * STEP, STEP * 1.5f);
-        assertTrue(level.wolfFx().hard().count() > 0, "the glints along its arc");
+        assertTrue(level.fx.wolf.hard().count() > 0, "the glints along its arc");
         int flight = 0;
         while (w.state() == Wolf.State.POUNCE) { frame(level); flight++; assertTrue(flight < SECOND); }
         assertTrue(flight * STEP <= Wolf.POUNCE_SECONDS + STEP);

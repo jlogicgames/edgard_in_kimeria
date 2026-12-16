@@ -42,7 +42,7 @@ class VerticalCameraRideTest {
     @ParameterizedTest @ValueSource(ints = {30, 60, 144})
     void aLiftRidePastMidScreenScrollsGraduallyBothWays(int framesPerSecond) {
         enter("forest-0", "forest-0-platform", framesPerSecond);
-        Escalator lift = level.escalators.get(0);
+        Escalator lift = level.ground.escalators.get(0);
         stand(lift.getX() + lift.getWidth() / 2f, lift.getY());
         run(SETTLE_SECONDS);
         assertEquals(FLOOR_CAMERA, harness.camera.y, 0f, "boarding at the bottom");
@@ -69,7 +69,7 @@ class VerticalCameraRideTest {
     @ParameterizedTest @ValueSource(ints = {30, 60, 144})
     void aLadderClimbPastMidScreenScrollsGraduallyBothWays(int framesPerSecond) {
         enter("forest-1", "forest-1-bramble", framesPerSecond);
-        Ladder ladder = level.ladders.get(0);
+        Ladder ladder = level.ground.ladders.get(0);
         stand(ladder.getX() + ladder.getWidth() / 2f, ladder.bottomY());
         run(SETTLE_SECONDS);
         assertEquals(FLOOR_CAMERA, harness.camera.y, 0f, "at the foot of the ladder");

@@ -61,7 +61,10 @@ class RoomChecksTest {
     @AfterEach void restoreGlobals() { harness.restoreGlobals(); }
 
     /** The level {@code checked} of {@link #MAPS}, or of the maps and the list that {@code changed} gives in their place. */
-    private Level load(Map<String, String> changed) throws IOException {
+    private Level load(Map<String, String> changed) throws IOException { return load(harness, directory, changed); }
+
+    /** For {@link RoomFillTest} too, which fills the same rooms with what passes the checks. */
+    static Level load(HeadlessLevelHarness harness, Path directory, Map<String, String> changed) throws IOException {
         Path folder = directory.resolve("tiles/checked");
         java.nio.file.Files.createDirectories(folder);
         java.nio.file.Files.writeString(directory.resolve("tiles/checked.level"), changed.getOrDefault("list", LIST));
@@ -75,7 +78,7 @@ class RoomChecksTest {
         }
     }
 
-    private static String object(int id, String name, String type, int x, int y, int width, int height, String... properties) {
+    static String object(int id, String name, String type, int x, int y, int width, int height, String... properties) {
         StringBuilder xml = new StringBuilder("<object id=\"" + id + "\" name=\"" + name + "\" type=\"" + type + "\" x=\"" + x + "\" y=\"" + y
             + "\" width=\"" + width + "\" height=\"" + height + "\"><properties>");
         for (int i = 0; i < properties.length; i += 2) xml.append("<property name=\"").append(properties[i]).append("\" value=\"").append(properties[i + 1]).append("\"/>");
@@ -83,7 +86,7 @@ class RoomChecksTest {
     }
 
     /** An object a case adds; {@code properties} are name, value pairs. */
-    private static String object(int id, String type, int x, int y, int width, int height, String... properties) {
+    static String object(int id, String type, int x, int y, int width, int height, String... properties) {
         return object(id, "n" + id, type, x, y, width, height, properties);
     }
 
@@ -92,7 +95,7 @@ class RoomChecksTest {
         return Map.of(room, MAPS.get(room).replace("<objectgroup name=\"" + layer + "\">", "<objectgroup name=\"" + layer + "\">" + String.join("", objects)));
     }
 
-    private static Map<String, String> with(String layer, String... objects) { return withIn("tested", layer, objects); }
+    static Map<String, String> with(String layer, String... objects) { return withIn("tested", layer, objects); }
 
     /** The map of {@code room} with {@code from}, which stands in it once, replaced. */
     private static Map<String, String> changed(String room, String from, String to) {
@@ -145,6 +148,9 @@ class RoomChecksTest {
             spawn("owl", "needs a trunk property", object(2, "Owl", 640, 64, 32, 32)),
             spawnAtTheEnd("boss", "summon place", object(2, "Boss", 480, 288, 48, 32), object(4, "BossLift", 0, 40, 960, 16)),
             // what used to fail only when the room was entered
+            spawn("a lever with neither name nor target", "needs a name or a target", object(2, "", "Trigger", 240, 304, 16, 16), object(4, "", "Actionable", 400, 208, 16, 112, "type", "Wall")),
+            spawn("the same beside a torch of the scenery", "needs a name or a target", object(2, "", "Trigger", 240, 304, 16, 16),
+                object(4, "", "Actionable", 400, 208, 16, 112, "type", "Wall"), object(5, "", "Torch", 300, 288, 16, 16)),
             spawn("a page without its number", "needs the property page, 1 to 6", object(2, "Page", "Collectable", 240, 288, 16, 16)),
             spawn("a page past the last", "needs the property page, 1 to 6", object(2, "Page", "Collectable", 240, 288, 16, 16, "page", "7")),
             spawn("an unknown collectable", "Unknown collectable: Coyn", object(2, "Coyn", "Collectable", 240, 288, 16, 16)),

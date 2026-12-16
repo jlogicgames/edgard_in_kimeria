@@ -34,7 +34,7 @@ final class CaveHero {
         this.level = level;
         this.delay = delay;
         this.shifts = shifts;
-        roomX = level.currentRoomBounds().x;
+        roomX = level.ground.bounds().x;
     }
 
     // ---- reading the hero ----

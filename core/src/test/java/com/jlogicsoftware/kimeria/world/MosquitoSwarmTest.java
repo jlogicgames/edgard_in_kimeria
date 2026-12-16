@@ -288,7 +288,7 @@ class MosquitoSwarmTest {
             assertFalse(s.isDefeated(), "the sword never kills it");
             assertTrue(alive(level), "the swing itself does not push it into the hero");
             assertEquals(List.of("mosquito_scatter"), harness.sounds, "once per swing");
-            assertEquals(0, level.bloodParticles().count(), "no blood");
+            assertEquals(0, level.fx.blood.count(), "no blood");
         }
     }
 
@@ -306,6 +306,7 @@ class MosquitoSwarmTest {
         // A bat just behind the swarm, listed after it, inside the same swing's box.
         Bat bat = new Bat(harness.assets(), harness.game(), SPAWN_X, SPAWN_Y, 16, 16, false, 0, 0);
         bat.setPlayer(level.player);
+        bat.setRoom(level.ground, level.fx);
         level.objects.add(bat);
         swingAt(level, true);
         assertTrue(bat.isDefeated(), "the swarm does not shield it");
@@ -317,6 +318,7 @@ class MosquitoSwarmTest {
         Level level = level("mosquito-still");
         Bat bat = new Bat(harness.assets(), harness.game(), SPAWN_X, SPAWN_Y, 16, 16, false, 0, 0);
         bat.setPlayer(level.player);
+        bat.setRoom(level.ground, level.fx);
         level.objects.add(0, bat);
         swingAt(level, true);
         assertTrue(bat.isDefeated(), "the blade still reaches the bat");
@@ -328,7 +330,7 @@ class MosquitoSwarmTest {
         Level level = level("mosquito-still");
         Snail snail = new Snail(harness.assets(), harness.game(), SPAWN_X, FLOOR - 16, 32, 16, 0, 0);
         snail.setPlayer(level.player);
-        snail.setLevel(level);
+        snail.setRoom(level.ground, level.fx);
         level.objects.add(0, snail);
         swarm(level).collidedWithActor(true);
         swingAt(level, true);
@@ -418,7 +420,7 @@ class MosquitoSwarmTest {
     @Test void aThrownTorchKillsItAsFireDoes() {
         Level level = level("mosquito-still");
         MosquitoSwarm s = swarm(level);
-        level.objects.add(new Carryable(level, TORCH_ID, Carryable.Kind.TORCH, TORCH_X, FLOOR - CARRY_SIZE));
+        level.objects.add(harness.carryable(level, TORCH_ID, Carryable.Kind.TORCH, TORCH_X, FLOOR - CARRY_SIZE));
         pickUp(level, TORCH_X);
         place(level, 250);
         settle(level, 3);

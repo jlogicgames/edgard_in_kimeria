@@ -376,10 +376,10 @@ class FallingTrapsTest {
         Level l = level();
         FallingStone s = stone(l);
         place(l, ZONE_STONE_LEFT - HeroBody.W + 1 + 40);
-        assertEquals(0, l.fx().dust().count() + l.fx().grit().count());
+        assertEquals(0, l.fx.environment.dust().count() + l.fx.environment.grit().count());
         framesUntil(l, s, FallingTrap.State.SPENT, 600);
-        var dust = l.fx().dust();
-        var grit = l.fx().grit();
+        var dust = l.fx.environment.dust();
+        var grit = l.fx.environment.grit();
         assertTrue(dust.count() >= com.jlogicsoftware.kimeria.effects.EnvironmentFx.STONE_DUST, "dust: " + dust.count());
         assertTrue(grit.count() >= com.jlogicsoftware.kimeria.effects.EnvironmentFx.STONE_CHIPS
             + com.jlogicsoftware.kimeria.effects.EnvironmentFx.STONE_DEBRIS, "chips and debris: " + grit.count());
@@ -396,8 +396,8 @@ class FallingTrapsTest {
             assertTrue(grit.y(i) + grit.drawSize(i) / 2f <= floor + 1e-3f, "grit " + i + " is not below the floor");
         }
         assertEquals(floor, lowest, 1e-3f, "the debris rests exactly on the floor line");
-        assertTrue(l.fx().shake().running(), "a small shake starts on impact");
-        assertEquals(com.jlogicsoftware.kimeria.effects.ScreenShake.STONE_AMPLITUDE_PX, l.fx().shake().currentAmplitude(), 0.1f);
+        assertTrue(l.fx.environment.shake().running(), "a small shake starts on impact");
+        assertEquals(com.jlogicsoftware.kimeria.effects.ScreenShake.STONE_AMPLITUDE_PX, l.fx.environment.shake().currentAmplitude(), 0.1f);
         // The debris fades: it lies there 2 to 3 s (still there at 1.5 s), the dust is gone long before.
         for (int i = 0; i < 90; i++) frame(l);
         assertEquals(0, dust.count());
@@ -424,10 +424,10 @@ class FallingTrapsTest {
         Level l = level();
         place(l, ZONE_STONE_LEFT - HeroBody.W + 1 + 40);
         framesUntil(l, stone(l), FallingTrap.State.SPENT, 600);
-        assertFalse(l.fx().shake().enabled());
+        assertFalse(l.fx.environment.shake().enabled());
         Rectangle view = new Rectangle(0, 0, 320, 180);
         assertEquals(0f, l.cameraShakeOffset(view).len(), 0f);
-        assertTrue(l.fx().dust().count() > 0 && l.fx().grit().count() > 0);
+        assertTrue(l.fx.environment.dust().count() > 0 && l.fx.environment.grit().count() > 0);
     }
 
     /** #443 (D155): a branch's landing throws dust, bark chips, leaves and debris, all on or above the floor line, and no shake. */
@@ -435,11 +435,11 @@ class FallingTrapsTest {
         Level l = level();
         FallingBranch b = branch(l);
         place(l, BESIDE_BRANCH); // in the zone, left of the column: a miss
-        assertEquals(0, l.fx().dust().count() + l.fx().grit().count());
+        assertEquals(0, l.fx.environment.dust().count() + l.fx.environment.grit().count());
         framesUntil(l, b, FallingTrap.State.SPENT, 600);
         assertFalse(dead(l));
-        var dust = l.fx().dust();
-        var grit = l.fx().grit();
+        var dust = l.fx.environment.dust();
+        var grit = l.fx.environment.grit();
         float floor = b.bodyBounds().y + b.bodyBounds().height;
         assertEquals(320f, floor, 1e-3f);
         assertEquals(EnvironmentFx.BRANCH_DUST, dust.count());
@@ -456,7 +456,7 @@ class FallingTrapsTest {
             assertTrue(dust.y(i) + dust.drawSize(i) / 2f <= floor + 1e-3f, "dust " + i + " starts on the floor line");
             assertTrue(dust.x(i) >= BRANCH_LEFT && dust.x(i) <= BRANCH_RIGHT, "dust " + i + " along the branch's width");
         }
-        assertFalse(l.fx().shake().running(), "a branch is light: no shake");
+        assertFalse(l.fx.environment.shake().running(), "a branch is light: no shake");
         // Through their whole life nothing reaches under the floor, growing dust and a tilted leaf included (larger Y is lower).
         boolean debrisAtOneSecond = false;
         for (int f = 1; f <= 170; f++) {
@@ -600,8 +600,8 @@ class FallingTrapsTest {
 
     @Test void theInvisibleCeilingStillClosesTheRoomAboveTheStoneStart() {
         Level l = level();
-        Rectangle room = l.currentRoomBounds();
-        assertTrue(l.collisionBlocks.stream().anyMatch(b -> b.getY() + b.getHeight() == room.y),
+        Rectangle room = l.ground.bounds();
+        assertTrue(l.ground.collisionBlocks.stream().anyMatch(b -> b.getY() + b.getHeight() == room.y),
             "the D38 slab sits above the room");
         assertTrue(stone(l).bodyBounds().y >= room.y, "the stone starts inside the room, flush with its top");
     }
@@ -645,7 +645,7 @@ class FallingTrapsTest {
         for (var o : l.objects) {
             if (!(o instanceof FallingStone s)) continue;
             stones++;
-            float camera = FallingTrapLayout.floorCameraTop(l.currentRoomBounds(), 360), object = s.bodyBounds().y;
+            float camera = FallingTrapLayout.floorCameraTop(l.ground.bounds(), 360), object = s.bodyBounds().y;
             String where = map + " " + l.currentRoomName() + " stone at y " + object;
             assertEquals(Math.max(object, camera), s.lipBounds().y, 0f, where + ": the lip's top is the start y, lowered into view");
             if (object >= camera) assertEquals(object, s.lipBounds().y, 0f, where + ": the stone starts exactly at its lip's top");

@@ -128,7 +128,7 @@ class LadderLessonTest {
         return level;
     }
 
-    private Ladder ladder(Level level) { return level.ladders.get(0); }
+    private Ladder ladder(Level level) { return level.ground.ladders.get(0); }
 
     private Lever lever(Level level) {
         return level.objects.stream().filter(Lever.class::isInstance).map(Lever.class::cast).findFirst().orElseThrow();
@@ -211,7 +211,7 @@ class LadderLessonTest {
 
     @Test void theRoomOffersOneLeverAndOneRetractedLadderAndNothingElse() {
         Level level = freshRoom();
-        assertEquals(1, level.ladders.size());
+        assertEquals(1, level.ground.ladders.size());
         assertEquals(1, level.objects.stream().filter(Lever.class::isInstance).count());
         assertEquals(1, level.triggers.size());
         assertFalse(ladder(level).isLowered(), "The ladder starts retracted");

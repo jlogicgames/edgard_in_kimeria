@@ -54,7 +54,7 @@ class BlastShakeTest {
     /** Runs the wind-up, with no shake while it lasts, and returns after the frame it went off. */
     private void detonate(Level level, ExplosiveTrap trap) {
         for (int f = 0; f < WARNING_LIMIT && trap.phase() == ExplosiveTrap.Phase.WINDUP; f++) {
-            assertFalse(level.fx().shake().running(), "the warning does not shake");
+            assertFalse(level.fx.environment.shake().running(), "the warning does not shake");
             frame(level);
         }
         assertEquals(ExplosiveTrap.Phase.BLAST, trap.phase());
@@ -62,7 +62,7 @@ class BlastShakeTest {
 
     private void detonate(Level level, Bomb bomb) {
         for (int f = 0; f < WARNING_LIMIT && !bomb.isRemoved(); f++) {
-            assertFalse(level.fx().shake().running(), "the warning does not shake");
+            assertFalse(level.fx.environment.shake().running(), "the warning does not shake");
             frame(level);
         }
         assertTrue(bomb.isRemoved(), "it went off");
@@ -70,8 +70,8 @@ class BlastShakeTest {
 
     private static void assertBlastShake(Level level) {
         assertFalse(level.player.isGotHit(), "the hero survived");
-        assertTrue(level.fx().shake().running(), "a survived blast shakes");
-        assertEquals(ScreenShake.BLAST_AMPLITUDE_PX, level.fx().shake().currentAmplitude(), 1e-4f, "full on the detonation frame");
+        assertTrue(level.fx.environment.shake().running(), "a survived blast shakes");
+        assertEquals(ScreenShake.BLAST_AMPLITUDE_PX, level.fx.environment.shake().currentAmplitude(), 1e-4f, "full on the detonation frame");
     }
 
     @Test void theBlastNumbersAreTheAuthorsAndTheHeaviestJoltInTheGame() {
@@ -109,10 +109,10 @@ class BlastShakeTest {
         detonate(level, t);
         boolean moved = false;
         int frames = 0;
-        while (level.fx().shake().running() && frames < 60) {
+        while (level.fx.environment.shake().running() && frames < 60) {
             frame(level);
             frames++;
-            moved |= level.fx().shake().offset(ROOM, VIEW).len() > 0;
+            moved |= level.fx.environment.shake().offset(ROOM, VIEW).len() > 0;
         }
         assertTrue(moved, "the camera is displaced while it runs");
         assertEquals(ScreenShake.BLAST_SECONDS, frames * STEP, STEP * 1.5f);
@@ -128,7 +128,7 @@ class BlastShakeTest {
             assertEquals(ExplosiveTrap.Phase.WINDUP, t.phase());
             detonate(level, t);
             assertTrue(level.player.isGotHit(), "inside the square: killed");
-            assertFalse(level.fx().shake().running(), "the death beat is the feedback");
+            assertFalse(level.fx.environment.shake().running(), "the death beat is the feedback");
         }
     }
 
@@ -148,7 +148,7 @@ class BlastShakeTest {
         bomb.collideWithPlayer();
         detonate(level, bomb);
         assertTrue(level.player.isGotHit(), "on the bomb: killed");
-        assertFalse(level.fx().shake().running());
+        assertFalse(level.fx.environment.shake().running());
     }
 
     @Test void withTheScreenShakeOptionOffABlastDoesNotMoveTheCamera() {
@@ -160,7 +160,7 @@ class BlastShakeTest {
         detonate(level, t);
         for (int f = 0; f < 4; f++) {
             frame(level);
-            assertEquals(0, level.fx().shake().offset(ROOM, VIEW).len(), 0);
+            assertEquals(0, level.fx.environment.shake().offset(ROOM, VIEW).len(), 0);
         }
         harness.screenShakeDisabled = false;
     }

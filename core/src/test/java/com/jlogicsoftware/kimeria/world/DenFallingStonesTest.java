@@ -58,14 +58,14 @@ class DenFallingStonesTest {
     }
 
     private static boolean leads(Level level, FallingStone s) {
-        int x = Math.round(s.bodyBounds().x - level.currentRoomBounds().x);
+        int x = Math.round(s.bodyBounds().x - level.ground.bounds().x);
         for (int column : level.currentRoomName().equals("forest-copse-den") ? COPSE_LEADING : FORK_LEADING) if (column == x) return true;
         return false;
     }
 
     private void check(String side, int[] columns) {
         Level level = den(side);
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         RoomLayout.Room data = level.roomLayout.rooms.stream().filter(r -> r.id().equals(side)).findFirst().orElseThrow();
         float startRight = data.entrance().x + Player.BODY_OFFSET_X + Player.BODY_WIDTH;
         List<FallingStone> stones = stones(level);

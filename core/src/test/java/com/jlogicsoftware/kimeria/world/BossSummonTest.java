@@ -193,7 +193,7 @@ class BossSummonTest {
         assertTrue(harness.sounds.contains("boss_summon_call"));
         frames(seconds(TrapWarnings.BOSS_SUMMON_WARNING_SECONDS) - 3);
         assertFalse(summon().anyAlive(), "nothing is out during the wind-up");
-        assertTrue(level.beetleFx().hard().count() > 0, "specks gather at the places");
+        assertTrue(level.fx.beetle.hard().count() > 0, "specks gather at the places");
         frames(5);
         assertEquals(Boss.State.RECOVERY, boss.getState());
         BossArena arena = boss.attacks().arena();
@@ -394,7 +394,7 @@ class BossSummonTest {
         Rectangle body = boss.hitboxBounds();
         target.position.set(body.x - 20, body.y);
         int energy = boss.energy();
-        Fireball ball = new Fireball(level,
+        Fireball ball = harness.fireball(level,
             body.x - 12, body.y + 18, true);
         ball.update(STEP);
         assertTrue(ball.isRemoved());
@@ -447,7 +447,7 @@ class BossSummonTest {
             assertNotNull(target);
             assertEquals(committed, target.isCommitted());
             Rectangle body = target.hitboxBounds();
-            Carryable torch = new Carryable(level, 9001, Carryable.Kind.TORCH, body.x, body.y);
+            Carryable torch = harness.carryable(level, 9001, Carryable.Kind.TORCH, body.x, body.y);
             level.objects.add(torch);
             harness.sounds.clear();
             torch.release(body.x - 2, body.y + 2, true, true);
@@ -533,7 +533,7 @@ class BossSummonTest {
     @Test void theShippedPlacesAreCheckedAtLoad() {
         fight(BOSS_X, OPEN_X);
         BossArena arena = boss.attacks().arena();
-        Rectangle room = level.currentRoomBounds(), place = new Rectangle();
+        Rectangle room = level.ground.bounds(), place = new Rectangle();
         for (int i = 0; i < BossSummon.BEETLES; i++) {
             arena.entryBoundsInto(i, place);
             assertTrue(room.contains(place));

@@ -68,7 +68,7 @@ class Forest4RootsCaveTest {
             level.update(STEP);
             if (stopOnMiss && hero.missed()) return End.MISSED;
             if (level.player.isGotHit()) return End.HIT;
-            if (level.player.hitboxBounds().y > level.currentRoomBounds().height) return End.FELL;
+            if (level.player.hitboxBounds().y > level.ground.bounds().height) return End.FELL;
             if (level.atRoomExit()) return End.OUT;
         }
         return End.STILL_THERE;
@@ -191,7 +191,7 @@ class Forest4RootsCaveTest {
         Level level = cave();
         End end = play(level, Forest4RootsCaveRoute.walker(level), 60 * 20);
         assertEquals(End.HIT, end, "a root or a stone catches him in the first wave");
-        assertTrue(level.player.position.x + HeroBody.CENTRE - level.currentRoomBounds().x < 450, "caught at " + level.player.position);
+        assertTrue(level.player.position.x + HeroBody.CENTRE - level.ground.bounds().x < 450, "caught at " + level.player.position);
     }
 
     @Test void aHeroWhoJumpsEverythingOnTheRunIsCaught() {

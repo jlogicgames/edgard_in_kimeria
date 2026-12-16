@@ -112,6 +112,8 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     private int placeSinceSummon;
     private float summonWarning;
     private final BossSummon summon;
+    /** The fight is the level's: its lifts, its end and its shakes. */
+    private final Level level;
     private Escalator escalator;
     /** Head stomps in a row since the hero last stood on something, hit the boss or the boss last began anything (D204). */
     private int stompCount;
@@ -123,8 +125,8 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         super(assets, game, "Boss", x + MARKER_SIZE * HALF - (BODY_BOX.offsetX + BODY_BOX.width * HALF),
             y + MARKER_SIZE - FRAME, FRAME, FRAME, 0, 0, State.class);
         this.level = level;
-        attacks = arena != null ? new BossAttacks(assets, game, level, arena) : null;
-        summon = arena != null ? new BossSummon(assets, game, level, arena, this) : null;
+        attacks = arena != null ? new BossAttacks(assets, game, level.fx, arena) : null;
+        summon = arena != null ? new BossSummon(assets, game, level.ground, level.fx, arena, this) : null;
         // The trunk is drawn in BODY_BOX on every live frame; the trails fill NORMAL_BOX on the sweep and COUNTER_BOX on both
         // counter frames, and lie nowhere else outside the body (tools/test_enemy_sprites.py, D10).
         hitbox = BODY_BOX;
@@ -356,7 +358,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             if (deathFinished()) {
                 // The husk crumbles into bark chips as it goes (D174), the roots' chips over the whole body.
                 Rectangle body = hitboxBoundsInto(bodyScratch);
-                level.bossFx().bark(body.x + body.width * HALF, body.y + body.height, body.height, body.width, HUSK_CHIPS);
+                fx.boss.bark(body.x + body.width * HALF, body.y + body.height, body.height, body.width, HUSK_CHIPS);
                 removeFromParent();
             }
             return;
@@ -431,10 +433,10 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             case SUMMON -> summon.gather(dt, summonWarning); // the beetles come out in resolveCombat, after the sword
             default -> { }
         }
-        checkHorizontalCollisions(level);
+        checkHorizontalCollisions(ground);
         applyGravity(dt);
-        checkVerticalCollisions(level, dt);
-        Rectangle room = level.currentRoomBounds();
+        checkVerticalCollisions(ground, dt);
+        Rectangle room = ground.bounds();
         position.x = Math.max(room.x - hitbox.offsetX,
             Math.min(room.x + room.width - hitbox.offsetX - hitbox.width, position.x));
         if (current == State.WALK) tickAnimation(dt);
@@ -490,7 +492,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         if (bleeds) {
             Rectangle body = hitboxBounds();
             float direction = player.hitboxBounds().x + player.hitbox.width / 2 < body.x + body.width / 2 ? 1 : -1;
-            level.blood(direction > 0 ? body.x : body.x + body.width,
+            fx.blood.spray(direction > 0 ? body.x : body.x + body.width,
                 body.y + body.height * BLOOD_IMPACT_Y_FRACTION, direction, body.y + body.height, empowered);
         }
         if (game.playSounds()) game.playSound("boss_hit");
@@ -531,7 +533,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             float incoming = player.velocity.x;
             // Respect terrain if the moving boss has crowded the hero against a wall.
             player.velocity.x = fromLeft ? -1 : 1;
-            player.checkHorizontalCollisions(level);
+            player.checkHorizontalCollisions(ground);
             player.velocity.x = fromLeft ? Math.min(0, incoming) : Math.max(0, incoming);
             hero = player.hitboxBoundsInto(otherScratch);
             if (body.overlaps(hero)) {
@@ -606,7 +608,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         float centreX = body.x + body.width * HALF, centreY = body.y + body.height * HALF;
         boolean kills = attacks.detonateStomp(centreX, centreY, hero);
         if (kills) player.collidedWithActor(false);
-        level.shakeAfterBlast(ScreenShake.STOMP_BLAST_AMPLITUDE_PX, ScreenShake.STOMP_BLAST_SECONDS);
+        fx.shakeAfterBlast(player, ScreenShake.STOMP_BLAST_AMPLITUDE_PX, ScreenShake.STOMP_BLAST_SECONDS);
         endStomps();
         specialClock = 0;
         change(State.RECOVERY);

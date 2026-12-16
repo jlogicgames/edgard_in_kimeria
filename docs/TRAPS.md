@@ -680,4 +680,4 @@ This one falls where the runner will be. Built in [#945](https://github.com/jlog
 
 When a cue issue lands, change the catalogue row's cue from `pending #NNN` to the cue, update the card, and keep the
 visibility word (a DISGUISED trap with a cue stays DISGUISED). A new trap adds its card and its catalogue row in the
-same change as its `case` in `Level`; `TrapCatalogTest` fails otherwise.
+same change as its line in `Spawner.TYPES`; `TrapCatalogTest` fails otherwise.

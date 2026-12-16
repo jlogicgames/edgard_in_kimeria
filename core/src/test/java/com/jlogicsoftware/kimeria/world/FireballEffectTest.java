@@ -34,13 +34,13 @@ class FireballEffectTest {
     private static int total(FireballFx fx) { return fx.soft().count() + fx.hard().count(); }
 
     /** A spot in the room where a ball flies right for {@value #FLIGHT_FRAMES} frames without touching anything. */
-    private static Fireball freeShot(Level level) {
-        Rectangle room = level.currentRoomBounds(), probe = new Rectangle();
+    private Fireball freeShot(Level level) {
+        Rectangle room = level.ground.bounds(), probe = new Rectangle();
         float reach = SPEED * STEP * FLIGHT_FRAMES + Fireball.BODY_SIZE;
         for (float y = room.y + Fireball.BODY_SIZE; y < room.y + room.height - Fireball.BODY_SIZE; y += Fireball.BODY_SIZE)
             for (float x = room.x + Fireball.BODY_SIZE; x < room.x + room.width - reach; x += Fireball.BODY_SIZE) {
-                if (level.blocksObject(probe.set(x, y, reach, Fireball.BODY_SIZE), false) || touchesAnObject(level, probe)) continue;
-                return new Fireball(level, x, y, true);
+                if (level.ground.blocksObject(probe.set(x, y, reach, Fireball.BODY_SIZE), false) || touchesAnObject(level, probe)) continue;
+                return harness.fireball(level, x, y, true);
             }
         throw new AssertionError("no free line in the room");
     }
@@ -53,15 +53,15 @@ class FireballEffectTest {
     }
 
     private static void fly(Level level, Fireball ball, int frames) {
-        for (int i = 0; i < frames && !ball.isRemoved(); i++) { ball.update(STEP); level.fireballFx().update(STEP); }
+        for (int i = 0; i < frames && !ball.isRemoved(); i++) { ball.update(STEP); level.fx.fireball.update(STEP); }
     }
 
     /** No ball lives after its burst: the level updates on and the particle count only falls. */
     private static void nothingMoreAfter(Level level) {
-        int before = total(level.fireballFx());
+        int before = total(level.fx.fireball);
         for (int i = 0; i < AFTER_FRAMES; i++) {
             level.update(STEP);
-            int now = total(level.fireballFx());
+            int now = total(level.fx.fireball);
             assertTrue(now <= before, "nothing is spawned after the ball is gone");
             before = now;
         }
@@ -74,10 +74,10 @@ class FireballEffectTest {
         fly(level, ball, 1);
         // No trail flame lives shorter than 0.04 s, so every one shed in one frame (0.017 s) is still there.
         int expected = (int) (SPEED * STEP / FireballFx.TRAIL_SPACING_PX), flames = 0;
-        KimeriaParticleSystem hard = level.fireballFx().hard();
+        KimeriaParticleSystem hard = level.fx.fireball.hard();
         for (int i = 0; i < hard.count(); i++) if (hard.maxLife(i) <= EMBER_LIFE) flames++;
         assertEquals(expected, flames);
-        assertEquals(0, level.fireballFx().soft().count(), "no halo per step: the ball draws its own");
+        assertEquals(0, level.fx.fireball.soft().count(), "no halo per step: the ball draws its own");
         fly(level, ball, FLIGHT_FRAMES);
         assertFalse(ball.isRemoved(), "still flying");
         float tail = hard.x(hard.count() - 1);
@@ -91,10 +91,10 @@ class FireballEffectTest {
         level.objects.add(ball);
         ball.update(LIFETIME);
         assertTrue(ball.isRemoved());
-        assertEquals(1, level.fireballFx().soft().count(), "one small halo");
-        assertEquals(BURN_OUT_FLAMES, level.fireballFx().hard().count(), "a few flames, no sparks");
+        assertEquals(1, level.fx.fireball.soft().count(), "one small halo");
+        assertEquals(BURN_OUT_FLAMES, level.fx.fireball.hard().count(), "a few flames, no sparks");
         assertEquals(java.util.List.of(FIZZLE), harness.sounds, "the fizzle plays once");
-        assertEquals(0, level.fireballFx().ringCount(), "no ring on a burn-out");
+        assertEquals(0, level.fx.fireball.ringCount(), "no ring on a burn-out");
         assertNull(level.activeRipple(), "no screen distortion");
     }
 
@@ -108,8 +108,8 @@ class FireballEffectTest {
         harness.sounds.clear();
         ball.update(STEP);
         assertTrue(ball.isRemoved());
-        assertEquals(1, level.fireballFx().soft().count(), "one small halo");
-        assertEquals(BURN_OUT_FLAMES, level.fireballFx().hard().count(), "a few flames");
+        assertEquals(1, level.fx.fireball.soft().count(), "one small halo");
+        assertEquals(BURN_OUT_FLAMES, level.fx.fireball.hard().count(), "a few flames");
         assertEquals(java.util.List.of(FIZZLE), harness.sounds, "the fizzle plays once");
     }
 
@@ -118,11 +118,11 @@ class FireballEffectTest {
         Rectangle probe = new Rectangle();
         Fireball ball = null;
         float face = 0;
-        for (CollisionBlock b : level.collisionBlocks) {
+        for (CollisionBlock b : level.ground.collisionBlocks) {
             if (b.isPlatform() || b.isQuickSand() || b.getHeight() < Fireball.BODY_SIZE + 2 * INSET) continue;
             float x = b.getX() - Fireball.BODY_SIZE - GAP, y = b.getY() + INSET;
-            if (level.blocksObject(probe.set(x, y, Fireball.BODY_SIZE, Fireball.BODY_SIZE), false)) continue;
-            ball = new Fireball(level, x, y, true);
+            if (level.ground.blocksObject(probe.set(x, y, Fireball.BODY_SIZE, Fireball.BODY_SIZE), false)) continue;
+            ball = harness.fireball(level, x, y, true);
             face = b.getX();
             break;
         }
@@ -131,13 +131,13 @@ class FireballEffectTest {
         ball.update(STEP);
         assertTrue(ball.isRemoved(), "terrain stops it");
         assertEquals(java.util.List.of(FIZZLE), harness.sounds, "the fizzle plays once");
-        assertEquals(1, level.fireballFx().ringCount(), "one ring per stop");
-        assertTrue(level.fireballFx().soft().x(0) <= face, "the burst sits on the wall face, not inside the wall");
+        assertEquals(1, level.fx.fireball.ringCount(), "one ring per stop");
+        assertTrue(level.fx.fireball.soft().x(0) <= face, "the burst sits on the wall face, not inside the wall");
         assertNull(level.activeRipple(), "a ring only: no screen distortion");
-        KimeriaParticleSystem sparks = level.fireballFx().hard();
+        KimeriaParticleSystem sparks = level.fx.fireball.hard();
         assertTrue(sparks.count() > 0);
         float wall = ball.getX() + Fireball.BODY_SIZE;
-        level.fireballFx().update(SPRAY_SECONDS);
+        level.fx.fireball.update(SPRAY_SECONDS);
         int back = 0;
         for (int i = 0; i < sparks.count(); i++) if (sparks.x(i) < wall - SPRAY_CLEAR) back++;
         assertTrue(back > 0, "sparks fly back off the wall");
@@ -151,26 +151,26 @@ class FireballEffectTest {
         assertNotNull(mob, "the mob room has a monster");
         int light = burstAgainst(mobRoom, mob.hitboxBounds());
         assertTrue(mob.isDefeated(), "the fireball reached the monster");
-        assertEquals(1, mobRoom.fireballFx().ringCount(), "one ring per stop");
-        float lightRing = mobRoom.fireballFx().ringRadius(0);
+        assertEquals(1, mobRoom.fx.fireball.ringCount(), "one ring per stop");
+        float lightRing = mobRoom.fx.fireball.ringRadius(0);
         assertFalse(harness.sounds.contains(FIZZLE), "a creature hit has its own sound, not the fizzle");
-        assertEquals(0, mobRoom.bloodParticles().count(), "a fireball hit sprays no blood");
+        assertEquals(0, mobRoom.fx.blood.count(), "a fireball hit sprays no blood");
         nothingMoreAfter(mobRoom);
 
         Level bossRoom = harness.room("forest-4", "forest-boss");
         int heavy = burstAgainst(bossRoom, bossRoom.boss().hitboxBounds());
-        assertEquals(0, bossRoom.bloodParticles().count(), "a fireball hit on the boss sprays no blood either");
-        assertEquals(1, bossRoom.fireballFx().ringCount(), "one ring per stop");
-        assertTrue(bossRoom.fireballFx().ringRadius(0) > lightRing, "the boss ring is larger");
+        assertEquals(0, bossRoom.fx.blood.count(), "a fireball hit on the boss sprays no blood either");
+        assertEquals(1, bossRoom.fx.fireball.ringCount(), "one ring per stop");
+        assertTrue(bossRoom.fx.fireball.ringRadius(0) > lightRing, "the boss ring is larger");
         assertTrue(heavy > light, "the boss burst (" + heavy + ") is heavier than a monster's (" + light + ")");
     }
 
-    private static int burstAgainst(Level level, Rectangle body) {
-        Fireball ball = new Fireball(level, body.x - Fireball.BODY_SIZE, body.y + INSET, true);
+    private int burstAgainst(Level level, Rectangle body) {
+        Fireball ball = harness.fireball(level, body.x - Fireball.BODY_SIZE, body.y + INSET, true);
         level.objects.add(ball);
         ball.update(STEP);
         assertTrue(ball.isRemoved(), "the ball is spent on the body");
-        return total(level.fireballFx());
+        return total(level.fx.fireball);
     }
 
     @Test void aRoomResetClearsTheTrailAndTheBurst() {
@@ -178,11 +178,11 @@ class FireballEffectTest {
         Fireball ball = freeShot(level);
         level.objects.add(ball);
         fly(level, ball, FLIGHT_FRAMES);
-        level.fireballFx().hit(ball.centerX(), ball.centerY(), 1);
-        assertTrue(total(level.fireballFx()) > 0);
-        assertEquals(1, level.fireballFx().ringCount());
+        level.fx.fireball.hit(ball.centerX(), ball.centerY(), 1);
+        assertTrue(total(level.fx.fireball) > 0);
+        assertEquals(1, level.fx.fireball.ringCount());
         level.resetCurrentRoom(level.player);
-        assertEquals(0, total(level.fireballFx()));
-        assertEquals(0, level.fireballFx().ringCount(), "the ring is cleared with the room");
+        assertEquals(0, total(level.fx.fireball));
+        assertEquals(0, level.fx.fireball.ringCount(), "the ring is cleared with the room");
     }
 }

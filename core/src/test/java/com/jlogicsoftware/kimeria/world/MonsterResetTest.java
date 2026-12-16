@@ -58,8 +58,8 @@ class MonsterResetTest {
     @AfterEach void tearDown() { harness.restoreGlobals(); }
 
     private static KimeriaParticleSystem[] systems(Level l) {
-        return new KimeriaParticleSystem[]{l.beetleFx().soft(), l.beetleFx().hard(), l.hedgehogFx().soft(), l.hedgehogFx().hard(), l.snailFx().soft(), l.snailFx().hard(),
-            l.owlFx().soft(), l.owlFx().hard(), l.magpieFx().soft(), l.magpieFx().hard(), l.spiderFx().soft(), l.spiderFx().hard(), l.wolfFx().soft(), l.wolfFx().hard()};
+        return new KimeriaParticleSystem[]{l.fx.beetle.soft(), l.fx.beetle.hard(), l.fx.hedgehog.soft(), l.fx.hedgehog.hard(), l.fx.snail.soft(), l.fx.snail.hard(),
+            l.fx.owl.soft(), l.fx.owl.hard(), l.fx.magpie.soft(), l.fx.magpie.hard(), l.fx.spider.soft(), l.fx.spider.hard(), l.fx.wolf.soft(), l.fx.wolf.hard()};
     }
 
     private static void clearEffects(Level l) { for (KimeriaParticleSystem ps : systems(l)) ps.clear(); }

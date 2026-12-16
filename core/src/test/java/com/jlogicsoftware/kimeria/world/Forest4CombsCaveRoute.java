@@ -31,7 +31,7 @@ final class Forest4CombsCaveRoute {
     static final float[] LAST_ROOT = {432, 816, 1150};
 
     static LanceRoot lastRoot(Level level, int station) {
-        float x = level.currentRoomBounds().x + LAST_ROOT[station];
+        float x = level.ground.bounds().x + LAST_ROOT[station];
         for (LanceRoot r : ForestVergeDenRoute.all(level, LanceRoot.class)) if (Math.abs(r.position.x - x) < 1) return r;
         throw new IllegalStateException("no root at " + x);
     }

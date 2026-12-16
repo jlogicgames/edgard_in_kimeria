@@ -75,8 +75,8 @@ class LowCeilingJumpTest {
             level.objects.clear();
             Player hero = level.player;
             float left = OPEN_CENTRE - 48;
-            level.collisionBlocks.add(0, CollisionBlock.platform(left, top, 96, 16));
-            level.collisionBlocks.add(CollisionBlock.plain(left, top - 48 - 16, 96, 16));
+            level.ground.collisionBlocks.add(0, CollisionBlock.platform(left, top, 96, 16));
+            level.ground.collisionBlocks.add(CollisionBlock.plain(left, top - 48 - 16, 96, 16));
             hero.position.set(OPEN_CENTRE - HeroBody.CENTRE, top - HeroBody.FEET);
             hero.velocity.setZero();
             hero.resetJumpInput();
@@ -117,7 +117,7 @@ class LowCeilingJumpTest {
                 level.objects.clear();
                 Player hero = level.player;
                 float left = OPEN_CENTRE - 48;
-                level.collisionBlocks.add(0, CollisionBlock.platform(left, FLOOR - lift, 96, 16));
+                level.ground.collisionBlocks.add(0, CollisionBlock.platform(left, FLOOR - lift, 96, 16));
                 hero.position.set(OPEN_CENTRE - HeroBody.CENTRE, FLOOR - HeroBody.FEET);
                 hero.velocity.setZero();
                 hero.resetJumpInput();
@@ -177,7 +177,7 @@ class LowCeilingJumpTest {
         for (int f = 0; f < 3; f++) level.update(STEP);
         Rectangle start = hero.hitboxBounds();
         assertEquals(FLOOR, start.y + start.height, .01f, "he stands on the open floor");
-        level.collisionBlocks.add(new Wall(h.assets(), start.x + w[0], FLOOR - w[1], 16, w[1], "test", true, 1f));
+        level.ground.collisionBlocks.add(new Wall(h.assets(), start.x + w[0], FLOOR - w[1], 16, w[1], "test", true, 1f));
         if (key != Input.Keys.UNKNOWN) h.held.add(key);
         if (jump) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); }
         level.update(STEP);
@@ -195,7 +195,7 @@ class LowCeilingJumpTest {
         for (int f = 0; f < 3; f++) level.update(STEP);
         Rectangle start = hero.hitboxBounds();
         float underside = start.y - 3; // 3 px over the head, less than the 5.6 px lift
-        level.collisionBlocks.add(new Wall(h.assets(), start.x - 8, underside - 16, 32, 16, "test", true, 1f));
+        level.ground.collisionBlocks.add(new Wall(h.assets(), start.x - 8, underside - 16, 32, 16, "test", true, 1f));
         h.held.clear();
         h.pressed.clear();
         h.held.add(Input.Keys.J);

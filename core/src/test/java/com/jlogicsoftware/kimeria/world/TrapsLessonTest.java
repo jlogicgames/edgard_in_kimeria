@@ -108,7 +108,7 @@ class TrapsLessonTest {
         return level;
     }
 
-    private FallingPlatform platform(Level level) { return level.fallingPlatforms.get(0); }
+    private FallingPlatform platform(Level level) { return level.ground.fallingPlatforms.get(0); }
 
     private ExplosiveTrap stump(Level level) {
         return level.objects.stream().filter(ExplosiveTrap.class::isInstance).map(ExplosiveTrap.class::cast).findFirst().orElseThrow();
@@ -119,7 +119,7 @@ class TrapsLessonTest {
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
     private float bodyLeft(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x; }
     private float bodyRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
-    private boolean alive(Level level) { return !level.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
+    private boolean alive(Level level) { return !level.ground.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
     private boolean atEnd(Level level) { return alive(level) && !level.player.canLeaveRoom(); }
     private void place(Level level, float bodyRight) { level.player.position.set(bodyRight - HeroBody.RIGHT, 256); settle(level, 2); }
 
@@ -174,9 +174,9 @@ class TrapsLessonTest {
     @Test void theRoomOffersOneFallingPlatformOverAPitAndOneStumpAndNothingElse() {
         Level level = freshRoom();
         assertEquals("forest-0-traps", level.currentRoomName());
-        assertEquals(1, level.fallingPlatforms.size(), "exactly one falling platform");
+        assertEquals(1, level.ground.fallingPlatforms.size(), "exactly one falling platform");
         assertEquals(1, level.objects.stream().filter(ExplosiveTrap.class::isInstance).count(), "exactly one exploding stump");
-        assertTrue(level.triggers.isEmpty() && level.escalators.isEmpty() && level.ladders.isEmpty(), "no lever or other mechanism");
+        assertTrue(level.triggers.isEmpty() && level.ground.escalators.isEmpty() && level.ground.ladders.isEmpty(), "no lever or other mechanism");
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>), "no monsters");
         assertFalse(platform(level).isFalling());
         assertEquals(PLAT_X, platform(level).getX(), .01f);
@@ -185,9 +185,9 @@ class TrapsLessonTest {
         assertTrue(stump(level).getX() - level.player.getX() >= 400, "The stump lies well past the pit");
         // The pit has no floor at all between the two lips.
         Rectangle pit = new Rectangle(LIP + 1, 304, PIT_END - LIP - 2, 48);
-        for (var block : level.collisionBlocks) if (!block.isEscalator())
+        for (var block : level.ground.collisionBlocks) if (!block.isEscalator())
             assertFalse(pit.overlaps(new Rectangle(block.getX(), block.getY(), block.getWidth(), block.getHeight())), "a floor in the pit");
-        assertEquals(800, level.currentRoomBounds().width, "the room is 800 px");
+        assertEquals(800, level.ground.bounds().width, "the room is 800 px");
         assertEquals(ROOM_X + 800, ROOM_RIGHT);
     }
 
@@ -199,7 +199,7 @@ class TrapsLessonTest {
         float seconds = frames * STEP;
         System.out.printf(java.util.Locale.ROOT, "traps room mastered route (jump the stump): %.2f s, ends at x=%.0f%n", seconds, level.player.position.x);
         assertEquals(JUMP_ROUTE_S, seconds, .1f);
-        assertTrue(level.fallingPlatforms.isEmpty() || platform(level).isFalling(), "the platform was used");
+        assertTrue(level.ground.fallingPlatforms.isEmpty() || platform(level).isFalling(), "the platform was used");
     }
     private static final float JUMP_ROUTE_S = 5.35f;
 
@@ -262,9 +262,9 @@ class TrapsLessonTest {
         int f = 0;
         while (alive(level) && f++ < 60 * 8) step(level, false, false);
         assertFalse(alive(level), "a hero who never leaves the platform ends in the pit");
-        assertTrue(level.fallingPlatforms.isEmpty() || platform(level).getY() > 304, "the platform fell");
+        assertTrue(level.ground.fallingPlatforms.isEmpty() || platform(level).getY() > 304, "the platform fell");
         retry(level);
-        assertEquals(1, level.fallingPlatforms.size(), "the retry rebuilt the platform");
+        assertEquals(1, level.ground.fallingPlatforms.size(), "the retry rebuilt the platform");
         assertFalse(platform(level).isFalling());
         assertEquals(PLAT_X, platform(level).getX(), .01f); assertEquals(304, platform(level).getY(), .01f);
         assertFalse(stumpGone(level));
@@ -276,7 +276,7 @@ class TrapsLessonTest {
         for (float x = LIP - 40; x <= LIP; x += 4) {
             Level level = freshRoom();
             platform(level).restore(new FallingPlatform.Snapshot(PLAT_X, 304, false, -1f, 0f, true, 0f, true)); // spent
-            level.fallingPlatforms.clear();
+            level.ground.fallingPlatforms.clear();
             place(level, x);
             boolean crossed = false;
             for (int i = 0; i < 60 * 3 && alive(level); i++) {
@@ -295,7 +295,7 @@ class TrapsLessonTest {
         for (float x = LIP - 60; x <= LIP; x += 4) {
             for (int jumpFrame = 0; jumpFrame <= 48; jumpFrame++) {
                 Level level = freshRoom();
-                level.fallingPlatforms.clear();
+                level.ground.fallingPlatforms.clear();
                 place(level, x);
                 for (int i = 0; i < 60 * 3 && alive(level); i++) {
                     step(level, true, i == jumpFrame);
@@ -315,17 +315,17 @@ class TrapsLessonTest {
         held.clear();
         settle(level, 60 * 4);
         assertTrue(alive(level), "standing on the entrance floor is safe");
-        assertTrue(level.fallingPlatforms.isEmpty(), "the platform is gone");
+        assertTrue(level.ground.fallingPlatforms.isEmpty(), "the platform is gone");
         // The only way on is the pit itself, over the kill strip under the room: death and the room retry.
         for (int i = 0; i < 60 * 3 && alive(level); i++) step(level, true, level.player.isOnGround() && bodyRight(level) >= LIP - 1);
         assertFalse(alive(level), "the stranded hero retries by dropping into the pit");
         retry(level);
-        assertEquals(1, level.fallingPlatforms.size());
+        assertEquals(1, level.ground.fallingPlatforms.size());
         solve(level, true);
         // Restart Level: a new Level is the authored room again.
         Level fresh = freshRoom();
-        assertEquals(1, fresh.fallingPlatforms.size());
-        assertFalse(fresh.fallingPlatforms.get(0).isFalling());
+        assertEquals(1, fresh.ground.fallingPlatforms.size());
+        assertFalse(fresh.ground.fallingPlatforms.get(0).isFalling());
     }
 
     @Test void theStumpWarnsForTheSharedFuseThenBlastsASixtyFourPixelSquareOnce() {
@@ -380,7 +380,7 @@ class TrapsLessonTest {
         Level level = freshRoom();
         assertFalse(level.hasNextRoom(), "the traps room is the last room");
         assertFalse(level.atRoomExit());
-        Rectangle b = level.currentRoomBounds();
+        Rectangle b = level.ground.bounds();
         assertTrue(CHECKPOINT_X > BLAST_RIGHT && CHECKPOINT_X + 16 < b.x + b.width - 16, "the checkpoint stands clear of the blast and inside the right wall");
     }
 
@@ -391,7 +391,7 @@ class TrapsLessonTest {
         var checkpoint = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.environment.Checkpoint.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.Entity.class::cast).findFirst().orElseThrow();
         Rectangle cp = new Rectangle(checkpoint.getX(), checkpoint.getY(), checkpoint.size.x, checkpoint.size.y);
-        Rectangle room = level.currentRoomBounds();
+        Rectangle room = level.ground.bounds();
         assertEquals(BLAST_LEFT, blast.x, .01f); assertEquals(BLAST_RIGHT, blast.x + blast.width, .01f);
         assertFalse(blast.overlaps(cp), "the blast never reaches the level end");
         assertTrue(cp.x - (blast.x + blast.width) >= 64, "the end stands well clear of the blast: " + (cp.x - (blast.x + blast.width)));

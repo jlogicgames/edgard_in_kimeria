@@ -128,7 +128,7 @@ class Forest1TrapsTest {
         l.enterNextRoom(player()); // #363 the deadfall room after that,
         l.enterNextRoom(player()); // and #500 (D110) the escalator room, split off the course, right before it
         rememberMob(l);
-        theLog = l.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).findFirst().orElseThrow();
+        theLog = l.ground.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).findFirst().orElseThrow();
         return l;
     }
 
@@ -152,7 +152,7 @@ class Forest1TrapsTest {
 
     private float bodyRight(Level l) { Rectangle b = l.player.hitboxBounds(); return b.x + b.width; }
     private float bodyLeft(Level l) { return l.player.hitboxBounds().x; }
-    private boolean dead(Level l) { return l.touchesDeadline(l.player.hitboxBounds()) || l.player.isGotHit(); }
+    private boolean dead(Level l) { return l.ground.touchesDeadline(l.player.hitboxBounds()) || l.player.isGotHit(); }
     /** Reached the end of the course: the room's exit, where the checkpoint stood before #187 appended the route room (D67). */
     private boolean won(Level l) { return l.atRoomExit(); }
     private void settle(Level l, int frames) { for (int i = 0; i < frames; i++) frame(l); }
@@ -238,7 +238,7 @@ class Forest1TrapsTest {
     @Test void theCourseHoldsExactlyTheTwoPuffballsTheThreeBumpsTheSecondRedMobAndTheLogAtTheirAuthoredPlaces() {
         Level l = level();
         assertEquals("forest-1-traps", l.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, ROOM_W, 368), l.currentRoomBounds(), "1120 px since #973 (it was one 640 px screen)");
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_W, 368), l.ground.bounds(), "1120 px since #973 (it was one 640 px screen)");
         assertEquals(0, l.objects.stream().filter(ThornTrap.class::isInstance).count(), "the thorn tuft left with the split (#500, D110)");
         assertEquals(2, l.objects.stream().filter(Puffball.class::isInstance).count(), "two puffballs (#973): the first met at the entrance, the second in the hollow");
         assertEquals(304, puff(l).getY() + puff(l).getHeight(), .01f);
@@ -248,19 +248,19 @@ class Forest1TrapsTest {
         // the three bumps: solid blocks standing on the floor (y 304), 16, 32 and 32 px high, and no other block rises over the floor between the walls
         for (float[] b : BUMPS) {
             boolean found = false;
-            for (var block : l.collisionBlocks)
+            for (var block : l.ground.collisionBlocks)
                 if (block.getX() == b[0] && block.getWidth() == b[1] && block.getHeight() == b[2] && block.getY() == 304 - b[2]) found = true;
             assertTrue(found, "a bump at x " + b[0] + ", " + b[1] + " x " + b[2]);
         }
-        assertEquals(1, l.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).count(), "one log");
-        assertEquals(0, l.escalators.size(), "the escalators and their lever are in the escalator room");
+        assertEquals(1, l.ground.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).count(), "one log");
+        assertEquals(0, l.ground.escalators.size(), "the escalators and their lever are in the escalator room");
         assertEquals(LOG_X, log(l).getX(), .01f);
         assertEquals(304, log(l).getY(), .01f, "flush with the floor");
         assertEquals(1, l.objects.stream().filter(RedMob.class::isInstance).count(), "only the trap-course RedMob: the first one is in forest-1-mob (#375)");
         assertEquals(0, l.objects.stream().filter(o -> o.getClass().getSimpleName().matches("FallingBranch|FallingStone|ExplosiveTrap|ThornVine")).count());
         // The pit has no floor between the lips.
         Rectangle pit = new Rectangle(LIP + 1, 304, PIT_END - LIP - 2, 48);
-        for (var b : l.collisionBlocks) if (!b.isEscalator())
+        for (var b : l.ground.collisionBlocks) if (!b.isEscalator())
             assertFalse(pit.overlaps(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight())), "a floor in the pit");
     }
 
@@ -273,12 +273,12 @@ class Forest1TrapsTest {
         l.enterNextRoom(player());
         l.enterNextRoom(player());
         assertEquals("forest-1-escalators", l.currentRoomName());
-        assertEquals(new Rectangle(ESC_X, 0, 1072, 368), l.currentRoomBounds());
-        assertEquals(4, l.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).count(), "the four falling platforms, rotten logs");
-        assertEquals(4, l.fallingPlatforms.size(), "and nothing else that falls");
-        assertEquals(2, l.escalators.size(), "two escalators: lever 33 and its overhead escalator 34 are gone");
-        assertEquals(1, l.escalators.stream().filter(e -> e.isVertical).count());
-        assertEquals(1, l.escalators.stream().filter(e -> !e.isVertical).count());
+        assertEquals(new Rectangle(ESC_X, 0, 1072, 368), l.ground.bounds());
+        assertEquals(4, l.ground.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).count(), "the four falling platforms, rotten logs");
+        assertEquals(4, l.ground.fallingPlatforms.size(), "and nothing else that falls");
+        assertEquals(2, l.ground.escalators.size(), "two escalators: lever 33 and its overhead escalator 34 are gone");
+        assertEquals(1, l.ground.escalators.stream().filter(e -> e.isVertical).count());
+        assertEquals(1, l.ground.escalators.stream().filter(e -> !e.isVertical).count());
         assertEquals(1, l.triggers.size(), "one lever");
         assertEquals(1, l.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Actionable.class::isInstance).count(), "and the wall it opens");
         assertEquals(0, l.objects.stream().filter(o -> o instanceof Puffball || o instanceof ThornTrap).count(), "no puffball and no thorn");
@@ -309,7 +309,7 @@ class Forest1TrapsTest {
                 for (float release : new float[]{.25f, .5f, 3f}) {
                     held.clear(); pressed.clear();
                     l.resetCurrentRoom(player());
-                    var ride = l.escalators.stream().filter(e -> e.isVertical == vertical).findFirst().orElseThrow();
+                    var ride = l.ground.escalators.stream().filter(e -> e.isVertical == vertical).findFirst().orElseThrow();
                     l.player.position.set(ESC_X, 256);
                     for (float t = 0; t < phase; t += step) { l.update(step); pressed.clear(); }
                     // The body's left edge from half over the platform's left end to half over its right end.
@@ -334,7 +334,7 @@ class Forest1TrapsTest {
     @Test void theSeamWallsAndTheFloorStandWhereTheCardSaysAndTheEntranceIsSafe() {
         Level l = level();
         Rectangle left = null;
-        for (var b : l.collisionBlocks) if (b.getX() == ROOM_X && b.getWidth() == 16 && b.getY() == 0) left = new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight());
+        for (var b : l.ground.collisionBlocks) if (b.getX() == ROOM_X && b.getWidth() == 16 && b.getY() == 0) left = new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight());
         assertNotNull(left, "the course's left wall (640, 0, 16 x 320)");
         assertEquals(304, left.height, .01f);
         assertEquals(START_X, l.player.position.x, .01f);
@@ -404,7 +404,7 @@ class Forest1TrapsTest {
         // the exit is touched in the air at the end of the last leap: let him land so that the jump is seen
         for (int i = 0; i < 60 && !l.player.isOnGround(); i++) { held.clear(); held.add(Input.Keys.D); frame(l); watch.observe(l.player); }
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
-        for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var b : l.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         for (Puffball p : puffs(l)) floorTraps.add(new Rectangle(p.getX() + p.getWidth() / 2f - 12, 280, 24, 24));
         assertEquals(5, watch.required(solids, floorTraps), "jumps");
         assertEquals(5, watch.required(solids, java.util.List.of()), "jumps, with no puffball counted as a floor trap: none of the five is over a cloud");
@@ -695,7 +695,7 @@ class Forest1TrapsTest {
         float lipGone = LIP; // the body's left edge here has left the floor
         for (float takeoff = LIP - 12; takeoff <= LIP + 14; takeoff += 2) for (int late = -1; late <= 20; late++) {
             Level l = level();
-            l.fallingPlatforms.clear();
+            l.ground.fallingPlatforms.clear();
             place(l, LIP - 40);
             int off = -1;
             boolean jumped = false;
@@ -714,7 +714,7 @@ class Forest1TrapsTest {
     }
 
     private void rememberLog(Level l) {
-        theLog = l.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).findFirst().orElseThrow();
+        theLog = l.ground.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).findFirst().orElseThrow();
     }
 
     private boolean alive(Level l) { return !dead(l); }

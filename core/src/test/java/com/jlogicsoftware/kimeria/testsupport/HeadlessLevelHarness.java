@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.jlogicsoftware.kimeria.ArtifactInventory;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
+import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.VisualFx;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -194,6 +195,16 @@ public final class HeadlessLevelHarness {
 
     public Assets assets() { return assets; }
     public GameContext game() { return game; }
+
+    /** A ball as the hero of {@code level} casts it. */
+    public com.jlogicsoftware.kimeria.entity.items.Fireball fireball(Level level, float x, float y, boolean right) {
+        return new com.jlogicsoftware.kimeria.entity.items.Fireball(assets, game, level.player, level.ground, level.fx, x, y, right);
+    }
+
+    /** A stone or a torch as the room makes it. */
+    public Carryable carryable(Level level, int id, Carryable.Kind kind, float x, float y) {
+        return new Carryable(assets, level.ground, level.player, level::throwHitsLever, id, kind, x, y);
+    }
 
     public Level roomOf(String name, int index) { return roomOf(name, index, () -> emptyView); }
     /** The view the plain {@code roomOf} gives the level: empty, one shared instance (a supplier that made a rect per call would itself allocate per frame under the fairy guide, D87). */

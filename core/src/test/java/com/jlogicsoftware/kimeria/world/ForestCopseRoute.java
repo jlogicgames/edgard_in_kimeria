@@ -68,7 +68,7 @@ final class ForestCopseRoute {
     /** {@code shards}: stop short of the shards of the stone that strikes ahead (the right answer), else run on. */
     ForestCopseRoute(Level level, boolean sheltered, boolean shards) {
         this.shards = shards;
-        nookWait = level.currentRoomBounds().x + (sheltered ? NOOK_WAIT : OPEN_WAIT);
+        nookWait = level.ground.bounds().x + (sheltered ? NOOK_WAIT : OPEN_WAIT);
         for (var o : level.objects) {
             if (o instanceof EmberFissure f) burls.add(f);
             if (o instanceof MosquitoSwarm s) swarm = s;
@@ -89,7 +89,7 @@ final class ForestCopseRoute {
     /** Adds this frame's keys to {@code held} (and {@code pressed} for a jump); the caller clears both every frame. */
     void drive(Level level, Set<Integer> held, Set<Integer> pressed) {
         Rectangle b = level.player.hitboxBounds();
-        float front = b.x + b.width, x = level.player.position.x, left = level.currentRoomBounds().x;
+        float front = b.x + b.width, x = level.player.position.x, left = level.ground.bounds().x;
         boolean ground = level.player.isOnGround();
         boolean rising = alive(swarm) && swarm.position.y < swarmBefore;
         if (alive(swarm)) swarmBefore = swarm.position.y;

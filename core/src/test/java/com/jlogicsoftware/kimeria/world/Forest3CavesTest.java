@@ -80,7 +80,7 @@ class Forest3CavesTest {
             level.update(STEP);
             if (stopOnMiss && hero.missed()) return End.MISSED;
             if (level.player.isGotHit()) return End.HIT;
-            if (level.player.hitboxBounds().y > level.currentRoomBounds().height) return End.FELL;
+            if (level.player.hitboxBounds().y > level.ground.bounds().height) return End.FELL;
             if (level.atRoomExit()) return End.OUT;
         }
         return End.STILL_THERE;
@@ -197,7 +197,7 @@ class Forest3CavesTest {
         Level level = cave("forest-tumble", TUMBLE);
         End end = play(level, ForestTumbleCaveRoute.walker(level), 60 * 20);
         assertTrue(end == End.FELL || end == End.HIT, "the first gap takes him (the kill strip under it): " + end);
-        assertTrue(level.player.position.x + HeroBody.CENTRE - level.currentRoomBounds().x < 300, "in the first gap, at " + level.player.position);
+        assertTrue(level.player.position.x + HeroBody.CENTRE - level.ground.bounds().x < 300, "in the first gap, at " + level.player.position);
     }
 
     @Test void aHeroWhoJumpsEverythingOnTheRunNeverLeavesTheTumble() {
@@ -310,7 +310,7 @@ class Forest3CavesTest {
         Level level = cave("forest-ruts", RUTS);
         End end = play(level, ForestRutsCaveRoute.walker(level), 60 * 20);
         assertEquals(End.HIT, end, "the first bat or the first puffball");
-        assertTrue(level.player.position.x + HeroBody.CENTRE - level.currentRoomBounds().x < 320, "caught at " + level.player.position);
+        assertTrue(level.player.position.x + HeroBody.CENTRE - level.ground.bounds().x < 320, "caught at " + level.player.position);
     }
 
     @Test void aHeroWhoJumpsEverythingOnTheRunIsCaughtInTheRuts() {
@@ -394,7 +394,7 @@ class Forest3CavesTest {
         Level level = cave("forest-thicket", THICKET);
         End end = play(level, ForestThicketCaveRoute.walker(level), 60 * 20);
         assertTrue(end == End.HIT || end == End.STILL_THERE, "the first pillar stops him or the arm catches him: " + end);
-        assertTrue(level.player.position.x + HeroBody.CENTRE - level.currentRoomBounds().x < 200, "no further than the first root, at " + level.player.position);
+        assertTrue(level.player.position.x + HeroBody.CENTRE - level.ground.bounds().x < 200, "no further than the first root, at " + level.player.position);
     }
 
     @Test void aHeroWhoJumpsEverythingOnTheRunIsCaughtInTheThicket() {

@@ -12,7 +12,6 @@ import com.jlogicsoftware.kimeria.effects.BeetleFx;
 import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -157,7 +156,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     @Override
     protected void drawPoof() {
         float floor = floorY();
-        level.beetleFx().poof(centreX(), floor - BeetleFx.BODY_CENTRE_ABOVE_FLOOR, floor);
+        fx.beetle.poof(centreX(), floor - BeetleFx.BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
@@ -176,9 +175,9 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         if (isRemoved()) return;
         position.x += velocity.x * dt;
         clampToRange();
-        checkHorizontalCollisions(level);
+        checkHorizontalCollisions(ground);
         applyGravity(dt);
-        checkVerticalCollisions(level, dt);
+        checkVerticalCollisions(ground, dt);
     }
 
     private void crawl(float dt) {
@@ -230,7 +229,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         while (blinkClock >= period) { blinkClock -= period; brightFrame = !brightFrame; }
         speckDue += (SPECKS_START + (SPECKS_END - SPECKS_START) * progress) * dt;
         float cx = centreX(), floor = floorY();
-        while (speckDue >= 1) { speckDue -= 1; if (level != null) level.beetleFx().speck(cx, floor); }
+        while (speckDue >= 1) { speckDue -= 1; if (fx != null) fx.beetle.speck(cx, floor); }
         if (stateClock >= warningTotal) burst();
     }
 
@@ -268,9 +267,9 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         if (isDefeated()) return;
         float cx = centreX(), floor = floorY();
         if (player != null && reaches(player.hitboxBoundsInto(heroScratch), cx, floor)) player.collidedWithActor(false);
-        if (level != null) level.beetleFx().burst(cx, floor);
+        if (fx != null) fx.beetle.burst(cx, floor);
         if (game.playSounds()) game.playSound(POP_SOUND);
-        if (level != null) level.shakeAfterBlast(ScreenShake.BURST_AMPLITUDE_PX, ScreenShake.BURST_SECONDS);
+        if (fx != null) fx.shakeAfterBlast(player, ScreenShake.BURST_AMPLITUDE_PX, ScreenShake.BURST_SECONDS);
         pendingRemoval = true;
         removeFromParent();
     }
@@ -287,7 +286,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
 
     /** The sword bursts it at once in every state, with no wind-up and no blood (D100). */
     @Override
-    protected void strike(Level level) { burst(); }
+    protected void strike() { burst(); }
 
     /** Killed quietly: it flips onto its back and stays as a body (D101); the poof follows a moment later ({@link #POOF_DELAY}). */
     private void die() {

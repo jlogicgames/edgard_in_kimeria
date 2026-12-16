@@ -30,7 +30,7 @@ class FairyClearanceTest {
     private Level forest1() { return new Level(h.assets(), h.game(), player(), "forest-1", Rectangle::new); }
 
     private static String solidAt(Level level, FairyGuide fairy) {
-        for (CollisionBlock b : level.collisionBlocks) {
+        for (CollisionBlock b : level.ground.collisionBlocks) {
             if (!b.isActive() || b.isPlatform() || b.isQuickSand()) continue;
             if (b.getX() < fairy.x() + HALF && b.getX() + b.getWidth() > fairy.x() - HALF
                 && b.getY() < fairy.y() + HALF && b.getY() + b.getHeight() > fairy.y() - HALF) return "block x " + b.getX() + ".." + (b.getX() + b.getWidth()) + " y " + b.getY() + ".." + (b.getY() + b.getHeight());

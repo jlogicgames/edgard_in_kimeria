@@ -83,7 +83,7 @@ class PortalPerExitTest {
         assertTrue(!level.portal().placed(), "no portal while the boss lives");
         level.bossDefeated();
         assertTrue(level.portal().placed() && level.portal().levelEnd());
-        var room = level.currentRoomBounds();
+        var room = level.ground.bounds();
         assertTrue(level.portal().centreX() > room.x + room.width - 64 && level.portal().centreX() < room.x + room.width);
         assertEquals(level.player.position.y + level.player.size.y, level.portal().centreY() + 24, 0.01f, "it stands on the floor the hero stands on");
         level.resetCurrentRoom(new com.jlogicsoftware.kimeria.entity.player.Player(harness.assets(), harness.game(), 0, 0));

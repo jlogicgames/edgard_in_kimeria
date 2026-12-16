@@ -21,8 +21,9 @@ mechanic changes may revise these rules and their documentation.
 Implementation is under `core/src/main/java/com/jlogicsoftware/kimeria/`:
 `entity/Actor.java`, `entity/Hitbox.java`, `entity/enemy/{Enemy,BodyEnemy,FallenEnemy,RedMob,Bat,MosquitoSwarm,Boss}.java`,
 `entity/player/Player.java`, `physics/{CollideBody,CollisionUtils}.java` and
-`world/Level.java`. A new monster is one line in `Spawner.TYPES` (`world/Spawner.java`): its check in `world/RoomChecks.java`
-and its maker, which hands it to `add`. Combat ordering lives across Player, enemy and Level updates.
+`world/{Level,RoomGround,RoomFx}.java`. A new monster is one line in `Spawner.TYPES` (`world/Spawner.java`): its check in `world/RoomChecks.java`
+and its maker, which hands it to `add`. A monster never takes the `Level`: `add` gives it `ground` (`RoomGround`: what is solid, the room's edges, its
+objects) and `fx` (`RoomFx`: every effect class, the shake, the camera's view); `LevelUsersTest` fails one that names `Level`. Combat ordering lives across Player, enemy and Level updates.
 
 ## A new monster (D100)
 
@@ -35,13 +36,13 @@ templates: a burst on the spot, D100, a locked pounce with a recovery, D102, and
 the author. The notice is body
 language in the monster's own frames plus a call in its own voice (no "!" mark, no shared alert sound); a lethal wind-up samples
 `TrapWarnings` once (a base of its own goes into `TrapWarnings`, like `BITE_WARNING_SECONDS`); no teaching room and no hint
-text. Effects are particles in one owner per `Level` (`effects.BeetleFx`, `effects.SpiderFx`, `effects.SnailFx`, `effects.HedgehogFx`); its sprite strip comes from a
+text. Effects are particles in one class per monster, a field of `RoomFx` with its place in `RoomFx.drawn` (`effects.BeetleFx`, `effects.SpiderFx`, `effects.SnailFx`, `effects.HedgehogFx`); its sprite strip comes from a
 grid (`tools/forest_trap_sprites.py monster:<name>`). A lethal touch that can meet a killing hit on the same frame resolves on
 the monster's next frame, so the hit wins the tie (the spider's bite). A monster that leaves the floor follows the spider of D103:
 an authored route (a Tiled polyline: floors, walls, a thread from a lip) checked at load (`Spider.routeProblem`), the body box by
 pose (`Spider.boundsInto`), no strike from a wall, a drop box that is the fangs' swept column, and a body that falls to the floor
 below when it is killed off it. A monster that shoots follows the snail of D106: it sees only along a line cut by solids
-(`Level.blocksObject`), fires only when the hero touches the projectile's own band, owns its projectile (one per monster, plain
+(`RoomGround.blocksObject`), fires only when the hero touches the projectile's own band, owns its projectile (one per monster, plain
 fields, swept every frame, its hit landing on the monster's next frame) and lets every weapon break it and fly on through
 `Breakable` (the sword, a stone, a fireball and a torch loops call it); its load check traces every line from every point of
 its range, both ways, to a solid or a floor inside the room and off every standing place (`Snail.problem`).
@@ -81,7 +82,7 @@ does, a burst or blast does not (the mosquito swarm is the accepted exception: k
    stay in the level as a defeated enemy; react when any actor moves through it (`Remains.moverNear`) (a small body rocks with the shared `RemainsSwing`, a big body twitches); `crumble()` for the sword and a stomp (the stomp bounces the hero), `burnUp()` for a fireball or a thrown torch
    (both fly on, unspent); a stone and other thrown objects pass straight through a body, which they neither crumble nor burn (D119). The `Player`, `Carryable` and `Fireball` loops already call these (the swing that killed a
    monster skips its body); do not add a hurtbox.
-4. **Effects and sound.** Crumble and burn go through the shared `effects.RemainsFx` (`Level.remainsFx()`), with the monster's
+4. **Effects and sound.** Crumble and burn go through the shared `effects.RemainsFx` (`RoomFx.remains`), with the monster's
    own live chip colours as a static palette (`BeetleFx.SHELL_CHIPS`, `SpiderFx.SPIDER_CHIPS`, `SnailFx.SNAIL_CHIPS`, `WolfFx.WOLF_CHIPS`, the `CHIPS` of `Bat`, `RedMob` and `YellowMob`); re-measure its pools in
    `RemainsFxTest` if a body adds more particles. The shared sounds `remains_crumble` and `remains_burn`; the reaction is silent.
 5. **Gate.** Add a `Case` to `RemainsTest` (with its reaction); extend the monster's `AllocationBudgetTest` scenario with the body; run

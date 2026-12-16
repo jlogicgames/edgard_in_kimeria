@@ -14,7 +14,6 @@ import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -199,7 +198,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private void aimHover() {
         Rectangle hero = player.hitboxBoundsInto(heroScratch);
         float heroX = hero.x + hero.width * HALF, heroFeet = hero.y + hero.height;
-        float surface = level.surfaceUnder(heroX, heroFeet - STANDING_TOLERANCE, summon.floor());
+        float surface = ground.surfaceUnder(heroX, heroFeet - STANDING_TOLERANCE, summon.floor());
         if (Float.isNaN(surface)) surface = summon.floor();
         hoverX = summon.withinWalls(heroX + hoverOffset, BODY_WIDTH * HALF) - BODY_X - BODY_WIDTH * HALF;
         hoverY = surface - SUMMON_HEIGHT - BODY_Y - BODY_HEIGHT;
@@ -314,8 +313,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private float burstFloor(float cx, float cy) {
         if (arrived) return diveSurface;
         float lowest = cy + BeetleFx.BLAST_AIR_HALF_HEIGHT;
-        if (level == null) return lowest;
-        float surface = level.surfaceUnder(cx, cy, lowest);
+        if (ground == null) return lowest;
+        float surface = ground.surfaceUnder(cx, cy, lowest);
         return Float.isNaN(surface) ? lowest : surface;
     }
 
@@ -437,14 +436,14 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
      * spot is locked there; the shared warning is sampled once.
      */
     private boolean tryCommit() {
-        if (level == null) return false;
+        if (ground == null) return false;
         Rectangle hero = player.hitboxBoundsInto(heroScratch);
         float heroX = hero.x + hero.width * HALF, heroFeet = hero.y + hero.height;
         float cx = centreX(), cy = centreY(), bottom = floorY();
         if (Math.abs(heroX - cx) > COMMIT_REACH) return false;
         // A summoned one has no level line: its dive goes down at most as far from where it hangs.
         float line = summon != null ? bottom : bottomAt(spawnY);
-        float surface = level.surfaceUnder(heroX, heroFeet - STANDING_TOLERANCE, line + MAX_HEIGHT);
+        float surface = ground.surfaceUnder(heroX, heroFeet - STANDING_TOLERANCE, line + MAX_HEIGHT);
         if (Float.isNaN(surface) || surface < bottom) return false;
         if (summon != null && (summon.sheltered(heroX, hero.y)
             || !summon.mayCommit(this, cx, heroX, BeetleFx.BLAST_WIDTH * HALF))) return false;
@@ -469,7 +468,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         for (int i = 1; i <= steps; i++) {
             float t = i / (float) steps;
             probeScratch.set(x0 + dx * t - probe * HALF, y0 + dy * t - probe * HALF, probe, probe);
-            if (level.blocksObject(probeScratch, true)) return (i - 1) / (float) steps;
+            if (ground.blocksObject(probeScratch, true)) return (i - 1) / (float) steps;
         }
         return 1;
     }
@@ -480,9 +479,9 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         float period = BLINK_START + (BLINK_END - BLINK_START) * progress;
         while (blinkClock >= period) { blinkClock -= period; brightFrame = !brightFrame; }
         speckDue += (SPECKS_START + (SPECKS_END - SPECKS_START) * progress) * dt;
-        while (speckDue >= 1) { speckDue -= 1; if (level != null) level.beetleFx().gather(diveFromX, diveFromY); }
+        while (speckDue >= 1) { speckDue -= 1; if (fx != null) fx.beetle.gather(diveFromX, diveFromY); }
         lineDue += LINE_SPECKS * dt;
-        while (lineDue >= 1) { lineDue -= 1; if (level != null) level.beetleFx().lineSpeck(diveFromX, diveFromY, diveToX, diveToY); }
+        while (lineDue >= 1) { lineDue -= 1; if (fx != null) fx.beetle.lineSpeck(diveFromX, diveFromY, diveToX, diveToY); }
         if (stateClock >= warningTotal) {
             enter(State.DIVE);
             if (game.playSounds()) game.playSound(DIVE_SOUND);
@@ -498,7 +497,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         float t = Math.min(1f, stateClock / DIVE_SECONDS);
         float cx = centreX(), cy = centreY();
         float nextX = diveFromX + (diveToX - diveFromX) * t, nextY = diveFromY + (diveToY - diveFromY) * t;
-        float share = level == null ? 1 : clearShare(cx, cy, nextX, nextY, DIVE_PROBE);
+        float share = ground == null ? 1 : clearShare(cx, cy, nextX, nextY, DIVE_PROBE);
         position.x += (nextX - cx) * share;
         position.y += (nextY - cy) * share;
         arrived = share >= 1 && t >= 1;
@@ -517,9 +516,9 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         if (summon != null) summon.quietFromNow();
         // A summoned one finishing its dive after the hero fell is seen and harmless (D175).
         if (player != null && (summon == null || player.canFight()) && (heroOnIt || reaches(player.hitboxBoundsInto(heroScratch), cx, cy, floor))) player.collidedWithActor(false);
-        if (level != null) level.beetleFx().burstAt(cx, cy, floor);
+        if (fx != null) fx.beetle.burstAt(cx, cy, floor);
         if (game.playSounds()) game.playSound(Beetle.POP_SOUND);
-        if (level != null) level.shakeAfterBlast(ScreenShake.BURST_AMPLITUDE_PX, ScreenShake.BURST_SECONDS);
+        if (fx != null) fx.shakeAfterBlast(player, ScreenShake.BURST_AMPLITUDE_PX, ScreenShake.BURST_SECONDS);
         pendingRemoval = true;
         removeFromParent();
     }
@@ -539,7 +538,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
      * the blast's shape would just miss him (D145, D148). A stomp that bursts it catches its hero the same way.
      */
     @Override
-    protected void strike(Level level) { burst(true); }
+    protected void strike() { burst(true); }
 
     /** Killed quietly: it turns over and falls, to lie as a body (D101); the poof follows a moment later ({@link #POOF_DELAY}). */
     private void die() {
@@ -559,13 +558,13 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
      * it sideways before it falls; the landing sweep would otherwise lift it on to that top (D101: it lies on what is below).
      */
     private void clearSides() {
-        if (level == null) return;
-        for (int i = 0; i < level.collisionBlocks.size(); i++) {
-            CollisionBlock block = level.collisionBlocks.get(i);
+        if (ground == null) return;
+        for (int i = 0; i < ground.collisionBlocks.size(); i++) {
+            CollisionBlock block = ground.collisionBlocks.get(i);
             if (block.isActive() && !block.isQuickSand()) pushOff(block);
         }
-        for (int i = 0; i < level.escalators.size(); i++) pushOff(level.escalators.get(i));
-        for (int i = 0; i < level.fallingPlatforms.size(); i++) pushOff(level.fallingPlatforms.get(i));
+        for (int i = 0; i < ground.escalators.size(); i++) pushOff(ground.escalators.get(i));
+        for (int i = 0; i < ground.fallingPlatforms.size(); i++) pushOff(ground.fallingPlatforms.get(i));
     }
 
     /** Moves the body sideways off {@code box} when they overlap and the box lies wholly to one side of the body's middle. */
@@ -581,9 +580,9 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     @Override
     protected void drawPoof() {
         float cx = centreX(), cy = centreY();
-        Rectangle room = level.currentRoomBounds();
-        float surface = level.surfaceUnder(cx, cy, room.y + room.height);
-        level.beetleFx().poof(cx, cy, Float.isNaN(surface) ? cy + PIT_CHIP_FALL : surface);
+        Rectangle room = ground.bounds();
+        float surface = ground.surfaceUnder(cx, cy, room.y + room.height);
+        fx.beetle.poof(cx, cy, Float.isNaN(surface) ? cy + PIT_CHIP_FALL : surface);
     }
 
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }

@@ -246,7 +246,7 @@ class WolfTest {
             assertEquals(from - Wolf.LUNGE_REACH, w.lungeTargetX(), .01f, "the line it draws is its whole reach");
             int toLunge = until(level, () -> w.state() == Wolf.State.LUNGE, SECOND * 2);
             assertEquals(w.warningTotal(), toLunge * STEP, STEP * 1.5f, "the lunge starts when the warning ends");
-            assertTrue(level.wolfFx().hard().count() > 0, "breath streaks were drawn along the line");
+            assertTrue(level.fx.wolf.hard().count() > 0, "breath streaks were drawn along the line");
             assertEquals(from, w.position.x, STEP * Wolf.LUNGE_SPEED + .01f, "it did not move during the wind-up");
         }
     }
@@ -264,7 +264,7 @@ class WolfTest {
         assertEquals(Wolf.LUNGE_REACH, from - w.position.x, .5f, "it covers 182 px, left, along the line the wind-up drew");
         assertEquals(FLOOR, w.floorY(), .01f, "low over its floor");
         assertTrue(harness.sounds.contains("wolf_bite"), "heard hit or miss (D93)");
-        assertTrue(level.wolfFx().soft().count() > 0, "and seen: dust and two jaw glints");
+        assertTrue(level.fx.wolf.soft().count() > 0, "and seen: dust and two jaw glints");
         assertTrue(alive(level), "a miss");
     }
 
@@ -595,7 +595,7 @@ class WolfTest {
                 Level level = level();
                 Wolf w = inState(level, state);
                 if (weapon == 0) w.collidedWithActor(true);   // a fireball, a thrown stone or a torch
-                else w.hitBySword(level);                      // the sword
+                else w.hitBySword();                      // the sword
                 settle(level, SECOND);
                 assertTrue(w.isRemains(), state + " " + weapon + ": it leaves its body");
                 assertTrue(w.isDefeated());
@@ -810,13 +810,13 @@ class WolfTest {
         assertEquals(296, w.position.y, .01f, "its box never left the floor line");
         assertEquals(FLOOR, w.floorY(), .01f);
         assertTrue(harness.sounds.contains("wolf_bite"), "heard hit or miss (D93)");
-        assertTrue(level.wolfFx().soft().count() > 0, "and seen");
+        assertTrue(level.fx.wolf.soft().count() > 0, "and seen");
     }
 
     /** Switches off every collision block whose left edge is at or past {@code x}, as a lever-driven wall does. */
     private static final class CollisionBlockHolder {
         static void deactivateFrom(Level level, float x) {
-            for (var block : level.collisionBlocks) if (block.getX() >= x) block.setActive(false);
+            for (var block : level.ground.collisionBlocks) if (block.getX() >= x) block.setActive(false);
         }
     }
 }

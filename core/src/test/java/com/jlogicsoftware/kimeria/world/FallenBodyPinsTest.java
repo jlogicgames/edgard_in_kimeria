@@ -93,7 +93,7 @@ class FallenBodyPinsTest {
 
         void frame(Level level, boolean first) {
             frames++;
-            var hard = level.remainsFx().hard();
+            var hard = level.fx.remains.hard();
             if (!monster.isRemoved()) { draws.clear(); monster.render(draws); floor = monster.floorY(); minDarkest = Math.min(minDarkest, draws.darkest); }
             boolean burning = !monster.isRemoved() && draws.darkest < 1;
             if (chips == 0 && !burned && !burning) for (int i = 0; i < hard.count(); i++) chips += Float.floatToIntBits(hard.red(i)) + Float.floatToIntBits(hard.green(i)) * 7 + Float.floatToIntBits(hard.blue(i)) * 13;
@@ -102,9 +102,9 @@ class FallenBodyPinsTest {
             int lit = 0;
             for (int i = 0; i < hard.count(); i++) if (hard.kind(i) == KimeriaParticleSystem.KIND_FLAME) lit++;
             if (burning && ++burningFrames == 6) flameMax = lit;   // 70 flames a second: 7 by now, whatever their random lifetimes (a later count would depend on them)
-            if (flames == 0 && burning) { String f = where(hard, KimeriaParticleSystem.KIND_FLAME, monster); if (!f.equals("-")) { flames = 1; flameAt = f + " glow " + where(level.remainsFx().soft(), KimeriaParticleSystem.KIND_GLOW, monster); } }
-            if (burned && monster.isRemoved() && wispAt.equals("-")) wispAt = where(level.remainsFx().soft(), KimeriaParticleSystem.KIND_SMOKE, monster);
-            soft = Math.max(soft, level.remainsFx().soft().count());
+            if (flames == 0 && burning) { String f = where(hard, KimeriaParticleSystem.KIND_FLAME, monster); if (!f.equals("-")) { flames = 1; flameAt = f + " glow " + where(level.fx.remains.soft(), KimeriaParticleSystem.KIND_GLOW, monster); } }
+            if (burned && monster.isRemoved() && wispAt.equals("-")) wispAt = where(level.fx.remains.soft(), KimeriaParticleSystem.KIND_SMOKE, monster);
+            soft = Math.max(soft, level.fx.remains.soft().count());
             if (monster.isRemoved() && removedAt < 0) removedAt = frames;
             float r = monster.rockAngle(), t = twitch(monster);
             rock = Math.max(rock, Math.abs(r));
@@ -136,7 +136,7 @@ class FallenBodyPinsTest {
         level.player.position.set(32, level.player.position.y);
         for (int f = 0; f < WARM_UP; f++) step(level, null, true);
         harness.sounds.clear();
-        level.remainsFx().clear();
+        level.fx.remains.clear();
         mon.find(level).collidedWithActor(true);
         return level;
     }
@@ -175,7 +175,7 @@ class FallenBodyPinsTest {
         Log log = new Log(m);
         for (int f = 0; f < after; f++) step(level, log, true);
         switch (how) {
-            case "sword" -> m.hitBySword(level);
+            case "sword" -> m.hitBySword();
             case "fire" -> m.burnUp();
             default -> m.crumble();
         }
@@ -187,15 +187,15 @@ class FallenBodyPinsTest {
     /** A fireball, a thrown torch or a thrown stone from the left, on the live monster ({@code lying} false) or the body. */
     private String thrown(Mon mon, String what, boolean lying) {
         Level level = lying ? quietlyKilled(mon) : room(mon);
-        if (!lying) { level.player.position.set(32, level.player.position.y); for (int f = 0; f < WARM_UP; f++) step(level, null, true); harness.sounds.clear(); level.remainsFx().clear(); }
+        if (!lying) { level.player.position.set(32, level.player.position.y); for (int f = 0; f < WARM_UP; f++) step(level, null, true); harness.sounds.clear(); level.fx.remains.clear(); }
         FallenEnemy<?> m = mon.find(level);
         Log log = new Log(m);
         if (lying) for (int f = 0; f < SETTLE; f++) step(level, log, true);
         Rectangle box = lying ? m.remainsInto(new Rectangle()) : m.hitboxBoundsInto(new Rectangle());
         float cx = box.x + box.width / 2, low = box.y + box.height - 1;   // the missile's bottom edge just above the floor line
-        if (what.equals("fireball")) level.objects.add(new Fireball(level, box.x - 40, low - Fireball.BODY_SIZE, true));
+        if (what.equals("fireball")) level.objects.add(harness.fireball(level, box.x - 40, low - Fireball.BODY_SIZE, true));
         else {
-            Carryable c = new Carryable(level, what.equals("torch") ? TORCH_ID : STONE_ID, what.equals("torch") ? Carryable.Kind.TORCH : Carryable.Kind.STONE, cx - 6, low - Carryable.BODY_SIZE);
+            Carryable c = harness.carryable(level, what.equals("torch") ? TORCH_ID : STONE_ID, what.equals("torch") ? Carryable.Kind.TORCH : Carryable.Kind.STONE, cx - 6, low - Carryable.BODY_SIZE);
             level.objects.add(c);
             c.release(cx - 6, low - Carryable.BODY_SIZE, true, true);
             c.stepIfJustThrown(STEP);
@@ -246,7 +246,7 @@ class FallenBodyPinsTest {
         Rectangle box = m.remainsInto(new Rectangle());
         Bat bat = new Bat(harness.assets(), harness.game(), box.x - 48, box.y, 16, 16, false, 0, 6);
         bat.setPlayer(level.player);
-        bat.setLevel(level);
+        bat.setRoom(level.ground, level.fx);
         level.objects.add(bat);
         for (int f = 0; f < SETTLE; f++) step(level, log, false);
         return log.line(mon.name(), "passed by a monster after " + settle);
@@ -258,7 +258,7 @@ class FallenBodyPinsTest {
         level.player.position.set(32, level.player.position.y);
         for (int f = 0; f < WARM_UP; f++) step(level, null, true);
         harness.sounds.clear();
-        level.remainsFx().clear();
+        level.fx.remains.clear();
         FallenEnemy<?> m = mon.find(level);
         m.facingRight = right;
         m.collidedWithActor(true);
@@ -329,7 +329,7 @@ class FallenBodyPinsTest {
         for (int f = 0; f < SETTLE; f++) step(level, log, true);
         if (burning) { m.burnUp(); for (int f = 0; f < 5; f++) step(level, log, false); }
         level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
-        level.remainsFx().clear();
+        level.fx.remains.clear();
         FallenEnemy<?> fresh = mon.find(level);
         Log after = new Log(fresh);
         for (int f = 0; f < 200; f++) step(level, after, true);

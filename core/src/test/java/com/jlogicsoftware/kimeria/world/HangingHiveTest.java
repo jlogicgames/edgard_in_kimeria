@@ -109,7 +109,7 @@ class HangingHiveTest {
     private void frame(Level level) { level.update(STEP); pressed.clear(); }
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
     private void run(Level level, float seconds) { settle(level, Math.round(seconds * 60)); }
-    private boolean alive(Level level) { return !level.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
+    private boolean alive(Level level) { return !level.ground.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
     private Rectangle body(Level level) { return level.player.hitboxBounds(); }
 
     private Level room(int index) {

@@ -88,7 +88,7 @@ class CaveSideRoomTest {
             level.enterNextRoom(new Player(h.assets(), h.game(), 0, 0));
             assertEquals(side, level.currentRoomName());
 
-            view.x = level.currentRoomBounds().x;
+            view.x = level.ground.bounds().x;
             int entered = level.wind().gust();
             for (int f = 0; f < FRAMES; f++) {
                 level.update(STEP);

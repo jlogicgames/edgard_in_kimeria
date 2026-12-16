@@ -126,7 +126,7 @@ class EscalatorSurfaceTest {
 
     private void ride(boolean vertical) {
         Level level = harness.room("forest-1", "forest-1-escalators");
-        Escalator lift = level.escalators.stream().filter(e -> e.isVertical == vertical && e.isRunning()).findFirst().orElseThrow();
+        Escalator lift = level.ground.escalators.stream().filter(e -> e.isVertical == vertical && e.isRunning()).findFirst().orElseThrow();
         level.player.position.set(lift.getX() + ON_PLANK_X, lift.getY() - HERO_FRAME);
         level.player.setOnGround(true); // standing on it, as a rider is: the catch-up margin is for a hero who stood (#725)
         float startX = lift.getX(), startY = lift.getY(), travelled = 0;

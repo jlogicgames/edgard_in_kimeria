@@ -27,7 +27,7 @@ D93: seen and heard when the hazard acts, hit or miss); its sound is
 | Need | Class | Notes |
 | --- | --- | --- |
 | A point flying in a straight line from start to end (flame, ember, spark, smoke, dust, falling grit) | `KimeriaParticleSystem` | `spawn(kind, startX, startY, endX, endY, life, size, r, g, b)`; position is `lerp(from, to, t)`, `t = 1 - life/maxLife` |
-| Ballistic drops with gravity that land on a floor and splash | `KimeriaBloodSystem` | `spray(originX, originY, direction, floorY, empowered)` (boss, 32/48 drops) and `sprayLight(...)` (12 drops, a monster killed by the sword, via `Level.mobBlood`); its own arrays, colour and gravity, so it does not fit the lerp model |
+| Ballistic drops with gravity that land on a floor and splash | `KimeriaBloodSystem` | `spray(originX, originY, direction, floorY, empowered)` (boss, 32/48 drops) and `sprayLight(...)` (12 drops, a monster killed by the sword, via `RoomFx.blood.sprayLight`); its own arrays, colour and gravity, so it does not fit the lerp model |
 
 `KimeriaParticleSystem` kinds (the first three multiply alpha by a peak of 0.7):
 
@@ -62,8 +62,8 @@ The false honey fungus's `effects.SporeCloud` (D152) is `KIND_SPARK` sparks plus
 
 ## Recipe for a new emitter
 
-1. **One system per owner**, allocated in the owner's constructor (`Torch` owns one of 96; `Level` owns the blood
-   system of 96 drops and `EnvironmentFx` the dust of 24 and the grit of 32). Never create a system, array or particle per event.
+1. **One system per owner**, allocated in the owner's constructor (`Torch` owns one of 96; `RoomFx`, one per `Level`, owns the
+   blood system of 96 drops and every monster's effect class, `EnvironmentFx` the dust of 24 and the grit of 32). Never create a system, array or particle per event.
 2. **Capacity from a measured peak plus headroom.** Add a capacity test that records the maximum live count over many
    seeds and frame rates (`TorchParticleCapacityTest`, `KimeriaBloodSystemCapacityTest`). A full pool drops the oldest
    particle silently, so an undersized capacity is invisible without that test.
@@ -76,7 +76,7 @@ The false honey fungus's `effects.SporeCloud` (D152) is `KIND_SPARK` sparks plus
 6. **World Y grows downward**: a rising particle has an end Y smaller than its start Y; a floor is the largest Y a
    drop may reach. Name the direction before writing the sign.
 7. **Pause by not updating** (no state changes while the game is paused). **Clear with the room**
-   (`clear()` on room change, restore or switch-off, as `Torch.restoreState` and `Level` do) so nothing carries over.
+   (`clear()` on room change, restore or switch-off, as `Torch.restore` and `RoomFx` do) so nothing carries over.
 
 ## A monster's, a body's or a weapon's effect class
 
