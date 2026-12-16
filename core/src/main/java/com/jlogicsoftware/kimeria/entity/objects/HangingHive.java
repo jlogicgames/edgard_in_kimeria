@@ -132,12 +132,7 @@ public class HangingHive extends Entity implements LethalHazard {
     /** A moving or switchable solid in the band would change where the stingers stop: the load fails with it named. */
     public static String movingSolidProblem(TiledObject o, Iterable<TiledObject> spawn, float floor) {
         float mouth = o.y + MOUTH_OFFSET, left = o.x + (WIDTH - BAND_WIDTH) / TWO;
-        for (TiledObject m : spawn) {
-            if (!("Actionable".equals(m.type) || "Escalator".equals(m.type) || "FallingPlatform".equals(m.type))) continue;
-            if (m.x < left + BAND_WIDTH && m.x + m.width > left && m.y < floor && m.y + m.height > mouth)
-                return "a moving or switchable " + m.type + " [" + m.id + "] stands in its stinger band";
-        }
-        return null;
+        return RhythmProps.movingSolid(spawn, left, left + BAND_WIDTH, mouth, floor, "its stinger band");
     }
 
     /**
@@ -171,10 +166,7 @@ public class HangingHive extends Entity implements LethalHazard {
     public float warningSeconds() { return warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS); }
 
     /** Position in the cycle, in [0, period). */
-    public float cycleTime() {
-        float c = (elapsed + phase) % period;
-        return c < 0f ? c + period : c;
-    }
+    public float cycleTime() { return RhythmProps.cycle(elapsed, phase, period); }
 
     /** The phase now; a knocked hive is calm for good. */
     public Phase currentPhase() { return knocked ? Phase.CALM : phaseAt(cycleTime()); }

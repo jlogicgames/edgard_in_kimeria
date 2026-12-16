@@ -823,9 +823,9 @@ def snail_parts(root, x, y, w, h, props):
 
 DEADFALL_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/DeadfallTrap.java'
 MAGPIE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/Magpie.java'
-MAGPIE_BOUGH_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/MagpieBough.java'
+MAGPIE_BOUGH_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/PerchBough.java'  # both boughs' shared constants
 OWL_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/Owl.java'
-OWL_BOUGH_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/OwlBough.java'
+OWL_BOUGH_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/PerchBough.java'
 MAGPIE_COLUMN_STEP = 16  # px between measured cone landings along the floor in its sight
 
 

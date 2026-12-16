@@ -160,10 +160,7 @@ public class Bramble extends Entity implements LethalHazard {
     private float retractStart() { return period - RETRACT_SECONDS; }
 
     /** Position in the cycle, in [0, period). */
-    public float cycleTime() {
-        float c = (elapsed + phase) % period;
-        return c < 0f ? c + period : c;
-    }
+    public float cycleTime() { return RhythmProps.cycle(elapsed, phase, period); }
 
     public Phase currentPhase() { return phaseAt(cycleTime()); }
 
