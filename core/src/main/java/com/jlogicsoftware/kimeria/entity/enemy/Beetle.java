@@ -28,8 +28,8 @@ import java.util.Map;
  * ({@link SpriteSheets#MONSTER_BEETLE}). World Y grows downward: the floor line is the body's bottom edge.
  *
  * <p>Killed quietly (a fireball or a stone), it leaves its body (D101, {@link Remains}): the {@code dead} frame flips over, then
- * cross-fades into the body sheet, the same frame in the same live palette since D117 ({@link SpriteSheets#MONSTER_BEETLE_BODY}). The body rocks on its shell
- * when anyone comes near (a damped swing of the same frame about the bottom of the shell); a stomp bounces the hero off and
+ * cross-fades into the body sheet, the same frame in the same live palette since D117 ({@link SpriteSheets#MONSTER_BEETLE_BODY}). The body sways on its shell
+ * when anyone comes near ({@link com.jlogicsoftware.kimeria.entity.Sway}, D291); a stomp bounces the hero off and
  * crumbles it, as the sword does; a fireball or a thrown torch burns it and flies on; a stone flies through it (D119). A burst leaves nothing. The body is told from the
  * live beetle by its pose: it lies on its back (D101).
  */
@@ -70,10 +70,10 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     public static final float SPECKS_START = 50, SPECKS_END = 150;
     /** The death's body flips over in a small hop this high and this long (the poof is {@link #POOF_DELAY} after the hit, look check 2026-11-18). */
     private static final float FLIP_LIFT = 4, FLIP_SECONDS = .2f;
-    /** A push: the swing's first peak, in degrees, for a hero passing (the shared {@link RemainsSwing}). */
-    public static final float KICK_DEGREES = RemainsSwing.KICK_DEGREES;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom row of the upturned shell. */
     private static final float PIVOT_X = 11;
+    /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
+    private static final float[] CORNERS = {-8, 4, -5, 1, -3, 0, 3, 0, 11, 3};
 
     static final String NOTICE_SOUND = "beetle_notice", WINDUP_SOUND = "beetle_windup", WINDUP_LONG_SOUND = "beetle_windup_long",
         POP_SOUND = "beetle_pop", DEATH_SOUND = "bounce";
@@ -325,7 +325,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
      * tint of the burn and the batch colour put back are {@link BodyEnemy#renderBody}'s. Nothing allocates.
      */
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     /**
      * The load-time checks (D100): the range plus 40 px either side inside the room, on a floor without gaps under the body's

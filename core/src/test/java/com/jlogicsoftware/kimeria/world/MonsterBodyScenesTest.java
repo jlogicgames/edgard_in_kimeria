@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * in its lunge, a monster put back after the hero left); here each is staged through the real {@code Level}, frame by frame.
  * <p>
  * Each scene is a line of {@code src/test/resources/baseline/monster-bodies.txt}: the monster, the scene, the frame the monster was removed on
- * (or {@code never}), its last state, the box's last place, the largest rock (a twitch for the wolf), the hero's slowest vertical speed after the
+ * (or {@code never}), its last state, the box's last place, the largest rock (0 for the wolf, whose body nobody moves, D291), the hero's slowest vertical speed after the
  * scene's first frame (a bounce is negative) and a hash of every frame (state, place, rock, removed, hero speed). A difference names the lines
  * that moved. To rewrite the file on purpose, run the test with the environment variable {@code KIMERIA_BODIES_UPDATE=1}.
  */
@@ -135,7 +135,7 @@ class MonsterBodyScenesTest {
         if (m instanceof Magpie b) return b.rockAngle();
         if (m instanceof FlyingBeetle b) return b.rockAngle();
         if (m instanceof Spider b) return b.rockAngle();
-        return ((Wolf) m).twitch();
+        return ((Wolf) m).rockAngle();
     }
 
     private static long mix(long v) {
@@ -225,7 +225,7 @@ class MonsterBodyScenesTest {
 
     /**
      * The hero beside the body, from outside: he walks up to it (a push on arrival), stands by it, and walks away (a push on leaving). Before
-     * it has settled ({@code settle} 0) all of it happens while it still falls, when nothing may rock it in the air; or on one lying.
+     * it has settled ({@code settle} 0) all of it happens while it still falls, which rocks it too (D291); or on one lying.
      */
     private String heroBeside(Mon mon, int settle) {
         Level level = quietlyKilled(mon);

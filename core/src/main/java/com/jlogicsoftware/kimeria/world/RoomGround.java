@@ -23,6 +23,8 @@ public final class RoomGround {
     private static final float CARRYABLE_SEARCH_STEP = 1f;
     /** How far above the hero's feet a block's top may sit and still be the floor under him: rounding only. */
     private static final float FLOOR_SLACK = .5f;
+    /** What a floor can be made of: blocks, lifts, falling platforms. */
+    private static final int FLOOR_KINDS = 3;
     /** How thick the invisible ceiling is: far more than one frame of jump travel, so nothing tunnels through. */
     private static final float CEILING_THICKNESS = 64f;
 
@@ -102,6 +104,46 @@ public final class RoomGround {
         for (int i = 0; i < escalators.size(); i++) surface = higherTop(escalators.get(i), x, fromY, toY, surface);
         for (int i = 0; i < fallingPlatforms.size(); i++) if (!fallingPlatforms.get(i).hasDropped()) surface = higherTop(fallingPlatforms.get(i), x, fromY, toY, surface);
         return surface;
+    }
+
+    /**
+     * The floor at the line {@code floor} under a box from {@code left} to {@code right}, with all that joins it on either side, written into {@code out} as x and
+     * width; false when there is none. A wall standing on the line counts, a lift or a platform under way does not. For a body that has just landed or
+     * been pushed ({@code RemainsEnemy}), not for every frame; no allocation.
+     */
+    public boolean floorInto(float floor, float left, float right, Rectangle out) {
+        boolean found = false, grown = true;
+        float from = left, to = right;
+        while (grown) {
+            grown = false;
+            for (int kind = 0; kind < FLOOR_KINDS; kind++) {
+                int count = kind == 0 ? collisionBlocks.size() : kind == 1 ? escalators.size() : fallingPlatforms.size();
+                for (int i = 0; i < count; i++) {
+                    Entity box = kind == 0 ? collisionBlocks.get(i) : kind == 1 ? escalators.get(i) : fallingPlatforms.get(i);
+                    if (!holdsAt(box, floor)) continue;
+                    float boxLeft = box.getX(), boxRight = boxLeft + box.getWidth();
+                    if (!found) {
+                        if (boxRight <= left || boxLeft >= right) continue;
+                        found = grown = true;
+                        from = boxLeft;
+                        to = boxRight;
+                    } else if (boxLeft <= to + FLOOR_SLACK && boxRight >= from - FLOOR_SLACK || boxLeft < right && boxRight > left) {
+                        if (boxLeft < from) { from = boxLeft; grown = true; }
+                        if (boxRight > to) { to = boxRight; grown = true; }
+                    }
+                }
+            }
+        }
+        out.set(from, floor, to - from, 0);
+        return found;
+    }
+
+    private static boolean holdsAt(Entity box, float floor) {
+        boolean top = Math.abs(box.getY() - floor) <= FLOOR_SLACK;
+        if (box instanceof Escalator lift) return top && lift.isActive() && !lift.isRunning();
+        if (box instanceof FallingPlatform platform) return top && !platform.hasDropped();
+        CollisionBlock block = (CollisionBlock) box;
+        return block.isActive() && (top || !block.isPlatform() && block.getY() < floor && block.getY() + block.getHeight() > floor + FLOOR_SLACK);
     }
 
     private static float higherTop(Entity box, float x, float fromY, float toY, float best) {

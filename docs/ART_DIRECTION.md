@@ -1093,8 +1093,8 @@ depends on it.
   sprite: frame 0 at rest; when the hero's body box overlaps the bush's **visible body** (the rectangle
   inset by 3 px left, 2 px right and 6 px top, the opaque pixels of `decor-bush.png`; no widened zone, so
   it never moves before the hero touches it; the feel fix of 2026-11-13, D64) **and** the
-  hero moves horizontally, it plays the brush-past frames once at 10 fps and returns to frame 0. It
-  restarts only when finished, so it cannot flicker. The brush direction comes from the hero's heading by
+  hero moves horizontally, it plays the three brush-past frames once, 0.25 s each, 0.75 s in all (the author, 2026-12-15, D291; 10 fps before), and returns to
+  frame 0. It is never turned: a bush is too wide for that. It ignores a passer while it plays, so it cannot flicker. The brush direction comes from the hero's heading by
   drawing the sheet mirrored (negative width), so no second set of frames is needed. Timing depends only
   on hero position and `dt`, never on a random value.
 - **One kind in #239: `decor-bush`.** One horizontal strip `assets/images/objects/decor-bush.png`, source
@@ -1110,7 +1110,7 @@ depends on it.
   carry ferns, grass and reeds (D108), the floor decor carries mushrooms and sticks (D177), and a shrub would be a small bush. The kinds
   built beyond the bush and the look-alike are the flowers, below.
 - **Flowers (`decor-flowers`, `decor-flower-one`, `decor-flower-tall`, `decor-flower-two`; D202, #833, #840).** A harmless decoy in four
-  kinds, all **active** `Decor` kinds like the bush, four frames each (`idle`, `brush1`, `brush2`, `settle`), sheets
+  kinds, all **active** `Decor` kinds like the bush, four frames each (`idle`, `brush1`, `brush2`, `settle`; the game draws `idle` only since D291), sheets
   `assets/images/objects/decor-<kind>.png`, sources `art/objects/decor/<kind>.grid` (`flowers.grid` for the clump), previews
   `docs/references/forest-traps/decor-flowers-preview.png` (the clump) and `decor-flower-variants-preview.png` (the three variants):
 
@@ -1121,8 +1121,10 @@ depends on it.
 | `flower-tall` | 12×24 | one taller flower on a long stem | 1/0/1 |
 | `flower-two` | 16×16 | two flowers | 0/0/1 |
 
-  The insets are per kind, measured on the sheets (the bush keeps 3/2/6). A flower plays its brush-past frames when the hero walks through
-  it (the sway is 1 to 2 px), with the bush's rules (D64: restart only when finished, lean with the hero, timing from position and `dt`).
+  The insets are per kind, measured on the sheets (the bush keeps 3/2/6). A flower **sways** when an actor walks through
+  it ([D291](DECISIONS.md#d291-bodies-and-flowers-sway-so-that-the-player-sees-it-1055-2026-12-16-amends-d64-d101-d119-d202)), one push per arrival the way the actor moves, in the swing of the bodies (`entity.Sway`): `flower-one` and `flower-tall` turn about the
+  foot of the stem (first peak 24.9 degrees, 6.3 and 9.7 px at the top), the clump and `flower-two` take 0.6 of it (15.0 degrees, 4.1 and 3.9 px) and lean row by
+  row about the floor line, because their feet stand too wide to turn without sinking. At rest again after 3.5 and 3.2 s.
   It **never glows or pulses** at rest: the honey fungi glow (D63), the flowers keep still, and that stillness is what tells them
   apart up close. Look (all four kinds, the palette and the light of the clump): round open blossoms with petals and a centre on thin
   leaf-green stems with small leaves, in the honey and bone of the honey fungus (`e2b25a`, `c08a4c`, `efe6c4`, `a89c78`; centre `4a2e1c`;
@@ -1671,7 +1673,7 @@ The body is an authored sprite; every effect is a particle on `KimeriaParticleSy
   die (D108: along its range, on its floor): outline 0.167 to 0.176, body 0.163 to 0.176, p90 chroma 0.050 (decor: at most 0.20, 0.08 to
   0.20, 0.10). Before, a dim plum `4a1842` to `66325c` measured on every floor top. Before, grey-olive `4f5452` to `7b786a`: outline 0.083 to 0.156 and body 0.104 to 0.178 over
   the flat `2c3f66`, outline 0.445 and body to 0.454 over forest-1's layers. Left as it is, the active
-  `dead` frame fits neither tier (outline 0.217 to 0.379, ink down to L 0.146). It rocks about the bottom of the shell, which is
+  `dead` frame fits neither tier (outline 0.217 to 0.379, ink down to L 0.146). It sways, rolling on the low corner of the shell (D291), which is
   reactive, like the bush's brush, not an idle loop.
   - **Crumble** (the sword or a stomp, D119; `RemainsFx` since #328, with the beetle's `BeetleFx.SHELL_CHIPS`): 16 chips (`KIND_GRIT`, 1 to 2.5 px) from inside the body to the floor in the body's
     indigos `16142e`, `0f0d23`, `1a1832` and `1e1c34` (plums, and browns and green-bronze before #236), and 5 dust puffs.
@@ -1714,7 +1716,7 @@ needs only: nothing was copied or exported.
   outline 0.038 to 0.181, body 0.097 to 0.177, p90 chroma 0.055 (decor: at most 0.20). A cool plum cannot clear the blue night forest
   behind the forest-1 ledges by 0.08; the warm umber does. Before, a dim plum `4a1842` to `66325c`. Before, plum-grey `58505a` to `7c7676`: outline 0.075 to
   0.184 and body 0.110 to 0.174 over the flat `2c3f66`, outline 0.474 and body to 0.459 over forest-1's layers. The pose differs from its closest live frame (`recover`)
-  in 48.3 % of the silhouette (`RemainsTest`, floor 25 %). It rocks about the bottom of its belly (`RemainsSwing`); its crumble chips
+  in 48.3 % of the silhouette (`RemainsTest`, floor 25 %). It sways on the low corner of its belly (D291); its crumble chips
   are the body's umbers `270b00`, `2a1103`, `2f1202` and `341b0c` (`SpiderFx.SPIDER_CHIPS`; plums, and plum and leg tans before #236).
 - **Cost:** `SpiderFx` pools of 64 and 112 (104 before D172) from measured peaks of 50 and 84 (`SpiderFxTest`: three spiders winding up at the assist's
   0.5 s, leaping and biting while three others die); 0.0 B/frame through the real level.
@@ -1782,7 +1784,7 @@ author's request).** The body and the gob are authored sprites; every effect is 
   can die (D108: along its range, on its floor): outline 0.043 to 0.181, body 0.099 to 0.173, p90 chroma 0.055 (decor: at most 0.20).
   Before, a dim plum `4a1842` to `66325c`. Before, grey-brown `4c403c` to `988a7a`: outline 0.091 to 0.157 and body 0.100 to 0.181 over the
   flat `2c3f66`, outline 0.432 and body to 0.441 over forest-1's layers. The pose differs from its closest live frame (`draw`) in
-  49.3 % of the silhouette (`RemainsTest`, floor 25 %). It rocks about the bottom of its shell (`RemainsSwing`); its crumble
+  49.3 % of the silhouette (`RemainsTest`, floor 25 %). It sways on the low corner of its shell (D291); its crumble
   chips are the body's umbers (`SnailFx.SNAIL_CHIPS`; plums, and shell browns, cream and foot before #236), the death's chips the live shell
   and foot.
 - **Cost:** `SnailFx` pools of 64 and 112 from measured peaks of 51 and 84 (`SnailFxTest`: three snails winding up at the
@@ -1903,8 +1905,8 @@ not game art); the exporter's contact sheets are `monster-wolf-preview.png` and 
   can die (along its range, widened by the lunge's reach over floor up to the first solid, #594, as the body slides on when it is killed in the lunge): outline
   0.068 to 0.184, body 0.101 to 0.185, p90 chroma 0.055 (decor: at most 0.20; 0.20 to 0.204 only where the 48 px body overhangs a
   lit block beside the snail's narrow range at forest-1 x 1576, where no wolf can lie). The pose differs from its closest live frame (`bay`),
-  either way round, in 52.5 % of the silhouette (`RemainsTest`, floor 25 %); `bay` differs from `alert` in 50.1 %. It twitches
-  (a 1 px shudder for 0.3 s) when the hero comes within 6 px and never rocks; its crumble chips are the body's four umbers
+  either way round, in 52.5 % of the silhouette (`RemainsTest`, floor 25 %); `bay` differs from `alert` in 50.1 %. Nobody
+  passing moves it (D291; until then a 1 px twitch for 0.3 s); its crumble chips are the body's four umbers
   (`WolfFx.WOLF_CHIPS`).
 - **Cost:** `WolfFx` pools of 64 and 72 from measured peaks of 50 and 55 (`WolfFxTest`: three wolves braking and winding up at the
   assist's 0.75 s, then biting, while three others die); 0.2 to 0.6 B/frame through the real level before the floor re-check, 0.0 in one run after it

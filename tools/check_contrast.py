@@ -206,7 +206,7 @@ TOP_LIFT = {'Escalator': java_int(ESCALATOR_JAVA, 'SURFACE_ROW'), 'FallingStone:
 SPRITES = {
     'Decor:bush': ('decor', 'objects/decor-bush.png', (0, 0, 32, 24), 4, 'floor', FULL),  # brush frames are seen too (D64)
     # #833 (D202): the flower decoy is a deliberate look-alike of an active mushroom (bright, honey and bone), so it is measured in the
-    # active tier on purpose (outline >= ACTIVE_OUTLINE_MIN), not the decor tier a bush is in; all four frames, as the brush shows them.
+    # active tier on purpose (outline >= ACTIVE_OUTLINE_MIN), not the decor tier a bush is in; all four frames of the sheet (the game draws the first and sways it, D291).
     'Decor:flowers': ('active', 'objects/decor-flowers.png', (0, 0, 24, 16), 4, 'floor', FULL),
     # #840 (D202 update): the three single-flower kinds, measured exactly like the clump (active tier, all four frames).
     'Decor:flower-one': ('active', 'objects/decor-flower-one.png', (0, 0, 12, 16), 4, 'floor', FULL),

@@ -32,7 +32,7 @@ import java.util.Map;
  * killed during its wind-up fires nothing.
  *
  * <p>The sword, a fireball, a thrown stone or torch and a stomp kill the snail in any state; it leaves its body (D101,
- * {@link Remains}): the empty shell on its back, which keeps its live palette (D117), rocks when anyone passes, is
+ * {@link Remains}): the empty shell on its back, which keeps its live palette (D117), sways when anyone passes (D291), is
  * crumbled by the sword or a stomp and burnt by a fireball or a torch; a stone flies through it (D119). The shell blocks nothing. Its effects are
  * {@link com.jlogicsoftware.kimeria.effects.SnailFx}; its sprite is one strip ({@link SpriteSheets#MONSTER_SNAIL}). World Y grows
  * downward: the floor line is the body's bottom edge, and the gob flies {@link #GOB_HEIGHT} px above it (a smaller Y).
@@ -99,6 +99,8 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom of the upturned shell. */
     private static final float PIVOT_X = 12;
+    /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
+    private static final float[] CORNERS = {-6, 2, -5, 1, -3, 0, 2, 0, 4, 1, 5, 2};
     private static final float BODY_CENTRE_ABOVE_FLOOR = 6;
 
     static final String NOTICE_SOUND = "snail_notice", WINDUP_SOUND = "snail_windup", WINDUP_LONG_SOUND = "snail_windup_long",
@@ -485,7 +487,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     }
 
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- load-time checks (D106) -----------------------------------------------------------------------------------
 

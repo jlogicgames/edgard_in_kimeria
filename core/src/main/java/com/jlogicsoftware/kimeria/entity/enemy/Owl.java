@@ -37,7 +37,7 @@ import java.util.Map;
  *
  * <p>Touching the bird is harmless. A fireball, a thrown stone or torch and the sword (when the blade reaches it, so also in the dive)
  * kill it in any state; a stomp never does (the hero bounces, as off the wolf). Killed, it falls to the floor below and lies there, one
- * wing spread, eyes shut, as its body (D101, {@link Remains}), which keeps its live palette (D117), rocks when anyone passes, is crumbled
+ * wing spread, eyes shut, as its body (D101, {@link Remains}), which keeps its live palette (D117), sways when anyone passes (D291), is crumbled
  * by the sword or a stomp and burnt by a fireball or a torch; a stone flies through it (D119). Its effects are {@link OwlFx}; its
  * sprites are one strip ({@link SpriteSheets#MONSTER_OWL}). World Y grows downward: the floor line is the body's bottom edge.
  */
@@ -75,6 +75,8 @@ public class Owl extends BodyEnemy<Owl.State> {
 
     /** The pivot, in the 32x32 frame facing right: the middle of the bottom of the lying body. */
     private static final float PIVOT_X = LYING_X + LYING_WIDTH / 2f;
+    /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
+    private static final float[] CORNERS = {-14, 3, -8, 0, -3, 0, 0, 1, 2, 1, 4, 0, 10, 0, 16, 2};
     private static final float BODY_CENTRE_ABOVE_FLOOR = 12;
 
     /** The load check: the floor under the perch lies at least this far below the bird's feet line, for its body to fall on. */
@@ -314,12 +316,10 @@ public class Owl extends BodyEnemy<Owl.State> {
     @Override
     protected void drawPoof() { fx.owl.poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR); }
 
-    @Override public boolean isRemains() { return current == State.DEAD && landed && !isRemoved(); }
+    @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
     @Override protected float fadeClock() { return landed ? landClock : 0; }
-    /** Nothing about the body answers until the bird has landed: no clock, no stomp, no rock. */
-    @Override protected boolean answers() { return landed; }
 
-    /** The bird falls from where it was to the floor below and lies there; the body is Remains once it has landed. */
+    /** The bird falls from where it was to the floor below and lies there: a body from the kill on, reached in its standing box until it lands. */
     @Override
     protected void settle(float dt) {
         super.settle(dt);
@@ -376,7 +376,7 @@ public class Owl extends BodyEnemy<Owl.State> {
     }
 
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, 0); }
 
     // ---- load-time checks (D250) ---------------------------------------------------------------------------------------------
 

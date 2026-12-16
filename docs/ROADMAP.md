@@ -172,7 +172,7 @@ and the spider ([#328](https://github.com/jlogicgames/edgard_in_kimeria/issues/3
 which moved the crumble and burn into the shared `RemainsFx`) and the snail ([#329](https://github.com/jlogicgames/edgard_in_kimeria/issues/329),
 [D106](DECISIONS.md#d106-the-forest-snail-it-looks-ahead-holds-a-line-and-spits-a-slow-gob-cross-its-ground-in-the-reload-329-240-398),
 the first ranged monster: it looks ahead and spits a slow gob that every weapon breaks), the wolf ([#331](https://github.com/jlogicgames/edgard_in_kimeria/issues/331),
-[D115](DECISIONS.md#d115-the-forest-wolf-it-sees-far-outruns-the-hero-and-lunges-along-a-line-jump-it-then-strike-331-240-398), whose body twitches instead of rocking) and the flying beetle
+[D115](DECISIONS.md#d115-the-forest-wolf-it-sees-far-outruns-the-hero-and-lunges-along-a-line-jump-it-then-strike-331-240-398), whose body lies still whoever passes, D291) and the flying beetle
 ([#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330), [D145](DECISIONS.md#d145-the-forest-flying-beetle-it-hovers-hears-draws-its-dive-and-bursts-on-the-spot-where-the-hero-stood-330-240-398), which falls when it is killed in the air), then the bat, the red mob and the yellow mob ([#478](https://github.com/jlogicgames/edgard_in_kimeria/issues/478), built 2026-11-27).
 The mosquito swarm ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645), [D151](DECISIONS.md#d151-the-forest-mosquito-swarm-it-flies-like-the-bat-the-sword-only-scatters-it-and-a-stomp-kills-the-hero-645-240)) is the first monster the sword cannot kill; it leaves no body.
 

@@ -1141,7 +1141,7 @@ class ShippedArtTest(unittest.TestCase):
             key = f'Decor:{kind}'
             with self.subTest(kind):
                 self.assertEqual('active', gate.SPRITES[key][SPRITE_TIER])
-                self.assertEqual(BRUSH_FRAMES, gate.SPRITES[key][SPRITE_FRAME_COUNT])  # all four frames, as the brush shows them
+                self.assertEqual(BRUSH_FRAMES, gate.SPRITES[key][SPRITE_FRAME_COUNT])  # all four frames of the sheet
                 self.assertEqual(gate.SPRITES[key], gate.SPRITES[key + '-mirror'])  # a mirrored placement is measured as drawn
                 self.assertEqual(expected, {in_room(roots, name, x) for name, k, x, *_ in self.shipped if k == key})
 

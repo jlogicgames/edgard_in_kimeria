@@ -194,11 +194,11 @@ A routed wolf leaps only steps of 16 px and gaps of 48 px, checked at load, and 
 A monster killed without bursting leaves its body (`Remains`; the mosquito swarm leaves none, D151): its pose must differ from every live frame (the readability
 rule, not the palette), and it keeps its live palette, ink and moon rim (D117): no recolour, tint or halo, measured as active.
 Monsters and bodies take the moon rim on top edges only (D176, as the hero): never a pale outline round the figure. It is harmless, blocks nothing and counts
-as defeated; it rocks (and decor bushes sway) when any actor passes, not only the hero; only the sword and a stomp (with the normal
+as defeated; it sways when any actor passes, not only the hero, and answers everything while it still falls (D291): one swing, `entity.Sway`, shared with the flowers (first peak 25 degrees, 3.5 s); the wolf's body lies still, the two mobs' twitch 1 px, the bush plays its three frames (0.75 s). Only the sword and a stomp (with the normal
 bounce) crumble it and a fireball or a thrown torch burns it (both fly on, never stopped or spent), while a stone and every other thrown object fly straight through it (D119). A burst or blast leaves nothing; a reset or a passed room leaves no
 body; the swing that kills a monster does not crumble its body. Crumble and burn go through the shared `RemainsFx`. Add every
 new `Remains` class to `RemainsTest`, which fails on an unlisted one. A monster with its own death pose extends `BodyEnemy` (#977), which adds the poof and the fade to `RemainsEnemy`, which holds the fall, stomp,
-rock, crumble and burn once (the bat and the mobs, `FallenEnemy`, share it); never copy that machine into a new monster, and give a real difference as a hook of the monster.
+sway, crumble and burn once (the bat and the mobs, `FallenEnemy`, share it); never copy that machine into a new monster, and give a real difference as a hook of the monster.
 
 ## Player-facing text
 

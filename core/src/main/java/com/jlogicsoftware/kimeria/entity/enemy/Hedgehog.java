@@ -32,7 +32,7 @@ import java.util.Map;
  * usual bounce) kill it. Fireball, a thrown stone or torch kill it in every state, at a price, never needed.
  *
  * <p>The sword, a fireball, a thrown stone or torch and a stomp leave its body (D101, {@link Remains}): on its back, spines down,
- * four paws up, in its live palette (D117); it rocks when anyone passes, is crumbled by the sword or a stomp and burnt by a fireball
+ * four paws up, in its live palette (D117); it sways when anyone passes (D291), is crumbled by the sword or a stomp and burnt by a fireball
  * or a torch; a stone flies through it (D119). Its effects are {@link com.jlogicsoftware.kimeria.effects.HedgehogFx}; its sprite
  * is one strip ({@link SpriteSheets#MONSTER_HEDGEHOG}). World Y grows downward: the floor line is the body's bottom edge.
  */
@@ -74,6 +74,8 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom of the body on its back. */
     private static final float PIVOT_X = 12;
+    /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
+    private static final float[] CORNERS = {-12, 2, -11, 1, -9, 0, 5, 0, 12, 2};
     private static final float BODY_CENTRE_ABOVE_FLOOR = 6;
     private static final int NO_SWING = -1;
     /** The load check walks the range in whole steps; this much float slack keeps its far end in. */
@@ -311,7 +313,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     }
 
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- load-time checks (D221) -----------------------------------------------------------------------------------
 

@@ -125,13 +125,14 @@ class MonsterPinsTest {
         m.facingRight = right;
         m.collidedWithActor(true);
         Set<String> seen = new TreeSet<>();
+        boolean bird = m instanceof Owl || m instanceof Magpie;   // they die in the air and lie once they are down
         int landed = -1;
         for (int f = 1; f <= BODY; f++) {
             Rectangle box = m.hitboxBoundsInto(new Rectangle());
             if (f >= 70 && f < 110) { level.player.position.set(box.x + box.width / 2 - 80 + 4 * (f - 70) - HeroBody.CENTRE, box.y + box.height - 48); level.player.velocity.set(120, 0); }
             else { level.player.position.set(32, level.player.position.y); level.player.velocity.setZero(); }
             frame(level, m, seen);
-            if (landed < 0 && ((Remains) m).isRemains()) landed = f;
+            if (landed < 0 && ((Remains) m).isRemains() && (m.isOnGround() || !bird)) landed = f;
             if (burnAt > 0 && landed >= 0 && f == landed + burnAt && !m.isRemoved()) ((Remains) m).burnUp();
         }
         return line(mon.name() + " body facing " + (right ? "right" : "left") + (burnAt == 0 ? " lying" : " burnt " + burnAt + " frames after it lay"), m, seen, BODY, log);

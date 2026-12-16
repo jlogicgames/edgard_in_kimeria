@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
+import com.jlogicsoftware.kimeria.testsupport.DrawLog;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -619,23 +620,26 @@ class WolfTest {
         assertEquals(FLOOR, w.floorY(), .5f, "over the floor");
     }
 
-    @Test void aKilledWolfsBodyIsHarmlessTwitchesWhenTheHeroComesNearAndNeverRocks() {
+    @Test void aKilledWolfsBodyIsHarmlessAndLiesStillWhoeverPasses() {
         Level level = level();
         Wolf w = wolf(level);
         w.collidedWithActor(true);
         settle(level, SECOND);
         assertTrue(w.isRemains());
-        assertEquals(0, w.twitch(), 0f, "at rest");
+        DrawLog log = new DrawLog();
+        w.render(log);
+        List<String> lying = List.copyOf(log.frame());
         Rectangle body = w.hitboxBounds();
         place(level, body.x - 3 - 6 + 11);   // the hero's body 3 px from its box: within the 6 px
-        float max = 0;
-        for (int f = 0; f < 30; f++) { level.player.velocity().setZero(); frame(level); max = Math.max(max, Math.abs(w.twitch())); }
-        assertEquals(1f, max, 0f, "a 1 px shudder");
+        for (int f = 0; f < 60; f++) {
+            level.player.velocity().set(f < 30 ? 120 : 0, 0);
+            frame(level);
+            log.clear();
+            w.render(log);
+            assertEquals(0, w.rockAngle(), 0f, "it does not sway");
+            assertEquals(lying, log.frame(), "a soft, heavy body: drawn exactly as it lay (D291)");
+        }
         assertTrue(alive(level), "harmless");
-        float x = w.position.x;
-        settle(level, 30);
-        assertEquals(0, w.twitch(), 0f, "it stops after 0.3 s");
-        assertEquals(x, w.position.x, .001f, "and it stays where it lay");
     }
 
     // ---- refuge, bay, give-up ----------------------------------------------------------------------------------------------

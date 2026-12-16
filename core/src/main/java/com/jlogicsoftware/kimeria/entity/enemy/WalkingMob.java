@@ -54,7 +54,7 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
     protected WalkingMob(Assets assets, GameContext game, String spriteName, float x, float y, float w, float h,
                          float offNeg, float offPos, Class<S> stateType, S deathState, Hitbox bodyBox, float[][] chips,
                          S idleState, S runState, S walkState, S noticeState, float runStep, String noticeSound) {
-        super(assets, game, spriteName, x, y, w, h, offNeg, offPos, stateType, deathState, bodyBox, chips, true);
+        super(assets, game, spriteName, x, y, w, h, offNeg, offPos, stateType, deathState, bodyBox, chips);
         this.idleState = idleState;
         this.runState = runState;
         this.walkState = walkState;
