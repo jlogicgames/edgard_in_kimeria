@@ -1639,6 +1639,11 @@ choice after a capture: a tiny authored leaf stays the fallback). `effects.LeafF
 The body is an authored sprite; every effect is a particle on `KimeriaParticleSystem` (`effects.BeetleFx`, one per `Level`). pixelfx's
 `explosions/grenade`, `explosions/small-explosion`, `ui/exclamation` and `spawn/poof` named the needs only: nothing was copied or exported.
 
+**Which body moves (D291).** A body rocks only if it lies on something hard and round (a shell, a wing case, stiff spines, a
+curled chitin belly), and then rolls on the low corner of that side: the beetle, flying beetle, snail, hedgehog and spider. A
+soft body lies still when somebody passes, never turned, shaken or nudged: the wolf, owl, magpie, bat and both mobs. Decide
+it with the lying pose.
+
 - **Sheet** `assets/images/objects/monster-beetle.png`, ten 24×16 frames in one strip, drawn in `art/objects/monster/beetle.grid` and
   exported by `tools/forest_trap_sprites.py monster:beetle` (layout `MONSTER_SHEETS` in `tools/sprite_layouts.py`) with the moon rim:
   `crawl1`, `crawl2` (patrol and chase), `look`, `wiggle`, `crouch`, `air` (the notice: head up, antennae wiggle, a hop; `air` is drawn
@@ -1905,7 +1910,7 @@ not game art); the exporter's contact sheets are `monster-wolf-preview.png` and 
   can die (along its range, widened by the lunge's reach over floor up to the first solid, #594, as the body slides on when it is killed in the lunge): outline
   0.068 to 0.184, body 0.101 to 0.185, p90 chroma 0.055 (decor: at most 0.20; 0.20 to 0.204 only where the 48 px body overhangs a
   lit block beside the snail's narrow range at forest-1 x 1576, where no wolf can lie). The pose differs from its closest live frame (`bay`),
-  either way round, in 52.5 % of the silhouette (`RemainsTest`, floor 25 %); `bay` differs from `alert` in 50.1 %. Nobody
+  either way round, in 52.5 % of the silhouette (`RemainsTest`, floor 25 %); `bay` differs from `alert` in 50.1 %. Soft: nobody
   passing moves it (D291; until then a 1 px twitch for 0.3 s); its crumble chips are the body's four umbers
   (`WolfFx.WOLF_CHIPS`).
 - **Cost:** `WolfFx` pools of 64 and 72 from measured peaks of 50 and 55 (`WolfFxTest`: three wolves braking and winding up at the

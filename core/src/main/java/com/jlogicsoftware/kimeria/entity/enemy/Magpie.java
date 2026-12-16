@@ -45,7 +45,7 @@ import java.util.Map;
  *
  * <p>Touching the bird is harmless. A stomp (from a ledge above the bough), a fireball, a thrown stone or torch and the sword (from a
  * ledge) kill it in any state; it falls to the floor below and lies there with its wings open as its body (D101, {@link Remains}),
- * which keeps its live palette (D117), sways when anyone passes (D291), is crumbled by the sword or a stomp and burnt by a fireball or a
+ * which keeps its live palette (D117), lies still when anyone passes (a soft body, D291), is crumbled by the sword or a stomp and burnt by a fireball or a
  * torch; a stone flies through it (D119). Its effects are {@link com.jlogicsoftware.kimeria.effects.MagpieFx}; its sprites are one
  * strip ({@link SpriteSheets#MONSTER_MAGPIE}). World Y grows downward: the floor line is the body's bottom edge, a smaller Y is higher.
  */
@@ -122,8 +122,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
 
     /** The pivot, in the 32x24 frame facing right: the middle of the bottom of the lying body. */
     private static final float PIVOT_X = BODY_X + BODY_WIDTH / 2f;
-    /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
-    private static final float[] CORNERS = {-19, 0, 11, 0, 13, 1};
     private static final float BODY_CENTRE_ABOVE_FLOOR = 10;
 
     /** The load check: the floor under the perch lies this far below the bird's feet line (about 160 px), the toss needs this much room above. */
@@ -139,8 +137,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
 
     private static final Hitbox STANDING_HITBOX = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT), LYING_HITBOX = Hitbox.rect(LYING_X, LYING_Y, LYING_WIDTH, LYING_HEIGHT);
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES + 1];
-    private final TextureRegion[] coneFrames = new TextureRegion[CONE_FRAMES], shadowFrames = new TextureRegion[FallingStone.SHADOW_FRAMES];
+    private final TextureRegion[] coneFrames, shadowFrames;
     private final float spawnX, spawnY;
     private final boolean trunkLeft;
     private final float[] pathScratch = new float[SIDES];
@@ -161,16 +158,14 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private boolean sparkTip;
 
     public Magpie(Assets assets, GameContext game, float x, float y, float w, float h, boolean trunkLeft) {
-        super(assets, game, "magpie", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.MagpieFx.MAGPIE_CHIPS);
+        super(assets, game, "magpie", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.MagpieFx.MAGPIE_CHIPS,
+            SpriteSheets.MONSTER_MAGPIE, FRAMES + 1, SpriteSheets.MONSTER_MAGPIE_BODY);
         spawnX = x;
         spawnY = y;
         this.trunkLeft = trunkLeft;
         hitbox = STANDING_HITBOX;
-        for (int i = 0; i <= FRAMES; i++) frames[i] = SpriteSheets.MONSTER_MAGPIE.frame(assets, i, 0);
-        for (int i = 0; i < CONE_FRAMES; i++)
-            coneFrames[i] = assets.region(SpriteSheets.MONSTER_MAGPIE.path(), (int) (CONE_CELL * FRAME_WIDTH + i * CONE_DRAW), 0, (int) CONE_DRAW, (int) CONE_DRAW);
-        for (int i = 0; i < FallingStone.SHADOW_FRAMES; i++) shadowFrames[i] = SpriteSheets.TRAP_SHADOW.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_MAGPIE_BODY.frame(assets, 0, 0);
+        coneFrames = SpriteSheets.MONSTER_MAGPIE.cells(assets, CONE_CELL, CONE_FRAMES, (int) CONE_DRAW);
+        shadowFrames = SpriteSheets.TRAP_SHADOW.row(assets, FallingStone.SHADOW_FRAMES);
         facingRight = trunkLeft;
         current = State.PLAY;
     }
@@ -220,11 +215,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         updateCone(dt);
         if (isRemoved()) return;
         if (gone) { if (!coneActive && !hitPending && burstLeft <= 0) removeFromParent(); return; }
-        if (current == State.DEAD || current == State.BURN) {
-            updateBody(dt, current == State.DEAD);
-            return;
-        }
-        updateEnemy(dt);
+        updateBodyOrEnemy(dt);
     }
 
     @Override
@@ -620,8 +611,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
             if (current == State.DEAD || current == State.BURN) renderBody(batch, frames[frameIndex()]);
             else {
                 TextureRegion frame = frames[frameIndex()];
-                if (facingRight) batch.draw(frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
-                else batch.draw(frame, position.x + SIDES * pivotX(), position.y, -FRAME_WIDTH, FRAME_HEIGHT);
+                drawFacing(batch, frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
                 if (playConeUp()) renderPlayCone(batch);
             }
         }
@@ -655,7 +645,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     }
 
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, 0); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     // ---- load-time checks (D221) -----------------------------------------------------------------------------------------
 

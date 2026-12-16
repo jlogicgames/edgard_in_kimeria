@@ -84,6 +84,8 @@ public final class HeadlessLevelHarness {
     public boolean invulnerable;
     /** Returned by {@code GameContext.playSounds}; off unless a test turns it on to read {@link #sounds}. */
     public boolean playSounds;
+    /** {@code GameContext.isGameStarted} answers true; a test sets this to ask what waits for the start. */
+    public boolean notStarted;
     /** Every name passed to {@code GameContext.playSound}, in order. */
     public final java.util.List<String> sounds = new java.util.ArrayList<>();
     /** The same calls with the share of the volume each asked for, 1 when it asked for none: {@code "fireball_fizzle 0.6"}. */
@@ -106,7 +108,7 @@ public final class HeadlessLevelHarness {
             case "gamepad" -> pad;
             case "touch" -> touch;
             case "language" -> Language.ENGLISH;
-            case "isGameStarted" -> true;
+            case "isGameStarted" -> !notStarted;
             case "isCameraPanning" -> cameraPanning;
             case "keyCoach" -> keyCoach;
             case "leftHanded" -> leftHanded;

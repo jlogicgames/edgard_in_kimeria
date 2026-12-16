@@ -13,10 +13,12 @@ import com.jlogicsoftware.kimeria.physics.CollideBody;
 
 /**
  * What a body does once a monster has left one (D101, #977), the same for every monster that does: it falls and lies, a stomp or the sword
- * crumbles it, a fireball or a torch burns it, and an actor passing sways it, while it falls as when it lies (#1055, D291). {@link BodyEnemy} adds the
+ * crumbles it, a fireball or a torch burns it. A body rocks only if it lies on something hard and round (a shell, a wing case, stiff spines,
+ * a curled chitin belly): an actor passing sways it, while it falls as when it lies (#1055, D291). A soft body lies still. The one fact is the
+ * body's {@code corners}: a monster with a hard, round side hands them to the constructor, a soft one hands none. {@link BodyEnemy} adds the
  * poof, the fade into the body sheet and the burn state of eight monsters; {@link FallenEnemy} the death clip and the box of the bat, the
  * red mob and the yellow mob, which have none of those. What differs stays in the subclass as a small hook: {@link #bodyBox} (where the body
- * is), {@link #react} (a body that does not sway), {@link #settle}, {@link #finish}, {@link #ignite}.
+ * is), {@link #settle}, {@link #finish}, {@link #ignite}.
  */
 public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implements CollideBody, Remains {
     /** The body reacts when an actor's body enters its box grown this many px left and right (D101). */
@@ -37,6 +39,8 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     protected final Rectangle heroScratch = new Rectangle();
     private final Rectangle nearScratch = new Rectangle(), moverScratch = new Rectangle(), floorScratch = new Rectangle();
     private final float[][] chips;
+    /** The low corners a hard body rolls on as it sways ({@link Sway#lift}); none: it is soft. */
+    private final float[] corners;
     protected boolean heroNear;
     private boolean moverNear;
     /** The floor under the body is known; it is looked up when the body lands and again at a push, never in every frame. */
@@ -48,11 +52,16 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     private boolean inQuickSand;
     private Escalator currentEscalator;
 
-    /** @param chips the crumble chips, rgb triples of the monster's live palette */
+    /**
+     * @param chips   the crumble chips, rgb triples of the monster's live palette
+     * @param corners the low corners of a hard body's drawing ({@link Sway#lift}); none for a soft body, which nothing sways
+     */
     protected RemainsEnemy(Assets assets, GameContext game, String spriteName, float x, float y, float w, float h,
-                           float offNeg, float offPos, Class<S> stateType, float[][] chips) {
+                           float offNeg, float offPos, Class<S> stateType, float[][] chips,
+                           float... corners) {
         super(assets, game, spriteName, x, y, w, h, offNeg, offPos, stateType);
         this.chips = chips;
+        this.corners = corners;
     }
 
     /** The body's swing now, in degrees (0 at rest; positive: its top leans right). */
@@ -79,8 +88,6 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     }
     /** The body is gone: at once, or later while something it threw still flies (Snail, Magpie). */
     protected void finish() { removeFromParent(); }
-    /** An actor arrives beside the body, moving {@code direction} (+1 right, -1 left): it sways; a mob's twitches, the Wolf's lies still. */
-    protected void react(float direction) { swing.push(direction); }
     /** A fire reaches the body: it starts to burn (the burn's clock and flames start again). */
     protected abstract void ignite();
 
@@ -122,11 +129,11 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
         floorRight = middle + REACH;
     }
 
-    /** Which part of the body its floor holds (#1055, D291): a lift is read as it moves; a floor is looked up once ({@link RoomGround#floorInto}). */
+    /** Which part of the body its floor holds (#1055, D291): a running lift is read as it moves; a floor is looked up once ({@link RoomGround#floorInto}), a stopped lift with what it docks at. */
     private void holdOn(float dt) {
         Escalator lift = currentEscalator;
         if (velocity.y != 0) { inTheAir(); floorKnown = false; }
-        else if (lift != null) { floorLeft = lift.getX() - position.x; floorRight = floorLeft + lift.getWidth(); floorKnown = false; }
+        else if (lift != null && lift.isRunning()) { floorLeft = lift.getX() - position.x; floorRight = floorLeft + lift.getWidth(); floorKnown = false; }
         else if (!floorKnown) {
             Rectangle body = remainsInto(nearScratch);
             if (ground.floorInto(floorY(), body.x, body.x + body.width, floorScratch)) {
@@ -142,15 +149,16 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
 
     private static float towards(float from, float to, float step) { return from < to ? Math.min(to, from + step) : Math.max(to, from - step); }
 
-    /** A passer arrives: the body looks at its floor anew, which may have changed since it landed, and reacts. */
+    /** A passer arrives: the body looks at its floor anew, which may have changed since it landed, and sways. */
     private void pushed(float direction) {
         floorKnown = false;
-        react(direction);
+        swing.push(direction);
     }
 
-    /** The body falling or lying (D101): a stomp, the pushes of whoever passes (the hero and the monsters apart, so neither hides the other), and its sway. */
+    /** The body falling or lying (D101): a stomp and, for a hard body, the pushes of whoever passes (the hero and the monsters apart, so neither hides the other) and its sway. */
     protected final void lie(float dt) {
         if (heroPresent() && stompedOn()) { player.velocity.y = -BOUNCE_HEIGHT; crumble(); return; } // the normal bounce, and it crumbles
+        if (corners.length == 0) return; // a soft body lies still (D291)
         boolean near = heroPresent() && grownBox().overlaps(player.hitboxBoundsInto(heroScratch));
         if (near && !heroNear) pushed(heroDirection());
         heroNear = near;
@@ -194,11 +202,11 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     }
 
     /**
-     * One frame of the body swung about {@code pivot} at {@code floor}, its floor line in the frame, rolling on the {@code corners} of its drawing
+     * One frame of the body swung about {@code pivot} at {@code floor}, its floor line in the frame, rolling on the corners of its drawing
      * over its floor ({@link Sway#lift}) and {@code lift} px higher still. Facing left the frame is mirrored about the pivot by a negative scale, which is where
      * Actor mirrors a live frame when {@code x} puts the pivot there.
      */
-    protected final void drawSwung(Batch batch, TextureRegion frame, float x, float width, float height, float pivot, float floor, float[] corners, float lift) {
+    protected final void drawSwung(Batch batch, TextureRegion frame, float x, float width, float height, float pivot, float floor, float lift) {
         float side = facingRight ? 1 : -1, turn = x + pivot - position.x;
         batch.draw(frame, x, position.y - lift - swing.lift(corners, side, heldLeft - turn, heldRight - turn), pivot, floor, width, height, side, 1, swing.angle());
     }

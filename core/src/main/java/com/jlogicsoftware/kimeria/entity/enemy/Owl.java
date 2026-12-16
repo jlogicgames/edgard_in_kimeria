@@ -37,7 +37,7 @@ import java.util.Map;
  *
  * <p>Touching the bird is harmless. A fireball, a thrown stone or torch and the sword (when the blade reaches it, so also in the dive)
  * kill it in any state; a stomp never does (the hero bounces, as off the wolf). Killed, it falls to the floor below and lies there, one
- * wing spread, eyes shut, as its body (D101, {@link Remains}), which keeps its live palette (D117), sways when anyone passes (D291), is crumbled
+ * wing spread, eyes shut, as its body (D101, {@link Remains}), which keeps its live palette (D117), lies still when anyone passes (a soft body, D291), is crumbled
  * by the sword or a stomp and burnt by a fireball or a torch; a stone flies through it (D119). Its effects are {@link OwlFx}; its
  * sprites are one strip ({@link SpriteSheets#MONSTER_OWL}). World Y grows downward: the floor line is the body's bottom edge.
  */
@@ -75,8 +75,6 @@ public class Owl extends BodyEnemy<Owl.State> {
 
     /** The pivot, in the 32x32 frame facing right: the middle of the bottom of the lying body. */
     private static final float PIVOT_X = LYING_X + LYING_WIDTH / 2f;
-    /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
-    private static final float[] CORNERS = {-14, 3, -8, 0, -3, 0, 0, 1, 2, 1, 4, 0, 10, 0, 16, 2};
     private static final float BODY_CENTRE_ABOVE_FLOOR = 12;
 
     /** The load check: the floor under the perch lies at least this far below the bird's feet line, for its body to fall on. */
@@ -91,7 +89,6 @@ public class Owl extends BodyEnemy<Owl.State> {
 
     private static final Hitbox STANDING_HITBOX = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT), LYING_HITBOX = Hitbox.rect(LYING_X, LYING_Y, LYING_WIDTH, LYING_HEIGHT);
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES + 1];
     private final float spawnX, spawnY, phase;
     private final boolean trunkLeft;
     private final Rectangle boxScratch = new Rectangle();
@@ -104,14 +101,13 @@ public class Owl extends BodyEnemy<Owl.State> {
     private float diveX, diveY, targetX, targetY, fromX, fromY;
 
     public Owl(Assets assets, GameContext game, float x, float y, float w, float h, boolean trunkLeft, float phase) {
-        super(assets, game, "owl", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, OwlFx.OWL_CHIPS);
+        super(assets, game, "owl", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, OwlFx.OWL_CHIPS,
+            SpriteSheets.MONSTER_OWL, FRAMES + 1, SpriteSheets.MONSTER_OWL_BODY);
         spawnX = x;
         spawnY = y;
         this.trunkLeft = trunkLeft;
         this.phase = phase;
         hitbox = STANDING_HITBOX;
-        for (int i = 0; i <= FRAMES; i++) frames[i] = SpriteSheets.MONSTER_OWL.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_OWL_BODY.frame(assets, 0, 0);
         facingRight = trunkLeft;
         startClock();
     }
@@ -155,16 +151,6 @@ public class Owl extends BodyEnemy<Owl.State> {
         warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (stateClock >= SHUT_SECONDS) { current = State.LIDS; stateClock -= SHUT_SECONDS; }
         if (current == State.LIDS && stateClock >= warningTotal) { current = State.OPEN; stateClock -= warningTotal; }
-    }
-
-    @Override
-    public void update(float dt) {
-        if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) {
-            updateBody(dt, current == State.DEAD);
-            return;
-        }
-        updateEnemy(dt);
     }
 
     @Override
@@ -371,12 +357,11 @@ public class Owl extends BodyEnemy<Owl.State> {
         if (current == State.DEAD || current == State.BURN) { renderBody(batch, frames[frameIndex()]); return; }
         TextureRegion frame = frames[frameIndex()];
         float y = position.y + bob();
-        if (facingRight) batch.draw(frame, position.x, y, FRAME_WIDTH, FRAME_HEIGHT);
-        else batch.draw(frame, position.x + SIDES * pivotX(), y, -FRAME_WIDTH, FRAME_HEIGHT);
+        drawFacing(batch, frame, position.x, y, FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, 0); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     // ---- load-time checks (D250) ---------------------------------------------------------------------------------------------
 

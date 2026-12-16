@@ -27,8 +27,8 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
     private static final float POSE_2 = .15f, POSE_3 = .25f, POSE_4 = .4f;
     private static final float LOOK_BACK_SHARE = .4f, TIME_SLACK = 1e-4f, HALF = .5f;
     private static final int WALK_SALT = 1, STAND_SALT = 2, HEADING_SALT = 3, LOOK_SALT = 4, SIDES = 2;
-    private static final int FRAME = 48, FRAME_HEIGHT = 32, NOTICE_ROW = 3 * FRAME_HEIGHT, RUN_ROW = FRAME_HEIGHT;
-    private static final int WALK_FRAMES = 4, NOTICE_FRAMES = 2;
+    private static final int FRAME = 48, FRAME_HEIGHT = 32, NOTICE_ROW = 3 * FRAME_HEIGHT, RUN_ROW = FRAME_HEIGHT, HIT_ROW = 4 * FRAME_HEIGHT, IDLE_ROW = 5 * FRAME_HEIGHT;
+    private static final int RUN_FRAMES = 4, WALK_FRAMES = 4, NOTICE_FRAMES = 2;
     /** The notice's frames are picked by index ({@link #tickAnimation}), so each lasts one whole unit of animation time. */
     private static final float NOTICE_FRAME_UNIT = 1f;
     /** How fast the drawing's facing follows a change of mind, per frame, as the mobs always have. */
@@ -64,6 +64,10 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
         spawnY = y;
         rangeNeg = x - offNeg * TILE_SIZE;
         rangePos = x + offPos * TILE_SIZE;
+        putAnimation(idleState, spriteAnimation(RUN_FRAMES, runStep, FRAME, FRAME_HEIGHT, 0, IDLE_ROW), true);
+        putAnimation(runState, spriteAnimation(RUN_FRAMES, runStep, FRAME, FRAME_HEIGHT, 0, RUN_ROW), true);
+        putAnimation(deathState, spriteAnimation(RUN_FRAMES, runStep, FRAME, FRAME_HEIGHT, 0, HIT_ROW), false);
+        setState(idleState);
         // The walk is the run slowed in the ratio of the speeds, so the feet keep pace with the ground.
         putAnimation(walkState, spriteAnimation(WALK_FRAMES, runStep * RUN_SPEED / WALK_SPEED, FRAME, FRAME_HEIGHT, 0, RUN_ROW), true);
         putAnimation(noticeState, spriteAnimation(NOTICE_FRAMES, NOTICE_FRAME_UNIT, FRAME, FRAME_HEIGHT, 0, NOTICE_ROW), false);
