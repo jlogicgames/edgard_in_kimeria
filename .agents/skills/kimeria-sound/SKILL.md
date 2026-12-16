@@ -28,7 +28,8 @@ restate it here. Work from the repository root; links resolve relative to this f
    `python3 -m unittest discover -s tools -p 'test_*.py'` and `python3 tools/audio/analyze_sounds.py --png art/audio/previews FILE`.
    The numbers check format, level, clicks and spectral shape; they cannot judge the sound.
 4. **Wire it.** Add the name to `Assets.SOUND_EFFECTS` (`SoundPreloadTest` fails otherwise) and play it through
-   `KimeriaGame.playSound(...)` behind `playSounds()`. No allocation in the per-frame caller (AGENTS.md).
+   `KimeriaGame.playSound(...)` behind `playSounds()`. A trap's sound goes through `world/TrapCues.java`: `heard(extent, sound)` for one that
+   runs on a clock or acts far from the hero, `play(sound)` for one his own step sets off, with a row in `TrapCuesTest`. No allocation in the per-frame caller (AGENTS.md).
 5. **Audition.** The author listens; the agent cannot. Offer the default plus at most one alternative (kept outside
    `assets/`), say what to hear and where in the game, and delete the loser after the choice.
 6. **Record.** The sound's section in SOUND_DIRECTION.md (seed, constants, verdict), the preview PNG, and anything not

@@ -141,8 +141,7 @@ monster that must see a hero on a perch has an 80 px sight band.
 ## Git in this repo
 
 - GitHub account: every write to this repository (push, pull request, issue, comment) is made as **`a-merezany`** and no other
-  account. The local `gh` keyring entry may still carry the old name `a-merezhanyi`: pin it per command
-  (`GH_TOKEN=$(gh auth token --user a-merezhanyi) gh ...`) and run `gh auth switch -u a-merezhanyi` before `git push`.
+  account: pin it per command (`GH_TOKEN=$(gh auth token --user a-merezany) gh ...`) and run `gh auth switch -u a-merezany` before `git push`.
   Commits are authored by the same person: the repository's local git config sets `user.name` and `user.email` (it is not
   tracked, so set it again in a fresh clone).
 - Never commit or push without the user's approval in that moment; never commit on `main`.
@@ -157,8 +156,8 @@ monster that must see a hero on a perch has an 80 px sight band.
 
 A trap is visible before it fires (D71). Write its card in `docs/TRAPS.md` before the code; a disguised or hidden
 trap needs an always-drawn at-rest cue and a teaching room. `TrapCatalogTest` fails a spawned type with no catalogue
-row. When it acts it is seen and heard, hit or miss; the hero's death beat does not count (D93). Procedure: the
-`kimeria-trap-design` skill (`.agents/skills/`).
+row. When it acts it is seen and heard, hit or miss; the hero's death beat does not count (D93). What it sounds, throws and
+shakes is in `TrapCues`, tied to its callbacks by `Spawner`, with its beats in `TrapCuesTest`. Procedure: the `kimeria-trap-design` skill (`.agents/skills/`).
 A trap acts from where it is drawn (D194): the falling stone's `y` is its lip's top and it drops from there; there is no `lipTop`.
 Gate: `FallingTrapLayout.validate` and `check_tiled_links.py`.
 
@@ -171,7 +170,7 @@ wind-up takes its length from `TrapWarnings`. A monster that only walks or flies
 looks random is a fixed rhythm per monster, never rolled (D173, the mob card).
 New monsters are met in play: no teaching room, no hint text; their first room is a dense room with a pocket around the monster's whole reach (D105). Design the
 monster's card in `docs/GAME_DESIGN.md` ("Forest monster ideas") first; the beetle, the spider (D102) and the snail (D106) are
-the templates (`Beetle`, `BeetleFx`; `Spider`, `SpiderFx`; `Snail`, `SnailFx`). A monster and a thrown thing never take the `Level` (#977): they ask `RoomGround` (what is solid, the room's edges, its objects) and show through `RoomFx` (effects, shake, the camera's view), both handed over by `setRoom`; a trap takes callbacks. `LevelUsersTest` holds the list of files that may name `Level`, which only shrinks. A monster's effect class extends `TwoPoolFx` (the two pools, the ring of a poof, the chips, the dust, the steam) and hands it its own numbers; every call of it has scenes in `EffectSpawnRecordingTest` (`kimeria-particles`). A ranged monster owns its projectile, one per
+the templates (`Beetle`, `BeetleFx`; `Spider`, `SpiderFx`; `Snail`, `SnailFx`). A monster and a thrown thing never take the `Level` (#977): they ask `RoomGround` (what is solid, the room's edges, its objects) and show through `RoomFx` (effects, shake, the camera's view). A monster gets both by `setRoom`, the fireball by its constructor, a carried stone or torch only the ground; a trap takes callbacks. `LevelUsersTest` holds the list of files that may name `Level`, which only shrinks. A monster's effect class extends `TwoPoolFx` (the two pools, the ring of a poof, the chips, the dust, the steam) and hands it its own numbers; every call of it has scenes in `EffectSpawnRecordingTest` (`kimeria-particles`). A ranged monster owns its projectile, one per
 monster with no allocation, and every weapon breaks it and flies on (`Breakable`, the snail's gob). A monster that leaves its floor (the spider's walls and silk thread, D103) moves
 on a route checked at load and strikes only along a line its wind-up has drawn; never from a wall. The mosquito swarm
 (D151) is the exception the sword cannot kill: it flies like the bat at half its speed and never reacts to the hero (no notice, no wind-up),

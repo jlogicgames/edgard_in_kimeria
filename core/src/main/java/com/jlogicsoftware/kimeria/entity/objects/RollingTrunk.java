@@ -46,7 +46,7 @@ import java.util.function.Supplier;
 public class RollingTrunk extends Entity implements LethalHazard {
     public enum Phase { REST, WARNING, ROLLING, BROKEN }
 
-    /** What the level does at each beat: the creak, the stake's snap, the rumble every {@link #RUMBLE_PERIOD} s, and the break. */
+    /** What {@code TrapCues} does at each beat: the creak, the stake's snap, the rumble every {@link #RUMBLE_PERIOD} s, and the break. */
     public interface Listener {
         void warned(RollingTrunk trunk);
         void released(RollingTrunk trunk);

@@ -757,7 +757,7 @@ def ember_jet() -> list[float]:
             out[start + j] += level * tick[j] / tp * math.sin(math.pi * j / nc)
     return finish_rms(lowpass(out, EMBER_JET_LOWPASS_HZ), EMBER_JET_RMS_DB, EMBER_JET_PEAK_DB)
 
-# The fireball going out (#397): on terrain at full volume, at the end of its life at 0.6 (Level.fireballFizzle). A short
+# The fireball going out (#397): on terrain at full volume, at the end of its life at 0.6 (Fireball.fizzle). A short
 # "pfsss": noise through a band-pass whose centre falls as the flame cools, a quick swell and a fast decay, with a few dry
 # crackles; not a voice (fire, like ember_jet), so it sits with the environment sounds, quieter than the fissure's jet.
 FIREBALL_FIZZLE_SEED = 6701

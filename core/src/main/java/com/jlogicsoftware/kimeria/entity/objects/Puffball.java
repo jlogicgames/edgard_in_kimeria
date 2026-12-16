@@ -133,18 +133,11 @@ public class Puffball extends Entity implements LethalHazard {
     /** The spores, for tests. */
     public PuffballFx fx() { return fx; }
 
-    /** Called once at the start of each cloud (the release); the level plays the puffball burst from it (#445, #558). */
+    /** Called once at the start of each cloud (the release); {@code TrapCues} plays the puffball burst from it (#445, #558). */
     public void onRelease(Runnable onRelease) { this.onRelease = onRelease; }
 
-    /** True when the sac or the cloud overlaps {@code view}; allocation free (the release is heard only while it is on screen). */
-    public boolean inView(Rectangle view) {
-        float cloudX = centerX() - CLOUD_SIZE / 2f, cloudY = position.y + size.y - CLOUD_SIZE;
-        boolean sacInView = position.x < view.x + view.width && view.x < position.x + size.x
-            && position.y < view.y + view.height && view.y < position.y + size.y;
-        boolean puff = cloudX < view.x + view.width && view.x < cloudX + CLOUD_SIZE
-            && cloudY < view.y + view.height && view.y < cloudY + CLOUD_SIZE;
-        return sacInView || puff;
-    }
+    /** The cloud's whole box, which covers the sac, for the camera-view test of the release's sound. */
+    public Rectangle extentInto(Rectangle out) { return out.set(centerX() - CLOUD_SIZE / 2f, position.y + size.y - CLOUD_SIZE, CLOUD_SIZE, CLOUD_SIZE); }
 
     @Override
     public void update(float dt) {

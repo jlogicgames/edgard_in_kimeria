@@ -41,7 +41,7 @@ class SporePuffSoundTest {
         Level level = h.roomOf("rhythm-test", 0, () -> view);
         Puffball p = puffball(level);
         view.set(p.centerX() - VIEW_W / 2f, p.getY() - VIEW_H / 2f, VIEW_W, VIEW_H);
-        assertTrue(level.puffballInView(p));
+        assertTrue(level.fx.inCameraView(p.extentInto(new Rectangle())));
         run(level, PERIOD - CLOUD - NEAR);
         assertEquals(0, bursts(), "the swell is silent here: the sound is the release");
         run(level, 2 * NEAR);
@@ -68,11 +68,11 @@ class SporePuffSoundTest {
         Level level = h.roomOf("rhythm-test", 0, () -> view);
         Puffball p = puffball(level);
         view.set(p.getX() - 3 * VIEW_W, p.getY(), VIEW_W, VIEW_H);
-        assertFalse(level.puffballInView(p));
+        assertFalse(level.fx.inCameraView(p.extentInto(new Rectangle())));
         run(level, 2 * PERIOD + 1f);
         assertEquals(0, bursts(), "a clocked trap off screen must not sound every period");
         view.set(0, 0, 0, 0);
-        assertFalse(level.puffballInView(p), "no view: silent");
+        assertFalse(level.fx.inCameraView(p.extentInto(new Rectangle())), "no view: silent");
     }
 
     @Test void aSoundOffSettingMakesNoPuff() {

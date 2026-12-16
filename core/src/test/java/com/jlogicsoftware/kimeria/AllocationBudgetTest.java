@@ -92,6 +92,7 @@ import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerMapping;
 import com.jlogicsoftware.kimeria.world.ForkDenRoute;
 import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.TrapCues;
 import com.jlogicsoftware.kimeria.world.RoomFx;
 import com.jlogicsoftware.kimeria.world.SideRoomReturn;
 import com.badlogic.gdx.Application;
@@ -627,7 +628,7 @@ class AllocationBudgetTest {
         assertWithinBudget("forest-2 room 2 with blood", FOREST_2_ROOM_2_BLOOD_CEILING, bytes);
     }
 
-    /** A sword kill sprays a light burst through {@code Level.mobBlood} every {@link #BURST_CYCLE_FRAMES} frames in the boss room (the level path of #319). */
+    /** A sword kill sprays a light burst through {@code Level.fx.blood} every {@link #BURST_CYCLE_FRAMES} frames in the boss room (the level path of #319). */
     @Test void forest2Room3WithMobKillBlood() {
         Level level = bossRoom();
         Rectangle view = new Rectangle(level.ground.bounds());
@@ -1236,7 +1237,7 @@ class AllocationBudgetTest {
 
     /**
      * A stump going off every {@link #BURST_CYCLE_FRAMES} frames in the real stone room, the hero clear of it (#448): the
-     * detonation frame ({@code ExplosiveTrap.update} with its kill test, {@code Level.explosiveBlast} and the shake), the
+     * detonation frame ({@code ExplosiveTrap.update} with its kill test, {@code TrapCues.explosiveBlast} and the shake), the
      * blast frames drawn, and the camera shake query.
      */
     @Test void blastShakeThroughTheRealLevel() {
@@ -2970,7 +2971,7 @@ class AllocationBudgetTest {
     }
 
     /**
-     * The thorn root's spring through the real {@code Level} of thorn-test.tmx (#446): {@code Level.thornSprung} (the cue, its
+     * The thorn root's spring in the real {@code Level} of thorn-test.tmx (#446): {@code TrapCues.thornSprung} (the cue, its
      * {@code playSounds()} test; the harness plays no sound) and {@code EnvironmentFx.thornSpecks} every {@value #BURST_CYCLE_FRAMES} frames,
      * with {@code fx.update} and {@code fx.render} each frame, the specks living at most 0.4 s.
      */
@@ -2978,9 +2979,10 @@ class AllocationBudgetTest {
         Level level = harness.roomOf("thorn-test", 0);
         ThornTrap root = level.objects.stream().filter(ThornTrap.class::isInstance).map(ThornTrap.class::cast)
             .filter(t -> t.kind() == ThornTrap.Kind.ROOT).findFirst().orElseThrow();
+        TrapCues cues = new TrapCues(harness.game(), level.fx, level.vines);
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % BURST_CYCLE_FRAMES == 0) level.thornSprung(root);
+            if (i % BURST_CYCLE_FRAMES == 0) cues.thornSprung(root);
             level.fx.environment.update(STEP);
             level.fx.environment.render(batch);
             peak[0] = Math.max(peak[0], level.fx.environment.grit().count());
@@ -2991,7 +2993,7 @@ class AllocationBudgetTest {
 
     /**
      * Rotten logs giving way in turn (#444), one every {@value #BURST_CYCLE_FRAMES} frames: each platform's {@code update} and
-     * {@code render}, the drop listener to {@code Level.platformGaveWay} (the cue, its {@code playSounds()} test; the harness
+     * {@code render}, the drop listener to {@code TrapCues.platformGaveWay} (the cue, its {@code playSounds()} test; the harness
      * plays no sound) and {@code EnvironmentFx.splinters}, with the fx's {@code update} and {@code render}. {@code Level.update}
      * itself is not on the path. Fresh platforms for every window: one unmeasured, so the JIT settles, then the median of
      * {@value #PLATFORM_WINDOWS} measured ones (see the ceiling).
@@ -3015,11 +3017,12 @@ class AllocationBudgetTest {
 
     /** {@value #PLATFORM_BREAKS} logs mid-warning, built before the probe, the k-th to give way in the probe's frame k seconds. */
     private FallingPlatform[] platformsAboutToBreak(Level level) {
+        TrapCues cues = new TrapCues(harness.game(), level.fx, level.vines);
         FallingPlatform[] platforms = new FallingPlatform[PLATFORM_BREAKS];
         for (int k = 0; k < platforms.length; k++) {
             FallingPlatform platform = new FallingPlatform(harness.assets(), k * FUNGUS_SPACING, FUNGUS_FLOOR, 2 * TRAP_TILE, TRAP_TILE, o -> { },
                 harness.game().trapWarnings());
-            platform.onGiveWay(() -> level.platformGaveWay(platform));
+            platform.onGiveWay(() -> cues.platformGaveWay(platform));
             platform.restore(new FallingPlatform.Snapshot(k * FUNGUS_SPACING, FUNGUS_FLOOR, true, (k * BURST_CYCLE_FRAMES + 1) * STEP, 0f, true, 0f, false));
             platforms[k] = platform;
         }

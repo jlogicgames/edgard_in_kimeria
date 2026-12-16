@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.LoadMargin;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
+import com.jlogicsoftware.kimeria.entity.objects.RhythmProps;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
@@ -131,11 +132,8 @@ final class FallingTrapLayout {
         if (tooShort(flight))
             throw bad(o, "drop is too short (flight " + flight + " s, minimum " + FallingTrap.MIN_FLIGHT_SECONDS + " s)");
         // Mechanisms move or toggle (a lever-raised Wall, an Escalator, a FallingPlatform): the landing could not be fixed.
-        for (TiledObject m : map.layer(RoomMap.SPAWN_POINTS)) {
-            if (!("Actionable".equals(m.type) || "Escalator".equals(m.type) || "FallingPlatform".equals(m.type))) continue;
-            if (xOverlap(m.x, m.width, body.x, body.width) && m.y < landing && m.y + m.height > bottom)
-                throw bad(o, "a moving or switchable " + m.type + " [" + m.id + "] stands in its fall; its landing could not be fixed");
-        }
+        String moving = RhythmProps.movingSolid(map.layer(RoomMap.SPAWN_POINTS), body.x, body.x + body.width, bottom, landing, "its fall; its landing could not be fixed");
+        if (moving != null) throw bad(o, moving);
         // A walking hero must be able to enter the zone, and it must be under the trap.
         if (!xOverlap(zone.x, zone.width, body.x, body.width))
             throw bad(o, "zone must overlap the lethal column (the trap's x-range)");

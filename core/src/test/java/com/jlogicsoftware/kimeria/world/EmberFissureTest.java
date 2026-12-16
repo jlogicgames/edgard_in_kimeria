@@ -222,19 +222,19 @@ class EmberFissureTest {
     @Test void theWarningAndJetSoundsPlayOncePerCycle() {
         Level level = room(FLOOR_ROOM);
         run(level, 3.5f * 3);
-        assertEquals(3, sounds.stream().filter(Level.FISSURE_RUMBLE_SOUND::equals).count());
-        assertEquals(3, sounds.stream().filter(Level.EMBER_JET_SOUND::equals).count());
+        assertEquals(3, sounds.stream().filter("fissure_rumble"::equals).count());
+        assertEquals(3, sounds.stream().filter("ember_jet"::equals).count());
     }
 
     @Test void aFissureOutsideTheCameraViewIsSilent() {
         view.set(2000, 0, 640, 368);
         Level level = room(FLOOR_ROOM);
         run(level, 3.5f * 2);
-        assertFalse(sounds.contains(Level.FISSURE_RUMBLE_SOUND));
-        assertFalse(sounds.contains(Level.EMBER_JET_SOUND));
+        assertFalse(sounds.contains("fissure_rumble"));
+        assertFalse(sounds.contains("ember_jet"));
         view.set(0, 0, 1280, 368);
         run(level, 3.5f);
-        assertTrue(sounds.contains(Level.FISSURE_RUMBLE_SOUND) && sounds.contains(Level.EMBER_JET_SOUND));
+        assertTrue(sounds.contains("fissure_rumble") && sounds.contains("ember_jet"));
     }
 
     @Test void everyJetLeavesFallingSparksHitOrMissAndThenTheSpentFrame() {

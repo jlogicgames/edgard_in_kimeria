@@ -315,7 +315,7 @@ Consequence (D93): `explosion`, as the stump. Decision D47, D59.
 | Taught in | `forest-1-traps`, seen clouding from the entrance: the cloud is out at the entry, sinks, then swells before the next one (D110) |
 | Load checks | `RoomChecks.requireSafeSetting` (entrance, exit, a side room's return portal, checkpoint) |
 | Tests | `RhythmTrapsTest`, `Forest1TrapsTest`, `PuffballFxTest` (containment, pool capacity, determinism, pause), `AllocationBudgetTest` |
-| Art and sound | `trap-puffball` (6 frames: `idle1`, `idle2` breathing every 0.6 s, `swell1`, `swell2`, `burst` for the first 0.25 s of the cloud, `spent` for the rest of it and the first 0.4 s of the calm); the spores are particles (`effects.PuffballFx`, D125). Consequence (D93): `puffball_burst`, at the release, only while the puffball is inside the camera view (`Level.puffballInView`, the bramble and hive rule), once per cloud, never at the swell. Pinned by `SporePuffSoundTest` |
+| Art and sound | `trap-puffball` (6 frames: `idle1`, `idle2` breathing every 0.6 s, `swell1`, `swell2`, `burst` for the first 0.25 s of the cloud, `spent` for the rest of it and the first 0.4 s of the calm); the spores are particles (`effects.PuffballFx`, D125). Consequence (D93): `puffball_burst`, at the release, only while the puffball is inside the camera view (`TrapCues.heard`, the bramble and hive rule), once per cloud, never at the swell. Pinned by `SporePuffSoundTest` |
 | Decision | D46, D58, D125 |
 
 ### Swinging thorn vine (`ThornVine`)

@@ -134,11 +134,8 @@ public class Bramble extends Entity implements LethalHazard {
         return covered >= to - FLOOR_TOLERANCE;
     }
 
-    /** True when the bramble's own box (its full reach) overlaps {@code area}; no allocation. */
-    public boolean boxOverlaps(Rectangle area) {
-        return position.x < area.x + area.width && area.x < position.x + size.x
-            && position.y < area.y + area.height && area.y < position.y + size.y;
-    }
+    /** The bramble's own box, its full reach, for the camera-view test of its sounds. */
+    public Rectangle extentInto(Rectangle out) { return out.set(position.x, position.y, size.x, size.y); }
 
     /** Called once at the start of every warning and every grow (sounds); the caller decides whether it is heard. */
     public void onCues(Runnable warning, Runnable grow) {
