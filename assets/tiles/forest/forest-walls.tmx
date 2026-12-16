@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="41" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="81" nextobjectid="9694">
+ <properties>
+  <property name="backdropx" type="int" value="688"/>
+  <property name="fireflies" type="int" value="8"/>
+ </properties>
+ <tileset firstgid="1" source="../ForestTerrain.tsx"/>
+ <tileset firstgid="3229" source="../parallax/forest-fg.tsx"/>
+ <tileset firstgid="4211" source="../parallax/forest-floor.tsx"/>
+ <tileset firstgid="4275" source="../parallax/forest-cave.tsx"/>
+ <layer id="50" name="floor-decor" width="41" height="23">
+  <properties>
+   <property name="scenery" type="bool" value="true"/>
+  </properties>
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,4215,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,4231,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4212,0,0,0,0,0,0,4214,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="51" name="play-above" width="41" height="1" offsety="-16">
+  <properties>
+   <property name="scenery" type="bool" value="true"/>
+  </properties>
+  <data encoding="csv">
+0,0,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,2,0,0
+</data>
+ </layer>
+ <layer id="52" name="play-below" width="41" height="1" offsety="368">
+  <properties>
+   <property name="scenery" type="bool" value="true"/>
+  </properties>
+  <data encoding="csv">
+66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66,65,66
+</data>
+ </layer>
+ <layer id="1" name="Background" width="41" height="23">
+  <data encoding="csv">
+0,0,7,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,2,0,0,
+0,0,8,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,3,0,0,
+0,0,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,2,0,0,
+0,0,8,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,3,0,0,
+0,0,7,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,4,0,0,
+0,0,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,2,0,0,
+0,0,7,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,3,0,0,
+0,0,6,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,2,0,0,
+0,0,8,2,0,0,0,0,0,0,0,0,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,4,0,0,
+0,0,6,3,0,0,0,0,0,0,0,0,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,2,0,0,
+0,0,8,4,0,0,0,0,0,0,0,0,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,4,0,0,
+0,0,7,3,0,0,0,0,0,0,0,0,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,3,0,0,
+0,0,8,4,0,0,0,0,0,0,0,0,29,0,0,0,0,0,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,4,0,0,
+0,0,6,3,0,0,0,0,0,0,0,0,29,0,0,0,0,0,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,2,0,0,
+0,0,8,4,0,0,0,0,0,0,0,0,29,0,0,0,0,0,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,4,0,0,
+0,0,11,3,0,0,0,0,0,0,0,0,29,0,0,0,0,0,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,3,0,0,
+0,42,17,4,0,0,0,0,0,0,0,0,29,0,0,0,0,0,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,2,0,0,
+83,15,9,2,0,0,0,0,0,82,83,84,29,0,0,0,0,0,29,82,83,84,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,4,74,75,
+86,15,5,10,0,0,0,0,0,85,86,87,29,0,0,0,0,0,29,85,86,87,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,10,77,78,
+23,17,9,18,23,23,23,23,23,23,23,23,19,23,23,23,23,23,19,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,17,18,23,23,
+43,5,12,9,12,43,9,43,12,5,12,9,43,9,12,5,43,12,5,9,43,5,12,5,9,43,5,9,5,9,12,43,5,12,5,43,12,9,12,43,9,
+12,43,5,43,5,9,12,5,9,12,9,5,12,43,5,43,5,43,12,43,5,12,5,9,12,9,43,5,43,12,9,12,9,43,12,9,43,5,43,5,43,
+72,72,72,9,43,5,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,12,9,12
+</data>
+ </layer>
+ <objectgroup id="2" name="SpawnPoints" offsetx="0" offsety="-16">
+  <object id="16" name="YellowMob" type="YellowMob" x="344" y="288" width="48" height="32">
+   <properties>
+    <property name="offNeg" type="float" value="0"/>
+    <property name="offPos" type="float" value="1"/>
+    <property name="rhythm" type="int" value="16"/>
+   </properties>
+  </object>
+  <object id="60" name="RedMob" type="RedMob" x="464" y="288" width="48" height="32">
+   <properties>
+    <property name="offNeg" type="float" value="2"/>
+    <property name="offPos" type="float" value="5"/>
+    <property name="rhythm" type="int" value="60"/>
+   </properties>
+  </object>
+  <object id="4882" name="Bat" type="Bat" x="244" y="112" width="16" height="16">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="3"/>
+    <property name="offPos" type="float" value="3"/>
+   </properties>
+  </object>
+  <object id="131" name="Bush" type="Decor" x="88" y="296" width="32" height="24">
+   <properties>
+    <property name="kind" value="bush"/>
+   </properties>
+  </object>
+  <object id="132" name="Bush" type="Decor" x="224" y="296" width="32" height="24">
+   <properties>
+    <property name="kind" value="bush"/>
+   </properties>
+  </object>
+  <object id="230" name="Trunk" type="Decor" x="144" y="32" width="16" height="288">
+   <properties>
+    <property name="kind" value="trunk"/>
+   </properties>
+  </object>
+  <object id="231" name="Trunk" type="Decor" x="264" y="120" width="16" height="200">
+   <properties>
+    <property name="kind" value="snag"/>
+   </properties>
+  </object>
+  <object id="820" name="Bush" type="Decor" x="64" y="296" width="32" height="24">
+   <properties>
+    <property name="kind" value="bush"/>
+    <property name="mirror" type="bool" value="true"/>
+   </properties>
+  </object>
+  <object id="1281" name="Crown" type="Decor" x="72" y="16" width="160" height="144">
+   <properties>
+    <property name="kind" value="crown-round-fine"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="Collisions">
+  <object id="12" name="Wall" type="Wall" x="592" y="0" width="16" height="304"/>
+  <object id="142" x="48" y="304" width="560" height="64"/>
+  <object id="144" name="Wall" type="Wall" x="48" y="0" width="16" height="304"/>
+  <object id="44" name="Wall" type="Wall" x="192" y="128" width="16" height="176"/>
+  <object id="45" name="Wall" type="Wall" x="288" y="192" width="16" height="112"/>
+  <object id="232" name="Branch" type="Platform" x="160" y="240" width="32" height="16">
+   <properties>
+    <property name="skin" value="branch"/>
+   </properties>
+  </object>
+  <object id="233" name="Branch" type="Platform" x="112" y="208" width="32" height="16">
+   <properties>
+    <property name="skin" value="branch"/>
+    <property name="mirror" type="bool" value="true"/>
+   </properties>
+  </object>
+  <object id="234" name="Branch" type="Platform" x="160" y="144" width="32" height="16">
+   <properties>
+    <property name="skin" value="branch"/>
+   </properties>
+  </object>
+  <object id="235" name="Branch" type="Platform" x="232" y="240" width="32" height="16">
+   <properties>
+    <property name="skin" value="branch"/>
+    <property name="mirror" type="bool" value="true"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="4" name="Rooms">
+  <object id="145" name="forest-walls" type="Room" x="48" y="0" width="560" height="368"/>
+  <object id="146" name="forest-walls" type="RoomStart" x="64" y="256">
+   <point/>
+  </object>
+  <object id="147" name="forest-walls" type="RoomExit" x="560" y="256" width="32" height="48"/>
+ </objectgroup>
+ <objectgroup id="37" name="Hints">
+  </objectgroup>
+ <objectgroup id="54" name="foreground-forest-walls" parallaxx="1.6" parallaxy="1.6">
+  <properties>
+   <property name="roomx" type="float" value="48"/>
+  </properties>
+  <object id="9425" name="near-fern" gid="3257" x="-128" y="128" width="224" height="128"/>
+  <object id="9426" name="near-fern-top" gid="3258" x="-160" y="8" width="288" height="32"/>
+  <object id="9427" name="near-canopy" gid="3255" x="468" y="112" width="224" height="112"/>
+  <object id="9428" name="near-canopy-top" gid="3256" x="436" y="8" width="288" height="32"/>
+  <object id="9429" name="roots-curtain" gid="3239" x="306" y="288" width="240" height="304"/>
+  <object id="9430" name="roots-curtain-top" gid="3251" x="274" y="-8" width="304" height="32"/>
+  <object id="9431" name="rise-fern" gid="3240" x="440" y="352" width="320" height="240"/>
+  <object id="9432" name="rise-fern-foot" gid="3252" x="408" y="384" width="384" height="32"/>
+  <object id="9433" name="clump-fern" gid="3231" x="-48" y="352" width="176" height="48"/>
+  <object id="9434" name="clump-fern-foot" gid="3245" x="-80" y="384" width="240" height="32"/>
+  <object id="9435" name="clump-leaves" gid="3230" x="61" y="342" width="192" height="48"/>
+  <object id="9436" name="clump-leaves-foot" gid="3244" x="29" y="374" width="256" height="32"/>
+  <object id="9437" name="clump-grass" gid="3232" x="280" y="352" width="144" height="48"/>
+  <object id="9438" name="clump-grass-foot" gid="3246" x="248" y="384" width="208" height="32"/>
+  <object id="9439" name="clump-fern" gid="3231" x="402" y="352" width="176" height="48"/>
+  <object id="9440" name="clump-fern-foot" gid="3245" x="370" y="384" width="240" height="32"/>
+ </objectgroup>
+ <objectgroup id="68" name="foreground-near-forest-walls" parallaxx="2.2" parallaxy="2.2">
+  <properties>
+   <property name="roomx" type="float" value="48"/>
+  </properties>
+  <object id="9646" name="edge-giant-left" gid="3261" x="-205" y="400" width="208" height="352"/>
+  <object id="9647" name="edge-giant-right" gid="3262" x="432" y="464" width="240" height="288"/>
+  <object id="9648" name="edge-giant-low-a" gid="3263" x="-152" y="392" width="144" height="112"/>
+  <object id="9649" name="edge-giant-low-b" gid="3264" x="207" y="416" width="144" height="112"/>
+  <object id="9650" name="edge-giant-low-a" gid="3263" x="0" y="416" width="144" height="112"/>
+  <object id="9651" name="edge-giant-low-a" gid="3263" x="454" y="416" width="144" height="112"/>
+ </objectgroup>
+</map>
