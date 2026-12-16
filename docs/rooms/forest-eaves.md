@@ -9,11 +9,11 @@
 | Introduces | - |
 | Develops | owl: the sight is crossed by hops from log to islet and from islet to log, two in a spell of dark, never a wait on a log |
 | Combines | owl + crumble-support: a log gives way under a hero who stands on it, so the hops run in one spell of dark and every stop is on the ground or the islet; mosquito-swarm + owl: the swarm rises over the islet, so the hero stands on its left half and crosses while it is high; bat-enemy + falling-stone: the low bat is jumped, and a leading stone lands beyond it |
-| Mastered route | 12.70 s from the entrance (`Forest4RoomsTest.eavesIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 19.60 s from any of them, and 12.92 to 19.80 s with the longer-warnings assist, the waits for the owl and the swarm included): a stop on the ground short of the pit, log and islet in one spell of dark, a wait for the swarm, islet and log and ground in the next, two blocks, the low bat jumped, the leading stone |
+| Mastered route | 12.58 s from the entrance (12.70 before #977 PR 7d) (`Forest4RoomsTest.eavesIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 19.48 s from any of them (19.60 and 19.80 before #977 PR 7d), and 12.80 to 19.68 s (12.92 to 19.80) with the longer-warnings assist, the waits for the owl and the swarm included): a stop on the ground short of the pit, log and islet in one spell of dark, a wait for the swarm, islet and log and ground in the next, two blocks, the low bat jumped, the leading stone |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last jump is made about 15 s into the route. A hero who does not look at the owl dies at every start (0 of 300) and one who walks into the low bat dies at every start (0 of 300) (`Forest4RoomsTest.eavesKillsAHeroWhoLeavesOutAnAnswer`) |
 | Beats | owl@330, crumble-support@408, mosquito-swarm@580, crumble-support@672, bat-enemy@880, falling-stone@1120 |
-| Beat time | 12.70 (`Forest4RoomsTest`) |
+| Beat time | 12.58 (`Forest4RoomsTest`) |
 | Jumps | 6 (`Forest4RoomsTest`) |
 | Jump chain | 3 beside mosquito-swarm (`Forest4RoomsTest`) |
 | First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the logs in `forest-2`, the swarm in `forest-hollow` |

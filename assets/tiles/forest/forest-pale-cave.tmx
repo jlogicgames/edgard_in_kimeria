@@ -279,7 +279,7 @@
     <property name="zoneHeight" type="float" value="48"/>
    </properties>
   </object>
-  <object id="12016" name="Bat" type="Bat" x="1042" y="137" width="16" height="16">
+  <object id="12016" name="Bat" type="Bat" x="1042" y="138" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0"/>
