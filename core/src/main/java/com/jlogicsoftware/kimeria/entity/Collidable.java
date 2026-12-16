@@ -1,6 +1,6 @@
 package com.jlogicsoftware.kimeria.entity;
 
-/** Port of Dart's {@code Collidable} interface, used by the AABB sweep in {@link CollideMixin}. */
+/** What the sweep of {@code physics.CollideBody} asks of a body that carries or stops an actor: a collision block, a lift or a falling platform. */
 public interface Collidable {
     float getX();
 
@@ -10,7 +10,7 @@ public interface Collidable {
 
     float getHeight();
 
-    /** The answers most colliders give (not quicksand, not a wall, not a lift, active); a class overrides only where it differs. */
+    /** Quicksand, a wall and a switched-off solid are a {@code CollisionBlock}'s alone. */
     default boolean isQuickSand() { return false; }
 
     boolean isPlatform();
@@ -19,5 +19,6 @@ public interface Collidable {
 
     default boolean isActive() { return true; }
 
+    /** True for a lift alone. */
     default boolean isEscalator() { return false; }
 }

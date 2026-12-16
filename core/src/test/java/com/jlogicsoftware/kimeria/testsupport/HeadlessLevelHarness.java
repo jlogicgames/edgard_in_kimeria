@@ -86,6 +86,8 @@ public final class HeadlessLevelHarness {
     public boolean playSounds;
     /** Every name passed to {@code GameContext.playSound}, in order. */
     public final java.util.List<String> sounds = new java.util.ArrayList<>();
+    /** The same calls with the share of the volume each asked for, 1 when it asked for none: {@code "fireball_fizzle 0.6"}. */
+    public final java.util.List<String> loudness = new java.util.ArrayList<>();
     /** How many times {@code GameContext.playFanfare} was called: the exit fanfare, a music track, not a sound name. */
     public int fanfares;
     /** The names looping now: added by {@code GameContext.loopSound}, taken out by {@code stopSound}. */
@@ -115,7 +117,7 @@ public final class HeadlessLevelHarness {
             case "artifacts" -> artifacts;
             case "playSounds" -> playSounds;
             case "invulnerable" -> invulnerable;
-            case "playSound" -> { sounds.add((String) args[0]); yield null; }
+            case "playSound" -> { sounds.add((String) args[0]); loudness.add(args[0] + " " + (args.length > 1 ? args[1] : 1f)); yield null; }
             case "playFanfare" -> { fanfares++; yield null; }
             case "sideTripChanged" -> { sideTrips.add((String) args[0]); yield null; }
             case "loopSound" -> { loops.add((String) args[0]); yield null; }

@@ -143,15 +143,19 @@ final class Spawner {
     private final Assets assets;
     private final GameContext game;
     private final RoomMemory memory;
+    private final TrapCues cues;
     private RoomChecks checks;
     /** The hero's body for the traps that watch for him: refilled on every ask, so no frame allocates. */
     private final Rectangle trapHeroScratch = new Rectangle();
+    /** What a trap covers, for the sounds heard only on the screen; refilled in the same way. */
+    private final Rectangle trapBoxScratch = new Rectangle();
 
     Spawner(Level level, Assets assets, GameContext game, RoomMemory memory) {
         this.level = level;
         this.assets = assets;
         this.game = game;
         this.memory = memory;
+        cues = new TrapCues(game, level.fx, level.vines);
     }
 
     /** Fills the level's empty lists with the room {@code checks} read: its objects in the order of its map, then the levers, then what is solid. */
@@ -276,7 +280,7 @@ final class Spawner {
 
     private void fallingPlatform(TiledObject o) {
         FallingPlatform platform = checks.fallingPlatform(o, level::queueSpawn);
-        platform.onGiveWay(() -> level.platformGaveWay(platform));
+        platform.onGiveWay(() -> cues.platformGaveWay(platform));
         level.ground.fallingPlatforms.add(platform);
         memory.owners.put(o.id, platform);
     }
@@ -367,7 +371,7 @@ final class Spawner {
         FallingTrap trap = spec.stone()
             ? new FallingStone(assets, spec.skin(), spec.ahead(), spec.body(), spec.zone(), floor, spec.lipTop(), game.trapWarnings(), this::fallingTrapHero, this::heroGrounded, this::kill)
             : new FallingBranch(assets, spec.body(), spec.zone(), floor, game.trapWarnings(), this::fallingTrapHero, this::heroGrounded, this::kill);
-        trap.onImpact(spec.stone() ? () -> level.stoneLanded(x, floor, width) : () -> level.branchLanded(x, floor, width));
+        trap.onImpact(spec.stone() ? () -> cues.stoneLanded(x, floor, width) : () -> cues.branchLanded(x, floor, width));
         add(o, trap);
     }
 
@@ -377,67 +381,67 @@ final class Spawner {
 
     private void thorn(TiledObject o) {
         ThornTrap thorn = ThornTrap.fromMap(assets, game.trapWarnings(), o, this::trapHero, this::kill);
-        thorn.onSpring(() -> level.thornSprung(thorn));
+        thorn.onSpring(() -> cues.thornSprung(thorn));
         add(o, thorn);
     }
 
-    private void explosive(TiledObject o) { add(o, ExplosiveTrap.fromMap(assets, game.trapWarnings(), o, this::trapHero, this::kill, level::explosiveBlast)); }
+    private void explosive(TiledObject o) { add(o, ExplosiveTrap.fromMap(assets, game.trapWarnings(), o, this::trapHero, this::kill, () -> cues.explosiveBlast(level.player))); }
     private void honeyFungus(TiledObject o) { fungus(o, HoneyFungus.fromMap(assets, game.trapWarnings(), o, this::trapHero)); }
     private void falseHoneyFungus(TiledObject o) { fungus(o, FalseHoneyFungus.fromMap(assets, game.trapWarnings(), o, this::trapHero)); }
 
     private void fungus(TiledObject o, FungusTrap fungus) {
-        fungus.onBurst(level::sporePuff);
+        fungus.onBurst(() -> cues.play(TrapCues.SPORE_PUFF_SOUND));
         add(o, fungus);
     }
 
     private void puffball(TiledObject o) {
         Puffball puffball = checks.puffball(o);
-        puffball.onRelease(() -> level.puffballSound(puffball));
+        puffball.onRelease(() -> cues.heard(puffball.extentInto(trapBoxScratch), TrapCues.PUFFBALL_BURST_SOUND));
         add(o, puffball);
     }
 
     private void thornVine(TiledObject o) { add(o, checks.thornVine(o)); }
-    private void deadfall(TiledObject o) { add(o, DeadfallTrap.fromMap(assets, game.trapWarnings(), o, this::trapHero, this::kill, level.deadfallListener)); }
+    private void deadfall(TiledObject o) { add(o, DeadfallTrap.fromMap(assets, game.trapWarnings(), o, this::trapHero, this::kill, cues)); }
 
     private void bramble(TiledObject o) {
         Bramble bramble = checks.bramble(o);
-        bramble.onCues(() -> level.brambleSound(bramble, Level.BRAMBLE_RUSTLE_SOUND), () -> level.brambleSound(bramble, Level.BRAMBLE_LASH_SOUND));
+        bramble.onCues(() -> cues.heard(bramble.extentInto(trapBoxScratch), TrapCues.BRAMBLE_RUSTLE_SOUND), () -> cues.heard(bramble.extentInto(trapBoxScratch), TrapCues.BRAMBLE_LASH_SOUND));
         add(o, bramble);
     }
 
     private void hive(TiledObject o) {
         HangingHive hive = checks.hive(o);
-        hive.onWarning(() -> level.hiveSound(hive, Level.HIVE_BUZZ_SOUND));
-        hive.onRelease(() -> level.hiveSound(hive, Level.STINGER_RAIN_SOUND));
-        hive.onKnockDown(() -> level.hiveSound(hive, Level.HIVE_FALL_SOUND));
+        hive.onWarning(() -> cues.heard(hive.extentInto(trapBoxScratch), TrapCues.HIVE_BUZZ_SOUND));
+        hive.onRelease(() -> cues.heard(hive.extentInto(trapBoxScratch), TrapCues.STINGER_RAIN_SOUND));
+        hive.onKnockDown(() -> cues.heard(hive.extentInto(trapBoxScratch), TrapCues.HIVE_FALL_SOUND));
         add(o, hive);
     }
 
     private void fissure(TiledObject o) {
         EmberFissure fissure = checks.fissure(o);
         boolean root = fissure instanceof LanceRoot;
-        fissure.onWarning(() -> level.fissureSound(fissure, root ? Level.ROOT_CREAK_SOUND : Level.FISSURE_RUMBLE_SOUND));
-        fissure.onJet(() -> level.fissureSound(fissure, root ? Level.ROOT_THRUST_SOUND : Level.EMBER_JET_SOUND));
+        fissure.onWarning(() -> cues.heard(fissure.extentInto(trapBoxScratch), root ? TrapCues.ROOT_CREAK_SOUND : TrapCues.FISSURE_RUMBLE_SOUND));
+        fissure.onJet(() -> cues.heard(fissure.extentInto(trapBoxScratch), root ? TrapCues.ROOT_THRUST_SOUND : TrapCues.EMBER_JET_SOUND));
         add(o, fissure);
     }
 
     private void legHold(TiledObject o) {
         LegHold legHold = checks.legHold(o, this::trapHero);
-        legHold.onWarning(() -> level.legHoldSound(legHold, Level.LEGHOLD_RATTLE_SOUND));
-        legHold.onSnap(() -> level.legHoldSound(legHold, Level.LEGHOLD_SNAP_SOUND));
+        legHold.onWarning(() -> cues.heard(legHold.extentInto(trapBoxScratch), TrapCues.LEGHOLD_RATTLE_SOUND));
+        legHold.onSnap(() -> cues.heard(legHold.extentInto(trapBoxScratch), TrapCues.LEGHOLD_SNAP_SOUND));
         add(o, legHold);
     }
 
-    private void rollingTrunk(TiledObject o) { add(o, checks.rollingTrunk(o, this::trapHero, level.trunkListener)); }
+    private void rollingTrunk(TiledObject o) { add(o, checks.rollingTrunk(o, this::trapHero, cues)); }
 
     private void snare(TiledObject o) {
         Snare snare = checks.snare(o);
         snare.setPlayer(level.player);
-        snare.onWhip(() -> level.snareSound(snare, Level.SNARE_WHIP_SOUND));
-        snare.onFray(() -> level.snareSound(snare, Level.SNARE_FRAY_SOUND));
-        snare.onCut(() -> level.snareSound(snare, Level.SNARE_CUT_SOUND));
+        snare.onWhip(() -> cues.heard(snare.extentInto(trapBoxScratch), TrapCues.SNARE_WHIP_SOUND));
+        snare.onFray(() -> cues.heard(snare.extentInto(trapBoxScratch), TrapCues.SNARE_FRAY_SOUND));
+        snare.onCut(() -> cues.heard(snare.extentInto(trapBoxScratch), TrapCues.SNARE_CUT_SOUND));
         add(o, snare);
     }
 
-    private void chase(TiledObject o) { add(o, level.chase = checks.chase(o, this::trapHero, level.chaseListener)); }
+    private void chase(TiledObject o) { add(o, level.chase = checks.chase(o, this::trapHero, cues)); }
 }

@@ -93,7 +93,7 @@ A third outside player on the app (2026-12-04, [PLAYTEST_3.md](PLAYTEST_3.md)) c
 
 A tester build is a signed APK on a GitHub pre-release ([D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61), "Releases").
 
-1. **Once:** the author runs `GH_TOKEN=$(gh auth token --user a-merezhanyi) tools/android_release_key.sh` in a terminal (it
+1. **Once:** the author runs `GH_TOKEN=$(gh auth token --user a-merezany) tools/android_release_key.sh` in a terminal (it
    needs admin rights on the repository). It makes `~/.kimeria/kimeria-release.p12` (never overwritten), asks for a password,
    sets the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`,
    and prints the key's SHA-256 fingerprint (lowercase hex, no colons, as in the release notes). If it fails after making the
@@ -350,7 +350,8 @@ an id, and it is what the kept pickups, the killed monsters, the inventory and t
 object of an unknown type or a cave without rock fails the load and names the line or the object, on the web too. A room kills in a strip 16 px under its bottom edge.
 
 **Who knows the `Level` (#977).** `Level` runs the frame, the rooms and the levers. What moves in a room does not know it: `RoomGround` answers what is solid, where the room ends and what else is in it, and
-`RoomFx` holds the effects, the shake and the camera's view; `Spawner` hands both to every monster, the fireball and the carried stone and torch. Traps get callbacks. `LevelUsersTest` lists the five files that may
+`RoomFx` holds the effects, the shake and the camera's view; `Spawner` hands both to every monster and the ground to the carried stone and torch; `Player` makes the fireball with both. Traps get callbacks, and what they sound, throw and shake is in
+`TrapCues`. `LevelUsersTest` lists the five files that may
 name `Level`, each with its reason, and the list only shrinks.
 
 The hero's body is 14x28 at offset (17, 20) in his 48x48 box, bottom on the floor line; its size, run speed, gravity and jump

@@ -1310,12 +1310,12 @@ depends on it.
   No collision, not an `Actionable`, not saved; the room rebuild recreates it at rest. World Y grows downward: `y` is the **top**
   (anchor) edge and must be the room's ceiling line or the bottom of a solid block (`forest-0` hangs its vines at y 80 under two slabs, #550, D131); the vine hangs to `y + 40`.
 - **The stone link.** `FallingTrap.onImpact(Runnable)` is called once at the landing, for both falling traps; for a stone
-  `Level.stoneLanded` runs `Level.groundShake(x, strength)`, which calls `HangingVine.shake(x, strength)` on every vine of the room. The vine sways only if
+  `TrapCues.stoneLanded` calls `HangingVine.shake(x, strength)` on every vine of the room. The vine sways only if
   its anchor is within `HangingVine.REACH` = 160 px of the stone's centre; there is no explicit id property, the link is
   geometric and `tools/check_tiled_links.py` requires a `FallingStone` of the same room within that reach (read from the Java
   constant) so a vine that nothing can move fails the check. The branch (`FallingBranch`) does not shake vines: its callback
   throws its own impact (D155, section 3). The doc's `fx.groundShake` is
-  `Level.groundShake`: with one listener a broadcast manager would be an empty indirection.
+  that one loop: with one listener a broadcast manager would be an empty indirection.
 - **Motion.** `angle = direction * A * exp(-t / 0.5 s) * sin(2 pi * 1.6 Hz * t)`, `A` = 14 degrees times the strength times
   `(1 - distance / REACH)`, started away from the stone, ending after 1.6 s; a stronger running swing is never cut by a weaker
   one. Deterministic, advances only in `update` (pause freezes it), rotation about the top centre as `ThornVine.render` does. No idle

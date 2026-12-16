@@ -44,6 +44,7 @@ class PlatformCrackTest {
     @AfterEach void tearDown() { h.restoreGlobals(); }
 
     private void run(Level level, int frames) { for (int i = 0; i < frames; i++) { level.update(STEP); h.pressed.clear(); } }
+    private TrapCues cues(Level level) { return new TrapCues(h.game(), level.fx, level.vines); }
     private long cracks() { return h.sounds.stream().filter(CRACK::equals).count(); }
     private Level traps() { return h.room("forest-0", "forest-0-traps"); }
     private static FallingPlatform topBranch(Level level) {
@@ -125,7 +126,7 @@ class PlatformCrackTest {
         float lowest = 0;
         for (int burst = 0; burst < 40; burst++) {
             level.fx.environment.clear();
-            level.platformGaveWay(log);
+            cues(level).platformGaveWay(log);
             KimeriaParticleSystem grit = level.fx.environment.grit();
             while (grit.count() > 0) {
                 for (int i = 0; i < grit.count(); i++) lowest = Math.max(lowest, grit.y(i) + grit.drawSize(i) / 2f);
@@ -162,7 +163,7 @@ class PlatformCrackTest {
     @Test void withSoundOffTheSplintersStillFly() {
         h.playSounds = false;
         Level level = traps();
-        level.platformGaveWay(level.ground.fallingPlatforms.get(0));
+        cues(level).platformGaveWay(level.ground.fallingPlatforms.get(0));
         assertTrue(h.sounds.isEmpty());
         assertEquals(EnvironmentFx.SPLINTERS, level.fx.environment.grit().count());
     }

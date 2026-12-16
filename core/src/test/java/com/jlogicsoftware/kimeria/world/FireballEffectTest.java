@@ -93,7 +93,7 @@ class FireballEffectTest {
         assertTrue(ball.isRemoved());
         assertEquals(1, level.fx.fireball.soft().count(), "one small halo");
         assertEquals(BURN_OUT_FLAMES, level.fx.fireball.hard().count(), "a few flames, no sparks");
-        assertEquals(java.util.List.of(FIZZLE), harness.sounds, "the fizzle plays once");
+        assertEquals(java.util.List.of(FIZZLE + " 0.6"), harness.loudness, "the fizzle plays once, a quiet one");
         assertEquals(0, level.fx.fireball.ringCount(), "no ring on a burn-out");
         assertNull(level.activeRipple(), "no screen distortion");
     }
@@ -105,12 +105,12 @@ class FireballEffectTest {
         level.objects.add(ball);
         level.player.collidedWithActor(false);
         assertFalse(level.player.canFight());
-        harness.sounds.clear();
+        harness.loudness.clear();
         ball.update(STEP);
         assertTrue(ball.isRemoved());
         assertEquals(1, level.fx.fireball.soft().count(), "one small halo");
         assertEquals(BURN_OUT_FLAMES, level.fx.fireball.hard().count(), "a few flames");
-        assertEquals(java.util.List.of(FIZZLE), harness.sounds, "the fizzle plays once");
+        assertEquals(java.util.List.of(FIZZLE + " 0.6"), harness.loudness, "the fizzle plays once, a quiet one");
     }
 
     @Test void aWallHitBurstsOnceAndSpraysBack() {
@@ -130,7 +130,7 @@ class FireballEffectTest {
         level.objects.add(ball);
         ball.update(STEP);
         assertTrue(ball.isRemoved(), "terrain stops it");
-        assertEquals(java.util.List.of(FIZZLE), harness.sounds, "the fizzle plays once");
+        assertEquals(java.util.List.of(FIZZLE + " 1.0"), harness.loudness, "the fizzle plays once, at full volume");
         assertEquals(1, level.fx.fireball.ringCount(), "one ring per stop");
         assertTrue(level.fx.fireball.soft().x(0) <= face, "the burst sits on the wall face, not inside the wall");
         assertNull(level.activeRipple(), "a ring only: no screen distortion");

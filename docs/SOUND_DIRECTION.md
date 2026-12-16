@@ -43,17 +43,17 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `wall_rumble.wav` | synth, noise + sub, loop (batch 3: growling voice, -9.2 / -20.0) | 1.0 s | -9.0 / -17.8 | looped while a lever moves a wall (`Level.activateTrigger`) | 3 |
 | `grit_fall.wav` | synth, noise ticks (batch 3: whispered patter, -12.0 / -30.1) | 0.50 s | -12.0 / -36.7 | grit falls when a lever moves a wall (`Level`) | 3 |
 | `explosion.wav` | synth, voice + noise burst + sub (#324) | 0.45 s | -7.2 / -15.0 | a bomb exploding (`Bomb.explode`), an explosive stump/root exploding (`Level`, the `ExplosiveTrap` callback) | accepted 2026-11-13 |
-| `stone_impact.wav` | synth, voice + crack + pebbles (#347) | 0.30 s | -6.5 / -16.5 | a falling stone lands (`Level.stoneLanded`) | accepted 2026-11-16 |
-| `branch_impact.wav` | synth, swept noise + leaf grains (#443) | 0.42 s | -10.6 / -21.0 | a falling branch lands, hit or miss (`Level.branchLanded`) | second version, accepted by the author 2026-11-28 |
+| `stone_impact.wav` | synth, voice + crack + pebbles (#347) | 0.30 s | -6.5 / -16.5 | a falling stone lands (`TrapCues.stoneLanded`) | accepted 2026-11-16 |
+| `branch_impact.wav` | synth, swept noise + leaf grains (#443) | 0.42 s | -10.6 / -21.0 | a falling branch lands, hit or miss (`TrapCues.branchLanded`) | second version, accepted by the author 2026-11-28 |
 | `handover.wav` | synth, voice (D132, #541) | 0.12 s | -13.9 / -19.4 | each checklist item reaches the healer on the paid screen (`HealerDialogueView.takeSound`, three times) | checked in the running game by the author, 2026-11-24 ([#541](https://github.com/jlogicgames/edgard_in_kimeria/issues/541)) |
 | `elixir.wav` | synth, voice (D132, #541) | 0.58 s | -11.7 / -19.0 | the elixir reaches Edgard on the paid screen; also once at open with instant text | checked in the running game by the author, 2026-11-24 ([#541](https://github.com/jlogicgames/edgard_in_kimeria/issues/541)) |
 | `thread.wav` | synth, voice (#341) | 0.22 s | -12.9 / -19.0 | the silver thread goes taut on death (`Player.handleRespawnPhase`, at 0.7 volume) | not heard yet ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)) |
 | `deadfall_creak.wav` | synth, voice (#363) | 0.30 s | -8.1 / -18.5 | the trip-line deadfall's vine is tripped: the warning (`Level`, the `DeadfallTrap` listener) | 0.60 s version approved by the author 2026-11-17; new length accepted by the author 2026-11-30 (D172) |
 | `deadfall_knock.wav` | synth, voice (#363) | 0.18 s | -5.1 / -17.0 | the deadfall's ropes hit the snag: the consequence, with bark chips (`Level`, the `DeadfallTrap` listener) | auditioned by the author 2026-11-17, approved |
-| `bramble_rustle.wav` | synth, noise snaps + whispered bed (#364) | 0.36 s | -9.0 / -27.3 | a bramble's warning starts, only while the bramble is in the camera view (`Level.brambleInView`, the `Bramble` cue) | auditioned by the author 2026-11-17, approved |
+| `bramble_rustle.wav` | synth, noise snaps + whispered bed (#364) | 0.36 s | -9.0 / -27.3 | a bramble's warning starts, only while the bramble is in the camera view (`TrapCues.heard`, the `Bramble` cue) | auditioned by the author 2026-11-17, approved |
 | `bramble_lash.wav` | synth, swept noise (#364) | 0.16 s | -9.1 / -21.0 | a bramble's arm starts to grow, same rule | auditioned by the author 2026-11-17, approved |
 | `thorn_spring.wav` | synth, thump + chopped rasp (#446) | 0.22 s | -9.0 / -26.0 | the thorn root and the thorn tuft turn lethal, once (`ThornTrap.onSpring`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
-| `fissure_rumble.wav` | synth, voice (#366) | 0.30 s | -9.5 / -19.4 | an ember fissure's warning starts, only while the fissure or its column is in the camera view (`Level.fissureInView`, the `EmberFissure` warning listener) | 0.60 s version heard by the author in play 2026-11-18 ([#463](https://github.com/jlogicgames/edgard_in_kimeria/issues/463)); new length accepted by the author 2026-11-30 (D172) |
+| `fissure_rumble.wav` | synth, voice (#366) | 0.30 s | -9.5 / -19.4 | an ember fissure's warning starts, only while the fissure or its column is in the camera view (`TrapCues.heard`, the `EmberFissure` warning listener) | 0.60 s version heard by the author in play 2026-11-18 ([#463](https://github.com/jlogicgames/edgard_in_kimeria/issues/463)); new length accepted by the author 2026-11-30 (D172) |
 | `ember_jet.wav` | synth, swept noise + crackle (#366) | 0.80 s | -9.2 / -23.0 | an ember fissure's jet starts, same rule: the consequence (D93) | heard by the author in play 2026-11-18 ([#463](https://github.com/jlogicgames/edgard_in_kimeria/issues/463)) |
 | `fireball_fizzle.wav` | synth, swept noise + crackle (#397) | 0.35 s | -9.0 / -25.1 | the hero's fireball goes out on terrain, and at 0.6 volume when it burns out (`Fireball.fizzle`) | approved by the author 2026-11-18 |
 | `whip_crack.wav` | synth, swept noise + driven crack (#447) | 0.16 s | -3.1 / -18.0 | the RedMob's whip starts its strike frame, hit or miss (D93, `RedMob`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
@@ -66,9 +66,9 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `boss_blow_charge.wav`, `boss_blow_charge_long.wav` | synth, voice + hiss (#625) | 0.45 / 0.90 s | -3.9 / -19.4, -4.4 / -19.4 | the boss winds up its blow, the long one with the assist (`BossAttacks`) | the long one is the 0.90 s sound accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)); the 0.45 s one accepted 2026-11-30 (D172) |
 | `boss_blow.wav` | synth, swept noise + thud (#625) | 0.45 s | -3.7 / -17.0 | the boss's blow goes off, hit or miss (`BossAttacks`) | accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)) |
 | `boss_stomp_blast.wav` | synth, swept noise + thud + boom + rumble (D204) | 0.85 s | -3.0 / -18.1 | the boss's head-stomp blast goes off, hit or miss (`BossAttacks.detonateStomp`); its tell is `boss_blow_charge` | made 2026-12-05; heard in the running game and accepted by the author, 2026-12-05 (#851) |
-| `spore_puff.wav` | synth, noise + muffled thump (#445) | 0.30 s | -9.0 / -27.1 | a honey fungus bursts, the same for the harmless and the false one (`Level`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
-| `puffball_burst.wav` | synth, jet noise + rough thump and wheeze (#558) | 0.45 s | -11.2 / -21.5 | the puffball's cloud starts, only while it is in the camera view (`Level.puffballInView`), once per cloud (`Level.puffballSound`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
-| `platform_crack.wav` | synth, noise: snaps, grinding and crackle, no voice (#444) | 0.38 s | -10.1 / -21.0 | a falling platform, rotten log or rotten branch gives way, once, as it starts to drop (`Level.platformGaveWay`) | second version, accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)) |
+| `spore_puff.wav` | synth, noise + muffled thump (#445) | 0.30 s | -9.0 / -27.1 | a honey fungus bursts, the same for the harmless and the false one (`TrapCues`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
+| `puffball_burst.wav` | synth, jet noise + rough thump and wheeze (#558) | 0.45 s | -11.2 / -21.5 | the puffball's cloud starts, only while it is in the camera view (`TrapCues.heard`), once per cloud | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
+| `platform_crack.wav` | synth, noise: snaps, grinding and crackle, no voice (#444) | 0.38 s | -10.1 / -21.0 | a falling platform, rotten log or rotten branch gives way, once, as it starts to drop (`TrapCues.platformGaveWay`) | second version, accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)) |
 | `decoy_enter.wav` | synth, voice: a low falling "oo-uh", rough at the end (#854, seed 8201) | 0.50 s | -9.8 / -18.0 | the hero steps into a decoy portal, with the red leave ripple (`Level.beginLeaving`, D205) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
 | `decoy_return.wav` | synth, voice: a short rising "oh-ee" (#854, seed 8301) | 0.30 s | -11.6 / -18.5 | the hero steps into the side room's own portal back (`Level.beginLeaving`, D205) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
 | `portal_open.wav` | synth, voice: a rising breathy "oo" to "ah" swell (#852, seed 8401) | 1.00 s | -12.7 / -19.0 | the lever of a gated exit is pulled, once, as the portal starts to grow (`Level.openGatedExit`, D206) | first version, not yet heard by the author ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852)); listen with `afplay assets/audio/portal_open.wav` |
@@ -145,7 +145,7 @@ Quiet background sounds sit well below (see each recipe).
   rasp**: a 330 Hz band-passed noise thump (bandwidth 260 Hz, 35 ms decay, the mound breaking) plus noise band-passed around 1.9 kHz
   (bandwidth 1.5 kHz) chopped by an 85 Hz pulse (70 % depth, the rasp), 6 ms swell, 70 ms decay, tanh drive 2.5, 4.5 kHz low-pass.
   RMS -26.0 dBFS, peak -9.0 (the cap limits it). One sound for `ThornRoot` and `ThornTuft` (one family, D93), played once in the frame
-  the trap turns lethal (`ThornTrap.onSpring`, `Level.thornSprung`); the root also throws three specks in its mound's colours (`8a5a30`, `a89c78`: the first try, dark soil, sat at zero lightness distance from the forest's `2c3f66` and was dropped). **Shared with
+  the trap turns lethal (`ThornTrap.onSpring`, `TrapCues.thornSprung`); the root also throws three specks in its mound's colours (`8a5a30`, `a89c78`: the first try, dark soil, sat at zero lightness distance from the forest's `2c3f66` and was dropped). **Shared with
   `bramble_lash`? No:** the lash is a smooth rising "shk" of a living arm; the thorns are hard, dry and chopped, and a thorn root
   beside a bramble must tell which one acted. They stay one family by level and length (both environment cues, ~0.2 s).
 - `grit_fall.wav` (seed 4402, batch 3, accepted by the author 2026-11-13): 0.5 s of **whispered patter**: 24 grains of 18 ms noise, each with an
@@ -486,7 +486,7 @@ shares `spore_puff`, and it is harsher because it is a lethal act. Constants: `P
   widens, chopped by a 34 Hz flutter so it rattles like a grainy spray, over a low wheezing exhale (a rough /a/ to /u/, 95 to 62 Hz) for the
   sac emptying. A final tanh lowers the crest factor so the RMS is not peak-limited.
 - Where it plays: once at the start of each cloud (never at the swell, never when a room opens inside a cloud), only while the puffball's sac or
-  cloud is in the camera view (`Level.puffballInView`).
+  cloud is in the camera view (`TrapCues.heard`).
 
 Accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)).
 
@@ -753,7 +753,7 @@ or `loopSound`; a new music track reads `musicGain`.
 5b. Add the name to `Assets.SOUND_EFFECTS`: every effect is created at start-up, because a sound created on its first play
    was lost on the web (see `docs/DEVELOPMENT.md`); `SoundPreloadTest` fails when a played name is missing.
 6. Play it through `KimeriaGame.playSound("<name>")` (loads `assets/audio/<name>.wav`) behind the `playSounds()`
-   check, like the existing callers. Add the name to `tools/check_web_release_artifact.py` only if its list
+   check, like the existing callers; a trap's sound goes through `world.TrapCues` (`heard` only on the screen, `play` always) with a row in `TrapCuesTest`. Add the name to `tools/check_web_release_artifact.py` only if its list
    of required files starts to cover audio effects (today it lists only `main_menu.mp3`).
 7. Add the new preview PNG to `art/audio/previews/` and update `docs/DEVELOPMENT.md`, "Original synthesized
    sound effects", if the origin or wiring status needs a note.

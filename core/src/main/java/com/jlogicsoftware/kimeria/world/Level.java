@@ -32,14 +32,12 @@ import com.jlogicsoftware.kimeria.ui.FairyGuide;
 import com.jlogicsoftware.kimeria.physics.CollisionUtils;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.WorldObject;
-import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.Remains;
 import com.jlogicsoftware.kimeria.entity.environment.Checkpoint;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.items.Actionable;
-import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
@@ -47,19 +45,10 @@ import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
-import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
-import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
 import com.jlogicsoftware.kimeria.entity.objects.LethalHazard;
-import com.jlogicsoftware.kimeria.entity.objects.Puffball;
-import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
-import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
-import com.jlogicsoftware.kimeria.entity.objects.LegHold;
-import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
-import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.entity.objects.Decor;
 import com.jlogicsoftware.kimeria.entity.objects.HangingVine;
-import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.objects.StaticPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
@@ -107,29 +96,6 @@ public class Level implements WorldObject {
     /** The targets one lever pull has already performed, so a target listed twice acts once (reused, never allocated per pull). */
     private static final int ACTIVATED_CAPACITY = 8;
     private final Array<Actionable> activatedScratch = new Array<>(false, ACTIVATED_CAPACITY);
-    /** A hive's frame and band column, tested against the camera view for its sounds (D90, `hiveInView`); reused, never allocated per frame. */
-    private final Rectangle hiveViewScratch = new Rectangle();
-    /** A fissure's frame and column, tested against the camera view for its sounds (D91); reused, never allocated per frame. */
-    private final Rectangle fissureViewScratch = new Rectangle();
-    /** The deadfalls' sounds and bark chips (D88, D75): one listener for every deadfall, built once. */
-    final DeadfallTrap.Listener deadfallListener = new DeadfallTrap.Listener() {
-        @Override public void tripped(DeadfallTrap trap) { if (game.playSounds()) game.playSound(DEADFALL_CREAK_SOUND); }
-        @Override public void caught(DeadfallTrap trap) {
-            fx.environment.barkChips(trap.snagX(), trap.snagY());
-            if (game.playSounds()) game.playSound(DEADFALL_KNOCK_SOUND);
-        }
-    };
-    /** The rolling trunks' sounds and shake (#951, D221, D93): one listener for every trunk; each beat is heard only while the trunk is in the camera's view. */
-    final RollingTrunk.Listener trunkListener = new RollingTrunk.Listener() {
-        @Override public void warned(RollingTrunk trunk) { trunkSound(trunk, DEADFALL_CREAK_SOUND); }
-        @Override public void released(RollingTrunk trunk) { trunkSound(trunk, PLATFORM_CRACK_SOUND); }
-        @Override public void rumbled(RollingTrunk trunk) { trunkSound(trunk, TRUNK_RUMBLE_SOUND); }
-        @Override public void broke(RollingTrunk trunk) {
-            if (!trunkInView(trunk)) return;
-            fx.environment.shake().start(ScreenShake.TRUNK_AMPLITUDE_PX, ScreenShake.TRUNK_SECONDS);
-            if (game.playSounds()) game.playSound(TRUNK_BREAK_SOUND);
-        }
-    };
     /**
      * Objects spawned mid-frame (a coin's pickup ripple, a bomb's explosion,
      * ...) land here instead of straight into {@link #objects}: they're
@@ -185,7 +151,7 @@ public class Level implements WorldObject {
     private boolean heroLeft;
     private final Assets assets;
     private final GameContext game;
-    /** The camera's visible world rect; the bramble's cues are heard only while it overlaps it (D89). */
+    /** The camera's visible world rect. */
     private final Supplier<Rectangle> visibleWorldRect;
     /**
      * The flat colour behind the world (D92): the map property {@code background}, a Tiled colour ({@code #RRGGBB} or
@@ -224,41 +190,9 @@ public class Level implements WorldObject {
     /** Seconds the looping wall rumble still has to run (0 when it is not playing). */
     private float rumbleSeconds;
     private boolean rumbling;
-    private static final String WALL_RUMBLE_SOUND = "wall_rumble", GRIT_FALL_SOUND = "grit_fall", STONE_IMPACT_SOUND = "stone_impact", BRANCH_IMPACT_SOUND = "branch_impact";
-    private static final String DEADFALL_CREAK_SOUND = "deadfall_creak", DEADFALL_KNOCK_SOUND = "deadfall_knock";
-    /** The rolling trunk's rumble while it rolls and its crack at the break (#951, D221); its creak is the deadfall's and its stake's snap the platform's. */
-    private static final String TRUNK_RUMBLE_SOUND = "trunk_rumble", TRUNK_BREAK_SOUND = "trunk_break";
-    /** The bramble's warning rustle and its grow lash (#364, D89). */
-    static final String BRAMBLE_RUSTLE_SOUND = "bramble_rustle", BRAMBLE_LASH_SOUND = "bramble_lash";
-    /** The spore puff (#445): both honey fungi's burst (D63: one sound for the pair). */
-    private static final String SPORE_PUFF_SOUND = "spore_puff";
-    /** The puffball's release (#558): its own, harsher sound; it is no look-alike of the honey fungi. */
-    static final String PUFFBALL_BURST_SOUND = "puffball_burst";
-    /** The thorn root's and tuft's spring (#446): one sound for the family. */
-    private static final String THORN_SPRING_SOUND = "thorn_spring";
-    /** The falling platform, rotten log and rotten branch give way (#444): one crack, all are wood. */
-    private static final String PLATFORM_CRACK_SOUND = "platform_crack";
-    /** Where the break shows in the platform's frame: this share of its height under its top edge. */
-    private static final float PLATFORM_CRACK_DEPTH = .4f;
-    /** The hanging hive's sounds (#365): the warning buzz, the stinger patter of a release, the knock-down. */
-    static final String HIVE_BUZZ_SOUND = "hive_buzz", STINGER_RAIN_SOUND = "stinger_rain", HIVE_FALL_SOUND = "hive_fall";
-    /** The ember fissure's sounds (#366): the warning rumble and the jet's roar. */
-    static final String FISSURE_RUMBLE_SOUND = "fissure_rumble", EMBER_JET_SOUND = "ember_jet";
-    /** The lance root's sounds (#562, D129): the warning creak and the thrust. */
-    static final String ROOT_CREAK_SOUND = "root_creak", ROOT_THRUST_SOUND = "root_thrust";
-    /** The leg-hold's sounds (#561, D128): the warning rattle and the snap. */
-    static final String LEGHOLD_RATTLE_SOUND = "leghold_rattle", LEGHOLD_SNAP_SOUND = "leghold_snap";
-    /** The snare's sounds (#956, D251): the tree whipping up, the cord fraying in its last half second, the cord parting. */
-    static final String SNARE_WHIP_SOUND = "snare_whip", SNARE_FRAY_SOUND = "snare_fray", SNARE_CUT_SOUND = "snare_cut";
-    /** The bramble chase's sounds (#957, D252): the warning's rustle (and the assist's), its creep as it comes, the lash that takes the hero. */
-    static final String CHASE_RUSTLE_SOUND = "chase_rustle", CHASE_RUSTLE_LONG_SOUND = "chase_rustle_long", CHASE_CREEP_SOUND = "chase_creep", CHASE_LASH_SOUND = "chase_lash";
+    private static final String WALL_RUMBLE_SOUND = "wall_rumble", GRIT_FALL_SOUND = "grit_fall";
     /** The room's bramble chase or null: its wall is drawn over everything else in the room, and it stands still once it has caught the hero. */
     BrambleChase chase;
-    final BrambleChase.Listener chaseListener = new BrambleChase.Listener() {
-        @Override public void warned(boolean assisted) { if (game.playSounds()) game.playSound(assisted ? CHASE_RUSTLE_LONG_SOUND : CHASE_RUSTLE_SOUND); }
-        @Override public void crept(float volume) { if (game.playSounds()) game.playSound(CHASE_CREEP_SOUND, volume); }
-        @Override public void lashed() { if (game.playSounds()) game.playSound(CHASE_LASH_SOUND); }
-    };
     private final LeafFx leafFx = new LeafFx();
     public LeafFx leafFx() { return leafFx; }
     /** Objects whose column or cloud must stay clear of falling leaves (#473): the traps. Package-private: {@code LeafRoomsTest} checks it covers every trap of the catalogue (docs/TRAPS.md). */
@@ -947,117 +881,6 @@ public class Level implements WorldObject {
         gatedExitId = room.exit() != null && room.dormantExit() ? room.exitId() : -1;
         gatedExitKey = gatedExitId < 0 ? "" : "#" + gatedExitId;
         exitOpenClock = -1;
-    }
-
-    /** The puffball's clocked release is heard only while the puffball is inside the camera view (#445): off screen it must not puff every period. */
-    void puffballSound(Puffball puffball) {
-        if (game.playSounds() && puffballInView(puffball)) game.playSound(PUFFBALL_BURST_SOUND);
-    }
-
-    boolean puffballInView(Puffball puffball) {
-        Rectangle view = visibleWorldRect.get();
-        return view != null && view.width > 0 && view.height > 0 && puffball.inView(view);
-    }
-
-    /** Both honey fungi burst with this one sound (D63: it must not tell which one kills); the hero's own trigger puts them in view. */
-    void sporePuff() {
-        if (game.playSounds()) game.playSound(SPORE_PUFF_SOUND);
-    }
-
-    /** The thorns turn lethal (#446): one sound for the root and the tuft; the root also throws a few specks from its mound. */
-    public void thornSprung(ThornTrap thorn) {
-        if (game.playSounds()) game.playSound(THORN_SPRING_SOUND);
-        if (thorn.kind() == ThornTrap.Kind.ROOT)
-            fx.environment.thornSpecks(thorn.position.x + thorn.size.x / 2f, thorn.position.y + thorn.size.y);
-    }
-
-    /** A stump or a root goes off (D47): its sound, then the jolt for a hero it did not kill (#448). */
-    void explosiveBlast() {
-        if (game.playSounds()) game.playSound("explosion");
-        fx.shakeAfterBlast(player, ScreenShake.BLAST_AMPLITUDE_PX, ScreenShake.BLAST_SECONDS);
-    }
-
-    /** A falling platform starts to drop (#444, D93): the crack, hit or miss, and splinters from the break. */
-    public void platformGaveWay(FallingPlatform platform) {
-        if (game.playSounds()) game.playSound(PLATFORM_CRACK_SOUND);
-        fx.environment.splinters(platform.getX() + platform.getWidth() / 2f, platform.getY() + platform.getHeight() * PLATFORM_CRACK_DEPTH,
-            platform.getY() + platform.getHeight(), platform.skin() == FallingPlatform.Skin.BRANCH);
-    }
-
-    /** A bramble cue is heard only while the bramble is inside the camera view: a clocked trap off screen must not tick every period. */
-    void brambleSound(Bramble bramble, String sound) {
-        if (game.playSounds() && brambleInView(bramble)) game.playSound(sound);
-    }
-
-    /** True while any part of the bramble's box is inside the camera's visible world rect (D89). */
-    boolean brambleInView(Bramble bramble) {
-        Rectangle view = visibleWorldRect.get();
-        return view != null && view.width > 0 && view.height > 0 && bramble.boxOverlaps(view);
-    }
-
-    /** A falling stone lands at {@code x}: the ground shakes, dust and chips fly. */
-    void stoneLanded(float x, float floor, float width) {
-        groundShake(x, HangingVine.STONE_STRENGTH);
-        fx.environment.stoneImpact(x, floor, width);
-        fx.environment.shake().start(ScreenShake.STONE_AMPLITUDE_PX, ScreenShake.STONE_SECONDS);
-        if (game.playSounds()) game.playSound(STONE_IMPACT_SOUND);
-    }
-
-    /** A falling branch lands at {@code x}: lighter than the stone (D155), with no shake and no swaying vines. */
-    void branchLanded(float x, float floor, float width) {
-        fx.environment.branchImpact(x, floor, width);
-        if (game.playSounds()) game.playSound(BRANCH_IMPACT_SOUND);
-    }
-
-    /** A hive's sound is heard only while the hive or its band is inside the camera view: a clocked trap off screen must not buzz. */
-    void hiveSound(HangingHive hive, String sound) {
-        if (game.playSounds() && hiveInView(hive)) game.playSound(sound);
-    }
-
-    /** True while the hive's frame or the column its band can cover overlaps the camera's visible world rect (D90). */
-    boolean hiveInView(HangingHive hive) {
-        Rectangle view = visibleWorldRect.get();
-        return view != null && view.width > 0 && view.height > 0
-            && hive.extentInto(hiveViewScratch).overlaps(view);
-    }
-
-    /** True while the trunk's sprite box is inside the camera's view (D93: nothing off screen is heard or shakes the picture). */
-    private boolean trunkInView(RollingTrunk trunk) {
-        Rectangle view = visibleWorldRect.get();
-        return view != null && view.width > 0 && view.height > 0 && trunk.extentInto(fissureViewScratch).overlaps(view);
-    }
-
-    private void trunkSound(RollingTrunk trunk, String sound) {
-        if (game.playSounds() && trunkInView(trunk)) game.playSound(sound);
-    }
-
-    /** The snare's sounds are heard only while its picture is inside the camera view (D93). */
-    void snareSound(Snare snare, String sound) {
-        Rectangle view = visibleWorldRect.get();
-        if (game.playSounds() && view != null && view.width > 0 && view.height > 0 && snare.extentInto(fissureViewScratch).overlaps(view)) game.playSound(sound);
-    }
-
-    /** The leg-hold's sounds are heard only while its frame or its specks' reach is inside the camera view (D93). */
-    void legHoldSound(LegHold legHold, String sound) {
-        Rectangle view = visibleWorldRect.get();
-        if (game.playSounds() && view != null && view.width > 0 && view.height > 0 && legHold.extentInto(fissureViewScratch).overlaps(view)) game.playSound(sound);
-    }
-
-    /** A fissure's sound is heard only while its frame or column is inside the camera view: a clocked trap off screen is silent. */
-    void fissureSound(EmberFissure fissure, String sound) {
-        if (game.playSounds() && fissureInView(fissure)) game.playSound(sound);
-    }
-
-    /** True while the fissure's frame or the column its jet can cover overlaps the camera's visible world rect (D91). */
-    boolean fissureInView(EmberFissure fissure) {
-        Rectangle view = visibleWorldRect.get();
-        return view != null && view.width > 0 && view.height > 0 && fissure.extentInto(fissureViewScratch).overlaps(view);
-    }
-
-    /** A falling stone landed at {@code x}: every scenery vine within reach sways, unless the Screen shake option is off. */
-    private void groundShake(float x, float strength) {
-        if (!fx.environment.shake().enabled()) return;
-        for (int i = 0; i < vines.size(); i++) vines.get(i).shake(x, strength);
     }
 
     /** Feedback belongs to a visible linked object, never to the invisible trigger rectangle. */

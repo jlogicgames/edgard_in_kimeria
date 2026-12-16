@@ -48,7 +48,7 @@ import java.util.function.Supplier;
 public class DeadfallTrap extends Entity {
     public enum Phase { TIED, WARNING, SWING, CAUGHT }
 
-    /** What the level does at the trip (the creak) and when the ropes hit the snag (the knock and the bark chips). */
+    /** What {@code TrapCues} does at the trip (the creak) and when the ropes hit the snag (the knock and the bark chips). */
     public interface Listener {
         void tripped(DeadfallTrap trap);
         void caught(DeadfallTrap trap);

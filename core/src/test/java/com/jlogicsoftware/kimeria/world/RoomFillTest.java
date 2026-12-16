@@ -96,6 +96,41 @@ class RoomFillTest {
         assertEquals(96, back.getY(), .01f);
     }
 
+    /** Nothing may stand on it, be stopped by it or light it up again. */
+    @Test void aWallThatWasOpenedLeavesTheSolids() throws IOException {
+        Level level = room(object(4, "gate", "Actionable", 400, 208, 16, 112, "type", "Wall"));
+        Wall wall = only(level, Wall.class);
+        assertTrue(level.ground.collisionBlocks.contains(wall));
+        wall.performAction();
+        level.update(HeadlessLevelHarness.STEP);
+        assertFalse(level.ground.collisionBlocks.contains(wall));
+    }
+
+    /** Each room's own entrance, not the first one's: the side room's is at 100, the others' at 32. */
+    @Test void aThingIsPutDownAtTheEntranceOfTheRoomBeingPlayed() throws IOException {
+        Level level = room();
+        assertEquals(32, level.ground.findSafeCarryablePlacement(12, level.player.size).x, .01f);
+        level.memory.room = 3;
+        level.resetCurrentRoom(hero());
+        assertTrue(level.inSideRoom());
+        assertEquals(100, level.ground.findSafeCarryablePlacement(12, level.player.size).x, .01f);
+    }
+
+    /** A stone that is still in the air when he dies does no more harm (D106, D119). */
+    @Test void aStoneInFlightKillsNothingOnceTheHeroIsDead() throws IOException {
+        for (boolean dead : new boolean[]{false, true}) {
+            Level level = room(object(2, "Stone", 240, 308, 12, 12), object(MOB, "RedMob", 400, 288, 32, 32, "offNeg", "2", "offPos", "2"));
+            RedMob mob = only(level, RedMob.class);
+            Carryable stone = only(level, Carryable.class);
+            Rectangle body = mob.hitboxBounds();
+            stone.restore(new Carryable.Snapshot(body.x + body.width / 2 - 6, body.y + body.height / 2 - 6, 60, 0, true, false));
+            if (dead) level.player.collidedWithActor(false);
+            assertEquals(dead, !level.player.canFight());
+            stone.update(HeadlessLevelHarness.STEP);
+            assertEquals(!dead, mob.isDefeated(), "the hero dead: " + dead);
+        }
+    }
+
     @Test void aTorchThatWasTakenAwayStaysAway() throws IOException {
         Level level = room(object(2, "", "Torch", 300, 288, 16, 16));
         Torch torch = only(level, Torch.class);
