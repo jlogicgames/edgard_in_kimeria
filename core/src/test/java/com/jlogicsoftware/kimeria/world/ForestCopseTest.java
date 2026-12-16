@@ -61,7 +61,8 @@ class ForestCopseTest {
         assertEquals(COPSE_X, room.x, 0.01f);
         assertEquals(1920, room.width, 0.01f);
         assertEquals(5, level.roomLayout.decoys.size(), "the copse, the fork (#856), the tumble, the ruts and the thicket (#960) each hold one decoy");
-        var decoy = level.roomLayout.decoys.get(0);
+        var decoy = level.roomLayout.decoyNamed("forest-copse-den");
+        assertEquals("forest-copse", level.roomLayout.rooms.get(decoy.longRoom()).id(), "the decoy stands in the copse and leads to its den");
         assertEquals("forest-copse-den", level.roomLayout.rooms.get(decoy.sideRoom()).id());
         assertEquals(COPSE_X + 1576, decoy.rect().x, 0.01f);
         var exit = level.roomLayout.rooms.get(decoy.longRoom()).exit();
@@ -103,11 +104,11 @@ class ForestCopseTest {
 
     @Test void theReturnFromTheDenStandsBesideTheDecoyOnItsLedge() {
         Level level = level();
-        Rectangle decoy = level.roomLayout.decoys.get(0).rect();
+        Rectangle decoy = level.roomLayout.decoyNamed("forest-copse-den").rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();
         level.enterNextRoom(new Player(h.assets(), h.game(), 0, 0));
-        var exit = level.roomLayout.rooms.get(level.roomLayout.linearCount).exit();
+        var exit = level.roomLayout.rooms.get(level.roomLayout.decoyNamed("forest-copse-den").sideRoom()).exit();
         level.player.position.set(exit.x + exit.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, exit.y + exit.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();
         level.enterNextRoom(new Player(h.assets(), h.game(), 0, 0));

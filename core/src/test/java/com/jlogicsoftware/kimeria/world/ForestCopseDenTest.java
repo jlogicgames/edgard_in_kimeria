@@ -45,7 +45,7 @@ class ForestCopseDenTest {
     /** The hero in the long room's decoy and through it: the den, at its start. */
     private Level den() {
         Level level = longRoom();
-        Rectangle decoy = level.roomLayout.decoys.get(0).rect();
+        Rectangle decoy = level.roomLayout.decoyNamed("forest-copse-den").rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         assertTrue(level.atDecoy(), "the hero stands in the decoy");
         level.rangedStock.restore(1);   // one charge goes in with him, so a charge won there shows
@@ -76,7 +76,7 @@ class ForestCopseDenTest {
         assertEquals(4, all(level, com.jlogicsoftware.kimeria.entity.items.Carryable.class).size(), "two stones a screen");
         assertEquals(6, all(level, com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class).size(), "three thorn roots a screen");
         assertEquals(10, all(level, com.jlogicsoftware.kimeria.entity.objects.FallingStone.class).size(), "five falling stones a screen (#873)");
-        assertTrue(level.roomLayout.rooms.get(level.roomLayout.linearCount).exit().x - ROOM_X > 1200);
+        assertTrue(level.roomLayout.rooms.get(level.roomLayout.decoyNamed("forest-copse-den").sideRoom()).exit().x - ROOM_X > 1200);
     }
 
     /** One run of the learned route keys from {@code delay} frames after the start; the seconds to the portal, or the negative seconds to the hit. */
@@ -173,7 +173,7 @@ class ForestCopseDenTest {
         List<FireballRefill> refills = all(level, FireballRefill.class);
         assertEquals(1, refills.size());
         assertEquals(304 - 16, refills.get(0).position.y, 0.01f, "it rests on the floor");
-        Rectangle decoy = level.roomLayout.decoys.get(0).rect();
+        Rectangle decoy = level.roomLayout.decoyNamed("forest-copse-den").rect();
         assertTrue(refills.get(0).position.x < decoy.x - 400, "it lies well before the decoy, on the way");
     }
 }
