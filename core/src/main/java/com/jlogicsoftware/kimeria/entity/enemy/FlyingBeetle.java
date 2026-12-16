@@ -137,7 +137,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private float diveFromX, diveFromY, diveToX, diveToY, diveSurface;
 
     public FlyingBeetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "flying-beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS);
+        super(assets, game, "flying-beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS, CORNERS);
         spawnX = x;
         spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
@@ -630,7 +630,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
      * batch colour put back are {@link BodyEnemy#renderBody}'s. Nothing allocates.
      */
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, 0); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     /**
      * The load checks (D145, D146), on the 40x32 monster whatever the object's size, all along its route: its range inside the

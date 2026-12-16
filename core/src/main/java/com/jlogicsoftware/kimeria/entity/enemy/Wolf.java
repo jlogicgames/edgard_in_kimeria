@@ -1083,7 +1083,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
     /** A soft, heavy body: nobody passing moves it (D291). */
-    @Override protected void react(float direction) { }
 
     // ---- drawing -------------------------------------------------------------------------------------------------------
 
