@@ -7,6 +7,10 @@ dependencies {
     testImplementation("com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion")
     testImplementation("com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    // BrowserFlushTest runs the web backend's real preferences class on the JVM (#977); the versions are those :web builds with.
+    testImplementation("com.github.xpenatan.gdx-teavm:backend-web:1.6.2") { isTransitive = false }
+    testImplementation("org.teavm:teavm-jso:0.15.0") { isTransitive = false }
+    testImplementation("org.teavm:teavm-jso-apis:0.15.0") { isTransitive = false }
     // testsupport/BrowserFloats rewrites the compiled classes to the browser's float arithmetic (#977).
     testImplementation("org.ow2.asm:asm-commons:9.9.1")
     testImplementation("org.ow2.asm:asm-analysis:9.9.1")

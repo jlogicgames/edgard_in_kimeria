@@ -1036,13 +1036,25 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (continueRoom != null) restoreRoom(continueRoom);
         rememberHealer();
         threadPending = true; // the thread looks once the hero stands in the room
-        if (!continueSide.isEmpty()) level.startAtDecoy(continueSide, player); // false when the map lost that side room: the hero stays where the room save put him
+        if (markOfSavedRoom()) level.startAtDecoy(continueSide, player); // false when the map lost that side room: the hero stays where the room save put him
         continueRoom = null;
         continueSide = "";
         saveRoom(); // the hero is in a room of the main route now; it also drops a side trip's mark, which would send a later Continue there again
         // Spawning starts the respawn pan; a new level must instead open on its hero immediately.
         cameraTarget.set(player.roomCameraTarget());
         cameraPanning = false;
+    }
+
+    /**
+     * Whether a Continue's side-trip mark may move the hero: its portal stands in the room the save names, the room he went into the cave
+     * from. The web build left marks behind (#977); one of another room would send him back there, over the newer save. A save from before
+     * the room save (D226) names no room.
+     */
+    private boolean markOfSavedRoom() {
+        if (continueSide.isEmpty()) return false;
+        if (continueRoom == null) return true;
+        RoomLayout.Decoy decoy = level.roomLayout.decoyNamed(continueSide);
+        return decoy != null && level.roomLayout.rooms.get(decoy.longRoom()).id().equals(continueRoom.room());
     }
 
     /** Continue in the room the save names (D226): the secured inventory first, then the level, whose room opens as a death in it would. */
