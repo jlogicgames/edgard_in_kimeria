@@ -77,13 +77,21 @@ final class CaveHero {
     /** As {@link #jump(float, float)}; with {@code expectFeet} the hero has missed (see {@link #missed}) when he lands anywhere but at that height. */
     CaveHero jump(float at, float target, float expectFeet) { return jump(at, target, true, expectFeet); }
 
-    CaveHero jump(float at, float target, boolean timedStep, float expectFeet) {
+    /** As {@link #jump(float, float)}, for a jump on to something he can run against: if it stops him short of a late take-off he jumps from there, as a player would. */
+    CaveHero jumpAgainst(float at, float target) { return jump(at, target, true, Float.NaN, true); }
+
+    CaveHero jump(float at, float target, boolean timedStep, float expectFeet) { return jump(at, target, timedStep, expectFeet, false); }
+
+    private CaveHero jump(float at, float target, boolean timedStep, float expectFeet, boolean stops) {
         int[] state = {0, -1};   // 0 running, 1 in the air; frames in the air
+        float[] last = {Float.NaN};
         int k = timedStep ? timed++ : -1;
         steps.add((h, held, pressed) -> {
             int e = !timedStep || shifts == null || k >= shifts.length ? 0 : shifts[k];
             if (state[0] == 0) {
-                if (h.centre() >= at + e * WALK) {
+                boolean stopped = stops && h.centre() >= at && h.centre() - last[0] < WALK / 4;
+                last[0] = h.centre();
+                if (h.centre() >= at + e * WALK || stopped) {
                     held.add(Input.Keys.J);
                     pressed.add(Input.Keys.J);
                     held.add(Input.Keys.D);
