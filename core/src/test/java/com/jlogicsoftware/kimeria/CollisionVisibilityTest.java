@@ -3,6 +3,8 @@ package com.jlogicsoftware.kimeria;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.testsupport.GroundPicture;
 import com.jlogicsoftware.kimeria.world.LevelPlan;
 import com.jlogicsoftware.kimeria.world.RoomMap;
@@ -12,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,13 +43,16 @@ class CollisionVisibilityTest {
         try {
             List<String> invisible = new ArrayList<>();
             for (String level : KimeriaGame.levelNames()) {
-            for (RoomMap room : LevelPlan.load(assets, level).rooms) for (TiledObject c : room.layer("Collisions")) {
+            for (RoomMap room : LevelPlan.load(assets, level).rooms) {
+            GroundPicture ground = new GroundPicture(room);
+            for (TiledObject c : ground.solids()) {
                 TiledMapData map = room.map;
-                if ("Platform".equals(c.type) || "QuickSand".equals(c.type)) continue;
                 for (int row = (int) (c.y / 16); row <= (int) ((c.y + c.height - 1) / 16); row++)
                     for (int col = (int) (c.x / 16); col <= (int) ((c.x + c.width - 1) / 16); col++)
-                        if (row >= 0 && row < map.heightTiles && col >= 0 && col < map.widthTiles && map.backgroundGrid[row][col] == 0)
+                        if (row >= 0 && row < map.heightTiles && col >= 0 && col < map.widthTiles && (ground.gid(Math.max(col * 16, (int) c.x), row * 16) == 0
+                            || ground.gid(Math.min(col * 16 + 16, (int) (c.x + c.width)) - 1, row * 16) == 0))
                             invisible.add(room.room.id() + " block " + c.id + " '" + c.name + "' at (" + (int) c.x + ", " + (int) c.y + "): no tile at col " + col + " row " + row);
+            }
             }
             }
             assertTrue(invisible.isEmpty(), "invisible solid blocks (paint the Background layer under them):\n  " + String.join("\n  ", invisible));
@@ -110,6 +116,73 @@ class CollisionVisibilityTest {
             }
             assertTrue(tops > 300, "only " + tops + " tops were read");
             assertTrue(bare.isEmpty(), bare.size() + " solid tops without grass or, in a cave, without the stone lip (run python3 tools/parallax_game.py):\n  " + String.join("\n  ", bare));
+        } finally {
+            Gdx.files = previous;
+        }
+    }
+
+    /**
+     * D297: the other way round, what looks like a place to stand carries a hero. The three pits of forest-roots-cave were painted as solid stone, so he fell
+     * through drawn ground. In a cave every open top of drawn ground has a collision block in it; under the open sky every one that wears the grass or
+     * touches a block at its side, where bare earth reads as the floor going on. Bare earth on its own is scenery there (D112: the hanging blocks of
+     * forest-entry and forest-canopy). Under {@link #EDGE} px passes, as above.
+     */
+    @Test void noGroundIsDrawnWhereAHeroWouldFallThroughIt() {
+        List<String> floating = new ArrayList<>();
+        int[] caves = {0};
+        everyRoom(room -> {
+            if (room.room.cave()) caves[0]++;
+            for (GroundPicture.Floating f : new GroundPicture(room).floating(EDGE))
+                floating.add(room.room.id() + ": from x " + f.x() + ", " + f.width() + " px wide, top y " + f.y() + ", tile " + f.gid());
+        });
+        assertTrue(caves[0] > 10, "only " + caves[0] + " caves were read");
+        assertTrue(floating.isEmpty(), "ground is drawn where nothing carries the hero (empty its Background cells):\n  " + String.join("\n  ", floating));
+    }
+
+    /**
+     * D297: the hollow a hero hides in from a rolling trunk is 32 px wide, so the up to 15 px a side that pass elsewhere would draw half of it shut, as in
+     * forest-logs-den. From the floor line down to the hollow's own floor nothing is drawn in it, and the ground begins right beside it.
+     */
+    @Test void everyHollowOfARollingTrunkIsDrawnAsWideAsItIs() {
+        List<String> wrong = new ArrayList<>();
+        int[] hollows = {0};
+        everyRoom(room -> {
+            GroundPicture ground = new GroundPicture(room);
+            Rectangle bounds = room.room.bounds();
+            for (TiledObject o : room.layer(RoomMap.SPAWN_POINTS)) {
+                if (!"RollingTrunk".equals(o.type)) continue;
+                float centre = o.x + o.width / 2;
+                int dir = o.propFloat("trigger", Float.NaN) < centre ? -1 : 1;
+                RollingTrunk.Course course = RollingTrunk.course(centre, o.y + o.height, dir, RollingTrunk.solidsOf(room.layer(RoomMap.COLLISIONS)),
+                    dir > 0 ? bounds.x + bounds.width : bounds.x);
+                for (float[] h : course.hollows) {
+                    hollows[0]++;
+                    int from = (int) h[0], to = (int) h[1], line = (int) course.level[(int) Math.abs(centre - (h[0] + h[1]) / 2)];
+                    for (int y = line; y < line + (int) h[2]; y++) {
+                        int shut = 0;
+                        for (int x = from; x < to; x++) if (ground.drawn(x, y)) shut++;
+                        boolean sides = y < line + GroundPicture.GRASS || ground.drawn(from - 1 - GroundPicture.GRASS, y) && ground.drawn(to + GroundPicture.GRASS, y);
+                        if (shut == 0 && sides) continue;
+                        wrong.add(room.room.id() + " hollow x " + from + " to " + to + " at y " + y + ": " + shut + " of its " + (to - from) + " px are drawn as ground"
+                            + (sides ? "" : ", and none right beside it"));
+                        break;
+                    }
+                }
+            }
+        });
+        assertTrue(hollows[0] > 10, "only " + hollows[0] + " hollows were read");
+        assertTrue(wrong.isEmpty(), "hollows not drawn where they are:\n  " + String.join("\n  ", wrong));
+    }
+
+    /** Hands every room of every shipped level to {@code judge}. */
+    private static void everyRoom(Consumer<RoomMap> judge) {
+        Assets assets = new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
+        };
+        com.badlogic.gdx.Files previous = Gdx.files;
+        Gdx.files = new HeadlessFiles();
+        try {
+            for (String level : KimeriaGame.levelNames()) for (RoomMap room : LevelPlan.load(assets, level).rooms) judge.accept(room);
         } finally {
             Gdx.files = previous;
         }

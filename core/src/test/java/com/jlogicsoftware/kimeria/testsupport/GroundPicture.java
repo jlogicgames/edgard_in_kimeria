@@ -1,5 +1,7 @@
 package com.jlogicsoftware.kimeria.testsupport;
 
+import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.tiled.SceneryLayer;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import com.jlogicsoftware.kimeria.world.RoomMap;
@@ -16,7 +18,8 @@ import java.util.function.BiConsumer;
 import java.util.function.IntPredicate;
 
 /**
- * The ground of a room as it is drawn: the opaque pixels of its Background tiles, read from the shipped sheet (#1012). World Y grows downward.
+ * The ground of a room as it is drawn: the opaque pixels of its Background tiles, read from the shipped sheet (#1012), and where the Background is empty
+ * those of its {@value #HALF} layer, the same tiles half a tile aside (D297). World Y grows downward.
  *
  * <p>The sheet also holds scenery that stands behind the hero on the same layer: boulders, dead trees, bushes, grass, the honey fungus. It is no
  * ground, in no room solid, so here it is as good as empty: a hero in front of a boulder has not sunk into it, and a twig is no floor.
@@ -32,6 +35,8 @@ public final class GroundPicture {
     /** From and to (both in it) of a cave's lip of bare stone, as gids. */
     private static final int[][] LIPS = {{39, 39}, {52, 52}};
     private static final int TILE = 16, OPAQUE = 128;
+    /** The room's layer of play tiles that lie 8 px off the Background's columns, for solids whose sides do (D297). */
+    private static final String HALF = "play-half";
     /** The grass and the worn corner of a ledge begin up to 2 px under the top of their tile. */
     public static final int GRASS = 2;
     private static final Map<String, BufferedImage> SHEETS = new HashMap<>();
@@ -42,13 +47,23 @@ public final class GroundPicture {
     /** A stretch of an open solid top whose tiles do not carry the cap of its place; {@code gid} is the tile in its middle. */
     public record Bare(int x, int width, int gid) { }
 
+    /** A stretch of drawn ground with air above it and nothing in it that carries a hero; {@code gid} is the tile in its middle. */
+    public record Floating(int x, int y, int width, int gid) { }
+
     private final TiledMapData map;
+    private final SceneryLayer half;
+    private final boolean cave;
     private final int[][] caps;
-    private final List<TiledObject> solids = new ArrayList<>();
+    private final Rectangle bounds;
+    private final List<TiledObject> solids = new ArrayList<>(), carriers;
 
     public GroundPicture(RoomMap room) {
         map = room.map;
-        caps = room.room.cave() ? LIPS : CAPS;
+        cave = room.room.cave();
+        caps = cave ? LIPS : CAPS;
+        bounds = room.room.bounds();
+        half = map.sceneryLayers.stream().filter(l -> HALF.equals(l.name)).findFirst().orElse(null);
+        carriers = room.layer("Collisions");
         for (TiledObject o : room.layer("Collisions")) if (solid(o)) solids.add(o);
     }
 
@@ -62,14 +77,34 @@ public final class GroundPicture {
         return false;
     }
 
+    /** The play tile drawn in the world pixel (x, y), 0 for none: the Background's, which lies in front, else the half layer's. */
+    public int gid(int x, int y) {
+        int col = Math.floorDiv(x, TILE), row = Math.floorDiv(y, TILE);
+        if (row < 0 || col < 0 || row >= map.heightTiles || col >= map.widthTiles) return 0;
+        int gid = map.backgroundGrid[row][col];
+        if (gid != 0 || half == null) return gid;
+        int c = Math.floorDiv(x - (int) half.offsetX, TILE), r = Math.floorDiv(y - (int) half.offsetY, TILE);
+        return c < 0 || r < 0 || c >= half.columns || r >= half.rows ? 0 : half.gids[r * half.columns + c];
+    }
+
+    /** The left edge of the tile drawn in column x of row y. */
+    private int left(int x, int y) {
+        boolean own = half == null || map.backgroundGrid[Math.floorDiv(y, TILE)][Math.floorDiv(x, TILE)] != 0;
+        int from = own ? 0 : (int) half.offsetX;
+        return Math.floorDiv(x - from, TILE) * TILE + from;
+    }
+
+    /** Is a tile of the ground laid over the world pixel (x, y), its clear pixels too? */
+    private boolean laid(int x, int y) {
+        int gid = gid(x, y);
+        return gid != 0 && !in(SCENERY, gid);
+    }
+
     /** Is the ground drawn in the world pixel (x, y)? */
     public boolean drawn(int x, int y) {
-        int col = Math.floorDiv(x, TILE), row = Math.floorDiv(y, TILE);
-        if (row < 0 || col < 0 || row >= map.heightTiles || col >= map.widthTiles) return false;
-        int gid = map.backgroundGrid[row][col];
-        if (gid == 0 || in(SCENERY, gid)) return false;
-        TiledMapData.TileSource source = map.tileSource(gid);
-        return sheet(source.image()).getRGB(source.x() + x - col * TILE, source.y() + y - row * TILE) >>> 24 >= OPAQUE;
+        if (!laid(x, y)) return false;
+        TiledMapData.TileSource source = map.tileSource(gid(x, y));
+        return sheet(source.image()).getRGB(source.x() + x - left(x, y), source.y() + Math.floorMod(y, TILE)) >>> 24 >= OPAQUE;
     }
 
     /** How far under {@code y} the ground's picture begins in column {@code x}: 0 when it begins there, less than 0 when it reaches higher and covers feet that stand at y. */
@@ -97,16 +132,46 @@ public final class GroundPicture {
     /** The stretches of a block's open top, {@code least} px wide or more, drawn without the grass cap (#1092), in a cave without the lip of bare stone. */
     public List<Bare> bare(TiledObject block, int least) {
         List<Bare> found = new ArrayList<>();
-        int[] row = map.backgroundGrid[(int) block.y / TILE];
-        stretches(block, least, x -> !in(caps, row[x / TILE]), (x, width) -> found.add(new Bare(x, width, row[(x + width / 2) / TILE])));
+        int top = (int) block.y;
+        stretches(block, least, x -> !in(caps, gid(x, top)), (x, width) -> found.add(new Bare(x, width, gid(x + width / 2, top))));
         return found;
+    }
+
+    /**
+     * The stretches, {@code least} px wide or more, where the picture says "stand here" and nothing carries him (D297): a tile of the ground with air above
+     * it and no collision block in it, a one-way {@code Platform} and the {@code QuickSand} counting as one. In a cave that is any ground; under the open sky
+     * ground that wears the grass and bare earth that touches a block at its side, for there it goes on as floor. Bare earth on its own is scenery (D112).
+     * The map's top row goes on upward and has no top.
+     */
+    public List<Floating> floating(int least) {
+        List<Floating> found = new ArrayList<>();
+        for (int y = TILE; y < map.heightTiles * TILE; y += TILE) {
+            int top = y;
+            stretches((int) bounds.x, (int) (bounds.x + bounds.width), least,
+                x -> laid(x, top) && !laid(x, top - 1) && !carried(x, top), (from, wide) -> {
+                    boolean floor = cave || carried(from - 1, top) || carried(from + wide, top);
+                    stretches(from, from + wide, least, x -> floor || in(caps, gid(x, top)),
+                        (x, width) -> found.add(new Floating(x, top, width, gid(x + width / 2, top))));
+                });
+        }
+        return found;
+    }
+
+    /** Does a collision block reach into column x of the tile row that begins at y? */
+    private boolean carried(int x, int y) {
+        for (TiledObject o : carriers) if (o.x <= x && x < o.x + o.width && o.y < y + TILE && o.y + o.height > y) return true;
+        return false;
     }
 
     /** Hands every unbroken stretch of the block's open top that is {@code wrong} and {@code least} px wide or more to {@code found}: its x and its width. */
     private void stretches(TiledObject block, int least, IntPredicate wrong, BiConsumer<Integer, Integer> found) {
-        int wide = 0, end = (int) (block.x + block.width);
-        for (int x = (int) block.x; x <= end; x++) {
-            if (x < end && open(block, x) && wrong.test(x)) { wide++; continue; }
+        stretches((int) block.x, (int) (block.x + block.width), least, x -> open(block, x) && wrong.test(x), found);
+    }
+
+    private static void stretches(int from, int end, int least, IntPredicate wrong, BiConsumer<Integer, Integer> found) {
+        int wide = 0;
+        for (int x = from; x <= end; x++) {
+            if (x < end && wrong.test(x)) { wide++; continue; }
             if (wide >= least) found.accept(x - wide, wide);
             wide = 0;
         }

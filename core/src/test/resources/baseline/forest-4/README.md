@@ -35,3 +35,5 @@ Runs (run: old frame, new frame):
 **Grass on every open top ([#1092](https://github.com/jlogicgames/edgard_in_kimeria/issues/1092), D295, 2026-12-17):** in the digest of 18 rooms the play tiles moved and the `floor-decor` layer of `forest-midges` (one still mushroom); objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.
 
 **One bare stone in every cave (D296, 2026-12-17):** in the digest of the 6 caves the play tiles moved; objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.
+
+**Open pits and hollows (D297, 2026-12-17):** in the digest of `forest-roots-cave` the play tiles and the `cave-rock` layer (one mound) moved, in `forest-logs-den` the play tiles and the new layer `play-half`, in `forest-noose-den` the `cave-rock` layer (two mounds); objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.

@@ -57,7 +57,7 @@ The room is `assets/tiles/<world>/<room>.tmx`; two people can work on two rooms 
 2. In Tiled, edit `Collisions`, `SpawnPoints`, `Rooms` and `Hints`. An object that stays keeps its id: saves and the recorded runs name it.
    In the rooms of `forest-2` to `forest-4` the `SpawnPoints` layer is drawn 16 px up: a y in it is 16 px more than on the card.
    When a block is added, moved or removed, paint its cells in `Background` too: tile 43 in all of them, nothing where there is air now.
-   The next step gives them their faces and every open top its grass (D295), in a cave its lip of stone (D296); it never fills or empties a cell. `CollisionVisibilityTest` fails a block without tiles. Leave the other tile layers alone. If the width changes, change it on the map and every layer, and the `Room` rectangle with it, and keep `backdropx`.
+   The next step gives them their faces and every open top its grass (D295), in a cave its lip of stone (D296); it never fills or empties a cell. `CollisionVisibilityTest` fails a block without tiles, and ground drawn where no block carries the hero (D297), bare earth beside a block too: empty the cells of every pit, and of every hollow down to its floor. Leave the other tile layers alone. If the width changes, change it on the map and every layer, and the `Room` rectangle with it, and keep `backdropx`.
    A room narrower than the view (640 px) keeps the columns the camera shows beside it, so its `Room` rectangle starts at an x over 0.
 3. `python3 tools/parallax_game.py --floor <room>` lays the play layers and the still mushrooms and sticks again. Without `--floor` the floor decor stays as it
    is: use that when the floor and what stands on it did not change. No other map may change (`git status`).
