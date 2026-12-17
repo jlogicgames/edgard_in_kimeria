@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="69" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="91" nextobjectid="12627">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="69" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="91" nextobjectid="12631">
  <properties>
-  <property name="backdropx" type="int" value="23616"/>
+  <property name="backdropx" type="int" value="23456"/>
   <property name="fireflies" type="int" value="8"/>
  </properties>
  <tileset firstgid="1" source="../ForestTerrain.tsx"/>
@@ -30,8 +30,8 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,4214,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4215,0,0,0,0,0,0,0,0,0,0,0,0,0,4219,4220,0,0,0,0,4216,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4225,4226,0,0,0,4221,4222,0,0,4215,0,0,0,0,
-0,0,0,4211,0,0,0,4217,0,0,0,0,0,0,0,0,0,0,0,0,4231,4212,0,4259,4260,4261,0,0,4214,0,4225,4226,4218,0,4235,0,4211,0,4268,0,4232,4217,0,0,0,0,0,0,0,0,0,0,4213,0,4213,0,0,4223,4224,4211,0,4238,0,4217,4231,0,0,0,0,
+0,0,0,0,0,4213,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4215,0,0,0,0,0,0,0,0,0,0,0,0,0,4219,4220,0,0,0,0,4216,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4223,4224,0,0,4215,0,0,0,0,0,0,0,0,0,
+0,0,0,4211,0,0,0,4217,0,0,0,0,0,0,0,0,0,0,0,0,4231,4212,0,4259,4260,4261,0,0,4214,0,4225,4226,4218,0,4235,0,4211,0,4268,0,4232,4217,0,0,0,0,0,0,0,0,0,0,4213,0,4213,0,0,4211,4217,4231,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -125,6 +125,18 @@
     <property name="kind" value="crown-round"/>
    </properties>
   </object>
+  <object id="12627" name="Thorn Tuft" type="ThornTuft" x="984" y="304" width="16" height="16">
+   <properties>
+    <property name="zoneLeft" type="float" value="72"/>
+    <property name="zoneRight" type="float" value="64"/>
+   </properties>
+  </object>
+  <object id="12628" name="Thorn Tuft" type="ThornTuft" x="1000" y="304" width="16" height="16">
+   <properties>
+    <property name="zoneLeft" type="float" value="72"/>
+    <property name="zoneRight" type="float" value="64"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup id="3" name="Collisions">
   <object id="9632" name="Wall" type="Wall" x="0" y="0" width="16" height="304"/>
@@ -160,12 +172,14 @@
   <object id="12554" name="near-fern-top" gid="3258" x="229" y="8" width="288" height="32"/>
   <object id="12555" name="near-sprig" gid="3259" x="713" y="112" width="128" height="112"/>
   <object id="12556" name="near-sprig-top" gid="3260" x="681" y="8" width="192" height="32"/>
-  <object id="12557" name="rise-fern" gid="3240" x="1005" y="352" width="320" height="240"/>
-  <object id="12558" name="rise-fern-foot" gid="3252" x="973" y="384" width="384" height="32"/>
-  <object id="12559" name="near-fern" gid="3257" x="1033" y="128" width="224" height="128"/>
-  <object id="12560" name="near-fern-top" gid="3258" x="1001" y="8" width="288" height="32"/>
-  <object id="12561" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
-  <object id="12562" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
+  <object id="12557" name="near-fern" gid="3257" x="1033" y="128" width="224" height="128"/>
+  <object id="12558" name="near-fern-top" gid="3258" x="1001" y="8" width="288" height="32"/>
+  <object id="12559" name="rise-reeds" gid="3242" x="1075" y="354" width="96" height="224"/>
+  <object id="12560" name="rise-reeds-foot" gid="3254" x="1043" y="386" width="160" height="32"/>
+  <object id="12561" name="rise-fern" gid="3240" x="1276" y="352" width="320" height="240"/>
+  <object id="12562" name="rise-fern-foot" gid="3252" x="1244" y="384" width="384" height="32"/>
+  <object id="12629" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
+  <object id="12630" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
  </objectgroup>
  <objectgroup id="88" name="foreground-near-forest-watch" parallaxx="2.2" parallaxy="2.2">
   <properties>

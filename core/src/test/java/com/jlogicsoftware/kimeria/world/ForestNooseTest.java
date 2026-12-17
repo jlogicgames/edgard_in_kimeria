@@ -30,26 +30,26 @@ class ForestNooseTest extends Forest4RouteHero {
         List<LegHold> holds = new ArrayList<>();
         for (var o : start.objects) if (o instanceof LegHold t) holds.add(t);
         Predicate<Level> calm = l -> { float c = nest.cycleTime(); return nest.currentPhase() == HangingHive.Phase.CALM && c < nest.period() - nest.curtainSeconds() - nest.warningSeconds() - 1.5f; };
-        Predicate<Level> clear = l -> { if (!batWatch) return true; for (float t = .5f; t <= 1.0f; t += .05f) { float x = watch.in(t, 50, B + 1000, B + 1064); if (x > B + 1022 && x < B + 1062) return false; } return true; };
-        Hero route = script(hop(B + 194, B + 256), walkTo(B + 394), hop(B + 396, B + 470, calm), hive ? hop(B + 478, B + 534) : walkTo(B + 534), hop(B + 536, B + 600), hop(B + 612, B + 642),
+        Predicate<Level> clear = l -> { if (!batWatch) return true; for (float t = .5f; t <= 1.0f; t += .05f) { float x = watch.in(t, 50, B + 1032, B + 1096); if (x > B + 1054 && x < B + 1094) return false; } return true; };
+        Hero route = script(hop(B + 166, B + 228), hop(B + 262, B + 372), walkTo(B + 394), hop(B + 396, B + 470, calm), hive ? hop(B + 478, B + 534) : walkTo(B + 534), hop(B + 536, B + 600), hop(B + 612, B + 642),
             walkTo(B + 672), waitFor(l -> !jaws || holds.get(0).phase() == LegHold.Phase.SHUT), walkTo(B + 722),
             hop(B + 746, B + 800), walkTo(B + 822), waitFor(l -> !jaws || holds.get(1).phase() == LegHold.Phase.SHUT), walkTo(B + 872),
-            walkTo(B + 992), batWatch ? hop(B + 994, B + 1060, clear) : walkTo(B + 1060), hop(B + 1068, B + 1146), walkTo(B + 1220));
+            walkTo(B + 1024), batWatch ? hop(B + 1026, B + 1092, clear) : walkTo(B + 1092), hop(B + 1100, B + 1178), walkTo(B + 1252));
         return (l, me) -> { watch.see(flyer.getX()); route.act(l, me); };
     }
 
     @Sweep
     @Test void nooseIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(13.32f, everyStart("forest-noose", l -> nooseHero(l, true, true, true), false, 17.95f, 7, 4), PIN_MARGIN),
-            () -> assertEquals(14.15f, everyStart("forest-noose", l -> nooseHero(l, true, true, true), true, 19.37f, 7, 4), PIN_MARGIN),
-            () -> assertEquals(7, lastFacts[0], "noose: required jumps"),
-            () -> assertEquals(4, lastFacts[1], "noose: jump chain"));
+        assertAll(() -> assertEquals(13.62f, everyStart("forest-noose", l -> nooseHero(l, true, true, true), false, 18.22f, 8, 5), PIN_MARGIN),
+            () -> assertEquals(14.45f, everyStart("forest-noose", l -> nooseHero(l, true, true, true), true, 19.60f, 8, 5), PIN_MARGIN),
+            () -> assertEquals(8, lastFacts[0], "noose: required jumps"),
+            () -> assertEquals(5, lastFacts[1], "noose: jump chain"));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void noosePassesFromStartZero() {
-        assertAll(() -> assertEquals(14.35f, startZero("forest-noose", l -> nooseHero(l, true, true, true), false, 7, 4), PIN_MARGIN),
-            () -> assertEquals(14.55f, startZero("forest-noose", l -> nooseHero(l, true, true, true), true, 7, 4), PIN_MARGIN));
+        assertAll(() -> assertEquals(14.22f, startZero("forest-noose", l -> nooseHero(l, true, true, true), false, 8, 5), PIN_MARGIN),
+            () -> assertEquals(16.78f, startZero("forest-noose", l -> nooseHero(l, true, true, true), true, 8, 5), PIN_MARGIN));
     }
 
     @Sweep

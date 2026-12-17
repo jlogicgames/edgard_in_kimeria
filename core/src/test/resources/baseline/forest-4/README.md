@@ -39,3 +39,11 @@ Runs (run: old frame, new frame):
 **Open pits and hollows (D297, 2026-12-17):** in the digest of `forest-roots-cave` the play tiles and the `cave-rock` layer (one mound) moved, in `forest-logs-den` the play tiles and the new layer `play-half`, in `forest-noose-den` the `cave-rock` layer (two mounds); objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.
 
 **Blocks drawn where they are ([#1100](https://github.com/jlogicgames/edgard_in_kimeria/issues/1100), D299, 2026-12-17):** in the digest of `forest-combs-cave`, `forest-scar-den` and `forest-pale` play tiles moved into new layers `play-half` and `play-aside-N`; in `forest-pale` also the tree (trunk and crown, decor) and the floor decor. Solids, traps, monsters, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.
+
+**The author's amounts of dangers ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105), D301, 2026-12-17)** in the 17 rooms that got any (all but `forest-midges`):
+
+- **Digest:** their objects, floors, trees, scenery, foreground and backdrop. `forest-midges`, `forest-boss` and the six caves are equal.
+- **Traces:** all 120 runs of each of the 17 rooms were recorded again; the runs of `forest-midges`, the boss and the caves are equal bit for bit. 25 armed runs end in another way (noose 1, pebble 1, pack 4, hook 6, combs 6, scar 4, wake 1, pale 2): 21 are stuck for 25 s where they passed, 4 pass where they were stuck.
+- **Blind runner:** 0 of 100 passes in every room as before; the places of death in the 17 blocks were recorded again.
+- **Room saves:** all 19, because the changed rooms open with their new objects and the saves behind them name the new swarms as killed. **Side trips:** the six rooms with a cave hold their new swarms (one more monster each in roots, logs, combs, scar and pale).
+- **Pinned cards:** the 17 blocks.

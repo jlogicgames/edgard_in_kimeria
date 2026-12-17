@@ -1,8 +1,10 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
+import com.jlogicsoftware.kimeria.testsupport.Watch;
 
 import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
@@ -24,29 +26,34 @@ class ForestScarTest extends Forest4RouteHero {
         RollingTrunk trunk = trunksOf(start).get(0);
         Sword sword = new Sword();
         Predicate<Level> halt = still(look, STEP_MARGIN);
-        Predicate<Level> gate = l -> halt.test(l) || look && right(l.player.hitboxBounds()) > B + 380 && right(l.player.hitboxBounds()) < B + owl.getX() + 16 - Owl.SIGHT_RANGE + 4 && owl.state() != Owl.State.SHUT;
+        Predicate<Level> gate = l -> halt.test(l) || look && right(l.player.hitboxBounds()) > B + 476 && right(l.player.hitboxBounds()) < B + owl.getX() + 16 - Owl.SIGHT_RANGE + 4 && owl.state() != Owl.State.SHUT;
+        MosquitoSwarm cloud = find(start, MosquitoSwarm.class);
+        Watch sink = new Watch();
+        Predicate<Level> sinking = sinks(cloud, sink, 188, 268, 304);
         Step none = (l, me) -> true;
         Hero route = script(walkTo(B + 60), hop(B + 76, B + 130), walkTo(B + 140), send(trunk),
             hide ? hide(B + 96, 0) : standUntilRolling(trunk), rolledPast(trunk, B + 96), hide ? out(B + 186) : none,
-            hop(B + 270, B + 296), hop(B + 298, B + 320), hop(B + 322, B + 344), walkTo(B + 462, gate), hop(B + 466, B + 530, dark(look, HOP)), walkTo(B + 626, halt),
-            root ? hop(B + 626, B + 704, dark(look, HOP)) : walkTo(B + 704), walkTo(B + 790, halt), hop(B + 790, B + 820), walkTo(B + 835));
-        return (l, me) -> { route.act(l, me); if (mob && right(me) > B + 660 && right(me) < B + 780 && (!look || freeTime(owl) >= .5f)) sword.answer(l, me); };
+            walkTo(B + 266, sinking), hop(B + 270, B + 296), hop(B + 298, B + 320), hop(B + 322, B + 344), walkTo(B + 462, gate), hop(B + 466, B + 530, l -> !look || freeTime(owl) >= STUMP), walkTo(B + 556, halt), hop(B + 560, B + 674, dark(look, HOP)), walkTo(B + 706, halt),
+            root ? hop(B + 712, B + 800, dark(look, HOP)) : walkTo(B + 800), walkTo(B + 886, halt), hop(B + 886, B + 916), walkTo(B + 931));
+        return (l, me) -> { sink.see(cloud.position.y); route.act(l, me); if (mob && right(me) > B + 756 && right(me) < B + 876 && (!look || freeTime(owl) >= .5f)) sword.answer(l, me); };
     }
 
     private static final float SCAR_CROSS = 1.9f, SCAR_OUT = 1.2f;
+    /** The dark he needs to hop the stump into the owl's sight and stand. */
+    private static final float STUMP = 1.2f;
 
     @Sweep
     @Test void scarIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(14.23f, everyStart("forest-scar", l -> scarHero(l, true, true, true, true), false, 17.93f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(14.65f, everyStart("forest-scar", l -> scarHero(l, true, true, true, true), true, 17.70f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(6, lastFacts[0], "scar: required jumps"),
+        assertAll(() -> assertEquals(15.10f, everyStart("forest-scar", l -> scarHero(l, true, true, true, true), false, 18.68f, 7, 3), PIN_MARGIN),
+            () -> assertEquals(15.52f, everyStart("forest-scar", l -> scarHero(l, true, true, true, true), true, 19.13f, 7, 3), PIN_MARGIN),
+            () -> assertEquals(7, lastFacts[0], "scar: required jumps"),
             () -> assertEquals(3, lastFacts[1], "scar: jump chain"));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void scarPassesFromStartZero() {
-        assertAll(() -> assertEquals(14.25f, startZero("forest-scar", l -> scarHero(l, true, true, true, true), false, 6, 3), PIN_MARGIN),
-            () -> assertEquals(15.45f, startZero("forest-scar", l -> scarHero(l, true, true, true, true), true, 6, 3), PIN_MARGIN));
+        assertAll(() -> assertEquals(16.75f, startZero("forest-scar", l -> scarHero(l, true, true, true, true), false, 7, 3), PIN_MARGIN),
+            () -> assertEquals(17.98f, startZero("forest-scar", l -> scarHero(l, true, true, true, true), true, 7, 3), PIN_MARGIN));
     }
 
     @Sweep

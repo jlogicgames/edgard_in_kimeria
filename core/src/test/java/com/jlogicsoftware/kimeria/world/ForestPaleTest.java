@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
@@ -35,29 +36,30 @@ class ForestPaleTest extends Forest4RouteHero {
         Bramble a = canes.get(0), b = canes.get(1);
         LanceRoot root = find(start, LanceRoot.class);
         Bat flyer = find(start, Bat.class);
+        MosquitoSwarm low = find(start, MosquitoSwarm.class);
         Watch watch = new Watch();
         Predicate<Level> first = l -> !arms || armRests(a, 0, .8f);
-        Predicate<Level> second = l -> !arms || armRests(b, 1.7f, 1.0f);
+        Predicate<Level> second = l -> !arms || armRests(b, 1.7f, .8f);
         Predicate<Level> cross = l -> !arms || armRests(b, 0, 1.0f);
-        Predicate<Level> calmRoot = l -> !lance || calm(root, .7f);
+        Predicate<Level> calmRoot = l -> !lance || calm(root, .5f);
         Predicate<Level> clear = l -> { if (!batWatch) return true; for (float t = .25f; t <= .55f; t += .05f) if (watch.in(t, 50, 190, 290) < 262) return false; return true; };
-        Hero route = script(walkTo(B + 228), waitFor(first), hop(B + 258, B + 330), walkTo(B + 400), hop(B + 404, B + 470, second), hop(B + 472, B + 540), waitFor(cross), hop(B + 566, B + 662),
-            walkTo(B + 842), waitFor(calmRoot), walkTo(B + 912), hop(B + 916, B + 954), hop(B + 954, B + 1034, clear), walkTo(B + 1070));
+        Hero route = script(hop(B + 85, B + 199), overSwarm(low, B + 190, B + 322), walkTo(B + 324), waitFor(first), hop(B + 354, B + 426), walkTo(B + 496), hop(B + 500, B + 566, second), hop(B + 568, B + 636), waitFor(cross), hop(B + 662, B + 758),
+            hop(B + 904, B + 1018), walkTo(B + 1018), waitFor(calmRoot), walkTo(B + 1088), hop(B + 1092, B + 1130), hop(B + 1130, B + 1210, clear), walkTo(B + 1246));
         return (l, me) -> { watch.see(flyer.getY()); route.act(l, me); };
     }
 
     @Sweep
     @Test void paleIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(11.47f, everyStart("forest-pale", l -> paleHero(l, true, true, true), false, 17.87f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(11.47f, everyStart("forest-pale", l -> paleHero(l, true, true, true), true, 17.87f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(6, lastFacts[0], "pale: required jumps"),
+        assertAll(() -> assertEquals(12.23f, everyStart("forest-pale", l -> paleHero(l, true, true, true), false, 18.63f, 8, 3), PIN_MARGIN),
+            () -> assertEquals(12.23f, everyStart("forest-pale", l -> paleHero(l, true, true, true), true, 18.63f, 8, 3), PIN_MARGIN),
+            () -> assertEquals(8, lastFacts[0], "pale: required jumps"),
             () -> assertEquals(3, lastFacts[1], "pale: jump chain"));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void palePassesFromStartZero() {
-        assertAll(() -> assertEquals(14.30f, startZero("forest-pale", l -> paleHero(l, true, true, true), false, 6, 3), PIN_MARGIN),
-            () -> assertEquals(14.30f, startZero("forest-pale", l -> paleHero(l, true, true, true), true, 6, 3), PIN_MARGIN));
+        assertAll(() -> assertEquals(14.30f, startZero("forest-pale", l -> paleHero(l, true, true, true), false, 8, 3), PIN_MARGIN),
+            () -> assertEquals(14.30f, startZero("forest-pale", l -> paleHero(l, true, true, true), true, 8, 3), PIN_MARGIN));
     }
 
     @Sweep

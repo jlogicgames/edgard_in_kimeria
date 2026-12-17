@@ -27,8 +27,8 @@ class ForestFlightTest extends Forest4RouteHero {
         FallingStone leading = lead;
         int[] stood = {0};
         Step standing = (l, me) -> { if (stood[0]++ < stop) return false; return true; };
-        Hero route = script(hop(B + 312, B + 390), hop(B + 466, B + 540), hop(B + 588, B + 660), standing, walkTo(B + 770), waitFor(l -> !wait || leading.isSpent()),
-            climb ? hop(B + 896, B + 958) : walkTo(B + 1000), hop(B + 960, B + 1004), hop(B + 1002, B + 1050), walkTo(B + 1170));
+        Hero route = script(hop(B + 312, B + 390), hop(B + 466, B + 540), hop(B + 588, B + 700), standing, hop(B + 726, B + 840), hop(B + 856, B + 970), hop(B + 991, B + 1105), walkTo(B + 1170), waitFor(l -> !wait || leading.isSpent()),
+            climb ? hop(B + 1296, B + 1358) : walkTo(B + 1400), hop(B + 1360, B + 1404), hop(B + 1402, B + 1450), walkTo(B + 1570));
         BrambleChase wall = find(start, BrambleChase.class);
         return (l, me) -> { route.act(l, me); float gap = me.x - wall.lethalEdge(); if (wall.phase() == BrambleChase.Phase.CHASE) flightGap = Math.min(flightGap, gap); };
     }
@@ -38,17 +38,17 @@ class ForestFlightTest extends Forest4RouteHero {
     @Sweep
     @Test void flightIsPassedFromEveryStart() {
         flightGap = 1e9f;
-        assertAll(() -> assertEquals(10.30f, everyStart("forest-flight", l -> flightHero(l, true, true, 0), false, 10.32f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(6, lastFacts[0], "flight: required jumps"),
+        assertAll(() -> assertEquals(13.15f, everyStart("forest-flight", l -> flightHero(l, true, true, 0), false, 13.17f, 7, 3), PIN_MARGIN),
+            () -> assertEquals(7, lastFacts[0], "flight: required jumps"),
             () -> assertEquals(3, lastFacts[1], "flight: jump chain"),
             () -> assertTrue(flightGap > 200f && flightGap < 220f, "the hero keeps 2 s ahead of the wall at the closest: " + flightGap),
-            () -> assertEquals(10.72f, everyStart("forest-flight", l -> flightHero(l, true, true, 0), true, 10.73f, -1, -1), PIN_MARGIN));
+            () -> assertEquals(13.57f, everyStart("forest-flight", l -> flightHero(l, true, true, 0), true, 13.58f, -1, -1), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void flightPassesFromStartZero() {
-        assertAll(() -> assertEquals(10.32f, startZero("forest-flight", l -> flightHero(l, true, true, 0), false, 6, 3), PIN_MARGIN),
-            () -> assertEquals(10.73f, startZero("forest-flight", l -> flightHero(l, true, true, 0), true, 6, 3), PIN_MARGIN));
+        assertAll(() -> assertEquals(13.17f, startZero("forest-flight", l -> flightHero(l, true, true, 0), false, 7, 3), PIN_MARGIN),
+            () -> assertEquals(13.58f, startZero("forest-flight", l -> flightHero(l, true, true, 0), true, 7, 3), PIN_MARGIN));
     }
 
     @Sweep

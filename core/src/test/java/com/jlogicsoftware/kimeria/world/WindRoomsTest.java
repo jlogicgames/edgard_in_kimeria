@@ -74,11 +74,12 @@ class WindRoomsTest {
      * in the right of a room at some camera, so a crown passes the decor contrast limits only in the left 300 to 400 px of a room (and a few pockets where the mid layer hides the moon: the
      * trees added at {@code hush} 1072, {@code noose} 888, {@code pebble} 984 and {@code flight} 664 stand in them); the last camera's view starts at room x 320 to 660, so no crown that passes reaches it. Every
      * crown shape (six, mirrored or not) at every trunk x (step 8, {@code check_contrast.py}'s {@code measure_placement}, 4 px camera steps) was measured for each: see {@code docs/ART_DIRECTION.md}, "Trees and crowns", for the numbers. In {@code forest-pale} the trunks at map x 22744 to 22768 (room x 360 to 384) pass with round crowns but stand over the 272 block, so the trunk would have to be raised, and the crown's in-view part sits in Bramble and FallingPlatform columns (0 crown glints in a test run).
+     * Since D301 (#1105, 2026-12-17) {@code eaves} and {@code wake} keep the floor at the last camera too (16 and 40 near glints a gust: another piece of the backdrop, a second tree) and left the list.
      * The first and middle cameras of these rooms keep the floor (the first tree of the nine moved rooms stands at room x 184 to 304 since #1033; since #1048 {@code forest-midges} has its own at 144, {@code -pack} at 184, {@code -combs} at 330 and {@code -spines} at 136), and the grove lights 2.8 to 19.8 a gust at the last. {@code ANY_PER_GUST} still
      * holds at every camera listed here but one ({@code forest-logs} camera 2: D287 and {@link #NO_ANY_GLINT_AT}).
      */
     private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2", "forest-burrow camera 1", "forest-1-mob camera 2", "forest-1-traps camera 2",
-        "forest-eaves camera 2", "forest-roots camera 2", "forest-gorge camera 2", "forest-midges camera 2", "forest-warren camera 2", "forest-logs camera 2", "forest-wake camera 2", "forest-pale camera 2", "forest-watch camera 2");
+        "forest-roots camera 2", "forest-gorge camera 2", "forest-midges camera 2", "forest-warren camera 2", "forest-logs camera 2", "forest-pale camera 2", "forest-watch camera 2");
     /**
      * The fewest crown and mid glints any one gust lights at the first, middle or last camera of every other room, and the fewest of
      * all three depths at any view of any room (the first {@value #GUSTS} gusts of each room's own seed, 2026-11-28, leaf patches).

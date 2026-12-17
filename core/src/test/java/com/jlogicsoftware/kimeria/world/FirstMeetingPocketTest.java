@@ -345,12 +345,12 @@ class FirstMeetingPocketTest {
 
     /** #958: short of its start line the wall heaves and throws its canes out and back, never past its 48 px of torn earth, and does not come (D252). */
     @Test void forest4FlightTheBrambleChase() {
-        Set<String> seen = pocket("forest-4", "forest-flight", "bramble-chase", BrambleChase.class, 250, "LASH");
+        Set<String> seen = pocket("forest-4", "forest-flight", "bramble-chase", BrambleChase.class, 190, "LASH");
         assertFalse(seen.contains(BrambleChase.Phase.CHASE.name()) || seen.contains(BrambleChase.Phase.WARNING.name()), "it does not come short of its line: " + seen);
     }
 
     /** #958: he stands in the first loop on safe floor: the tree whips up and holds him, harmless, and lets him down at 3 s (D251). */
-    @Test void forest4NooseTheSnare() { pocket("forest-4", "forest-noose", "snare", Snare.class, 212, "HELD"); }
+    @Test void forest4NooseTheSnare() { pocket("forest-4", "forest-noose", "snare", Snare.class, 184, "HELD"); }
 
     /** #954: from the entrance, beyond the 224 px it sees, the magpie plays with its cone and never throws it. */
     @Test void forestNestTheMagpie() {
