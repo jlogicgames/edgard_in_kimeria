@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The hell den of {@code forest-scar}, {@code forest-scar-den} (#960): through the real shipped map and real Level updates, one frame at a time.
- * The share of "imprecise" heroes is a measurement of the map, not a chance (the method of {@code Forest3CavesTest}): each hero starts 0 to 59
+ * The share of "imprecise" heroes is a measurement of the map, not a chance (the method of {@link Forest3CaveRoom}): each hero starts 0 to 59
  * frames late and every timed action is shifted by -12 to +12 frames (-26 to +26 px of running), drawn from a seeded generator; four seeds
  * of 1000 tries; the mean of the four must meet the aim within D277's band (+-3 points). A missed hop is played on, as a player would: only OUT counts.
  */

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 19 of 19 (after `forest-flight`; x 0-448 as before D243; moved from `forest-3` with [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959), D262; the healer's door is the exit of `forest-flight`) |
+| Level | forest-4, play order 5, room 19 of 19 (448 px, map x 96-544, the 96 px before it are view; after `forest-flight`; moved from `forest-3` with [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959), D262; the healer's door is the exit of `forest-flight`) |
 | Role | boss |
 | Shape | arena |
 | Purpose | The Forest boss. |

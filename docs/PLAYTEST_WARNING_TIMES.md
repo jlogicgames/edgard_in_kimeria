@@ -392,7 +392,7 @@ After the decision, in this order (each is already a line of #300's Work list):
    `TrapWarningsTest`.
 3. Update the tests that depend on the real value: `FallingTrapsTest` (walk margin),
    `ProximityTrapsTest` (straight walk), two `TrapsLessonTest` stump tests, and the pinned
-   literals in `RhythmTrapsTest`, `Forest1TrapsTest`, `Forest2TrapsTest` and the
+   literals in `RhythmTrapsTest`, `Forest1TrapsTest`, `ForestCanopyTest` and the
    `TutorialLevelTest` routes. State every changed tolerance in the report and in DECISIONS.md
    (AGENTS.md: no silent weakening).
 4. Re-measure the mastered routes (D58 12.27 s and 14.98 s, D59 9.48 s) and `RoomReplayTest`.

@@ -10,13 +10,13 @@
 | Develops | - |
 | Combines | running-platform + hanging-hive: the first lift tops out where the hive's band falls, so the hop off it is made only in the hive's calm, and the hop onto the second lift follows within a step; leg-hold + spider: the jaws stand inside the spider's range, so a hero who waits for them without striking it is bitten |
 | Repeats | running-platform, hanging-hive, spider, leg-hold, falling-stone, redmob |
-| Mastered route | 12.88 s from the entrance (`Forest4RoomsTest.combsIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.25 s from any of them, and 13.55 to 18.83 s with the longer-warnings assist, the waits for the lifts and the hives included): a stump, the hop onto the first lift, the hop off it in the hive's calm, a stump, the second lift, the drop, the spider baited and struck in its recovery, the jaws shut, the thorn root and the red mob struck down; under the 20 s of D19 |
+| Mastered route | 12.88 s from the entrance (`ForestCombsTest.combsIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.25 s from any of them, and 13.55 to 18.83 s with the longer-warnings assist, the waits for the lifts and the hives included): a stump, the hop onto the first lift, the hop off it in the hive's calm, a stump, the second lift, the drop, the spider baited and struck in its recovery, the jaws shut, the thorn root and the red mob struck down; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the last jump is made about 12 s into the route. A hero who walks into the spider, one who does not strike the red mob and one who walks into the thorn root die at every start (0 of 300 each, `Forest4RoomsTest.combsKillsAHeroWhoLeavesOutAnAnswer`); one who hops off the first lift with no look at the hive and one who crosses the jaws without waiting pass part of the starts, rhythm obstacles (asserted under three quarters of the sample) |
+| Retry cost | the whole room: the last jump is made about 12 s into the route. A hero who walks into the spider, one who does not strike the red mob and one who walks into the thorn root die at every start (0 of 300 each, `ForestCombsTest.combsKillsAHeroWhoLeavesOutAnAnswer`); one who hops off the first lift with no look at the hive and one who crosses the jaws without waiting pass part of the starts, rhythm obstacles (asserted under three quarters of the sample) |
 | Beats | running-platform@168, hanging-hive@252, running-platform@360, leg-hold@660, spider@700, falling-stone@810, redmob@880 |
-| Beat time | 12.88 (`Forest4RoomsTest`) |
-| Jumps | 6 (`Forest4RoomsTest`) |
-| Jump chain | 5 beside hanging-hive (`Forest4RoomsTest`) |
+| Beat time | 12.88 (`ForestCombsTest`) |
+| Jumps | 6 (`ForestCombsTest`) |
+| Jump chain | 5 beside hanging-hive (`ForestCombsTest`) |
 | First meeting | none required: nothing is introduced; the lift, the hive, the spider, the leg-hold, the stone and the red mob were all met earlier |
 | Optional | none in the room; no coin and no page. The decoy portal of `forest-combs-cave` ([D205](../DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)) stands over the entrance on three stacked one-way ledges (x 16-48 @232, x 16-112 @160 and x 16-144 @88), 72 px apart, off the route: no running jump from the floor or from the stump reaches the top (`Forest4CombsCaveTest`) |
 | D26 | the exit is reachable: the lifts run all the time, the hive is calm most of its cycle, the spider can be struck, the jaws shut and the leading stone falls once and is spent |

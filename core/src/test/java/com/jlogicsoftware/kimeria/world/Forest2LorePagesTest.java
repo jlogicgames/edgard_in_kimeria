@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * through the real shipped map and real Level updates with ordinary keyboard controls, one frame at a time. The page lies on a
  * plain one-way plank (the 32x16 {@code Platform}, one jump of 64 px), off the required route: a page is
  * a pickup, never a beat, so the card's beats and time stand (pinned where they always were: {@code ForestFissureTest},
- * {@code Forest2TrapsTest}, {@code RoomReplayTest}). World Y grows downward: the floor top is y 304, the plank
+ * {@code ForestCanopyTest}, {@code RoomReplayTest}). World Y grows downward: the floor top is y 304, the plank
  * 64 px up has its top at y 240; the hero's body is 14x28, he runs 129 px/s and a jump rises 77 px (D166).
  *
  * <p>Proven here, with the room's hazards running: the hero collects the page by the jump from the entrance, at every phase of the

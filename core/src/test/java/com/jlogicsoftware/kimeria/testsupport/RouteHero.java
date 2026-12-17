@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link #deathNote} (what a failure message adds) and {@link #firstStart} (a check on the first start). What only one level's
  * rooms use stands in that level's base class ({@code Forest3RouteHero}, {@code Forest4RouteHero}).
  *
- * <p>{@code Forest1PitRoomsTest} and {@code Forest2KnotRoomsTest} have a second rule, {@link #everyStartWaiting}: {@link #WAIT_STARTS} starts,
+ * <p>Some rooms of forest-1 and forest-2 ({@code Forest1MobTest}, {@code ForestEntryTest}) have a second rule, {@link #everyStartWaiting}: {@link #WAIT_STARTS} starts,
  * runs of {@link #WAIT_RUN_FRAMES}, the slowest start counted with the wait for the next good one, and the knot of the room.
  *
  * <p>The steps and helpers that more than one class had stand here, so a class that is split into one class per room takes them from

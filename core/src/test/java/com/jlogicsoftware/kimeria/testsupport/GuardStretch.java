@@ -17,7 +17,7 @@ public final class GuardStretch {
     public static final float SHELF_A_TAKE_OFF = GUARD_ROOM_X + 796, SHELF_B_TAKE_OFF = GUARD_ROOM_X + 892, LEAVE_TAKE_OFF = GUARD_ROOM_X + 966;
 
     /**
-     * The bat's clear window for the leap from the second shelf (found by sweeping every phase, {@code Forest1CombatTest}): the hero comes down through the bat's
+     * The bat's clear window for the leap from the second shelf (found by sweeping every phase, {@code Forest1GuardTest}): the hero comes down through the bat's
      * column 1.2 s after he leaves the shelf, so the bat must be above his body then. It is when the bat rises (it will be 60 px higher by then) or sinks while
      * its body top is at most {@link #CLEAR_SINKING_Y}. World Y grows downward.
      */

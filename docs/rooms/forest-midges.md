@@ -10,13 +10,13 @@
 | Develops | - |
 | Combines | snare + mosquito-swarm: a hero hung in the loop is stung when the swarm sinks through the hanging place, and a hero in the air over the loop is stung when it is high, so the loop is jumped while the swarm is low; snare + snail: the second loop lies in the snail's sight, a hero hung in it hangs above the gob and is let down at 3 s; mosquito-swarm + snail: the low swarm lies beyond the snail, so the snail is killed from a safe stand before the swarm is hopped |
 | Repeats | snare, mosquito-swarm, snail, leg-hold |
-| Mastered route | 12.77 s from the entrance (`Forest4RoomsTest.midgesIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.07 s from any of them, and 13.60 to 17.90 s with the longer-warnings assist, the wait for the swarm, the gob and the snail included): the first loop when the swarm is low, a stump, the second loop, the snail from a stand where its gob can be hopped, the low swarm, the last loop, the pit and the jaws, which are crossed shut |
+| Mastered route | 12.77 s from the entrance (`ForestMidgesTest.midgesIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.07 s from any of them, and 13.60 to 17.90 s with the longer-warnings assist, the wait for the swarm, the gob and the snail included): the first loop when the swarm is low, a stump, the second loop, the snail from a stand where its gob can be hopped, the low swarm, the last loop, the pit and the jaws, which are crossed shut |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who walks into the loops dies at every start (0 of 300), one who walks into the low swarm dies at every start (0 of 300), one who does not wait for the jaws dies at every start (0 of 300), and one who jumps the first loop without a look at the sinking swarm passes 188 of 300 starts, a rhythm obstacle (`Forest4RoomsTest.midgesKillsAHeroWhoLeavesOutAnAnswer`) |
+| Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who walks into the loops dies at every start (0 of 300), one who walks into the low swarm dies at every start (0 of 300), one who does not wait for the jaws dies at every start (0 of 300), and one who jumps the first loop without a look at the sinking swarm passes 188 of 300 starts, a rhythm obstacle (`ForestMidgesTest.midgesKillsAHeroWhoLeavesOutAnAnswer`) |
 | Beats | snare@296, mosquito-swarm@300, snare@500, snail@730, mosquito-swarm@820, snare@990, leg-hold@1210 |
-| Beat time | 12.77 (`Forest4RoomsTest`) |
-| Jumps | 6 (`Forest4RoomsTest`) |
-| Jump chain | 3 beside mosquito-swarm (`Forest4RoomsTest`) |
+| Beat time | 12.77 (`ForestMidgesTest`) |
+| Jumps | 6 (`ForestMidgesTest`) |
+| Jump chain | 3 beside mosquito-swarm (`ForestMidgesTest`) |
 | First meeting | none required: nothing is introduced; the snare was met in `forest-noose`, the swarm in `forest-hollow` and the snail in `forest-1` |
 | Optional | none; no coin and no page |
 | D26 | the exit is reachable: the snare never kills by itself and a hung hero is let down at 3 s (D251), the swarm and the snail run on their own clocks, and the pit is 48 px wide |

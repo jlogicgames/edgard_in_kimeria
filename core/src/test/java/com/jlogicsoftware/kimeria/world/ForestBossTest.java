@@ -3,18 +3,18 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * What is left of the trap tests of forest-2 (#261): the check that the boss's room of forest-4 was only translated when the stretch was
- * added. It judges a room of another level, so it did not move to {@link ForestCanopyTest} with the rest (#977).
+ * {@code forest-boss} of forest-4: the room itself, its place in the map and its entrance (#261, #572). The way into it is
+ * {@link ForestFlightTest}'s, the fight has the {@code Boss...Test} classes.
  */
-class Forest2TrapsTest {
+class ForestBossTest {
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }

@@ -10,13 +10,13 @@
 | Develops | wolf: the stump behind the hero stops the lunge where he can land on the wolf's back (D165), the answer the plain floor does not give (it runs on 118 px past him) |
 | Combines | wolf + proximity-thorn: the root lies before the stump, so he jumps it and then must stand still, in the wolf's sight, for the fight |
 | Repeats | proximity-thorn, wolf, falling-stone, yellowmob |
-| Mastered route | 12.40 s from the entrance (`Forest4RoomsTest.packIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.92 s from any of them, and 12.82 to 18.33 s with the longer-warnings assist, the wait for the wolf and for the stone included; how long he waits depends on where the wolf trots when he arrives): the root, the stump, the stand, the jump of the lunge and the stomp, the leading stone, four steps and the YellowMob |
+| Mastered route | 12.40 s from the entrance (`ForestPackTest.packIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.92 s from any of them, and 12.82 to 18.33 s with the longer-warnings assist, the wait for the wolf and for the stone included; how long he waits depends on where the wolf trots when he arrives): the root, the stump, the stand, the jump of the lunge and the stomp, the leading stone, four steps and the YellowMob |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the last step is made about 12 s into the route. A hero who stands and does not jump the lunge, one who runs on past the wolf, one who does not wait for the leading stone and one who walks into the thorn root all die at every start (0 of 300 each, `Forest4RoomsTest.packKillsAHeroWhoLeavesOutAnAnswer`) |
+| Retry cost | the whole room: the last step is made about 12 s into the route. A hero who stands and does not jump the lunge, one who runs on past the wolf, one who does not wait for the leading stone and one who walks into the thorn root all die at every start (0 of 300 each, `ForestPackTest.packKillsAHeroWhoLeavesOutAnAnswer`) |
 | Beats | proximity-thorn@150, wolf@458, falling-stone@520, yellowmob@940 |
-| Beat time | 12.40 (`Forest4RoomsTest`) |
-| Jumps | 6 (`Forest4RoomsTest`) |
-| Jump chain | 4 beside yellowmob (`Forest4RoomsTest`) |
+| Beat time | 12.40 (`ForestPackTest`) |
+| Jumps | 6 (`ForestPackTest`) |
+| Jump chain | 4 beside yellowmob (`ForestPackTest`) |
 | First meeting | none required: nothing is introduced; the wolf, the thorn root, the stone and the YellowMob were met in `forest-1` to `forest-3` |
 | Optional | none; no coin and no page |
 | D26 | the exit is reachable: the wolf's lunge is a fixed line that a jump clears and the stump stops, its recovery lasts 0.5 s, the stone falls once, and the steps are 16 px |

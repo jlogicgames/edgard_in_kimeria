@@ -10,13 +10,13 @@
 | Develops | owl: the first thing in its sight is a floor trap to hop, so the hop must be made in one dark spell with a take-off and a landing clear of both traps |
 | Combines | owl + snare + puffball: the snare and the puffball stand 40 px apart in the owl's sight, one hop in the dark clears both and a hero who stands on either is seen; yellowmob + falling-stone: the stump and the stair lie in the stone's shards and the mob waits on top |
 | Repeats | owl, snare, puffball, falling-stone, yellowmob |
-| Mastered route | 13.07 s from the entrance (`Forest4RoomsTest.hookIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.57 s from any of them, and 13.48 to 17.38 s with the longer-warnings assist, the waits for the owl's dark and for the stone included): a stop short of the owl's sight, the hop over the snare and the puffball, the ledge, the wait for the leading stone, the stump, the stair and the yellow mob struck down; under the 20 s of D19 |
+| Mastered route | 13.07 s from the entrance (`ForestHookTest.hookIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.57 s from any of them, and 13.48 to 17.38 s with the longer-warnings assist, the waits for the owl's dark and for the stone included): a stop short of the owl's sight, the hop over the snare and the puffball, the ledge, the wait for the leading stone, the stump, the stair and the yellow mob struck down; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the last step is made about 13 s into the route. A hero who does not look at the owl and one who walks on under the leading stone die at every start (0 of 300 each, `Forest4RoomsTest.hookKillsAHeroWhoLeavesOutAnAnswer`); one who walks into the snare and the puffball passes half the starts, a rhythm obstacle (asserted under three quarters of the sample) |
+| Retry cost | the whole room: the last step is made about 13 s into the route. A hero who does not look at the owl and one who walks on under the leading stone die at every start (0 of 300 each, `ForestHookTest.hookKillsAHeroWhoLeavesOutAnAnswer`); one who walks into the snare and the puffball passes half the starts, a rhythm obstacle (asserted under three quarters of the sample) |
 | Beats | snare@300, puffball@340, owl@380, falling-stone@760, yellowmob@990 |
-| Beat time | 13.07 (`Forest4RoomsTest`) |
-| Jumps | 6 (`Forest4RoomsTest`) |
-| Jump chain | 4 beside yellowmob (`Forest4RoomsTest`) |
+| Beat time | 13.07 (`ForestHookTest`) |
+| Jumps | 6 (`ForestHookTest`) |
+| Jump chain | 4 beside yellowmob (`ForestHookTest`) |
 | First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the snare in `forest-noose`, the puffball in `forest-1`, the stone and the mob earlier |
 | Optional | none; no coin and no page |
 | D26 | the exit is reachable: the owl shuts its eyes every 4 s, the snare and the puffball can be hopped, the stone falls once and is spent, the steps are 16 px and the yellow mob is struck down |

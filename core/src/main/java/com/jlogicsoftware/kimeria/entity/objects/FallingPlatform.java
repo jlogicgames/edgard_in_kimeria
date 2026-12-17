@@ -205,7 +205,7 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
      * plain block counts as a step (a wall's top or the room's ceiling slab included), and nothing blocks a jump: no
      * ceiling, wall or block in the way, no head room, no run-up length. So it can pass a room the hero cannot actually
      * climb; it only catches a rotten branch that is the sole support in reach. Trust a room's D26 claim only together with
-     * a route test that climbs it with real input (for {@code forest-1-tree}: {@code TreeClimbTest}). Mirrored in
+     * a route test that climbs it with real input (for {@code forest-1-tree}: {@code Forest1TreeTest}). Mirrored in
      * {@code tools/check_tiled_links.py} ({@code branch_problems}); the two must change together.
      */
     public static String branchProblem(TiledObject o, List<TiledObject> collisions, Rectangle room, float entranceX,

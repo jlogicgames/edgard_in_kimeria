@@ -246,8 +246,8 @@ Two different causes produce this same crash:
       `IntroScreen.INPUT_LOCK_SECONDS` after a page starts and after it is whole, so a held button cannot skip pages,
       and menu holds are ignored on entry. A small pulsing triangle (no words) marks a page that waits for the button.
       The opening and the ending are each one page in all five languages (the longest opening, German, ends 258 px from
-      the top of a 304 px page area). The layouts are cached per paragraph (`Overlay.bodyBlock`); `AllocationBudgetTest.pagedIntro`
-      measures 0.0 B/frame. Paging by touch is single-finger (a tap while another finger is held turns no page). On touch devices an icon-only skip button (top right, D77) leaves the story and never also turns a page; the Ukrainian opening pages on the web were accepted by the author after playtest 2 raised nothing (2026-11-21, [PLAYTEST_2.md](PLAYTEST_2.md)); the ending page, de and be, and desktop: [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
+      the top of a 304 px page area). The layouts are cached per paragraph (`Overlay.bodyBlock`); the paged intro
+      measured 0.0 B/frame until the book took the story over (#932); `AllocationBudgetTest.endingArms` measures the ending now. Paging by touch is single-finger (a tap while another finger is held turns no page). On touch devices an icon-only skip button (top right, D77) leaves the story and never also turns a page; the Ukrainian opening pages on the web were accepted by the author after playtest 2 raised nothing (2026-11-21, [PLAYTEST_2.md](PLAYTEST_2.md)); the ending page, de and be, and desktop: [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
       `assets/audio/intro.wav` was made by the author by hand (not by `tools/audio`, [ASSET_INVENTORY.md](ASSET_INVENTORY.md)); replace it and
       `Msg.INTRO_LEAF_1` to `INTRO_LEAF_4` when revising the healer-narrated account of Kimeria and L'Kardina.
 - [x] Optional forest healer: dialogue in all five supported languages, recipe checklist, paid elixir and
@@ -698,14 +698,20 @@ as an artifact, pass or fail (the XML holds the class times for the table below)
   (`test-times.txt` by the tool above, `sweep-shards.txt` by hand: simple class name and the seconds of its `:core:sweepTest` XML report).
   Three things hold for a split class: its file name ends in `Test.java`; a `@Sweep` method is written in that file itself, not inherited from a
   base class (the nightly slices take the files that say `@Sweep`); and the literal of a card's `Beat time` is asserted in the class the card names
-  (`RoomCardsTest` reads that file). Shared steps of the scripted hero are in `testsupport/RouteHero` (with `Watch` and `JumpRules`, the one counter of D271's jumps for those
-  routes, whose per-level options keep each card's numbers); what more than one room of a level uses is in `world/Forest3RouteHero` and
-  `world/Forest4RouteHero`.
+  (`RoomCardsTest` reads that file).
+- **One test class per room and per cave, named after it** (#977): `forest-hush` has `ForestHushTest`, `forest-tumble-cave` has `ForestTumbleCaveTest`. It holds the room's route, every-start sweep,
+  wrong answers, jumps and entrance, and loads another room only where the test is about the way between them, so the forks, the shards and the nightly slices balance: keep a class under about 60 s of sweeps. What judges a whole level or several
+  rooms stands apart (`RoomReplayTest`, `ForestPagesOnceTest`, the `Forest<N>FreshTracesTest`, `DenCoinsTest`, `WolfFloorTest`). Older names stay: the tutorial's `LadderLessonTest` and its
+  siblings, `ForkRoomTest` and `ForkDenEscapeTest`, and the caves of `forest-4` (`Forest4RootsCaveTest` and five more).
+- **Where the shared helpers live:** `testsupport/RouteHero` is the scripted hero (the steps, `everyStart`, `startZero`, `goodOfSample`, `entrancesAreSafe`), with `Watch` (a clock or a patrol read as a
+  player reads it) and `JumpRules` (the one counter of D271's jumps, whose per-level options keep each card's numbers). What more than one room of a level uses is in `world/Forest2RouteHero`,
+  `world/Forest3RouteHero` and `world/Forest4RouteHero`; the caves of `forest-2` and `forest-3` share `world/Forest2CaveRouteHero` and `world/Forest3CaveRoom`. A `...Route` class beside a test
+  (`ForestRidgeRoute`) holds a route that a second class runs too. A new room class extends its level's hero and copies no step.
 - **What is and is not checked**: the Python `assign` in `tools/test_times.py` repeats the Kotlin deal for `--simulate` only; nothing compares the
   two, so `--simulate` can differ from the real deal.
 - **Choosing N and the wall clock**: a shard cannot finish before its longest class. With the sweeps out of `:core:test` (D285) the
-  table sums to about 234 s of class time on a quiet local machine (2026-12-14) and the longest class, `Forest4RoomsTest`, is about 15 s, so
-  four shards get about 58 s each and compiling and setting up a runner weighs more than the tests; more shards buy little. Measured on
+  table sums to about 201 s of class time on a local machine (2026-12-17) and the longest class, `RoomTracesTest`, is about 13 s, so
+  four shards get about 50 s each and compiling and setting up a runner weighs more than the tests; more shards buy little. Measured on
   GitHub Actions (ubuntu-latest, 2026-12-14, job start to end with checkout and setup): on PR #1032 (run 49381074886) the four shard jobs
   took 2 min 35 s to 2 min 47 s each, and 1 min 14 s to 1 min 59 s in run 49383434977 (after the cache key fix, before it reached `main`);
   `allocation-tests` took 1 min 3 s. Before, one `java-tests` job took 50 to 65 min (sweeps in), and 22 min on #1029 (effects off, sweeps
@@ -919,9 +925,9 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
   imprecision share over several seeds) carries `@Sweep` (`testsupport.Sweep`, JUnit tag `sweep`). `:core:test` excludes the tag, so a pull
   request still checks that every room passes from start 0 with its pinned times, and every other test. `:core:sweepTest` runs only the tag
   (`-PsweepShard=K/N` runs the K-th of N slices of its classes, dealt out by the measured seconds in `core/sweep-shards.txt`; N may not exceed the number of sweep classes); `:core:check` depends on it, so `./gradlew :core:check` still runs everything
-  locally. [`nightly.yml`](../.github/workflows/nightly.yml) runs it on `main` at 02:17 UTC and on "Run workflow", in four parallel slices (6 min 35 s to 8 min 20 s each in run 49376873887, 2026-12-14; one slice rerun after a Maven Central 429 took 4 min 33 s);
+  locally. [`nightly.yml`](../.github/workflows/nightly.yml) runs it on `main` at 02:17 UTC and on "Run workflow", in four parallel slices (6 min 35 s to 8 min 20 s each in run 49376873887, 2026-12-14; one slice rerun after a Maven Central 429 took 4 min 33 s; since the split by rooms, 2026-12-17, the longest sweep class takes 53 s locally and the four slices differ by 1 s in the table);
   a failed slice turns the run red and opens, or comments on, the issue labelled `nightly-failure`. A new sweep over 5 s gets `@Sweep` on its method, and its room keeps an untagged `...PassesFromStartZero` test (the mastered route at start 0 in both settings, its seconds pinned) so a pull request still checks it. GitHub switches scheduled workflows off after 60 days without repository activity; then "Run workflow" (`workflow_dispatch`) on `nightly.yml` is the fallback, and enabling the workflow again restarts the schedule.
-  Commands: `./gradlew :core:test` (pull request path), `./gradlew :core:sweepTest` (the sweeps), `./gradlew :core:sweepTest --tests '*Forest4*'` (the classes of one level).
+  Commands: `./gradlew :core:test` (pull request path), `./gradlew :core:sweepTest` (the sweeps), `./gradlew :core:sweepTest --tests '*ForestHushTest'` (one room; the rooms of a level have no common name, so give one `--tests` per room).
 - `org.gradle.parallel=true` runs the Python gates (root project) beside `:core:test`; `allocationTest` waits for them,
   since its numbers move when the machine is busy.
 - `tools/check_skills.py` (`validateSkills`): shared skills, [their index](../.agents/skills/README.md) and the Claude

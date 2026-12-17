@@ -10,13 +10,13 @@
 | Develops | - |
 | Combines | owl + proximity-thorn: the ledge and the thorn root both stand in the owl's sight, so every move is made in a spell of dark and the root's trigger is taken in one of them; snail + falling-stone: the stair stands in the snail's line, so it is climbed in the reload, and the leading stone's shards lie beyond the stair |
 | Repeats | yellowmob |
-| Mastered route | 14.95 s from the entrance (`Forest4RoomsTest.hushIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.20 s from any of them, and 15.37 to 19.02 s with the longer-warnings assist): a stop short of the owl's sight, two hops in its dark spells, the stair in the snail's reload, the wait for the leading stone, the yellow mob struck down |
+| Mastered route | 14.95 s from the entrance (`ForestHushTest.hushIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.20 s from any of them, and 15.37 to 19.02 s with the longer-warnings assist): a stop short of the owl's sight, two hops in its dark spells, the stair in the snail's reload, the wait for the leading stone, the yellow mob struck down |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who does not look at the owl dies at every start (0 of 300) and one who walks on under the leading stone dies at every start (0 of 300) (`Forest4RoomsTest.hushKillsAHeroWhoLeavesOutAnAnswer`) |
+| Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who does not look at the owl dies at every start (0 of 300) and one who walks on under the leading stone dies at every start (0 of 300) (`ForestHushTest.hushKillsAHeroWhoLeavesOutAnAnswer`) |
 | Beats | owl@390, proximity-thorn@518, snail@700, falling-stone@970, yellowmob@1130 |
-| Beat time | 14.95 (`Forest4RoomsTest`) |
-| Jumps | 6 (`Forest4RoomsTest`) |
-| Jump chain | 3 beside snail (`Forest4RoomsTest`) |
+| Beat time | 14.95 (`ForestHushTest`) |
+| Jumps | 6 (`ForestHushTest`) |
+| Jump chain | 3 beside snail (`ForestHushTest`) |
 | First meeting | owl: beat 1, pocket at x 64, on the entrance floor, 362 px from the bird, out of its 256 px of sight: it stands on its bough with its eyes shut and open in turn and never dives (`FirstMeetingPocketTest.forest4HushTheOwl`, acting `OPEN`) |
 | Optional | none; no coin and no page |
 | D26 | the exit is reachable: the owl shuts its eyes every 4 s, the stone falls once and is spent, the snail reloads, and the yellow mob is struck down |
