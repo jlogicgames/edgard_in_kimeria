@@ -44,6 +44,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * author (mastered) measurements, not novice playtests. Recipe: docs/ROOMS.md, rule: D35.
  */
 class LadderLessonTest {
+    private static final String ROOM = "forest-0-ladder";
     private static final float LADDER_ROOM_X = RoomEdge.x("forest-0", "forest-0-ladder");
     private static final float STEP = 1f / 60f;
 
@@ -703,5 +704,32 @@ class LadderLessonTest {
     private void solveUpToTheLedge(Level level) {
         walkToLever(level); operate(level);
         walkToLadder(level); climb(level);
+    }
+
+    @Test void theMapIsAShortRoomWithItsCorridorAndLedge() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(1024, room.width(), "A short lesson room");
+        assertEquals(4, room.collisions().size(), "is a corridor plus its ledge");
+        assertEquals(176, room.exit().y + room.exit().height, "Exit stands on the room's ledge");
+    }
+
+    @Test void theMapHoldsOnlyItsLeverLadderAndThornRoot() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(1, room.ofType("Trigger").size(), "exactly one lever");
+        assertEquals(1, room.ofType("Ladder").size(), "exactly one ladder");
+        assertEquals(3, room.objects().size(), "the ladder room holds only its lever, ladder and thorn root");
+        assertEquals(1, room.ofType("ThornRoot").size(), "exactly one thorn root");
+    }
+
+    /** Hints must be readable BEFORE the hero reaches the object they explain (#209). */
+    @Test void theMapsHintsLeadTheRootTheLeverAndTheLadder() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertTrue(room.objectX("Ladder") - room.hintStart("forest-0-ladder-climb") >= 100, "climb message leads the ladder");
+        room.assertButts("forest-0-ladder-root", "forest-0-ladder-lever");
+        room.assertButts("forest-0-ladder-lever", "forest-0-ladder-climb");
+        room.assertButts("forest-0-ladder-climb", "forest-0-ladder-exit");
+        // D48: the trap comes first in its room; its hint covers the whole crossing and the next text starts beyond the trap's column.
+        assertTrue(room.trap("ThornRoot").x - 64 - room.hintStart("forest-0-ladder-root") >= 160, "root message leads the root's zone");
+        assertTrue(room.hintEnd("forest-0-ladder-root") >= room.trap("ThornRoot").x + 16, "root message lasts past the root");
     }
 }

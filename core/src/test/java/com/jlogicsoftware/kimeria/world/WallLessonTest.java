@@ -44,6 +44,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * measurements, not novice playtests. Recipe: docs/ROOMS.md, rule: D36.
  */
 class WallLessonTest {
+    private static final String ROOM = "forest-0-wall";
     private static final float STEP = 1f / 60f;
 
     private final java.util.List<String> sounds = new java.util.ArrayList<>(), loops = new java.util.ArrayList<>();
@@ -730,5 +731,36 @@ class WallLessonTest {
         operate(level);
         level.clearCameraEffects();
         assertTrue(loops.isEmpty(), loops.toString());
+    }
+
+    @Test void theMapIsAShortEmptyCorridor() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(944, room.width(), "A short lesson room");
+        assertEquals(3, room.collisions().size(), "is an empty corridor");
+        assertEquals(304, room.exit().y + room.exit().height, "Exit stands on the floor line");
+    }
+
+    @Test void theMapHoldsOnlyItsLeverWallAndFallingBranch() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(3, room.objects().size(), "the wall room holds only its lever, wall and falling branch");
+        assertEquals(1, room.ofType("FallingBranch").size(), "exactly one falling branch");
+        assertEquals(1, room.ofType("Trigger").size(), "exactly one lever");
+        var walls = room.ofType("Actionable");
+        assertEquals(1, walls.size(), "exactly one linked object");
+        assertEquals("Wall", walls.get(0).prop("type", ""));
+        assertEquals("vertical", walls.get(0).prop("movement", ""), "The wall is raised and lowered, never removed");
+        assertEquals(304, walls.get(0).y + walls.get(0).height, "The wall starts lowered, standing on the floor");
+        assertTrue(walls.get(0).height >= 96, "and is taller than a jump");
+    }
+
+    /** Hints must be readable BEFORE the hero reaches the object they explain (#209). */
+    @Test void theMapsHintsLeadTheBranchTheLeverAndTheWall() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertTrue(room.objectX("Lever [53") - room.hintStart("forest-0-wall-lever") >= 160, "wall-lever message leads the lever (160 px = 0.9 s of full text, HintLeadTest; D48 puts the branch before the lever)");
+        assertTrue(room.objectX("Wall [52") - room.hintStart("forest-0-wall-pass") >= 150, "pass message leads the wall");
+        room.assertButts("forest-0-wall-branch", "forest-0-wall-lever");
+        room.assertButts("forest-0-wall-lever", "forest-0-wall-pass");
+        assertTrue(room.hintEnd("forest-0-wall-branch") >= room.trap("FallingBranch").x + 32, "branch message lasts past the branch column");
+        assertTrue(room.trap("FallingBranch").propFloat("zoneX", 0) - room.hintStart("forest-0-wall-branch") >= 160, "branch message leads the branch's zone");
     }
 }
