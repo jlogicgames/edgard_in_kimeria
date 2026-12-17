@@ -1,19 +1,18 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.TrapWarnings;
-import com.jlogicsoftware.kimeria.effects.Shaders;
-import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The second decoy room (#856, D205): {@code forest-fork}, a long room (1792 px, about three screens) with its real exit at the end and a decoy
@@ -21,8 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * the scripted hero of {@link ForestForkRoute}: ordinary controls, no ammunition, never the decoy. Times are the author's (mastered) measurements
  * of that hero, not novice playtests. World Y grows downward: the floor top is y 304, the decoy ledge top y 240.
  */
-class ForkRoomTest {
-    private static final float STEP = HeadlessLevelHarness.STEP;
+class ForkRoomTest extends Forest3RouteHero {
     /** The zero-charge required route (D105's beat time), from the entrance to the exit, pinned within 0.1 s. */
     static final float REQUIRED_S = 16.50f;
     /** Measured, pinned (2026-12-11, #954): the slowest route over the start delays below, without and with the longer-warnings assist. */
@@ -36,19 +34,10 @@ class ForkRoomTest {
     private static final float WORST_RETRY_S = 14.18f;
     /** The long room in play order (0-based). */
     private static final int FORK = 11;
-    private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { harness.setUp(); }
-    @AfterEach void tearDown() { Shaders.dispose(); SoftDot.dispose(); harness.restoreGlobals(); }
 
-    private Player fresh() { return new Player(harness.assets(), harness.game(), 0, 0); }
-    private Level fork() { return harness.room("forest-3", "forest-fork"); }
+    private Level fork() { return h.room("forest-3", "forest-fork"); }
 
-    private void setLonger(boolean longer) throws Exception {
-        var field = TrapWarnings.class.getDeclaredField("longer");
-        field.setAccessible(true);
-        field.setBoolean(harness.game().trapWarnings(), longer);
-    }
 
     /** What one run of the route found. */
     private record Run(boolean exited, boolean died, boolean touchedDecoy, int frames, int framesAtLastBeat) { }
@@ -61,9 +50,9 @@ class ForkRoomTest {
         boolean decoy = false;
         int lastBeat = -1;
         for (int f = 0; f < 60 * 60; f++) {
-            harness.held.clear();
-            harness.pressed.clear();
-            if (f >= delay) route.drive(level, harness.held, harness.pressed);
+            h.held.clear();
+            h.pressed.clear();
+            if (f >= delay) route.drive(level, h.held, h.pressed);
             level.update(STEP);
             decoy |= level.atDecoy();
             if (lastBeat < 0 && level.player.position.x - roomX >= LAST_BEAT_X) lastBeat = f + 1 - delay;
@@ -152,4 +141,43 @@ class ForkRoomTest {
         Rectangle exit = level.roomLayout.rooms.get(level.roomLayout.decoyNamed("forest-fork-den").sideRoom()).exit();
         assertTrue(exit.x - roomX > 560, "the portal back is at the room's far end, in view from the entrance (640 px)");
     }
+
+    // -- the scripted hero who looks before he acts, from every start (D271, D272) --
+
+    private Hero forkHero(Level start) { return forkHero(start, true, true, true); }
+
+    private Hero forkHero(Level start, boolean bird, boolean calm, boolean teeth) {
+        ForestForkRoute route = new ForestForkRoute(start);
+        route.watchesBird = bird; route.waitsForCalm = calm; route.jumpsTheTeeth = teeth;
+        return (l, me) -> route.drive(l, h.held, h.pressed);
+    }
+
+    /** The first root, the leg-hold, the second root and the shelf in front of the gate snail are four jumps in a row, beside the low bat; the two pits make six. */
+    @Test void theForkAsksForJumps() {
+        int[] jumpsAndChain = jumpsAndChain("forest-fork", this::forkHero);
+        assertEquals(6, jumpsAndChain[0], "jumps");
+        assertEquals(4, jumpsAndChain[1], "chain");
+    }
+
+    @Test void theForkMasteredRouteTakesItsBeatTime() {
+        assertAll(() -> assertEquals(16.50f, startZero("forest-fork", this::forkHero, false), 0.02f), () -> assertEquals(17.08f, startZero("forest-fork", this::forkHero, true), 0.02f));
+    }
+
+    @Sweep
+    @Test void forkIsPassedFromEveryStart() {
+        assertAll(
+            () -> assertEquals(16.10f, everyStart("forest-fork", this::forkHero, false, 18.98f), PIN_MARGIN),
+            () -> assertEquals(16.67f, everyStart("forest-fork", this::forkHero, true, 19.18f), PIN_MARGIN));
+    }
+
+    @Sweep
+    @Test void theForkKillsAHeroWhoLeavesOutAnyAnswer() {
+        assertAll(
+            () -> assertEquals(0, goodOfSample("forest-fork", l -> forkHero(l, false, false, true)), "an eye for neither"),
+            () -> assertTrue(goodOfSample("forest-fork", l -> forkHero(l, false, true, true)) < SAMPLE / 4, "no eye for the magpie"),
+            () -> assertTrue(goodOfSample("forest-fork", l -> forkHero(l, true, false, true)) < SAMPLE * 3 / 4, "no wait for the lance root: it burns a third of the time"),
+            () -> assertEquals(0, goodOfSample("forest-fork", l -> forkHero(l, true, true, false)), "no jump over the leg-hold"));
+    }
+
+    @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-fork"); }
 }

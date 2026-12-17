@@ -8,6 +8,10 @@ import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.RouteHero;
+import com.jlogicsoftware.kimeria.effects.Shaders;
+import com.jlogicsoftware.kimeria.effects.SoftDot;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import org.junit.jupiter.api.AfterEach;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -19,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What more than one room of forest-3 takes besides {@link RouteHero}: the magpie's shadow, the hedgehog's strike, the wolf rooms' walker, the run
- * back from a rolling trunk. */
+ * back from a rolling trunk, the checks of a cave's portal. */
 abstract class Forest3RouteHero extends RouteHero {
     Forest3RouteHero() { super("forest-3"); }
 
@@ -137,4 +141,47 @@ abstract class Forest3RouteHero extends RouteHero {
     }
 
     protected Hero walker(WolfPerchRoute route) { return (l, me) -> route.drive(l, h.held, h.pressed); }
+
+    @AfterEach @Override protected void tearDown() { Shaders.dispose(); SoftDot.dispose(); super.tearDown(); }
+
+    protected Player fresh() { return new Player(h.assets(), h.game(), 0, 0); }
+
+    protected Level room(String room) { return h.room("forest-3", room); }
+
+    /** Runs right from body centre {@code from} on a floor at {@code floorY}, jumps at {@code takeOff} with the key held, and says whether he met the portal. */
+    protected boolean entersThePortal(Level level, float from, float floorY, float takeOff) {
+        level.player.position.set(from - HeroBody.CENTRE, floorY - HeroBody.FEET);
+        level.player.velocity.set(0, 0);
+        boolean jumped = false;
+        for (int f = 0; f < 150; f++) {
+            h.held.clear();
+            h.pressed.clear();
+            float c = level.player.position.x + HeroBody.CENTRE;
+            h.held.add(Input.Keys.D);
+            if (!jumped && c >= takeOff) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); jumped = true; }
+            else if (jumped && f < 140) h.held.add(Input.Keys.J);
+            level.update(STEP);
+            if (level.atDecoy()) return true;
+            if (level.player.isGotHit()) {
+                assertTrue(jumped, "he died before the take-off at " + takeOff);
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /** Hops straight up in place, again each time he lands, until the portal takes him or the frames run out: the way in is a climb he chooses. */
+    protected boolean climbsIntoThePortal(Level level, float centreX, float floorY) {
+        level.player.position.set(centreX - HeroBody.CENTRE, floorY - HeroBody.FEET);
+        level.player.velocity.set(0, 0);
+        for (int f = 0; f < 600; f++) {
+            h.held.clear();
+            h.pressed.clear();
+            if (level.player.isOnGround()) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); }
+            level.update(STEP);
+            if (level.atDecoy()) return true;
+            if (level.player.isGotHit()) return false;
+        }
+        return false;
+    }
 }

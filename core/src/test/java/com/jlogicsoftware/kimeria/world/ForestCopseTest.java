@@ -1,25 +1,24 @@
 package com.jlogicsoftware.kimeria.world;
 
-import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The long room of the first decoy, {@code forest-copse} (#855, D205), through the real map and real Level updates with ordinary
  * controls. Room x 6816-8736 (three screens, 1920 px), floor top y 304. The decoy portal stands at x 8392 on a ledge (top y 208) 112 px
  * before the real exit, red from the room's first frame; the hero's route never touches it. World Y grows downward.
  */
-class ForestCopseTest {
+class ForestCopseTest extends Forest3RouteHero {
     private static final float COPSE_X = RoomEdge.x("forest-3", "forest-copse");
-    private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int LIMIT = 60 * 40;
     /**
      * Measured, pinned (2026-12-11, the pit, the step and the stone that strikes ahead): the slowest and the quickest of the 145 start moments of
@@ -27,18 +26,10 @@ class ForestCopseTest {
      */
     private static final float SLOWEST_S = 19.42f, SLOWEST_ASSIST_S = 19.25f, QUICKEST_S = 15.17f, QUICKEST_ASSIST_S = 16.08f;
 
-    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { h.setUp(); }
-    @AfterEach void tearDown() { h.restoreGlobals(); }
 
     private Level level() { return h.room("forest-3", "forest-copse"); }
 
-    private void setLonger(boolean longer) throws Exception {
-        var field = TrapWarnings.class.getDeclaredField("longer");
-        field.setAccessible(true);
-        field.setBoolean(h.game().trapWarnings(), longer);
-    }
 
     /** Seconds from the start to the exit (negative: to the hit) after waiting {@code delay} frames; fails if he ever stands in the decoy. */
     private float route(Level level, int delay, boolean sheltered) {
@@ -119,4 +110,33 @@ class ForestCopseTest {
         assertFalse(level.atDecoy(), "and does not fall or drift back in");
         assertFalse(level.player.isGotHit());
     }
+
+    // -- the scripted hero who looks before he acts, from every start (D271, D272) --
+
+    /** The copse hero: {@link ForestCopseRoute}; {@code shards} he stops short of the stone's shards. */
+    private Hero copseHero(Level start, boolean shards) {
+        ForestCopseRoute route = new ForestCopseRoute(start, true, shards);
+        return (l, me) -> route.drive(l, h.held, h.pressed);
+    }
+
+    /** The pit, the second thorn root and the step under the decoy's ledge follow one another with no flat floor between them, beside the spider. */
+    @Test void theCopseAsksForJumps() {
+        int[] jumpsAndChain = jumpsAndChain("forest-copse", l -> copseHero(l, true));
+        assertEquals(5, jumpsAndChain[0], "jumps");
+        assertEquals(3, jumpsAndChain[1], "chain");
+    }
+
+    @Test void theCopseMasteredRouteTakesItsBeatTime() {
+        assertAll(() -> assertEquals(17.25f, startZero("forest-copse", l -> copseHero(l, true), false), 0.02f), () -> assertEquals(17.25f, startZero("forest-copse", l -> copseHero(l, true), true), 0.02f));
+    }
+
+    @Sweep
+    @Test void copseIsPassedFromEveryStart() {
+        assertAll(() -> assertEquals(15.17f, everyStart("forest-copse", l -> copseHero(l, true), false, 19.42f), PIN_MARGIN), () -> assertEquals(16.08f, everyStart("forest-copse", l -> copseHero(l, true), true, 19.65f), PIN_MARGIN));
+    }
+
+    @Sweep
+    @Test void theCopseKillsAHeroWhoRunsIntoTheShards() { assertEquals(0, goodOfSample("forest-copse", l -> copseHero(l, false))); }
+
+    @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-copse"); }
 }

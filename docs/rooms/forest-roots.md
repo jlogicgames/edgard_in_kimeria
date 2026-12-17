@@ -6,7 +6,7 @@
 | Role | combination |
 | Shape | shelves, two one-way shelves above the floor for the Mushroom |
 | Purpose | Cross the owl's sight in two spells of dark by a row of three stumps, draw a beetle from the near side of a lance root, jump the pit under the bat when it is low and the thorn root after it. |
-| Introduces | - |
+| Introduces | ingredient |
 | Develops | owl: the sight is crossed by jumps from stump to stump, three in a row between two stops, not by walking |
 | Combines | beetle + clocked-column: the way back from a committed beetle ends at a lance root, so the beetle is drawn from the near side of the burl and the burl's column is left clear |
 | Mastered route | 12.25 s from the entrance (`Forest4RoomsTest.rootsIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.27 s from any of them, and 14.25 to 19.70 s with the longer-warnings assist, the waits for the lance root and the bat included): a stump, then three stumps in one spell of dark, the lance root in its calm, the beetle drawn and left to burst, the pit when the bat is low, the thorn root |
