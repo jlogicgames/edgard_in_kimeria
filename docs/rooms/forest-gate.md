@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 12 of 14 (800 px, 1.25 screens, x 0-800: listed after `forest-burrow` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 12 of 14 (800 px, 1.25 screens, x 0-800) |
 | Role | variation |
 | Shape | ledges, a 16 px start step, the blocks and the 48 px terrace; the ground ends 32 px above where it began (D272) |
 | Purpose | A way out that is not there until you open it: walk a short gauntlet of known dangers to a lever beside a bare wall, pull it, and watch the exit portal grow from the middle of its oval; then walk into it. |

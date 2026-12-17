@@ -99,10 +99,10 @@ class ForestWallsTest extends Forest2RouteHero {
         Level level = level();
         boolean[] out = new boolean[2];
         float seconds = drive(new ForestWallsRoute(false), level, out);
-        System.out.printf("walls mastered route: %.2f s, the RedMob's standAt passed at %.2f s%n", seconds, redMobAt);
+        System.out.printf("walls mastered route: %.2f s, the RedMob's place passed at %.2f s%n", seconds, redMobAt);
         assertTrue(seconds > 0 && seconds <= 20, "reached the exit alive within D19's 20 s: " + seconds);
         assertEquals(6.90f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
-        assertEquals(5.70f, redMobAt, .1f, "the RedMob's standAt (x 1152) is passed this far into the route");
+        assertEquals(5.70f, redMobAt, .1f, "the RedMob's place (x 1152) is passed this far into the route");
         assertEquals(java.util.Map.of("YellowMob", "stomp", "RedMob", "sword"), killedBy, "what kills each mob on the route"); // #947: he lands 1.1 s later, the RedMob no longer comes under his bounce
         assertTrue(out[1], "the leap lands on the second wall's top");
     }
