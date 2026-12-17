@@ -146,6 +146,7 @@ Every walkable passage is at least 48 px high, one-way and moving platforms incl
 64 px up or more, stacked supports 64 px apart, and a moving one rests flush on the surface at its lower stop or leaves 48 px
 (`docs/ROOMS.md`, "Walkable passages are at least 48 px"). `check_tiled_links.py` (`check_passages`) fails a lower one. A
 monster that must see a hero on a perch has an 80 px sight band.
+A solid top lies where its earth is drawn (D294): put blocks on the 16 px grid; `CollisionVisibilityTest` fails one that is drawn more than 2 px lower or any higher.
 
 ## Git in this repo
 
