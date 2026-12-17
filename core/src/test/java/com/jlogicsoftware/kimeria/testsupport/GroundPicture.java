@@ -140,15 +140,19 @@ public final class GroundPicture {
     /**
      * The stretches, {@code least} px wide or more, where the picture says "stand here" and nothing carries him (D297): a tile of the ground with air above
      * it and no collision block in it, a one-way {@code Platform} and the {@code QuickSand} counting as one. In a cave that is any ground; under the open sky
-     * only ground that wears the grass, for bare earth with no solid in it is scenery (D112). The map's top row goes on upward and has no top.
+     * ground that wears the grass and bare earth that touches a block at its side, for there it goes on as floor. Bare earth on its own is scenery (D112).
+     * The map's top row goes on upward and has no top.
      */
     public List<Floating> floating(int least) {
         List<Floating> found = new ArrayList<>();
         for (int y = TILE; y < map.heightTiles * TILE; y += TILE) {
             int top = y;
             stretches((int) bounds.x, (int) (bounds.x + bounds.width), least,
-                x -> laid(x, top) && !laid(x, top - 1) && (cave || in(caps, gid(x, top))) && !carried(x, top),
-                (x, width) -> found.add(new Floating(x, top, width, gid(x + width / 2, top))));
+                x -> laid(x, top) && !laid(x, top - 1) && !carried(x, top), (from, wide) -> {
+                    boolean floor = cave || carried(from - 1, top) || carried(from + wide, top);
+                    stretches(from, from + wide, least, x -> floor || in(caps, gid(x, top)),
+                        (x, width) -> found.add(new Floating(x, top, width, gid(x + width / 2, top))));
+                });
         }
         return found;
     }

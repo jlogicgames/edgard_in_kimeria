@@ -148,7 +148,8 @@ Every walkable passage is at least 48 px high, one-way and moving platforms incl
 monster that must see a hero on a perch has an 80 px sight band.
 A solid top lies where its earth is drawn (D294): put blocks on the 16 px grid; `CollisionVisibilityTest` fails one drawn more than 2 px lower or any higher, on a stretch of 16 px or more.
 Every open top of earth wears the grass (D295), every one in a cave the lip of bare stone (D296): `python3 tools/parallax_game.py` lays both, `CollisionVisibilityTest` fails a bare one,
-and one drawn where no solid carries the hero (D297): a pit or hollow is empty in `Background`, never painted ground.
+and one drawn where no solid carries the hero (D297): a pit or hollow is empty in `Background` down to its floor,
+never painted ground, bare earth included; under the open sky only bare earth that touches no block is scenery.
 
 ## Git in this repo
 

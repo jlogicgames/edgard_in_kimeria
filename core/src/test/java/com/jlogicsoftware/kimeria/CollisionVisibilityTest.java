@@ -123,8 +123,9 @@ class CollisionVisibilityTest {
 
     /**
      * D297: the other way round, what looks like a place to stand carries a hero. The three pits of forest-roots-cave were painted as solid stone, so he fell
-     * through drawn ground. In a cave every open top of drawn ground has a collision block in it; under the open sky every one that wears the grass, because
-     * bare earth with no solid is scenery there (D112: the hanging blocks of forest-entry and forest-canopy). Under {@link #EDGE} px passes, as above.
+     * through drawn ground. In a cave every open top of drawn ground has a collision block in it; under the open sky every one that wears the grass or
+     * touches a block at its side, where bare earth reads as the floor going on. Bare earth on its own is scenery there (D112: the hanging blocks of
+     * forest-entry and forest-canopy). Under {@link #EDGE} px passes, as above.
      */
     @Test void noGroundIsDrawnWhereAHeroWouldFallThroughIt() {
         List<String> floating = new ArrayList<>();
@@ -140,7 +141,7 @@ class CollisionVisibilityTest {
 
     /**
      * D297: the hollow a hero hides in from a rolling trunk is 32 px wide, so the up to 15 px a side that pass elsewhere would draw half of it shut, as in
-     * forest-logs-den. Over a hollow nothing is drawn at the floor line, and the ground begins right beside it.
+     * forest-logs-den. From the floor line down to the hollow's own floor nothing is drawn in it, and the ground begins right beside it.
      */
     @Test void everyHollowOfARollingTrunkIsDrawnAsWideAsItIs() {
         List<String> wrong = new ArrayList<>();
@@ -156,10 +157,16 @@ class CollisionVisibilityTest {
                     dir > 0 ? bounds.x + bounds.width : bounds.x);
                 for (float[] h : course.hollows) {
                     hollows[0]++;
-                    int from = (int) h[0], to = (int) h[1], y = (int) course.level[(int) Math.abs(centre - (h[0] + h[1]) / 2)] + GroundPicture.GRASS, shut = 0;
-                    for (int x = from; x < to; x++) if (ground.drawn(x, y)) shut++;
-                    if (shut > 0 || !ground.drawn(from - 1 - GroundPicture.GRASS, y) || !ground.drawn(to + GroundPicture.GRASS, y))
-                        wrong.add(room.room.id() + " hollow x " + from + " to " + to + ": " + shut + " of its " + (to - from) + " px are drawn as ground");
+                    int from = (int) h[0], to = (int) h[1], line = (int) course.level[(int) Math.abs(centre - (h[0] + h[1]) / 2)];
+                    for (int y = line; y < line + (int) h[2]; y++) {
+                        int shut = 0;
+                        for (int x = from; x < to; x++) if (ground.drawn(x, y)) shut++;
+                        boolean sides = y < line + GroundPicture.GRASS || ground.drawn(from - 1 - GroundPicture.GRASS, y) && ground.drawn(to + GroundPicture.GRASS, y);
+                        if (shut == 0 && sides) continue;
+                        wrong.add(room.room.id() + " hollow x " + from + " to " + to + " at y " + y + ": " + shut + " of its " + (to - from) + " px are drawn as ground"
+                            + (sides ? "" : ", and none right beside it"));
+                        break;
+                    }
                 }
             }
         });
