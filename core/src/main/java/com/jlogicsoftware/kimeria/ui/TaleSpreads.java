@@ -5,19 +5,18 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
  * The tale so far (#775, D191, D200): the one ordered list of every entry of the book the player can be told, the opening's two
- * spreads, the six lore pages (#777, D199) and the forest chapter (#776, D192). An entry is one or two leaves (each a catalog key of the tale
+ * spreads, the six lore pages (#777, D199) and the three chapters of the forest (#776, D192, D293). An entry is one or two leaves (each a catalog key of the tale
  * voice). The book of the pause menu's reader ({@link TaleReader}) is the leaves of the entries in order, two to a spread, so it always has
  * {@link #bookSpreads} spreads of two leaves: the opening's four, then pages 1 and 2, 3 and 4, 5 and 6, each page at its fixed place whatever
- * order it was found in, then the forest chapter's two leaves.
+ * order it was found in, then the chapters' two leaves each, in the order of the story.
  * The opening is cut from this list ({@link #openingLeaves}), so there is one source for what the book says.
  * <p>What a run has been told is an {@code int} bitmask over this list (bit {@code i} is entry {@code i}); it is run state,
  * kept with the level save ({@code SavedProgress}). A leaf whose entry is not in the mask is drawn torn out and carries no text.
- * <p><b>How a later region's chapter registers (#805):</b> a chapter is a two-leaf entry told once at its seam. Append its row to
- * {@link #SPREADS} after the last chapter (Swamp, then Steppe, then Fortress, in the order of the story), name its entry next to
- * {@link #FOREST_CHAPTER}, add the entry to {@link #CHAPTERS_MASK}, give it a flag in {@code SavedProgress} and {@code Settings} like
- * {@code forest-chapter-told}, set its bit in {@code KimeriaGame.completeLevel} where it opens and derive it from the flag in
- * {@code KimeriaGame.chapterBits} (the one place a restored run is given its chapters). {@link #ALL_MASK} grows with the list and the
- * book by whole spreads (pinned by {@code TaleReaderTest.theBookIsSixSpreadsOfTwoLeavesAndEveryLeafIsPlaced}: the leaf count stays even).
+ * <p><b>How a later chapter registers (#805):</b> a chapter is a two-leaf entry told once at its seam. Append its row to
+ * {@link #SPREADS} after the last chapter (in the order of the story), name its entry next to {@link #OWLS_CHAPTER}, add the entry to
+ * {@link #CHAPTERS_MASK}, give it a key in {@code Settings} and add its row to {@code ChapterSeam}, the one table the game reads to open
+ * it, save it and restore it. {@link #ALL_MASK} grows with the list and the book by whole spreads (pinned by
+ * {@code TaleReaderTest.theBookIsEightSpreadsOfTwoLeavesAndEveryLeafIsPlaced}: the leaf count stays even).
  * The healer's short pieces (#773) would be one-leaf entries and must come in pairs. An entry is never reordered or removed once a
  * build has shipped, because saved masks index this list.
  */
@@ -28,6 +27,8 @@ public final class TaleSpreads {
         {Msg.INTRO_LEAF_3, Msg.INTRO_LEAF_4},
         {Msg.LORE_PAGE_1}, {Msg.LORE_PAGE_2}, {Msg.LORE_PAGE_3}, {Msg.LORE_PAGE_4}, {Msg.LORE_PAGE_5}, {Msg.LORE_PAGE_6},
         {Msg.CHAPTER_FOREST_LEAF_1, Msg.CHAPTER_FOREST_LEAF_2},
+        {Msg.CHAPTER_WOLVES_LEAF_1, Msg.CHAPTER_WOLVES_LEAF_2},
+        {Msg.CHAPTER_OWLS_LEAF_1, Msg.CHAPTER_OWLS_LEAF_2},
     };
     /** How many spreads the opening has: they come first in {@link #SPREADS}. */
     private static final int OPENING_SPREADS = 2;
@@ -37,13 +38,13 @@ public final class TaleSpreads {
      */
     public static final int PAGE_FIRST = OPENING_SPREADS, PAGE_COUNT = 6;
     /**
-     * The chapters (#776, D192, D200) follow the pages, one two-leaf entry each, in the order of the story. The forest chapter is entry
-     * {@code FOREST_CHAPTER}: it is held once the run has told it (its flag is the truth, {@code KimeriaGame.chapterBits}), never found, and
+     * The chapters (#776, D192, D200, D293) follow the pages, one two-leaf entry each, in the order of the story: the guardian, the wolves,
+     * the owls. A chapter is held once the run has told it (its flag is the truth, {@code KimeriaGame.chapterBits}), never found, and
      * never an unread item: it opens by itself in the story flow.
      */
-    public static final int FOREST_CHAPTER = PAGE_FIRST + PAGE_COUNT;
+    public static final int FOREST_CHAPTER = PAGE_FIRST + PAGE_COUNT, WOLVES_CHAPTER = FOREST_CHAPTER + 1, OWLS_CHAPTER = WOLVES_CHAPTER + 1;
     /** Every chapter entry in the registry's mask: the bits {@code KimeriaGame} gives a restored run from the chapters' flags. */
-    public static final int CHAPTERS_MASK = 1 << FOREST_CHAPTER;
+    public static final int CHAPTERS_MASK = 1 << FOREST_CHAPTER | 1 << WOLVES_CHAPTER | 1 << OWLS_CHAPTER;
     /** The opening's entries, every page (bit n - 1 is page n) and the pages' entries in the registry's mask, and every entry there is. */
     public static final int OPENING_MASK = (1 << OPENING_SPREADS) - 1, ALL_PAGES = (1 << PAGE_COUNT) - 1, PAGES_MASK = ALL_PAGES << PAGE_FIRST, ALL_MASK = (1 << SPREADS.length) - 1;
 
@@ -67,7 +68,7 @@ public final class TaleSpreads {
     /** How many leaves the book has (every leaf of every entry), whether told or not. */
     public static int bookLeafCount() { return LEAF_ENTRY.length; }
 
-    /** How many spreads of two leaves the book has: six (the leaf count is even, pinned by a test). */
+    /** How many spreads of two leaves the book has: eight (the leaf count is even, pinned by a test). */
     public static int bookSpreads() { return LEAF_ENTRY.length / LEAVES_PER_SPREAD; }
 
     /** The book's leaf (0 is the left leaf of the first spread) that is leaf {@code side} (0 left, 1 right) of {@code spread}. */

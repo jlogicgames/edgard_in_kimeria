@@ -190,7 +190,7 @@ class DecorTest {
                 Level level = harness.roomOf(map, room);
                 final int roomIndex = room;
                 for (Decor d : level.decor) {
-                    if (!"bush".equals(d.kind())) continue; // the flower kinds (#833, #840, tests below), the static look-alikes (#299) and the tree trunks (#349, TreeClimbTest) are not bushes
+                    if (!"bush".equals(d.kind())) continue; // the flower kinds (#833, #840, tests below), the static look-alikes (#299) and the tree trunks (#349, Forest1TreeTest) are not bushes
                     found++;
                     Rectangle rect = new Rectangle(d.getX(), d.getY(), d.getWidth(), d.getHeight());
                     String label = map + " bush at " + rect;

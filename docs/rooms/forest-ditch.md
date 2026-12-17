@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 6 of 14 (880 px, 1.4 screens, x 0-880: in the map's free stretch, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 6 of 14 (880 px, 1.4 screens, x 0-880) |
 | Role | combination |
 | Shape | pits |
 | Purpose | Stand still on a ledge before a leg-hold while the snail across the pit spits exactly there, hop the gob on the spot, cross the shut jaws and the wide pit behind them, and take the last pit while the bat flies high. |
@@ -10,13 +10,13 @@
 | Develops | - |
 | Combines | leg-hold + snail: the jaws lie on the lip of an 80 px pit, so no jump clears both and they are waited out standing, and the snail on the far lip sees the hero as he lands and its gob comes as the jaws shut, so standing still kills him and jumping forward too soon drops him into the pit |
 | Repeats | bat-enemy |
-| Mastered route | 8.40 s from the entrance (`Forest2NewRoomsTest.ditchIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes; at most 10.50 s from any of them, and 8.82 to 10.92 s with the longer-warnings assist, the wait for the bat included): jump the first pit, stand short of the jaws, hop the gob on the spot, walk over the shut jaws, jump the wide pit, kill the snail with the sword or a stomp, stand at the last pit until the bat is high and jump it; far under the 20 s of D19 |
+| Mastered route | 8.40 s from the entrance (`ForestDitchTest.ditchIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes; at most 10.50 s from any of them, and 8.82 to 10.92 s with the longer-warnings assist, the wait for the bat included): jump the first pit, stand short of the jaws, hop the gob on the spot, walk over the shut jaws, jump the wide pit, kill the snail with the sword or a stomp, stand at the last pit until the bat is high and jump it; far under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the most expensive death is the bat, about 7 s into the route; a hero who does not hop the gob dies at every start (0 of 300 pass), so does one who does not wait for the jaws or jumps them from within 48 px, and one who never looks at the bat passes 92 (`Forest2NewRoomsTest.theDitchKillsAHeroWhoLeavesOutAnyAnswer`) |
+| Retry cost | the whole room: the most expensive death is the bat, about 7 s into the route; a hero who does not hop the gob dies at every start (0 of 300 pass), so does one who does not wait for the jaws or jumps them from within 48 px, and one who never looks at the bat passes 92 (`ForestDitchTest.theDitchKillsAHeroWhoLeavesOutAnyAnswer`) |
 | Beats | leg-hold@364, snail@484, bat-enemy@676 |
-| Beat time | 8.40 (`Forest2NewRoomsTest`) |
-| Jumps | 4 (`Forest2NewRoomsTest`) |
-| Jump chain | 2 beside snail (`Forest2NewRoomsTest`) |
+| Beat time | 8.40 (`ForestDitchTest`) |
+| Jumps | 4 (`ForestDitchTest`) |
+| Jump chain | 2 beside snail (`ForestDitchTest`) |
 | First meeting | none required: nothing is introduced; the leg-hold (`forest-entry`), the snail and the bat are known |
 | Optional | none; no coin and no page |
 | D26 | the exit is reachable: the jaws stay shut for 2 s and are walked over, the snail and the bat never hold a place, the entrance is out of the snail's sight, and the widest pit is 80 px from a lip 16 px lower, jumped by a run of 108 px |

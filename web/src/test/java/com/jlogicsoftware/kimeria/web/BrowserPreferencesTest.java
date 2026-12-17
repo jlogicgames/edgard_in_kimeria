@@ -4,6 +4,7 @@ import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplicationConfiguration;
 import com.github.xpenatan.gdx.teavm.backends.web.WebPreferences;
+import com.jlogicsoftware.kimeria.ChapterSeam;
 import com.jlogicsoftware.kimeria.RoomSave;
 import com.jlogicsoftware.kimeria.SavedProgress;
 import com.jlogicsoftware.kimeria.Settings;
@@ -85,7 +86,7 @@ class BrowserPreferencesTest {
         progress.setFirstDeathTold(true);
         progress.setWitchTaleTold(true);
         progress.setFireTaleTold(true);
-        progress.setForestChapterTold(true);
+        for (ChapterSeam seam : ChapterSeam.ALL) progress.setChapterTold(seam, true);
         new SavedProgress(page(), 5).clear();
         assertEquals(Map.of(Settings.KEY_LEFT_HANDED, true), stored());
     }

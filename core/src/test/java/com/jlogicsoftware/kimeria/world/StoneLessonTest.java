@@ -46,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Recipe: docs/ROOMS.md, rule: D39.
  */
 class StoneLessonTest {
+    private static final String ROOM = "forest-0-stone";
     private static final float STEP = 1f / 60f;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
@@ -1092,5 +1093,45 @@ class StoneLessonTest {
         try { setLonger(false); } catch (Exception e) { throw new AssertionError(e); }
         System.out.printf(java.util.Locale.ROOT, "forest-0-stone mastered routes with the stump: walk through (assist) %.2f s, jump over %.2f s, set off from afar and wait %.2f s%n", seconds[0], seconds[1], seconds[2]);
         for (float t : seconds) assertTrue(t < 30, "Author check, not a novice playtest: " + t);
+    }
+
+    @Test void theMapIsAShortRoomOfTwoFloorsAroundAChasm() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(848, room.width(), "A short lesson room");
+        assertEquals(5, room.collisions().size(), "is two floors around a chasm plus the overhang");
+        assertEquals(304, room.exit().y + room.exit().height, "Exit stands on the floor line");
+    }
+
+    @Test void theMapHoldsOnlyItsStoneLeverPlatformAndStump() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(4, room.objects().size(), "the stone room holds only its stone, lever, platform and exploding stump");
+        assertEquals(1, room.ofType("ExplosiveStump").size(), "exactly one exploding stump");
+        assertEquals(1, room.ofType("Stone").size(), "exactly one stone");
+        assertTrue(room.ofType("Stone").get(0).propBool("respawn", false), "a lost stone comes home");
+        var stoneLevers = room.ofType("Trigger");
+        assertEquals(1, stoneLevers.size(), "exactly one lever");
+        assertTrue(stoneLevers.get(0).propBool("throwActivated", false), "operated by a thrown stone");
+        var stonePlatforms = room.ofType("Escalator");
+        assertEquals(1, stonePlatforms.size(), "exactly one linked moving platform, the one already taught");
+        assertFalse(stonePlatforms.get(0).propBool("isVertical", true), "it crosses the chasm sideways");
+        assertFalse(stonePlatforms.get(0).propBool("running", true), "and starts stopped");
+        assertEquals(304, stonePlatforms.get(0).y, "flush with both lips");
+        var nearFloor = room.collisions().stream().filter(o -> o.id == 28).findFirst().orElseThrow();
+        float lipNear = nearFloor.x + nearFloor.width, lipFar = stonePlatforms.get(0).x + stonePlatforms.get(0).propFloat("offPos", 0) * 32 + stonePlatforms.get(0).width;
+        assertEquals(lipFar, stoneLevers.get(0).x, "the lever stands at the far lip, where the platform ends");
+        assertEquals(8, stoneLevers.get(0).propFloat("throwReach", 0), "a thrown stone is caught 8 px in front of it, so a throw from the floor edge still works (D166)");
+        assertEquals(112, stoneLevers.get(0).x - lipNear, "a 112 px chasm: wider than the hero's longest jump under the overhang (D166)");
+    }
+
+    /** Hints must be readable BEFORE the hero reaches the object they explain (#209). */
+    @Test void theMapsHintsLeadTheStoneTheStumpAndTheLever() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertTrue(room.objectX("Stone") - room.hintStart("forest-0-stone-throw") >= 200, "stone message leads the stone");
+        room.assertButts("forest-0-stone-throw", "forest-0-stone-stump");
+        room.assertButts("forest-0-stone-stump", "forest-0-stone-exit");
+        assertTrue(room.hintEnd("forest-0-stone-stump") >= room.objectX("Stone Room Stump") + 16, "stump message lasts past the stump");
+        assertTrue(room.objectX("Stone Room Stump") - room.hintStart("forest-0-stone-stump") >= 160, "stump message leads the stone-room stump");
+        room.assertButts("forest-0-stone-exit", "forest-0-stone-across"); // the last one starts at the far lip, where the platform text stops being true
+        assertEquals(room.objectX("Lever [65"), room.hintStart("forest-0-stone-across"), "at the lever");
     }
 }

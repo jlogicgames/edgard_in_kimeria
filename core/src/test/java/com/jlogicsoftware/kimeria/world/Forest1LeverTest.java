@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>Y grows downward: the floor top is y 320; the lift runs between y 304 (bottom) and y 240 (top); the lever ledge A and the exit ledge E both have
  * their top at y 208, 112 px above the floor, which a jump (about 77 px, D166) cannot reach; the lever ledge is a floating slab, so the floor runs beneath it. Everything below is a map coordinate (the room starts at x 4320).
  */
-class Forest1LeverLessonTest {
+class Forest1LeverTest {
     private static final float ROUTE_ROOM_X = RoomEdge.x("forest-1", "forest-1-route");
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** The room is 640 px wide; the level's list puts it between the trap course and the route room. */
@@ -372,7 +372,7 @@ class Forest1LeverLessonTest {
                 }
             }
         }
-        System.out.printf(Locale.ROOT, "Forest1LeverLessonTest: the farthest a leaping hero gets from the slab leaves the raised ladder %.1f px away%n", closest);
+        System.out.printf(Locale.ROOT, "Forest1LeverTest: the farthest a leaping hero gets from the slab leaves the raised ladder %.1f px away%n", closest);
         assertTrue(closest >= 48, "the farthest a leaping hero gets leaves the ladder at least 48 px away: " + closest);
         assertTrue(LADDER_X - A_END >= 100, "the gap between the lever ledge and the ladder is " + (LADDER_X - A_END));
     }
@@ -402,7 +402,7 @@ class Forest1LeverLessonTest {
                 if (centerX(level) > A_END && feet(level) <= TOP + 48) closest = Math.min(closest, LADDER_X - centerX(level));
             }
         }
-        System.out.printf(Locale.ROOT, "Forest1LeverLessonTest: the farthest coyote leap leaves the raised ladder %.1f px away%n", closest);
+        System.out.printf(Locale.ROOT, "Forest1LeverTest: the farthest coyote leap leaves the raised ladder %.1f px away%n", closest);
         assertTrue(closest >= 48, "the farthest a coyote leap gets leaves the raised ladder at least 48 px away: " + closest);
     }
 
@@ -462,7 +462,7 @@ class Forest1LeverLessonTest {
         Level level = room();
         int frames = mandatory(level);
         float seconds = frames * STEP;
-        System.out.printf(Locale.ROOT, "Forest1LeverLessonTest mandatory route: %d frames = %.2f s%n", frames, seconds);
+        System.out.printf(Locale.ROOT, "Forest1LeverTest mandatory route: %d frames = %.2f s%n", frames, seconds);
         assertTrue(won(level));
         assertTrue(seconds <= BUDGET, "a mastered route fits the 20 s target (D19): " + seconds);
         assertTrue(ladder(level).isLowered(), "the lever was pulled once: the ladder is down and the lift stopped");

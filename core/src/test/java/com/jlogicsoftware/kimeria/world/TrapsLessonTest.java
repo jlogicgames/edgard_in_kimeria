@@ -44,6 +44,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * playtests. Recipe: docs/ROOMS.md, rule: D40.
  */
 class TrapsLessonTest {
+    private static final String ROOM = "forest-0-traps";
     private static final float STEP = 1f / 60f;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
@@ -459,5 +460,27 @@ class TrapsLessonTest {
         }
         System.out.println("pit wall jumped out: " + jumpedOut);
         assertFalse(jumpedOut, "a fall into the pit is a retry, never a way back up");
+    }
+
+    @Test void theMapIsAShortRoomOfTwoFloorsAroundAPit() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(800, room.width(), "A short lesson room");
+        assertEquals(4, room.collisions().size(), "is two floors around a pit");
+    }
+
+    @Test void theMapHoldsOnlyItsFallingPlatformStumpAndLevelEnd() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(3, room.objects().size(), "the traps room holds only its falling platform, exploding stump and the level-end checkpoint");
+        assertEquals(1, room.ofType("FallingPlatform").size(), "exactly one falling platform");
+        assertEquals(1, room.ofType("ExplosiveStump").size(), "exactly one exploding stump");
+        assertTrue(room.objects().stream().noneMatch(o -> Set.of("Trigger", "Actionable", "Ladder", "Escalator", "Stone").contains(o.type)), "no lever, no mechanism in the traps room");
+    }
+
+    /** Hints must be readable BEFORE the hero reaches the object they explain (#209). */
+    @Test void theMapsHintsLeadThePitAndTheStump() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertTrue(room.objectX("Rotten Log") - room.hintStart("forest-0-traps-platform") >= 200, "platform-trap message leads the pit");
+        assertTrue(room.objectX("Exploding Stump") - room.hintStart("forest-0-traps-stump") >= 190, "stump message leads the stump");
+        room.assertButts("forest-0-traps-platform", "forest-0-traps-stump");
     }
 }
