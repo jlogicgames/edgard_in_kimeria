@@ -29,4 +29,5 @@
 - `Room` (id 9609), `RoomStart` (id 9610) (8, 256), `RoomExit` (id 9611) x 1048-1064, y 256-304.
 - Floors: x 0-300 top y 304 (id 9614), x 300-410 and x 520-640 top y 272 (ids 9615, 9616, the pit between them x 410-520 with the log), x 640-740 top y 224 (id 9617, the ledge), x 740-920 top y 304 (id 9618) and x 1016-1080 top y 304 (id 9619); one-way stones (ids 9620, 9621) x 928-960 and x 976-1008, top y 304; walls (ids 9612, 9613).
 - `Bramble` (ids 9622, 9624) x 236 (floor 304, root right at the ledge face x 300, 64 px) and x 548 (floor 272, root right at x 640, 92 px); `FallingPlatform` log (id 9623) x 444; `LanceRoot` (id 9625) x 868; `Bat` (id 9626) x 984, vertical, 100 px.
-- A tree (#1033): the trunk (id 9627) x 296 under a fine broad crown (id 9628).
+- A tree (#1033): the trunk (id 9627) x 312 under a fine broad crown (id 9628). It stood at x 296 with its foot behind the first step; since [#1100](https://github.com/jlogicgames/edgard_in_kimeria/issues/1100) it stands on the step.
+- The left edge of the first step (x 300) is drawn by the layer `play-aside-12`, 12 px off the tile columns, so the first bramble grows from the side that is drawn (D299).

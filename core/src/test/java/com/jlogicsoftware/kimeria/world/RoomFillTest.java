@@ -1,10 +1,15 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.KimeriaGame;
 import com.jlogicsoftware.kimeria.RoomObject;
+import com.jlogicsoftware.kimeria.RoomSave;
 import com.jlogicsoftware.kimeria.effects.Torch;
 import com.jlogicsoftware.kimeria.entity.WorldObject;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
+import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
+import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.WalkingMob;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
@@ -12,6 +17,8 @@ import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
+import com.jlogicsoftware.kimeria.entity.objects.OwlBough;
+import com.jlogicsoftware.kimeria.entity.objects.PerchBough;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
@@ -21,7 +28,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.jlogicsoftware.kimeria.world.RoomChecksTest.object;
 import static com.jlogicsoftware.kimeria.world.RoomChecksTest.with;
@@ -137,6 +146,77 @@ class RoomFillTest {
         torch.removeFromParent();
         leaveAndComeBack(level);
         assertTrue(level.objects.stream().noneMatch(Torch.class::isInstance));
+    }
+
+    /** What stands in the room beside its monsters, in the order it is drawn. */
+    private static List<String> scene(Level level) {
+        return level.objects.stream().filter(o -> !(o instanceof Enemy<?>)).map(o -> o.getClass().getSimpleName()).toList();
+    }
+
+    /**
+     * #1098: the bough of an owl or a magpie was made with the bird, so it was gone when the room gave the bird back. Every room and cave of every level, entered
+     * again with its monsters alive and dead, and on Continue: nothing but the monsters depends on what became of them, and a bough lies right behind its bird.
+     */
+    @Test void aRoomEnteredAgainHasAllItHadWhateverBecameOfItsMonsters() {
+        int boughs = 0, rooms = 0;
+        for (String name : KimeriaGame.levelNames()) {
+            Level level = harness.roomOf(name, 0), continued = harness.roomOf(name, 0);
+            for (int room = 0; room < level.roomCount(); room++) {
+                level.memory.room = room;
+                level.resetCurrentRoom(hero());
+                String where = level.currentRoomName();
+                List<String> first = scene(level);
+                boughs += birdsOnBoughs(level, where);
+                rooms++;
+
+                level.memory.secure(level.player);
+                Set<Integer> monsters = Set.copyOf(level.memory.enemies.keySet());
+                level.activateRoom(room, hero(), true);
+                assertEquals(monsters, level.memory.enemies.keySet(), where + ": every monster is given back");
+                assertEquals(first, scene(level), where + " with its monsters alive");
+                birdsOnBoughs(level, where + " come back to");
+
+                Set<RoomObject> dead = new HashSet<>();
+                for (int id : monsters) dead.add(new RoomObject(where, id));
+                continued.memory.restore(new RoomSave(name, where, 0, 0, 0, 0, false, false, Set.of(), dead, List.of()));
+                continued.memory.room = room;
+                continued.resetCurrentRoom(hero());
+                assertTrue(continued.memory.enemies.isEmpty(), where + ": all of them are dead");
+                assertEquals(first, scene(continued), where + " with its monsters dead");
+            }
+        }
+        assertTrue(rooms > 60, "only " + rooms + " rooms were entered");
+        assertTrue(boughs > 12, "only " + boughs + " boughs were met");
+    }
+
+    /** How many birds sit on a bough, each straight in front of its own. An owl on a rock perch has none (D209). */
+    private static int birdsOnBoughs(Level level, String where) {
+        int found = 0;
+        for (int i = 0; i < level.objects.size(); i++) {
+            if (!(level.objects.get(i) instanceof PerchBough)) continue;
+            WorldObject bird = level.objects.get(i + 1);
+            assertTrue(bird instanceof Owl || bird instanceof Magpie, where + ": " + bird.getClass().getSimpleName() + " is drawn after a bough");
+            found++;
+        }
+        return found;
+    }
+
+    /** The author's way (PLAYTEST_9 F3): into the cave of forest-roots and out again, the owl alive, then killed before the trip. */
+    @Test void theOwlsBoughIsThereWhenTheHeroComesOutOfTheCave() {
+        for (boolean killed : new boolean[]{false, true}) {
+            Level level = harness.room("forest-4", "forest-roots");
+            if (killed) { only(level, Owl.class).hitByFire(); assertTrue(only(level, Owl.class).isDefeated()); }
+            only(level, OwlBough.class);
+            Rectangle portal = level.roomLayout.decoyIn(level.memory.room).rect();
+            level.player.position.set(portal.x + portal.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, portal.y + portal.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+            level.beginLeaving();
+            level.enterNextRoom(hero());
+            assertEquals("forest-roots-cave", level.currentRoomName());
+            level.enterNextRoom(hero());
+            assertEquals("forest-roots", level.currentRoomName());
+            only(level, OwlBough.class);
+            assertEquals(killed ? 0 : 1, level.objects.stream().filter(Owl.class::isInstance).count());
+        }
     }
 
     /** Its fight starts over on every entry, so the room must not give the old one back. */

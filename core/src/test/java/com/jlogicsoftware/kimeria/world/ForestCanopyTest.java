@@ -102,7 +102,7 @@ class ForestCanopyTest extends Forest2RouteHero {
             held.clear(); pressed.clear();
             float r = bodyRight(l);
             boolean doJump = false, right = r < stopRight && f >= plan.delayFrames && !ScriptedAnswers.shardsAhead(l); // #947: he stops short of the stone that strikes ahead
-            if (!jumpedHurdle && p.position.x >= CANOPY + 4 && p.isOnGround()) { doJump = true; jumpedHurdle = true; } // the block at x 1376-1408 (D271)
+            if (!jumpedHurdle && f >= plan.delayFrames && p.position.x >= CANOPY + 4 && p.isOnGround()) { doJump = true; jumpedHurdle = true; } // the block at x 80-112 (D271); a walker held at the entrance is held in this too (#1101)
             if (!jumpedStep && p.position.x >= CANOPY + 120 && p.isOnGround()) { doJump = true; jumpedStep = true; }
             if (!jumpedFungus && p.position.x >= FUNGUS_JUMP_X && p.isOnGround()) { doJump = true; jumpedFungus = true; }
             if (plan.jumpRoot && r >= plan.rootJumpRight && r < plan.rootJumpRight + 6 && p.isOnGround() && f - lastJump > 1) doJump = true;

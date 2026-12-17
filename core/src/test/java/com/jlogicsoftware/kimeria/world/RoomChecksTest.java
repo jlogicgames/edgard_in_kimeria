@@ -219,8 +219,9 @@ class RoomChecksTest {
     }
 
     @Test void aTypeNeedsACheckAndAMaker() {
-        assertThrows(NullPointerException.class, () -> new Spawner.Type(null, (spawner, o) -> { }));
-        assertThrows(NullPointerException.class, () -> new Spawner.Type(Spawner.NOTHING, null));
+        assertThrows(NullPointerException.class, () -> new Spawner.Type(null, (spawner, o) -> { }, (spawner, o) -> { }));
+        assertThrows(NullPointerException.class, () -> new Spawner.Type(Spawner.NOTHING, null, (spawner, o) -> { }));
+        assertThrows(NullPointerException.class, () -> new Spawner.Type(Spawner.NOTHING, (spawner, o) -> { }, null));
     }
 
     @ParameterizedTest(name = "{0}")
