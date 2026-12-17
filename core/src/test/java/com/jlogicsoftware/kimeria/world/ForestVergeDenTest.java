@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@code forest-verge-den}, a side-room cave (#960, {@code docs/FOREST_CAVES_DRAFTS.md}), through the real shipped map and real Level updates, one
- * frame at a time: the jaws (one coin on the far ledge, about one in eight gets out: 12.2 to
- * 13.8 % of 2000, 1000 run here, band 11 to 17 %), and the way back from it on to the floor of {@code forest-verge}.
+ * frame at a time: the jaws (one coin on the far ledge, about one in eight gets out: 12.6 to
+ * 15.4 % of 2000, 1000 run here, band 11 to 17 %), and the way back from it on to the floor of {@code forest-verge}.
  *
  * <p>The share of "imprecise" heroes is a measurement of the map, not a chance: each hero starts 0 to 59 frames late and every
  * timed action (a take-off, a wait that ends on something he sees) is shifted by -12 to +12 frames (-26 to +26 px of running), drawn
@@ -120,7 +120,7 @@ class ForestVergeDenTest extends Forest2CaveRouteHero {
 
     @Test void theDensHopsHaveNarrowWindows() {
         Level level = cave("forest-verge", DEN);
-        int[] stepsAfter = {0, 2, 9, 10, 16};
+        int[] stepsAfter = {2, 4, 11, 13, 18};
         int[] low = {30, 30, 48, 48, 21};
         int[] high = {42, 42, 60, 60, 33};
         for (int k = 0; k < 5; k++) {

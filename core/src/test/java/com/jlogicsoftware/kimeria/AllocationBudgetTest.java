@@ -830,16 +830,78 @@ class AllocationBudgetTest {
     static final double FOREST_FORK_DEN_CROWD_CEILING = 8;
 
     /** The den of the second decoy room (#856), entered through its decoy. */
-    private Level den() {
-        Level level = harness.room("forest-3", "forest-fork");
-        Rectangle decoy = level.roomLayout.decoyNamed("forest-fork-den").rect();
-        level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+    private Level den() { return sideRoom("forest-3", "forest-fork-den"); }
+
+    /** Side room {@code side} of a level, entered through its decoy as in the game. */
+    private Level sideRoom(String map, String side) {
+        Level level = harness.roomOf(map, 0);
+        com.jlogicsoftware.kimeria.world.RoomLayout.Decoy decoy = level.roomLayout.decoyNamed(side);
+        level = harness.room(map, level.roomLayout.rooms.get(decoy.longRoom()).id());
+        Rectangle portal = level.roomLayout.decoyNamed(side).rect();
+        level.player.position.set(portal.x + portal.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, portal.y + portal.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();
         level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
         assertTrue(level.inSideRoom());
-        assertEquals("forest-fork-den", level.currentRoomName());
+        assertEquals(side, level.currentRoomName());
         return level;
     }
+
+    /** What the flyers of #1103's largest cave cost of their own; see {@link #theLargestCavesFlyersAtOnce}. The same 8 B ceiling as every other monster. */
+    static final double CAVE_FLYERS_CEILING = 8;
+    private static final int CAVE_BATS = 19, CAVE_SWARMS = 19, CAVE_WINDOW_FRAMES = 300, CAVE_PAIRS = 15;
+
+    /**
+     * Nineteen bats and nineteen mosquito swarms at once (#1103: the last cave of the Forest has as many) in the widest cave, {@code forest-pale-cave} (1280 px),
+     * all flying, updated, tested against the hero and drawn every frame, against the same cave without them: the median of paired windows (D210). The time of a
+     * frame of each is printed, not asserted: it depends on the machine.
+     */
+    @Test void theLargestCavesFlyersAtOnce() {
+        Level[] caves = {paleCave(), paleCave()};   // 0: with the flyers; 1: the comparison
+        harness.invulnerable = true;
+        Level full = caves[0];
+        Rectangle room = full.ground.bounds();
+        Rectangle[] views = {new Rectangle(room), new Rectangle(caves[1].ground.bounds())};
+        for (Level cave : caves) cave.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Bat || o instanceof MosquitoSwarm);
+        for (int i = 0; i < CAVE_BATS + CAVE_SWARMS; i++) {
+            boolean vertical = i % 4 < 2;
+            float x = room.x + 120 + 30 * i, y = room.y + 60 + 35 * (i % 6);
+            com.jlogicsoftware.kimeria.entity.enemy.Enemy<?> flyer = i % 2 == 0
+                ? new com.jlogicsoftware.kimeria.entity.enemy.Bat(harness.assets(), harness.game(), x, y, 16, 16, vertical, i % 3, 3)
+                : new MosquitoSwarm(harness.assets(), harness.game(), x, y, vertical, i % 3, 3);
+            flyer.setPlayer(full.player);
+            flyer.setRoom(full.ground, full.fx);
+            full.objects.add(flyer);
+        }
+        int[] cave = new int[1], flying = {Integer.MAX_VALUE, 0};
+        long[] nanos = new long[2], frames = new long[2];
+        AllocationProbe.Frame frame = i -> {
+            int c = cave[0];
+            long from = System.nanoTime();
+            caves[c].update(STEP);
+            caves[c].render(batch, views[c]);
+            nanos[c] += System.nanoTime() - from;
+            frames[c]++;
+            if (i % CAVE_WINDOW_FRAMES == 0) { int n = flyersAlive(caves[c]); flying[c] = c == 0 ? Math.min(flying[c], n) : Math.max(flying[c], n); }
+        };
+        double bytes = AllocationProbe.medianPairedDifference(CAVE_PAIRS, CAVE_WINDOW_FRAMES, () -> cave[0] = 0, frame, () -> cave[0] = 1, frame);
+        assertEquals(CAVE_BATS + CAVE_SWARMS, flying[0], "all of them fly all the time");
+        assertEquals(0, flying[1], "and none in the comparison");
+        System.out.printf(java.util.Locale.ROOT, "ALLOCATION the largest cave's %d flyers: %.1f B/frame; update and render %.1f us a frame with them, %.1f us without%n",
+            CAVE_BATS + CAVE_SWARMS, bytes, nanos[0] / 1e3 / frames[0], nanos[1] / 1e3 / frames[1]);
+        assertWithinBudget("nineteen bats and nineteen swarms in one cave", CAVE_FLYERS_CEILING, bytes);
+    }
+
+    private static int flyersAlive(Level level) {
+        int alive = 0;
+        for (int i = 0; i < level.objects.size(); i++) {
+            Object o = level.objects.get(i);
+            if (o instanceof com.jlogicsoftware.kimeria.entity.enemy.Bat b && !b.isDefeated() || o instanceof MosquitoSwarm s && !s.isDefeated()) alive++;
+        }
+        return alive;
+    }
+
+    /** The widest cave, entered through its decoy. */
+    private Level paleCave() { return sideRoom("forest-4", "forest-pale-cave"); }
 
     private static int crowdAlive(Level level) {
         int alive = 0;

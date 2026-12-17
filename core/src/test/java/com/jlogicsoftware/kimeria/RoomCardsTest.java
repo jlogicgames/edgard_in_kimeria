@@ -306,7 +306,8 @@ class RoomCardsTest {
         for (Room room : rooms) roomNames.add(room.name);
         for (String name : cards.keySet()) if (!roomNames.contains(name)) problems.add("card " + name + ": no shipped room has this name");
 
-        Map<String, String> firstSeen = new HashMap<>();
+        // D298: a side room is left out by many players, so what it shows first counts as met in the side rooms after it and never in a linear room
+        Map<String, String> firstSeen = new HashMap<>(), seenAside = new HashMap<>();
         for (Room room : rooms) {
             Map<String, String> card = cards.get(room.name);
             if (card == null) { problems.add(room.name + ": no card in docs/rooms/" + room.name + ".md"); continue; }
@@ -339,7 +340,7 @@ class RoomCardsTest {
             for (String field : List.of("Introduces", "Develops", "Combines", "Repeats")) {
                 for (String id : ids(field, card.get(field))) {
                     if (!registry.elements.contains(id)) { problems.add(room.name + ": " + field + " names unknown element '" + id + "'"); continue; }
-                    String seen = firstSeen.get(id);
+                    String seen = firstSeen.getOrDefault(id, sideCard ? seenAside.get(id) : null);
                     if ("Introduces".equals(field) && seen != null)
                         problems.add(room.name + ": introduces '" + id + "', but it is not new: first met in " + seen);
                     if (!"Introduces".equals(field) && seen == null && !introduces.contains(id))
@@ -347,7 +348,7 @@ class RoomCardsTest {
                 }
             }
             for (String element : shown) {
-                if (!firstSeen.containsKey(element) && !introduces.contains(element))
+                if (!firstSeen.containsKey(element) && !(sideCard && seenAside.containsKey(element)) && !introduces.contains(element))
                     problems.add(room.name + ": '" + element + "' is first met here but the card does not introduce it");
             }
             if (!"lesson".equals(role) && !sideCard && introduces.size() > MAX_INTRODUCTIONS) {
@@ -356,8 +357,9 @@ class RoomCardsTest {
                     problems.add(room.name + ": introduces " + introduces.size() + " elements (cap " + MAX_INTRODUCTIONS
                         + " outside lessons, D72) without an 'Overload reason' that cites an issue");
             }
-            for (String id : introduces) firstSeen.putIfAbsent(id, room.name);
-            for (String element : shown) firstSeen.putIfAbsent(element, room.name);
+            Map<String, String> seenHere = sideCard ? seenAside : firstSeen;
+            for (String id : introduces) seenHere.putIfAbsent(id, room.name);
+            for (String element : shown) seenHere.putIfAbsent(element, room.name);
         }
         return problems;
     }
@@ -1206,6 +1208,20 @@ class RoomCardsTest {
         Room orphan = new Room("s", Set.of("RedMob"), List.of(), "nowhere");
         p = problems(DENSE_REGISTRY + KNOWN_CARD + sideCard("nowhere", "challenge"), List.of(KNOWN, orphan));
         assertTrue(p.stream().anyMatch(s -> s.contains("names nowhere, which has no card")), p.toString());
+    }
+
+    /** D298: a cave may show an element before the linear rooms do; its card says so, the next cave repeats it, and the linear room still introduces it. */
+    @Test void whatASideRoomShowsFirstIsStillNewInTheLinearRoomThatIntroducesIt() {
+        Set<String> mob = Set.of("RedMob");
+        Room k = new Room("k", Set.of("ThornTuft"), List.of()), next = new Room("n", mob, List.of(at(2, "RedMob", 300, 48)));
+        String base = DENSE_REGISTRY + card("k", "lesson", "thorn", "-", ""), side = sideCard("k", "challenge");
+        String says = side.replace("| Introduces | - |", "| Introduces | mob |"), introduces = card("n", "lesson", "mob", "-", "");
+        assertTrue(problems(base + side + introduces, List.of(k, SIDE, next)).contains("s: 'mob' is first met here but the card does not introduce it"), "the cave's card says what it shows first");
+        assertEquals(List.of(), problems(base + says + introduces, List.of(k, SIDE, next)), "and the linear room introduces it all the same");
+        assertTrue(problems(base + says + card("n", "lesson", "-", "mob: again", ""), List.of(k, SIDE, next)).contains("n: develops 'mob', which the player has not met yet"),
+            "a linear room may not count on the cave");
+        Room second = new Room("t", mob, List.of(at(3, "RedMob", 300, 48)), "k");
+        assertEquals(List.of(), problems(base + says + side.replace("### s\n", "### t\n").replace("| Introduces | - |", "| Introduces | - |\n| Repeats | mob |") + introduces, List.of(k, SIDE, second, next)), "a second cave repeats it");
     }
 
     @Test void aSideRoomIsNeverALessonOrABossAndStillNeedsItsRequiredFields() {

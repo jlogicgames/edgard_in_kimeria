@@ -21,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The first cave (#960, D260): {@code forest-1-guard-cave}, behind the decoy portal over the roof of {@code forest-1-guard}. It is a simple cave:
- * about three in four imprecise tries get out. The figures on its room card come from here.
- * <p>The bats' round takes exactly half the platform's, so every ride is alike and a late start costs only time. What an imprecise hero fails on
- * is the first jump; the late boarding, the leap and the guard forgive the whole 0.2 s. That is milder than the dens, so this share is not to be
- * compared with theirs as like for like. The sword is a second accepted answer ({@link #theSwordIsAnAcceptedAnswerOnARiderWhoNeverJumps}).
+ * about two in three imprecise tries get out (three in four until #1103 filled it). The figures on its room card come from here.
+ * <p>The round of every flyer on the way takes exactly half the platform's, so every ride is alike and a late start costs only time. What an
+ * imprecise hero fails on is the first jump, the swarm by the guard and the third bat; the boarding and the leap forgive the whole 0.2 s. That is milder than the dens, so this share is not to be
+ * compared with theirs as like for like. The sword is a second accepted answer to the bats ({@link #theSwordIsAnAcceptedAnswerToTheBatsAndTheLeapStaysForTheSwarm}).
  * <p>The sweep is the den's ({@code ForkDenEscapeTest}): {@link ForestGuardCaveRoute}, started up to {@link #DELAYS} frames late, the start of
  * every action he cannot time moved by a whole number of frames in {@code -JITTER..JITTER} (0.2 s), all drawn from {@link #SEED}. A run succeeds
  * at the portal back and fails at the first hit or fall. The share is a measurement of this map, not a chance in the game.
@@ -35,21 +35,21 @@ class Forest1GuardCaveTest {
     private static final String SIDE = "forest-1-guard-cave";
     private static final int SAMPLE = 6000, OTHER_SAMPLE = 2000, DELAYS = 60, JITTER = 12;
     private static final long SEED = 77;
-    /** "About 75 %" (the author's aim for the simple caves, #960); measured 77.0 % on {@link #SEED}. */
-    private static final double BAND_LOW = 0.70, BAND_HIGH = 0.80;
+    /** "About 65 %" (D298; 75 % until the cave was filled, #1103), the same 5 points either way as before. */
+    private static final double BAND_LOW = 0.60, BAND_HIGH = 0.70;
     /** The learned route from the entrance to the portal back, mostly the platform's own pace. */
-    private static final float ROUTE_S = 6.65f;
+    private static final float ROUTE_S = 6.88f;
     /** Frames a hero may stand at the entrance and still make the platform's first ride; a frame more and he waits for it to come back. */
-    private static final int FIRST_RIDE_DELAY = 96;
-    /** The longest he can stand at the lip until he is on the platform, s. */
-    private static final float LONGEST_WAIT_S = 6.55f;
+    private static final int FIRST_RIDE_DELAY = 82;
+    /** The longest he can stand in front of the swarm at the lip until he is on the platform, s. */
+    private static final float LONGEST_WAIT_S = 8.38f;
     /** The frames the first jump may be early or late and still come through. */
-    private static final int FIRST_JUMP_EARLY = 6, FIRST_JUMP_LATE = 12;
+    private static final int FIRST_JUMP_EARLY = 8, FIRST_JUMP_LATE = 10;
     /** Frames of the platform's round, out and back. */
     private static final int PLATFORM_ROUND = 464;
-    /** The sword rider's ways out by how often he swings (frames: starting frames that work). */
-    private static final String SWORD_RIDER = "12: 0/12, 15: 14/15, 20: 4/20, 25: 25/25, 30: 16/30, 40: 8/40, 50: 50/50, 60: 44/60";
-    private static final String FIRST_TAKE_OFFS = "280 284 288 292", SECOND_TAKE_OFFS = "288 292 296 300 304 308 312 316 320 324 328 332 336 340 344 348";
+    /** The ways out of a rider who swings at the bats and leaps over the swarm, by how often he swings (frames: starting frames that work). */
+    private static final String SWORD_RIDER = "12: 1/12, 15: 5/15, 20: 15/20, 25: 6/25, 30: 29/30, 40: 11/40, 50: 15/50, 60: 35/60";
+    private static final String FIRST_TAKE_OFFS = "280 284 288 292", SECOND_TAKE_OFFS = "288 292 296 300 304 308 312 316 320 324 328 332 336 340 344";
     /** The roof top of the guard room (map y): the way back from the cave stands him on it. */
     private static final float ROOF_TOP = 192;
 
@@ -162,8 +162,11 @@ class Forest1GuardCaveTest {
         assertTrue(second > 325 && second < 355, "by the second bat: " + second);
     }
 
-    /** Standing on the platform and swinging about every 0.4 s kills both bats, whenever he begins. Mashing the button does not. */
-    @Test void theSwordIsAnAcceptedAnswerOnARiderWhoNeverJumps() {
+    /**
+     * Standing on the platform and swinging about every half second kills both bats over the pit, nearly whenever he begins, so the first jump is not needed. The swarm
+     * behind the pit no blade stops (#1103): who steps off under it is caught, and the leap over it stays.
+     */
+    @Test void theSwordIsAnAcceptedAnswerToTheBatsAndTheLeapStaysForTheSwarm() {
         Level level = cave(0);
         StringBuilder table = new StringBuilder();
         for (int every : new int[]{12, 15, 20, 25, 30, 40, 50, 60}) {
@@ -171,12 +174,16 @@ class Forest1GuardCaveTest {
             for (int offset = 0; offset < every; offset++) {
                 level.resetCurrentRoom(fresh());
                 level.roomRipple().clear();
-                if (play(level, new ForestGuardCaveRoute(level, 0, null), every, offset) == End.OUT) out++;
+                if (play(level, new ForestGuardCaveRoute(level, 0, null, ForestGuardCaveRoute.SECOND_JUMP_AT), every, offset) == End.OUT) out++;
             }
             table.append(table.length() == 0 ? "" : ", ").append(every).append(": ").append(out).append('/').append(every);
         }
         System.out.println("forest-1 guard cave, a rider swinging every n frames gets out: " + table);
         assertEquals(SWORD_RIDER, table.toString());
+        level.resetCurrentRoom(fresh());
+        level.roomRipple().clear();
+        assertEquals(End.HIT, play(level, new ForestGuardCaveRoute(level, 0, null), 25, 0), "a rider with a sword who steps off instead of leaping");
+        assertTrue(level.player.hitboxBounds().x - level.ground.bounds().x > 370, "past both bats, in the swarm at the far lip: " + level.player.hitboxBounds().x);
     }
 
     /** The card's take-off points: the platform's centre (room x) at which each jump may be made, the other as learned, an exact hero otherwise. */
@@ -209,7 +216,8 @@ class Forest1GuardCaveTest {
         return works.toString();
     }
 
-    /** The platform starts 64 px out, coming: a hero has about 1.5 s to make its first ride, and one who misses waits under 7 s at the lip. */
+    /** The platform starts 64 px out, coming: a hero has about 1.4 s to make its first ride, and one who misses waits under 8.5 s at the lip: for the
+     * platform to come back and then for the swarm to be high. */
     @Test void theFirstRideWaitsAWhileAndAMissedOneComesBack() {
         Level level = cave(0);
         float longest = 0;
@@ -245,11 +253,11 @@ class Forest1GuardCaveTest {
     // ---- the card's figure ----
 
     @Sweep
-    @Test void aboutThreeImpreciseTriesInFourGetOut() {
+    @Test void aboutTwoImpreciseTriesInThreeGetOut() {
         Level level = cave(0);
         double share = share(level, SEED, SAMPLE, JITTER);
         System.out.printf(Locale.ROOT, "forest-1 guard cave sweep, seed %d: %.1f %% of %d%n", SEED, 100 * share, SAMPLE);
-        assertTrue(share >= BAND_LOW && share <= BAND_HIGH, "about 75 % (70 to 80 %) but measured " + share);
+        assertTrue(share >= BAND_LOW && share <= BAND_HIGH, "about 65 % (60 to 70 %) but measured " + share);
         for (long other : new long[]{4242, 9001, 31337}) {
             double s = share(level, other, OTHER_SAMPLE, JITTER);
             System.out.printf(Locale.ROOT, "forest-1 guard cave sweep, seed %d: %.1f %% of %d%n", other, 100 * s, OTHER_SAMPLE);

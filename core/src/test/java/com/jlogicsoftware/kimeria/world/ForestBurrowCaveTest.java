@@ -8,7 +8,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@code forest-burrow-cave}, a side-room cave (#960, {@code docs/FOREST_CAVES_DRAFTS.md}), through the real shipped map and real Level updates, one
  * frame at a time: the snails' stair (page 3 on the far ledge, about half of the imprecise
- * tries get out: measured 48.4 to 50.6 % of 2000 over the four seeds, 1000 run here, band 45 to 55 %).
+ * tries get out: measured 49.4 to 54.1 % of 2000 over the four seeds, 1000 run here, band 45 to 55 %;
+ * before #1103 filled it 88 %: the 49 % written here then came from a script that stood for ever at the rock step when it took off late).
  *
  * <p>The share of "imprecise" heroes is a measurement of the map, not a chance: each hero starts 0 to 59 frames late and every
  * timed action (a take-off, a wait that ends on something he sees) is shifted by -12 to +12 frames (-26 to +26 px of running), drawn
@@ -35,7 +36,7 @@ class ForestBurrowCaveTest extends Forest2CaveRouteHero {
     @Test void theBurrowsMiddleHopsHaveAWindowOfAboutFiftyFivePixels() {
         Level level = cave("forest-burrow", CAVE);
         for (int k = 1; k <= 2; k++) {
-            int steps = windowSteps(level, ForestBurrowCaveRoute::out, ForestBurrowCaveRoute.AT, k, 2 * k + 1);
+            int steps = windowSteps(level, ForestBurrowCaveRoute::out, ForestBurrowCaveRoute.AT, k, 3 * k + 2);
             assertTrue(steps >= 16 && steps <= 22, "hop " + k + ": " + steps * 3 + " px (measured 57 and 54)");
         }
     }
