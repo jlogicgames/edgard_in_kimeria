@@ -1845,7 +1845,7 @@ def tile_report(roots):
 #   floor only and never into a wall);
 # - spider: every position.x of each floor leg, widened by Spider.POUNCE_REACH while authored floor stays under the whole
 #   body at that floor line and no solid is in the body's way (#497: the leap never leaves that floor and a solid stops it,
-#   #594); every wall pose and every thread pose, set on the open side as Spider.die does and dropped to the floor below;
+#   #594); every wall pose and every thread pose, set on the open side as Spider.setDefeated does and dropped to the floor below;
 # - magpie (#949, D221): its perch's position.x, on the first floor under its body column (it never moves; the load check keeps
 #   a free column to a floor 120 to 200 px under its feet);
 # - bat (#478): every position of its line (across, or up and down), dropped to the surface below; none over a pit but on a
@@ -1999,7 +1999,7 @@ def spider_body_spots(root, boxes, x, y, props, polyline, blocks=(), name='map')
     for thread in threads:
         centre = thread['thread_x'] - SPIDER_HANG_THREAD_X + SPIDER_HANG_BODY_X + SPIDER_HANG_BODY_WIDTH * HALF
         left = centre - SPIDER_BODY_X - SPIDER_BODY_WIDTH * HALF
-        # Spider.die: the body is kept off the ledge, on the open side of its lip (the route's first or last vertex but one).
+        # Spider.setDefeated: the body is kept off the ledge, on the open side of its lip (the route's first or last vertex but one).
         lip = lips[thread['side']]
         left = max(left, lip - SPIDER_BODY_X) if thread['thread_x'] > lip else min(left, lip - SPIDER_BODY_X - SPIDER_BODY_WIDTH)
         for top in _steps(thread['anchor_y'], thread['end_y']):
@@ -2107,11 +2107,14 @@ BAT_FRAME = java_number(BAT_JAVA, 'FRAME_SIZE')
 BAT_FLOOR_IN_FRAME = java_number(BAT_JAVA, 'BODY_Y') + java_number(BAT_JAVA, 'BODY_HEIGHT')  # the lying body's floor line
 
 
+WALKING_MOB_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/WalkingMob.java'
 HITBOX = r'\bhitbox = Hitbox\.rect\((\d+), (\d+), (\d+), (\d+)\)'
 
 
 def hitbox_of(kind):
     """(x, y, width, height) of a monster's live body box, read from its Java source."""
+    if kind in ('RedMob', 'YellowMob'):  # one body for both mobs, by its named numbers
+        return tuple(int(java_number(WALKING_MOB_JAVA, name)) for name in ('BODY_X', 'BODY_Y', 'BODY_WIDTH', 'BODY_HEIGHT'))
     text = (ROOT / f'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/{kind}.java').read_text(encoding='utf-8')
     return tuple(int(v) for v in re.search(HITBOX, text).groups())
 

@@ -340,8 +340,8 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
     public static String problem(float x, float y, float w, float h, boolean vertical, float offNeg, float offPos,
                                  List<Rectangle> floors, List<Rectangle> blockers, Rectangle room, float cameraTop,
                                  Map<String, Rectangle> standing) {
-        if (!(w > 0) || !(h > 0)) return "needs positive bounds";
-        if (!Float.isFinite(offNeg) || !Float.isFinite(offPos) || offNeg < 0 || offPos < 0) return "needs finite, non-negative offNeg and offPos";
+        String range = rangeProblem(w, h, offNeg, offPos);
+        if (range != null) return range;
         float left = x - (vertical ? 0 : offNeg * TILE_SIZE) - SCATTER_REACH;
         float right = x + (vertical ? 0 : offPos * TILE_SIZE) + WIDTH + SCATTER_REACH;
         float highest = y - (vertical ? offNeg * TILE_SIZE : 0), lowest = y + (vertical ? offPos * TILE_SIZE : 0);
@@ -350,8 +350,8 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
             || sweep.y + sweep.height > room.y + room.height) return "has its sweep leaving the room";
         if (highest < cameraTop) return "flies above the camera's view of its room";
         for (Rectangle blocker : blockers) if (sweep.overlaps(blocker)) return "has something solid, one-way or moving on its line";
-        for (Map.Entry<String, Rectangle> place : standing.entrySet())
-            if (sweep.overlaps(place.getValue())) return "flies over the room " + place.getKey();
+        String place = crosses(sweep, standing);
+        if (place != null) return "flies over the room " + place;
         // The floor under the sweep: its highest and lowest points.
         float near = Float.MAX_VALUE, far = -Float.MAX_VALUE;
         for (float column = left + HALF; column < right; column += CHECK_STEP) {

@@ -13,7 +13,6 @@ import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -69,42 +68,30 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     /** Wind-up specks per second at the start and at the end (denser since the look check of 2026-11-18: 30 to 90 before). */
     public static final float SPECKS_START = 50, SPECKS_END = 150;
     /** The death's body flips over in a small hop this high and this long (the poof is {@link #POOF_DELAY} after the hit, look check 2026-11-18). */
-    private static final float FLIP_LIFT = 4, FLIP_SECONDS = .2f;
+    private static final float FLIP_LIFT = 4;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom row of the upturned shell. */
     private static final float PIVOT_X = 11;
     /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
     private static final float[] CORNERS = {-8, 4, -5, 1, -3, 0, 3, 0, 11, 3};
 
     static final String NOTICE_SOUND = "beetle_notice", WINDUP_SOUND = "beetle_windup", WINDUP_LONG_SOUND = "beetle_windup_long",
-        POP_SOUND = "beetle_pop", DEATH_SOUND = "bounce";
+        POP_SOUND = "beetle_pop";
 
-    private final float spawnX, spawnY;
     private final Rectangle triggerScratch = new Rectangle();
-    private float frameClock, outOfBand, blinkClock, speckDue, warningTotal;
-    private boolean brightFrame, crawlFrame;
+    private float outOfBand, blinkClock, speckDue;
+    private boolean brightFrame;
 
     public Beetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
         super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS,
             SpriteSheets.MONSTER_BEETLE, FRAMES, SpriteSheets.MONSTER_BEETLE_BODY, CORNERS);
-        spawnX = x;
-        spawnY = y;
         // The drawn body is x 1..22 (head and legs), y 2..15 of the 24x16 frame; the hitbox covers it (D10).
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
-        rangeNeg = x - offNeg * TILE_SIZE;
-        rangePos = x + offPos * TILE_SIZE;
-        moveDirection = -1;
-        facingRight = false;
-        current = State.CRAWL;
+        calmAtSpawn(State.CRAWL);
     }
 
-    /** Left and right ends of the range the beetle's {@code position.x} stays in, for the load-time checks and tests. */
-    public float rangeNeg() { return rangeNeg; }
-    public float rangePos() { return rangePos; }
     /** Seconds of the wind-up left (0 outside it). */
-    public float warningRemaining() { return current == State.WINDUP ? Math.max(0, warningTotal - stateClock) : 0; }
-    public float warningTotal() { return warningTotal; }
+    public float warningRemaining() { return warningLeft(current == State.WINDUP); }
     public boolean isCommitted() { return current == State.WINDUP; }
-    public State state() { return current; }
 
     /**
      * Whether the burst of a beetle with its middle at {@code centreX}, standing on {@code floorY}, reaches {@code body}
@@ -132,15 +119,11 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     public void revisit(Player nextPlayer) {
         super.revisit(nextPlayer);
         // A beetle left behind returns calm at its spawn (D100): surviving enemies take their authored state.
-        position.set(spawnX, spawnY);
-        velocity.setZero();
-        moveDirection = -1;
-        facingRight = false;
-        enter(State.CRAWL);
+        calmAtSpawn(State.CRAWL);
     }
 
     @Override protected void entered() {
-        frameClock = blinkClock = speckDue = outOfBand = 0;
+        blinkClock = speckDue = outOfBand = 0;
         brightFrame = false;
     }
 
@@ -150,67 +133,46 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         fx.beetle.poof(centreX(), floor - BeetleFx.BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
-
     @Override
     public void updateEnemy(float dt) {
         stateClock += dt;
         velocity.x = 0;
         switch (current) {
             case CRAWL -> crawl(dt);
-            case NOTICE -> notice(dt);
+            case NOTICE -> { if (noticeOver(NOTICE_SECONDS)) enter(State.CHASE); }
             case CHASE -> chase(dt);
             case WINDUP -> windup(dt);
             default -> { }
         }
         if (isRemoved()) return;
-        position.x += velocity.x * dt;
-        clampToRange();
-        checkHorizontalCollisions(ground);
-        applyGravity(dt);
-        checkVerticalCollisions(ground, dt);
+        walkInRange(dt);
     }
 
     private void crawl(float dt) {
         if (heroPresent() && hears()) {
-            facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
-            enter(State.NOTICE);
-            if (game.playSounds()) game.playSound(NOTICE_SOUND);
+            faceHero();
+            startNotice(State.NOTICE, NOTICE_SOUND);
             return;
         }
         if (position.x <= rangeNeg) moveDirection = 1;
         else if (position.x >= rangePos) moveDirection = -1;
-        facingRight = moveDirection > 0;
-        velocity.x = moveDirection * PATROL_SPEED;
-        animateCrawl(dt, PATROL_FRAME_SECONDS);
-    }
-
-    private void notice(float dt) {
-        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
-        if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
+        walkOn(dt, PATROL_SPEED, PATROL_FRAME_SECONDS);
     }
 
     private void chase(float dt) {
         if (!heroPresent() || lostHero(dt)) { enter(State.CRAWL); return; }
         if (touchesTrigger()) { commit(); return; }
-        float direction = directionToPlayer(facingRight ? 1 : -1);
-        facingRight = direction > 0;
+        float direction = faceHero();
         boolean atEdge = (direction < 0 && position.x <= rangeNeg) || (direction > 0 && position.x >= rangePos);
         if (atEdge) return; // it waits at its range's end, facing the hero
         velocity.x = direction * CHASE_SPEED;
-        animateCrawl(dt, CHASE_FRAME_SECONDS);
-    }
-
-    private void animateCrawl(float dt, float frameSeconds) {
-        frameClock += dt;
-        while (frameClock >= frameSeconds) { frameClock -= frameSeconds; crawlFrame = !crawlFrame; }
+        animateWalk(dt, CHASE_FRAME_SECONDS);
     }
 
     /** The beetle commits on the spot: the shared warning, sampled once, then the burst whatever the hero does. */
     private void commit() {
         enter(State.WINDUP);
-        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
-        if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
+        startWarning(TrapWarnings.DEFAULT_WARNING_SECONDS, WINDUP_SOUND, WINDUP_LONG_SOUND);
     }
 
     private void windup(float dt) {
@@ -244,11 +206,6 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         return outOfBand >= LOSE_SECONDS;
     }
 
-    private void clampToRange() {
-        if (position.x < rangeNeg) position.x = rangeNeg;
-        else if (position.x > rangePos) position.x = rangePos;
-    }
-
     /**
      * The burst: the hero's body is tested once against the blast's shape ({@link #reaches}) and killed through
      * {@code collidedWithActor(false)}, as the explosive traps do (D47); then the beetle is gone (counted as defeated for the
@@ -269,7 +226,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     @Override
     public void collidedWithActor(boolean gotHit) {
         if (isDefeated()) return;
-        if (gotHit) { die(); return; }
+        if (gotHit) { setDefeated(); return; }
         if (!stompedByPlayer()) return; // touch is harmless (D100)
         if (current == State.WINDUP) player.velocity.y = -BOUNCE_HEIGHT; // committed: the hero bounces off, no kill
         else burst(); // a stomp before it commits bursts it at once, with no wind-up
@@ -279,20 +236,10 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     @Override
     protected void strike() { burst(); }
 
-    /** Killed quietly: it flips onto its back and stays as a body (D101); the poof follows a moment later ({@link #POOF_DELAY}). */
-    private void die() {
-        enter(State.DEAD);
-        startBody();
-        if (game.playSounds()) game.playSound(DEATH_SOUND);
-    }
-
-    @Override
-    protected void setDefeated() { die(); }
-
     /** The frame index drawn now, and how far it is shifted (x for the shake, y for the hop). */
     int frameIndex() {
         return switch (current) {
-            case CRAWL, CHASE -> crawlFrame ? CRAWL2 : CRAWL1;
+            case CRAWL, CHASE -> walkFrame ? CRAWL2 : CRAWL1;
             case NOTICE -> NOTICE_FRAMES[noticeStep];
             case WINDUP -> warningTotal - stateClock <= WHITE_SECONDS ? WHITE : brightFrame ? BRIGHT : BRACE;
             case DEAD, BURN -> DEAD_FRAME;
@@ -315,7 +262,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
      * tint of the burn and the batch colour put back are {@link BodyEnemy#renderBody}'s. Nothing allocates.
      */
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, PIVOT_X, FLIP_LIFT); }
 
     /**
      * The load-time checks (D100): the range plus 40 px either side inside the room, on a floor without gaps under the body's
@@ -324,20 +271,15 @@ public class Beetle extends BodyEnemy<Beetle.State> {
      */
     public static String problem(float x, float y, float w, float h, float offNeg, float offPos, List<Rectangle> floors,
                                  Rectangle room, Map<String, Rectangle> standing) {
-        if (!(w > 0) || !(h > 0)) return "needs positive bounds";
-        if (!Float.isFinite(offNeg) || !Float.isFinite(offPos) || offNeg < 0 || offPos < 0) return "needs finite, non-negative offNeg and offPos";
+        String range = rangeProblem(w, h, offNeg, offPos);
+        if (range != null) return range;
         float left = x - offNeg * TILE_SIZE, right = x + offPos * TILE_SIZE + w, floor = y + h;
         float centreLeft = left + w / SIDES, centreRight = right - w / SIDES, half = BeetleFx.BLAST_WIDTH / SIDES;
         Rectangle swept = new Rectangle(centreLeft - half, floor - BeetleFx.BLAST_HEIGHT, centreRight - centreLeft + BeetleFx.BLAST_WIDTH,
             BeetleFx.BLAST_HEIGHT);
         if (swept.x < room.x || swept.y < room.y || swept.x + swept.width > room.x + room.width || floor > room.y + room.height)
             return "has its range plus the blast (" + (int) half + " px either side) leaving the room";
-        float covered = left;
-        List<Rectangle> spans = new ArrayList<>();
-        for (Rectangle f : floors) if (Math.abs(f.y - floor) < 1f) spans.add(f);
-        spans.sort((a, b) -> Float.compare(a.x, b.x));
-        for (Rectangle f : spans) if (f.x <= covered + 1f) covered = Math.max(covered, f.x + f.width);
-        if (covered < right) return "must crawl on floor without gaps under its whole range";
+        if (!gapless(floors, left, right, floor)) return "must crawl on floor without gaps under its whole range";
         for (Map.Entry<String, Rectangle> place : standing.entrySet()) {
             Rectangle area = place.getValue();
             // Of all its blast positions the nearest to a place is under the place's middle, or at the range end towards it.

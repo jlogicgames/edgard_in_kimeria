@@ -169,7 +169,7 @@ class LevelPlanTest {
 
     /** Ids are a map's own: the coin 4 and the mob 8 of one room are not the coin 4 and the mob 8 of the next (#977). */
     @Test void twoRoomsMayUseOneObjectIdAndNothingOfTheOneIsTakenInTheOther() throws IOException {
-        String mob = object(8, "", "RedMob", 360, 256, 48, 48);
+        String mob = object(8, "", "RedMob", 360, 272, 48, 32);
         write("plan/near.tmx", room("near", "Room", NEAR, object(1, "", "Player", 32, 256, 48, 48) + object(4, "Coin", "Collectable", 200, 288, 16, 16) + mob,
             object(13, "den", "DecoyPortal", 500, 256, 32, 48) + object(14, "den", "DecoyStart", 440, 256, 0, 0)));
         write("plan/end.tmx", room("end", "Room", END, object(4, "Coin", "Collectable", 200, 288, 16, 16) + mob, ""));
@@ -189,7 +189,7 @@ class LevelPlanTest {
 
     /** Continue gives back the pickups and the dead of the room they are from, not those with the same id in another room (#977). */
     @Test void continueMatchesPickupsAndKillsByRoomAndId() throws IOException {
-        String same = object(4, "Coin", "Collectable", 200, 288, 16, 16) + object(8, "", "RedMob", 360, 256, 48, 48);
+        String same = object(4, "Coin", "Collectable", 200, 288, 16, 16) + object(8, "", "RedMob", 360, 272, 48, 32);
         for (String room : List.of("near", "mid", "end"))
             write("plan/" + room + ".tmx", room(room, "Room", room.equals("near") ? NEAR : END, same, ""));
         write("plan-1.level", "room near\nroom mid\nroom end\n");
@@ -206,7 +206,7 @@ class LevelPlanTest {
 
     /** Room near with the coin 4, the mob 8 and the portal to the den; the hero takes the one, kills the other and goes through the den and back. */
     private Level backFromTheDen() throws IOException {
-        write("plan/near.tmx", room("near", "Room", NEAR, object(4, "Coin", "Collectable", 200, 288, 16, 16) + object(8, "", "RedMob", 360, 256, 48, 48),
+        write("plan/near.tmx", room("near", "Room", NEAR, object(4, "Coin", "Collectable", 200, 288, 16, 16) + object(8, "", "RedMob", 360, 272, 48, 32),
             object(13, "den", "DecoyPortal", 500, 256, 32, 48) + object(14, "den", "DecoyStart", 440, 256, 0, 0)));
         Level level = harness.roomOf("plan-1", 0);
         for (var o : List.copyOf(level.objects)) {

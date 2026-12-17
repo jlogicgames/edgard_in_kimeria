@@ -418,7 +418,7 @@ The card is [ART_DIRECTION.md](ART_DIRECTION.md#wind-in-the-crowns-d163-593) (D1
 
 Package layout:
 
-- `entity.player.Player`, `entity.enemy.{Enemy,RemainsEnemy,BodyEnemy,FallenEnemy,Bat,YellowMob,RedMob}` — actors (`RemainsEnemy` is the one body machine: fall, stomp, sway, crumble, burn; on it stand `BodyEnemy` for the eight monsters with their own death pose, Beetle, Hedgehog, Snail, Spider, Wolf, Owl, Magpie and FlyingBeetle, and `FallenEnemy` for the Bat and the two mobs); `entity.Sway` — the one damped swing of the bodies and the flowers (D291)
+- `entity.player.Player`, `entity.enemy.{Enemy,RemainsEnemy,BodyEnemy,FallenEnemy,Bat,YellowMob,RedMob}` — actors (`RemainsEnemy` is the one body machine: fall, stomp, sway, crumble, burn; on it stand `BodyEnemy`, which also holds what the living ones share (notice, warning, patrol, the check of their range), for the eight monsters with their own death pose, Beetle, Hedgehog, Snail, Spider, Wolf, Owl, Magpie and FlyingBeetle, and `FallenEnemy` for the Bat and the two mobs); `entity.Sway` — the one damped swing of the bodies and the flowers (D291)
 - `entity.items.*`, `entity.environment.*`, `entity.objects.*` — level objects
 - `physics.{GravityBody,CollideBody,CollisionUtils}` — gravity and AABB collision (which face a body leaves a solid block by: [D10](DECISIONS.md))
 - `effects.*` — particle/shader effects

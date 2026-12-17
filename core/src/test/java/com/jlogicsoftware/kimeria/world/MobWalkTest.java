@@ -250,4 +250,13 @@ class MobWalkTest {
         assertEquals(YellowMob.State.RUN, yellow.getState());
         assertEquals(1, cues("yellow_mob_notice"));
     }
+
+    /** #1081 review: the load check asks for floor under the body's feet (x 6 to 26 of the frame, 32 px down), not under the 48 px frame. */
+    @Test void aMobNeedsFloorUnderItsOwnFeetWhereItStarts() {
+        List<Rectangle> floors = List.of(new Rectangle(752, 304, 128, 16), new Rectangle(928, 304, 64, 16));   // the thicket's: a pit x 880 to 928
+        for (float stands : new float[]{752, 848, 873, 903, 940}) assertNull(WalkingMob.problem(stands, 272, floors), "x " + stands);
+        for (float falls : new float[]{726, 874, 880, 902}) assertNotNull(WalkingMob.problem(falls, 272, floors), "x " + falls);
+        assertNull(WalkingMob.problem(848, 272.5f, floors), "half a pixel off is still its floor");
+        for (float y : new float[]{256, 271, 273, 288}) assertNotNull(WalkingMob.problem(848, y, floors), "y " + y + ": its feet are not on that floor");
+    }
 }
