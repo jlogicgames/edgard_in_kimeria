@@ -247,11 +247,11 @@ forest-3/forest-wolfrun
   Beats: magpie@312, wolf@400, falling-stone@664, proximity-thorn@816
   Beat time: 13.22 (`Forest3NewRoomsTest`)
 forest-3/forest-thicket
-  Shape: climb, a cliff top with a pit in it and a leg-hold before the exit
-  Jumps: 6 (`Forest3NewRoomsTest`)
-  Jump chain: 3 beside leg-hold (`Forest3NewRoomsTest`)
-  Beats: bramble@188, hedgehog@268, running-platform@598, bramble@638, leg-hold@824, redmob@888
-  Beat time: 11.73 (`Forest3NewRoomsTest`)
+  Shape: climb, a cliff top with a pit in it, a hanging rock that stops the leap from it, a leg-hold and a pit before the exit
+  Jumps: 6 (`ForestThicketTest`)
+  Jump chain: 3 beside leg-hold (`ForestThicketTest`)
+  Beats: bramble@188, hedgehog@268, running-platform@598, bramble@638, redmob@912, leg-hold@952
+  Beat time: 12.77 (`ForestThicketTest`)
 forest-3/forest-brow
   Shape: descent, the ground ends 48 px under the entrance bank (a ledge at y 272 after two risers of 16 px; it ended on the floor, y 304, behind a bump)
   Jumps: 7 (`Forest3TrunkBRoomsTest`)
