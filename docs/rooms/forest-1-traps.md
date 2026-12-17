@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-1, play order 2, room 4 of 12 (1120 px, x 0-1120 since #973, it was one 640 px screen: the trap course, split from the escalators under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500), D110, widened in place into the stretch the route room left empty) |
+| Level | forest-1, play order 2, room 4 of 12 (1120 px, x 0-1120: one 640 px screen until [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973); the escalators were split off it under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500), D110) |
 | Role | variation |
 | Shape | bumps, a rolling floor of three bumps (six steps in the ground) between the puffballs and the mob |
 | Purpose | A spore cloud that keeps its own time, read from the entrance and crossed in its calm; then a rolling floor of three bumps (jumped, 16, 32 and 32 px high) with a second cloud in the hollow before the last, seen out while the hero is still short of the second bump; then the known RedMob and a log that crumbles over a lethal pit. |
@@ -31,8 +31,8 @@ x  16     144        224-272  352-416     488          592-656   720-816    864-
           140-164                         cloud 484-508                       far floor from 1040, 16 px block
 ```
 
-- Walls x 624-640 (`forest-1-escalators`) and 0-16 (`forest-1-traps`) are drawn and solid; the floor is cut at the seam
-  (x 0-640 and 0-864) so each room owns its floor; the right wall stands at x 1104-1120.
+- Walls x 0-16 and 1104-1120 are drawn and solid. The floor (id 225) is x 0-864; past the pit the far floor (id 39) starts at x 1040,
+  with a 16 px block on it (id 6, x 1040-1072).
 - The 96 px rule: the first puffball's box is 344 px from the second and the second 216 px from the RedMob's reach.
 - The scenery of the stretch: `tools/parallax_game.py` tables (far canopy 540 to 972, the reeds 168 to 330, the far clump 516 to 900, the low giant near the exit
   removed, a middle: two hanging pieces at 420 and 760, a stem at 416 and one at 1231, out of view); `parallax_mock --check --game` passes.

@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * at the portal back and fails at the first hit or fall. The share is a measurement of this map, not a chance in the game.
  * <p>World Y grows downward; the floor top is y 304 and x below are map x.
  */
-class ForestGuardCaveTest {
+class Forest1GuardCaveTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String SIDE = "forest-1-guard-cave";
     private static final int SAMPLE = 6000, OTHER_SAMPLE = 2000, DELAYS = 60, JITTER = 12;

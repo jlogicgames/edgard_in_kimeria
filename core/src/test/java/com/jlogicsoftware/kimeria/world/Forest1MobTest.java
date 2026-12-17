@@ -1,5 +1,8 @@
 package com.jlogicsoftware.kimeria.world;
 
+import org.junit.jupiter.api.Nested;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
+import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -206,5 +209,40 @@ class Forest1MobTest {
         assertTrue(l.atRoomExit());
         assertEquals(3, l.rangedStock.count(), "the refill returned the charge");
         assertTrue(refill(l) == null || refill(l).isRemoved(), "the refill is taken");
+    }
+
+    /** A blind runner passed this room too often (#946, {@link BlindRunnerTest}): a scripted hero who looks before he acts still passes it from every start, with and without the longer-warnings assist. */
+    @Nested class EveryStart extends RouteHero {
+        EveryStart() { super("forest-1", WAIT_RUN_FRAMES); }
+
+        /** The slowest start, pinned within 0.1 s. */
+        private static final float SLOWEST_MOB_S = 8.98f;
+
+        /** Walks right, jumping once from each of {@code takeOffs} (the body's right edge, rising), and swings at what he meets. */
+        private Hero walker(float... takeOffs) {
+            Sword sword = new Sword(true);
+            int[] next = {0};
+            return (level, me) -> {
+                walk(true);
+                if (next[0] < takeOffs.length && right(me) >= takeOffs[next[0]] && level.player.isOnGround()) { jump(); next[0]++; }
+                sword.answer(level, me);
+            };
+        }
+
+        // -- forest-1-mob (#973: room x 0 at Forest1MobTest.ROOM_X): the log, pit one (512-560), pit two (736-800), the ledge (864-912), the stump (1008) --
+
+        @Sweep
+        @Test void theMobRoomIsPassedFromEveryStart() { everyStartWaiting("forest-1-mob", level -> walker(Forest1MobTest.ROOM_X + 171, Forest1MobTest.ROOM_X + 471, Forest1MobTest.ROOM_X + 715, Forest1MobTest.ROOM_X + 834, Forest1MobTest.ROOM_X + 975), SLOWEST_MOB_S, SLOWEST_MOB_S, 690); }
+
+        /** Pit one has a take-off strip (the mob's floor) and a landing strip of flat floor before pit two: both are at least 60 px. */
+        @Test void theMobRoomsPitLeavesATakeOffStripOfAtLeastSixtyPixels() {
+            float lo = Float.NaN, hi = Float.NaN;
+            Level level = h.room("forest-1", "forest-1-mob");
+            for (float x = Forest1MobTest.ROOM_X + 430; x <= Forest1MobTest.ROOM_X + 540; x += 2) {
+                float takeOff = x;
+                if (run(level, 0, l -> walker(Forest1MobTest.ROOM_X + 171, takeOff, Forest1MobTest.ROOM_X + 715, Forest1MobTest.ROOM_X + 834, Forest1MobTest.ROOM_X + 975)) > 0) { if (Float.isNaN(lo)) lo = x; hi = x; }
+            }
+            assertTrue(hi - lo >= 60, "the take-off strip of the pit: " + lo + " to " + hi);
+        }
     }
 }
