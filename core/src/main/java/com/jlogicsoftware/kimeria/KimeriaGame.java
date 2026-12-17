@@ -221,7 +221,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      */
     private boolean witchTaleTold = true, fireTaleTold = true;
     /**
-     * The book's chapter spreads at the seams of {@link ChapterSeam} (#776, D192, D292), by its ordinal: once per New Game run, saved the
+     * The book's chapter spreads at the seams of {@link ChapterSeam} (#776, D192, D293), by its ordinal: once per New Game run, saved the
      * moment one opens ({@link SavedProgress#setChapterTold}) so Continue never repeats it.
      * {@link #chapterSeam} is true while the book on screen is such a spread and the next level waits behind it.
      */

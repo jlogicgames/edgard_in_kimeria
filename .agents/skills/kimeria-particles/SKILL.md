@@ -85,7 +85,8 @@ the class's own `HARD_SEED_MIX`, and their `update`, `render` and `clear`; a cla
 and calls `super`. Its death is `poof(Poof, x, y)` plus `fall(Fall, x, y, endY)`, a bite or a crumble puffs `dust(Dust, x, floorY)`,
 fire takes it with `steamUp(count, x, y)`: hand them your own numbers and colours as records, never copy the loop, and keep what makes
 the monster itself (its specks, blast, colours) in its own class. Do not merge the two pools or the tables of constants. Every public
-call of the class needs scenes in `EffectSpawnRecordingTest` and a rewritten `baseline/effect-spawns.txt` in the same change; a change
+call of the class needs scenes in `EffectSpawnRecordingTest` and a rewritten `baseline/effect-spawns.txt` in the same change (`KIMERIA_EFFECTS_UPDATE=1 ./gradlew :core:test --tests '*EffectSpawnRecordingTest'`); no gate
+notices a class that has none. `tools/check_sprite_art.py` wants the class in its `TWO_POOL_SUBCLASSES` with a reason of 200 characters or more. A change
 that must not alter the picture leaves that file byte for byte as it is. Name a base method so that it cannot be reached by a literal of
 another overload (a base `steam(int, float, float)` took the call `steam(100, 150, 1)` from the snail's `steam(float, float, float)`: it
 is `steamUp`). A recipe's methods go in `HOT_METHODS` of `tools/check_allocations.py`.

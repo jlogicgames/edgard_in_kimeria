@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
@@ -44,7 +45,7 @@ final class ScriptedAnswers {
     }
 
     /** How far short of an ahead stone's shards the hero stops (body edge to their edge). */
-    static final float SHARDS_STOP = 4;
+    static final float SHARDS_STOP = RouteHero.SHARDS_STOP;
 
     /** True while a stone that strikes ahead (#945) hangs or falls over the shards just before the hero: he stands still until it has landed. */
     static boolean shardsAhead(Level l) {

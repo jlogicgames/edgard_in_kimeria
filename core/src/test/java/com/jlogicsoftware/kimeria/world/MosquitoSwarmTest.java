@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Remains;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
+import com.jlogicsoftware.kimeria.testsupport.DrawLog;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -597,6 +598,20 @@ class MosquitoSwarmTest {
         String brief = problem(309, 268, true, 0, .625f);
         assertNotNull(brief);
         assertTrue(brief.contains("no way past open"), brief);
+    }
+
+    /** Every second mosquito is mirrored in its own place, the first one is not. */
+    @Test void itsMosquitoesFaceBothWays() {
+        MosquitoSwarm s = swarm(level("mosquito-test"));
+        DrawLog log = new DrawLog();
+        s.render(log);
+        List<float[]> drawn = log.drawsOf("monster-mosquito");
+        assertTrue(drawn.size() > 1);
+        for (int i = 0; i < drawn.size(); i++) {
+            float x = drawn.get(i)[0], w = drawn.get(i)[2];
+            assertEquals(i % 2 == 0 ? 2 : -2, w, "mosquito " + i);
+            assertEquals(s.mosquitoX(i), Math.min(x, x + w), "mosquito " + i + " stays in its place");
+        }
     }
 
     @Test void theOtherLoadRules() {

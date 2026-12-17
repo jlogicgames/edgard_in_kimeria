@@ -117,8 +117,11 @@ public abstract class Actor<S extends Enum<S>> extends Entity {
     public void render(Batch batch) {
         Animation<TextureRegion> anim = animations.get(current);
         if (anim == null) return;
-        TextureRegion frame = anim.getKeyFrame(stateTime);
-        if (facingRight) batch.draw(frame, position.x, position.y, size.x, size.y);
-        else batch.draw(frame, position.x + 2 * pivotX(), position.y, -size.x, size.y);
+        drawFacing(batch, anim.getKeyFrame(stateTime), position.x, position.y, size.x, size.y);
+    }
+
+    /** A frame drawn as this actor faces: facing left it is mirrored about {@link #pivotX()}, so the body stays where it is. */
+    protected final void drawFacing(Batch batch, TextureRegion frame, float x, float y, float w, float h) {
+        drawTurned(batch, frame, x, y, w, h, !facingRight, 2 * pivotX());
     }
 }

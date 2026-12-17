@@ -5,7 +5,7 @@ It was the last ordinary room of the Forest until [#954](https://github.com/jlog
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 12 of 17 (1792 px, 2.8 screens, x 0-1792: where it stood in `forest-2` until D243, after the rooms of [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855), listed after `forest-teeth` in the `Rooms` list, which sets the play order) |
+| Level | forest-3, play order 4, room 12 of 16 (1792 px, 2.8 screens, x 0-1792: where it stood in `forest-2` until D243, after the rooms of [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855), listed after `forest-teeth` in the `Rooms` list, which sets the play order) |
 | Role | combination |
 | Shape | shelves, a one-way shelf in front of the gate snail beside the decoy's ledge, with two pits and a run of floor traps between them |
 | Jumps | 6 (`Forest3CopseForkRoomsTest`) |

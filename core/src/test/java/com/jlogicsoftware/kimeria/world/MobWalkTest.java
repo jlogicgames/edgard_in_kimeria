@@ -8,6 +8,7 @@ import com.jlogicsoftware.kimeria.Settings;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.WalkingMob;
 import com.jlogicsoftware.kimeria.entity.enemy.YellowMob;
+import com.jlogicsoftware.kimeria.testsupport.DrawLog;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -225,6 +226,18 @@ class MobWalkTest {
         assertEquals(calls, cues("red_mob_notice"), "a body calls no more");
     }
 
+    /** Before its first frame a mob stands: a room is drawn once before it is updated. */
+    @Test void aMobStandsFromTheStart() {
+        RedMob red = new RedMob(h.assets(), h.game(), 0, 0, 48, 32, 0, 0);
+        YellowMob yellow = new YellowMob(h.assets(), h.game(), 0, 0, 48, 32, 0, 0);
+        assertEquals(RedMob.State.IDLE, red.getState());
+        assertEquals(YellowMob.State.IDLE, yellow.getState());
+        DrawLog log = new DrawLog();
+        red.render(log);
+        yellow.render(log);
+        assertEquals(2, log.frame().size(), "both are drawn");
+    }
+
     @Test void theYellowMobNoticesThenRunsInItsOwnVoice() {
         level = h.room("forest-2", "forest-entry");
         float entry = com.jlogicsoftware.kimeria.testsupport.RoomEdge.x("forest-2", "forest-entry");
@@ -236,5 +249,14 @@ class MobWalkTest {
         for (int f = 0; f < 40; f++) frame(entry + 100);
         assertEquals(YellowMob.State.RUN, yellow.getState());
         assertEquals(1, cues("yellow_mob_notice"));
+    }
+
+    /** #1081 review: the load check asks for floor under the body's feet (x 6 to 26 of the frame, 32 px down), not under the 48 px frame. */
+    @Test void aMobNeedsFloorUnderItsOwnFeetWhereItStarts() {
+        List<Rectangle> floors = List.of(new Rectangle(752, 304, 128, 16), new Rectangle(928, 304, 64, 16));   // the thicket's: a pit x 880 to 928
+        for (float stands : new float[]{752, 848, 873, 903, 940}) assertNull(WalkingMob.problem(stands, 272, floors), "x " + stands);
+        for (float falls : new float[]{726, 874, 880, 902}) assertNotNull(WalkingMob.problem(falls, 272, floors), "x " + falls);
+        assertNull(WalkingMob.problem(848, 272.5f, floors), "half a pixel off is still its floor");
+        for (float y : new float[]{256, 271, 273, 288}) assertNotNull(WalkingMob.problem(848, y, floors), "y " + y + ": its feet are not on that floor");
     }
 }

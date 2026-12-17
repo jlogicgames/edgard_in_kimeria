@@ -26,6 +26,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.enemy.YellowMob;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
@@ -42,7 +43,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
-import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -50,9 +50,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The gate of D101 (monster bodies): every monster that leaves a body ({@link Remains}) is listed here and, through the real
  * {@code Level}, keeps the rule. Its body lies where it was killed quietly and counts as defeated; its pose differs from every
- * live frame (the readability guarantee); any actor passing sways it (D119, D291), the wolf's apart; the sword and a stomp crumble it, a fireball or a torch burns it (and flies on), a stone passes through;
+ * live frame (the readability guarantee); any actor passing sways a hard body (D119) and leaves a soft one still (D291, {@link Case#rocks}); the sword and a stomp crumble it, a fireball or a torch burns it (and flies on), a stone passes through;
  * it outlives neither a room reset nor a passed room. A burst or blast leaves nothing. A new {@code Remains} class that is not
- * listed in {@link #CASES} fails {@link #everyMonsterThatLeavesABodyIsCoveredHere()}.
+ * listed in {@link #CASES}, with whether its body rocks, fails {@link #everyMonsterThatLeavesABodyIsCoveredHere()}.
  */
 class RemainsTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
@@ -71,13 +71,13 @@ class RemainsTest {
     private static final float POSE_DIFFERENCE = .25f;
 
     /**
-     * One monster that leaves a body: its test map, how to find it, where its art is, and how its body reacts to the hero
-     * passing (a small body rocks; a mob's twitches; the wolf's lies still, D291), read as a size that is 0 at rest. Frames are counted along the rows of
+     * One monster that leaves a body: its test map, how to find it, where its art is, and whether its body rocks when somebody
+     * passes (only one that lies on something hard and round: a shell, a wing case, spines, a chitin belly; D291). Frames are counted along the rows of
      * a sheet; {@code bodyFrame} is the dead frame in {@code sheet}, {@code lastingFrame} the same drawing as it stays, in
      * {@code bodySheet} (a strip of its own since D101's fade, or the monster's own sheet).
      */
     private record Case(String map, Function<Level, Enemy<?>> find, String sheet, int frameWidth, int frameHeight,
-                        int[] liveFrames, int bodyFrame, String bodySheet, int lastingFrame, ToDoubleFunction<Remains> reaction) { }
+                        int[] liveFrames, int bodyFrame, String bodySheet, int lastingFrame, boolean rocks) { }
 
     private static final String BAT_SHEET = "assets/images/enemy/Bat.png", RED_SHEET = "assets/images/enemy/Mobs.png",
         YELLOW_SHEET = "assets/images/enemy/yellow_mob.png";
@@ -85,35 +85,35 @@ class RemainsTest {
     private static final Map<String, Case> CASES = Map.ofEntries(
         // D145: killed in the air it falls to the floor and lies on its back, one wing spread flat.
         Map.entry("FlyingBeetle", new Case("flying-beetle-test", RemainsTest::flyingBeetle, "assets/images/objects/monster-flying-beetle.png", 40, 32,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-flying-beetle-body.png", 0, b -> ((FlyingBeetle) b).rockAngle())),
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-flying-beetle-body.png", 0, true)),
         Map.entry("Beetle", new Case("beetle-test", RemainsTest::beetle, "assets/images/objects/monster-beetle.png", 24, 16,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-beetle-body.png", 0, b -> ((Beetle) b).rockAngle())),
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-beetle-body.png", 0, true)),
         Map.entry("Spider", new Case("spider-test", RemainsTest::spider, "assets/images/objects/monster-spider.png", 32, 16,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 9, 10}, 8, "assets/images/objects/monster-spider-body.png", 0, b -> ((Spider) b).rockAngle())),
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 9, 10}, 8, "assets/images/objects/monster-spider-body.png", 0, true)),
         // The snail's cell 8 is its gob's two 8x8 frames, not a pose of the body: its live frames are 0 to 6.
         Map.entry("Snail", new Case("snail-test", RemainsTest::snail, "assets/images/objects/monster-snail.png", 24, 16,
-            new int[]{0, 1, 2, 3, 4, 5, 6}, 7, "assets/images/objects/monster-snail-body.png", 0, b -> ((Snail) b).rockAngle())),
+            new int[]{0, 1, 2, 3, 4, 5, 6}, 7, "assets/images/objects/monster-snail-body.png", 0, true)),
         // The hedgehog's live frames are 0 to 11 (soft and rolled up); frame 12 is its body, on its back.
         Map.entry("Hedgehog", new Case("hedgehog-test", RemainsTest::hedgehog, "assets/images/objects/monster-hedgehog.png", 24, 16,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, 12, "assets/images/objects/monster-hedgehog-body.png", 0, b -> ((Hedgehog) b).rockAngle())),
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, 12, "assets/images/objects/monster-hedgehog-body.png", 0, true)),
         // The magpie's cell 12 is its cone's two 10x10 frames, not poses of the body: its live frames are 0 to 10.
         Map.entry("Magpie", new Case("magpie-test", RemainsTest::magpie, "assets/images/objects/monster-magpie.png", 32, 24,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 11, "assets/images/objects/monster-magpie-body.png", 0, b -> ((Magpie) b).rockAngle())),
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 11, "assets/images/objects/monster-magpie-body.png", 0, false)),
         // The owl's frames 0 to 8 are its live poses (shut, lids, open, the head turned, the dive and the fall); frame 9 is the body, one wing spread, eyes shut.
         Map.entry("Owl", new Case("owl-test", RemainsTest::owl, "assets/images/objects/monster-owl.png", 32, 32,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-owl-body.png", 0, b -> ((Owl) b).rockAngle())),
-        // The wolf's body lies on its side along the floor (frame 16, after its 16 live poses, 0 to 15): a soft, heavy body nobody moves (D291).
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-owl-body.png", 0, false)),
+        // The wolf's body lies on its side along the floor (frame 16, after its 16 live poses, 0 to 15): soft and heavy (D291).
         Map.entry("Wolf", new Case("wolf-test", RemainsTest::wolf, "assets/images/objects/monster-wolf.png", 48, 24,
             new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}, 16, "assets/images/objects/monster-wolf-body.png",
-            0, b -> ((Wolf) b).rockAngle())),
+            0, false)),
         // #478: the bat's body is its own cell (4, 4) of its 5-frame-wide sheet; its live frames are the flaps (rows 0 to 3).
         Map.entry("Bat", new Case("bat-test", level -> first(level, Bat.class), BAT_SHEET, 16, 16,
-            new int[]{0, 1, 2, 3, 5, 10, 11, 12, 13, 15}, 24, BAT_SHEET, 24, b -> ((Bat) b).rockAngle())),
+            new int[]{0, 1, 2, 3, 5, 10, 11, 12, 13, 15}, 24, BAT_SHEET, 24, false)),
         // The mobs' body is the last frame of the death clip (row 4, column 3); live: run (row 1), the whip (row 2), idle (row 5).
         Map.entry("RedMob", new Case("redmob-test", level -> first(level, RedMob.class), RED_SHEET, 48, 32,
-            new int[]{4, 5, 6, 7, 8, 9, 10, 11, 20, 21, 22, 23}, 19, RED_SHEET, 19, b -> ((RedMob) b).twitch())),
+            new int[]{4, 5, 6, 7, 8, 9, 10, 11, 20, 21, 22, 23}, 19, RED_SHEET, 19, false)),
         Map.entry("YellowMob", new Case("yellowmob-test", level -> first(level, YellowMob.class), YELLOW_SHEET, 48, 32,
-            new int[]{4, 5, 6, 7, 20, 21, 22, 23}, 19, YELLOW_SHEET, 19, b -> ((YellowMob) b).twitch())));
+            new int[]{4, 5, 6, 7, 20, 21, 22, 23}, 19, YELLOW_SHEET, 19, false)));
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
@@ -253,16 +253,16 @@ class RemainsTest {
         }
     }
 
-    @Test void theHeroPassingRocksIt() {
+    @Test void theHeroPassingRocksAHardBodyAndNoOther() {
         for (Case c : CASES.values()) {
             Level level = harness.roomOf(c.map(), 0);
             Remains body = body(c, level);
             var box = body.remainsInto(new com.badlogic.gdx.math.Rectangle());
             level.player.position.set(box.x - HeroBody.RIGHT + 2, box.y + box.height - 48);   // the hero's body just touching it
             float max = 0;
-            for (int f = 0; f < ROCK_FRAMES; f++) { frames(level, 1); max = Math.max(max, Math.abs((float) c.reaction().applyAsDouble(body))); }
-            if (body instanceof Wolf) assertEquals(0, max, 0f, "the wolf's body lies still (D291)");
-            else assertTrue(max > 0, "it reacts to the hero passing");
+            for (int f = 0; f < ROCK_FRAMES; f++) { frames(level, 1); max = Math.max(max, Math.abs(((RemainsEnemy<?>) body).rockAngle())); }
+            if (c.rocks()) assertTrue(max > 0, c.map() + ": it rocks as the hero passes");
+            else assertEquals(0, max, 0f, c.map() + ": a soft body lies still (D291)");
         }
     }
 
@@ -490,24 +490,7 @@ class RemainsTest {
         assertFalse(second.isRemoved(), "the second body stays");
     }
 
-    @Test void aMobKilledBesideTheHeroTwitchesOnceItLiesNotWhileItFallsOver() {
-        Level level = harness.roomOf("redmob-test", 0);
-        RedMob mob = first(level, RedMob.class);
-        frames(level, 2);
-        level.player.position.set(mob.position.x + mob.hitbox.offsetX - 22, 320 - 48);
-        mob.collidedWithActor(true);
-        boolean twitched = false;
-        for (int f = 0; f < ROCK_FRAMES * 2; f++) {
-            frames(level, 1);
-            if (mob.twitch() != 0) {
-                assertTrue(mob.isCurrentAnimationFinished(), "no twitch before the death clip is over");
-                twitched = true;
-            }
-        }
-        assertTrue(twitched, "the hero beside it moves the body once it lies");
-    }
-
-    // ---- one sway for every body (#1055, D291) ----------------------------------------------------------------------------
+    // ---- one sway for every hard body (#1055, D291) ----------------------------------------------------------------------------
 
     /** A monster of the case killed high over its floor, the hero far away: it falls for a good while, whatever it is. */
     private RemainsEnemy<?> falling(Case c, Level level) {
@@ -526,13 +509,13 @@ class RemainsTest {
         assertTrue(box.y + box.height < 320 - 4, name + ": still falling, its bottom at " + (box.y + box.height));
     }
 
-    @Test void aPasserSwaysAFallingBodyTheSameForEveryMonsterButTheWolfs() {
+    @Test void aPasserSwaysAFallingHardBodyAndNoSoftOne() {
         for (Map.Entry<String, Case> entry : CASES.entrySet()) {
             String name = entry.getKey();
             for (int direction : new int[]{1, -1}) {
                 Level level = harness.roomOf(entry.getValue().map(), 0);
                 RemainsEnemy<?> body = falling(entry.getValue(), level);
-                float first = 0;
+                float first = 0, max = 0;
                 for (int f = 0; f < 8; f++) {
                     Rectangle box = body.remainsInto(new Rectangle());
                     level.player.position.set(box.x + box.width / 2 - HeroBody.CENTRE, box.y + box.height / 2 - 30);   // beside it all the way down
@@ -541,8 +524,9 @@ class RemainsTest {
                     if (body.isRemoved()) break;
                     if (f < 3) assertInTheAir(name, body);
                     if (first == 0) first = body.rockAngle();
+                    max = Math.max(max, Math.abs(body.rockAngle()));
                 }
-                if (name.equals("Wolf") || name.endsWith("Mob")) assertEquals(0, first, 0f, name + ": no sway");
+                if (!entry.getValue().rocks()) assertEquals(0, max, 0f, name + ": a soft body, no sway");
                 else assertTrue(first * direction > 1, name + ": pushed the way the hero goes, " + direction + ", by " + first);
             }
         }
@@ -590,7 +574,7 @@ class RemainsTest {
 
     /** A monster passing pushes a body the way it flies, not always one way (the review of #1061, its fault 6). */
     @Test void aPassingMonsterPushesABodyTheWayItHeads() {
-        for (String name : new String[]{"Bat", "Beetle", "Owl"}) for (int direction : new int[]{1, -1}) {
+        for (String name : new String[]{"Beetle", "Snail", "Hedgehog"}) for (int direction : new int[]{1, -1}) {
             Case c = CASES.get(name);
             Level level = harness.roomOf(c.map(), 0);
             RemainsEnemy<?> body = (RemainsEnemy<?>) body(c, level);
@@ -603,6 +587,18 @@ class RemainsTest {
             float first = 0;
             for (int f = 0; f < SETTLE_FRAMES && first == 0; f++) { frames(level, 1); first = body.rockAngle(); }
             assertEquals(direction, Math.signum(first), 0f, name + ": pushed the way the bat flies");
+        }
+    }
+
+    @Test void aPassingMonsterLeavesASoftBodyStill() {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (!entry.getValue().rocks()) {
+            Case c = entry.getValue();
+            Level level = harness.roomOf(c.map(), 0);
+            RemainsEnemy<?> body = (RemainsEnemy<?>) body(c, level);
+            frames(level, SETTLE_FRAMES);
+            Rectangle box = body.remainsInto(new Rectangle());
+            Bat passer = passer(level, box);
+            assertEquals(0, stepWith(level, body, passer, passer.position.x), 0f, entry.getKey());
         }
     }
 
@@ -629,7 +625,7 @@ class RemainsTest {
             assertEquals(0, log.lastPlace.m01, 0f, name + ": upright at rest");
             assertEquals(body.position.y, log.lastPlace.m12, 0f, name + ": not lifted at rest");
             assertEquals(body.floorY(), new DrawnPixels(log, c.frameWidth(), c.frameHeight()).bottom, .001f, name + ": on the floor at rest");
-            if (monster instanceof Wolf || monster instanceof RedMob || monster instanceof YellowMob) continue;
+            if (!c.rocks()) continue;
             for (float a = -Sway.MAX_DEGREES; a <= Sway.MAX_DEGREES; a += .5f) {
                 angle.setFloat(swing.get(body), a);
                 body.render(log);
@@ -650,8 +646,6 @@ class RemainsTest {
      * (a snail's shell held by its last px), 2.41 and 0.52. The most its picture may move up or down in a frame: 2.75 measured, the owl's wide wing at the fastest.
      */
     private static final float OFF_FLOOR = 1.3f, OFF_FLOOR_AT_CAP = 2.5f, IN_FLOOR = .6f, MAX_STEP = 2.9f, ONE_PUSH_DEGREES = 25;
-
-    private static boolean sways(Case c) { return !Set.of("wolf-test", "redmob-test", "yellowmob-test").contains(c.map()); }
 
     /** A body of the case in a room whose only floors are the hero's, far away, and what {@code floors} adds round the body's box; it falls onto them and lies. */
     private RemainsEnemy<?> bodyOn(Case c, Level level, boolean right, java.util.function.Consumer<Rectangle> floors) {
@@ -694,7 +688,7 @@ class RemainsTest {
 
     /** The fault of the review: a body leaning towards the pit it hangs over stayed up on the corner that had nothing under it, up to 12 px in the air. */
     @Test void aBodyOverAnEdgeRollsOnThePartItsFloorHolds() throws ReflectiveOperationException {
-        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue()))
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (entry.getValue().rocks())
             for (boolean right : new boolean[]{true, false}) for (boolean pitRight : new boolean[]{true, false}) for (float held = 1; held <= 25; held += 4) {
                 Case c = entry.getValue();
                 Level level = harness.roomOf(c.map(), 0);
@@ -712,7 +706,7 @@ class RemainsTest {
 
     /** On a one-way platform narrower than the body, and on one in two pieces that join. */
     @Test void aBodyOnANarrowPlatformRollsOnIt() throws ReflectiveOperationException {
-        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue()))
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (entry.getValue().rocks())
             for (boolean right : new boolean[]{true, false}) for (float at = -4; at <= 20; at += 6) {
                 Case c = entry.getValue();
                 Level level = harness.roomOf(c.map(), 0);
@@ -729,7 +723,7 @@ class RemainsTest {
 
     /** On a lift, up and down, and on one that slides away under it: the edge is the lift's own, where it is now. */
     @Test void aBodyOverTheEdgeOfALiftRollsOnIt() throws ReflectiveOperationException {
-        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue())) for (boolean vertical : new boolean[]{true, false}) {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (entry.getValue().rocks()) for (boolean vertical : new boolean[]{true, false}) {
             Case c = entry.getValue();
             Level level = harness.roomOf(c.map(), 0);
             Escalator[] lift = new Escalator[1];
@@ -748,9 +742,95 @@ class RemainsTest {
         }
     }
 
+    /** A lift stopped at the ground it docks at holds the body together with that ground, not alone. */
+    @Test void aBodyOnADockedLiftRestsOnTheGroundBesideItToo() throws ReflectiveOperationException {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (entry.getValue().rocks()) for (boolean liftRight : new boolean[]{true, false}) {
+            Case c = entry.getValue();
+            Level level = harness.roomOf(c.map(), 0);
+            Escalator[] lift = new Escalator[1];
+            RemainsEnemy<?> body = bodyOn(c, level, true, box -> {   // the lift is exactly as wide as the body's box: nothing else holds it
+                lift[0] = new Escalator(harness.assets(), box.x, LEDGE, box.width, 16, true, 2, 2, "", false);
+                level.ground.escalators.add(lift[0]);
+                level.objects.add(lift[0]);
+            });
+            Rectangle box = body.remainsInto(new Rectangle());
+            float edge = liftRight ? lift[0].getX() : lift[0].getX() + lift[0].getWidth();
+            level.ground.collisionBlocks.add(CollisionBlock.plain(liftRight ? edge - 160 : edge, LEDGE, 160, 32));
+            Bat passer = passer(level, box);
+            for (int f = 0; f < 30; f++) stepWith(level, body, passer, box.x + box.width / 2 - 8);
+            String label = entry.getKey() + " on a docked lift, " + (liftRight ? "right" : "left") + " of the ground";
+            assertNotNull(body.currentEscalator(), label + ": the lift still carries it");
+            float held = liftRight ? heldBy(body, "heldLeft") : heldBy(body, "heldRight");
+            assertTrue(liftRight ? held < edge - 1 : held > edge + 1, label + ": the ground holds it too, to " + held + " past " + edge);
+            assertRests(c, body, liftRight ? -10_000 : lift[0].getX(), liftRight ? lift[0].getX() + lift[0].getWidth() : 10_000, label);
+        }
+    }
+
+    /** Where (world x) the floor holding a body ends on one side, {@code heldLeft} or {@code heldRight}. */
+    private static float heldBy(RemainsEnemy<?> body, String side) throws ReflectiveOperationException {
+        var field = RemainsEnemy.class.getDeclaredField(side);
+        field.setAccessible(true);
+        return body.position.x + field.getFloat(body);
+    }
+
+    /** Before the game starts (the book, a healer scene) no monster with a body of its own moves or counts time; then it does. */
+    @Test void noMonsterActsBeforeTheGameStarts() throws ReflectiveOperationException {
+        var clock = BodyEnemy.class.getDeclaredField("stateClock");
+        clock.setAccessible(true);
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) {
+            Level level = harness.roomOf(entry.getValue().map(), 0);
+            if (!(entry.getValue().find().apply(level) instanceof BodyEnemy<?> monster)) continue;
+            float x = monster.position.x, y = monster.position.y, was = clock.getFloat(monster);
+            harness.notStarted = true;
+            for (int f = 0; f < 30; f++) monster.update(STEP);
+            harness.notStarted = false;
+            assertEquals(was, clock.getFloat(monster), 0f, entry.getKey() + ": no time passes");
+            assertEquals(x, monster.position.x, 0f, entry.getKey());
+            assertEquals(y, monster.position.y, 0f, entry.getKey());
+            monster.collidedWithActor(true);
+            harness.notStarted = true;
+            for (int f = 0; f < 30; f++) monster.update(STEP);
+            harness.notStarted = false;
+            assertEquals(0, clock.getFloat(monster), 0f, entry.getKey() + ": nor over its body");
+        }
+    }
+
+    /** What counts as floor under a body: a wall on the line, a lift that stands and a platform that has not dropped; a dropped one no longer does. */
+    @Test void aWallAStoppedLiftAndAStandingPlatformAreFloorADroppedPlatformIsNot() {
+        Level level = harness.roomOf("beetle-test", 0);
+        level.ground.collisionBlocks.clear();
+        level.ground.escalators.clear();
+        level.ground.fallingPlatforms.clear();
+        level.ground.collisionBlocks.add(CollisionBlock.plain(0, LEDGE, 100, 16));
+        Rectangle floor = new Rectangle();
+
+        level.ground.collisionBlocks.add(CollisionBlock.plain(100, LEDGE - 32, 16, 64));
+        assertTrue(level.ground.floorInto(LEDGE, 80, 110, floor));
+        assertEquals(116, floor.x + floor.width, 0f, "the wall standing on the line");
+        level.ground.collisionBlocks.remove(1);
+
+        level.ground.escalators.add(new Escalator(harness.assets(), 100, LEDGE, 32, 16, true, 2, 2, "", false));
+        assertTrue(level.ground.floorInto(LEDGE, 80, 110, floor));
+        assertEquals(132, floor.x + floor.width, 0f, "the stopped lift");
+        level.ground.escalators.clear();
+        level.ground.escalators.add(new Escalator(harness.assets(), 100, LEDGE, 32, 16, true, 2, 2, "", true));
+        assertTrue(level.ground.floorInto(LEDGE, 80, 110, floor));
+        assertEquals(100, floor.x + floor.width, 0f, "a lift under way is not");
+        level.ground.escalators.clear();
+
+        FallingPlatform platform = new FallingPlatform(harness.assets(), 100, LEDGE, 32, 16, o -> { }, null);
+        level.ground.fallingPlatforms.add(platform);
+        assertTrue(level.ground.floorInto(LEDGE, 80, 110, floor));
+        assertEquals(132, floor.x + floor.width, 0f, "the platform before it drops");
+        platform.restore(new FallingPlatform.Snapshot(100, LEDGE, true, 0f, 1f, true, 0f, false));
+        assertTrue(platform.hasDropped());
+        assertTrue(level.ground.floorInto(LEDGE, 80, 110, floor));
+        assertEquals(100, floor.x + floor.width, 0f, "a dropped platform is not, though still at the line");
+    }
+
     /** A floor that shrank under a lying body (a lift that left, a platform that broke off) counts at the next push. */
     @Test void aPushLooksAtTheFloorAnew() throws ReflectiveOperationException {
-        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue())) {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (entry.getValue().rocks()) {
             Case c = entry.getValue();
             Level level = harness.roomOf(c.map(), 0);
             RemainsEnemy<?> body = bodyOn(c, level, true, box -> level.ground.collisionBlocks.add(CollisionBlock.plain(box.x - 80, LEDGE, 200, 32)));
@@ -783,7 +863,7 @@ class RemainsTest {
     @Test void aSwayingBodyOverAnEdgeNeverJumps() throws ReflectiveOperationException {
         var swingField = RemainsEnemy.class.getDeclaredField("swing");
         swingField.setAccessible(true);
-        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue()))
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (entry.getValue().rocks())
             for (boolean right : new boolean[]{true, false}) for (float held = 1; held <= 25; held += 2) for (float push : new float[]{1, -1}) for (float falls : new float[]{0, 6, 24}) {
                 Case c = entry.getValue();
                 Level level = harness.roomOf(c.map(), 0);
@@ -814,7 +894,7 @@ class RemainsTest {
         var m = log.lastPlace;
         // The pivot p (frame px) goes to its own x: solve from the mirrored or plain turn about (p, floor).
         float side = Math.signum(m.m00), floor = body.floorY() - body.position.y;
-        float middle = body instanceof Bat ? 8 : pivot(body);
+        float middle = pivot(body);
         float y = m.m10 * middle + m.m11 * floor + m.m12;
         assertEquals(Math.cos(a), m.m00 * side, .001, c.map());
         return body.floorY() - y;
@@ -830,7 +910,7 @@ class RemainsTest {
 
     /** A monster's every arrival pushes the body again, and neither the hero nor a monster hides the other's (the review's faults 16 and 29). */
     @Test void theHeroAndMonstersPushABodyApartAndAtEveryArrival() {
-        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (sways(entry.getValue())) {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (entry.getValue().rocks()) {
             Case c = entry.getValue();
             Level level = harness.roomOf(c.map(), 0);
             RemainsEnemy<?> body = (RemainsEnemy<?>) body(c, level);
@@ -876,12 +956,12 @@ class RemainsTest {
     }
 
     @Test void aFlyingBatRocksABodyItPasses() {
-        Level level = harness.roomOf("bat-test", 0);
-        Bat lying = first(level, Bat.class);
+        Level level = harness.roomOf("beetle-test", 0);
+        Beetle lying = (Beetle) beetle(level);
         lying.collidedWithActor(true);
         level.player.position.set(32, level.player.position.y);
         frames(level, SETTLE_FRAMES);
-        Bat flying = new Bat(harness.assets(), harness.game(), lying.position.x - 48, lying.position.y, 16, 16, false, 0, 6);
+        Bat flying = new Bat(harness.assets(), harness.game(), lying.position.x - 48, lying.floorY() - 16, 16, 16, false, 0, 6);
         flying.setPlayer(level.player);
         flying.setRoom(level.ground, level.fx);
         level.objects.add(flying);

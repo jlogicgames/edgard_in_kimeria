@@ -216,7 +216,7 @@ public final class SavedProgress {
     public void setFireTaleTold(boolean told) { put(Settings.KEY_FIRE_TALE_TOLD, told); }
 
     /**
-     * Whether the book's spread at {@code seam} (#776, D192, D292) was shown in this run; a malformed value counts as told. An absent
+     * Whether the book's spread at {@code seam} (#776, D192, D293) was shown in this run; a malformed value counts as told. An absent
      * key is a save from before the spread: the guardian's counts as told (D192); a later one only when the saved run is already past its
      * seam, so a run still before it hears it.
      */

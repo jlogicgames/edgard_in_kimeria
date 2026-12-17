@@ -2,19 +2,15 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.TrapWarnings;
-import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.EscalatorStretch;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
+import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,94 +18,20 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The four rooms of forest-1 that a blind runner passed too often (#946, {@link BlindRunnerTest}) still have an honest route: a scripted
  * hero who looks before he acts passes each of them with no charge, whenever he sets off, with and without the longer-warnings assist.
- * He stands at the entrance for 0 to {@link #STARTS} frames first; a start on which the script is caught is a start on which he waits for the
+ * He stands at the entrance for 0 to {@link #WAIT_STARTS} frames first; a start on which the script is caught is a start on which he waits for the
  * next good one, and that wait counts. World Y grows downward: the floor top is y 304. Scripted measurements, not playtests.
  */
-class Forest1PitRoomsTest {
+class Forest1PitRoomsTest extends RouteHero {
     private static final float DEADFALL_ROOM_X = RoomEdge.x("forest-1", "forest-1-deadfall");
-    private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f;
-    /** Frames of waiting at the entrance that are tried: longer than one cycle of the escalator (7.7 s) and of the mobs' rhythms. */
-    private static final int STARTS = 720;
-    private static final int RUN_FRAMES = 60 * 30;
+    private static final float FLOOR = 304;
     /** The slowest start of each room, pinned within 0.1 s. */
     private static final float SLOWEST_MOB_S = 8.98f, SLOWEST_DEADFALL_S = 8.65f, SLOWEST_ESCALATORS_S = 10.53f, SLOWEST_SPIDER_S = 14.25f, SLOWEST_SPIDER_ASSIST_S = 14.92f;
 
-    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
-
-    @BeforeEach void setUp() { h.setUp(); }
-    @AfterEach void tearDown() { h.restoreGlobals(); }
-
-    /** What the hero presses in a frame: the keys go into {@code h.held} and {@code h.pressed}. */
-    private interface Hero { void act(Level level, Rectangle body); }
-
-    private void setLonger(boolean longer) {
-        try {
-            var field = TrapWarnings.class.getDeclaredField("longer");
-            field.setAccessible(true);
-            field.setBoolean(h.game().trapWarnings(), longer);
-        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
-    }
-
-    /** Frames from setting off to the exit after {@code delay} frames at the entrance, or -1 for a death or a stuck hero. */
-    private int run(Level level, int delay, java.util.function.Function<Level, Hero> hero) {
-        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-        h.held.clear(); h.pressed.clear();
-        for (int f = 0; f < delay; f++) { level.update(STEP); if (level.player.isGotHit()) return -1; }
-        Hero script = hero.apply(level);
-        for (int f = 1; f <= RUN_FRAMES; f++) {
-            h.held.clear(); h.pressed.clear();
-            script.act(level, level.player.hitboxBounds());
-            level.update(STEP);
-            if (level.player.isGotHit()) return -1;
-            if (level.atRoomExit()) return f;
-        }
-        return -1;
-    }
-
-    /** Runs every start, normally and with the assist: the slowest time, its wait for a good start included, is pinned. */
-    private void everyStart(String room, float slowest, float slowestLonger, int minimumGoodStarts, java.util.function.Function<Level, Hero> hero) {
-        for (boolean longer : new boolean[]{false, true}) {
-            setLonger(longer);
-            Level level = h.room("forest-1", room);
-            level.rangedStock.restore(0);
-            int[] frames = new int[STARTS];
-            int good = 0, next = -1, worst = 0;
-            for (int d = 0; d < STARTS; d++) { frames[d] = run(level, d, hero); if (frames[d] > 0) good++; }
-            for (int d = STARTS - 1; d >= 0; d--) {
-                if (frames[d] > 0) next = d;
-                if (next >= 0) worst = Math.max(worst, next - d + frames[next]);
-            }
-            System.out.printf(java.util.Locale.ROOT, "PITROOM %s: first %.2f s, slowest %.2f s, %d of %d starts at once (longer=%s)%n",
-                room, frames[0] * STEP, worst * STEP, good, STARTS, longer);
-            assertTrue(good >= minimumGoodStarts, room + ": " + good + " of " + STARTS + " starts pass at once, longer=" + longer);
-            assertEquals(longer ? slowestLonger : slowest, worst * STEP, PIN_MARGIN, room + ": the slowest start, longer=" + longer);
-            assertTrue(worst * STEP <= LIMIT_SECONDS, room + ": the slowest start keeps to 20 s");
-        }
-        setLonger(false);
-    }
-
-    private void walk(boolean right) { h.held.add(right ? Input.Keys.D : Input.Keys.A); }
-    private void jump() { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); }
-    private static float right(Rectangle body) { return body.x + body.width; }
-    private static float feet(Rectangle body) { return body.y + body.height; }
-
-    /** One fresh press of the sword at a live monster just ahead of the grounded hero. */
-    private final class Sword {
-        private boolean swinging;
-        void answer(Level level, Rectangle me) {
-            boolean ahead = false;
-            for (var o : level.objects) if (o instanceof Enemy<?> e && !e.isDefeated()) {
-                Rectangle b = e.hitboxBounds();
-                if (level.player.isOnGround() && b.x >= me.x && b.x - right(me) < 18 && b.y < feet(me) && b.y + b.height > me.y) ahead = true;
-            }
-            if (ahead && !swinging) h.pressed.add(Input.Keys.K);
-            swinging = ahead;
-        }
-    }
+    Forest1PitRoomsTest() { super("forest-1", WAIT_RUN_FRAMES); }
 
     /** Walks right, jumping once from each of {@code takeOffs} (the body's right edge, rising), and swings at what he meets. */
     private Hero walker(float... takeOffs) {
-        Sword sword = new Sword();
+        Sword sword = new Sword(true);
         int[] next = {0};
         return (level, me) -> {
             walk(true);
@@ -123,7 +45,7 @@ class Forest1PitRoomsTest {
      * shelves: the floor to the first shelf (body centre x 9900 on), the first to the second (x 9996 on) and from the second out to the far floor (x 10070 on).
      */
     private Hero deadfallWalker() {
-        Sword sword = new Sword();
+        Sword sword = new Sword(true);
         float[] takeOffs = {DEADFALL_ROOM_X + 102, DEADFALL_ROOM_X + 358, DEADFALL_ROOM_X + 488};
         int[] next = {0};
         return (level, me) -> {
@@ -144,7 +66,7 @@ class Forest1PitRoomsTest {
     // -- forest-1-mob (#973: room x 0 at Forest1MobTest.ROOM_X): the log, pit one (512-560), pit two (736-800), the ledge (864-912), the stump (1008) --
 
     @Sweep
-    @Test void theMobRoomIsPassedFromEveryStart() { everyStart("forest-1-mob", SLOWEST_MOB_S, SLOWEST_MOB_S, 690, level -> walker(Forest1MobTest.ROOM_X + 171, Forest1MobTest.ROOM_X + 471, Forest1MobTest.ROOM_X + 715, Forest1MobTest.ROOM_X + 834, Forest1MobTest.ROOM_X + 975)); }
+    @Test void theMobRoomIsPassedFromEveryStart() { everyStartWaiting("forest-1-mob", level -> walker(Forest1MobTest.ROOM_X + 171, Forest1MobTest.ROOM_X + 471, Forest1MobTest.ROOM_X + 715, Forest1MobTest.ROOM_X + 834, Forest1MobTest.ROOM_X + 975), SLOWEST_MOB_S, SLOWEST_MOB_S, 690); }
 
     /** Pit one has a take-off strip (the mob's floor) and a landing strip of flat floor before pit two: both are at least 60 px. */
     @Test void theMobRoomsPitLeavesATakeOffStripOfAtLeastSixtyPixels() {
@@ -160,7 +82,7 @@ class Forest1PitRoomsTest {
     // -- forest-1-deadfall (x 9312-10416): the vine, the pit (x 9680-9728), the stump (9824), the shelves over the 256 px pit (9936-10192), the stone, the mob --
 
     @Sweep
-    @Test void theDeadfallRoomIsPassedFromEveryStart() { everyStart("forest-1-deadfall", SLOWEST_DEADFALL_S, SLOWEST_DEADFALL_S, 660, level -> deadfallWalker()); }
+    @Test void theDeadfallRoomIsPassedFromEveryStart() { everyStartWaiting("forest-1-deadfall", level -> deadfallWalker(), SLOWEST_DEADFALL_S, SLOWEST_DEADFALL_S, 660); }
 
     // -- forest-1-escalators (#973: room x 0 at EscalatorStretch.ROOM_X): the lever, the step block, then the three ledges, the RedMob and the stump --
 
@@ -174,7 +96,7 @@ class Forest1PitRoomsTest {
         float shut = wall.getY(), x0 = EscalatorStretch.ROOM_X;
         boolean[] pulled = {false};
         int[] next = {2};
-        Sword sword = new Sword();
+        Sword sword = new Sword(true);
         return (level, me) -> {
             Player p = level.player;
             boolean open = wall.getY() != shut, ground = p.isOnGround(), up = false;
@@ -198,7 +120,7 @@ class Forest1PitRoomsTest {
     }
 
     @Sweep
-    @Test void theEscalatorRoomIsPassedFromEveryStart() { everyStart("forest-1-escalators", SLOWEST_ESCALATORS_S, SLOWEST_ESCALATORS_S, STARTS, this::escalatorHero); }
+    @Test void theEscalatorRoomIsPassedFromEveryStart() { everyStartWaiting("forest-1-escalators", this::escalatorHero, SLOWEST_ESCALATORS_S, SLOWEST_ESCALATORS_S, WAIT_STARTS); }
 
     // -- forest-1-spider: the spider, the snail, the stone with the rock behind it (x 16000-16032), the tuft, then (#973) the third pit, a second rock and a second tuft --
 
@@ -208,7 +130,7 @@ class Forest1PitRoomsTest {
         Snail n = Forest1SpiderTest.snail(start);
         int[] back = {-1};
         boolean[] committed = {false}, swung = {false};
-        Sword sword = new Sword();
+        Sword sword = new Sword(true);
         return (level, me) -> {
             if (!s.isDefeated()) {
                 boolean acts = s.state() == Spider.State.WINDUP || s.state() == Spider.State.LEAP || s.state() == Spider.State.BITE;
@@ -227,6 +149,6 @@ class Forest1PitRoomsTest {
     }
 
     @Sweep
-    @Test void theSpiderRoomIsPassedFromEveryStart() { everyStart("forest-1-spider", SLOWEST_SPIDER_S, SLOWEST_SPIDER_ASSIST_S, 690, this::spiderHero); }
+    @Test void theSpiderRoomIsPassedFromEveryStart() { everyStartWaiting("forest-1-spider", this::spiderHero, SLOWEST_SPIDER_S, SLOWEST_SPIDER_ASSIST_S, 690); }
 
 }

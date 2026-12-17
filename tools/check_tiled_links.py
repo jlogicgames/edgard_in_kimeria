@@ -1179,7 +1179,7 @@ def swarm_problems(o, collisions, spawn, room, standing, view):
     return [] if under or over else [f'leaves no way past open for {SWARM_MIN_OPEN} s of a cycle']
 
 
-HEDGEHOG_SPAN_SLACK = 1.0  # Hedgehog.SPAN_SLACK: floor blocks that meet within this are one floor
+HEDGEHOG_SPAN_SLACK = 1.0  # Enemy.FLOOR_SLACK: floor blocks that meet within this are one floor
 
 
 def hedgehog_problems(o, collisions, room, standing):
@@ -1214,6 +1214,18 @@ def hedgehog_problems(o, collisions, room, standing):
         if name != 'exit' and area[0] < right + c['HEAR_RANGE'] and area[0] + area[2] > left - c['HEAR_RANGE']:
             return [f"has the room {name} within hearing, {int(c['HEAR_RANGE'])} px, of its range"]
     return []
+
+
+def walking_mob_problems(o, collisions):
+    """Mirror of WalkingMob.problem (#977), for the red and the yellow mob: some floor under the feet where it starts."""
+    java = ENEMY_JAVA / 'WalkingMob.java'
+    left, top, width, height = (java_constant(java, n) for n in ('BODY_X', 'BODY_Y', 'BODY_WIDTH', 'BODY_HEIGHT'))
+    x, y, _, _ = box(o)
+    left, feet = x + left, y + top + height
+    for fx, fy, fw, _ in (box(b) for b in collisions if kind(b) != 'QuickSand'):   # RoomMap.floors: a one-way platform is a floor
+        if abs(fy - feet) < 1.0 and fx < left + width and fx + fw > left:
+            return []
+    return ['has no floor under its feet where it starts']
 
 
 def thorn_room(root, o):
@@ -1322,6 +1334,8 @@ def check_map(path):
     for o in (o for o in spawn if kind(o) == 'MosquitoSwarm'):
         errors.extend(f"MosquitoSwarm {describe(o)} {e}" for e in
                       swarm_problems(o, collisions, spawn, thorn_room(root, o), standing_places(root, spawn, o), view_height()))
+    for o in (o for o in spawn if kind(o) in ('RedMob', 'YellowMob')):
+        errors.extend(f"{kind(o)} {describe(o)} {e}" for e in walking_mob_problems(o, collisions))
     for o in (o for o in spawn if kind(o) == 'Hedgehog'):
         errors.extend(f"Hedgehog {describe(o)} {e}" for e in
                       hedgehog_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o)))
@@ -2479,7 +2493,8 @@ def standing_problem(body, room, solids, floors, doors):
 
 def check_standing_places(groups):
     """#1010: where the game puts the hero (RoomStart, DecoyStart) his body lies in the room, in no solid and no door, with his feet on the top of a block or a
-    one-way platform; in a door (RoomExit, ReturnPortal) he can stand on some floor. Mirrors StandingPlacesTest."""
+    one-way platform; in a door (RoomExit, ReturnPortal) he can stand on some floor. A lift or a falling platform is no floor here: on a return the room is as he
+    left it, the lift moved, the platform gone. Mirrors StandingPlacesTest."""
     markers = groups.get('Rooms', [])
     owner = next((m for m in markers if kind(m) in ROOM_KINDS), None)
     if owner is None:

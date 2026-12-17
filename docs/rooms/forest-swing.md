@@ -25,6 +25,6 @@
 | Status | new, [#952](https://github.com/jlogicgames/edgard_in_kimeria/issues/952) (draft card approved by the author 2026-12-11; built, measured with a scripted hero). Deviations from the draft: the hive hangs from a snag, because a whole trunk there crosses the moon and fails the decor contrast; the floor after the islet is 128 px shorter, for a short finish. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). Two trees (D162). |
 | Decisions | D72, D90, D105, D167 |
 
-- `Room` (id 6448, `leaves` 10), `RoomStart` (id 6449) (8, 256), `RoomExit` (id 6450) x 800-816, y 256-304.
+- `Room` (id 6448), `RoomStart` (id 6449) (8, 256), `RoomExit` (id 6450) x 800-816, y 256-304.
 - Floors x 0-224, 512-576 (the islet) and 624-832, all at y 304, with the start terrace stepping down 48 px in three 16 px steps (D272; `RoomStart` y 208): x 16-48 at y 256, x 48-112 at y 272 and x 112-176 at y 288, so the last step comes down 48 px short of where the running platform is boarded over the pit (the review of #974: it stood alone at x 16-112 before, D220); the vine's rock (id 6438) x 368-432, y 0-192.
 - `Escalator` (id 6439) x 240, y 272, 64 px wide, `offPos` 6 (its left edge runs to x 432); `ThornVine` (id 6440) x 394, y 204, `amplitude` 50, `period` 3.85, `phase` 3.44, `tether` 12; `HangingHive` (id 6441) x 544, y 150, `period` 3.85, `phase` 3.68, `curtain` 1.6; `ThornRoot` (id 6442) x 712, `zone` 88.

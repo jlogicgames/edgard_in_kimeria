@@ -1312,7 +1312,7 @@ class FlowersDecorLinksTest(unittest.TestCase):
         errors = self.run_map(self.flowers() + root(930))  # area 866..1010: 42 px away
         self.assertTrue(any('within 48 px of the lethal area of ThornRoot' in e for e in errors), errors)
         # a patrolling monster counts along its whole patrol (offNeg tiles to the left)
-        mob = lambda x, neg: self.trap('RedMob', x, y=272, w=48, h=32, extra=f'<property name="offNeg" value="{neg}"/>')
+        mob = lambda x, neg: self.trap('RedMob', x, y=288, w=48, h=32, extra=f'<property name="offNeg" value="{neg}"/>')
         self.assertTrue(any('RedMob' in e for e in self.run_map(self.flowers() + mob(900, 3))))   # patrol 852..948: 28 px away
         self.assertEqual([], [e for e in self.run_map(self.flowers() + mob(960, 0)) if 'RedMob' in e])  # at rest 960: 136 px away, clear of a jump too
         # a falling trap counts by its drop zone
@@ -2142,6 +2142,12 @@ class StandingPlacesTest(unittest.TestCase):
         sand = self.BLOCKS.replace('<object id="3" x="0"', '<object id="3" type="QuickSand" x="0"')
         self.assertTrue(any('no floor under its feet' in e for e in self.problems(blocks=sand)))
 
+    def test_a_lift_or_a_falling_platform_is_no_floor_for_a_start(self):
+        for carrier in ('Escalator', 'BossLift', 'FallingPlatform'):
+            spawn = f'<object id="20" type="{carrier}" x="400" y="200" width="32" height="16"/>'
+            self.one('no floor under its feet', start=(392, 152), spawn=spawn)
+            self.one('no floor under its feet', back=(392, 152), spawn=spawn)
+
     def test_a_start_in_a_door_fails(self):
         self.one('stands in the RoomExit', back=(866, 256))
         self.assertEqual([], self.problems(back=(865, 256)))
@@ -2306,6 +2312,35 @@ class HeroBodyTest(unittest.TestCase):
         self.assertEqual([('entrance', (117.0, 220.0, 14.0, 28.0))], places)
         x, y, w, h = places[0][1]
         self.assertEqual(248.0, y + h, 'the body stands on the box bottom, the floor line (world Y grows down)')
+
+
+class WalkingMobProblemsTest(unittest.TestCase):
+    """walking_mob_problems mirrors WalkingMob.problem (#977): the body x + 6 to x + 26, its feet 32 px under the object's y."""
+    FLOOR = '<object x="752" y="304" width="128" height="64"/>'
+    FAR = '<object x="928" y="304" width="64" height="64"/>'
+
+    def problems(self, x, y=272, *solids):
+        mob = ET.fromstring(f'<object type="RedMob" x="{x}" y="{y}" width="48" height="32"/>')
+        return links.walking_mob_problems(mob, [ET.fromstring(s) for s in solids or (self.FLOOR, self.FAR)])
+
+    def test_a_mob_over_a_pit_is_refused(self):
+        self.assertEqual(['has no floor under its feet where it starts'], self.problems(880))   # the mob of forest-thicket, 886..906 over 880..928
+
+    def test_a_mob_on_its_floor_or_half_over_an_edge_stands(self):
+        for x in (848, 864, 873, 903):   # whole, half, its last pixel on the near floor, its first on the far one
+            self.assertEqual([], self.problems(x), x)
+        self.assertNotEqual([], self.problems(874))
+        self.assertNotEqual([], self.problems(902))
+
+    def test_the_floor_is_the_one_its_feet_are_on(self):
+        self.assertNotEqual([], self.problems(800, 256), 'in the air over its floor')
+        self.assertEqual([], self.problems(800, 272, '<object type="Platform" x="752" y="304" width="128" height="16"/>'))
+        self.assertNotEqual([], self.problems(800, 272, '<object type="QuickSand" x="752" y="304" width="128" height="16"/>'))
+
+    def test_a_map_with_one_fails_the_whole_check(self):
+        errors = check(f'<map><objectgroup name="Collisions">{self.FLOOR}</objectgroup><objectgroup name="SpawnPoints">'
+                       '<object id="7" type="YellowMob" x="880" y="272" width="48" height="32"/></objectgroup></map>')
+        self.assertTrue(any('YellowMob' in e and 'no floor under its feet' in e for e in errors))
 
 
 class HedgehogProblemsTest(unittest.TestCase):

@@ -3,7 +3,7 @@ package com.jlogicsoftware.kimeria;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 
 /**
- * The level seams with no healer scene, each with one spread of the book (#776, D192, D292), in the order of the story: the level whose
+ * The level seams with no healer scene, each with one spread of the book (#776, D192, D293), in the order of the story: the level whose
  * exit opens it, its entry in {@link TaleSpreads} and the key of its "told" flag ({@link SavedProgress#chapterTold}).
  */
 public enum ChapterSeam {

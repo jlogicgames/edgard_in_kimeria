@@ -62,7 +62,7 @@ class KimeriaGameRoomSaveTest {
     @BeforeEach void setUp() throws Exception {
         harness.setUp();
         boot();
-        // The later seams' spreads are read already (D292): these tests walk the exits to check room saves, not the story (CampaignFlowTest).
+        // The later seams' spreads are read already (D293): these tests walk the exits to check room saves, not the story (CampaignFlowTest).
         progress.setChapterTold(ChapterSeam.WOLVES, true);
         progress.setChapterTold(ChapterSeam.OWLS, true);
     }

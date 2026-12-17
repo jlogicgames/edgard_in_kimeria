@@ -238,7 +238,7 @@ class SavedProgressTest {
         assertEquals(before | chapter, new SavedProgress(preferences(), 3).taleMask(), "the chapter's bit is kept");
         assertEquals(TaleSpreads.ALL_PAGES, TaleSpreads.pagesOf(before | chapter | TaleSpreads.PAGES_MASK), "a chapter bit is no page");
         int last = TaleSpreads.bit(TaleSpreads.OWLS_CHAPTER);
-        assertEquals(1 << 10, last, "the wolves are bit 9, the owls bit 10 (D292)");
+        assertEquals(1 << 10, last, "the wolves are bit 9, the owls bit 10 (D293)");
         prefs.putInteger(Settings.KEY_TALE_UNLOCKED, last << 1 | chapter);
         assertEquals(chapter, new SavedProgress(prefs, 3).taleMask(), "the bit after the last entry (a later build's chapter) is dropped");
         prefs.putInteger(Settings.KEY_PAGES_READ, -1);
@@ -261,7 +261,7 @@ class SavedProgressTest {
         assertTrue(new SavedProgress(preferences(), 3).chapterTold(ChapterSeam.FOREST), "cleared: absent counts as told until a New Game writes false");
     }
 
-    /** D292: a save without the key of a later spread is told only past its seam, by the saved level or by the levels the run remembers leaving. */
+    /** D293: a save without the key of a later spread is told only past its seam, by the saved level or by the levels the run remembers leaving. */
     @Test
     void aMissingKeyOfALaterSpreadIsReadOffWhereTheRunIs() {
         for (int saved = 0; saved < 5; saved++) {

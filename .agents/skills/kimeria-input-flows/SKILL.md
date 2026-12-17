@@ -43,7 +43,7 @@ a consumer. A menu mapping and a gameplay mapping may intentionally differ.
   (latched like Action); the touch stick counts as an interaction only past about 60 degrees
   (`TouchControls.interactUpHeld()`), climbing keeps the plain hold. A press spent on an interaction
   does not climb until the key is released and pressed again; at a ladder top Down descends (the
-  ladder wins over put-down). Hand-operated objects stay 32 px from ladder zones (`Level`,
+  ladder wins over put-down). Hand-operated objects stay 32 px from ladder zones (`RoomChecks`,
   `check_tiled_links.py`).
   On a ladder a stick lets go only within 30 degrees of horizontal (D179, `GameplayInput.pointsSideways`, each device's
   `sideways()`); side keys and the D-pad let go as before.

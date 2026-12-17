@@ -40,7 +40,7 @@ by a two-column table. Keys, in this order:
 
 | Key | Required | Value |
 | --- | --- | --- |
-| Level | yes | map name, play order, room index |
+| Level | yes | level name, play order, room index |
 | Role | yes | one of `lesson`, `variation`, `combination`, `challenge`, `approach`, `reward`, `rest`, `boss` |
 | Purpose | yes | one sentence: what the player learns or proves here |
 | Introduces | one of these three | element ids met here for the first time, comma-separated, or `-` |
@@ -66,6 +66,10 @@ by a two-column table. Keys, in this order:
 | Decisions | no | the D-numbers the room implements |
 | Side of | no | **Approved in outline by the author, 2026-12-05 ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), [#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)).** `<long room id>`: this room is the one-screen side room that the `DecoyPortal` of that long room leads to; it is not in the linear room list. It exempts this card, and only this card, from D72 and D105 (below). The long room keeps both |
 
+**What a card does not repeat.** The `leaves` property of the `Room` marker (how many leaves fall in the room, 100 where a map sets it) is read off the map,
+never written on a card. The `Level` row counts "room N of M" over the rooms of the level's `.level` list: a cave is a side room and is not counted, the
+boss's room is a line of that list and is counted.
+
 **Room x.** Every x on a card is room x: counted from the room's left edge (the x of its `Room` marker, which `RoomEdge.x(map, room)` reports in tests), so a card does not change when the room moves on the map or its level is converted to one map per room (#977). `Beats`, `pocket at x N` and the x values in the notes are all room x; a first-meeting test method adds the edge itself and takes N as a literal. A note that names a room's old place on the map as history ("it lay at x 3520-4320", "moved from x 6880") keeps the map x of that time.
 
 Lesson rooms (`Role` = `lesson`) follow D33-D40 and D48 (one lesson element, plus at most one trap) instead of the
@@ -84,7 +88,7 @@ pace a learner; a late gauntlet of known monsters carries neither (the author, 2
 (`Level`, `Role`, `Purpose`, `Retry cost` and `Mastered route`, the measured escape, not a time budget: D173), every element id known, every Tiled type in the registry, and an
 element met here for the first time is still announced by the card; the card and the map agree on which rooms are side rooms (a card with `Side of` is the room a
 `DecoyPortal` leads to, `Side of` names the long room that holds it, and that room has a card); a side room never carries `Role` `lesson` or `boss`; the check is
-`RoomCardsTest.aSideRoomCardIsExemptFromNoveltyAndDensityAndNothingElse` and its two siblings, on synthetic cards, since no shipped room is a side room yet. D105 keeps binding the long rooms (the decoy is a `Rooms`-layer marker, so it is no
+`RoomCardsTest.aSideRoomCardIsExemptFromNoveltyAndDensityAndNothingElse` and its two siblings, on synthetic cards. D105 keeps binding the long rooms (the decoy is a `Rooms`-layer marker, so it is no
 element of the long room and adds no beat).
 
 ## Element registry
@@ -160,7 +164,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 
 ## Rooms in play order
 
-The room list of each level, in the order of the maps (the linear rooms in play order, then the side rooms in the order of the rooms that lead to them). Each card is the file linked here; a new room's card is added here and in `docs/rooms/`, and `RoomCardsTest` fails a room or a card the index leaves out, repeats or invents, and an order that is not the maps' (so two people meet in this list only when the order of rooms changes). The index goes when a level has its own room list ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).
+The room list of each level, in the order of its `assets/tiles/<level>.level` (the rooms in play order, then the caves in the order of the rooms that lead to them). Each card is the file linked here; a new room's card is added here and in `docs/rooms/`, and `RoomCardsTest` fails a room or a card the index leaves out, repeats or invents, and an order that is not the level list's (so two people meet in this list only when the order of rooms changes).
 
 **forest-0**
 

@@ -84,7 +84,7 @@ class TaleReaderTest {
         for (Msg message : Msg.values()) if (message.name().startsWith("CHAPTER_")) catalogued.add(message); // the chapters follow the pages in the book, not in the catalog
         assertEquals(catalogued, leaves, "every INTRO_LEAF, LORE_PAGE and CHAPTER key is in the book, once, in the order of the tale (a new leaf key must be registered)");
         assertEquals(2, TaleSpreads.PAGE_FIRST, "the opening is two spreads (#772, D186)");
-        assertEquals(TaleSpreads.PAGE_FIRST + TaleSpreads.PAGE_COUNT + 3, TaleSpreads.count(), "the opening, the six pages (#777, D199): one entry each, and the three chapters (D200, D292)");
+        assertEquals(TaleSpreads.PAGE_FIRST + TaleSpreads.PAGE_COUNT + 3, TaleSpreads.count(), "the opening, the six pages (#777, D199): one entry each, and the three chapters (D200, D293)");
         assertEquals(TaleSpreads.PAGE_FIRST + TaleSpreads.PAGE_COUNT, TaleSpreads.FOREST_CHAPTER, "the chapter is the entry right after the pages: the next bit of the saved mask");
         assertEquals(8, TaleSpreads.FOREST_CHAPTER, "the saved mask keeps its bits: opening 0 and 1, page n is bit n + 1, the chapter bit 8");
     }

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 5 of 17 (1224 px, 1.9 screens, x 0-1224: 360 px longer on the left for #975 (D271); 864 px, x 360-1224 before; where it stood in `forest-2` until D243) |
+| Level | forest-3, play order 4, room 5 of 16 (1224 px, 1.9 screens, x 0-1224: 360 px longer on the left for #975 (D271); 864 px, x 360-1224 before; where it stood in `forest-2` until D243) |
 | Role | variation |
 | Shape | flat |
 | Purpose | A hurdle row (a log, a leg-hold, a log), then the wolf on a route: jump a thorn root, jump up to a one-way ledge and watch the wolf come down its two mounds, leaping a trench and a step, notice you, sprint up, stand back and bay; step off, dodge its bite and strike it; cross the mounds, the tuft and a second thorn root in the wolf's reach (the magpie that stood over them is gone, D271). |
@@ -39,7 +39,7 @@ y 288 |@       ^                   ###  ###     ^      ^   E|
 y 304 ======================================================
 ```
 
-- `Room` (id 1044, `leaves` none), `RoomStart` (id 1045) (8, 256; 369 before #975, 376 before #719), `RoomExit` (id 1046) x 1192-1208, y 256-304, on the floor against the right wall: past the wolf's sight from its right mound.
+- `Room` (id 1044), `RoomStart` (id 1045) (8, 256; 369 before #975, 376 before #719), `RoomExit` (id 1046) x 1192-1208, y 256-304, on the floor against the right wall: past the wolf's sight from its right mound.
 - Left wall `Wall` (id 1034) x 0-16; floor (id 1035) x 0-1224, y 304-368, gapless (x 360-1224 before #975; the hurdle row of the Status row lies on the added 360 px, which the sketch above leaves out); right wall (id 1039) x 1208-1224, y 0-304.
 - Mounds (untyped solids, ids 1036, 1037) x 808-856 and 888-936, y 288-304: the trench between them is 32 px wide.
 - One-way ledge `Platform` (id 1038) x 584-648, y 240 (272 before D167): in the wolf's sight band from its lower floor, more than its lunge box above it. It ends 64 px short of the lower floor leg (x 712), so a hero stepping off lands in front of the bayed wolf (D165; D158 had it at x 632-696, y 256).

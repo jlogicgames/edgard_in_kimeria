@@ -5,7 +5,7 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
  * The tale so far (#775, D191, D200): the one ordered list of every entry of the book the player can be told, the opening's two
- * spreads, the six lore pages (#777, D199) and the three chapters of the forest (#776, D192, D292). An entry is one or two leaves (each a catalog key of the tale
+ * spreads, the six lore pages (#777, D199) and the three chapters of the forest (#776, D192, D293). An entry is one or two leaves (each a catalog key of the tale
  * voice). The book of the pause menu's reader ({@link TaleReader}) is the leaves of the entries in order, two to a spread, so it always has
  * {@link #bookSpreads} spreads of two leaves: the opening's four, then pages 1 and 2, 3 and 4, 5 and 6, each page at its fixed place whatever
  * order it was found in, then the chapters' two leaves each, in the order of the story.
@@ -38,7 +38,7 @@ public final class TaleSpreads {
      */
     public static final int PAGE_FIRST = OPENING_SPREADS, PAGE_COUNT = 6;
     /**
-     * The chapters (#776, D192, D200, D292) follow the pages, one two-leaf entry each, in the order of the story: the guardian, the wolves,
+     * The chapters (#776, D192, D200, D293) follow the pages, one two-leaf entry each, in the order of the story: the guardian, the wolves,
      * the owls. A chapter is held once the run has told it (its flag is the truth, {@code KimeriaGame.chapterBits}), never found, and
      * never an unread item: it opens by itself in the story flow.
      */

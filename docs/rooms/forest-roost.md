@@ -39,7 +39,7 @@ y 288 |  @     ^                                   E |
 y 304 ================================================
 ```
 
-- `Room` (id 425, `leaves` 10), `RoomStart` (id 426) (8, 256; 20 until the root's zone grew to 88 px, which reached the entrance body), `RoomExit` (id 427) x 704-720, y 256-304, on the floor against the right wall.
+- `Room` (id 425), `RoomStart` (id 426) (8, 256; 20 until the root's zone grew to 88 px, which reached the entrance body), `RoomExit` (id 427) x 704-720, y 256-304, on the floor against the right wall.
 - Left wall `Wall` (id 421) x 0-16; floor (id 422) x 0-736, y 304-368, gapless; right wall `Wall` (id 424) x 720-736, y 0-304.
 - One-way `Platform` ledge (id 423, no skin: it is not a branch-climb beat) x 320-384, y 240 (256 before D167).
 - `ThornRoot` (id 418) x 132, y 296 in the map (the SpawnPoints layer is drawn 16 px up: top y 280, standing on the floor line), `zone` 88 (80 with the first D166 re-tune, 64 before).

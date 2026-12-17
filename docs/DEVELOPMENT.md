@@ -142,7 +142,7 @@ second). Like Flutter, it picks the least disruptive way for each change:
 - **Hot reload, the run keeps going** — a method-body edit is swapped into the live classes;
   an edited image is re-uploaded into the same texture; an edited sound or shader is reloaded
   on its next use (a shader that does not compile is rejected and the old one keeps running);
-  an edited `.tmx`/`.tsx` rebuilds the current level with the player left where they stood
+  an edited `.tmx`, `.tsx` or `.level` of the current level rebuilds it with the player left where they stood
   (enemies and items reset).
 - **Hot restart, back to the main menu** — when the JVM cannot redefine the change: adding or
   removing a field, method, class member or **lambda**, or editing a fonts/music file. A game
@@ -198,12 +198,12 @@ Two different causes produce this same crash:
 - [x] Decor bush (#239 step 4) — cosmetic `Decor` object (`kind` = `bush`), brushes when the hero walks past; no collision; see [ART_DIRECTION.md](ART_DIRECTION.md) section 4
 - [x] Trees (#635, D162) — `Decor` trunks (`trunk`, `trunk-knot`, behind the play tiles) under big crowns hung from the room top (`crown-droop`, `crown-broad`, `crown-round`), about one per screen in the forest maps; see [ART_DIRECTION.md](ART_DIRECTION.md), "Trees and crowns"
 - [x] Hanging vine (#239 step 5) — cosmetic `HangingVine` object (no properties), sways when a falling stone lands within 160 px (off with the Screen shake option); needs a falling stone in its room (`tools/check_tiled_links.py`); see [ART_DIRECTION.md](ART_DIRECTION.md) section 4
-- [x] Honey fungus and false honey fungus (#295, D63) — Tiled types `HoneyFungus` (harmless, 16 golden `KimeriaParticleSystem` spores, no hitbox) and `FalseHoneyFungus` (lethal lime spore cloud, 1 s, hitbox = drawn 24x24; first the `trap-spores` sprite, now `SporeCloud` sparks and a ring, D152), one base class `FungusTrap` (idle, zone-triggered swell over the shared `TrapWarnings` duration, one burst, then spent; no re-arming); optional properties `zone`, `zoneLeft`, `zoneRight` (px, default 64); load-time placement rules in `RoomChecks.fungus` mirrored by `tools/check_tiled_links.py`; placed in forest-0 (x 150, 1804) and forest-2 canopy (x 1672)
+- [x] Honey fungus and false honey fungus (#295, D63) — Tiled types `HoneyFungus` (harmless, 16 golden `KimeriaParticleSystem` spores, no hitbox) and `FalseHoneyFungus` (lethal lime spore cloud, 1 s, hitbox = drawn 24x24; first the `trap-spores` sprite, now `SporeCloud` sparks and a ring, D152), one base class `FungusTrap` (idle, zone-triggered swell over the shared `TrapWarnings` duration, one burst, then spent; no re-arming); optional properties `zone`, `zoneLeft`, `zoneRight` (px, default 64); load-time placement rules in `RoomChecks.fungus` mirrored by `tools/check_tiled_links.py`; placed in `forest-0-lever` (room x 150), `forest-0-wall` (room x 380) and `forest-canopy` (room x 392)
 - [x] Escalator — patrol, carries the player (including vertically), trigger toggles it
 - [x] Directional actions (#95), one carried stone/portable torch, deliberate throwing and consumable fireballs with two authored +1 refills, capacity three, full-stock hints and a three-icon HUD; see [contract and dependencies](DIRECTIONAL_CONTROLS.md)
 - [x] Trigger → actionable wall removal and torch toggle via Up (D126; Up + Action when it shipped)
 - [x] Checkpoint → next level or ending; death in slow motion, the silver thread's pull under a death fade, then a room reset and respawn (no lives; D81; the fifth death in a room turns a page of the book instead, D217, D276)
-- [x] Torch and firefly ambience; fog only in menus and between levels (since #903 the menus lie on the book, so it is seen while a level loads); a flat per-level background colour (map property `background`, D92)
+- [x] Torch and firefly ambience; fog only in menus and between levels (since #903 the menus lie on the book, so it is seen while a level loads); a flat background colour per world (the property `background` of its `backdrop.tmx`, D92)
 - [x] Shockwave/ripple/bomb-explosion shaders (ported to GLSL, see Assets below)
 - [x] HUD, main menu, About, Options, pause menu
 - [x] Continue / New Game with overwrite confirmation and automatic saves on entering each room ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205))
@@ -398,7 +398,7 @@ a map with `xml.etree` and ask `tmx` for the maps. The Java tests do the same th
 
 ### Wind and leaf glints ([#593](https://github.com/jlogicgames/edgard_in_kimeria/issues/593))
 
-The card is [ART_DIRECTION.md](ART_DIRECTION.md#wind-in-the-crowns-d163-593) (D163). A map with the map property `wind` gets gusts.
+The card is [ART_DIRECTION.md](ART_DIRECTION.md#wind-in-the-crowns-d163-593) (D163). A world whose `backdrop.tmx` has the property `wind` gets gusts in its rooms (a cave has none).
 
 - **`world.Wind`** is the gust model: `reset(seed, left, right)` on every room start, `update(dt)` only from `Level.updateWorld`, then
   `gust`, `blowing`, `width`, `frontX(lag)`, `strength(lag)` and `intensityAt(x, lag)`. A stage passes its own `Wind.Profile`; the
@@ -418,7 +418,7 @@ The card is [ART_DIRECTION.md](ART_DIRECTION.md#wind-in-the-crowns-d163-593) (D1
 
 Package layout:
 
-- `entity.player.Player`, `entity.enemy.{Enemy,RemainsEnemy,BodyEnemy,FallenEnemy,Bat,YellowMob,RedMob}` — actors (`RemainsEnemy` is the one body machine: fall, stomp, sway, crumble, burn; on it stand `BodyEnemy` for the eight monsters with their own death pose, Beetle, Hedgehog, Snail, Spider, Wolf, Owl, Magpie and FlyingBeetle, and `FallenEnemy` for the Bat and the two mobs); `entity.Sway` — the one damped swing of the bodies and the flowers (D291)
+- `entity.player.Player`, `entity.enemy.{Enemy,RemainsEnemy,BodyEnemy,FallenEnemy,Bat,YellowMob,RedMob}` — actors (`RemainsEnemy` is the one body machine: fall, stomp, sway, crumble, burn; on it stand `BodyEnemy`, which also holds what the living ones share (notice, warning, patrol, the check of their range), for the eight monsters with their own death pose, Beetle, Hedgehog, Snail, Spider, Wolf, Owl, Magpie and FlyingBeetle, and `FallenEnemy` for the Bat and the two mobs); `entity.Sway` — the one damped swing of the bodies and the flowers (D291)
 - `entity.items.*`, `entity.environment.*`, `entity.objects.*` — level objects
 - `physics.{GravityBody,CollideBody,CollisionUtils}` — gravity and AABB collision (which face a body leaves a solid block by: [D10](DECISIONS.md))
 - `effects.*` — particle/shader effects
@@ -470,7 +470,7 @@ parts that shape the code:
 - **Saved progress** lives in the same libGDX `Preferences` file as settings
   (`Settings.PREFS_NAME`), under `Settings.KEY_NEXT_LEVEL`, managed by `SavedProgress` (a save whose `level-order` is not `Settings.LEVEL_ORDER` is no save, D286): the level to play, the room last entered with what is secured there
   (`RoomSave` under `Settings.KEY_ROOM_SAVE`, written by `KimeriaGame.saveRoom` at every room entry, [D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)), plus the told spreads of the tale as a bitmask over `ui.TaleSpreads` under `Settings.KEY_TALE_UNLOCKED`
-  (#775, D191; written in the same flush by `save(index, taleMask)`, cleared with the run, a legacy save shows the opening), and no death count (the child's page counts deaths per room in memory, D276; `Settings.KEY_RUN_DEATHS` is a legacy key that a New Game's clear removes). The lore pages the run holds (#777, D199) are the bits of that mask for the six page entries (`TaleSpreads.PAGES_MASK`); the reader ("Tale so far") draws the whole book from that mask, eight spreads of two leaves, a leaf whose bit is not set as a torn-out leaf ([D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199); the save format is unchanged and the mask keeps its bits, gaining bits 8 to 10 for the chapters of the forest seams (`ChapterSeam`, D292), each set when its seam opens and, when restoring, read off its flag (`forest-chapter-told`, `wolves-chapter-told`, `owls-chapter-told`) by `KimeriaGame.chapterBits` so a run saved before the book listed it shows it held; a later chapter registers as D200 says, [#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805)), and where it opens is session memory in `KimeriaGame.taleSpread`, never saved (the first unread page's spread, else the spread last left; reset by New Game and by a released game); the pages already read are a second key, `Settings.KEY_PAGES_READ` (`pages-read`), written in the same flush by `save(index, taleMask, pagesRead)` and cleared with the run. In play the pages are in `ArtifactInventory` (`collectPage`, `pagesMask`, `securedPagesMask`), the same provisional and kept sets as the ingredients, so a death before a checkpoint loses them (D26); a Continue restores them with `restorePages`. The save is written automatically when a level is completed (no manual save), never mid-level except for one optional key,
+  (#775, D191; written in the same flush by `save(index, taleMask)`, cleared with the run, a legacy save shows the opening), and no death count (the child's page counts deaths per room in memory, D276; `Settings.KEY_RUN_DEATHS` is a legacy key that a New Game's clear removes). The lore pages the run holds (#777, D199) are the bits of that mask for the six page entries (`TaleSpreads.PAGES_MASK`); the reader ("Tale so far") draws the whole book from that mask, eight spreads of two leaves, a leaf whose bit is not set as a torn-out leaf ([D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199); the save format is unchanged and the mask keeps its bits, gaining bits 8 to 10 for the chapters of the forest seams (`ChapterSeam`, D293), each set when its seam opens and, when restoring, read off its flag (`forest-chapter-told`, `wolves-chapter-told`, `owls-chapter-told`) by `KimeriaGame.chapterBits` so a run saved before the book listed it shows it held; a later chapter registers as D200 says, [#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805)), and where it opens is session memory in `KimeriaGame.taleSpread`, never saved (the first unread page's spread, else the spread last left; reset by New Game and by a released game); the pages already read are a second key, `Settings.KEY_PAGES_READ` (`pages-read`), written in the same flush by `save(index, taleMask, pagesRead)` and cleared with the run. In play the pages are in `ArtifactInventory` (`collectPage`, `pagesMask`, `securedPagesMask`), the same provisional and kept sets as the ingredients, so a death before a checkpoint loses them (D26); a Continue restores them with `restorePages`. The save is written automatically when a level is completed (no manual save), never mid-level except for one optional key,
   `Settings.KEY_SIDE_TRIP` (`side-trip`, `"<level index>:<side room name>"`, [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)): `SavedProgress.setSideTrip` writes it when the hero goes into a side room and `clearSideTrip` removes it when he comes out, and `save`, `clear`, Restart Level and the level load that used it remove it too; `SavedProgress.sideTrip()` returns the side room only for the saved next level, so a Continue opens that level in the long room beside the decoy, and an old save, a stale or a malformed value Continues at the level's first room as before (a side trip in the first level of a new run, or a second quit after a Continue has spent the mark, has no mark to continue from; kept as it is, accepted by the author 2026-12-06, [#860](https://github.com/jlogicgames/edgard_in_kimeria/issues/860))
   (the last level shows the ending; completing the ending deletes the run save), and read once when the main menu is built or shown. "A save exists" is a single predicate that the main
   menu uses to decide whether to show `Continue`.
@@ -572,7 +572,7 @@ prints duration, peak, RMS and spectral figures and can render waveform previews
   recipes and levels are in [SOUND_DIRECTION.md](SOUND_DIRECTION.md); `tools/test_generate_sounds.py` pins the levels (voice
   set within 3 dB of the jump's RMS, ambient sounds quieter) and checks that every effect is audible and plain PCM.
   The bomb and explosive-trap explosions have their own `explosion` (#324, awaiting the author's audition; `Bomb.explode`
-  and the `ExplosiveTrap` callback in `Level`). `main_menu.mp3` (written by the author) and
+  and `TrapCues.explosiveBlast`). `main_menu.mp3` (written by the author) and
   `intro.wav` (made by the author by hand) are the two files not synthesized.
 
 ### Known JVM / Gradle startup warnings
@@ -631,6 +631,26 @@ uncommitted edits only.
 The PostToolUse/Stop hooks also run this changed-code gate. Run
 `python3 tools/test_named_parameters.py` to verify rejection and recovery behavior.
 
+## The copy gate
+
+`./gradlew validateCopies` (`tools/check_copies.py`, part of `:core:check`, about 2 s; [D292](DECISIONS.md#d292-a-change-adds-no-copied-code-977-2026-12-16)) rejects a change that
+adds copied code to `core/src/main` and names the two places. It counts tokens that stand in a run of 50 found twice. Names are compared by their shape inside the run and
+numbers, strings and constants all look alike, so a copy with other names and numbers still counts; comments, imports, `static final` fields and rows repeated back to back do not.
+
+- **What fails:** a count over the count at the merge-base with `origin/main` (`-PcopyBase=<commit>` to compare with another), or a raised `LIMIT`.
+- **`LIMIT`:** the recorded count, on one line of the tool with the tree it was measured on. It only goes down. Two changes that each pass can add up to more on `main`; then a change
+  that adds nothing passes with a notice, and the copy is removed in a change of its own.
+- **Without `origin/main`** the count is held against `LIMIT` alone. A `--base` that cannot be read, or no common ancestor (a shallow clone cut too short), fails with exit code 2:
+  `git fetch --unshallow origin main`.
+- It is a count and not a share, so removing other code or moving a file never fails it. `python3 tools/check_copies.py --list 30` prints the count and the longest copies.
+
+When it fails, use the shared helper or base class one of the two places already has, or make one and call it from both. When they are only alike in shape and one place could not
+carry both, add the printed fingerprint to `ALLOWED` with the number of places and a reason that says what each carries.
+
+What it does not see: the same statements in another order; a copy shorter than 50 tokens (a few lines), or one changed every few tokens; a row repeated back to back; code inside a
+`static final` field (a table of lambdas); copies in tests and tools; and a change that removes as much copied code as it adds. Deleting code between two halves can join them into a
+new match, which the gate then reports.
+
 ## Levels under the browser's arithmetic
 
 TeaVM compiles a Java `float` to a JavaScript number (a double) and never rounds a result back, so a load check can pass on the desktop and refuse
@@ -663,7 +683,8 @@ as an artifact, pass or fail (the XML holds the class times for the table below)
 - **The guard**: `validateTestShards` (part of `:core:check`, run by the gates job) compiles the tests and then asks Gradle's own include
   patterns, for every N from 1 to 8, which shard each compiled test class file (nested classes too) falls in: it fails if one is in no shard or
   in two, if the compiled classes differ from the `*Test.java` sources, or if a file that does not end in `Test.java` holds test methods. It
-  warns about table rows for classes that no longer exist.
+  warns about rows of `core/test-times.txt` for classes that no longer exist, and about rows of `core/sweep-shards.txt` for classes that hold
+  no `@Sweep` method any more.
 - **Run one shard locally**: `./gradlew :core:test -PtestShard=2/4 -x :core:allocationTest` (add `-PtestForks=2` to mimic a CI runner).
   `./gradlew :core:validateTestShards` runs the guard alone.
 - **Refresh the table** when tests have moved or a new class takes more than a few seconds: run the suite on a quiet machine (or download the
@@ -671,6 +692,15 @@ as an artifact, pass or fail (the XML holds the class times for the table below)
   `./gradlew :core:test -x :core:allocationTest && python3 tools/test_times.py [DIR ...]` (default: `core/build/test-results/test`, the `test`
   task only; reports of several runs are averaged), and commit `core/test-times.txt`. `python3 tools/test_times.py --simulate 4` prints the
   load each shard gets from the table. The tool's test: `python -m unittest discover -s tools -p 'test_test_times.py'`.
+- **A new, split or renamed test class needs no entry** in `core/test-times.txt` or `core/sweep-shards.txt`, the Gradle build or CI: a class a
+  table does not list goes to a shard or slice by its name, and a row for a class that is gone is only a warning. So work on single rooms or
+  levels leaves both tables alone; whoever merges the last of several such changes refreshes both in a change of their own
+  (`test-times.txt` by the tool above, `sweep-shards.txt` by hand: simple class name and the seconds of its `:core:sweepTest` XML report).
+  Three things hold for a split class: its file name ends in `Test.java`; a `@Sweep` method is written in that file itself, not inherited from a
+  base class (the nightly slices take the files that say `@Sweep`); and the literal of a card's `Beat time` is asserted in the class the card names
+  (`RoomCardsTest` reads that file). Shared steps of the scripted hero are in `testsupport/RouteHero` (with `Watch` and `JumpRules`, the one counter of D271's jumps for those
+  routes, whose per-level options keep each card's numbers); what more than one room of a level uses is in `world/Forest3RouteHero` and
+  `world/Forest4RouteHero`.
 - **What is and is not checked**: the Python `assign` in `tools/test_times.py` repeats the Kotlin deal for `--simulate` only; nothing compares the
   two, so `--simulate` can differ from the real deal.
 - **Choosing N and the wall clock**: a shard cannot finish before its longest class. With the sweeps out of `:core:test` (D285) the
@@ -761,8 +791,8 @@ Current ceilings (`AllocationBudgetTest`; measured values are in the Javadoc of 
 | A whole menu frame (#464): `KimeriaGame.renderOverlay`, the FPS counter and `Overlay.flushText` on each screen it draws (web start, main, New Game confirmation, About (one page since #901), Options, Video, Audio, Controls, Assist, pause, loading), the cursor passing over the buttons and the selection moving every frame. The scene is a desktop build at the nominal text size with the keyboard Controls table (the touch and gamepad tables have `ControlsViewTest`); the touch controls are not part of it; the fog and fireflies are not in it (the fireflies' update is its own 8 B scenario, the fog needs a GPU shader) | 8 | 0.0 to 1.0 per screen in 3 runs (2026-11-27); the Video screen of #905, added later, 0.0 in one run (2026-12-09); before #464, 872 to 20,464 B/frame with the same scene |
 | The web loading screen (#921, D217): `LoadingScene.draw`, the cover, its title and the bevelled progress bar (20 rectangles when filled), the progress sweeping 0 to 1 and back. Not covered: the rest of `KimeriaPreloader.render` (the backend's asset-queue calls and the screen clear need a browser), which is accepted as not measured ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)) | 8 | under the ceiling (`AllocationBudgetTest.loadingScene`, 2026-12-09, D217) |
 | The video modes (#905, D214) with a palette, the CRT look and the fullest text treatment on: the scene buffer with the picture behind a menu (the book, its cover, or the fog and fireflies), `screen_effects.frag` with and without the pause glitch, and the text pass with `ui_filter.frag`, through a real `SpriteBatch` on a GL that does nothing; the palette changes every frame. The world drawn into the buffer is the level scenes' cost | 8 | 0.1, 0.1 and 0.1 in 3 isolated runs (`AllocationBudgetTest.videoModes`, 2026-12-09) |
-| Owls and magpies killed on their perch, swayed by the hero while they fall and crumbled or burnt in the air, with `RoomFx.remains`, through the real level (#1055, D291) | 8 | 0.0 (2026-12-16; headless: no sound is played) |
-| The bat, the red mob and the yellow mob alive, killed, falling, their bodies rocking or twitching, crumbling and burning, with `RoomFx.remains`, through bat-test.tmx (#478, D101) | 8 | 0.2 in 3 runs (headless: no sound is played) |
+| Owls and magpies killed on their perch, passed by the hero while they fall (soft: no sway) and crumbled or burnt in the air, with `RoomFx.remains`, through the real level (#1055, D291) | 8 | 0.0 (2026-12-16; headless: no sound is played) |
+| The bat, the red mob and the yellow mob alive, killed, falling, their soft bodies lying still, crumbling and burning, with `RoomFx.remains`, through bat-test.tmx (#478, D101) | 8 | 0.2 in 3 runs (headless: no sound is played) |
 
 The lever scenarios' 4.5 and 4.6 B are the `HashSet` that `Level.activateTrigger` creates once per lever pull, not the shake or the
 particles (those read 0.0). The room figures are the harness, entities and level code; the particle objects contribute almost nothing.
@@ -891,7 +921,7 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
   (`-PsweepShard=K/N` runs the K-th of N slices of its classes, dealt out by the measured seconds in `core/sweep-shards.txt`; N may not exceed the number of sweep classes); `:core:check` depends on it, so `./gradlew :core:check` still runs everything
   locally. [`nightly.yml`](../.github/workflows/nightly.yml) runs it on `main` at 02:17 UTC and on "Run workflow", in four parallel slices (6 min 35 s to 8 min 20 s each in run 49376873887, 2026-12-14; one slice rerun after a Maven Central 429 took 4 min 33 s);
   a failed slice turns the run red and opens, or comments on, the issue labelled `nightly-failure`. A new sweep over 5 s gets `@Sweep` on its method, and its room keeps an untagged `...PassesFromStartZero` test (the mastered route at start 0 in both settings, its seconds pinned) so a pull request still checks it. GitHub switches scheduled workflows off after 60 days without repository activity; then "Run workflow" (`workflow_dispatch`) on `nightly.yml` is the fallback, and enabling the workflow again restarts the schedule.
-  Commands: `./gradlew :core:test` (pull request path), `./gradlew :core:sweepTest` (the sweeps), `./gradlew :core:sweepTest --tests '*Forest4RoomsTest'` (one class).
+  Commands: `./gradlew :core:test` (pull request path), `./gradlew :core:sweepTest` (the sweeps), `./gradlew :core:sweepTest --tests '*Forest4*'` (the classes of one level).
 - `org.gradle.parallel=true` runs the Python gates (root project) beside `:core:test`; `allocationTest` waits for them,
   since its numbers move when the machine is busy.
 - `tools/check_skills.py` (`validateSkills`): shared skills, [their index](../.agents/skills/README.md) and the Claude

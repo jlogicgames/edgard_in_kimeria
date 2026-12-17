@@ -14,7 +14,6 @@ import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.world.RoomGround;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -121,7 +120,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     private static final float LINE_X = 3, LINE_Y = 8;
     /** The bite frame holds this long with the fangs lethal; then the recovery, flat and harmless, not scaled by the assist. */
     public static final float BITE_SECONDS = .1f, RECOVER_SECONDS = .6f;
-    private static final float FLIP_LIFT = 4, FLIP_SECONDS = .2f;
+    private static final float FLIP_LIFT = 4;
     /** The poof's middle: this far above the floor line. */
     private static final float BODY_CENTRE_ABOVE_FLOOR = 7;
     /** The pivot, in the 32x16 frame facing right: the middle of the bottom of the upturned belly. */
@@ -134,21 +133,20 @@ public class Spider extends BodyEnemy<Spider.State> {
     private static final float AT_END = .01f;
 
     static final String NOTICE_SOUND = "spider_notice", WINDUP_SOUND = "spider_windup", WINDUP_LONG_SOUND = "spider_windup_long",
-        LEAP_SOUND = "spider_leap", BITE_SOUND = "spider_bite", DEATH_SOUND = "bounce";
+        LEAP_SOUND = "spider_leap", BITE_SOUND = "spider_bite";
     /** D103: the drop, the reel back up and a thread snapping when its spider is killed. */
     static final String DROP_SOUND = "spider_drop", REEL_SOUND = "spider_reel", SNAP_SOUND = "spider_snap";
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES], wallFrames = new TextureRegion[WALL_FRAMES];
+    private final TextureRegion[] wallFrames;
     private final TextureRegion silkTile, silkTexel;
     private final Route route;
     private final Rectangle pounceScratch = new Rectangle(), fangScratch = new Rectangle(), nearScratch = new Rectangle(),
         dropScratch = new Rectangle(), selfScratch = new Rectangle();
-    private float frameClock, outOfReach, silkDue, warningTotal;
+    private float outOfReach, silkDue;
     /** The leap: from here to there, on the floor line it took off from; the fangs' x last frame (the swept bite). */
     private float leapFromX, leapToX, leapFloorY, lastFangX, lineFlown;
     private boolean stoppedBySolid;
     private float solidStop;
-    private boolean crawlFrame, bitePending;
     /**
      * One bite per leap or drop: set when the fangs reach the hero, cleared when the next strike starts. A hero the bite cannot
      * kill (the developer's invulnerability, the victory walk) is not bitten again and again, and the spider always goes on.
@@ -176,12 +174,11 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     private Spider(Assets assets, GameContext game, float x, float y, float w, float h, Route route) {
-        super(assets, game, "spider", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, SpiderFx.SPIDER_CHIPS);
+        super(assets, game, "spider", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, SpiderFx.SPIDER_CHIPS,
+            SpriteSheets.MONSTER_SPIDER, FRAMES, SpriteSheets.MONSTER_SPIDER_BODY, CORNERS);
         this.route = route;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
-        for (int i = 0; i < FRAMES; i++) frames[i] = SpriteSheets.MONSTER_SPIDER.frame(assets, i, 0);
-        for (int i = 0; i < WALL_FRAMES; i++) wallFrames[i] = SpriteSheets.MONSTER_SPIDER_WALL.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_SPIDER_BODY.frame(assets, 0, 0);
+        wallFrames = SpriteSheets.MONSTER_SPIDER_WALL.row(assets, WALL_FRAMES);
         float silkX = SILK_FRAME * FRAME_WIDTH;
         silkTile = assets.region(SpriteSheets.MONSTER_SPIDER.path(), silkX, 0, 1, Route.SILK_TILE);
         silkTexel = assets.region(SpriteSheets.MONSTER_SPIDER.path(), silkX, 0, 1, 1);
@@ -200,18 +197,14 @@ public class Spider extends BodyEnemy<Spider.State> {
         current = State.CRAWL;
     }
 
-    public float rangeNeg() { return rangeNeg; }
-    public float rangePos() { return rangePos; }
-    public State state() { return current; }
     public Route route() { return route; }
     /** The leg of its route it is on; true while it is on a wall (crawling, noticing or chasing there). */
     public int leg() { return leg; }
     public boolean onWall() { return isWallPose(); }
     public boolean headUp() { return headUp; }
-    public float warningTotal() { return warningTotal; }
     /** Seconds of the wind-up left (0 outside it): the pounce's or the drop's. */
     public float warningRemaining() {
-        return current == State.WINDUP || current == State.SET ? Math.max(0, warningTotal - stateClock) : 0;
+        return warningLeft(current == State.WINDUP || current == State.SET);
     }
     public boolean isCommitted() {
         return current == State.WINDUP || current == State.LEAP || current == State.BITE
@@ -278,32 +271,21 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     @Override protected void entered() {
-        frameClock = outOfReach = silkDue = 0;
+        outOfReach = silkDue = 0;
     }
 
     @Override
-    public void update(float dt) {
-        if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) {
-            if (snapClock >= 0) snapClock += dt;
-            updateBody(dt, current == State.DEAD);
-            return;
-        }
-        updateEnemy(dt);
-    }
+    protected void beforeFall(float dt) { if (snapClock >= 0) snapClock += dt; }
 
     @Override
     public void updateEnemy(float dt) {
-        if (bitePending) { // last frame's bite: nothing killed the spider since, so it lands
-            bitePending = false;
-            if (heroPresent()) player.collidedWithActor(false);
-        }
+        landBite();
         stateClock += dt;
         velocity.x = 0;
         heading = 0;
         switch (current) {
             case CRAWL -> crawl(dt);
-            case NOTICE -> notice();
+            case NOTICE -> { if (noticeOver(NOTICE_SECONDS)) enter(State.CHASE); }
             case CHASE -> chase(dt);
             case WINDUP -> windup(dt);
             case LEAP -> { leap(); return; } // a flight on its own arc: no gravity, no floor test until it lands
@@ -401,9 +383,8 @@ public class Spider extends BodyEnemy<Spider.State> {
 
     private void crawl(float dt) {
         if (heroPresent() && hears()) {
-            faceHero();
-            enter(State.NOTICE);
-            if (game.playSounds()) game.playSound(NOTICE_SOUND);
+            turnToHero();
+            startNotice(State.NOTICE, NOTICE_SOUND);
             return;
         }
         if (atEnd(patrolDir) && !hasNext(patrolDir)) patrolDir = -patrolDir;
@@ -412,21 +393,17 @@ public class Spider extends BodyEnemy<Spider.State> {
         else { moveDirection = du; facingRight = du > 0; }
         if (stateClock % (SKITTER_MOVE + SKITTER_STILL) >= SKITTER_MOVE) return; // the still part of the skitter
         travel(patrolDir, SKITTER_SPEED, SKITTER_SPEED, dt);
-        animateCrawl(dt, SKITTER_FRAME_SECONDS);
+        animateWalk(dt, SKITTER_FRAME_SECONDS);
     }
 
-    private void faceHero() {
+    /** On a floor it faces him, on a wall it turns its head up or down to him. */
+    private void turnToHero() {
         if (route.wall[leg]) {
             Rectangle hero = player.hitboxBoundsInto(heroScratch);
             headUp = hero.y + hero.height / 2f < centreY();
         } else {
-            facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
+            faceHero();
         }
-    }
-
-    private void notice() {
-        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
-        if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
     }
 
     private void chase(float dt) {
@@ -434,36 +411,30 @@ public class Spider extends BodyEnemy<Spider.State> {
         aim();
         int side = heroDropSide();
         if (side >= 0 && atLip(side)) { setUp(side); return; }
-        if (side >= 0) { travel(side == 0 ? -1 : 1, CLIMB_SPEED, CHASE_SPEED, dt); animateCrawl(dt, CHASE_FRAME_SECONDS); return; }
+        if (side >= 0) { travel(side == 0 ? -1 : 1, CLIMB_SPEED, CHASE_SPEED, dt); animateWalk(dt, CHASE_FRAME_SECONDS); return; }
         if (targetLeg != leg) {
             travel(targetLeg > leg ? 1 : -1, CLIMB_SPEED, CHASE_SPEED, dt);
-            animateCrawl(dt, CHASE_FRAME_SECONDS);
+            animateWalk(dt, CHASE_FRAME_SECONDS);
             return;
         }
         if (route.wall[leg]) { climbTo(dt); return; }
-        float direction = directionToPlayer(facingRight ? 1 : -1);
-        facingRight = direction > 0;
+        faceHero();
         if (inPounceBox() && commit()) return; // it commits only when its landing can put the fangs on the hero (#497)
         float dx = targetU - position.x; // the target is already inside its range: under the hero, or the range's end
         if (Math.abs(dx) < AT_END) return; // it holds there, facing the hero (D102: no overshoot, no turning back)
         float step = CHASE_SPEED * dt;
         velocity.x = Math.abs(dx) <= step ? dx / dt : Math.signum(dx) * CHASE_SPEED; // the last step lands on the target
-        animateCrawl(dt, CHASE_FRAME_SECONDS);
+        animateWalk(dt, CHASE_FRAME_SECONDS);
     }
 
     /** On a wall, to the height nearest the hero; there it waits, its head towards the hero. It never strikes from a wall. */
     private void climbTo(float dt) {
         float dy = targetU - position.y;
-        if (Math.abs(dy) < AT_END) { faceHero(); return; }
+        if (Math.abs(dy) < AT_END) { turnToHero(); return; }
         headUp = dy < 0;
         float step = (headUp ? CLIMB_SPEED : CHASE_SPEED) * dt;
         position.y += Math.abs(dy) <= step ? dy : Math.signum(dy) * step;
-        animateCrawl(dt, CHASE_FRAME_SECONDS);
-    }
-
-    private void animateCrawl(float dt, float frameSeconds) {
-        frameClock += dt;
-        while (frameClock >= frameSeconds) { frameClock -= frameSeconds; crawlFrame = !crawlFrame; }
+        animateWalk(dt, CHASE_FRAME_SECONDS);
     }
 
     private boolean inPounceBox() {
@@ -508,7 +479,7 @@ public class Spider extends BodyEnemy<Spider.State> {
         if (!reaches) return false;
         enter(State.WINDUP);
         leapToX = stoppedBySolid ? solidStop : landing; // the runtime flies to the stop the gate predicted: no leap in place
-        startWarning();
+        startWarning(TrapWarnings.BITE_WARNING_SECONDS, WINDUP_SOUND, WINDUP_LONG_SOUND);
         return true;
     }
 
@@ -546,11 +517,6 @@ public class Spider extends BodyEnemy<Spider.State> {
             if (!ground.spiderFloorAt(fangScratch.set(Math.min(column, right - 1), floor + 1, 1, 1))) return false;
         }
         return true;
-    }
-
-    private void startWarning() {
-        warningTotal = warningSeconds(TrapWarnings.BITE_WARNING_SECONDS);
-        if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.BITE_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
     }
 
     private void windup(float dt) {
@@ -621,7 +587,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     private void recover() {
         if (stateClock < RECOVER_SECONDS) return;
         if (!heroPresent()) { enter(State.CRAWL); return; }
-        facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
+        faceHero();
         enter(State.CHASE);
     }
 
@@ -657,7 +623,7 @@ public class Spider extends BodyEnemy<Spider.State> {
         enter(State.SET);
         position.set(route.threadX[side] - HANG_THREAD_X, route.anchorY[side] - DRAW_BACK);
         velocity.setZero();
-        startWarning();
+        startWarning(TrapWarnings.BITE_WARNING_SECONDS, WINDUP_SOUND, WINDUP_LONG_SOUND);
     }
 
     /** The drop's wind-up: silk glints run down the column from its fangs to the thread's end; then it lets go. */
@@ -726,26 +692,17 @@ public class Spider extends BodyEnemy<Spider.State> {
 
     // ---- answers and the body (D101) ----------------------------------------------------------------------------------
 
-    /** A fireball, a thrown stone or torch ({@code gotHit}) kills it; body contact is a stomp (it kills it too) or nothing. */
-    @Override
-    public void collidedWithActor(boolean gotHit) {
-        if (isDefeated()) return;
-        if (gotHit) { die(); return; }
-        if (!stompedByPlayer()) return; // touch is harmless: only the fangs kill (D102)
-        player.velocity.y = -BOUNCE_HEIGHT;
-        die();
-    }
-
     /**
      * Killed (by anything): it flips onto its back and stays as a body (D101); the poof follows a moment later. Killed on a wall
      * or its thread, the body is set on the open side, where it was, and falls to the floor below; a thread snaps (D103).
      */
-    private void die() {
+    @Override
+    protected void setDefeated() {
         boolean wall = isWallPose(), thread = isThreadPose();
         Rectangle was = hitboxBoundsInto(nearScratch);
         float cx = was.x + was.width / 2f, cy = was.y + was.height / 2f;
         if (thread) snap();
-        enter(State.DEAD); // killed in the air, the body falls from where it was (fall)
+        super.setDefeated(); // killed in the air, the body falls from where it was (fall)
         if (wall || thread) {
             float x = cx - BODY_X - BODY_WIDTH / 2f;
             if (wall) x = route.solidRight[leg] ? Math.min(x, route.line[leg] - BODY_X - BODY_WIDTH) : Math.max(x, route.line[leg] - BODY_X);
@@ -753,9 +710,7 @@ public class Spider extends BodyEnemy<Spider.State> {
             else x = Math.min(x, route.lipX[dropSide] - BODY_X - BODY_WIDTH);
             position.set(x, cy - BODY_Y - BODY_HEIGHT / 2f);
         }
-        startBody();
         bitePending = false;
-        if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
 
     /**
@@ -773,15 +728,10 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     @Override
-    protected void setDefeated() { die(); }
-
-    @Override
     protected void drawPoof() {
         float floor = floorY();
         fx.spider.poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
-
-    @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
 
     // ---- drawing -----------------------------------------------------------------------------------------------------
 
@@ -789,10 +739,10 @@ public class Spider extends BodyEnemy<Spider.State> {
     int frameIndex() {
         if (isWallPose()) {
             if (current == State.NOTICE && NOTICE_FRAMES[noticeStep] == TAP) return WALL_TAP;
-            return current != State.NOTICE && crawlFrame ? WALL2 : WALL1;
+            return current != State.NOTICE && walkFrame ? WALL2 : WALL1;
         }
         return switch (current) {
-            case CRAWL, CHASE -> crawlFrame ? CRAWL2 : CRAWL1;
+            case CRAWL, CHASE -> walkFrame ? CRAWL2 : CRAWL1;
             case NOTICE -> NOTICE_FRAMES[noticeStep];
             case WINDUP -> CROUCH;
             case LEAP -> LEAP_FRAME;
@@ -824,8 +774,7 @@ public class Spider extends BodyEnemy<Spider.State> {
         float dx = current == State.WINDUP ? (facingRight ? -DRAW_BACK : DRAW_BACK) : 0;
         TextureRegion frame = frames[frameIndex()];
         float x = position.x + dx, y = position.y;
-        if (facingRight) batch.draw(frame, x, y, FRAME_WIDTH, FRAME_HEIGHT);
-        else batch.draw(frame, x + SIDES * pivotX(), y, -FRAME_WIDTH, FRAME_HEIGHT);
+        drawFacing(batch, frame, x, y, FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     /** On a wall: the strip is drawn with the wall on its right; mirrored for a wall on its left, flipped for a head pointing down. */
@@ -854,7 +803,7 @@ public class Spider extends BodyEnemy<Spider.State> {
 
     /** The body's draw: the flip and the swing about the belly (the fade into the body sheet and the burn's tint are {@link BodyEnemy#renderBody}'s). */
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, PIVOT_X, FLIP_LIFT); }
 
     // ---- authoring ----------------------------------------------------------------------------------------------------
 
@@ -1033,8 +982,8 @@ public class Spider extends BodyEnemy<Spider.State> {
      */
     public static String problem(float x, float y, float w, float h, float offNeg, float offPos, List<Rectangle> floors,
                                  Rectangle room, Map<String, Rectangle> standing) {
-        if (!(w > 0) || !(h > 0)) return "needs positive bounds";
-        if (!Float.isFinite(offNeg) || !Float.isFinite(offPos) || offNeg < 0 || offPos < 0) return "needs finite, non-negative offNeg and offPos";
+        String range = rangeProblem(w, h, offNeg, offPos);
+        if (range != null) return range;
         return floorProblem(x - offNeg * TILE_SIZE, x + offPos * TILE_SIZE, y + BODY_Y + BODY_HEIGHT, floors, room, standing);
     }
 
@@ -1048,19 +997,9 @@ public class Spider extends BodyEnemy<Spider.State> {
             return "has its range leaving the room";
         float left = leftX + BODY_X, right = rightX + BODY_X + BODY_WIDTH;
         if (!gapless(floors, left, right, floor)) return "must crawl on floor without gaps under its whole range";
-        for (Map.Entry<String, Rectangle> place : standing.entrySet())
-            if (reach.overlaps(place.getValue())) return "can pounce at the room " + place.getKey() + " (its reach is " + (int) POUNCE_REACH + " px)";
+        String place = crosses(reach, standing);
+        if (place != null) return "can pounce at the room " + place + " (its reach is " + (int) POUNCE_REACH + " px)";
         return null;
-    }
-
-    /** Floor tops on {@code floor} cover {@code left}..{@code right} without a gap. */
-    private static boolean gapless(List<Rectangle> floors, float left, float right, float floor) {
-        float covered = left;
-        List<Rectangle> spans = new ArrayList<>();
-        for (Rectangle f : floors) if (Math.abs(f.y - floor) < 1f) spans.add(f);
-        spans.sort((a, b) -> Float.compare(a.x, b.x));
-        for (Rectangle f : spans) if (f.x <= covered + 1f) covered = Math.max(covered, f.x + f.width);
-        return covered >= right;
     }
 
     /**
@@ -1104,8 +1043,8 @@ public class Spider extends BodyEnemy<Spider.State> {
             if (!gapless(floors, box.x - DROP_ESCAPE_FLOOR, box.x + box.width + DROP_ESCAPE_FLOOR, r.floorBelow[side]))
                 return "needs floor under its thread and " + (int) DROP_ESCAPE_FLOOR + " px of it on each side to step out of the drop";
             for (Rectangle d : noDrop) if (d.overlaps(box)) return "drops onto a climbable or quicksand, where the hero cannot step aside";
-            for (Map.Entry<String, Rectangle> place : standing.entrySet())
-                if (box.overlaps(place.getValue())) return "can drop on the room " + place.getKey();
+            String place = crosses(box, standing);
+            if (place != null) return "can drop on the room " + place;
         }
         return null;
     }

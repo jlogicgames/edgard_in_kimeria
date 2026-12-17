@@ -240,7 +240,7 @@ class CampaignFlowTest {
         game.loadNextLevel(); // #776: the book's spread about the forest guardian comes first, with no healer
         assertEquals("INTRO", state()); assertEquals(2, get("currentLevelIndex")); assertNull(get("healer"));
         finishStory(); assertEquals("LOADING", state());
-        call("loadLevel"); // forest-2: no healer at its exit either, the wolves' spread (D292)
+        call("loadLevel"); // forest-2: no healer at its exit either, the wolves' spread (D293)
         assertEquals("forest-2", ((Level) get("level")).name);
         game.loadNextLevel();
         assertNotEquals("HEALER", state());
@@ -348,7 +348,7 @@ class CampaignFlowTest {
         }
     }
 
-    /** A save from before the two later spreads (no key): told only when the run is already past the seam (D292). */
+    /** A save from before the two later spreads (no key): told only when the run is already past the seam (D293). */
     @Test void aSaveWithoutTheNewFlagsHearsOnlyTheSeamsStillAhead() throws Exception {
         for (int saved = 2; saved <= 4; saved++) {
             HeadlessPreferences legacy = new HeadlessPreferences(new FileHandle(directory.resolve("legacy-" + saved + ".xml").toFile()));
@@ -413,7 +413,7 @@ class CampaignFlowTest {
         while (two.hasNextRoom()) call("enterNextRoom"); // to forest-verge, whose Checkpoint ends the level
         assertEquals("forest-verge", two.currentRoomName());
         game.loadNextLevel();
-        assertEquals("INTRO", state()); finishStory(); // the wolves' spread (D292)
+        assertEquals("INTRO", state()); finishStory(); // the wolves' spread (D293)
         assertEquals("LOADING", state()); assertEquals(3, get("currentLevelIndex"));
         assertEquals(3, new SavedProgress(prefs, 5).nextLevelIndex());
         call("loadLevel");
@@ -422,7 +422,7 @@ class CampaignFlowTest {
         call("beginLevelPlay");
         while (three.hasNextRoom()) call("enterNextRoom"); // to forest-brow, whose Checkpoint ends the level
         game.loadNextLevel();
-        assertEquals("INTRO", state()); finishStory(); // the owls' spread (D292)
+        assertEquals("INTRO", state()); finishStory(); // the owls' spread (D293)
         assertEquals("LOADING", state()); assertEquals(4, get("currentLevelIndex"));
         assertEquals(4, new SavedProgress(prefs, 5).nextLevelIndex());
         call("loadLevel");

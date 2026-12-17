@@ -111,7 +111,7 @@
     <property name="phase" type="float" value="2.5"/>
    </properties>
   </object>
-  <object id="7941" name="RedMob" type="RedMob" x="880" y="288" width="48" height="32">
+  <object id="7941" name="RedMob" type="RedMob" x="848" y="288" width="48" height="32">
    <properties>
     <property name="offNeg" type="float" value="1"/>
     <property name="offPos" type="float" value="1"/>

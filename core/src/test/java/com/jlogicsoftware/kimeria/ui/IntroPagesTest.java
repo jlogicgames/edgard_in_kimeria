@@ -175,7 +175,7 @@ class IntroPagesTest {
         for (String leaf : leaves(Language.ENGLISH)) assertTrue(leaf.length() <= 200, "EN at most 200 characters a leaf (TEXT_STYLE section 3): " + leaf.length());
     }
 
-    /** #776, D192, D292: each of the book's chapter spreads is one spread, two leaves, each fitting its page in every language. */
+    /** #776, D192, D293: each of the book's chapter spreads is one spread, two leaves, each fitting its page in every language. */
     @Test void theChapterSpreadIsTwoLeavesThatFitInEveryLanguageAndKeepTheTaleLimits() {
         Overlay overlay = storyOverlay();
         for (String chapter : new String[]{"FOREST", "WOLVES", "OWLS"}) for (Language language : Language.values()) {

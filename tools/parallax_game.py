@@ -14,7 +14,8 @@ Idempotent (a second run changes nothing). It
   camera top's 0 to 8 px range and the shake need, D111);
 - gives every cave (`SideRoom` with `cave`, #873) its five layers of rock (`cave`, `cave-grain`, `cave-far`, `cave-face`, `cave-rock`, placed by
   `cave_rooms.py`) and the bare-stone walk edge;
-- with `--floor`, lays `floor-decor` (the still mushrooms and sticks on the floors, placed by `floor_decor.py`, D177).
+- with `--floor`, lays `floor-decor` (the still mushrooms and sticks on the floors, placed by `floor_decor.py`, D177),
+  and measures it as the contrast gate does: where a piece would leave the decor tier, the next one of the pattern is tried.
 The room's foreground (`foreground-<room>`, `foreground-near-<room>`: tile objects relative to the room, edited in Tiled) and the world's distant
 layers (`forest/backdrop.tmx`, D286) are never touched. Layers with a `parallaxx`/`parallaxy` attribute or the property `scenery` are scenery to the
 game parser (it keeps them out of the play layer and of collision).
@@ -27,6 +28,7 @@ import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import cave_rooms
+import check_contrast
 import floor_decor
 import parallax_mock as pm
 import parallax_sprites as sprites
@@ -338,10 +340,10 @@ def layer_rows(text, name):
     return match and (match, [[int(v) for v in line.strip().rstrip(',').split(',')] for line in match.group(2).strip().splitlines()])
 
 
-def build_room(text, floor=False):
+def build_room(text, floor=False, folder=TILES / 'forest'):
     """The text of a room map with its drawn layers laid again over its collisions: the play layer, `play-above`, `play-below` and a
     cave's rock. The room keeps what it owns as placed: its foreground, edited in Tiled, and its floor decor, which `floor` lays anew from the
-    room's left edge (the pattern's start). The tilesets keep their first gids."""
+    room's left edge (the pattern's start), over the backdrop of the world's `folder`. The tilesets keep their first gids."""
     root = ET.fromstring(text)
     first = {Path(s.get('source')).stem: int(s.get('firstgid')) for s in root.findall('tileset')}
     for key in (k for k in sprites.TILESETS if label(k) in first):
@@ -355,20 +357,33 @@ def build_room(text, floor=False):
         key = 'forest/cave'
         info = (first[label(key)], sprites.layout(key)[0], sprites.blank_ids(key))
         drawn.update(zip(CAVE_LAYERS, cave_rooms.layers(text, lambda height: pm.Layer(info, len(rows[0]), height), variant)))
-    if floor:
-        key = 'forest/floor'
-        drawn['floor-decor'] = floor_decor.layer_grid(text, rows, first[label(key)], sprites.layout(key)[0], sprites.blank_ids(key), sprites.SHEET_COLUMNS, len(rows))
     for name, grid in drawn.items():
-        found = layer_rows(text, name)
-        if found is None:
-            raise ValueError(f'the map has no layer {name}: copy it from another room of its kind')
-        text = text[:found[0].start(2)] + pm.csv(grid) + '\n' + text[found[0].end(2):]
-    return text
+        text = with_layer(text, name, grid)
+    return lay_floor(text, rows, first[label('forest/floor')], folder) if floor else text
+
+
+def with_layer(text, name, grid):
+    found = layer_rows(text, name)
+    if found is None:
+        raise ValueError(f'the map has no layer {name}: copy it from another room of its kind')
+    return text[:found[0].start(2)] + pm.csv(grid) + '\n' + text[found[0].end(2):]
+
+
+def lay_floor(text, rows, first_gid, folder):
+    """The room map with its floor decor laid anew, once more as long as the contrast gate refuses a piece where it stands."""
+    key, refused = 'forest/floor', set()
+    while True:
+        text = with_layer(text, 'floor-decor', floor_decor.layer_grid(text, rows, first_gid, sprites.layout(key)[0], sprites.blank_ids(key),
+                                                                     sprites.SHEET_COLUMNS, len(rows), refused))
+        found = check_contrast.floor_out_of_tier('floor-decor', tmx.parse(text, folder))
+        if not found:
+            return text
+        refused |= {(piece, x // pm.TILE, y // pm.TILE) for piece, x, y in found}
 
 
 def installed(path, floors=()):
     """What the installer writes into a shipped map: what is drawn over its collisions laid again, its floor decor too when the room is in `floors`."""
-    return build_room(path.read_text(encoding='utf-8'), path.stem in floors)
+    return build_room(path.read_text(encoding='utf-8'), path.stem in floors, path.parent)
 
 
 if __name__ == '__main__':

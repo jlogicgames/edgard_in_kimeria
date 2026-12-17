@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 16 of 17 (880 px, 1.4 screens, x 0-880): the last room of the level, whose checkpoint ends it; before D262 it was the last room before the boss, so the healer's door was its exit |
+| Level | forest-3, play order 4, room 16 of 16 (880 px, 1.4 screens, x 0-880): the last room of the level, whose checkpoint ends it; before D262 it was the last room before the boss, so the healer's door was its exit |
 | Role | challenge |
 | Shape | descent, the ground ends 48 px under the entrance bank (a ledge at y 272 after two risers of 16 px; it ended on the floor, y 304, behind a bump) |
 | Jumps | 7 (`Forest3TrunkBRoomsTest`) |
@@ -24,7 +24,7 @@
 | Status | new, [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: the room is 880 px instead of 1400, the cut being empty walks; the magpie sits past the first trunk instead of before it, so that its sight opens 24 px before the first line and the turn back draws the cone; the entrance bank and the first trunk's hill are 80 px high with a sheer right side (D244); the hill begins before the line, at x 256, so that its step at y 256, where the mist behind swallows a fallen cone, is far enough left for the contrast gate #975: the end after the second hollow is a stair of two risers a hop apart and a ledge at y 272 that carries the second trunk (it stands where it stood: y 240 in the file, x 784), the exit (id 7972) moved from y 256 to y 224; a leg-hold (new id) on the first tread, x 700, is the fifth beat (17.22 s over four beats was 4.3 s a beat). The magpie stays: the card's purpose is the three new threats together. Baseline was 5 jumps, chain 2, 15.77 s; now 7, chain 3, 17.22 s (15.73 s with the assist). A hero who ran blind passed 0 of 100 tries |
 | Decisions | D72, D105, D220, D221, D228, D271, D272 |
 
-- `Room` (id 7970, `leaves` 10), `RoomStart` (id 7971) (8, 176), `RoomExit` (id 7972) x 848-864, y 256-304.
+- `Room` (id 7970), `RoomStart` (id 7971) (8, 176), `RoomExit` (id 7972) x 848-864, y 256-304.
 - Floors (ids 7947 to 7960, 8298, 8299): the entrance bank x 0-48, top y 224; the floor, top y 304, with the first trunk's hill, 16 px steps from x 256 to its top y 224 at x 320-480 and a cliff, and a bump of 16 px steps, top y 272 at x 784-832; the hollows (ids 7949, 7955) x 112-144 and x 544-576, floor y 352; walls (ids 7961, 7962).
 - `RollingTrunk` (id 7963) x 432, `trigger` 296; `Magpie` (id 7964) x 479, y 120, `trunk=right` on the snag (id 7965) x 527; `Hedgehog` (id 7966) x 548, in the second hollow; `RollingTrunk` (id 7967) x 784, `trigger` 648.
 - A tree: the trunk (id 7968) x 224 under a broad mirrored crown (id 7969).

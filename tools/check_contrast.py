@@ -53,7 +53,7 @@ import tmx
 from check_tiled_links import decor_trunk_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
-MAPS = ('forest-0', 'forest-1', 'forest-2', 'forest-3', 'forest-4')
+MAPS = tuple(tmx.level_names())   # every level: a new one is measured without being named here
 ACTIVE_OUTLINE_MIN = 0.28
 # D279 (#957): the bramble chase wall measures 0.229..0.28 over forest-4's backdrop (0.296..0.315 over forest-3's flat colour, D252): the author keeps
 # the art; the wall is large and moves, so it is seen without its outline. The one exemption of the active tier: (sprite key, map) pairs.
@@ -1845,7 +1845,7 @@ def tile_report(roots):
 #   floor only and never into a wall);
 # - spider: every position.x of each floor leg, widened by Spider.POUNCE_REACH while authored floor stays under the whole
 #   body at that floor line and no solid is in the body's way (#497: the leap never leaves that floor and a solid stops it,
-#   #594); every wall pose and every thread pose, set on the open side as Spider.die does and dropped to the floor below;
+#   #594); every wall pose and every thread pose, set on the open side as Spider.setDefeated does and dropped to the floor below;
 # - magpie (#949, D221): its perch's position.x, on the first floor under its body column (it never moves; the load check keeps
 #   a free column to a floor 120 to 200 px under its feet);
 # - bat (#478): every position of its line (across, or up and down), dropped to the surface below; none over a pit but on a
@@ -1999,7 +1999,7 @@ def spider_body_spots(root, boxes, x, y, props, polyline, blocks=(), name='map')
     for thread in threads:
         centre = thread['thread_x'] - SPIDER_HANG_THREAD_X + SPIDER_HANG_BODY_X + SPIDER_HANG_BODY_WIDTH * HALF
         left = centre - SPIDER_BODY_X - SPIDER_BODY_WIDTH * HALF
-        # Spider.die: the body is kept off the ledge, on the open side of its lip (the route's first or last vertex but one).
+        # Spider.setDefeated: the body is kept off the ledge, on the open side of its lip (the route's first or last vertex but one).
         lip = lips[thread['side']]
         left = max(left, lip - SPIDER_BODY_X) if thread['thread_x'] > lip else min(left, lip - SPIDER_BODY_X - SPIDER_BODY_WIDTH)
         for top in _steps(thread['anchor_y'], thread['end_y']):
@@ -2107,11 +2107,14 @@ BAT_FRAME = java_number(BAT_JAVA, 'FRAME_SIZE')
 BAT_FLOOR_IN_FRAME = java_number(BAT_JAVA, 'BODY_Y') + java_number(BAT_JAVA, 'BODY_HEIGHT')  # the lying body's floor line
 
 
+WALKING_MOB_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/WalkingMob.java'
 HITBOX = r'\bhitbox = Hitbox\.rect\((\d+), (\d+), (\d+), (\d+)\)'
 
 
 def hitbox_of(kind):
     """(x, y, width, height) of a monster's live body box, read from its Java source."""
+    if kind in ('RedMob', 'YellowMob'):  # one body for both mobs, by its named numbers
+        return tuple(int(java_number(WALKING_MOB_JAVA, name)) for name in ('BODY_X', 'BODY_Y', 'BODY_WIDTH', 'BODY_HEIGHT'))
     text = (ROOT / f'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/{kind}.java').read_text(encoding='utf-8')
     return tuple(int(v) for v in re.search(HITBOX, text).groups())
 
@@ -2338,18 +2341,29 @@ def floor_placements(root):
     return placed
 
 
-def floor_rows(scene, root, images):
-    """{key: [(map, x, outline, body, cam)]} of one map's floor decor, over what the game draws behind each piece (its own layer left out)."""
-    results = {}
+def floor_measures(scene, root, images):
+    """Yields (piece, x, y, outline, body, cam) of one map's floor decor, over what the game draws behind each piece (its own layer left out)."""
     under = copy.copy(scene)
     under.layers = [layer for layer in under.layers if layer.name != FLOOR_LAYER]
     for piece, x, y in sorted(floor_placements(root)):
         image = images[piece]
         box = (x - 1, y - 1, x + image.width + 1, y + image.height + 1)
         for cam, ox, oy, window in under.windows(box, x, y, image.width):
-            outline, body = measure(image, window, x - ox, y - oy)
-            results.setdefault(FLOOR_PREFIX + piece.removesuffix('-m'), []).append((scene.name, x, outline, body, cam))
+            yield (piece, x, y, *measure(image, window, x - ox, y - oy), cam)
+
+
+def floor_rows(scene, root, images):
+    """{key: [(map, x, outline, body, cam)]} of one map's floor decor."""
+    results = {}
+    for piece, x, _, outline, body, cam in floor_measures(scene, root, images):
+        results.setdefault(FLOOR_PREFIX + piece.removesuffix('-m'), []).append((scene.name, x, outline, body, cam))
     return results
+
+
+def floor_out_of_tier(name, root):
+    """{(piece, x, y)} of the map's floor decor that `check_floor` refuses where it stands: what tools/parallax_game.py lays elsewhere."""
+    return {(piece, x, y) for piece, x, y, outline, body, _ in floor_measures(Scene(name, root), root, floor_images())
+            if outline > DECOR_OUTLINE_MAX or not DECOR_BODY_MIN <= body <= DECOR_BODY_MAX}
 
 
 def floor_images():

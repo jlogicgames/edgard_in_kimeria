@@ -31,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * What {@code FallenEnemy} does with a body, kept exactly before it moves onto shared code (#977, package 5): the Bat, the RedMob and the
  * YellowMob, which nothing but {@code RemainsTest} and the traces looked at. Each scene is a line of
  * {@code src/test/resources/baseline/fallen-pins.txt}: the monster, the scene, the frame it was removed on, its last state, its last place, the
- * largest rock and twitch, the darkest colour it was drawn in, the hero's slowest vertical speed, the effects seen (chips, flames, glow, wisp, and
- * whether any poof or fade colour was drawn), the sounds, and a hash of every frame's state, place, rock, twitch and every draw it made on a
+ * largest rock, the darkest colour it was drawn in, the hero's slowest vertical speed, the effects seen (chips, flames, glow, wisp, and
+ * whether any poof or fade colour was drawn), the sounds, and a hash of every frame's state, place, rock and every draw it made on a
  * {@link DrawLog} (picture, place, origin, scale, rotation, colour as bits). The scenes: a live monster drawn, a body killed facing either way
  * and left lying or burnt early or late, the sword, a stomp falling, lying and 3 px late, a fireball, a thrown torch and a thrown stone on
  * the live monster and on the body, another monster and the hero passing, a kill over a pit, a revisit and a reset of the room.
@@ -68,8 +68,6 @@ class FallenBodyPinsTest {
         return v ^ (v >>> 31);
     }
 
-    private static float twitch(FallenEnemy<?> m) { return m instanceof Bat ? 0 : m.twitch(); }
-
     /** The count of one kind of particle and where, against the body (a coarse place: the effects' random streams are seeded from the clock). */
     private static String where(KimeriaParticleSystem ps, byte kind, FallenEnemy<?> m) {
         int n = 0;
@@ -86,7 +84,7 @@ class FallenBodyPinsTest {
         int burningFrames, frames, removedAt = -1, chips, flames, flameMax, soft;
         String chipAt = "-", flameAt = "-", wispAt = "-";
         boolean burned;
-        float minDarkest = 1, rock, twitchMax, heroVy = Float.MAX_VALUE, floor = Float.NaN;
+        float minDarkest = 1, rock, heroVy = Float.MAX_VALUE, floor = Float.NaN;
         long hash;
 
         Log(FallenEnemy<?> monster) { this.monster = monster; draws.reset(); }
@@ -106,18 +104,17 @@ class FallenBodyPinsTest {
             if (burned && monster.isRemoved() && wispAt.equals("-")) wispAt = where(level.fx.remains.soft(), KimeriaParticleSystem.KIND_SMOKE, monster);
             soft = Math.max(soft, level.fx.remains.soft().count());
             if (monster.isRemoved() && removedAt < 0) removedAt = frames;
-            float r = monster.rockAngle(), t = twitch(monster);
+            float r = monster.rockAngle();
             rock = Math.max(rock, Math.abs(r));
-            twitchMax = Math.max(twitchMax, Math.abs(t));
             if (!first) heroVy = Math.min(heroVy, level.player.velocity.y);
             hash = mix(hash + mix(state(monster).hashCode()) + mix(Float.floatToIntBits(monster.position.x) * 0x9E3779B1L + Float.floatToIntBits(monster.position.y))
-                + mix(Float.floatToIntBits(r) * 31L + Float.floatToIntBits(t)) + (monster.isRemoved() ? 7 : 0) + (monster.isRemains() ? 11 : 0)
+                + mix(Float.floatToIntBits(r) * 31L) + (monster.isRemoved() ? 7 : 0) + (monster.isRemains() ? 11 : 0)
                 + Float.floatToIntBits(level.player.velocity.y) * 31L + (monster.facingRight ? 3 : 5) + draws.hash());
         }
 
         String line(String name, String scene) {
-            return String.format(Locale.ROOT, "%s %s: removed %s, %s, box %.3f %.3f, floor %.3f, rock %.4f, twitch %.1f, darkest %08x, hero vy %s, %016x, chips %08x at %s, flames %s (%d lit on the 6th frame of the burn), wisp %s, soft %d, sounds %s",
-                name, scene, removedAt < 0 ? "never" : "at " + removedAt, state(monster), monster.position.x, monster.position.y, floor, rock, twitchMax,
+            return String.format(Locale.ROOT, "%s %s: removed %s, %s, box %.3f %.3f, floor %.3f, rock %.4f, darkest %08x, hero vy %s, %016x, chips %08x at %s, flames %s (%d lit on the 6th frame of the burn), wisp %s, soft %d, sounds %s",
+                name, scene, removedAt < 0 ? "never" : "at " + removedAt, state(monster), monster.position.x, monster.position.y, floor, rock,
                 Float.floatToIntBits(minDarkest), heroVy == Float.MAX_VALUE ? "-" : String.format(Locale.ROOT, "%.1f", heroVy), hash, chips, chipAt, flameAt, flameMax, wispAt, soft, harness.sounds);
         }
 

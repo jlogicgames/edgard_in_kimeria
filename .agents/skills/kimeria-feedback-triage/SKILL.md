@@ -29,7 +29,7 @@ kept apart, ROADMAP and D33), how the feedback was collected. Pick the next free
 
 For every finding, before any opinion:
 
-- Find the thing: grep the code, `assets/`, the maps (`assets/maps/*.tmx`), the localization catalogs and the docs.
+- Find the thing: grep the code, `assets/`, the maps (`assets/tiles/**/*.tmx`), the localization catalogs and the docs.
   Name the class, asset, room id or string key. Look at a frame or sprite when the remark is visual
   (`tools/` renderers, the web build of the memory note on playtesting) instead of reasoning from the file name.
 - Say what the build does now and why: which decision (D-number) or rule put it there.

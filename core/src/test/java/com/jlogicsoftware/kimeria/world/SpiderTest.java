@@ -964,6 +964,74 @@ class SpiderTest {
         }
     }
 
+    /** Its head towards the hero, and the body box that stands with it: 3 px higher head up (D103). */
+    private static void assertHeadTowardsHim(Level level, Spider s, String when) {
+        Rectangle body = s.hitboxBounds(), hero = level.player.hitboxBounds();
+        boolean above = hero.y + hero.height / 2 < body.y + body.height / 2;
+        assertEquals(above, s.headUp(), when + ": body " + body + ", hero " + hero);
+    }
+
+    /**
+     * #1081 review: it waits on the wall with its head to the hero. It shows at the wall's two ends, where it is at its height at once and
+     * never climbs: the hero who passes it while it notices is looked at when the wait begins.
+     */
+    @Test void waitingAtAnEndOfTheWallItTurnsItsHeadToTheHeroWhoPassedIt() {
+        for (boolean foot : new boolean[]{true, false}) {
+            Level level = climb();
+            Spider s = spider(level);
+            float end = foot ? FLOOR - Spider.WALL_HEIGHT : LEDGE, before = foot ? 60 : 20, after = foot ? 0 : 70;
+            until(level, () -> s.leg() == (foot ? 0 : 2), 60 * 45);
+            until(level, s::onWall, 60 * 45);   // it has just rounded the corner onto the wall
+            hover(level, FACE - 1, FLOOR, before);
+            until(level, () -> s.state() == Spider.State.NOTICE, 3);
+            assertEquals(end, s.position.y, 0f, "it stands at the end of the wall");
+            assertEquals(foot, s.headUp(), "its head to the hero, " + (foot ? "above" : "below"));
+            for (int f = 0; f < 120; f++) {
+                hover(level, FACE - 1, FLOOR, after);
+                boolean waits = s.state() == Spider.State.CHASE;
+                frame(level);
+                assertTrue(s.onWall() && s.position.y == end, "it stays at the end of the wall: " + s.position);
+                if (waits) assertHeadTowardsHim(level, s, "foot " + foot + ", frame " + f);
+            }
+            assertEquals(Spider.State.CHASE, s.state());
+            assertEquals(!foot, s.headUp(), "he is on the other side of it now");
+        }
+    }
+
+    /** #1081 review: heard on the wall, the hero is looked at with the head; its facing belongs to the floor. */
+    @Test void aSpiderThatHearsTheHeroOnTheWallTurnsItsHeadToHim() {
+        Level level = climb();
+        Spider s = spider(level);
+        until(level, () -> s.onWall() && s.headUp() && s.position.y < 250, 60 * 45);
+        placeOn(level, 330, FLOOR);
+        until(level, () -> s.state() == Spider.State.NOTICE, 3);
+        assertTrue(s.onWall());
+        assertFalse(s.headUp(), "head down to the hero on the floor");
+        assertHeadTowardsHim(level, s, "noticing");
+    }
+
+    /** #1081 review: the bite found on one frame lands on the next; a hero who is out of the fight by then is not harmed again. */
+    @Test void aBiteLandsOnlyOnAHeroWhoIsStillThere() throws Exception {
+        for (boolean there : new boolean[]{true, false}) {
+            Level level = level();
+            boolean[] present = {true};
+            int[] bitten = {0};
+            level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0) {
+                @Override public boolean canLeaveRoom() { return present[0] && super.canLeaveRoom(); }
+                @Override public void collidedWithActor(boolean gotHit) { bitten[0]++; }
+            });
+            Spider s = committed(level);
+            java.lang.reflect.Field pending = com.jlogicsoftware.kimeria.entity.enemy.BodyEnemy.class.getDeclaredField("bitePending");
+            pending.setAccessible(true);
+            for (int f = 0; f < 120 && !pending.getBoolean(s); f++) frame(level);
+            assertTrue(pending.getBoolean(s), "its fangs reached him");
+            assertEquals(0, bitten[0], "not on that frame: a kill of it would win the tie");
+            present[0] = there;
+            frame(level);
+            assertEquals(there ? 1 : 0, bitten[0], "there " + there);
+        }
+    }
+
     /** #483 review: Spider.Route.trace and check_contrast.spider_route are pinned to one fixture, so they cannot drift. */
     @Test void theJavaRouteMatchesTheSharedFixture() throws Exception {
         java.nio.file.Path file = java.nio.file.Path.of("src/test/resources/tiles/spider-routes.json");

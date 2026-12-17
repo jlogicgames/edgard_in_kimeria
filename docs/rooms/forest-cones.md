@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 10 of 17 (1296 px, 2.0 screens, x 0-1296) |
+| Level | forest-3, play order 4, room 10 of 16 (1296 px, 2.0 screens, x 0-1296) |
 | Role | combination |
 | Shape | shelves, one-way platforms over a trench: two platforms at x 1048 and 1112 and the deadfall under the first |
 | Jumps | 5 (`Forest3NewRoomsTest`) |
@@ -24,6 +24,6 @@
 | Status | new, [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: the room is 1088 px instead of 1200, the cut being the empty walk at its end; the spider's lip is a silk drop (D103), and since a thread is at most 112 px the rock is a ledge with its top at y 240, hung from a stem of rock that comes down from the room's top on its near side and keeps the hero off it; the deadfall stands 14 px nearer (x 376), so that its log covers the spot where the cone stops him; the second magpie stands at x 796 instead of 880, and 28 px lower, and the ledge is 16 px thick, so that a runner sees it 45 px sooner and its shadow stops him under the thread. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). Crowned trees at x 176 and 984; between them none passes the decor contrast limit or leaves the birds and the spider clear, so it is an accepted gap of D162 #975 (D271, D272): moved to x 24064 (1296 px wide, was 1088); two one-way platforms and a thorn root before the second magpie: 5 jumps, a chain of 3 beside the root. Measured with scripted heroes, 1200 start moments, not played by a person. |
 | Decisions | D72, D103, D105, D219, D221, D228, D240, D271, D272 |
 
-- `Room` (id 7313, `leaves` 10), `RoomStart` (id 7314) (8, 256), `RoomExit` (id 7315) x 1056-1072, y 256-304.
+- `Room` (id 7313), `RoomStart` (id 7314) (8, 256), `RoomExit` (id 7315) x 1056-1072, y 256-304.
 - Floors (ids 7299, 7301) x 0-560 and x 800-1088, top y 304; the trench (id 7300) x 560-800, top y 336; the rock: a stem (id 7302) x 560-592, y 0-272, and a ledge (id 7303) x 592-672, y 240-256; walls (ids 7304, 7305).
 - `Magpie` (id 7306) x 300, `trunk=left` on the snag (id 7307); `Deadfall` (id 7308) x 376, its bough on the snag (id 7309); `Spider` (id 7310), its route the ledge's top from x 592 to the lip at x 672 and the thread down to y 336; `Magpie` (id 7311) x 796, `trunk=right` on the snag (id 7312).

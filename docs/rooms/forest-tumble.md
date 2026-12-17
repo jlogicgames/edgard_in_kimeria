@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 7 of 17 (1024 px, 1.6 screens, x 0-1024: at the map's end, listed after `forest-quill` in the `Rooms` list, which sets the play order) |
+| Level | forest-3, play order 4, room 7 of 16 (1024 px, 1.6 screens, x 0-1024: at the map's end, listed after `forest-quill` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Shape | bumps, the entrance bank, the first trunk's hill reached by a stair of four treads (the third one 16 px wide, so that no stick stands on it, D177), the second trunk's bump (15 steps in the ground, map-checked: at least 6) |
 | Jumps | 7 (`Forest3TrunkARoomsTest`) |
@@ -25,6 +25,6 @@
 | Status | new, [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: the room is 1024 px instead of 1350 and the bat flies 70 px (y 220 to 290), not 120, because the draft's spacing ran past the 20 s limit. A hero who ran blind passed 1 of 100 tries (`BlindRunnerTest`). One crowned tree, x 504 (a drooping crown, mirrored: more leaf boxes than the broad one it replaced, for the wind floors, #975). The thorn root stands behind the first hill, not on it: a tree may stand only on the floor (`DecorTest`), and the wide top the thorn root needs left no place for one. The entrance bank and the first trunk's bump are 80 px high with a sheer right side, a bank and a hill (D244): a hero cannot get back onto them |
 | Decisions | D26, D71, D72, D105, D219, D221, D228 |
 
-- `Room` (id 7272, `leaves` 10), `RoomStart` (id 7273) (8, 176), `RoomExit` (id 7274) x 992-1008, y 256-304.
+- `Room` (id 7272), `RoomStart` (id 7273) (8, 176), `RoomExit` (id 7274) x 992-1008, y 256-304.
 - Floors (ids 7254-7265): the bank x 0-80 top y 224, x 80-160 and x 192-320 top y 304, the first hollow x 160-192 (floor y 352), the hill's steps (ids 8290-8293) x 320-384 top y 288 to 240, its top x 384-448 y 224, x 448-656 top y 304, the second hollow x 656-688, x 688-864 top y 304, the second bump x 864-960 top y 288 and 272, x 960-1024 top y 304; walls (ids 7266, 7267).
 - `RollingTrunk` (id 7268) x 392, line x 256; `ThornRoot` (id 7269) x 552, top y 280; `Bat` (id 7270) x 664, top y 220, `offPos` 4.375, vertical; `RollingTrunk` (id 7271) x 888, line x 752.

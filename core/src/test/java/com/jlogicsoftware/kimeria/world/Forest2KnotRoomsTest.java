@@ -2,24 +2,18 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
-import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
+import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Locale;
-import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -27,114 +21,13 @@ import static org.junit.jupiter.api.Assertions.*;
  * The knots of forest-2 (#947, D220): in each of these rooms one spot where the floor and the air are both dangerous and only a short
  * window lets the hero through. {@link BlindRunnerTest} checks that a hero who runs blind does not pass; here a scripted hero who looks
  * before he acts passes with no charge, whenever he sets off, with and without the longer-warnings assist. He stands at the entrance for
- * 0 to {@link #STARTS} frames first; a start on which the script is caught is a start on which he waits for the next good one, and that
+ * 0 to {@link #WAIT_STARTS} frames first; a start on which the script is caught is a start on which he waits for the next good one, and that
  * wait counts. World Y grows downward: the floor top is y 304. Scripted measurements, not playtests.
  */
-class Forest2KnotRoomsTest {
-    private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f;
-    /** Frames of waiting at the entrance that are tried: longer than one cycle of every bat, root, crawl and patrol here. */
-    private static final int STARTS = 720;
-    private static final int RUN_FRAMES = 60 * 30;
+class Forest2KnotRoomsTest extends RouteHero {
+    private static final float FLOOR = 304;
 
-    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
-
-    @BeforeEach void setUp() { h.setUp(); }
-    @AfterEach void tearDown() { h.restoreGlobals(); }
-
-    /** What the hero presses in a frame: the keys go into {@code h.held} and {@code h.pressed}. */
-    private interface Hero { void act(Level level, Rectangle body); }
-
-    /** The room-relative x of the body's left edge past which the knot lies behind him, and the frame the last run passed it. */
-    private float knotX = Float.NaN;
-    private int knotFrame;
-
-    private void setLonger(boolean longer) {
-        try {
-            var field = TrapWarnings.class.getDeclaredField("longer");
-            field.setAccessible(true);
-            field.setBoolean(h.game().trapWarnings(), longer);
-        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
-    }
-
-    /** Frames from setting off to the exit after {@code delay} frames at the entrance, or -1 for a death or a stuck hero. */
-    private int run(Level level, int delay, Function<Level, Hero> hero) {
-        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-        h.held.clear(); h.pressed.clear();
-        knotFrame = 0;
-        for (int f = 0; f < delay; f++) { level.update(STEP); if (dead(level)) return -1; }
-        Hero script = hero.apply(level);
-        for (int f = 1; f <= RUN_FRAMES; f++) {
-            frame(level, script);
-            if (dead(level)) return -1;
-            if (knotFrame == 0 && level.player.hitboxBounds().x >= knotX) knotFrame = f;
-            if (level.atRoomExit()) return f;
-        }
-        return -1;
-    }
-
-    private void frame(Level level, Hero script) {
-        h.held.clear(); h.pressed.clear();
-        script.act(level, level.player.hitboxBounds());
-        level.update(STEP);
-    }
-
-    private static boolean dead(Level level) { return level.player.isGotHit() || level.ground.touchesDeadline(level.player.hitboxBounds()); }
-
-    /**
-     * Runs every start, normally and with the assist: the slowest time, its wait for a good start included, is pinned, and the way from
-     * the knot (left edge past {@code knot}) to the exit is at most {@code finish} seconds.
-     */
-    private void everyStart(String room, float slowest, float slowestLonger, int minimumGoodStarts, float knot, float finish, Function<Level, Hero> hero) {
-        knotX = knot;
-        for (boolean longer : new boolean[]{false, true}) {
-            setLonger(longer);
-            Level level = h.room("forest-2", room);
-            level.rangedStock.restore(0);
-            int[] frames = new int[STARTS];
-            int good = 0, next = -1, worst = 0, worstStart = 0, after = 0;
-            for (int d = 0; d < STARTS; d++) {
-                frames[d] = run(level, d, hero);
-                if (frames[d] > 0) { good++; after = Math.max(after, frames[d] - knotFrame); }
-            }
-            for (int d = STARTS - 1; d >= 0; d--) {
-                if (frames[d] > 0) next = d;
-                if (next >= 0 && next - d + frames[next] > worst) { worst = next - d + frames[next]; worstStart = d; }
-            }
-            System.out.printf(Locale.ROOT, "KNOT %s: first %.2f s, slowest %.2f s (start %d), %d of %d starts at once, knot to exit %.2f s (longer=%s)%n",
-                room, frames[0] * STEP, worst * STEP, worstStart, good, STARTS, after * STEP, longer);
-            assertTrue(good >= minimumGoodStarts, room + ": " + good + " of " + STARTS + " starts pass at once, longer=" + longer);
-            assertEquals(longer ? slowestLonger : slowest, worst * STEP, PIN_MARGIN, room + ": the slowest start, longer=" + longer);
-            assertTrue(worst * STEP <= LIMIT_SECONDS, room + ": the slowest start keeps to 20 s");
-            assertTrue(after * STEP <= finish, room + ": the knot is " + after * STEP + " s before the exit, longer=" + longer);
-        }
-        setLonger(false);
-    }
-
-    private void walk(boolean right) { h.held.add(right ? Input.Keys.D : Input.Keys.A); }
-    private void jump() { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); }
-    private static float right(Rectangle body) { return body.x + body.width; }
-    private static float feet(Rectangle body) { return body.y + body.height; }
-
-    private void place(Level level, float left, float surface) {
-        level.player.position.set(left - HeroBody.LEFT, surface - HeroBody.FEET);
-        level.player.velocity().setZero();
-        level.player.facingRight = true;
-        h.held.clear(); h.pressed.clear();
-    }
-
-    /** One fresh press of the sword at a live monster just ahead of the grounded hero. */
-    private final class Sword {
-        private boolean swinging;
-        void answer(Level level, Rectangle me) {
-            boolean ahead = false;
-            for (var o : level.objects) if (o instanceof Enemy<?> e && !e.isDefeated()) {
-                Rectangle b = e.hitboxBounds();
-                if (level.player.isOnGround() && b.x >= me.x && b.x - right(me) < 18 && b.y < feet(me) && b.y + b.height > me.y) ahead = true;
-            }
-            if (ahead && !swinging) h.pressed.add(Input.Keys.K);
-            swinging = ahead;
-        }
-    }
+    Forest2KnotRoomsTest() { super("forest-2", WAIT_RUN_FRAMES); }
 
     /** The left edges of the rooms this class plays (#977): every x below is one of them plus the distance inside the room. */
     private static final float ENTRY = RoomEdge.x("forest-2", "forest-entry"), WALLS = RoomEdge.x("forest-2", "forest-walls"), FISSURE = RoomEdge.x("forest-2", "forest-fissure"), ROOST = RoomEdge.x("forest-2", "forest-roost"),
@@ -146,7 +39,7 @@ class Forest2KnotRoomsTest {
 
     /** Jumps the cover, the stair's first step and the last pit (from the pit's lip), and stands short of the first leg-hold until it snaps empty. */
     private Hero entryHero(Level start) {
-        Sword sword = new Sword();
+        Sword sword = new Sword(true);
         LegHold first = start.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast)
             .min(java.util.Comparator.comparingDouble(LegHold::getX)).orElseThrow();
         float[] takeOffs = {ENTRY + 97, ENTRY + 242, ENTRY + 552, ENTRY + 662};
@@ -161,7 +54,7 @@ class Forest2KnotRoomsTest {
     }
 
     @Sweep
-    @Test void theEntryRoomIsPassedFromEveryStart() { everyStart("forest-entry", 5.95f, 6.37f, 600, TEETH_RIGHT, 1f, this::entryHero); }
+    @Test void theEntryRoomIsPassedFromEveryStart() { everyStartWaiting("forest-entry", this::entryHero, 5.95f, 6.37f, 600, TEETH_RIGHT, 1f); }
 
     /** A running jump over the last pit from the body's left edge at {@code x}: true when he lives to reach the exit. */
     private boolean pitJumpLives(Level level, float x) {
@@ -202,12 +95,12 @@ class Forest2KnotRoomsTest {
 
     private Hero wallsHero() {
         ForestWallsRoute route = new ForestWallsRoute(false);
-        Sword sword = new Sword();
+        Sword sword = new Sword(true);
         return (level, me) -> { route.drive(level, h.held, h.pressed); sword.answer(level, me); };
     }
 
     @Sweep
-    @Test void theWallsRoomIsPassedFromEveryStart() { everyStart("forest-walls", 8.70f, 8.70f, STARTS, WALLS + 240, 3f, level -> wallsHero()); }
+    @Test void theWallsRoomIsPassedFromEveryStart() { everyStartWaiting("forest-walls", level -> wallsHero(), 8.70f, 8.70f, WAIT_STARTS, WALLS + 240, 3f); }
 
     private static Bat bat(Level level) {
         return level.objects.stream().filter(Bat.class::isInstance).map(Bat.class::cast).findFirst().orElse(null);
@@ -281,7 +174,7 @@ class Forest2KnotRoomsTest {
     }
 
     @Sweep
-    @Test void theFissureRoomIsPassedFromEveryStart() { everyStart("forest-fissure", 8.97f, 9.38f, STARTS, FISSURE + 540, 6f, this::fissureHero); }
+    @Test void theFissureRoomIsPassedFromEveryStart() { everyStartWaiting("forest-fissure", this::fissureHero, 8.97f, 9.38f, WAIT_STARTS, FISSURE + 540, 6f); }
 
     /** One unbroken run from beside the first root, setting off {@code wait} frames after it has sunk: lives on to the ledge. */
     private boolean rushLives(Level level, int wait) {
@@ -337,20 +230,16 @@ class Forest2KnotRoomsTest {
     }
 
     @Sweep
-    @Test void theRoostRoomIsPassedFromEveryStart() { everyStart("forest-roost", 5.45f, 5.87f, STARTS, STONE_RIGHT, 1.5f, level -> roostHero(true)); }
-
-    private static FallingStone stone(Level level) {
-        return level.objects.stream().filter(FallingStone.class::isInstance).map(FallingStone.class::cast).findFirst().orElseThrow();
-    }
+    @Test void theRoostRoomIsPassedFromEveryStart() { everyStartWaiting("forest-roost", level -> roostHero(true), 5.45f, 5.87f, WAIT_STARTS, STONE_RIGHT, 1.5f); }
 
     /** The same hero without looking: wherever the beetle is, the stone comes down on him. */
     @Test void anEvenRunThroughTheRoostIsHitByTheStone() {
         Level level = h.room("forest-2", "forest-roost");
-        for (int delay = 0; delay < STARTS; delay += 5) {
+        for (int delay = 0; delay < WAIT_STARTS; delay += 5) {
             assertEquals(-1, run(level, delay, l -> roostHero(false)), "start " + delay);
             Rectangle me = level.player.hitboxBounds();
             assertTrue(right(me) > STONE_LEFT && me.x < STONE_RIGHT, "under the column, start " + delay + ": " + me);
-            assertNotEquals(FallingTrap.State.ARMED, stone(level).state());
+            assertNotEquals(FallingTrap.State.ARMED, find(level, FallingStone.class).state());
         }
     }
 
@@ -359,14 +248,14 @@ class Forest2KnotRoomsTest {
         Hero runner = roostHero(false);
         int[] since = {0};
         return (level, me) -> {
-            if (stone(level).state() != FallingTrap.State.ARMED) since[0]++;
+            if (find(level, FallingStone.class).state() != FallingTrap.State.ARMED) since[0]++;
             if (since[0] <= after || since[0] > after + stop) runner.act(level, me);
         };
     }
 
     @Test void aStopOfThreeTenthsOfASecondPassesTheRoostsStone() {
         Level level = h.room("forest-2", "forest-roost");
-        for (int delay = 0; delay < STARTS; delay += 15)
+        for (int delay = 0; delay < WAIT_STARTS; delay += 15)
             for (int after : new int[]{0, 15, 30})
                 assertTrue(run(level, delay, l -> stopper(after, 18)) > 0, "start " + delay + ", a stop " + after + " frames after the trigger");
     }
@@ -388,7 +277,7 @@ class Forest2KnotRoomsTest {
     @Test void aLongStandIsPunishedBehindTheLedgeButNotInTheStonesZone() {
         Level level = h.room("forest-2", "forest-roost");
         int behindLedge = 0, inZone = 0, starts = 0;
-        for (int delay = 0; delay < STARTS; delay += 30) {
+        for (int delay = 0; delay < WAIT_STARTS; delay += 30) {
             starts++;
             if (standDies(level, ROOST + 390, delay)) behindLedge++;
             if (standDies(level, ROOST + 510, delay)) inZone++;
@@ -408,7 +297,7 @@ class Forest2KnotRoomsTest {
     }
 
     @Sweep
-    @Test void theHollowRoomIsPassedFromEveryStart() { everyStart("forest-hollow", 13.57f, 13.57f, STARTS, SWARM_RIGHT, 2.9f, this::hollowHero); }
+    @Test void theHollowRoomIsPassedFromEveryStart() { everyStartWaiting("forest-hollow", this::hollowHero, 13.57f, 13.57f, WAIT_STARTS, SWARM_RIGHT, 2.9f); }
 
     /** The jump over the second root, standing before it, {@code wait} frames in: 'o' he lives to the exit, 'x' he does not; {@code walk}: he runs at the root without a jump. */
     private char overTheSecondRoot(Level level, int wait, boolean walk) {
@@ -451,11 +340,11 @@ class Forest2KnotRoomsTest {
     }
 
     @Sweep
-    @Test void theCanopyRoomIsPassedFromEveryStart() { everyStart("forest-canopy", 9.62f, 10.03f, 360, CANOPY_STONE_RIGHT, 1f, level -> canopyHero(false)); }
+    @Test void theCanopyRoomIsPassedFromEveryStart() { everyStartWaiting("forest-canopy", level -> canopyHero(false), 9.62f, 10.03f, 360, CANOPY_STONE_RIGHT, 1f); }
 
     /** The optional climb to the coin (#947): from every start, and back down and out alive. */
     @Sweep
-    @Test void theCanopysCoinIsReachedFromEveryStart() { everyStart("forest-canopy", 12.40f, 12.82f, STARTS, CANOPY_STONE_RIGHT, 1.5f, level -> canopyHero(true)); }
+    @Test void theCanopysCoinIsReachedFromEveryStart() { everyStartWaiting("forest-canopy", level -> canopyHero(true), 12.40f, 12.82f, WAIT_STARTS, CANOPY_STONE_RIGHT, 1.5f); }
 
     /** The same hero without looking: the stone comes down on him, on the floor or in a jump. */
     @Test void anEvenRunThroughTheCanopysEndIsHitByTheStone() {
@@ -478,7 +367,7 @@ class Forest2KnotRoomsTest {
     /** Between the root's blast (to x 2184) and the shards there is room to stand: the stone never reaches him there, and the wait is short. */
     @Test void theCanopysStoneLeavesAPlaceToWait() {
         Level level = h.room("forest-2", "forest-canopy");
-        FallingStone stone = stone(level);
+        FallingStone stone = find(level, FallingStone.class);
         float shards = stone.shardBounds().x;
         assertTrue(shards - (CANOPY + 888) >= 3 * HeroBody.W, "standing room between the blast and the shards: " + (shards - (CANOPY + 888)));
         for (float left = CANOPY + 890; left + HeroBody.W <= shards - 2; left += 10) {
@@ -494,7 +383,7 @@ class Forest2KnotRoomsTest {
 
     /** Jumps the thorn root, strikes the RedMob, lets the leg-hold snap empty, stands short of the shards, holds Up by the lever and walks to the portal. */
     private Hero gateHero(boolean looks) {
-        Sword sword = new Sword();
+        Sword sword = new Sword(true);
         float[] takeOffs = {GATE + 61, GATE + 136, GATE + 536, GATE + 711}; // the two blocks before the RedMob, the block after the jaws, the terrace at the portal (#974)
         int[] next = {0};
         return (level, me) -> {
@@ -509,11 +398,11 @@ class Forest2KnotRoomsTest {
     }
 
     @Sweep
-    @Test void theGateRoomIsPassedFromEveryStart() { everyStart("forest-gate", 8.40f, 9.23f, STARTS, GATE_STONE_RIGHT, 3f, level -> gateHero(true)); }
+    @Test void theGateRoomIsPassedFromEveryStart() { everyStartWaiting("forest-gate", level -> gateHero(true), 8.40f, 9.23f, WAIT_STARTS, GATE_STONE_RIGHT, 3f); }
 
     @Test void anEvenRunOverTheGatesShutJawsIsHitByTheStone() {
         Level level = h.room("forest-2", "forest-gate");
-        for (int delay = 0; delay < STARTS; delay += 15) {
+        for (int delay = 0; delay < WAIT_STARTS; delay += 15) {
             assertEquals(-1, run(level, delay, l -> gateHero(false)), "start " + delay);
             Rectangle me = level.player.hitboxBounds();
             assertTrue(right(me) > GATE + 628 - 16 && me.x < GATE_STONE_RIGHT + 16 || me.x < GATE + 524, "under the column (or caught before it), start " + delay + ": " + me);
@@ -529,7 +418,7 @@ class Forest2KnotRoomsTest {
             for (int f = 0; f < 12; f++) level.update(STEP);
             place(level, at, FLOOR);
             boolean stoneFell = false;
-            for (int f = 0; f < 60 * 5; f++) { level.update(STEP); assertFalse(dead(level), "stopping with the left edge at x " + at + ", frame " + f); stoneFell |= stone(level).isSpent(); }
+            for (int f = 0; f < 60 * 5; f++) { level.update(STEP); assertFalse(dead(level), "stopping with the left edge at x " + at + ", frame " + f); stoneFell |= find(level, FallingStone.class).isSpent(); }
             assertTrue(stoneFell, "the stone he waited for has come down, from x " + at);
         }
         for (float at : new float[]{GATE + 502, GATE + 510}) {
@@ -539,7 +428,7 @@ class Forest2KnotRoomsTest {
             assertTrue(dead(level), "on the open jaws, x " + at);
         }
         level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-        FallingStone stone = stone(level);
+        FallingStone stone = find(level, FallingStone.class);
         assertTrue(stone.shardBounds().x - (GATE + 524) >= 2 * HeroBody.W, "room for one between the jaws and the shards");
     }
 }

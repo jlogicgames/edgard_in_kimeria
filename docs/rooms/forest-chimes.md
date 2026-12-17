@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 13 of 17 (864 px, 1.35 screens, x 0-864) |
+| Level | forest-3, play order 4, room 13 of 16 (864 px, 1.35 screens, x 0-864) |
 | Role | combination |
 | Shape | ledges, a stair of three risers of 16 px a hop apart after the second hollow lifts the ground to a ledge at y 256, 32 px under the entrance bank, so the ground ends within 48 px of where it began and has no pit |
 | Jumps | 5 (`Forest3TrunkBRoomsTest`) |
@@ -25,6 +25,6 @@
 | Status | new, [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: the room is 864 px instead of 1300, the cut being empty walks; the swarm sinks to the mouth of the second hollow (its lowest bottom edge is y 286), not into it, because a swarm is kept above the floor line at load; the bat flies low (y 268), where a runner meets it. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). The entrance bank and the first trunk's hill are 80 px high with a sheer right side (D244). One crowned tree (D162, x 240); the right half takes none, an accepted gap: from x 408 on every crown shape fails the decor contrast limit #975: the second half after the hollow is a stair of 16 px risers a hop apart (x 480 to 750) and the room ends on a ledge at y 256 (it ended on the floor, y 304); the second trunk (id 7608) moved from x 680 to 696, its line from x 544 to 560, the exit (id 7612) from y 256 to y 208 and the bat (id 7609) to x 796, y 232 on the ledge. Baseline was 4 jumps, chain 1, 13.45 s (18.43, 19.35 with the assist); now 5, chain 3, 13.40 s (18.52, 18.52): the hops replace walking. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`) |
 | Decisions | D72, D90, D105, D151, D220, D221, D228, D271, D272 |
 
-- `Room` (id 7610, `leaves` 10), `RoomStart` (id 7611) (8, 176), `RoomExit` (id 7612) x 832-848, y 256-304.
+- `Room` (id 7610), `RoomStart` (id 7611) (8, 176), `RoomExit` (id 7612) x 832-848, y 256-304.
 - Floors (ids 7588 to 7601, 8296, 8297): the entrance bank x 0-48, top y 224; the floor, top y 304, with the first trunk's hill, 16 px steps from x 272 to its top y 224 at x 336-400 and a cliff, and a bump of 16 px steps, top y 272 at x 672-736; the hollows (ids 7590, 7596) x 112-144 and x 448-480, floor y 352; walls (ids 7602, 7603).
 - `HangingHive` (id 7605) x 116, y 160, `period` 4.2, `curtain` 0.5, its bough on the snag (id 7604) x 100; `RollingTrunk` (id 7606) x 344, `trigger` 208; `MosquitoSwarm` (id 7607) x 453, y 236-268; `RollingTrunk` (id 7608) x 680, `trigger` 544; `Bat` (id 7609) x 768, y 268, `offPos` 2.75.

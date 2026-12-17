@@ -60,17 +60,19 @@ public final class HeadlessLevelHarness {
     /** The empty region the stub assets give, which remembers the sheet and the cell it was cut from. */
     public static final class CellRegion extends TextureRegion {
         public final String path;
-        public final float sheetX, sheetY;
+        public final float sheetX, sheetY, width, height;
 
-        private CellRegion(String path, float sheetX, float sheetY) {
+        private CellRegion(String path, float sheetX, float sheetY, float width, float height) {
             this.path = path;
             this.sheetX = sheetX;
             this.sheetY = sheetY;
+            this.width = width;
+            this.height = height;
         }
     }
 
     private final Assets assets = new Assets() {
-        @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new CellRegion(path, x, y); }
+        @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new CellRegion(path, x, y, w, h); }
         @Override public TextureRegion region(String path, com.badlogic.gdx.graphics.Texture.TextureFilter filter) { return new TextureRegion(); }
         @Override public BitmapFont font(int size) { return font; }
     };
@@ -84,6 +86,8 @@ public final class HeadlessLevelHarness {
     public boolean invulnerable;
     /** Returned by {@code GameContext.playSounds}; off unless a test turns it on to read {@link #sounds}. */
     public boolean playSounds;
+    /** {@code GameContext.isGameStarted} answers true; a test sets this to ask what waits for the start. */
+    public boolean notStarted;
     /** Every name passed to {@code GameContext.playSound}, in order. */
     public final java.util.List<String> sounds = new java.util.ArrayList<>();
     /** The same calls with the share of the volume each asked for, 1 when it asked for none: {@code "fireball_fizzle 0.6"}. */
@@ -106,7 +110,7 @@ public final class HeadlessLevelHarness {
             case "gamepad" -> pad;
             case "touch" -> touch;
             case "language" -> Language.ENGLISH;
-            case "isGameStarted" -> true;
+            case "isGameStarted" -> !notStarted;
             case "isCameraPanning" -> cameraPanning;
             case "keyCoach" -> keyCoach;
             case "leftHanded" -> leftHanded;

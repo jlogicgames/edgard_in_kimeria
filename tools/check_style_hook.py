@@ -11,10 +11,10 @@ only the fast gates that apply to the files in question:
 - **Stop:** every changed file of the working tree (the full sweep before the turn ends).
 
   text style   assets/localization/*, tools/text_style.json, docs/TEXT_STYLE.md, Msg.java, maps  -> check_text_style.py
-  map links    assets/tiles/*.tmx, *.tsx                                                        -> check_tiled_links.py
+  map links    assets/tiles/**/*.tmx, *.tsx, *.level                                            -> check_tiled_links.py
   doc gaps     docs/**/*.md                                                                     -> check_doc_gaps.py
   skills       .agents/skills/**, .claude/skills/**                                             -> check_skills.py
-  contrast     assets/images/**, assets/tiles/*.tmx, *.tsx (sprites and their placements, D76)  -> check_contrast.py
+  contrast     assets/images/**, assets/tiles/**/*.tmx, *.tsx, *.level (placed sprites, D76)      -> check_contrast.py
 
 A failing gate fails the hook (exit 2, its message on stderr), as the sprite, parameter and allocation hooks do. The
 trap and room gates are JUnit tests that need a Gradle run, which does not fit a hook: when the tool call touched (or,
@@ -32,7 +32,7 @@ PATHS = object()  # replaced by the matching paths of the run, so a per-file gat
 MSG = 'core/src/main/java/com/jlogicsoftware/kimeria/localization/Msg.java'
 
 
-def is_map(p): return p.startswith('assets/tiles/') and p.endswith(('.tmx', '.tsx'))
+def is_map(p): return p.startswith('assets/tiles/') and p.endswith(('.tmx', '.tsx', '.level'))
 
 
 GATES = (
@@ -55,7 +55,7 @@ GRADLE_COMMAND = "./gradlew :core:test --tests '*TrapCatalogTest' --tests '*Room
 def is_card(path): return path.startswith(GRADLE_INPUT_DIRS) and path.endswith('.md')
 
 
-def needs_gradle(path): return path in GRADLE_INPUTS or is_card(path) or (path.startswith('assets/tiles/') and path.endswith('.tmx'))
+def needs_gradle(path): return path in GRADLE_INPUTS or is_card(path) or (path.startswith('assets/tiles/') and path.endswith(('.tmx', '.level')))
 
 
 def changed_paths(root):

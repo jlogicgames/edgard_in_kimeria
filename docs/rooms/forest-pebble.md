@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 4 of 18 (1100 px, 1.7 screens, x 0-1100) |
+| Level | forest-4, play order 5, room 4 of 19 (1100 px, 1.7 screens, x 0-1100) |
 | Role | combination |
 | Shape | pits, two steps and a gap before a ledge |
 | Purpose | Cross the owl's sight in two spells of dark with a plain stone in the way of every stop, then stop short of a leading stone's shards, outside the column of the plain stone that stands over the place one would stand. |
@@ -25,7 +25,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1100 px instead of 1300 and the beetle at its end is cut (a beetle that bursts after a runner has gone by is no obstacle, and the room had no time for it); the pit at the entrance is three steps and a gap (the chain of three jumps D271 asks for stands outside the owl's sight, so it costs no spell of dark); the owl stands at x 510 so that its sight (x 270 to 782) is crossed in two spells; two thorn roots instead of the stone at the pit, to give the jumps; the leading stone's zone starts 136 px before its column (a drop of 288 px, `docs/TRAPS.md`). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). Two crowned trees (D162, #1033), x 184 and x 984. |
 | Decisions | D72, D105, D220, D228, D229, D250, D271, D272 |
 
-- `Room` (id 9361, `leaves` 10), `RoomStart` (id 9362) (8, 256), `RoomExit` (id 9363) x 1068-1084, y 256-304.
+- `Room` (id 9361), `RoomStart` (id 9362) (8, 256), `RoomExit` (id 9363) x 1068-1084, y 256-304.
 - Floors: x 0-190 top y 304, the steps x 190-222 top y 288 and x 222-254 top y 272, the gap x 254-302, the floor x 302-760 top y 304, the ledge x 760-900 top y 288, x 900-1100 top y 304; walls (ids 9364, 9365).
 - `Owl` (id 9372) x 510, y 136, on the snag (id 9373) x 478; `FallingStone` (ids 9374, 9375) x 350 and x 450, plain; `ThornRoot` (id 9376) x 650; `FallingStone` (id 9377) x 850, plain, and (id 9378) x 880, `ahead`; `ThornRoot` (id 9379) x 992.
 - Trees (#1033): the trunk (id 9380) x 184 under a mirrored broad crown (id 9381), and the trunk (id 12331) x 984 under a mirrored fine round crown (id 12332).

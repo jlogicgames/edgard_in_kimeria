@@ -16,9 +16,9 @@ Draw art with [kimeria-art-direction](../kimeria-art-direction/SKILL.md); move g
 
 | Draw order | Layer | Factor | In the map |
 | --- | --- | --- | --- |
-| 1 | sky, stars, moon, clouds (clouds also drift) | 0 | scenery tile layers |
-| 2 | far, grove, mid | 0.15, 0.25, 0.4 | scenery tile layers |
-| 3 | `floor-decor` (still mushrooms and sticks, D177), `play-above`, `play-below` | 1 | scenery tile layers, no collision |
+| 1 | sky, stars, moon, clouds (clouds also drift) | 0 | scenery tile layers of `<world>/backdrop.tmx` |
+| 2 | far, grove, mid | 0.15, 0.25, 0.4 | scenery tile layers of `<world>/backdrop.tmx` |
+| 3 | `floor-decor` (still mushrooms and sticks, D177), `play-above`, `play-below` | 1 | scenery tile layers of the room's map, no collision |
 | 4 | play layer, objects, hero | 1 | the one tile layer that is not scenery, and the object groups |
 | 5 | `foreground-<room>`: sharp pieces | 1.6 | object group per room |
 | 6 | `foreground-near-<room>`: giant leaves, sharp | 2.2 | object group per room, after 5 |
@@ -44,8 +44,8 @@ equals its horizontal one. World Y grows downward.
 - **The middle of a long room (D153):** a room 736 px wide or wider has no stretch of foreground over 320 px without a hanging
   piece, nor over 480 px without a tall rising one, and every view keeps 96 px of open sky between hanging pieces: occasional
   pieces, never a band. A longer stretch passes only where the gate finds no piece that fits it, a stem partly out of view at a
-  room end included (0.3 of its width in view); there is no list of excused rooms. Put these pieces in `MIDDLE`, each at a top y
-  its table allows; prefer light ones and leave room for the trunks and crowns (#635).
+  room end included (0.3 of its width in view); there is no list of excused rooms. Place these pieces in the room's group
+  `foreground-<room>`, each at a top y the gate's message offers; prefer light ones and leave room for the trunks and crowns (#635).
 - **Stones (D113):** a room with a falling or thrown stone takes no `near-canopy`; by swaying `HangingVine` objects take a fern,
   not a vine curtain.
 - **HUD:** drawn after the world, over every layer. A piece under it is fine; move nothing for it.

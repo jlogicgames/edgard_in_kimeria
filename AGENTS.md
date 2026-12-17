@@ -43,6 +43,14 @@ text layouts. Constructors, level load and error paths may allocate. A claim of 
 number from the budget test (`AllocationBudgetTest`), not a reading of the code. An exception goes in the allowlist of
 `tools/check_allocations.py` with a reason that says what it carries.
 
+## No new copied code (D292)
+
+A change adds no copy to `core/src/main`: what two places share goes into one method or base class. `tools/check_copies.py`
+(`validateCopies`, part of `:core:check`) counts the tokens that stand in runs of 50 found twice, with other names and numbers still a match,
+and fails when the count rises over the merge-base with `origin/main`; it names both places. When honest new code fails it (a new monster's
+constructor or draw like another's), use the shared helper or make one; an `ALLOWED` entry needs a reason that says what each place carries.
+`LIMIT` only goes down: lower it when you remove a copy. Run it by hand: `python3 tools/check_copies.py` (`docs/DEVELOPMENT.md`, "The copy gate").
+
 ## Tests are not to be weakened silently
 
 If a threshold or tolerance must change, say so in the report and in `docs/DECISIONS.md`,
@@ -90,8 +98,9 @@ Every room and every cave is its own Tiled map with coordinates from 0, `assets/
 `assets/tiles/<level>.level` (D286). There is no other way to load a level, in the game, the tests or the tools. To add a room: the card, a map copied from a room of the same kind,
 its line in the list (a cave gets none, the `DecoyPortal` of its room names it). A room never names or reads another room but its cave (`RoomAloneTest` plays each one alone);
 an object is named by its room and its id, never by the id alone. A new object type, monster or trap is one line in `Spawner.TYPES`: its
-load check and its maker. The gates then ask for the rest: a map its check refuses (`RoomChecksTest`), the row in `docs/TRAPS.md` (`TrapCatalogTest`) and in the element registry
-(`RoomCardsTest`), a trap in `Level.LEAF_AVOIDED` (`LeafRoomsTest`), its mirror in `tools/check_tiled_links.py`, a scene in `AllocationBudgetTest`; with a state to keep it is `Restorable`. `docs/ROOMS.md`, the opening of "Rooms" and the recipes.
+load check and its maker. The gates then ask for a map its check refuses (`RoomChecksTest`), the row in `docs/TRAPS.md` (`TrapCatalogTest`) and in the element registry
+(`TrapTeachingRoomTest`, `RoomCardsTest`), a trap in `Level.LEAF_AVOIDED` (`LeafRoomsTest`), a monster in `Level.GLINT_PROTECTED` (`WindRoomsTest`). No gate asks for its mirror in `tools/check_tiled_links.py`, a scene in
+`AllocationBudgetTest`, a trap's beats in `TrapCuesTest` or `Restorable` for a state to keep: add them yourself. Rooms and worlds: the recipes in `docs/ROOMS.md`; traps: `kimeria-trap-design`; monsters: `kimeria-combat`.
 
 ## Rooms are dense (D105)
 
@@ -186,11 +195,13 @@ A routed wolf leaps only steps of 16 px and gaps of 48 px, checked at load, and 
 A monster killed without bursting leaves its body (`Remains`; the mosquito swarm leaves none, D151): its pose must differ from every live frame (the readability
 rule, not the palette), and it keeps its live palette, ink and moon rim (D117): no recolour, tint or halo, measured as active.
 Monsters and bodies take the moon rim on top edges only (D176, as the hero): never a pale outline round the figure. It is harmless, blocks nothing and counts
-as defeated; it sways when any actor passes, not only the hero, and answers everything while it still falls (D291): one swing, `entity.Sway`, shared with the flowers (first peak 25 degrees, 3.5 s); the wolf's body lies still, the two mobs' twitch 1 px, the bush plays its three frames (0.75 s). Only the sword and a stomp (with the normal
+as defeated and answers everything while it still falls (D291). **A body rocks only if it lies on something hard and round** (a shell, a wing case, stiff spines,
+a curled chitin belly): it sways when any actor passes, not only the hero, with one swing, `entity.Sway`, shared with the flowers (first peak 25 degrees, 3.5 s); the bush plays its three frames (0.75 s).
+**A soft body lies still** (the wolf, owl, magpie, bat and both mobs). A hard body hands `RemainsEnemy` the low corners of its underside (`CORNERS`), a soft one none; a new monster's card says which it is, and so does its `RemainsTest` case. Only the sword and a stomp (with the normal
 bounce) crumble it and a fireball or a thrown torch burns it (both fly on, never stopped or spent), while a stone and every other thrown object fly straight through it (D119). A burst or blast leaves nothing; a reset or a passed room leaves no
 body; the swing that kills a monster does not crumble its body. Crumble and burn go through the shared `RemainsFx`. Add every
 new `Remains` class to `RemainsTest`, which fails on an unlisted one. A monster with its own death pose extends `BodyEnemy` (#977), which adds the poof and the fade to `RemainsEnemy`, which holds the fall, stomp,
-sway, crumble and burn once (the bat and the mobs, `FallenEnemy`, share it); never copy that machine into a new monster, and give a real difference as a hook of the monster.
+sway, crumble and burn once (the bat and the mobs, `FallenEnemy`, share it); never copy that machine into a new monster (nor the notice, the warning, the patrol and the range check, which `BodyEnemy` holds too), and give a real difference as a hook of the monster.
 
 ## Player-facing text
 
@@ -259,7 +270,7 @@ The floors carry still mushrooms and sticks (D177) in the scenery layer `floor-d
 hand; after a room changes run the installer, and `validateContrast` measures every piece.
 Every forest room but a cave (D209) has a foreground, and a long one (736 px or wider) is not left empty in the middle (D153): no stretch over 320 px
 without a hanging piece or over 480 px without a rising stem unless none fits, 96 px of open sky between hanging pieces in every
-view (`MIDDLE` in `tools/parallax_game.py`); a room with a falling or thrown stone takes no canopy (D113). A new or changed room
+view (`SKY_MIN` in `tools/parallax_mock.py`); a room with a falling or thrown stone takes no canopy (D113). A new or changed room
 passes `validateParallax` before it is done.
 Procedure: the `kimeria-parallax` skill (`.agents/skills/`).
 

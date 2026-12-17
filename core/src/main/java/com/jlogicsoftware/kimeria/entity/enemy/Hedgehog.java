@@ -10,7 +10,6 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -71,46 +70,32 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     public static final float SPECKS_PER_SECOND = 40;
 
     /** The death: the body rolls over in a hop this high and long. */
-    private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
+    private static final float FLIP_LIFT = 3;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom of the body on its back. */
     private static final float PIVOT_X = 12;
     /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
     private static final float[] CORNERS = {-12, 2, -11, 1, -9, 0, 5, 0, 12, 2};
     private static final float BODY_CENTRE_ABOVE_FLOOR = 6;
     private static final int NO_SWING = -1;
-    /** The load check walks the range in whole steps; this much float slack keeps its far end in. */
-    private static final float SPAN_SLACK = 1f;
+    private static final Walker WALKER = new Walker(FRAME_WIDTH, FRAME_HEIGHT, BODY_X, BODY_WIDTH, "shuffle");
 
     static final String NOTICE_SOUND = "hedgehog_notice", ROLL_SOUND = "hedgehog_roll", ROLL_LONG_SOUND = "hedgehog_roll_long",
-        CLINK_SOUND = "hedgehog_clink", DEATH_SOUND = "bounce";
+        CLINK_SOUND = "hedgehog_clink";
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES];
-    private final float spawnX, spawnY;
     private final Rectangle nearScratch = new Rectangle(), hearScratch = new Rectangle();
-    private float frameClock, lostClock, speckDue, warningTotal;
-    private boolean walkFrame, contactDue;
+    private float lostClock, speckDue;
+    private boolean contactDue;
     private int lastClink = NO_SWING;
 
     public Hedgehog(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "hedgehog", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.HedgehogFx.HEDGEHOG_CHIPS);
-        spawnX = x;
-        spawnY = y;
+        super(assets, game, "hedgehog", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.HedgehogFx.HEDGEHOG_CHIPS,
+            SpriteSheets.MONSTER_HEDGEHOG, FRAMES, SpriteSheets.MONSTER_HEDGEHOG_BODY, CORNERS);
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
-        for (int i = 0; i < FRAMES; i++) frames[i] = SpriteSheets.MONSTER_HEDGEHOG.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_HEDGEHOG_BODY.frame(assets, 0, 0);
-        rangeNeg = x - offNeg * TILE_SIZE;
-        rangePos = x + offPos * TILE_SIZE;
-        moveDirection = -1;
-        facingRight = false;
-        current = State.SHUFFLE;
+        calmAtSpawn(State.SHUFFLE);
     }
 
-    public float rangeNeg() { return rangeNeg; }
-    public float rangePos() { return rangePos; }
-    public State state() { return current; }
-    public float warningTotal() { return warningTotal; }
     /** Seconds of the roll-up left (0 outside it). */
-    public float warningRemaining() { return current == State.ROLL ? Math.max(0, warningTotal - stateClock) : 0; }
+    public float warningRemaining() { return warningLeft(current == State.ROLL); }
     /** Seconds of being rolled up left (0 outside it). */
     public float rolledRemaining() { return current == State.ROLLED ? Math.max(0, ROLLED_SECONDS - stateClock) : 0; }
 
@@ -127,24 +112,13 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     public void revisit(Player nextPlayer) {
         super.revisit(nextPlayer);
         // A hedgehog left behind returns calm at its spawn, soft (D3, D6).
-        position.set(spawnX, spawnY);
-        velocity.setZero();
-        moveDirection = -1;
-        facingRight = false;
         contactDue = false;
         lastClink = NO_SWING;
-        enter(State.SHUFFLE);
+        calmAtSpawn(State.SHUFFLE);
     }
 
     @Override protected void entered() {
-        frameClock = speckDue = 0;
-    }
-
-    @Override
-    public void update(float dt) {
-        if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) { updateBody(dt, current == State.DEAD); return; }
-        updateEnemy(dt);
+        speckDue = 0;
     }
 
     @Override
@@ -160,7 +134,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         switch (current) {
             case SHUFFLE -> shuffle(dt);
             case PAUSE -> pause();
-            case NOTICE -> notice();
+            case NOTICE -> { if (noticeOver(NOTICE_SECONDS)) startRoll(); }
             case ROLL -> roll(dt);
             case ROLLED -> { if (stateClock >= ROLLED_SECONDS) enter(State.UNROLL); }
             case UNROLL -> { if (stateClock >= UNROLL_SECONDS) enter(State.SNIFF); }
@@ -168,12 +142,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
             default -> { }
         }
         if (isRemoved()) return;
-        position.x += velocity.x * dt;
-        if (position.x < rangeNeg) position.x = rangeNeg;
-        else if (position.x > rangePos) position.x = rangePos;
-        checkHorizontalCollisions(ground);
-        applyGravity(dt);
-        checkVerticalCollisions(ground, dt);
+        walkInRange(dt);
     }
 
     /** The hero's body is in the hearing box; solids do not cut it. */
@@ -182,42 +151,29 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     private void shuffle(float dt) {
         if (heroPresent() && hears()) { startNotice(); return; }
         if (rangePos <= rangeNeg) return;   // no range: it stands where it is
-        boolean atEnd = (moveDirection < 0 && position.x <= rangeNeg) || (moveDirection > 0 && position.x >= rangePos);
-        if (atEnd) { enter(State.PAUSE); return; }
-        facingRight = moveDirection > 0;
-        velocity.x = moveDirection * PATROL_SPEED;
-        frameClock += dt;
-        while (frameClock >= WALK_FRAME_SECONDS) { frameClock -= WALK_FRAME_SECONDS; walkFrame = !walkFrame; }
+        if (atRangeEnd()) { enter(State.PAUSE); return; }
+        walkOn(dt, PATROL_SPEED, WALK_FRAME_SECONDS);
     }
 
     /** At a range end: it stops, then turns round; it may still hear the hero. */
     private void pause() {
         if (heroPresent() && hears()) { startNotice(); return; }
         if (stateClock < PAUSE_SECONDS) return;
-        moveDirection = -moveDirection;
-        facingRight = moveDirection > 0;
-        enter(State.SHUFFLE);
+        turnBack(State.SHUFFLE);
     }
 
     /** It hears the hero: it turns to him and the notice starts, with its own call (D100). */
     private void startNotice() {
-        facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
-        enter(State.NOTICE);
+        faceHero();
         lostClock = 0;
-        if (game.playSounds()) game.playSound(NOTICE_SOUND);
-    }
-
-    private void notice() {
-        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
-        if (stateClock >= NOTICE_TOTAL) startRoll();
+        startNotice(State.NOTICE, NOTICE_SOUND);
     }
 
     /** It rolls up: the shared warning, sampled once, its facing to the hero; the spines come out when it ends. */
     private void startRoll() {
-        facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
+        faceHero();
         enter(State.ROLL);
-        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
-        if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? ROLL_LONG_SOUND : ROLL_SOUND);
+        startWarning(TrapWarnings.DEFAULT_WARNING_SECONDS, ROLL_SOUND, ROLL_LONG_SOUND);
     }
 
     private void roll(float dt) {
@@ -243,20 +199,14 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         fx.hedgehog.poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
-
     /**
      * A fireball, a thrown stone or torch ({@code gotHit}) kills it in every state; a stomp kills it with the bounce while it is soft;
      * rolled up, any touch, a landing too, is lethal to the hero at the start of its next frame (no stomp, no bounce); soft, touch is harmless.
      */
     @Override
     public void collidedWithActor(boolean gotHit) {
-        if (isDefeated()) return;
-        if (gotHit) { die(); return; }
-        if (current == State.ROLLED) { contactDue = true; return; }
-        if (!stompedByPlayer()) return;
-        player.velocity.y = -BOUNCE_HEIGHT;
-        die();
+        if (!gotHit && current == State.ROLLED && !isDefeated()) contactDue = true;
+        else super.collidedWithActor(gotHit);
     }
 
     /**
@@ -276,16 +226,11 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         if (game.playSounds()) game.playSound(CLINK_SOUND);
     }
 
-    /** Killed: it rolls onto its back and stays as the body (D101). */
-    private void die() {
-        enter(State.DEAD);
-        startBody();
-        contactDue = false;
-        if (game.playSounds()) game.playSound(DEATH_SOUND);
-    }
-
     @Override
-    protected void setDefeated() { die(); }
+    protected void setDefeated() {
+        super.setDefeated();
+        contactDue = false;
+    }
 
     // ---- drawing -------------------------------------------------------------------------------------------------
 
@@ -307,13 +252,12 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         if (current == State.DEAD || current == State.BURN) renderBody(batch, frames[DEAD_FRAME]);
         else {
             TextureRegion frame = frames[frameIndex()];
-            if (facingRight) batch.draw(frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
-            else batch.draw(frame, position.x + SIDES * pivotX(), position.y, -FRAME_WIDTH, FRAME_HEIGHT);
+            drawFacing(batch, frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
         }
     }
 
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, CORNERS, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, PIVOT_X, FLIP_LIFT); }
 
     // ---- load-time checks (D221) -----------------------------------------------------------------------------------
 
@@ -326,17 +270,9 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
      */
     public static String problem(float x, float y, float w, float h, float offNeg, float offPos, List<Rectangle> floors,
                                  List<Rectangle> solids, Rectangle room, Map<String, Rectangle> standing) {
-        if (!(w > 0) || !(h > 0)) return "needs positive bounds";
-        if (!Float.isFinite(offNeg) || !Float.isFinite(offPos) || offNeg < 0 || offPos < 0) return "needs finite, non-negative offNeg and offPos";
-        float floor = y + h, low = x - offNeg * TILE_SIZE, high = x + offPos * TILE_SIZE;
-        if (low < room.x || high + FRAME_WIDTH > room.x + room.width || floor - FRAME_HEIGHT < room.y || floor > room.y + room.height)
-            return "has its range leaving the room";
-        float left = low + BODY_X, right = high + BODY_X + BODY_WIDTH, covered = left;
-        List<Rectangle> spans = new ArrayList<>();
-        for (Rectangle f : floors) if (Math.abs(f.y - floor) < 1f) spans.add(f);
-        spans.sort((a, b) -> Float.compare(a.x, b.x));
-        for (Rectangle f : spans) if (f.x <= covered + SPAN_SLACK) covered = Math.max(covered, f.x + f.width);
-        if (covered < right) return "must shuffle on floor without gaps under its whole range";
+        String ground = WALKER.problem(x, y, w, h, offNeg, offPos, floors, room);
+        if (ground != null) return ground;
+        float floor = y + h, left = x - offNeg * TILE_SIZE + BODY_X, right = x + offPos * TILE_SIZE + BODY_X + BODY_WIDTH;
         Rectangle path = new Rectangle(left, floor - BODY_HEIGHT, right - left, BODY_HEIGHT);
         for (Rectangle s : solids) if (s.overlaps(path)) return "has a solid in its body's way at x " + (int) s.x;
         for (Map.Entry<String, Rectangle> place : standing.entrySet()) {

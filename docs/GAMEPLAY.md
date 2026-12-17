@@ -132,10 +132,10 @@ until the page has had a user gesture, so the menu music waits for it. Other pla
 
 The rooms of every level, with their traps and monsters, are on their cards ([ROOM_CARDS.md](ROOM_CARDS.md)); sizes and play order are in [ROOMS.md](ROOMS.md).
 `forest-2` has fourteen rooms: the entry course, a wall room with a tree to climb, the fissure room, the scree, the roost, the ditch, the hollow, the weir, the canopy with an optional climb to
-one coin, the sieve, the burrow, the gate (its exit portal is not there until a lever is pulled, #852), the swing and the verge. `forest-3` has seventeen rooms and two side rooms: the nest
+one coin, the sieve, the burrow, the gate (its exit portal is not there until a lever is pulled, #852), the swing and the verge. `forest-3` has sixteen rooms and two side rooms: the nest
 (the magpie), the glade (the wolf), the perch, the burr (the hedgehog), the ridge, the quill, the tumble (the rolling trunk), the copse and the fork (three-screen walks, each with a red decoy
-portal to a side room, `forest-copse-den` and `forest-fork-den`, whose prizes are coins and the Mushroom, #855, #856, D205), the ruts, the cones, the teeth, the chimes, the wolfrun, the thicket, the brow,
-and the authored boss chamber. The boss starts on a throne; sword
+portal to a side room, `forest-copse-den` and `forest-fork-den`, whose prizes are coins and the Mushroom, #855, #856, D205), the ruts, the cones, the teeth, the chimes, the wolfrun, the thicket and the brow.
+`forest-4` ends in the authored boss chamber. The boss starts on a throne; sword
 and fireball hits can defeat him. Top contact bounces safely, up to three times in a row: after the third the boss tells
 (it stands still, its core flares white, specks are drawn in) and the fourth stomp is met by a lethal blast round its body
 (steer away, land elsewhere or hit it; [D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)). The solid body blocks passage
@@ -349,8 +349,8 @@ within its line).
 
 **Monster bodies (D101).** A monster killed without bursting leaves its body, in a pose no living one takes (the beetle
 on its back, the flying beetle on its back with one wing flat, the spider on its back with its legs curled up, the snail's empty shell rolled over, its mouth open upward, the wolf lying flat on its side, the bat on its side with one wing spread flat, the red mob in a low heap, the yellow mob
-face down on its skull mask), so it never looks like a monster at rest. Bodies are harmless and in nobody's way. They sway when Edgard
-or a monster walks past (the two mobs' twitch instead, the wolf's lies still, D291). The sword or landing on one crumbles it (landing bounces him as on a monster), and a
+face down on its skull mask), so it never looks like a monster at rest. Bodies are harmless and in nobody's way. A hard one (the
+beetles, the snail, the hedgehog, the spider) rocks when Edgard or a monster walks past; a soft one (the wolf, the owl, the magpie, the bat and both mobs) lies still (D291). The sword or landing on one crumbles it (landing bounces him as on a monster), and a
 fireball or a thrown torch burns it up and flies on; a thrown stone flies straight through it (D119). No weapon is used up or stopped by a body. A burst leaves no body. Bodies last
 until Edgard leaves the room. A death resets the room with the monster alive again, and a passed room shows neither the
 monster nor its body. A sword kill leaves the body too: the swing that killed the monster does not crumble it. A bat or a

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 12 of 18 (950 px, 1.5 screens, x 0-950) |
+| Level | forest-4, play order 5, room 12 of 19 (950 px, 1.5 screens, x 0-950) |
 | Role | combination |
 | Shape | shaft, two lifts take the hero 56 and 56 px up by a route that is mostly vertical, and a drop of 112 px brings him back to the floor |
 | Purpose | Board a lift, leave it at the top only while the hive over the landing is clear, take a second lift higher, drop to the floor, strike the spider as it recovers, wait for the jaws, wait for the leading stone and strike the red mob. |
@@ -26,7 +26,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 950 px instead of 1150 and rises of 56 px instead of 88 and 80 (a lift costs a wait and a ride, and the draft's route ran past 20 s); no ceiling block and no thread drop: a floor spider with a range stands over the jaws instead, and a leading stone before the red mob stops a runner who passes the rest, the second hive of the draft is cut (its trunk stood over the moon where the contrast gate refuses a trunk, and a second wait cost 2 s of the 20); the hives hang over the landings of the lifts. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 104. Since [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) (2026-12-13) the foreground's `near-fern` stands at x -200 (not -88) and its `rise-reeds` at -160 (not -58) so that no piece covers a ledge (rule B); the portal's ledges stand under the entrance tree's crown (D162), and Beats, Beat time (12.92 s), Jumps, the first meeting and the blind-runner share (0 of 100) are unchanged. |
 | Decisions | D72, D105, D115, D220, D221, D228, D250, D271, D272 |
 
-- `Room` (id 9525, `leaves` 10), `RoomStart` (id 9526) (8, 256), `RoomExit` (id 9527) x 918, y 256.
+- `Room` (id 9525), `RoomStart` (id 9526) (8, 256), `RoomExit` (id 9527) x 918, y 256.
 - Floors: x 0-152 top y 304, the ledge x 240-352 top y 248, the platform x 432-512 top y 192, x 512-950 top y 304; stumps x 64-96 and x 300-332 (top y 280 and 224) and a hidden block x 240-272, y 288-304 inside the ledge, on which the hive's trunk stands (its top must lie in the room, D162); walls (ids 9528, 9529).
 - `Escalator` (ids 9537, 9538) x 168 and x 360, vertical, 48 px of travel up; `HangingHive` (id 9539) x 254, y 104, on its trunk (id 9540), `period` 3.6, `curtain` 0.9; `Spider` (id 9541) x 700, `offNeg` 2; `LegHold` (id 9542) x 660; `FallingStone` (id 9543) x 810, `ahead`; `RedMob` (id 9544) x 880.
 - A tree: the trunk (id 9545) x 104 under a broad crown (id 9546).

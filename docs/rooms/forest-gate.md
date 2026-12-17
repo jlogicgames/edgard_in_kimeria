@@ -34,7 +34,7 @@ y 288 |@                    r         x       s L     E  |
 y 304 ==================================================
 ```
 
-- `Room` (`leaves` 10), `RoomStart` (32, 256), on the floor beside the start step (x 16-48, top y 288), `RoomExit` (id 3594) x 768-784, y 256-304, on the floor against the right wall, with the property `dormant` = true.
+- `Room`, `RoomStart` (32, 256), on the floor beside the start step (x 16-48, top y 288), `RoomExit` (id 3594) x 768-784, y 256-304, on the floor against the right wall, with the property `dormant` = true.
 - The map keeps the plain shape of the late rooms: a gapless floor, the two room walls, no pit (the pace comes from the four known dangers, not from a jump).
 - `RedMob` at x 336 (a short patrol; no cover block, since nothing in the room is met for the first time); `LegHold` x 496; `FallingStone` x 628 (`ahead`); the lever `Trigger` x 672 whose `target` is the `RoomExit`; one `Hint` zone x 544-800 (the right 256 px).
 - Tree (D162): a `Decor` trunk at x 288 under a `crown-droop-fine` crown at x 192 (208 x 160, centred on the trunk), kept left of the moon (screen x 432-512) at every camera of the room, because a crown over the moon lifts its body past the decor tier at the room's left camera (`validateContrast` measured 0.226 against the 0.200 limit there with the crown at x 304; 0.160 at x 192).

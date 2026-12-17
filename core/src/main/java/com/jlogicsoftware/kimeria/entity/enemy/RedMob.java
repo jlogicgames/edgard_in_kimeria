@@ -36,19 +36,10 @@ public class RedMob extends WalkingMob<RedMob.State> {
                   float offNeg, float offPos) {
         super(assets, game, "Mobs", x, y, w, h, offNeg, offPos, State.class, State.HIT, BODY, CHIPS,
             State.IDLE, State.RUN, State.WALK, State.NOTICE, STEP_TIME, NOTICE_SOUND);
-        // The art body is x 5..25, y 3..32 of the 48x32 frame (red-mob.grid; the run's back foot reaches
-        // x 2). The hitbox (bottom on the feet) keeps enemies easy to hit and stomp (D10).
-        hitbox = Hitbox.rect(6, 4, 20, 28);
-        // What kills on touch stays inside the art, as it was originally.
-        hurtbox = Hitbox.rect(10, 6, 14, 26);
         // The whip as drawn in the strike frame: from the body's front edge to its tip at x=32.
         attackHitbox = Hitbox.rect(26, 4, 6, 28);
 
-        putAnimation(State.IDLE, spriteAnimation(4, STEP_TIME, 48, 32, 0, 32 * 5), true);
-        putAnimation(State.RUN, spriteAnimation(4, STEP_TIME, 48, 32, 0, 32), true);
-        putAnimation(State.HIT, spriteAnimation(4, STEP_TIME, 48, 32, 0, 32 * 4), false);
         putAnimation(State.ATTACK, spriteAnimation(4, STEP_TIME * 2, 48, 32, 0, 32 * 2), false);
-        setState(State.IDLE);
     }
 
     @Override

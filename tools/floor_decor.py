@@ -136,8 +136,9 @@ class Map:
         return kind in FALLING or floor - NEAR_FLOOR < y + h and y < floor + TILE
 
 
-def places(text, rows, sizes):
-    """[(piece, column, top row)] of the map; `sizes` maps a piece to its (wide, high) in tiles. Deterministic."""
+def places(text, rows, sizes, refused=frozenset()):
+    """[(piece, column, top row)] of the map; `sizes` maps a piece to its (wide, high) in tiles, `refused` holds the places (as returned) where
+    a piece may not stand: the walk tries the next one there. Deterministic."""
     area, result, at = Map(text, rows), [], 0
     pattern = CAVE_PATTERN if area.cave else PATTERN
     for row, columns in area.floors().items():
@@ -155,7 +156,7 @@ def places(text, rows, sizes):
                 if family(piece) == 'mushroom' and row * TILE < MUSHROOM_FLOOR_Y:
                     continue
                 if all(c in have for c in range(column, column + wide)) and area.free(piece, column, row, wide, high) \
-                        and not _overlaps(result, sizes, column, row - high, wide, high):
+                        and (piece, column, row - high) not in refused and not _overlaps(result, sizes, column, row - high, wide, high):
                     result.append((piece, column, row - high))
                     at += skip + 1
                     after = column + wide + gap
@@ -168,11 +169,12 @@ def _overlaps(result, sizes, column, top, wide, high):
                for p, c, t in result)
 
 
-def layer_grid(text, rows, first_gid, spots, blank, sheet_columns, height):
-    """The gid rows of the `floor-decor` layer: `height` x the play layer's width. `spots`: piece -> (col, row, w, h); `blank`: the sheet's empty tile ids."""
+def layer_grid(text, rows, first_gid, spots, blank, sheet_columns, height, refused=frozenset()):
+    """The gid rows of the `floor-decor` layer: `height` x the play layer's width. `spots`: piece -> (col, row, w, h); `blank`: the sheet's empty tile ids;
+    `refused`: see `places`."""
     sizes = {name: (spot[2], spot[3]) for name, spot in spots.items()}
     grid = [[0] * len(rows[0]) for _ in range(height)]
-    for piece, column, top in places(text, rows, sizes):
+    for piece, column, top in places(text, rows, sizes, refused):
         sheet_column, sheet_row, wide, high = spots[piece]
         for dy in range(high):
             for dx in range(wide):
