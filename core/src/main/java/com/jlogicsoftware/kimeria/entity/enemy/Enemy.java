@@ -13,7 +13,9 @@ import com.jlogicsoftware.kimeria.physics.GravityBody;
 import com.jlogicsoftware.kimeria.world.RoomFx;
 import com.jlogicsoftware.kimeria.world.RoomGround;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Port of Dart's {@code Enemy} base class. */
 public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements GravityBody {
@@ -24,6 +26,8 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
     private static final float STOMP_TOLERANCE = 2f;
     /** Height of the body, from the top, where a sword hit lands: the same fraction as the boss's. */
     private static final float BLOOD_IMPACT_Y_FRACTION = .45f;
+    /** The load checks take a top this near a line for that line's floor, and blocks this near each other for one floor (px). */
+    protected static final float FLOOR_SLACK = 1f;
 
     protected final Assets assets;
     protected final GameContext game;
@@ -226,6 +230,28 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
     protected float warningSeconds(float base) {
         TrapWarnings warnings = game.trapWarnings();
         return warnings != null ? warnings.duration(base) : base;
+    }
+
+    /** What is wrong with the object's size or with its range, in tiles either way of it; null when fine (the load-time checks). */
+    protected static String rangeProblem(float w, float h, float offNeg, float offPos) {
+        if (!(w > 0) || !(h > 0)) return "needs positive bounds";
+        return Float.isFinite(offNeg) && Float.isFinite(offPos) && offNeg >= 0 && offPos >= 0 ? null : "needs finite, non-negative offNeg and offPos";
+    }
+
+    /** The name of the first standing place (the entrance, a checkpoint, a portal, the exit) that {@code area} overlaps, or null: for the load-time checks. */
+    protected static String crosses(Rectangle path, Map<String, Rectangle> standing) {
+        for (Map.Entry<String, Rectangle> place : standing.entrySet()) if (path.overlaps(place.getValue())) return place.getKey();
+        return null;
+    }
+
+    /** True when floor tops on the line {@code floor} cover {@code left} to {@code right}; blocks that meet within {@value #FLOOR_SLACK} px are one floor. */
+    protected static boolean gapless(List<Rectangle> floors, float left, float right, float floor) {
+        float covered = left;
+        List<Rectangle> spans = new ArrayList<>();
+        for (Rectangle f : floors) if (Math.abs(f.y - floor) < FLOOR_SLACK) spans.add(f);
+        spans.sort((a, b) -> Float.compare(a.x, b.x));
+        for (Rectangle f : spans) if (f.x <= covered + FLOOR_SLACK) covered = Math.max(covered, f.x + f.width);
+        return covered >= right;
     }
 
     /** True when {@code box} overlaps any of {@code rects} (the load-time checks). */

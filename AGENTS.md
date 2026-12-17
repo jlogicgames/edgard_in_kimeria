@@ -201,7 +201,7 @@ a curled chitin belly): it sways when any actor passes, not only the hero, with 
 bounce) crumble it and a fireball or a thrown torch burns it (both fly on, never stopped or spent), while a stone and every other thrown object fly straight through it (D119). A burst or blast leaves nothing; a reset or a passed room leaves no
 body; the swing that kills a monster does not crumble its body. Crumble and burn go through the shared `RemainsFx`. Add every
 new `Remains` class to `RemainsTest`, which fails on an unlisted one. A monster with its own death pose extends `BodyEnemy` (#977), which adds the poof and the fade to `RemainsEnemy`, which holds the fall, stomp,
-sway, crumble and burn once (the bat and the mobs, `FallenEnemy`, share it); never copy that machine into a new monster, and give a real difference as a hook of the monster.
+sway, crumble and burn once (the bat and the mobs, `FallenEnemy`, share it); never copy that machine into a new monster (nor the notice, the warning, the patrol and the range check, which `BodyEnemy` holds too), and give a real difference as a hook of the monster.
 
 ## Player-facing text
 

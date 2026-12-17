@@ -1194,7 +1194,7 @@ a probe of start delays 0 to 10 s in 0.1 s steps passed 98 of 101 without a swin
 Standing on the middle of the log is no longer a death: the walking mob is under that jump and is stomped
 ([rooms/forest-1-mob.md](rooms/forest-1-mob.md)).
 
-Code: `entity/enemy/WalkingMob.java` (the walk, the notice, the chase and the alert), `RedMob.java`, `YellowMob.java`; the
+Code: `entity/enemy/WalkingMob.java` (the walk, the notice, the chase and the alert, and the load check that floor lies under its feet where it starts), `RedMob.java`, `YellowMob.java`; the
 notice frames are in `art/objects/enemy/red-mob.grid` and `yellow-mob.grid` (sheet cells (0, 3) and (1, 3)). Tests:
 `MobWalkTest`, `RedMobWhipSoundTest`, `EnemyWindupAssistTest`, `Forest1MobTest`,
 `AllocationBudgetTest.walkingMobsThroughTheRealLevel` (2.5 B/frame measured, ceiling 8). The author accepted the new frames

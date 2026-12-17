@@ -100,8 +100,8 @@ final class Spawner {
         type("FallingPlatform", RoomChecks::fallingPlatform, Spawner::fallingPlatform); // D46, D80
 
         type("Bat", NOTHING, Spawner::bat);
-        type("RedMob", NOTHING, Spawner::redMob);
-        type("YellowMob", NOTHING, Spawner::yellowMob);
+        type("RedMob", RoomChecks::walkingMob, Spawner::redMob);
+        type("YellowMob", RoomChecks::walkingMob, Spawner::yellowMob);
         type("Beetle", RoomChecks::beetle, Spawner::beetle); // D100
         type("FlyingBeetle", RoomChecks::flyingBeetle, Spawner::flyingBeetle); // D145
         type("MosquitoSwarm", RoomChecks::swarm, Spawner::swarm); // D151

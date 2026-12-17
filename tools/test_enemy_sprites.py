@@ -48,6 +48,12 @@ BOSS_BLOW_COLOUR = 'b8bc00'  # the blow's yellow-green (D157), the core's Y  # t
 YELLOW_LIVE = ('idle1', 'idle2', 'idle3', 'idle4', 'run1', 'run2', 'run3', 'run4', 'notice1', 'notice2')
 
 
+def walking_mob_box(name):
+    """(x, y, w, h) of a box of both mobs, from the numbers `name`_X, _Y, _WIDTH and _HEIGHT of WalkingMob.java."""
+    source = (ENEMY_JAVA / 'WalkingMob.java').read_text(encoding='utf-8')
+    return tuple(int(re.search(rf'\b{name}_{side} = (\d+)\b', source).group(1)) for side in ('X', 'Y', 'WIDTH', 'HEIGHT'))
+
+
 def java_box(java, name):
     """(x, y, w, h) of `name = Hitbox.rect(x, y, w, h)` in an enemy's Java source."""
     source = (ENEMY_JAVA / java).read_text(encoding='utf-8')
@@ -194,7 +200,7 @@ class BossAndYellowMobBoxesTest(unittest.TestCase):
         self.assertEqual(tuple(bytes.fromhex(BOSS_BLOW_COLOUR)), colors['Y'], 'the blow\'s colour (D157)')
 
     def test_the_yellow_mob_lies_inside_its_body_hitbox_and_covers_its_hurtbox(self):
-        hitbox, hurtbox = java_box('YellowMob.java', 'hitbox'), java_box('YellowMob.java', 'hurtbox')
+        hitbox, hurtbox = walking_mob_box('BODY'), walking_mob_box('HURT')
         for frame in YELLOW_LIVE:
             art = pixels(self.yellow[frame])
             with self.subTest(frame=frame):

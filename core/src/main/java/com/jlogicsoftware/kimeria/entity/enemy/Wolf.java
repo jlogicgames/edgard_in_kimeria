@@ -12,7 +12,6 @@ import com.jlogicsoftware.kimeria.effects.WolfFx;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -159,22 +158,23 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     private static final float REACH_SLACK = .001f, FLOOR_TOUCH = .5f;
 
     /** The death: the body drops in a hop this high and long. */
-    private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
+    private static final float FLIP_LIFT = 3;
     /** A wolf whose floor line is more than this many px above its leg's floor is in the air (a leap, not a stomp). */
     private static final float OFF_FLOOR_TOLERANCE = 2;
     private static final float BODY_CENTRE_ABOVE_FLOOR = BODY_HEIGHT / 2f;
 
     static final String NOTICE_SOUND = "wolf_notice", WINDUP_SOUND = "wolf_windup", WINDUP_LONG_SOUND = "wolf_windup_long",
-        LUNGE_SOUND = "wolf_lunge", BITE_SOUND = "wolf_bite", BAY_SOUND = "wolf_bay", RUN_SOUND = "wolf_run", DEATH_SOUND = "bounce",
+        LUNGE_SOUND = "wolf_lunge", BITE_SOUND = "wolf_bite", BAY_SOUND = "wolf_bay", RUN_SOUND = "wolf_run",
         READ_SOUND = "wolf_read", POUNCE_SOUND = "wolf_pounce", FLINCH_SOUND = "wolf_flinch", LEAP_SOUND = "wolf_leap";
 
+    private static final Walker WALKER = new Walker(FRAME_WIDTH, FRAME_HEIGHT, BODY_X, BODY_WIDTH, "trot");
+
     private final Route route;
-    private final float spawnX;
     private final Rectangle boxScratch = new Rectangle(), nearScratch = new Rectangle(),
         sightScratch = new Rectangle(), jawScratch = new Rectangle(), commitScratch = new Rectangle(), pounceScratch = new Rectangle();
-    private float frameClock, senseClock, bayClock, coolClock, breathDue, warningTotal, speed, gallopClock, dustDue;
+    private float senseClock, bayClock, coolClock, breathDue, speed, gallopClock, dustDue;
     private final Rectangle strikeScratch = new Rectangle();
-    private boolean trotFrame, cooling, bitePending, bitThisLunge, bayed;
+    private boolean cooling, bitThisLunge, bayed;
     private int lastGallopFrame;
     // The lunge: from where, to where (the line the wind-up drew), and the jaw box's place last frame, for the sweep.
     private float lungeFromX, lungeToX, lastJawX, lastJawY, slideLeft;
@@ -204,7 +204,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         super(assets, game, "wolf", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, WolfFx.WOLF_CHIPS,
             SpriteSheets.MONSTER_WOLF, FRAMES, SpriteSheets.MONSTER_WOLF_BODY);
         this.route = route;
-        spawnX = x;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
         setLeg(route.startLeg());
         heroLeg = leg;
@@ -219,12 +218,8 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         rangePos = route.hi[next];
     }
 
-    public float rangeNeg() { return rangeNeg; }
-    public float rangePos() { return rangePos; }
-    public State state() { return current; }
-    public float warningTotal() { return warningTotal; }
     /** Seconds of the wind-up left (0 outside it). */
-    public float warningRemaining() { return current == State.WINDUP ? Math.max(0, warningTotal - stateClock) : 0; }
+    public float warningRemaining() { return warningLeft(current == State.WINDUP); }
     /** True from the commit to the end of the bite: the jaws are coming or here. */
     public boolean isCommitted() { return current == State.WINDUP || current == State.LUNGE || current == State.BITE; }
     /** True when a stomp kills it (D165): only while it recovers, after its bite or its jump back. */
@@ -269,7 +264,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         velocity.setZero();
         facingRight = !route.single() && !route.startsAtRight();
         moveDirection = facingRight ? 1 : -1;
-        bitePending = bitThisLunge = cooling = poofDone = trotFrame = airAnswered = readPending = perched = bayStepping = false;
+        bitePending = bitThisLunge = cooling = poofDone = walkFrame = airAnswered = readPending = perched = bayStepping = false;
         baySide = 0;
         perchFeet = 0;
         speed = slideLeft = gallopClock = deadClock = senseClock = bayClock = coolClock = lungeFromX = lungeToX = lastJawX = lastJawY = 0;
@@ -280,15 +275,12 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     }
 
     @Override protected void entered() {
-        frameClock = breathDue = dustDue = markDue = arcDue = 0;
+        breathDue = dustDue = markDue = arcDue = 0;
     }
 
     @Override
     public void updateEnemy(float dt) {
-        if (bitePending) { // last frame's bite: nothing killed the wolf since, so it lands
-            bitePending = false;
-            if (heroPresent()) player.collidedWithActor(false);
-        }
+        landBite();
         stateClock += dt;
         velocity.x = 0;
         trackHero();
@@ -296,7 +288,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         switch (current) {
             case TROT -> trot(dt);
             case SNIFF -> sniff(dt);
-            case NOTICE -> notice();
+            case NOTICE -> { if (noticeOver(NOTICE_SECONDS)) enter(State.CHASE); }
             case CHASE -> chase(dt);
             case SKID -> skid(dt);
             case READ -> read(dt);
@@ -346,22 +338,17 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     private void trot(float dt) {
         if (notices(dt)) { startNotice(); return; }
-        boolean atEnd = (moveDirection < 0 && position.x <= rangeNeg) || (moveDirection > 0 && position.x >= rangePos);
+        boolean atEnd = atRangeEnd();
         if (atEnd && route.hasLeg(leg + (int) moveDirection)) { startLeap((int) moveDirection, false); return; }
         if (atEnd) { enter(State.SNIFF); return; }
-        facingRight = moveDirection > 0;
-        velocity.x = moveDirection * PATROL_SPEED;
-        frameClock += dt;
-        while (frameClock >= TROT_FRAME_SECONDS) { frameClock -= TROT_FRAME_SECONDS; trotFrame = !trotFrame; }
+        walkOn(dt, PATROL_SPEED, TROT_FRAME_SECONDS);
     }
 
     /** At a range end: it stops, head down, then turns round; it may still notice the hero. */
     private void sniff(float dt) {
         if (notices(dt)) { startNotice(); return; }
         if (stateClock < SNIFF_SECONDS) return;
-        moveDirection = -moveDirection;
-        facingRight = moveDirection > 0;
-        enter(State.TROT);
+        turnBack(State.TROT);
     }
 
     /**
@@ -380,19 +367,11 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     /** It notices: it faces the hero, stops and shows it (D100), with its own call. */
     private void startNotice() {
         faceHero();
-        enter(State.NOTICE);
         speed = 0;
         senseClock = bayClock = 0;
         bayed = airAnswered = readPending = false;
         swingCount = baySide = 0;
-        if (game.playSounds()) game.playSound(NOTICE_SOUND);
-    }
-
-    private void faceHero() { facingRight = directionToPlayer(facingRight ? 1 : -1) > 0; }
-
-    private void notice() {
-        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
-        if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
+        startNotice(State.NOTICE, NOTICE_SOUND);
     }
 
     // ---- the chase -------------------------------------------------------------------------------------------------
@@ -461,8 +440,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         if (!bayStepping) { bayClock += dt; return; }
         if (!perched) { enter(State.CHASE); return; }
         velocity.x = MathUtils.clamp(dx / dt, -BAY_STEP_SPEED, BAY_STEP_SPEED);
-        frameClock += dt;
-        while (frameClock >= TROT_FRAME_SECONDS) { frameClock -= TROT_FRAME_SECONDS; trotFrame = !trotFrame; }
+        animateWalk(dt, TROT_FRAME_SECONDS);
     }
 
     /**
@@ -595,8 +573,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         lungeToX = reachableEnd();
         enter(State.WINDUP);
         if (fx != null) fx.wolf.skid(centreX(), floorY(), facingRight ? 1 : -1);
-        warningTotal = warningSeconds(TrapWarnings.BITE_WARNING_SECONDS);
-        if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.BITE_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
+        startWarning(TrapWarnings.BITE_WARNING_SECONDS, WINDUP_SOUND, WINDUP_LONG_SOUND);
         bayClock = 0;
         bayed = false;
         return true;
@@ -1015,30 +992,24 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     @Override
     public void collidedWithActor(boolean gotHit) {
         if (isDefeated()) return;
-        if (gotHit) { die(); return; }
+        if (gotHit) { setDefeated(); return; }
         if (!stompedByPlayer()) return; // touch is harmless: only the jaws kill (D115)
         player.velocity.y = -BOUNCE_HEIGHT;
-        if (stompKills()) { die(); return; }
+        if (stompKills()) { setDefeated(); return; }
         airAnswered = true;
         if (current == State.POUNCE_COIL) aimAtHisFall();
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
 
     /** Killed: it drops onto its side and stays as a body (D101); killed in the lunge, the body slides on to the line's end. */
-    private void die() {
+    @Override
+    protected void setDefeated() {
         slideLeft = current == State.LUNGE ? Math.abs(lungeToX - position.x) : 0;
         if (current == State.LEAP) takeLegBelow();
-        enter(State.DEAD);
-        readPending = false;
-        velocity.y = 0;
-        startBody();
-        bitePending = false;
+        super.setDefeated();
+        readPending = bitePending = false;
         speed = 0;
-        if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
-
-    @Override
-    protected void setDefeated() { die(); }
 
     /**
      * Killed in a leap: its body comes down on the higher of the link's two floors when some of it is over that one and not yet
@@ -1069,7 +1040,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         fx.wolf.poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
     /** A soft, heavy body: nobody passing moves it (D291). */
 
     // ---- drawing -------------------------------------------------------------------------------------------------------
@@ -1077,7 +1047,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     /** The frame of its sheet that it is drawn with now. */
     public int frameIndex() {
         return switch (current) {
-            case TROT -> trotFrame ? TROT2 : TROT1;
+            case TROT -> walkFrame ? TROT2 : TROT1;
             case SNIFF -> TROT1;
             case NOTICE -> NOTICE_FRAMES[noticeStep];
             case CHASE -> speed > STOPPED_SPEED ? RUN1 + ((int) (gallopClock / GALLOP_FRAME_SECONDS)) % RUN_FRAMES : STAND;
@@ -1088,7 +1058,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
             // the sky, D76, and the standing shake would stand on nothing, D165); the glints and the sound show the bite.
             case BITE -> inTheAir() ? LEAP_FRAME : BITE_FRAME;
             case RECOVER -> inTheAir() ? LEAP_FRAME : SHAKE;
-            case BAY -> !bayStepping ? BAY_FRAME : trotFrame ? TROT2 : TROT1;
+            case BAY -> !bayStepping ? BAY_FRAME : walkFrame ? TROT2 : TROT1;
             case READ -> speed > STOPPED_SPEED ? SKID_FRAME : READ_FRAME;
             case POUNCE_COIL, FLINCH, LEAP_COIL -> COIL_FRAME;
             case POUNCE, LEAP -> LEAP_FRAME;
@@ -1113,7 +1083,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     /** The body's draw: the drop (the fade into the body sheet and the burn's tint are {@link BodyEnemy#renderBody}'s). */
     @Override
     protected void drawBody(Batch batch, TextureRegion frame) {
-        float y = position.y - flipLift(FLIP_SECONDS, FLIP_LIFT);
+        float y = position.y - flipLift(FLIP_LIFT);
         drawFacing(batch, frame, position.x, y, FRAME_WIDTH, FRAME_HEIGHT);
     }
 
@@ -1129,8 +1099,8 @@ public class Wolf extends BodyEnemy<Wolf.State> {
      */
     public static String problem(float x, float y, float w, float h, float offNeg, float offPos, List<Rectangle> floors,
                                  List<Rectangle> solids, Rectangle room, Map<String, Rectangle> standing) {
-        if (!(w > 0) || !(h > 0)) return "needs positive bounds";
-        if (!Float.isFinite(offNeg) || !Float.isFinite(offPos) || offNeg < 0 || offPos < 0) return "needs finite, non-negative offNeg and offPos";
+        String range = rangeProblem(w, h, offNeg, offPos);
+        if (range != null) return range;
         float low = x - offNeg * TILE_SIZE, high = x + offPos * TILE_SIZE;
         if (high - low < MIN_RANGE) return "needs a range of at least " + (int) MIN_RANGE + " px";
         return legProblem(low, high, y + FRAME_HEIGHT, floors, solids, room, standing);
@@ -1165,20 +1135,13 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     private static String legProblem(float low, float high, float floor, List<Rectangle> floors, List<Rectangle> solids, Rectangle room,
                                      Map<String, Rectangle> standing) {
-        if (low < room.x || high + FRAME_WIDTH > room.x + room.width || floor - FRAME_HEIGHT < room.y || floor > room.y + room.height)
-            return "has its range leaving the room";
-        float left = low + BODY_X, right = high + BODY_X + BODY_WIDTH;
-        float covered = left;
-        List<Rectangle> spans = new ArrayList<>();
-        for (Rectangle f : floors) if (Math.abs(f.y - floor) < 1f) spans.add(f);
-        spans.sort((a, b) -> Float.compare(a.x, b.x));
-        for (Rectangle f : spans) if (f.x <= covered + 1f) covered = Math.max(covered, f.x + f.width);
-        if (covered < right) return "must trot on floor without gaps under its whole range";
+        String ground = WALKER.problem(low, high, floor, floors, room);
+        if (ground != null) return ground;
         float pivot = PIVOT_X, muzzleRight = MUZZLE_X, muzzleLeft = SIDES * pivot - MUZZLE_X;
         float senseLeft = low + muzzleLeft - Math.max(SIGHT_RANGE, COMMIT_REACH + LUNGE_REACH), senseRight = high + muzzleRight + Math.max(SIGHT_RANGE, COMMIT_REACH + LUNGE_REACH);
         Rectangle reach = new Rectangle(senseLeft, floor - SIGHT_BAND, senseRight - senseLeft, SIGHT_BAND);
-        for (Map.Entry<String, Rectangle> place : standing.entrySet())
-            if (reach.overlaps(place.getValue())) return "has the room " + place.getKey() + " in its sight or reach (" + (int) SIGHT_RANGE + " px)";
+        String place = crosses(reach, standing);
+        if (place != null) return "has the room " + place + " in its sight or reach (" + (int) SIGHT_RANGE + " px)";
         float reachLeft = low + muzzleLeft - LUNGE_REACH, reachRight = high + muzzleRight + LUNGE_REACH;
         Rectangle strip = new Rectangle(reachLeft, floor - HEADROOM, reachRight - reachLeft, HEADROOM - 1);
         for (Rectangle s : solids)

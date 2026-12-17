@@ -21,7 +21,7 @@ mechanic changes may revise these rules and their documentation.
 Implementation is under `core/src/main/java/com/jlogicsoftware/kimeria/`:
 `entity/Actor.java`, `entity/Hitbox.java`, `entity/enemy/{Enemy,RemainsEnemy,BodyEnemy,FallenEnemy,RedMob,Bat,MosquitoSwarm,Boss}.java`,
 `entity/player/Player.java`, `physics/{CollideBody,CollisionUtils}.java` and
-`world/{Level,RoomGround,RoomFx}.java`. A new monster is one line in `Spawner.TYPES` (`world/Spawner.java`): its check in `world/RoomChecks.java`
+`world/{Level,RoomGround,RoomFx}.java`. A new monster is one line in `Spawner.TYPES` (`world/Spawner.java`): its check in `world/RoomChecks.java` (a monster that needs floor under it is refused when it starts over nothing)
 and its maker, which hands it to `add`; a broken map for the check in `RoomChecksTest`, a row under "Spawn types that are not traps" in [TRAPS.md](../../../docs/TRAPS.md), one in the
 element registry of [ROOM_CARDS.md](../../../docs/ROOM_CARDS.md) and the type in `Level.GLINT_PROTECTED` go with it (gates ask for these). A monster never takes the `Level`: `add` gives it `ground` (`RoomGround`: what is solid, the room's edges, its
 objects) and `fx` (`RoomFx`: every effect class, the shake, the camera's view); `LevelUsersTest` fails one that names `Level`. Combat ordering lives across Player, enemy and Level updates.
@@ -79,13 +79,18 @@ does, a burst or blast does not (the mosquito swarm is the accepted exception: k
    body sheet extends `BodyEnemy` (the beetle, hedgehog, snail, spider, wolf, owl, magpie and flying beetle, #977): it does the fall, the stomp,
    the sway of a hard body (`entity.Sway`, D291) when any actor moves through it (`Remains.moverNear`), the crumble, the burn and the death's puff timing, and it loads the
    monster's frames: a new one names its strip, the number of frames and its body sheet in the constructor (`protected final frames`) and loads nothing itself.
-   The monster gives only what differs: `drawPoof`, `drawBody` (`drawSwung` for most), `isRemains`, its chips and its dead and burn states (the constructor), and a small hook
+   The monster gives only what differs: `drawPoof`, `drawBody` (`drawSwung` for most), its chips and its dead and burn states (the constructor), and a small hook
    where it truly differs (`entered`, `strike`, `settle`, `beforeFall`, `finish`, `fadeClock`). A body answers the sword, a stomp and fire from the kill on, in the air too: no hook turns that off.
    **Hard or soft (D291):** a body rocks only if it lies on something hard and round (a shell, a wing case, stiff spines, a curled chitin belly). Such a monster hands
    the constructor `CORNERS`, the underside of the drawing it rolls on, as its last argument; a soft one hands none and lies still when somebody passes. No flag or hook beside it.
    `update` is `BodyEnemy`'s (guard, then the body or `updateEnemy`); only a monster with a thing still flying (the snail's gob, the magpie's cone) overrides it,
-   moves that first and calls `updateBodyOrEnemy`. `die()` calls `startBody()`. Copy none of that into a new monster. Its constructor, its notice and its range check still look like
-   another ground monster's to `tools/check_copies.py`: what it truly shares goes into `BodyEnemy` or `RoomChecks` first; only what is left is argued in `ALLOWED`.
+   moves that first and calls `updateBodyOrEnemy`. `setDefeated` calls `startBody()`. Copy none of that into a new monster.
+   **What the living share (#977)** is in `BodyEnemy` too; call it, do not write it again: `calmAtSpawn` (the constructor and `revisit`), `faceHero`, `startNotice(state, call)` and
+   `noticeOver(seconds)`, `startWarning(base, sound, longSound)` and `warningLeft`, `bitePending` with `landBite` (a blow that lands on the next frame), `walkOn`, `atRangeEnd`, `turnBack` and
+   `walkInRange` (the patrol), `Walker` (the load check of its range: inside the room, floor without gaps) and `Enemy.crosses` (the standing place its reach covers). `collidedWithActor`
+   (fire and a stomp kill it, touch is harmless) and `setDefeated` have the common answer; a monster that answers otherwise overrides them. The states, the senses and the attack are the
+   monster's own. A new one still meets `tools/check_copies.py` where its skeleton reads like another's (the `switch` of `updateEnemy`, a patrol that stops at its ends, the head of
+   `problem`): what it truly shares goes into `BodyEnemy` first, only what is left is argued in `ALLOWED`.
    Drawing is shared too: `Actor.drawFacing` mirrors a frame about the pivot when the monster faces left, `Entity.drawTurned` turns a thing in its own box (never write the
    negative-width `batch.draw`); strips are cut with `Sheet.row` and a thrown thing's cells with `Sheet.cells`. A walker on the 48x32 layout (`WalkingMob`) has its idle, run,
    walk, notice and death clips loaded for it. Otherwise implement `Remains` yourself:

@@ -7,6 +7,8 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 
+import java.util.List;
+
 /**
  * A Forest mob's life on its ground (D173), shared by the {@link RedMob} and the {@link YellowMob}. Calm, it walks, stands
  * and sometimes looks back, inside its authored range, in a rhythm of {@value #BEATS} beats that looks random and is worked
@@ -25,6 +27,13 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
     public static final float BUMP_REACH = 16f;
     /** Where the two notice frames change: the first pose, the second, the first, the second. */
     private static final float POSE_2 = .15f, POSE_3 = .25f, POSE_4 = .4f;
+    /** The body of both mobs in their 48x32 frame, its bottom on the feet: a pixel or more round the art, easy to hit and to stomp (D10). */
+    private static final float BODY_X = 6, BODY_Y = 4, BODY_WIDTH = 20, BODY_HEIGHT = 28;
+    /**
+     * What kills on touch stays inside the art: x 5..25, y 3..32 of the red mob (red-mob.grid; its run's back foot reaches x 2) and
+     * x 7..25, y 5..32 of the yellow one (yellow-mob.grid).
+     */
+    private static final float HURT_X = 10, HURT_Y = 6, HURT_WIDTH = 14, HURT_HEIGHT = 26;
     private static final float LOOK_BACK_SHARE = .4f, TIME_SLACK = 1e-4f, HALF = .5f;
     private static final int WALK_SALT = 1, STAND_SALT = 2, HEADING_SALT = 3, LOOK_SALT = 4, SIDES = 2;
     private static final int FRAME = 48, FRAME_HEIGHT = 32, NOTICE_ROW = 3 * FRAME_HEIGHT, RUN_ROW = FRAME_HEIGHT, HIT_ROW = 4 * FRAME_HEIGHT, IDLE_ROW = 5 * FRAME_HEIGHT;
@@ -60,6 +69,8 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
         this.walkState = walkState;
         this.noticeState = noticeState;
         this.noticeSound = noticeSound;
+        hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
+        hurtbox = Hitbox.rect(HURT_X, HURT_Y, HURT_WIDTH, HURT_HEIGHT);
         spawnX = x;
         spawnY = y;
         rangeNeg = x - offNeg * TILE_SIZE;
@@ -108,6 +119,16 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
         targetDirection = moveDirection = -1;
         facingRight = false;
         velocity.setZero();
+    }
+
+    /**
+     * The load check (#977): some floor under its feet where it starts, or it falls out of its room before the hero comes. Half over
+     * an edge it stands, and its walk never steps off. {@code floors}: every collision box it can stand on. Null when fine, else what is wrong.
+     */
+    public static String problem(float x, float y, List<Rectangle> floors) {
+        float left = x + BODY_X, feet = y + BODY_Y + BODY_HEIGHT;
+        for (Rectangle f : floors) if (Math.abs(f.y - feet) < FLOOR_SLACK && f.x < left + BODY_WIDTH && f.x + f.width > left) return null;
+        return "has no floor under its feet where it starts";
     }
 
     public Mood mood() { return mood; }

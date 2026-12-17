@@ -84,27 +84,24 @@ public class Owl extends BodyEnemy<Owl.State> {
     /** The {@code perch} property of an owl that stands on a ledge of rock instead of a bough (a cave, where no tree grows, D209). */
     public static final String PERCH_ROCK = "rock";
 
-    static final String NOTICE_SOUND = "owl_notice", LIDS_SOUND = "owl_lids", LIDS_LONG_SOUND = "owl_lids_long", DIVE_SOUND = "owl_dive",
-        DEATH_SOUND = "bounce";
+    static final String NOTICE_SOUND = "owl_notice", LIDS_SOUND = "owl_lids", LIDS_LONG_SOUND = "owl_lids_long", DIVE_SOUND = "owl_dive";
 
     private static final Hitbox STANDING_HITBOX = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT), LYING_HITBOX = Hitbox.rect(LYING_X, LYING_Y, LYING_WIDTH, LYING_HEIGHT);
 
-    private final float spawnX, spawnY, phase;
+    private final float phase;
     private final boolean trunkLeft;
     private final Rectangle boxScratch = new Rectangle();
     private float landClock;
     private boolean landed;
 
     // The clock, the look and the dive.
-    private float warningTotal, lookClock, flapClock, shedDue;
+    private float lookClock, flapClock, shedDue;
     private boolean noticed, looking, hitPending;
     private float diveX, diveY, targetX, targetY, fromX, fromY;
 
     public Owl(Assets assets, GameContext game, float x, float y, float w, float h, boolean trunkLeft, float phase) {
         super(assets, game, "owl", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, OwlFx.OWL_CHIPS,
             SpriteSheets.MONSTER_OWL, FRAMES + 1, SpriteSheets.MONSTER_OWL_BODY);
-        spawnX = x;
-        spawnY = y;
         this.trunkLeft = trunkLeft;
         this.phase = phase;
         hitbox = STANDING_HITBOX;
@@ -112,13 +109,10 @@ public class Owl extends BodyEnemy<Owl.State> {
         startClock();
     }
 
-    public State state() { return current; }
     public boolean trunkLeft() { return trunkLeft; }
     public float phase() { return phase; }
     /** The time into the current part of the clock. */
     public float stateClock() { return stateClock; }
-    /** The length of the lifting of this cycle: the warning sampled when the lids began to lift. */
-    public float warningTotal() { return warningTotal; }
     /** True once the hero has been seen in range: the head is turned to him while he is in range. */
     public boolean noticed() { return noticed; }
     /** True while the head is turned to the hero (drawn in the look frames). */
@@ -196,7 +190,7 @@ public class Owl extends BodyEnemy<Owl.State> {
     private void observe() {
         looking = false;
         if (!heroPresent() || !inRange() || !sees()) return;
-        faceHero();
+        turnToHero();
         if (!noticed) {
             noticed = true;
             lookClock = NOTICE_SECONDS;
@@ -212,7 +206,7 @@ public class Owl extends BodyEnemy<Owl.State> {
 
     private boolean inRange() { return Math.abs(heroCentreX() - eyeX()) <= SIGHT_RANGE; }
 
-    private void faceHero() {
+    private void turnToHero() {
         float dx = heroCentreX() - eyeX();
         if (Math.abs(dx) > 1) facingRight = dx > 0;
     }
@@ -239,7 +233,7 @@ public class Owl extends BodyEnemy<Owl.State> {
     // ---- the dive ------------------------------------------------------------------------------------------------------------
 
     private void startDive() {
-        faceHero();
+        turnToHero();
         enter(State.DIVE);
         looking = false;
         diveX = centreX();
@@ -302,7 +296,6 @@ public class Owl extends BodyEnemy<Owl.State> {
     @Override
     protected void drawPoof() { fx.owl.poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR); }
 
-    @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
     @Override protected float fadeClock() { return landed ? landClock : 0; }
 
     /** The bird falls from where it was to the floor below and lies there: a body from the kill on, reached in its standing box until it lands. */
@@ -317,21 +310,17 @@ public class Owl extends BodyEnemy<Owl.State> {
     @Override
     public void collidedWithActor(boolean gotHit) {
         if (isDefeated()) return;
-        if (gotHit) { die(); return; }
+        if (gotHit) { setDefeated(); return; }
         if (stompedByPlayer()) player.velocity.y = -BOUNCE_HEIGHT; // a stomp never kills it (D250)
     }
 
     /** Killed: it falls from where it is and lies with one wing spread (D101). A dive in the air ends with it: the touch it had found is void. */
-    private void die() {
-        enter(State.DEAD);
-        startBody();
+    @Override
+    protected void setDefeated() {
+        super.setDefeated();
         hitPending = looking = landed = false;
         setOnGround(false);
-        if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
-
-    @Override
-    protected void setDefeated() { die(); }
 
     // ---- drawing -------------------------------------------------------------------------------------------------------------
 
@@ -361,7 +350,7 @@ public class Owl extends BodyEnemy<Owl.State> {
     }
 
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, PIVOT_X, 0); }
 
     // ---- load-time checks (D250) ---------------------------------------------------------------------------------------------
 
