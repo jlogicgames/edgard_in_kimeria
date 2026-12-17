@@ -142,7 +142,11 @@ def forget_old(folder: str) -> None:
     """Drop the notes of sessions that ended long ago, one folder a session."""
     for name in os.listdir(folder):
         path = os.path.join(folder, name)
-        if os.path.isdir(path) and time.time() - os.path.getmtime(path) > KEEP_DAYS * 86400:
+        try:
+            old = os.path.isdir(path) and time.time() - os.path.getmtime(path) > KEEP_DAYS * 86400
+        except OSError:  # another session dropped it first
+            continue
+        if old:
             shutil.rmtree(path, ignore_errors=True)
 
 
