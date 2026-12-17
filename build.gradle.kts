@@ -192,10 +192,11 @@ project(":web").tasks.matching { it.name == "gdx_teavm_web_js_release_build" }.c
 // ship nothing in the game, so they run in :core:check and not in the release builds.
 val testStyleSystemGates = tasks.register<Exec>("testStyleSystemGates") {
     group = "verification"
-    description = "Runs the unit tests of the doc-gap gate, the skills gate, the style hook dispatcher and the shared diff base."
+    description = "Runs the unit tests of the doc-gap gate, the skills gate, the style hook dispatcher, the finish guard and the shared diff base."
     workingDir = rootDir.resolve("tools")
     commandLine(if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3",
-        "-m", "unittest", "test_check_doc_gaps", "test_check_skills", "test_check_style_hook", "test_git_base")
+        "-m", "unittest", "test_check_doc_gaps", "test_check_skills", "test_check_style_hook", "test_git_base",
+        "test_finish_guard") // test_agent_guard.py takes over a minute: CI's tool-tests job runs it
 }
 val validateDocGaps = tasks.register<Exec>("validateDocGaps") {
     group = "verification"
