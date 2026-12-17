@@ -406,11 +406,11 @@
     <property name="offPos" type="float" value="3.75"/>
    </properties>
   </object>
-  <object id="10443" name="Bat" type="Bat" x="478" y="234" width="16" height="16">
+  <object id="10443" name="Bat" type="Bat" x="478" y="294" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
-    <property name="offNeg" type="float" value="0"/>
-    <property name="offPos" type="float" value="4"/>
+    <property name="offNeg" type="float" value="4"/>
+    <property name="offPos" type="float" value="0.5"/>
    </properties>
   </object>
   <object id="10444" name="Bat" type="Bat" x="228" y="234" width="16" height="16">

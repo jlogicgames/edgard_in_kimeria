@@ -62,7 +62,10 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         new Cave("forest-3", "forest-fork", "forest-fork-den", 12, 12, 16, Set.of(3945, 3946, 10437, 10438, 10439, 10440, 10441, 10442, 10443, 10444, 10445, 10446),
             level -> replay(ForkDenRoute.PATIENT), List.of(level -> replay(ForkDenRoute.DETOUR_PATIENT))));
 
-    /** The dens' ways are lists of keys, replayed frame by frame. */
+    /**
+     * The fork den's ways are lists of keys, replayed frame by frame. {@code PATIENT} and {@code DETOUR_PATIENT} were searched against the sweep, they are not ways a
+     * player would learn: the learned one, {@code ESCAPE}, gets out in 9.75 % of imprecise tries ({@code ForkDenEscapeTest}).
+     */
     private static Driver replay(int[][] route) {
         ForkDenRoute way = new ForkDenRoute(route, 0, null);
         int[] frame = {0};
