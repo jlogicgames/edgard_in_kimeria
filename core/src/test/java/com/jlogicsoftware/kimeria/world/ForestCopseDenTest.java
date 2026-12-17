@@ -76,7 +76,7 @@ class ForestCopseDenTest {
         assertEquals(0, all(level, FireballRefill.class).size(), "the fireball lies in the long room now (#960)");
         assertEquals(4, all(level, com.jlogicsoftware.kimeria.entity.items.Carryable.class).size(), "two stones a screen");
         assertEquals(6, all(level, com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class).size(), "three thorn roots a screen");
-        assertEquals(40, all(level, com.jlogicsoftware.kimeria.entity.objects.FallingStone.class).size(), "forty falling stones on two screens (#1104)");
+        assertEquals(30, all(level, com.jlogicsoftware.kimeria.entity.objects.FallingStone.class).size(), "thirty falling stones on two screens (#1104)");
         assertTrue(level.roomLayout.rooms.get(level.roomLayout.decoyNamed("forest-copse-den").sideRoom()).exit().x - ROOM_X > 1200);
     }
 

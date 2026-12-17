@@ -19,8 +19,8 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The falling stones of the two cave side rooms (#873, the author's addition of 2026-12-06): forty in {@code forest-copse-den},
- * sixteen in {@code forest-fork-den} (#1104), none by the start or the portals. Most land on the floor; a stone whose whole column stands
+ * The falling stones of the two cave side rooms (#873, the author's addition of 2026-12-06): thirty in {@code forest-copse-den},
+ * ten in {@code forest-fork-den} (#1104, the author's numbers of 2026-12-17: as many as hang without touching), none by the start or the portals. Most land on the floor; a stone whose whole column stands
  * over a ledge lands on that ledge and only a hero on it, or one who jumps up through it, wakes it. The far stones of each den (two on a screen)
  * lead (the author's decision of 2026-12-07): their zone starts {@link #LEAD} px before the column, so they catch a hero who
  * keeps running; the others start 16 px before it and catch only one who stops. The monsters and roots are taken out of the
@@ -35,12 +35,12 @@ class DenFallingStonesTest {
     private static final float LEAD = 136, SHORT = 16, STONE = 16;
     /** Seconds before a stone over a ledge touches a hero who stands there, by the ledge's top: the lower the ledge, the longer the fall after the 0.4 s of warning. Just under what was measured (D300). */
     private static final Map<Integer, Float> LEDGE_WARNING = Map.of(128, 0.69f, 192, 0.87f, 240, 0.97f);
-    private static final int[] COPSE = {128, 150, 176, 196, 216, 242, 262, 284, 312, 412, 448, 520, 537, 554, 571, 590, 609, 626, 643, 660, 724, 742, 768, 790, 812, 834, 856, 884, 904,
-        924, 952, 976, 1040, 1096, 1114, 1160, 1178, 1196, 1214, 1232}, FORK = {120, 144, 160, 176, 192, 208, 224, 240, 257, 274, 352, 410, 432, 449, 496, 512};
+    private static final int[] COPSE = {126, 152, 184, 218, 252, 286, 320, 400, 448, 520, 549, 574, 607, 633, 659, 750, 776, 802, 836, 862, 888, 922, 948, 976, 1040, 1096, 1126, 1160,
+        1194, 1228}, FORK = {120, 146, 174, 208, 242, 276, 352, 410, 444, 496};
     private static final int[] COPSE_LEADING = {448, 520, 1096, 1160}, FORK_LEADING = {352, 496};
     /** The stones that land on a ledge: the column and the ledge's top (room y); every other lands on the floor. */
-    private static final Map<Integer, Integer> COPSE_ON_LEDGES = Map.of(242, 240, 262, 240, 284, 240, 884, 240, 904, 240, 924, 240, 976, 240),
-        FORK_ON_LEDGES = Map.of(144, 240, 160, 240, 176, 240, 192, 240, 240, 192, 257, 192, 274, 192, 410, 192, 432, 128, 449, 128);
+    private static final Map<Integer, Integer> COPSE_ON_LEDGES = Map.of(252, 240, 286, 240, 888, 240, 922, 240, 976, 240),
+        FORK_ON_LEDGES = Map.of(146, 240, 174, 240, 242, 192, 276, 192, 410, 192, 444, 128);
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }
@@ -107,6 +107,23 @@ class DenFallingStonesTest {
     @Test void theStonesStandWhereTheCardsPutThem() {
         check("forest-copse-den", COPSE);
         check("forest-fork-den", FORK);
+    }
+
+    /** No ceiling of stones (#1104): no two lips touch, at most three stones hang in a row, and then the hero has room to stand between two columns. */
+    @Test void theStonesHangInGroupsWithAPlaceToStandBetween() {
+        for (String side : new String[]{"forest-copse-den", "forest-fork-den"}) {
+            Level level = den(side);
+            List<FallingStone> stones = stones(level);
+            int row = 1;
+            for (int i = 1; i < stones.size(); i++) {
+                FallingStone left = stones.get(i - 1), right = stones.get(i);
+                String where = side + " between the stones at x " + column(level, left) + " and " + column(level, right);
+                assertTrue(left.lipBounds().x + left.lipBounds().width < right.lipBounds().x, where + ": the lips do not touch");
+                float gap = right.bodyBounds().x - (left.bodyBounds().x + STONE);
+                row = gap > Player.BODY_WIDTH ? 1 : row + 1;
+                assertTrue(row <= 3, where + ": the fourth in a row without a place to stand");
+            }
+        }
     }
 
     /** The den with the stones alone: nothing else can hit the hero. */

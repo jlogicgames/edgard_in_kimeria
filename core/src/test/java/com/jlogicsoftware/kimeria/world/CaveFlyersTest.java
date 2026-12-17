@@ -55,11 +55,11 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
             level -> ForestTumbleCaveRoute.out(level, 0, null)::drive, List.of(level -> ForestTumbleCaveRoute.withThePage(level, 0, null)::drive)),
         new Cave("forest-3", "forest-thicket", "forest-thicket-cave", 13, 13, 8, Set.of(9762, 9765, 10437, 10438, 10439, 10440, 10441, 10442, 10443, 10444, 10445, 10446, 10447, 10448),
             level -> ForestThicketCaveRoute.out(level, 0, null)::drive, List.of()),
-        new Cave("forest-3", "forest-copse", "forest-copse-den", 10, 10, 40, Set.of(3034, 3035, 9717, 9789, 10437, 10438, 10439, 10440, 10441, 10469), level -> {
+        new Cave("forest-3", "forest-copse", "forest-copse-den", 10, 10, 30, Set.of(3034, 3035, 9717, 9789, 10437, 10438, 10439, 10440, 10441, 10469), level -> {
             ForestCopseDenRoute way = new ForestCopseDenRoute(level, 100, 100);
             return (held, pressed) -> way.drive(level, held, pressed);
         }, List.of()),
-        new Cave("forest-3", "forest-fork", "forest-fork-den", 12, 12, 16, Set.of(3945, 3946, 10437, 10438, 10439, 10440, 10441, 10442, 10443, 10444, 10445, 10446),
+        new Cave("forest-3", "forest-fork", "forest-fork-den", 12, 12, 10, Set.of(3945, 3946, 10437, 10438, 10439, 10440, 10441, 10442, 10443, 10444, 10445, 10446),
             level -> replay(ForkDenRoute.PATIENT), List.of(level -> replay(ForkDenRoute.DETOUR_PATIENT))));
 
     /**

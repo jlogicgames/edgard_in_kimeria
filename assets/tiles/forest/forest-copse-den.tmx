@@ -384,27 +384,27 @@
     <property name="offPos" type="float" value="2"/>
    </properties>
   </object>
-  <object id="3047" name="Falling Stone" type="FallingStone" x="128" y="64" width="16" height="16">
+  <object id="3047" name="Falling Stone" type="FallingStone" x="126" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="112"/>
+    <property name="zoneX" type="float" value="110"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="3048" name="Falling Stone" type="FallingStone" x="216" y="64" width="16" height="16">
+  <object id="3048" name="Falling Stone" type="FallingStone" x="218" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="200"/>
+    <property name="zoneX" type="float" value="202"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="3049" name="Falling Stone" type="FallingStone" x="312" y="64" width="16" height="16">
+  <object id="3049" name="Falling Stone" type="FallingStone" x="320" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="296"/>
+    <property name="zoneX" type="float" value="304"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
@@ -426,27 +426,27 @@
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="9790" name="Falling Stone" type="FallingStone" x="768" y="64" width="16" height="16">
+  <object id="9790" name="Falling Stone" type="FallingStone" x="776" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="752"/>
+    <property name="zoneX" type="float" value="760"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="9791" name="Falling Stone" type="FallingStone" x="856" y="64" width="16" height="16">
+  <object id="9791" name="Falling Stone" type="FallingStone" x="862" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="840"/>
+    <property name="zoneX" type="float" value="846"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="9792" name="Falling Stone" type="FallingStone" x="952" y="64" width="16" height="16">
+  <object id="9792" name="Falling Stone" type="FallingStone" x="948" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="936"/>
+    <property name="zoneX" type="float" value="932"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
@@ -503,195 +503,123 @@
     <property name="offPos" type="float" value="1.625"/>
    </properties>
   </object>
-  <object id="10442" name="Falling Stone" type="FallingStone" x="609" y="64" width="16" height="16">
+  <object id="10442" name="Falling Stone" type="FallingStone" x="607" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="593"/>
+    <property name="zoneX" type="float" value="591"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10443" name="Falling Stone" type="FallingStone" x="196" y="64" width="16" height="16">
+  <object id="10445" name="Falling Stone" type="FallingStone" x="549" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="180"/>
+    <property name="zoneX" type="float" value="533"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10444" name="Falling Stone" type="FallingStone" x="537" y="64" width="16" height="16">
+  <object id="10446" name="Falling Stone" type="FallingStone" x="574" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="521"/>
+    <property name="zoneX" type="float" value="558"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10445" name="Falling Stone" type="FallingStone" x="554" y="64" width="16" height="16">
+  <object id="10447" name="Falling Stone" type="FallingStone" x="633" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="538"/>
+    <property name="zoneX" type="float" value="617"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10446" name="Falling Stone" type="FallingStone" x="571" y="64" width="16" height="16">
+  <object id="10449" name="Falling Stone" type="FallingStone" x="659" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="555"/>
+    <property name="zoneX" type="float" value="643"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10447" name="Falling Stone" type="FallingStone" x="626" y="64" width="16" height="16">
+  <object id="10451" name="Falling Stone" type="FallingStone" x="750" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="610"/>
+    <property name="zoneX" type="float" value="734"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10448" name="Falling Stone" type="FallingStone" x="643" y="64" width="16" height="16">
+  <object id="10453" name="Falling Stone" type="FallingStone" x="802" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="627"/>
+    <property name="zoneX" type="float" value="786"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10449" name="Falling Stone" type="FallingStone" x="660" y="64" width="16" height="16">
+  <object id="10454" name="Falling Stone" type="FallingStone" x="836" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="644"/>
+    <property name="zoneX" type="float" value="820"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10450" name="Falling Stone" type="FallingStone" x="724" y="64" width="16" height="16">
+  <object id="10455" name="Falling Stone" type="FallingStone" x="1126" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="708"/>
+    <property name="zoneX" type="float" value="1110"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10451" name="Falling Stone" type="FallingStone" x="742" y="64" width="16" height="16">
+  <object id="10457" name="Falling Stone" type="FallingStone" x="1194" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="726"/>
+    <property name="zoneX" type="float" value="1178"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10452" name="Falling Stone" type="FallingStone" x="790" y="64" width="16" height="16">
+  <object id="10459" name="Falling Stone" type="FallingStone" x="1228" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="774"/>
+    <property name="zoneX" type="float" value="1212"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10453" name="Falling Stone" type="FallingStone" x="812" y="64" width="16" height="16">
+  <object id="10460" name="Falling Stone" type="FallingStone" x="252" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="796"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="10454" name="Falling Stone" type="FallingStone" x="834" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="818"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="10455" name="Falling Stone" type="FallingStone" x="1114" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="1098"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="10456" name="Falling Stone" type="FallingStone" x="1178" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="1162"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="10457" name="Falling Stone" type="FallingStone" x="1196" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="1180"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="10458" name="Falling Stone" type="FallingStone" x="1214" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="1198"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="10459" name="Falling Stone" type="FallingStone" x="1232" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="1216"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="10460" name="Falling Stone" type="FallingStone" x="242" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="226"/>
+    <property name="zoneX" type="float" value="236"/>
     <property name="zoneY" type="float" value="208"/>
    </properties>
   </object>
-  <object id="10461" name="Falling Stone" type="FallingStone" x="262" y="64" width="16" height="16">
+  <object id="10462" name="Falling Stone" type="FallingStone" x="286" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="246"/>
+    <property name="zoneX" type="float" value="270"/>
     <property name="zoneY" type="float" value="208"/>
    </properties>
   </object>
-  <object id="10462" name="Falling Stone" type="FallingStone" x="284" y="64" width="16" height="16">
+  <object id="10463" name="Falling Stone" type="FallingStone" x="888" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="268"/>
+    <property name="zoneX" type="float" value="872"/>
     <property name="zoneY" type="float" value="208"/>
    </properties>
   </object>
-  <object id="10463" name="Falling Stone" type="FallingStone" x="884" y="64" width="16" height="16">
+  <object id="10465" name="Falling Stone" type="FallingStone" x="922" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="868"/>
-    <property name="zoneY" type="float" value="208"/>
-   </properties>
-  </object>
-  <object id="10464" name="Falling Stone" type="FallingStone" x="904" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="888"/>
-    <property name="zoneY" type="float" value="208"/>
-   </properties>
-  </object>
-  <object id="10465" name="Falling Stone" type="FallingStone" x="924" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="908"/>
+    <property name="zoneX" type="float" value="906"/>
     <property name="zoneY" type="float" value="208"/>
    </properties>
   </object>
@@ -711,11 +639,11 @@
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10468" name="Falling Stone" type="FallingStone" x="412" y="64" width="16" height="16">
+  <object id="10468" name="Falling Stone" type="FallingStone" x="400" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="396"/>
+    <property name="zoneX" type="float" value="384"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
@@ -726,19 +654,19 @@
     <property name="offPos" type="float" value="1.75"/>
    </properties>
   </object>
-  <object id="10470" name="Falling Stone" type="FallingStone" x="150" y="64" width="16" height="16">
+  <object id="10470" name="Falling Stone" type="FallingStone" x="152" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="134"/>
+    <property name="zoneX" type="float" value="136"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="10471" name="Falling Stone" type="FallingStone" x="176" y="64" width="16" height="16">
+  <object id="10471" name="Falling Stone" type="FallingStone" x="184" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="160"/>
+    <property name="zoneX" type="float" value="168"/>
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
@@ -806,14 +734,6 @@
    <properties>
     <property name="offNeg" type="float" value="4.25"/>
     <property name="offPos" type="float" value="0.25"/>
-   </properties>
-  </object>
-  <object id="10482" name="Falling Stone" type="FallingStone" x="590" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="574"/>
-    <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
  </objectgroup>
