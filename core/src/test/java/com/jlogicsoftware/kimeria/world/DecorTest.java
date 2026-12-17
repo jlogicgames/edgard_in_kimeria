@@ -726,11 +726,18 @@ class DecorTest {
      * are caves and hold none (#873).
      */
     /** forest-1: 13 since #973 (the mob room, 1184 px, has a second tree between its two pits; the spider room, 1504 px, a second tree in its added stretch; the route room a tree in its entry stretch, trunk x 11864). */
-    private static final Map<String, Integer> CROWNS = Map.of("forest-0", 7, "forest-1", 13, "forest-2", 20, "forest-3", 25);
+    private static final Map<String, Integer> CROWNS = Map.of("forest-0", 7, "forest-1", 13, "forest-2", 20, "forest-3", 25, "forest-4", 21);
     private static final Map<String, SpriteSheets.Sheet> CROWN_SHEETS = Map.of("crown-droop", SpriteSheets.DECOR_CROWN_DROOP,
         "crown-broad", SpriteSheets.DECOR_CROWN_BROAD, "crown-round", SpriteSheets.DECOR_CROWN_ROUND,
         "crown-droop-fine", SpriteSheets.DECOR_CROWN_DROOP_FINE, "crown-broad-fine", SpriteSheets.DECOR_CROWN_BROAD_FINE,
         "crown-round-fine", SpriteSheets.DECOR_CROWN_ROUND_FINE);
+    /**
+     * D162: no opaque crown pixel within 12 px of a gameplay object where it stands at the start (its travel and fall are measured by hand with the
+     * placement). Held to the full distance in the levels of {@code CROWNS_CLEAR}; in the others older crowns come 0 to 11 px from a wall of their room
+     * and one 10 px from a coin, so there only a leaf over an object fails.
+     */
+    private static final float CROWN_CLEAR = 12f;
+    private static final java.util.Set<String> CROWNS_CLEAR = java.util.Set.of("forest-4");
     /** The trunk's middle column, from its 16 px object's x (its 23 px bark runs x - 3 to x + 19, D122). */
     private static final float TRUNK_MIDDLE = 8f;
 
@@ -772,6 +779,18 @@ class DecorTest {
         });
     }
 
+    /** The least distance from an opaque pixel of the crown, as drawn, to the box; -1 where a leaf lies over it. */
+    private static float leafGap(java.awt.image.BufferedImage image, Decor crown, Rectangle box) {
+        double least = Double.MAX_VALUE;
+        for (int x = 0; x < image.getWidth(); x++) for (int y = 0; y < image.getHeight(); y++) {
+            if (image.getRGB(crown.mirror() ? image.getWidth() - 1 - x : x, y) >>> 24 == 0) continue;
+            float left = crown.getX() + x, top = crown.getY() + y;
+            if (left + 1 > box.x && left < box.x + box.width && top + 1 > box.y && top < box.y + box.height) return -1;
+            least = Math.min(least, Math.hypot(Math.max(0, Math.max(box.x - left - 1, left - box.x - box.width)), Math.max(0, Math.max(box.y - top - 1, top - box.y - box.height))));
+        }
+        return (float) least;
+    }
+
     /** The crown rules of {@link #everyShippedCrownHangsOverATrunkAndNoLeafCoversAGameplayObject} for the room the level now holds; the number of crowns it checked. */
     private int crownsChecked(String map, Level level, Map<String, java.awt.image.BufferedImage> images) {
         int found = 0;
@@ -790,7 +809,12 @@ class DecorTest {
         for (var e : parts) gameplay.add(new Rectangle(e.getX(), e.getY(), e.getWidth(), e.getHeight()));
         for (Decor d : level.decor) {
             if (d.behindTiles()) {
-                assertEquals(304f, d.getY() + d.getHeight(), 0.01f, map + " " + d.kind() + " at x " + d.getX() + ": on the floor");
+                float foot = d.getY() + d.getHeight(), stem = d.getX() + TRUNK_MIDDLE;
+                String trunk = map + " " + d.kind() + " at x " + d.getX() + ": its foot at y " + foot;
+                assertTrue(foot == 304f || level.ground.collisionBlocks.stream().anyMatch(b -> b.getY() == foot && b.getX() <= stem && b.getX() + b.getWidth() >= stem), trunk + " is no floor of its room");
+                // The ground covers the foot: the floor it stands on, or a step in front of it (forest-noose's trunk at 888 stands behind one).
+                assertTrue(level.ground.collisionBlocks.stream().anyMatch(b -> b.getX() <= stem && b.getX() + b.getWidth() >= stem && b.getY() <= foot && b.getY() + b.getHeight() > foot),
+                    trunk + " hangs over no ground");
                 continue;
             }
             java.awt.image.BufferedImage image = images.get(d.kind());
@@ -804,14 +828,10 @@ class DecorTest {
             assertTrue(level.decor.stream().anyMatch(t -> t.behindTiles() && t.getX() + TRUNK_MIDDLE == middle),
                 label + " is centred over a trunk of its room");
             for (Rectangle r : gameplay) {
-                int x0 = (int) Math.max(r.x, d.getX()), x1 = (int) Math.min(r.x + r.width, d.getX() + d.getWidth());
-                int y0 = (int) Math.max(r.y, d.getY()), y1 = (int) Math.min(r.y + r.height, d.getY() + d.getHeight());
-                for (int x = x0; x < x1; x++) for (int y = y0; y < y1; y++) {
-                    int column = (int) (x - d.getX());
-                    if (d.mirror()) column = image.getWidth() - 1 - column;
-                    assertEquals(0, image.getRGB(column, (int) (y - d.getY())) >>> 24,
-                        label + ": a leaf at (" + x + "," + y + ") covers a gameplay object " + r);
-                }
+                if (r.y + r.height <= 0) continue; // the room's lid over the picture: every crown hangs from there
+                float gap = leafGap(image, d, r);
+                assertTrue(gap >= 0, label + ": a leaf covers a gameplay object " + r);
+                if (CROWNS_CLEAR.contains(map)) assertTrue(gap >= CROWN_CLEAR, label + ": a leaf " + gap + " px from a gameplay object " + r);
             }
         }
         return found;

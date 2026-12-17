@@ -189,6 +189,12 @@ Every passage is at least **48 px** high ([#704](https://github.com/jlogicgames/
   floor line (y 312, a one-way `Platform` is no floor), has a floor under the room's bottom edge: a hero who lands on it stands out of the picture above the
   kill strip and never dies. A floor on the bottom edge (a trunk's hollow) is in sight and allowed. `test_check_tiled_links.PitLinksTest` pins the check.
 
+### A solid top lies where its earth is drawn (D294)
+
+Put a block on the 16 px grid and draw its tiles from the same row: the hero stands on the solid, the player sees the tiles.
+`CollisionVisibilityTest` checks every solid top of every level (a miss under 16 px wide passes), `HeroStandsOnTheGroundTest` the real landing
+([D294](DECISIONS.md#d294-a-solid-top-lies-where-its-earth-is-drawn-1012-2026-12-17)).
+
 ### Hint zones (#195, D33)
 
 An optional object layer `Hints` holds `Hint` rectangles (each inside one room). Properties:
