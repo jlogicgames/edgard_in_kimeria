@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Behavioural checks for the skills gate: the repository passes, and each rule fires on a broken copy."""
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -71,6 +72,31 @@ class SkillsGateTest(unittest.TestCase):
             (root / gate.SHARED / 'kimeria-a' / 'agents').mkdir()
             (root / gate.SHARED / 'kimeria-a' / 'agents' / 'openai.yaml').write_text('interface:\n  display_name: "Кимерия"\n')
             self.assertTrue(any('not English' in i for i in gate.check(root)))
+
+    def agents(self, text=None, rules=('kimeria-x',), told='`kimeria-x`'):
+        text = '---\nname: kimeria-x\ndescription: Does it.\nmodel: opus\n---\n\n# X\n\nRead `.agents/skills/kimeria-a/SKILL.md`.\n' if text is None else text
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.tree(tmp)
+            (root / gate.AGENTS).mkdir(parents=True)
+            (root / gate.AGENTS / 'kimeria-x.md').write_text(text)
+            (root / gate.AGENT_RULES).write_text(json.dumps({'rules': [{'agent': name} for name in rules]}))
+            (root / 'AGENTS.md').write_text(told)
+            return gate.check(root)
+
+    def test_an_agent_with_a_rule_and_a_moment_passes(self):
+        self.assertEqual([], self.agents())
+
+    def test_an_agent_that_nothing_starts_fails(self):
+        self.assertTrue(any('no rule' in i for i in self.agents(rules=())))
+        self.assertTrue(any('no moment' in i for i in self.agents(told='nothing')))
+
+    def test_a_rule_without_its_agent_fails(self):
+        self.assertTrue(any("'gone'" in i for i in self.agents(rules=('kimeria-x', 'gone'))))
+
+    def test_an_agent_with_a_wrong_name_or_a_dead_link_fails(self):
+        self.assertTrue(any('frontmatter' in i for i in self.agents('---\nname: other\ndescription: Does it.\nmodel: opus\n---\n')))
+        self.assertTrue(any('does not exist' in i for i in self.agents(
+            '---\nname: kimeria-x\ndescription: Does it.\nmodel: opus\n---\n`.agents/skills/kimeria-gone/SKILL.md`\n')))
 
 
 if __name__ == '__main__':

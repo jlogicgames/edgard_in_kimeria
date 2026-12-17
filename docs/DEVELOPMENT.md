@@ -614,7 +614,8 @@ export alone additionally uses Pillow. `python3 tools/test_sprite_art_guard.py`
 exercises rejection and hook exit behavior.
 
 The checked-in `.codex/hooks.json` (Codex) and `.claude/settings.json` (Claude Code) configure synchronous
-PostToolUse/Stop checks, including the style-system dispatcher (below). Review/trust the Codex hooks through `/hooks`
+PostToolUse/Stop checks, including the style-system dispatcher (below). `.claude/settings.json` also runs the agent and
+finish guards around a pull request (D298, AGENTS.md "The agents run themselves"). Review/trust the Codex hooks through `/hooks`
 before automatic session enforcement; see
 [artwork rules and test limits](ART_DIRECTION.md#gameplay-sprites-and-procedural-art-prohibition-2026-10-22).
 
@@ -945,7 +946,7 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
   since its numbers move when the machine is busy.
 - `tools/check_skills.py` (`validateSkills`): shared skills, [their index](../.agents/skills/README.md) and the Claude
   pointers agree; English only.
-- Both run after `testStyleSystemGates` (their unit tests and the dispatcher's) in `:core:check`, not in the release
+- Both run after `testStyleSystemGates` (their unit tests, the dispatcher's and the finish guard's; `test_agent_guard.py` takes over a minute and runs in CI only) in `:core:check`, not in the release
   builds: docs and skills ship nothing.
 - `TrapTeachingRoomTest` (`:core:test`) checks TRAPS.md's teaching rooms against the room cards (`docs/rooms/`); TRAPS.md,
   ROOM_CARDS.md, `docs/rooms/` and `tools/text_style.json` are declared inputs of the test task.

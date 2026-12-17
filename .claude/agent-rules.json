@@ -1,0 +1,33 @@
+{
+  "//": "Which subagent a change needs, by the files it changes (D298). Read by tools/agent_guard.py. mode `run`: started without asking, the pull request waits for it. mode `offer`: the author is asked once, in plain words. mode `next`: named after such a file is edited, started when the author approves it. `after`: wait for the others, then run. `label` is what the author is told instead of the agent's name. `recheck_lines`: how many lines changed after its run make it look again (30 if absent).",
+  "rules": [
+    {
+      "agent": "kimeria-reviewer",
+      "mode": "run",
+      "label": "independent review of the change",
+      "paths": ["*.java", "*.py", "*.kts", "*.yml", "*.sh", "*.frag", "*.vert", "*.tmx", "*.tsx", "*.level", "*.grid", "*.spec", "*.png", "*.wav", "*.ogg", "*.mp3", "AndroidManifest.xml", "core/src/test/resources/*", "assets/localization/*", "tools/*.json", ".claude/*.json", ".claude/agents/*", ".codex/hooks.json"],
+      "exclude": ["docs/*"]
+    },
+    {
+      "agent": "kimeria-playtester",
+      "mode": "offer",
+      "label": "look at the change in the running game, in a browser",
+      "paths": ["core/src/main/java/*", "web/src/main/java/*", "assets/*"],
+      "exclude": ["*.tiled-project", "*.tiled-session"]
+    },
+    {
+      "agent": "kimeria-docs-keeper",
+      "mode": "run",
+      "after": true,
+      "label": "documents and issues brought in line with the change",
+      "paths": ["core/src/main/java/*", "web/src/main/*", "lwjgl3/src/main/*", "android/src/main/*", "assets/tiles/*", "assets/shaders/*", "tools/*.py", "tools/*.json", "*.kts", ".github/*", ".claude/*.json"],
+      "exclude": ["tools/test_*"]
+    },
+    {
+      "agent": "kimeria-room-builder",
+      "mode": "next",
+      "label": "build the room from its approved card",
+      "paths": ["docs/rooms/*.md"]
+    }
+  ]
+}
