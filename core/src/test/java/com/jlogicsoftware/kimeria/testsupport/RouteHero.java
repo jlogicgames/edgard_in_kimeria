@@ -110,8 +110,12 @@ public abstract class RouteHero {
     protected final void walk(boolean right) { h.held.add(right ? Input.Keys.D : Input.Keys.A); }
     protected final void jump() { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); }
 
+    /** Set by the difficulty measure (#1013, {@code RoomDifficulty}): it takes the hero of the first {@link #run} and throws, so a room is measured with the very route its test pins; else null. */
+    public static java.util.function.Consumer<Function<Level, Hero>> tap;
+
     /** Frames from setting off to the exit after {@code delay} frames at the entrance, or -1 for a death or a stuck hero. */
     protected final int run(Level level, int delay, Function<Level, Hero> hero) {
+        if (tap != null) tap.accept(hero);
         level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
         h.held.clear(); h.pressed.clear();
         knotFrame = 0;
