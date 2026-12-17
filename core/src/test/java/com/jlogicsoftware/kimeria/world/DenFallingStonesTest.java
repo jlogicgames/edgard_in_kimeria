@@ -109,7 +109,10 @@ class DenFallingStonesTest {
         check("forest-fork-den", FORK);
     }
 
-    /** No ceiling of stones (#1104): no two lips touch, at most three stones hang in a row, and then the hero has room to stand between two columns. */
+    /** The least clear floor between two groups of stones: the hero's 14 px and 3 to spare, as the cards promise. */
+    private static final float ROOM_TO_STAND = 17;
+
+    /** No ceiling of stones (#1104): no two lips touch, at most three stones hang in a row, and then the hero has {@link #ROOM_TO_STAND} between two columns. */
     @Test void theStonesHangInGroupsWithAPlaceToStandBetween() {
         for (String side : new String[]{"forest-copse-den", "forest-fork-den"}) {
             Level level = den(side);
@@ -120,7 +123,7 @@ class DenFallingStonesTest {
                 String where = side + " between the stones at x " + column(level, left) + " and " + column(level, right);
                 assertTrue(left.lipBounds().x + left.lipBounds().width < right.lipBounds().x, where + ": the lips do not touch");
                 float gap = right.bodyBounds().x - (left.bodyBounds().x + STONE);
-                row = gap > Player.BODY_WIDTH ? 1 : row + 1;
+                row = gap >= ROOM_TO_STAND ? 1 : row + 1;
                 assertTrue(row <= 3, where + ": the fourth in a row without a place to stand");
             }
         }

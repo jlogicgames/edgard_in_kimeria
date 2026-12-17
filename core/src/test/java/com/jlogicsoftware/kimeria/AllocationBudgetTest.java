@@ -766,7 +766,7 @@ class AllocationBudgetTest {
     @Test void forest2FissureRoom() { assertWithinBudget("forest-2 fissure room", FOREST_2_FISSURE_CEILING, room("forest-2", 2)); }
 
     /**
-     * #856 (D205): the side room {@code forest-fork-den} with its whole crowd alive (3 beetles, 3 flying beetles, 3 spiders, 12 bats, 12 mosquito swarms, 3 thorn roots; 2 stones to throw and 16 that fall),
+     * #856 (D205): the side room {@code forest-fork-den} with its whole crowd alive (3 beetles, 3 flying beetles, 3 spiders, 12 bats, 12 mosquito swarms, 3 thorn roots; 2 stones to throw and 10 that fall),
      * through the real {@code Level.update} and {@code Level.render}, the way the first decoy's den is measured: the invulnerable hero walks the room right and
      * left (150 frames each way, on the floor as far as the first platform), so the monsters notice, chase, wind up and strike on the measured frames. The beetles
      * burst on him, which is their one act, so every {@value #DEN_CYCLE_FRAMES} frames the room is reset (the crowd is rebuilt whole, the hero goes back to the
