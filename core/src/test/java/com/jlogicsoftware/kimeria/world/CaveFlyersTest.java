@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
@@ -47,7 +48,29 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         new Cave("forest-2", "forest-burrow", CAVE, 7, 7, 6, Set.of(9694, 9695, 9696, 9697, 9698, 9699, 9700, 9701), level -> ForestBurrowCaveRoute.out(level, 0, null)::drive,
             List.of(level -> ForestBurrowCaveRoute.withThePage(level, 0, null)::drive)),
         new Cave("forest-2", "forest-verge", DEN, 8, 8, 6, Set.of(6799, 6800, 6801, 9694, 9695, 9696, 9697, 9698), level -> ForestVergeDenRoute.hero(level, 0, null)::drive,
-            List.of(level -> ForestVergeDenRoute.withTheCoin(level, 0, null)::drive)));
+            List.of(level -> ForestVergeDenRoute.withTheCoin(level, 0, null)::drive)),
+        new Cave("forest-3", "forest-ruts", "forest-ruts-cave", 11, 11, 4, Set.of(9737, 9738, 9739, 9740, 10437, 10438, 10439, 10440, 10441, 10442, 10443, 10444),
+            level -> ForestRutsCaveRoute.out(level, 0, null)::drive, List.of()),
+        new Cave("forest-3", "forest-tumble", "forest-tumble-cave", 9, 9, 8, Set.of(9719, 9720, 9721, 10437, 10438, 10439, 10440, 10441, 10442, 10443),
+            level -> ForestTumbleCaveRoute.out(level, 0, null)::drive, List.of(level -> ForestTumbleCaveRoute.withThePage(level, 0, null)::drive)),
+        new Cave("forest-3", "forest-thicket", "forest-thicket-cave", 13, 13, 8, Set.of(9762, 9765, 10437, 10438, 10439, 10440, 10441, 10442, 10443, 10444, 10445, 10446, 10447, 10448),
+            level -> ForestThicketCaveRoute.out(level, 0, null)::drive, List.of()),
+        new Cave("forest-3", "forest-copse", "forest-copse-den", 10, 10, 30, Set.of(3034, 3035, 9717, 9789, 10437, 10438, 10439, 10440, 10441, 10469), level -> {
+            ForestCopseDenRoute way = new ForestCopseDenRoute(level, 100, 100);
+            return (held, pressed) -> way.drive(level, held, pressed);
+        }, List.of()),
+        new Cave("forest-3", "forest-fork", "forest-fork-den", 12, 12, 10, Set.of(3945, 3946, 10437, 10438, 10439, 10440, 10441, 10442, 10443, 10444, 10445, 10446),
+            level -> replay(ForkDenRoute.PATIENT), List.of(level -> replay(ForkDenRoute.DETOUR_PATIENT))));
+
+    /**
+     * The fork den's ways are lists of keys, replayed frame by frame. {@code PATIENT} and {@code DETOUR_PATIENT} were searched against the sweep, they are not ways a
+     * player would learn: the learned one, {@code ESCAPE}, gets out in 9.75 % of imprecise tries ({@code ForkDenEscapeTest}).
+     */
+    private static Driver replay(int[][] route) {
+        ForkDenRoute way = new ForkDenRoute(route, 0, null);
+        int[] frame = {0};
+        return (held, pressed) -> way.drive(frame[0]++, held, pressed);
+    }
 
     private Level enter(Cave cave) {
         Level level = h.room(cave.map(), cave.room());
@@ -165,6 +188,24 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
             }
         }
         assertEquals(List.of(), problems);
+    }
+
+    /** The longer warnings (an assist) move every stone and root of a cave: the learned way must still be one. Of the verge den none is known (#1108). */
+    @Test void theLearnedWaysLeaveWithTheLongerWarningsToo() throws Exception {
+        var longer = TrapWarnings.class.getDeclaredField("longer");
+        longer.setAccessible(true);
+        for (Cave cave : CAVES) {
+            if (cave.name().equals(DEN)) continue;
+            Level level = enter(cave);
+            longer.setBoolean(h.game().trapWarnings(), true);
+            wayOf(level, cave, cave.learned());
+            for (Learned errand : cave.errands()) {
+                Level again = enter(cave);
+                longer.setBoolean(h.game().trapWarnings(), true);
+                wayOf(again, cave, errand);
+            }
+            longer.setBoolean(h.game().trapWarnings(), false);
+        }
     }
 
     /** They fill the air like animals, not like a grid: no two fly the same line. */

@@ -42,8 +42,8 @@ class DenCoinsTest {
     /**
      * D278 (the author, 2026-12-12): the coins of {@code forest-copse-den}'s second screen ride the den's learned escape (12 of 121 starts, a gamble by design), so a
      * coin there is earned by mastering the den. They answer only to their own floors for the 2-frame shake, set just under the measured shares (8.3 to 12.8 %); **the
-     * sweep from any start is not gated for them at all** (they measured at most 0.8 %, 0.0 % on seed 4242, so no positive floor fits: such a coin is not taken by a
-     * careless hand); every other coin keeps the floors above.
+     * sweep from any start is not gated for them at all** (with the jumps moved by up to 12 frames 0.5 to 1.0 %, with every press moved at most 0.4 %, so no useful floor fits: such a coin is not taken by a
+     * careless hand; {@link ForkDenRoute} itself moves no pick-up and no throw and drops a late shift of a one-frame press, so it cannot measure these ways); every other coin keeps the floors above.
      */
     private static boolean earnedByTheDen(Way way) { return way.room.equals(COPSE); }
 

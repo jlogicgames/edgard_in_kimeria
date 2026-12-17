@@ -25,9 +25,9 @@ on one screen.
 | 1 | `forest-1-guard`, 10 of 12 | the ride | simple | a fireball | 65 % (75 % until D300; a working setting) |
 | 2 | `forest-burrow`, forest-2, 11 of 14 | the snails' stair | hard | page 3 | 50 % |
 | 3 | `forest-verge`, forest-2, 14 of 14 | the jaws | hell | a coin | 15 % |
-| 4 | `forest-tumble`, forest-3, 7 of 16 | the gap | simple | page 4 | 70 % |
+| 4 | `forest-tumble`, forest-3, 7 of 16 | the gap | simple | page 4 | 50 % (70 % until D300) |
 | 5 | `forest-copse`, forest-3, 8 of 16 | today's den | hell | a coin | 12 % |
-| 6 | `forest-ruts`, forest-3, 9 of 16 | the bats and the puffballs | simple | nothing | 65 % |
+| 6 | `forest-ruts`, forest-3, 9 of 16 | the bats and the puffballs | simple | nothing | 45 % (65 % until D300) |
 | 7 | `forest-fork`, forest-3, 12 of 16 | today's den | hell | a coin | 10 % |
 | 8 | `forest-thicket`, forest-3, 15 of 16 | over or under | hard | nothing | 40 % |
 | 9 | `forest-noose`, forest-4, 3 of 18 | between two | hell | a coin | 8 % |
@@ -69,7 +69,7 @@ the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; th
 - **Passed by:** run the logs, stop on the islet's near edge; the high log of the first gap is empty, that of the second has the page.
 
 **Built, 2026-12-12** (the card has what changed): 68.8 % of imprecise tries get out (68.35 to 69.4 % over four seeds of 2000; `ForestTumbleCaveTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 70 %,
-by a scripted hero. The portal stands on two stacked ledges over the entrance of `forest-tumble`, because every ground stretch of that room lies within 96 px of a rolling trunk's roll, a thorn or a bat.
+by a scripted hero; since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) 48.2 % for an aim of 50 % (D300). The portal stands on two stacked ledges over the entrance of `forest-tumble`, because every ground stretch of that room lies within 96 px of a rolling trunk's roll, a thorn or a bat.
 The cave holds page 4, so `forest-3` now counts one page (`LevelFindsTest` pins it) ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-tumble-cave.png).
 
 ### `forest-roots-cave` (`forest-4`): in step; can you walk to the roots' beat? ![draft](references/soft-caves/draft-roots.png)
@@ -139,11 +139,11 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 the second screen, the copse den's fireball in the room `forest-copse`.
 
 - **`forest-copse-den`: built 2026-12-12** ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000); [built frame](references/soft-caves/built-copse-den.png), a scripted picture, not played).
-  1280 px, the first screen unchanged, the second the same crowd 640 px on (stationary beetles, jumped roots, bats and flying beetles above a hero on the floor, five more falling stones).
+  1280 px, the first screen unchanged, the second the same crowd 640 px on (stationary beetles, jumped roots, bats and flying beetles above a hero on the floor, five more falling stones). Since 2026-12-17 the den holds 30 falling stones (D300, [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104)): the author's first number, 40, does not fit with places to stand between them, and the author chose room to stand over the higher number.
   **Escape: 12 of 121 start moments = 9.9 %** (aim about 12 %: inside the accepted ±3 of [D277](DECISIONS.md#d277-a-caves-aim-is-a-band-not-a-point-960-1000-2026-12-12-details-d205-d261), 9 to 15 %, outside ±2;
   the first screen alone measures the same). `ForestCopseDenTest` pins 12 and the band 11 to 15 of 121. Its three coins (ids 37, 39, 57; room x 776, 1104, 1228) ride the learned escape and are earned by mastering the den:
   [D278](DECISIONS.md#d278-a-coin-on-a-hell-dens-second-screen-is-earned-by-mastering-the-den-1000-960-2026-12-12-amends-d227s-hard-not-frame-exact-details-d205-d277). The fireball lies on the floor of `forest-copse` at x 7376.
-- **`forest-fork-den` is not grown now (the author, 2026-12-12): it stays 640 px with its two coins until after the playtest.** [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000) stays open for it; when it is grown its escape and its coin ways are searched and measured again, and this note and its card are revised.
+- **`forest-fork-den` is not grown now (the author, 2026-12-12): it stays 640 px with its two coins until after the playtest.** It holds 10 falling stones since 2026-12-17 (D300, [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104)); the first number, 16, does not fit with places to stand between them. [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000) stays open for it; when it is grown its escape and its coin ways are searched and measured again, and this note and its card are revised.
 
 ## Three empty caves
 
@@ -157,11 +157,11 @@ So that the player does not know beforehand and has to explore (the author, 2026
 | `forest-combs-cave` (`forest-4`) | which way do I look? | spiders 220 and 860 on ledges @ 240, beetles 380, 820 and 1020, lance roots 300, 500 and 1120; an empty ledge 900-980 @ 176 | no stop longer than a root's calm; the ledges are the slower, safer way |
 
 **`forest-ruts-cave` built, 2026-12-12** (its card has what changed): 66.6 % of imprecise tries get out (65.8 to 68.2 % over four seeds of 2000; `ForestRutsCaveTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 65 %,
-by a scripted hero. The bats' ranges differ a little (box top 244 to 249) so that they are out of step and set the windows that make the share; the portal stands on two stacked
+by a scripted hero; since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) 45.05 % for an aim of 45 % (D300). The bats' ranges differ a little (box top 244 to 249) so that they are out of step and set the windows that make the share; the portal stands on two stacked
 ledges over the entrance of `forest-ruts` for the reason the tumble's does ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-ruts-cave.png).
 
 **`forest-thicket-cave` built, 2026-12-12** (its card has what changed): 40.3 % of imprecise tries get out (39.45 to 41.45 % over four seeds of 2000; `ForestThicketCaveTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 40 %,
-by a scripted hero. A bramble must be rooted in a solid face, so each arm stands at a 16 x 32 px pillar the hero hops and the roots moved to tile columns; the swarms bob between y 251 and 284 so that the floor does not touch them; the arms are 48 px and the pairs are spread so that every place where the hero waits is 16 px clear of an arm and a swarm;
+by a scripted hero; since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) 41.0 % for the same aim (D300). A bramble must be rooted in a solid face, so each arm stands at a 16 x 32 px pillar the hero hops and the roots moved to tile columns; the swarms bob between y 251 and 284 so that the floor does not touch them; the arms are 48 px and the pairs are spread so that every place where the hero waits is 16 px clear of an arm and a swarm;
 the empty ledge moved to x 608-704 so that no swarm flies through it. The portal stands on three stacked ledges over the entrance of `forest-thicket` ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-thicket-cave.png).
 
 **`forest-combs-cave` built, 2026-12-13, reworked twice the same day** (its card has what changed): 30.15 % of imprecise tries get out (30.7, 29.4, 30.8 and 29.7 % on four seeds of 1000; `Forest4CombsCaveTest` holds the mean within 3 points of the aim 30 %, D277), by a scripted hero. "Which way do I look" is three stations of one pattern: a lip spider's silk column, a stationary beetle, and a comb of ten lance roots on one clock, about 19 px apart, that fills the floor from the stand to the far side of the last root, whose thrust the hero outruns from the moment it sinks. The spiders are three (one per station) and the shelves are guarded, so the ledges are not the safer way; the empty ledge lies over the third shelf. The comb (the author's decision of 2026-12-13) leaves no ground close to the root: a hero who baits the beetle, one who sets the spiders off first, one who hops the beetle and waits where he lands (every landing from 14 to 154 px past the take-off), one who runs through without waiting and one who waits on the shelf with every monster dead get out of 0.0, 0.0, 0.0, 0.0 and 34.1 % of their tries (the limit is 35 %). The playtest decides whether the thirty roots and the beetle drawn over the comb read well. The portal stands on three stacked ledges over the entrance of `forest-combs` ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)).
