@@ -71,6 +71,8 @@ Work from the repository root. The substance is in the docs; this skill is the o
   first-learning time without an observed player (#135).
 - A room stops a blind runner ([D228](../../../docs/ROOMS.md#a-room-stops-a-blind-runner-d228)): run `./gradlew :core:test --tests '*BlindRunnerTest'`
   and read `core/build/reports/blind-runner.txt`; add a threat where the runs get through, never raise a number.
+- To see how hard a room or cave is for an imprecise hero, or what a change does to the author's run time, use the measure of #1013 (a measure, not a gate):
+  `ROOM_DIFFICULTY=1000 ./gradlew :core:test --tests '*RoomDifficultyTest'`; see `docs/DEVELOPMENT.md`, "How hard a room is, and how long the author takes".
 - Run `./gradlew :core:test --tests '*RoomCardsTest' --tests '*RoomRulesTest'`, then the full `:core:test`, then the room's sweeps (the every-start and wrong-answer tests are `@Sweep`, nightly and not in `:core:test`, D285): `./gradlew :core:sweepTest --tests '*<RoomClass>'`. Fix the card or the room; never
   loosen the gate (AGENTS.md: gate exemptions must be argued).
 - For an audit, fill the card's `Status` with the verdict (keep, change, merge, cut) and the reason; a change becomes a

@@ -721,6 +721,28 @@ as an artifact, pass or fail (the XML holds the class times for the table below)
   2026-12-15, the first with #1038 and #1039 both in). Before them `gates` took 6 min 44 s to 12 min 51 s and `tool-tests` 7 min 52 s to
   21 min 23 s (five runs of `gates`, four of `tool-tests`, 2026-12-14 and 2026-12-15): runner speed varies that much, so compare several runs.
 
+## How hard a room is, and how long the author takes
+
+`RoomDifficultyTest` measures every room and cave of the Forest with the route its own test pins, played imprecisely ([#1013](https://github.com/jlogicgames/edgard_in_kimeria/issues/1013)).
+It is a measure, not a gate: both its tests are skipped unless their variable is set, in CI too. The variable's number is the tries on each of four seeds.
+
+- **The share** of imprecise tries that get through, every room and cave, about ten minutes, into `build/room-difficulty.tsv`:
+  `ROOM_DIFFICULTY=1000 ./gradlew :core:test --tests '*RoomDifficultyTest'`. Read the column `share`; the javadoc of `RoomDifficulty.main` explains the others. With
+  `ROOM_DIFFICULTY_ONLY=forest-4/forest-watch` only that room is measured, into `build/room-difficulty-only.tsv`, and the full table stays.
+- **The forecast** of the author's run of the whole Forest, about ten minutes, into `build/room-forecast.txt`: `ROOM_FORECAST=250 ./gradlew :core:test --tests '*RoomDifficultyTest'`.
+  Its one free number, `RoomForecast.JITTER`, is set so that the Forest of 2026-12-17 gives the 50:52 the author played. After another timed run add `ROOM_FORECAST_PLAYED=<minutes>`: it
+  prints the number that explains that time.
+
+What the numbers are:
+
+- Each timed action comes up to 12 frames early or late. The error lies around an aim the hero has learned in that room (or the script's own, where that gets out more often), not
+  around the route as it is written. Tries in which the script gets stuck, though nothing hurts him, are left out of `share`.
+- The share ranks rooms well and is not exact to the point; a scripted hero measures timing, not finding out what to do. `forest-canopy` is measured from the 34 of 60 starts that its
+  undisturbed route passes. `forest-fork-den` and `forest-copse-den` have no share here; in the forecast the fork den's stuck tries count as deaths.
+- 7.8 of the forecast's 50.8 minutes (tutorial, boss, room changes, texts) are assumed, not measured. Against the author's run of 2026-12-13 the forecast is about 17 % too high, so compare
+  two builds with it rather than trust one sum.
+- Both tests fail when the maps hold a cave that `RoomDifficulty` has no route for, and they name a room whose process died.
+
 ## Particles and the allocation guard
 
 Built under [#285](https://github.com/jlogicgames/edgard_in_kimeria/issues/285) (steps 0 to 5, 2026-11-11 and 2026-11-12) so that

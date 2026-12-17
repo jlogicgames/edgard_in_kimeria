@@ -136,6 +136,13 @@ tasks.test {
     inputs.dir("../docs/rooms").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../docs/TRAPS.md").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../tools/text_style.json").withPathSensitivity(PathSensitivity.RELATIVE)
+    // RoomDifficultyTest (#1013) measures only when one of the first two is set; its tables in build/ are no outputs of this task, so a run that asks for one always runs.
+    val asked = listOf("ROOM_DIFFICULTY", "ROOM_FORECAST", "ROOM_DIFFICULTY_ONLY", "ROOM_FORECAST_PLAYED").map { it to providers.environmentVariable(it) }
+    asked.forEach { (name, value) -> inputs.property(name, value).optional(true) }
+    if (asked.take(2).any { it.second.isPresent }) {
+        outputs.upToDateWhen { false }
+        outputs.doNotCacheIf("a difficulty measure was asked for") { true }
+    }
 }
 
 // ---- Test shards (begin) -------------------------------------------------------------------------------------------
