@@ -1725,6 +1725,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Not verified:** whether a "develop" really changes the answer and whether each element is first met alone (the gate
   cannot judge it; review does); first-learning times (none measured, #135); how the follow-up splits will feel.
 
+- **Update ([#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), 2026-12-17, [D300](#d300-the-caves-of-the-forest-hold-more-bats-swarms-and-stones-1103-1104-2026-12-17-amends-d72-d205-d260-d277)):** an element a side room shows first (the guard cave's mosquito swarm) counts as met in later side rooms only; the linear room that shows it next still introduces it, with its pocket.
+
 ## D73. Falling stone impact feedback (#347, 2026-11-16)
 
 - **Status:** Accepted by the author, 2026-11-16 (frames and sound reviewed). Closes playtest finding F17.
@@ -7298,6 +7300,7 @@ points above are met where the text does not say, and what was added:
 - **Update (2026-12-07, [#890](https://github.com/jlogicgames/edgard_in_kimeria/issues/890)): the two long rooms are denser.** The author played the build, found `forest-copse` and `forest-fork` thin and asked for almost twice as much from known monsters and traps: the copse took a falling stone, a snail, a wolf, a spider and a leg-hold, the fork a bat, a leg-hold, a clocked column and a RedMob. The route figures above (the copse's six beats and 17.23 s; the fork's 13.42 s, six beats and 11.42 s retry) are history: the copse is 17.25 s for eleven beats (1.57 s each), the fork 15.28 s for ten (1.53 s each, close to D105's 1.5 s floor) with a worst retry of 13.28 s. The side rooms are untouched. Figures and placements: the cards.
 - **Tracked in:** #854 (mechanism), #855 and #856 (rooms), #853 (umbrella).
 
+- **Update ([#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), 2026-12-17, [D300](#d300-the-caves-of-the-forest-hold-more-bats-swarms-and-stones-1103-1104-2026-12-17-amends-d72-d205-d260-d277)):** a cave may show an element before the levels do, because it is optional; its card names the element under `Introduces`.
 
 ## D206. A room's exit can be shut until a lever opens it ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852), 2026-12-06, amends D123, D72, D105)
 
@@ -7958,6 +7961,8 @@ points above are met where the text does not say, and what was added:
   exact number. The forest-3 hell dens could not hit 12 % exactly with today's first screen (#1000), which they already meet inside the band.
 - **How to apply:** build to the aim, measure on four seeds, and stop once every seed lies within ±3 points; the card states the aim, the measured range and the band. A
   cave's test pins the band it measured (for example 45 to 55 % for an aim of 50), never wider than ±3 points around the measured range without a decision.
+
+- **Update ([#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), 2026-12-17, [D300](#d300-the-caves-of-the-forest-hold-more-bats-swarms-and-stones-1103-1104-2026-12-17-amends-d72-d205-d260-d277)):** the guard cave's aim is 65 % (a working setting, was 75 %); its test keeps the 5 points either way around the new aim.
 
 ## D278. A coin on a hell den's second screen is earned by mastering the den ([#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000), [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), 2026-12-12, amends D227's "hard, not frame-exact", details D205, D277)
 
