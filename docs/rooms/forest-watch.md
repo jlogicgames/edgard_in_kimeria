@@ -10,13 +10,13 @@
 | Develops | owl: two owls watch the room and their clocks are half a cycle apart, so the dark of one is the open eyes of the other, and the slab between their sights is where the hero rests and waits for the second owl's dark |
 | Combines | owl + leg-hold: the jaws stand in the owl's sight and the hop over them is made in one dark spell; owl + snare: the snare stands 95 px after the first jaws so both hops fit one spell (1.9 s of the 2.8 s), and the same pair is met again under the second owl |
 | Repeats | owl, leg-hold, snare |
-| Mastered route | 12.43 s from the entrance (`Forest4RoomsTest.watchIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.42 s from any of them, and 13.17 to 17.55 s with the longer-warnings assist, the waits for the owls' dark included): the stump, then a stop short of the first owl's sight until its eyes are shut, the hop over the jaws and the snare, the walk under the slab, a wait there until the second owl has shut its eyes, the snare, the jaws and the last stump; under the 20 s of D19 |
+| Mastered route | 12.43 s from the entrance (`ForestWatchTest.watchIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.42 s from any of them, and 13.17 to 17.55 s with the longer-warnings assist, the waits for the owls' dark included): the stump, then a stop short of the first owl's sight until its eyes are shut, the hop over the jaws and the snare, the walk under the slab, a wait there until the second owl has shut its eyes, the snare, the jaws and the last stump; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the second owl is met about 6 s in. A hero who does not look at the owls dies at every start (0 of 300) and one who leaves the slab without a look at the second owl passes 40 of 300 (a rhythm obstacle, asserted under half, `Forest4RoomsTest.watchKillsAHeroWhoDoesNotLook`) |
+| Retry cost | the whole room: the second owl is met about 6 s in. A hero who does not look at the owls dies at every start (0 of 300) and one who leaves the slab without a look at the second owl passes 40 of 300 (a rhythm obstacle, asserted under half, `ForestWatchTest.watchKillsAHeroWhoDoesNotLook`) |
 | Beats | leg-hold@150, snare@235, owl@370, snare@690, owl@700, leg-hold@770 |
-| Beat time | 12.43 (`Forest4RoomsTest`) |
-| Jumps | 6 (`Forest4RoomsTest`) |
-| Jump chain | 3 beside owl (`Forest4RoomsTest`) |
+| Beat time | 12.43 (`ForestWatchTest`) |
+| Jumps | 6 (`ForestWatchTest`) |
+| Jump chain | 3 beside owl (`ForestWatchTest`) |
 | First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the snare in `forest-noose`, the leg-hold in `forest-3` |
 | Optional | none; no coin and no page |
 | D26 | the exit is reachable: each owl shuts its eyes every 4 s for 2.8 s, the slab hides the hero from both, the jaws and the snares can be hopped and the stumps are 16 px |

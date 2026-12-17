@@ -15,12 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-/** What more than one room of forest-4 takes besides {@link RouteHero}: the owl's eyes, the lance roots, the hedgehog's strike, the lift and the trunks. */
+/** What more than one room of forest-4 takes besides {@link RouteHero}: the owl's eyes, the lance roots, the snail's and the hedgehog's strike, the lift and the trunks. */
 abstract class Forest4RouteHero extends RouteHero {
     Forest4RouteHero() { super("forest-4"); }
-
-    /** Traces for tuning a route, all off. */
-    protected static final boolean TMPDBG2 = false, GDBG = false;
 
     protected static final float COLLECTION_LIMIT = 30f; // COLLECTION_LIMIT: the limit of RoomReplayTest for a trip that fetches an item
 
@@ -78,6 +75,23 @@ abstract class Forest4RouteHero extends RouteHero {
             if (!go[0]) { go[0] = pig.state() == Hedgehog.State.UNROLL || pig.state() == Hedgehog.State.SNIFF; return false; }
             if (gap > 14) { walk(true); return false; }
             if (!go[1]) { h.pressed.add(Input.Keys.K); go[1] = true; }
+            return false;
+        };
+    }
+
+    /** Kills a snail that sits ahead and fires at him: hops a gob only while the snail is 96 px or more away (a closer hop would carry him over it), steps in during the reload, one swing in reach; then walks to {@code rightEdge}. */
+    protected Step killSnail(Snail snail, float rightEdge) {
+        boolean[] swinging = {false};
+        return (l, me) -> {
+            if (snail.isDefeated()) { if (right(me) >= rightEdge) return true; walk(true); return false; }
+            float gap = snail.hitboxBounds().x - right(me);
+            boolean reach = ScriptedAnswers.snailInReach(l, snail);
+            if (reach) { if (!swinging[0]) h.pressed.add(Input.Keys.K); swinging[0] = true; return false; }
+            swinging[0] = false;
+            if (ScriptedAnswers.gobClose(l, snail) && gap >= 96) { jump(); walk(true); return false; }
+            boolean far = gap > 140, reloading = snail.state() == Snail.State.RELOAD && snail.reloadLeft() > (gap - 16) / 98f + .25f;
+            if (!l.player.isOnGround()) { if (gap > 30) walk(true); return false; }
+            if (far || reloading) walk(true);
             return false;
         };
     }

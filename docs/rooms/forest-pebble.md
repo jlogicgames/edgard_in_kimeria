@@ -9,13 +9,13 @@
 | Introduces | - |
 | Develops | - |
 | Combines | owl + falling-stone: the owl forbids movement while its eyes are open and the plain stone forbids standing in its column, so the hero stands only on the safe floor between the columns; falling-stone + falling-stone: the leading stone's shards lie beside a plain stone's column, so the place to wait for it is short of that column |
-| Mastered route | 11.80 s from the entrance (`Forest4RoomsTest.pebbleIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 15.78 s from any of them, and 12.20 to 16.58 s with the longer-warnings assist): two hops up the steps outside the owl's sight, the gap and the first two stones in the first spell of dark, the thorn root and the step in the second, a stop short of the plain stone while the leading one lands, the last thorn root |
+| Mastered route | 11.80 s from the entrance (`ForestPebbleTest.pebbleIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 15.78 s from any of them, and 12.20 to 16.58 s with the longer-warnings assist): two hops up the steps outside the owl's sight, the gap and the first two stones in the first spell of dark, the thorn root and the step in the second, a stop short of the plain stone while the leading one lands, the last thorn root |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the second spell of dark ends about 9 s into the route. A hero who does not look at the owl dies at every start (0 of 300), one who runs on into the leading stone dies at every start (0 of 300) and one who stands under the plain stone beside its shards dies at every start (0 of 300) (`Forest4RoomsTest.pebbleKillsAHeroWhoLeavesOutAnAnswer`) |
+| Retry cost | the whole room: the second spell of dark ends about 9 s into the route. A hero who does not look at the owl dies at every start (0 of 300), one who runs on into the leading stone dies at every start (0 of 300) and one who stands under the plain stone beside its shards dies at every start (0 of 300) (`ForestPebbleTest.pebbleKillsAHeroWhoLeavesOutAnAnswer`) |
 | Beats | falling-stone@350, owl@516, proximity-thorn@650, falling-stone@850, proximity-thorn@992 |
-| Beat time | 11.80 (`Forest4RoomsTest`) |
-| Jumps | 6 (`Forest4RoomsTest`) |
-| Jump chain | 3 beside falling-stone (`Forest4RoomsTest`) |
+| Beat time | 11.80 (`ForestPebbleTest`) |
+| Jumps | 6 (`ForestPebbleTest`) |
+| Jump chain | 3 beside falling-stone (`ForestPebbleTest`) |
 | First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the stones in `forest-0-stone` and `forest-gate` |
 | Optional | none; no coin and no page |
 | D26 | the exit is reachable: a stone falls once and is spent, the owl shuts its eyes every 4 s, and every stop the route needs lies between the columns |

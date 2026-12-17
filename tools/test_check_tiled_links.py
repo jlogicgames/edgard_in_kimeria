@@ -781,7 +781,7 @@ class HangingVineLinksTest(unittest.TestCase):
 
 
 class BranchPlacementTest(unittest.TestCase):
-    """#349 (D80): the rotten branch's D69 side margin and fall depth, the same boundary FallingPlatform.branchProblem pins in TreeClimbTest."""
+    """#349 (D80): the rotten branch's D69 side margin and fall depth, the same boundary FallingPlatform.branchProblem pins in Forest1TreeTest."""
 
     @staticmethod
     def obj(kind, x, y, w=32, h=16, skin='branch'):

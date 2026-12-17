@@ -83,6 +83,8 @@ The room is `assets/tiles/<world>/<room>.tmx`; two people can work on two rooms 
    A new cave needs its rock typed first, under its name in `ROOMS` of `tools/cave_rooms.py` (roof with one number per 16 px column, horns, mounds, sides, face, far; the face and the far pieces are its own, not a copy of another cave's): without it the next step stops.
 5. Go on with step 2 of "change one room", with `--floor <room>`. The gates want a foreground (no cave has one), a tree or an accepted gap, and a row in the index of `ROOM_CARDS.md`, in play order, the caves after the last room of the level.
    `RoomAloneTest` loads and plays every room with no other room on the disk, so a room that needs another one fails there.
+   Write the room's own test class, named after it (`ForestHushTest` for `forest-hush`), on its level's route hero: the route from every start, the wrong answers, the jumps; the card's `Beat time`, `Jumps` and
+   `Jump chain` name it (`DEVELOPMENT.md`, "One test class per room").
 6. Some tests hold how many rooms, caves, crowns, stones, finds or pages there are, or ask for a room by its place in the list (`RoomCardsTest`, `RoomTest`, `RoomReplayTest`, `DecorTest`, `CaveSideRoomTest`,
    `StandingPlacesTest`, `LevelFindsTest`, `FallingTrapsTest`, `HoneyFungusTest`, `RoomCeilingTest`, `ForestFirefliesTest`, `PortalPerExitTest`; of the tool tests `tools/test_cave_rooms.py`). After the first whole `:core:test` correct those numbers, each only when the change is the one you made. The list of rooms at the top of this document and
    the "room N of M" on the cards of the level follow.
@@ -489,12 +491,12 @@ earlier in the level. Times are the zero-charge mastered routes of the room test
   current ones: [rooms/forest-1-mob.md](rooms/forest-1-mob.md)).
 - Since [#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946) (2026-12-11) four of `forest-1`'s rooms stop a hero who runs blind (`BlindRunnerTest`, at most 20 of 100 tries): a pit
   in `forest-1-mob` (x 4032-4080, its stump now at x 4144), in `forest-1-deadfall` (x 5328-5376) and, until [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973), in `forest-1-escalators` (x 352-416; D271's `ledges` shape has no pit, so a RedMob at the face of ledge 2 and the ledges stop the blind runner there now: 2 of 100 pass, `BlindRunnerTest`),
-  and a rock behind the loose stone of `forest-1-spider` (x 7760-7792). Their routes from every start: `Forest1PitRoomsTest`.
+  and a rock behind the loose stone of `forest-1-spider` (x 7760-7792). Their routes from every start: `Forest1MobTest`, `Forest1DeadfallTest`, `Forest1EscalatorsTest` and `Forest1SpiderTest`.
 - Since [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947) (2026-12-11) seven of `forest-2`'s rooms hold one knot each, a spot where the floor and the air are both dangerous and a
   short window lets the hero through: a second leg-hold on the far lip of `forest-entry`'s last pit (x 624), a bat between the walls of
   `forest-walls` (x 932), a pit behind `forest-fissure`'s first root (x 3264-3328) and a stone that strikes ahead in `forest-roost`
   (x 5096), a second root before `forest-hollow`'s rising swarm (x 5836), and a stone that strikes ahead in `forest-canopy` (x 2304, after
-  the exploding root) and in `forest-gate` (x 10004, after the leg-hold). A blind run passes at most 5 of 100 tries in each; the way through from every start: `Forest2KnotRoomsTest`.
+  the exploding root) and in `forest-gate` (x 10004, after the leg-hold). A blind run passes at most 5 of 100 tries in each; the way through from every start: the class of each room (`ForestEntryTest` to `ForestGateTest`).
 - First meetings pinned in `FirstMeetingPocketTest`: `forest1MobTheRedMob` (x 3716, behind the log, acting `RUN`),
   `forest1DeadfallTheDeadfall` (x 5120 on the vine, acting `SWING`), `forest1TrapsTheEscalator` (x 240; renamed `forest1EscalatorsTheEscalator` by batch 3; the falling platforms
   beside it no longer count, D107), `forest1BrambleTheBramble` (x 6170, now beat 3 with a 5.42 s retry) and
@@ -558,9 +560,9 @@ text. Times are the zero-charge mastered routes of the room tests, pinned within
   **2.77 s**. Scanned over 0 to 4.4 s in 0.1 s steps (0.01 s steps from 2.65 to 2.85) with a walker held 0 to 269 frames at the entrance: slack and retry
   trade one frame for one frame. At 2.77 s the mastered pace still passes with no wait (a walker held 0 to 35 frames, 0.6 s, passes; was 0.85 s at
   phase 0) and the cheapest death is **5.93 s** (held 36 frames; phase 2.9 would give 0.45 s and 5.80 s, phase 2.7 0.65 s and 6.00 s, no margin), hero
-  hit (`Forest2TrapsTest.theCheapestDeathAtTheVineOnTheMasteredPaceIsPinned`, asserted at most 6 s). The vine swings all the time and is in view (any part of its sweep) for
+  hit (`ForestCanopyTest.theCheapestDeathAtTheVineOnTheMasteredPaceIsPinned`, asserted at most 6 s). The vine swings all the time and is in view (any part of its sweep) for
   **4.90 s** before the mastered hero's body reaches its swept area, more than its 4.5 s period, swinging both ways to its full amplitude
-  (`Forest2TrapsTest.theVineIsSeenSwingingForAFullPeriodBeforeTheMasteredHeroCanReachIt`); its whole sweep is in view for 2.27 s of that. The mastered route stays 9.48 s (1.90 s per beat); the
+  (`ForestCanopyTest.theVineIsSeenSwingingForAFullPeriodBeforeTheMasteredHeroCanReachIt`); its whole sweep is in view for 2.27 s of that. The mastered route stays 9.48 s (1.90 s per beat); the
   fungus pocket and every other pin are unchanged. `forest-canopy` left `FIRST_MEETING_GRANDFATHERED`, which was then empty (ceiling 0, with batch 3) and has since been deleted.
 
 ## forest-entry entrance moved for density (#617, D172)
@@ -639,14 +641,14 @@ and one that kills them all at its first object leaves the rest of it unmeasured
 Every ordinary room makes the player jump on its mastered route: at least 3 required jumps in `forest-1`, 4 in `forest-2`, 5 in `forest-3` and 6 in
 `forest-4`. From `forest-2` on, one **chain** too: required jumps in a row with a threat beside them, 2 in `forest-2` and 3 in `forest-3` and
 `forest-4`. The tutorial, a `lesson`, the boss's room, a `rest` or `reward` room and the caves are outside it (what the exemption carries: a lesson and a
-calm room put nothing at stake; a cave is a side trip under D205, whether it should ask for jumps too is open on [#971](https://github.com/jlogicgames/edgard_in_kimeria/issues/971)).
+calm room put nothing at stake; a cave is a side trip under D205, whether it should ask for jumps too is open on [#1090](https://github.com/jlogicgames/edgard_in_kimeria/issues/1090)).
 
 - **A jump is required** when without it the hero cannot be where he lands: he lands at least 12 px higher (a ledge or step; there is no step-up), a
   block on the floor under the arc rises at least 12 px (a log), a column under the arc has no floor (a pit), or a floor trap stands under the arc. A hop on flat floor is not counted.
 - **A chain** is required jumps in a row, each take-off within 32 px of the last landing (no flat floor to stand on between them), with a lethal object
   other than the thing jumped (a swarm, a thorn, a stone, a monster) within 96 px of the whole chain. The card names it (`Jump chain: N beside <id>`).
-- **Measured, not guessed.** The route test the card names calls `RouteJumps.observe(player)` once per frame, then asserts the counts
-  (`assertEquals(N, jumps.required(...), "jumps")`, `assertEquals(K, jumps.longestChain(...), "chain")`); `RoomRulesTest` reads the card and that source.
+- **Measured, not guessed.** The room's own class, which the card names, runs the route and asserts the counts: in a class on `testsupport.RouteHero` `jumpsAndChain(room, hero)` or the last two
+  arguments of `everyStart` and `startZero` give them, counted by `JumpRules` with `RouteJumps`; `RoomRulesTest` reads the card and that source.
   The route is the scripted mastered one that pins `Beat time`; a jump the script makes that nothing needs is not counted.
 - **Beside D105, D167 and D220.** Plain geometry still is not a beat (D105): a pit or a ledge gives a required jump, not a beat, so a room keeps its three
   beats of two elements besides. A floor trap on the route is both: a beat and, when it must be jumped, a required jump. Passages stay at least 48 px (D167)
@@ -1481,7 +1483,7 @@ trap card: [TRAPS.md](TRAPS.md#trip-line-deadfall-deadfall).
 - Since D166 ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705), the 14x28 hero at 129 px/s), in the shipped
   map's coordinates (floor top y 304): the bough is 6 px higher (y 227 to 221, knots P (5232, 230), 74 px over the floor, so the
   log passes at the new head height as it did at the old one) and the trip vine 20 px farther from the knots (x 5092-5108).
-- Measured (`DeadfallTrapTest`): jumping the vine from 2 to 60 px before it fires nothing and reaches the exit in 4.67 s (the stone
+- Measured (`Forest1DeadfallTest`): jumping the vine from 2 to 60 px before it fires nothing and reaches the exit in 4.67 s (the stone
   walked under, the mob swung at); tripping it and stopping within 0.68 s is safe with either warning (5.97 s to the exit, 6.38 s
   with the assist); a hero who walks straight in is hit 1.62 s after the entrance (1.92 s with the assist), 0.25 s (0.17 s) into
   the swing. (5.85, 7.15, 7.57, 2.00 and 2.32 s before D166.)
@@ -1548,14 +1550,14 @@ listed in `Rooms` so that the order is lever, **spider**, bramble, **climb**, ro
   thread from the ladder slab's right lip (hanging at x 1638) and the slab. A walker on the mandatory floor sets off the
   drop and is past the column when it falls, at every skitter phase with and without the assist, so the required 11.02 s
   and the 18.32 s with the refill are unchanged; a hero who stops under the lip is bitten 3.43 s in
-  (`Forest1ShelfSpiderTest`). The optional ladder detour meets it: it hears the hero at the ladder's foot and holds at the
+  (`Forest1RouteTest`). The optional ladder detour meets it: it hears the hero at the ladder's foot and holds at the
   slab's left end while he climbs; its leap never leaves the slab's floor, so the ladder's top is out of its bite and (#497) it does
   not wind up there, and a hero who walks on along the slab is past when it lands, at every skitter phase with and without the
   assist (the drop off the pad's left end then stomps it, with or without the assist). A hero who stops mid-slab is bitten 5.55 s in
   (`Forest1RouteTest`; 5.22 s before #497).
 - Tests changed by the two new rooms, and why: every forest-1 test that reaches a room by its index or by counting room
   changes now counts the two rooms (`RoomTest`, `RoomCeilingTest`, `AllocationBudgetTest`,
-  `Forest1CombatTest`, `Forest1LeverLessonTest`, `Forest1RouteTest`, `TreeClimbTest`, `Forest1HiveTest`,
+  `Forest1GuardTest`, `Forest1LeverTest`, `Forest1RouteTest`, `Forest1TreeTest`, `Forest1HiveTest`,
   `Forest1BrambleTest`, `FairyOffscreenTest`); `RoomCardsTest` counts 22 rooms. `Forest1RouteTest` counts two monsters and
   takes the spider out of the one test that checks the slab's geometry alone; its ladder climb now asserts the hero is never
   bitten. The new tests and the hive and bramble tests find their room by name (`HeadlessLevelHarness.room`), so a later
@@ -1852,7 +1854,7 @@ The lever, ladder and lift share the name `Lesson` (the legacy name link of `Roo
 
 The whole room is on screen from the entrance: a lift moving beside a ledge with a lever on it, a ladder hanging in mid-air to the right over a ledge that carries the exit, nothing else. **Route:** walk to the lift, hop on when it comes down within reach, ride it up and hop onto the slab, walk to the lever, pull it: the ladder comes down at once on the right (about 0.7 s) and the lift beside the hero stops. Walk off the slab, walk under it to the ladder, climb, walk to the exit. **Why it teaches the link:** the way on needs both mechanisms in turn, and one lever changes both: the lift is the only way to the lever, the ladder is the only way to the exit. The pull happens with the lift 80 px away (it just carried the hero there and now stops) and the ladder 192 px away (it comes down), both inside the same view. **A wrong pull:** pulling again raises the ladder and restarts the lift; nothing is lost and there is nothing to be hurt by.
 
-### Recovery and D26 (swept by `Forest1LeverLessonTest`)
+### Recovery and D26 (swept by `Forest1LeverTest`)
 
 - The lever is a reversible toggle, in reach only standing on the slab; never from the floor, the lift, the ladder or the exit ledge (swept over every x and four heights in both lever states), so no support is taken from under the hero.
 - The slab is floating, so the floor runs from the entrance to the exit ledge's face. From the floor the hero is never shut in: with the ladder raised the lift is running and is boarded from any floor x (the lift stays within the boarding reach, so no stopped state exists with the ladder raised), with the ladder lowered the ladder reaches the floor. The first version had a slab solid down to the floor: the sweep found a hero who dropped left of it after a pull, with the lift stopped out of reach and the lever on the slab, with no way back (a soft-lock). The floating slab removes it.
@@ -1872,7 +1874,7 @@ First-learning time (the 60 s hypothesis) was not measured: that needs a person 
 
 ### Tests
 
-`Forest1LeverLessonTest` (headless, real shipped map, 19 tests): the census and the authored state, the opposite-states link (five pulls) and the lever's picture, the camera view (the lever, the whole lift range and the whole ladder range inside one view; the camera's horizontal target never moves), the lever's reach, no hop or jump from the floor or from the slab reaching the ladder or the exit ledge, the required route and its time, three identical attempts, the pull-twice recovery, the D26 sweeps, a wrong pull costing nothing, retry, the room chain, the transitions (traps to lever, lever to route: start, room and camera), the entrance and the exit rectangle. Changed existing tests (stated in D86): `Forest1RouteTest`, `Forest1CombatTest` and `TreeClimbTest` enter one more room and name it in their room-chain assertions (no coordinate changed), `RoomTest`, `RoomCeilingTest`, `RoomCardsTest` and `AllocationBudgetTest` count and index the new room. No threshold or tolerance was relaxed.
+`Forest1LeverTest` (headless, real shipped map): the census and the authored state, the opposite-states link (five pulls) and the lever's picture, the camera view (the lever, the whole lift range and the whole ladder range inside one view; the camera's horizontal target never moves), the lever's reach, no hop or jump from the floor or from the slab reaching the ladder or the exit ledge, the required route and its time, three identical attempts, the pull-twice recovery, the D26 sweeps, a wrong pull costing nothing, retry, the room chain, the transitions (traps to lever, lever to route: start, room and camera), the entrance and the exit rectangle. Changed existing tests (stated in D86): `Forest1RouteTest`, `Forest1GuardTest` and `Forest1TreeTest` enter one more room and name it in their room-chain assertions (no coordinate changed), `RoomTest`, `RoomCeilingTest`, `RoomCardsTest` and `AllocationBudgetTest` count and index the new room. No threshold or tolerance was relaxed.
 
 ## forest-1 route room (#187, D67)
 
@@ -1981,7 +1983,7 @@ y320        ================================================   floor; end walls 
 | Guard | `RedMob` (id 69) | 2394 | 288 | 48 x 32 | `offNeg` 0, `offPos` 0 | in the tunnel on the floor; never moves; faces left; strikes only within 6 px of its body (x 2400-2420); the sword reaches it from a gap of up to 22 px (D166; 17 before) |
 | Refill | `FireballRefill` (id 76) | 2640 | 192 | 16 x 16 | none | one charge (D27) on the roof's far part; not a coin |
 | Beetle | `Beetle` (id 146, #327) | 2632 | 304 | 24 x 16 | `offNeg` 2, `offPos` 2 | the beetle's first room (D100): its centre crawls x 2612-2676 on the floor past the tunnel, in view from the entrance; its blast covers x 2572-2716 at most, so it never reaches the tunnel (a shelter), the roof's drop (its trigger ends at x 2696) or the exit |
-| Pit bat | `Bat` (id 5611, #973) | 3232 | 222 | 16 x 16 | `isVertical` true, `offNeg` 5.125, `offPos` 3 | over the landing of the leap from the second shelf, above the far floor (a body needs a floor under the route; the moon at screen x 468 to 484, y 97 forbids x 3112 and 3200 and every y under it, D76): bobs between y 140 and 270 (one trip every 5.2 s) in the column x 3235-3245; the hero comes down through it 1.2 s after leaving the shelf, so he leaves while the bat will be above his body then (it rises, or sinks while still high: a 3.0 s window) or is hit or lands on it; known (D173: its constant bobbing is its warning), the room's fourth beat; `Forest1CombatTest` |
+| Pit bat | `Bat` (id 5611, #973) | 3232 | 222 | 16 x 16 | `isVertical` true, `offNeg` 5.125, `offPos` 3 | over the landing of the leap from the second shelf, above the far floor (a body needs a floor under the route; the moon at screen x 468 to 484, y 97 forbids x 3112 and 3200 and every y under it, D76): bobs between y 140 and 270 (one trip every 5.2 s) in the column x 3235-3245; the hero comes down through it 1.2 s after leaving the shelf, so he leaves while the bat will be above his body then (it rises, or sinks while still high: a 3.0 s window) or is hit or lands on it; known (D173: its constant bobbing is its warning), the room's fourth beat; `Forest1GuardTest` |
 | Room 3 exit | `RoomExit` (id 82), room `forest-1-guard` | 3280 | 272 | 16 x 48 | none | on the floor, 80 px past the second pit (since #973 it stands 480 px right of the x 2800 where the level `Checkpoint` (id 7) stood until #349 moved it to the tree room) |
 | Floor, walls | collisions 72, 70, 71 | 2112 | 320 | 768 x 48; walls 16 x 320 at x 2112 and 2864 | | closed room; the invisible ceiling (D38) is added by the loader (`RoomCeilingTest` covers this room) |
 
@@ -1989,7 +1991,7 @@ Tiles: the floor and the two end columns copy room 2's (ids 22-24, 42-44, 62-64,
 
 **Beetle (#327, 2026-11-18).** The beetle (id 146, row above) was added past the tunnel by the author's approval of its card
 ([rooms/forest-1-guard.md](rooms/forest-1-guard.md)); the guard, the puffball and the roof are unchanged. Measured in
-`Forest1CombatTest`: the three pinned routes keep their times (melee 6.83 s, shot 6.15 s, roof 7.67 s before #500 batch 3, which moved the start, the lever and the puffball's clock together and shortened them to 6.50, 5.82 and 7.40 s), because a hero
+`Forest1GuardTest`: the three pinned routes keep their times (melee 6.83 s, shot 6.15 s, roof 7.67 s before #500 batch 3, which moved the start, the lever and the puffball's clock together and shortened them to 6.50, 5.82 and 7.40 s), because a hero
 running on triggers it and is clear of the blast when it bursts behind him; a hero in the tunnel's mouth is heard (its
 notice beat) but never reached; from the mouth to the exit, a fireball kill takes 3.65 s and a lure (step out until it
 commits, step back into the tunnel, let it burst) 4.53 s; the roof run drops past it without triggering it (7.40 s); a death
@@ -2008,9 +2010,9 @@ The floor route (the support-free route: no lever, ladder or other support) runs
 
 | Choice | Succeeds | Time from the entrance | Charges |
 | --- | ---: | ---: | --- |
-| Melee, impatient, at artificial start phases (hero teleported 30 px before the cloud) | 30 of 60 (50 %); the cloud kills the rest | 5.33 s when it works (`Forest1CombatTest`, measured from the teleport, 30 px before the cloud) | 0 |
+| Melee, impatient, at artificial start phases (hero teleported 30 px before the cloud) | 30 of 60 (50 %); the cloud kills the rest | 5.33 s when it works (`Forest1GuardTest`, measured from the teleport, 30 px before the cloud) | 0 |
 | **Straight run from the room's entry (a player's first walk-in)** | **dies, every time, at frame 82**; works only after a pause of 9 frames (0.15 s) or more | 6.8 s once it works | 0 |
-| Melee, patient (waits for 1.0 s of calm) | 60 of 60 | 6.36 s on average (`Forest1CombatTest`, measured from the same teleport; includes the wait) | 0 |
+| Melee, patient (waits for 1.0 s of calm) | 60 of 60 | 6.36 s on average (`Forest1GuardTest`, measured from the same teleport; includes the wait) | 0 |
 | Melee, mastered (knows the phase) | always | **6.50 s** | 0 |
 | Fireball, then a patient crossing | 30 of 30 phases | **5.82 s** | -1 |
 | Roof (lever, ladder, roof, refill) | 10 of 10 phases | **7.40 s** | **+1** |
@@ -2019,7 +2021,7 @@ The floor route (the support-free route: no lever, ladder or other support) runs
 
 **Does the sword still dominate?** Not as an instant answer. For an unaware hero the roof (7.40 s, safe, +1 charge) costs 1.04 s more than the patient melee from the same 30 px point (7.40 s against 6.36 s; the sweeps start at a teleport, the roof from the entrance, so the old "roof is faster than a patient melee" comparison is dropped), and the shot buys 0.68 s over the mastered melee for one charge. For a hero who knows the cycle and is at a **full stock** the mastered melee is still the best (0.90 s faster than the roof, free), so the decision there is only 0.90 s of insurance. The risk is a learning risk, not an execution risk. Whether that is a meaningful decision is the author's play-through to judge.
 
-### Recovery and D26 (swept by `Forest1CombatTest`)
+### Recovery and D26 (swept by `Forest1GuardTest`)
 
 - The floor route needs no support, no lever and no charge; the lever is a reversible toggle and is in reach only on the floor (swept over every x and two heights in both ladder states), so the ladder is never taken from under a hero.
 - **216 runs, 0 failures, no Restart Level:** lever pulled 0, 1 or 2 times, guard alive or dead, refill taken or not, the cloud at four points of its cycle (0, 1.2, 2.3, 3.5 s), hero at the entrance, the ladder's foot, the tunnel's mouth, the ladder's top, the roof, by the refill, or (guard dead) beyond the guard; zero charges.
@@ -2032,7 +2034,7 @@ Mastered melee 6.50 s, fireball 5.82 s, roof 7.40 s (since #500 batch 3; 6.83, 6
 
 ### Tests
 
-`Forest1CombatTest` (headless, real shipped map, 22 tests): census and coordinates, the entrance, the post, the tunnel (no hop, no stomp), the cloud over the sword's places and its phase lengths, the start-phase sweeps of melee and shot, the straight run from the entry, the roof unreachable without the lever, the mastered melee, the mistimed melee and retry, the roof route at ten phases, a full stock, the outcome table, the clearances, the empty-stock routes, the D26 sweep, the secured and death states, Restart Level, the room chain, the lever's reach. Changed existing tests (stated in [D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15)): `RoomTest` (three rooms, the route room's exit, the checkpoint in room 3), `RoomCeilingTest` (three forest-1 rooms), `Forest1RouteTest` (ends at the room exit; the checkpoint-x and ledge assertions became an exit-rectangle test and one threshold was reworded, with the reasons in D68), `AllocationBudgetTest` (two new scenes). No threshold was relaxed.
+`Forest1GuardTest` (headless, real shipped map): census and coordinates, the entrance, the post, the tunnel (no hop, no stomp), the cloud over the sword's places and its phase lengths, the start-phase sweeps of melee and shot, the straight run from the entry, the roof unreachable without the lever, the mastered melee, the mistimed melee and retry, the roof route at ten phases, a full stock, the outcome table, the clearances, the empty-stock routes, the D26 sweep, the secured and death states, Restart Level, the room chain, the lever's reach. Changed existing tests (stated in [D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15)): `RoomTest` (three rooms, the route room's exit, the checkpoint in room 3), `RoomCeilingTest` (three forest-1 rooms), `Forest1RouteTest` (ends at the room exit; the checkpoint-x and ledge assertions became an exit-rectangle test and one threshold was reworded, with the reasons in D68), `AllocationBudgetTest` (two new scenes). No threshold was relaxed.
 
 ### Agent check in the running web build (Chrome, 2026-11-15)
 
@@ -2103,13 +2105,13 @@ Tiles: the floor copies room 3's (ids 23/43/63) and the two end columns are the 
 
 From the entrance both trees are in view. The near tree's branches are grey and cracked; the far tree's are brown and leafy. **Fast line:** walk to the near tree, jump up through its lowest branch and keep jumping straight up; each branch splits as it is landed on and drops away a second later, behind the climber; from the top, one more jump up and right lands on the crown: 4.95 s. **Sure line:** walk on to the far tree, climb its zig-zag (the first branch is on the far side), then the crown: 6.23 s. **A stop on a rotten branch** rides the hero down with it to the floor, alive (D69 stands him on the floor line); he then takes the sure line: 7.72 s (lowest branch) to 11.05 s (top branch) in total. The lowest rotten branch is the first one met, alone, and its fall is 48 px.
 
-### Recovery and D26 (swept by `TreeClimbTest`)
+### Recovery and D26 (swept by `Forest1TreeTest`)
 
 A fallen branch stays fallen until death or a healer revisit; the branches never kill, so within a visit it stays fallen (the beetle of #327 that could kill a hero beside the sound tree left the room under #500; nothing in it kills). The sure line uses no rotten branch and reaches the crown with any of the 32 subsets of the column gone. Walking off a sinking rotten branch to either side, at seven moments of its warning and fall, always ends alive on the floor or a sound branch, never inside a solid. The load refuses a rotten branch that is the only way up or that hangs above a one-way platform (`FallingPlatform.branchProblem`, `tools/check_tiled_links.py`).
 
 ### Tests
 
-`TreeClimbTest` (headless, real shipped map): census and coordinates, the room chain and retry, the placement under D69, the fast and sure lines and their order, the five stop-and-ride routes, the D26 sweep, the sideways exits, the telegraph and the one-way trigger, the load checks, and that the room holds no monster and nothing lethal (#500). Allocation: two scenes in `AllocationBudgetTest` (D80). Changed existing tests are listed in D80.
+`Forest1TreeTest` (headless, real shipped map): census and coordinates, the room chain and retry, the placement under D69, the fast and sure lines and their order, the five stop-and-ride routes, the D26 sweep, the sideways exits, the telegraph and the one-way trigger, the load checks, and that the room holds no monster and nothing lethal (#500). Allocation: two scenes in `AllocationBudgetTest` (D80). Changed existing tests are listed in D80.
 
 ## forest-2 trap placement plan (#261, D59)
 
@@ -2167,7 +2169,7 @@ forest-2 has no hint zones besides the full-room controls zone, and the plan add
 
 ### Required route and D26
 
-Walk the canopy as before; pass the vine in a lifted-vine window; **jump the root** (walking through it works only with the assist since D172); walk on under the stone's shadow; exit. **No ammunition** on the required route. The explosive bypass is the floor jump the loader validates (open floor 64 px each side, 96 px clear, blast inside the room and 80 px clear of the exit). Measured for the root (every pixel, with and without the assist): a running jump whose takeoff has the body's right edge **5 to 57 px before the root** leaves it unlit; an earlier takeoff lands on it and a later one touches it, and neither kills a hero who keeps moving; walking through the lit root is survived (the blast goes off behind the hero) with and without the assist. The fireball refill (id 121, x 1696 on the optional climb) comes before the stretch, so a hero who took the optional climb may pay a fireball for the root; the required route depends on none. The root stays spent if the hero leaves alive and returns (room-state retention); the vine and the stone rebuild on every entry and retry. Nothing can soft-lock: the root is non-solid scenery once spent, the stone is harmless once landed, the vine never blocks (`Forest2TrapsTest` also walks through a spent root).
+Walk the canopy as before; pass the vine in a lifted-vine window; **jump the root** (walking through it works only with the assist since D172); walk on under the stone's shadow; exit. **No ammunition** on the required route. The explosive bypass is the floor jump the loader validates (open floor 64 px each side, 96 px clear, blast inside the room and 80 px clear of the exit). Measured for the root (every pixel, with and without the assist): a running jump whose takeoff has the body's right edge **5 to 57 px before the root** leaves it unlit; an earlier takeoff lands on it and a later one touches it, and neither kills a hero who keeps moving; walking through the lit root is survived (the blast goes off behind the hero) with and without the assist. The fireball refill (id 121, x 1696 on the optional climb) comes before the stretch, so a hero who took the optional climb may pay a fireball for the root; the required route depends on none. The root stays spent if the hero leaves alive and returns (room-state retention); the vine and the stone rebuild on every entry and retry. Nothing can soft-lock: the root is non-solid scenery once spent, the stone is harmless once landed, the vine never blocks (`ForestCanopyTest` also walks through a spent root).
 
 ### Collection returns, boss route and post-boss validation
 
@@ -2181,7 +2183,7 @@ The healer's collection returns re-enter the canopy and pass the new stretch (ti
 
 ### Tests and records changed
 
-New `Forest2TrapsTest` (headless, the shipped map): census and positions, every gap to enemies, exit and entrance at least 48 px and none shared, the boss room translated by exactly 448, the zero-ammunition route (jumping and walking through the root, three identical attempts after retries, under 20 s, with the assist), the vine kills a standing hero and a blind walker at the wrong time and the mastered route has slack, the root's jump window, walk-through and hit from afar with the full 0.8 s warning, the stone's warning (49 / 73 updates) and its column. Changed existing tests, coordinates and counts only, no tolerance relaxed: `BossCombatTest` (2112 -> 2560, 2192,304 -> 2640,304), `RhythmTrapsTest` (allowance: `ThornVine` in forest-2), `ExplosiveTrapsTest` (census: one root in forest-2), `FallingTrapsTest` (forest-2 has one stone, no branch). `RoomReplayTest` needed no change (its canopy takeoff list works unchanged; times above).
+`ForestCanopyTest` (headless, the shipped map; the boss room's place is `ForestBossTest`'s since #977): census and positions, every gap to enemies, exit and entrance at least 48 px and none shared, the boss room translated by exactly 448, the zero-ammunition route (jumping and walking through the root, three identical attempts after retries, under 20 s, with the assist), the vine kills a standing hero and a blind walker at the wrong time and the mastered route has slack, the root's jump window, walk-through and hit from afar with the full 0.8 s warning, the stone's warning (49 / 73 updates) and its column. Changed existing tests, coordinates and counts only, no tolerance relaxed: `BossCombatTest` (2112 -> 2560, 2192,304 -> 2640,304), `RhythmTrapsTest` (allowance: `ThornVine` in forest-2), `ExplosiveTrapsTest` (census: one root in forest-2), `FallingTrapsTest` (forest-2 has one stone, no branch). `RoomReplayTest` needed no change (its canopy takeoff list works unchanged; times above).
 
 ### Option not taken
 

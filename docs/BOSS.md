@@ -613,7 +613,7 @@ and no repeated bargain on retry, with one way out ([D183](DECISIONS.md#d183-aft
 the death fade and offers to send Edgard back to gather what is missing ("Go back and gather") or to fight on. After a refusal the next
 offer comes after 15 more deaths counted from the refusal, then 20, 25 and so on, never stopping. Accepting lifts the lock, resets the
 guardian and the level's mutable world to authored (keeping the loot already secured and the monsters already killed) and returns
-Edgard along the healer's way back (the room where the nearest missing thing lies, across levels when it must; [D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6), D262, [HEALER.md](HEALER.md)); the count restarts from 10 if he fights again without the elixir. The count is run state only, never saved.
+Edgard along the healer's way back (the last room before the boss from which the elixir can still be gathered, across levels when it must; [D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6), D262, [HEALER.md](HEALER.md)); the count restarts from 10 if he fights again without the elixir. The count is run state only, never saved.
 The effect applies only to this boss and ends immediately
 on its defeat; Restart Level, next level, New Game, Continue and exit also clear it.
 The removed `bossEnergyMultiplier` must not be restored or combined with this multiplier.

@@ -269,7 +269,7 @@ class RoomReplayTest {
     }
 
     /**
-     * forest-4 holds the healer, the Mushroom (roots) and the Bat (gorge). The routes of its rooms are measured in {@code Forest4RoomsTest}; the ledges are not
+     * forest-4 holds the healer, the Mushroom (roots) and the Bat (gorge). The routes of its rooms are measured in the class of each room ({@code ForestRootsTest}, {@code ForestGorgeTest}); the ledges are not
      * replayed here, so the items are taken by contact. What this test pins is the trips: where each one starts (#959), that a retry gives an item back until its
      * room is left, and that nothing taken is there a second time.
      */

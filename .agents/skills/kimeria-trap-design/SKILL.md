@@ -37,7 +37,7 @@ effect with [kimeria-particles](../kimeria-particles/SKILL.md) and a sound with 
 `entity/objects/`; the warning only through `game.trapWarnings().duration(...)`, sampled once at the trigger; the
 hero is seen only while `Player.canLeaveRoom()`; a lethal trap implements `LethalHazard` and `Level` kills the hero, so it needs no callback for that; a placement check run for every room at load in `world/RoomChecks.java` (with a broken map in `RoomChecksTest`),
 mirrored in `tools/check_tiled_links.py` (its name in `LETHAL_KINDS` and `FLOWERS_LETHAL` there too, a root or a fungus in `ROOTS` or `FUNGI` of
-`tools/floor_decor.py`, a floor trap in `FLOOR_TRAPS` of `testsupport/RouteHero`: no gate asks for these); reset by the room rebuild. The "stands on a floor" part of that check is never
+`tools/floor_decor.py`, a floor trap in its level's set in `testsupport/JumpRules`: no gate asks for these); reset by the room rebuild. The "stands on a floor" part of that check is never
 written again: `FloorCover.covers(FloorCover.of(collisions, platforms), floorY, from, to)` (`entity/objects/FloorCover.java`, #977), the trap keeping its own
 message; one rule for every trap (top nearer than 0.5 px, covered to the very end), changed only with a case in `FloorCoverTest`. A check that
 adds up times (a period against jet, warning and calm) compares with `LoadMargin.shorter`, never with `<`: the browser does not round a

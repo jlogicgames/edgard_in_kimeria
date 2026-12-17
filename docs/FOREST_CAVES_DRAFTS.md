@@ -45,7 +45,7 @@ about 75 %), is in [rooms/forest-1-guard-cave.md](rooms/forest-1-guard-cave.md);
 **Built, 2026-12-11:** the two caves of `forest-2`, 960 px each, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960). Their cards, with the draft's changes, are in
 [rooms/forest-burrow-cave.md](rooms/forest-burrow-cave.md) and [rooms/forest-verge-den.md](rooms/forest-verge-den.md):
 the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; [built frame](references/soft-caves/built-burrow-cave.png)), and the jaws,
-12.2 to 13.8 % (aim about 15 %; [built frame](references/soft-caves/built-verge-den.png)). Both were measured with scripted heroes (2000 tries on each of four seeds; `Forest2CavesTest` runs 1000 and holds 45 to 55 % and 11 to 17 %), not played by a person yet.
+12.2 to 13.8 % (aim about 15 %; [built frame](references/soft-caves/built-verge-den.png)). Both were measured with scripted heroes (2000 tries on each of four seeds; `ForestBurrowCaveTest` and `ForestVergeDenTest` run 1000 and hold 45 to 55 % and 11 to 17 %), not played by a person yet.
 **Pages (2026-12-13):** each page lies in one place: the old pages 3 to 6 (`forest-1-hive`, `forest-fissure`, `forest-canopy`, `forest-hollow`) and their ledges were taken out, 1 stays in `forest-1` and 2 in `forest-fissure`, and `ForestPagesOnceTest` pins it.
 
 ## Four caves with a page
@@ -66,7 +66,7 @@ the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; [b
 - **Beyond it:** a second gap 704-1136 with an islet 880-960 @ 272 under a leading stone 920; logs 736 @ 288, 808 @ 280, 992 @ 288, 1064 @ 288, the high one 1016 @ 208 with the page; bat 1040; floor 1136-1280.
 - **Passed by:** run the logs, stop on the islet's near edge; the high log of the first gap is empty, that of the second has the page.
 
-**Built, 2026-12-12** (the card has what changed): 68.8 % of imprecise tries get out (68.35 to 69.4 % over four seeds of 2000; `Forest3CavesTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 70 %,
+**Built, 2026-12-12** (the card has what changed): 68.8 % of imprecise tries get out (68.35 to 69.4 % over four seeds of 2000; `ForestTumbleCaveTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 70 %,
 by a scripted hero. The portal stands on two stacked ledges over the entrance of `forest-tumble`, because every ground stretch of that room lies within 96 px of a rolling trunk's roll, a thorn or a bat.
 The cave holds page 4, so `forest-3` now counts one page (`LevelFindsTest` pins it) ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-tumble-cave.png).
 
@@ -152,11 +152,11 @@ So that the player does not know beforehand and has to explore (the author, 2026
 | `forest-thicket-cave` (`forest-3`) | over or under? | brambles 200, 400, 780, 980; swarms 300 and 880 (y 200-290); leading stones 500 and 1100; an empty ledge 840-920 @ 240 | past the arms in their rest, under the swarm as it rises, stop once |
 | `forest-combs-cave` (`forest-4`) | which way do I look? | spiders 220 and 860 on ledges @ 240, beetles 380, 820 and 1020, lance roots 300, 500 and 1120; an empty ledge 900-980 @ 176 | no stop longer than a root's calm; the ledges are the slower, safer way |
 
-**`forest-ruts-cave` built, 2026-12-12** (its card has what changed): 66.6 % of imprecise tries get out (65.8 to 68.2 % over four seeds of 2000; `Forest3CavesTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 65 %,
+**`forest-ruts-cave` built, 2026-12-12** (its card has what changed): 66.6 % of imprecise tries get out (65.8 to 68.2 % over four seeds of 2000; `ForestRutsCaveTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 65 %,
 by a scripted hero. The bats' ranges differ a little (box top 244 to 249) so that they are out of step and set the windows that make the share; the portal stands on two stacked
 ledges over the entrance of `forest-ruts` for the reason the tumble's does ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-ruts-cave.png).
 
-**`forest-thicket-cave` built, 2026-12-12** (its card has what changed): 40.3 % of imprecise tries get out (39.45 to 41.45 % over four seeds of 2000; `Forest3CavesTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 40 %,
+**`forest-thicket-cave` built, 2026-12-12** (its card has what changed): 40.3 % of imprecise tries get out (39.45 to 41.45 % over four seeds of 2000; `ForestThicketCaveTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 40 %,
 by a scripted hero. A bramble must be rooted in a solid face, so each arm stands at a 16 x 32 px pillar the hero hops and the roots moved to tile columns; the swarms bob between y 251 and 284 so that the floor does not touch them; the arms are 48 px and the pairs are spread so that every place where the hero waits is 16 px clear of an arm and a swarm;
 the empty ledge moved to x 608-704 so that no swarm flies through it. The portal stands on three stacked ledges over the entrance of `forest-thicket` ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-thicket-cave.png).
 

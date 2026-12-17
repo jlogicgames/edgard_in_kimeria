@@ -734,7 +734,7 @@ class DecorTest {
     /**
      * D162: no opaque crown pixel within 12 px of a gameplay object where it stands at the start (its travel and fall are measured by hand with the
      * placement). Held to the full distance in the levels of {@code CROWNS_CLEAR}; in the others older crowns come 0 to 11 px from a wall of their room
-     * and one 10 px from a coin, so there only a leaf over an object fails.
+     * and one 10 px from a coin, so there only a leaf over an object fails (#1091).
      */
     private static final float CROWN_CLEAR = 12f;
     private static final java.util.Set<String> CROWNS_CLEAR = java.util.Set.of("forest-4");

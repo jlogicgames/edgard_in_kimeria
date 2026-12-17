@@ -9,13 +9,13 @@
 | Introduces | snare |
 | Develops | - |
 | Combines | snare + hanging-hive: a hero hung in the loop under the hive is stung, so the loop is jumped in the hive's calm and never walked into; snare + leg-hold: the loop lies a stride from the jaws, so the landing waits for the jaws to shut; bat-enemy + snare: the low bat flies over the loop's approach and is jumped |
-| Mastered route | 13.32 s from the entrance (`Forest4RoomsTest.nooseIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.95 s from any of them (18.20 before #977 PR 7d), and 14.15 to 19.37 (19.10) s with the longer-warnings assist, the waits for the hive, the jaws and the bat included): the first loop jumped, the hive's calm and the second loop, a stump and a step up, the jaws, the bat and the last loop |
+| Mastered route | 13.32 s from the entrance (`ForestNooseTest.nooseIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.95 s from any of them (18.20 before #977 PR 7d), and 14.15 to 19.37 (19.10) s with the longer-warnings assist, the waits for the hive, the jaws and the bat included): the first loop jumped, the hive's calm and the second loop, a stump and a step up, the jaws, the bat and the last loop |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who walks into the loop under the hive dies at every start (0 of 300), one who does not wait for the jaws dies at every start (0 of 300) and one who walks into the bat dies at every start (0 of 300) (`Forest4RoomsTest.nooseKillsAHeroWhoLeavesOutAnAnswer`) |
+| Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who walks into the loop under the hive dies at every start (0 of 300), one who does not wait for the jaws dies at every start (0 of 300) and one who walks into the bat dies at every start (0 of 300) (`ForestNooseTest.nooseKillsAHeroWhoLeavesOutAnAnswer`) |
 | Beats | snare@200, snare@482, hanging-hive@482, leg-hold@680, snare@752, leg-hold@830, bat-enemy@1000, snare@1080 |
-| Beat time | 13.32 (`Forest4RoomsTest`) |
-| Jumps | 7 (`Forest4RoomsTest`) |
-| Jump chain | 4 beside snare (`Forest4RoomsTest`) |
+| Beat time | 13.32 (`ForestNooseTest`) |
+| Jumps | 7 (`ForestNooseTest`) |
+| Jump chain | 4 beside snare (`ForestNooseTest`) |
 | First meeting | snare: beat 1, pocket at x 212, standing in the first loop on safe floor, nothing lethal within 96 px (the pit is 188 px away): the tree whips up and holds him, harmless, and lets him down at 3 s (`FirstMeetingPocketTest.forest4NooseTheSnare`, acting `HELD`) |
 | Optional | none; no coin and no page. The decoy portal of `forest-noose-den` ([D205](../DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)) stands on three stacked one-way ledges over the entrance (x 16 @232, @160 and @88, the portal on the top one), off the mastered route |
 | D26 | the exit is reachable: the snare never kills by itself and a hung hero is let down at 3 s (D251), the hive and the jaws run on their clocks, and the bat never stops |

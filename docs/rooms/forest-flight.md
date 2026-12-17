@@ -10,13 +10,13 @@
 | Develops | - |
 | Combines | bramble-chase + falling-stone: the stone stands 36 px short of the climb, so the one stop of the room is made with the wall coming; bramble-chase + branch-climb: the climb is three jumps in a row with the wall behind |
 | Repeats | proximity-thorn, falling-stone, branch-climb |
-| Mastered route | 10.30 s from the entrance (`Forest4RoomsTest.flightIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes in the same time, there is nothing on a clock; 10.72 s with the longer-warnings assist, the stone's wait is longer): 290 px of floor to the line, the stump, the pit, the thorn root, the leading stone, the two branches and the ledge. The wall is never closer than 209 px (2 s) to the hero's back |
+| Mastered route | 10.30 s from the entrance (`ForestFlightTest.flightIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes in the same time, there is nothing on a clock; 10.72 s with the longer-warnings assist, the stone's wait is longer): 290 px of floor to the line, the stump, the pit, the thorn root, the leading stone, the two branches and the ledge. The wall is never closer than 209 px (2 s) to the hero's back |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room, 10 s: the wall is met from the entrance and the climb ends it. A hero who stands 2.5 s anywhere on the way, one who does not wait for the leading stone and one who stays on the floor under the tree all die at every start (0 of 300 each, `Forest4RoomsTest.flightKillsAHeroWhoLeavesOutAnAnswer`); a stop of 2.0 s passes |
+| Retry cost | the whole room, 10 s: the wall is met from the entrance and the climb ends it. A hero who stands 2.5 s anywhere on the way, one who does not wait for the leading stone and one who stays on the floor under the tree all die at every start (0 of 300 each, `ForestFlightTest.flightKillsAHeroWhoLeavesOutAnAnswer`); a stop of 2.0 s passes |
 | Beats | bramble-chase@0, proximity-thorn@620, falling-stone@830, branch-climb@930 |
-| Beat time | 10.30 (`Forest4RoomsTest`) |
-| Jumps | 6 (`Forest4RoomsTest`) |
-| Jump chain | 3 beside falling-stone (`Forest4RoomsTest`) |
+| Beat time | 10.30 (`ForestFlightTest`) |
+| Jumps | 6 (`ForestFlightTest`) |
+| Jump chain | 3 beside falling-stone (`ForestFlightTest`) |
 | First meeting | bramble-chase: beat 1, pocket at x 250, short of its start line (x 296) and 98 px past the torn earth, nothing lethal within 96 px of it: the wall heaves and throws its canes out and back, never past its 48 px of torn earth, and does not come (`FirstMeetingPocketTest.forest4FlightTheBrambleChase`, acting `LASH`) |
 | Optional | none; no coin and no page |
 | D26 | the exit is reachable: nothing in the room is on a clock, the hero chooses when the wall starts, the stone falls once, the branches are 64 px apart and the ledge 64 px over the upper one, and a 2 s stop is within the wall's lead |

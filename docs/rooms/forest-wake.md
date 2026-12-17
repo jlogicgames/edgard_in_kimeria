@@ -10,13 +10,13 @@
 | Develops | owl: the owl watches only the first stretch, and the ceiling is the place the hero reaches in its dark and rests in |
 | Combines | owl + leg-hold: the jaws and the snare stand in the owl's sight, one dark spell holds both hops, and a hero who walks into the owl's open eyes is seen, hedgehog + ceiling: the hedgehog stands under a 48 px roof where it cannot be hopped, and it rolls up as the hero comes, so he waits for it to unroll and strikes it soft, bat-enemy + thorn-root: the root and the stump come first and the low bat after them is jumped as it turns |
 | Repeats | owl, leg-hold, snare, hedgehog, proximity-thorn, bat-enemy |
-| Mastered route | 12.95 s from the entrance (`Forest4RoomsTest.wakeIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.35 s from any of them, and 12.03 to 16.05 s with the longer-warnings assist, the waits for the owl's dark and for the hedgehog included): the stump, a stop short of the owl's sight, the hops over the jaws and the snare, the walk under the ceiling, the hedgehog struck when it has unrolled, the thorn root, the stump, the low bat jumped as it turns and the last jaws; under the 20 s of D19 |
+| Mastered route | 12.95 s from the entrance (`ForestWakeTest.wakeIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.35 s from any of them, and 12.03 to 16.05 s with the longer-warnings assist, the waits for the owl's dark and for the hedgehog included): the stump, a stop short of the owl's sight, the hops over the jaws and the snare, the walk under the ceiling, the hedgehog struck when it has unrolled, the thorn root, the stump, the low bat jumped as it turns and the last jaws; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the hedgehog is met about 6 s in. A hero who walks on into the hedgehog and one who walks into the low bat die at every start (0 of 300 each) and one who does not look at the owl dies at all but 5 of 300 (`Forest4RoomsTest.wakeKillsAHeroWhoLeavesOutAnAnswer`) |
+| Retry cost | the whole room: the hedgehog is met about 6 s in. A hero who walks on into the hedgehog and one who walks into the low bat die at every start (0 of 300 each) and one who does not look at the owl dies at all but 5 of 300 (`ForestWakeTest.wakeKillsAHeroWhoLeavesOutAnAnswer`) |
 | Beats | leg-hold@150, snare@245, owl@370, hedgehog@560, proximity-thorn@710, bat-enemy@860, leg-hold@970 |
-| Beat time | 12.95 (`Forest4RoomsTest`) |
-| Jumps | 6 (`Forest4RoomsTest`) |
-| Jump chain | 3 beside owl (`Forest4RoomsTest`) |
+| Beat time | 12.95 (`ForestWakeTest`) |
+| Jumps | 6 (`ForestWakeTest`) |
+| Jump chain | 3 beside owl (`ForestWakeTest`) |
 | First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the hedgehog in `forest-3`, the thorn root, the leg-hold and the snare earlier |
 | Optional | none; no coin and no page |
 | D26 | the exit is reachable: the owl shuts its eyes every 4 s for 2.8 s, the hedgehog unrolls every cycle and is soft when struck, the root, the stump and the jaws can be hopped and the bat turns |
