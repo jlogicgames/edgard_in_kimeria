@@ -83,7 +83,7 @@ The room is `assets/tiles/<world>/<room>.tmx`; two people can work on two rooms 
    A new cave needs its rock typed first, under its name in `ROOMS` of `tools/cave_rooms.py` (roof with one number per 16 px column, horns, mounds, sides, face, far; the face and the far pieces are its own, not a copy of another cave's): without it the next step stops.
 5. Go on with step 2 of "change one room", with `--floor <room>`. The gates want a foreground (no cave has one), a tree or an accepted gap, and a row in the index of `ROOM_CARDS.md`, in play order, the caves after the last room of the level.
    `RoomAloneTest` loads and plays every room with no other room on the disk, so a room that needs another one fails there.
-   Write the room's own test class, named after it (`ForestHushTest` for `forest-hush`), on its level's route hero: the route from every start, the wrong answers, the jumps; the card's `Beat time`, `Jumps` and
+   Write the room's own test class, named after it (`ForestHushTest` for `forest-hush`), on its level's route hero (`forest-1` has none: its classes drive their own): the route from every start, the wrong answers, the jumps; the card's `Beat time`, `Jumps` and
    `Jump chain` name it (`DEVELOPMENT.md`, "One test class per room").
 6. Some tests hold how many rooms, caves, crowns, stones, finds or pages there are, or ask for a room by its place in the list (`RoomCardsTest`, `RoomTest`, `RoomReplayTest`, `DecorTest`, `CaveSideRoomTest`,
    `StandingPlacesTest`, `LevelFindsTest`, `FallingTrapsTest`, `HoneyFungusTest`, `RoomCeilingTest`, `ForestFirefliesTest`, `PortalPerExitTest`; of the tool tests `tools/test_cave_rooms.py`). After the first whole `:core:test` correct those numbers, each only when the change is the one you made. The list of rooms at the top of this document and
@@ -648,7 +648,8 @@ calm room put nothing at stake; a cave is a side trip under D205, whether it sho
 - **A chain** is required jumps in a row, each take-off within 32 px of the last landing (no flat floor to stand on between them), with a lethal object
   other than the thing jumped (a swarm, a thorn, a stone, a monster) within 96 px of the whole chain. The card names it (`Jump chain: N beside <id>`).
 - **Measured, not guessed.** The room's own class, which the card names, runs the route and asserts the counts: in a class on `testsupport.RouteHero` `jumpsAndChain(room, hero)` or the last two
-  arguments of `everyStart` and `startZero` give them, counted by `JumpRules` with `RouteJumps`; `RoomRulesTest` reads the card and that source.
+  arguments of `everyStart` and `startZero` give them, counted by `JumpRules` with `RouteJumps`;
+  `JumpRules` has no rules for `forest-1`, whose classes call `RouteJumps.observe(player)` once per frame and assert `required` and `longestChain`. `RoomRulesTest` reads the card and that source.
   The route is the scripted mastered one that pins `Beat time`; a jump the script makes that nothing needs is not counted.
 - **Beside D105, D167 and D220.** Plain geometry still is not a beat (D105): a pit or a ledge gives a required jump, not a beat, so a room keeps its three
   beats of two elements besides. A floor trap on the route is both: a beat and, when it must be jumped, a required jump. Passages stay at least 48 px (D167)
