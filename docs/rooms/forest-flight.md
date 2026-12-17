@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 18 of 18 (1200 px, 1.9 screens, x 0-1200) |
+| Level | forest-4, play order 5, room 18 of 19 (1200 px, 1.9 screens, x 0-1200) |
 | Role | challenge |
 | Shape | climb, the floor stays flat and the route gains its 192 px by a tree: two one-way branches (64 px apart) up to a stone ledge, with the exit on the ledge |
 | Purpose | Run from a wall of thorns that comes once the hero crosses its line: jump a stump, a pit and a thorn root, stop for the leading stone, then climb the snag by its two branches onto the ledge and the way out before the wall takes him. |
@@ -26,7 +26,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: decided by the author 2026-12-13 the shape is `climb` and the trunk and the hollow go (a rolling trunk needs a 48 px hollow, which is a step), so the hedgehog's tunnel and the pit-and-hollow ground go with them; 1200 px instead of 1700 (the draft's 15 s); the way on is up a snag by two branches onto a ledge; the leading stone stands beside the climb (the threat of its chain); a stump, a pit and a thorn root give the jumps D271 asks for. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). |
 | Decisions | D72, D105, D220, D221, D228, D252, D271, D272 |
 
-- `Room` (id 9648, `leaves` 10), `RoomStart` (id 9649) (104, 256), `RoomExit` (id 9650) x 1168-1184, y 64-112.
+- `Room` (id 9648), `RoomStart` (id 9649) (104, 256), `RoomExit` (id 9650) x 1168-1184, y 64-112.
 - Floors: x 0-470 and x 518-1016 top y 304 (ids 9653, 9654, the pit between them), the ledge x 1016-1200 top y 112 (id 9655); the stump (id 9656) x 330-362 top y 280; walls (ids 9651, 9652).
 - `BrambleChase` (id 9659) x 0-48, `start` x 296; `ThornRoot` (id 9660) x 620; `FallingStone` (id 9661) x 830, striking ahead.
 - A tree (#1033): the trunk (id 12333) x 664 under a broad crown (id 12334), left of the snag.

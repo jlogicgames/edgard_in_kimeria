@@ -25,7 +25,7 @@
 | Status | new, [#952](https://github.com/jlogicgames/edgard_in_kimeria/issues/952) (card approved by the author 2026-12-11 as a draft; built and reviewed, measured with a scripted hero). Deviations from the draft: 9.5 s, not about 8 s; the stones hang from rock blocks of 100 and 120 px (`Collisions` ids 6105, 6106) instead of the room top (at y 100 and 120 the stone's outline clears the active tier's 0.28, at the room top it read 0.221 to 0.249 against the soil, `validateContrast`), with zones 132 and 124 px wide, 116 and 108 px ahead of the column so that an even run is hit at every start; the logs are 32 px wide, 48 to 56 px apart. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). Two trees (D162, ids 6113 to 6116) keep the crowns clear of the rocks and the moon. |
 | Decisions | D72, D105, D167, D194, D229 |
 
-- `Room` (id 6117, `leaves` 10), `RoomStart` (id 6118) (8, 256), `RoomExit` (id 6119) x 928-944, y 256-304.
+- `Room` (id 6117), `RoomStart` (id 6118) (8, 256), `RoomExit` (id 6119) x 928-944, y 256-304.
 - Walls (ids 6100, 6101) x 0-16 and x 944-960, y 0-304; floor (id 6102) x 0-400, the bump (id 6103) x 400-448 up to y 288, floor (id 6104) x 672-960; the pit x 448-672 is 224 px wide.
 - `FallingStone` (id 6107) x 288, y 116 in the map (lip top y 100), `ahead`, zone x 172-304, y 128-304, under the rock block (`Collisions` id 6105, x 272-336, y 0-100); `FallingStone` (id 6108) x 424, y 136 in the map (lip top y 120), `ahead`, zone x 316-440, under the rock block (id 6106, x 400-464, y 0-120), landing on the bump (a 168 px drop); its shards end at the lip.
 - `FallingPlatform` skin `log` (ids 6109, 6110) x 504 and x 584, y 304 in the map (top y 288), 32 px wide.

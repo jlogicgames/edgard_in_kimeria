@@ -30,10 +30,9 @@ import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import com.jlogicsoftware.kimeria.testsupport.RouteHero;
+import com.jlogicsoftware.kimeria.testsupport.Watch;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -47,82 +46,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * those starts must pass, in the room's own time, with both settings of the longer-warnings assist. The wrong answers to each knot
  * die, from every fourth of those starts ({@link #SAMPLE}); running back from a rolling trunk dies from every one. Scripted measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
-class Forest3NewRoomsTest extends RouteHero {
-    Forest3NewRoomsTest() { super("forest-3"); }
-
-
-
-    /** True while a stone that strikes ahead still hangs or falls and the hero stands at the edge of its shards, which lie from {@code from} to {@code to}. */
-    private static boolean shards(Level l, float from, float to) {
-        Rectangle me = l.player.hitboxBounds();
-        for (int i = 0; i < l.objects.size(); i++) if (l.objects.get(i) instanceof FallingStone s && s.ahead() && !s.isSpent()) {
-            float left = s.shardBounds().x, gap = left - right(me);
-            if (left >= from && left < to && gap >= 0 && gap <= ScriptedAnswers.SHARDS_STOP) return true;
-        }
-        return false;
-    }
-
-    /** What a hero who watches a flyer sees: where it is and which way it goes, hence where it will be. */
-    private static final class Watch {
-        private float last = Float.NaN, now, way;
-        void see(float at) { if (!Float.isNaN(last) && at != last) way = Math.signum(at - last); last = now = at; }
-        /** Where it is {@code seconds} from now, on its line {@code lo} to {@code hi} at {@code speed}. */
-        float in(float seconds, float speed, float lo, float hi) {
-            float at = now + way * speed * seconds;
-            while (at > hi || at < lo) at = at > hi ? 2 * hi - at : 2 * lo - at;
-            return at;
-        }
-    }
-
-    /** What a hero who watches a magpie sees: how long each shadow has lain on the floor, and whether it lies in his way. */
-    private static final class Cones {
-        private static final int REACT = 10;
-        private final List<Magpie> magpies = new ArrayList<>();
-        private int shown;
-        Cones(Level level) { for (var o : level.objects) if (o instanceof Magpie m) magpies.add(m); }
-        /** Called once a frame. */
-        void look() { boolean on = false; for (Magpie m : magpies) on |= m.shadowOn(); shown = on ? shown + 1 : 0; }
-        /** A shadow he has had time to see lies ahead of him, or on him: he stands. */
-        boolean ahead(Level l) {
-            if (shown < REACT) return false;
-            Rectangle me = l.player.hitboxBounds();
-            for (Magpie m : magpies) if (m.shadowOn() && m.spotX() > me.x - 12 && m.spotX() < right(me) + 160) return true;
-            return false;
-        }
-        boolean shadow() { return shown > 0; }
-        /** Seconds until any of them can throw again. */
-        float calm() { float c = 9; for (Magpie m : magpies) c = Math.min(c, m.reloadLeft()); return c; }
-    }
+class Forest3NewRoomsTest extends Forest3RouteHero {
 
     // -- steps shared with the rolling-trunk rooms (their own tests are in Forest3TrunkARoomsTest and Forest3TrunkBRoomsTest) --
-
-
-    /** Jumps where he stands and holds right until the right edge reaches {@code landRight}; done on landing. */
-    private Step out(float landRight) { return out(landRight, l -> true); }
-
-    private Step out(float landRight, Predicate<Level> ready) {
-        int[] t = {0};
-        return (l, me) -> {
-            if (t[0] == 0) { if (!l.player.isOnGround() || !ready.test(l)) return false; jump(); walk(true); t[0] = 1; return false; }
-            if (++t[0] > 4 && l.player.isOnGround()) return true;
-            if (right(me) < landRight) walk(true);
-            return false;
-        };
-    }
-
-    /** Runs at the steps that begin at {@code foot} and jumps from one to the next until he stands on the top, past {@code top}. */
-    private Step climb(float foot, float top) { return climb(foot, top, Float.MAX_VALUE, l -> false); }
-
-    /** As {@link #climb(float, float)}; he lets go in the air past {@code letGo}, and waits on a step while {@code halt} says so. */
-    private Step climb(float foot, float top, float letGo, Predicate<Level> halt) {
-        return (l, me) -> {
-            if (right(me) >= top && l.player.isOnGround()) return true;
-            if (l.player.isOnGround() ? halt.test(l) : right(me) >= letGo) return false;
-            if (right(me) >= foot - 20 && l.player.isOnGround()) jump();
-            walk(true);
-            return false;
-        };
-    }
 
     // -- forest-nest --
 
@@ -208,32 +134,7 @@ class Forest3NewRoomsTest extends RouteHero {
         return (l, me) -> { l.ground.fallingPlatforms.clear(); l.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.FallingPlatform); cones.look(); if (flyer != null) watch.see(flyer.getY()); route.act(l, me); };
     }
 
-    /** Steps back until the magpie has committed to a spot behind him. */
-    private Step spend(Magpie bird) {
-        return (l, me) -> { if (bird.state() == Magpie.State.WINDUP) return true; walk(false); return false; };
-    }
-
     // -- the hedgehog --
-
-    /** Walks to {@code stand} (right edge), waits there until the hedgehog has just unrolled and {@code ready} says yes, goes up to it and strikes it; done when it lies. */
-    private Step strike(Hedgehog h2, float stand, Predicate<Level> ready) {
-        boolean[] go = {false, false};
-        return (l, me) -> {
-            if (h2.isDefeated()) return true;
-            float gap = h2.hitboxBounds().x - right(me);
-            if (right(me) < stand) { walk(true); return false; }
-            if (!go[0]) { go[0] = (h2.state() == Hedgehog.State.UNROLL || h2.state() == Hedgehog.State.SNIFF) && ready.test(l); return false; }
-            if (gap > 14) { walk(true); return false; }
-            if (!go[1]) { h.pressed.add(Input.Keys.K); go[1] = true; }
-            return false;
-        };
-    }
-
-    private static <T> List<T> all(Level level, Class<T> type) {
-        List<T> out = new ArrayList<>();
-        for (var o : level.objects) if (type.isInstance(o)) out.add(type.cast(o));
-        return out;
-    }
 
     @Test void theThicketAsksForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-thicket", l -> thicketHero(l, true, true, true, true));
@@ -442,7 +343,7 @@ class Forest3NewRoomsTest extends RouteHero {
         Lift(Level level) { plank = level.ground.escalators.get(0); }
         void look() { watch.see(plank.getY()); }
         float in(float seconds) { return watch.in(seconds, plank.moveSpeed(), LIFT_HIGH, LIFT_LOW); }
-        boolean known() { return watch.way != 0; }
+        boolean known() { return watch.way() != 0; }
     }
 
     /** True when the arm lies at rest for the next {@code seconds}, {@code from} seconds from now. */
@@ -712,12 +613,6 @@ class Forest3NewRoomsTest extends RouteHero {
             () -> assertTrue(goodOfSample("forest-thicket", l -> thicketHero(l, true, true, true, false)) < SAMPLE / 5, "rides the lift to its top with no look at the arm"));
     }
 
-    @Test void theEntrancesAreSafe() {
-        for (String room : new String[]{"forest-nest", "forest-perch", "forest-burr", "forest-quill", "forest-cones", "forest-teeth", "forest-wolfrun", "forest-thicket"}) {
-            Level level = h.room("forest-3", room);
-            level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-            for (int f = 0; f < 60 * 25; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); assertFalse(dead(level), room + ": the hero standing at the entrance is hurt at frame " + f); }
-        }
-    }
+    @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-nest", "forest-perch", "forest-burr", "forest-quill", "forest-cones", "forest-teeth", "forest-wolfrun", "forest-thicket"); }
 
 }

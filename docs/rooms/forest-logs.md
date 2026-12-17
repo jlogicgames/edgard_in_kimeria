@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 10 of 18 (960 px, 1.5 screens, x 0-960) |
+| Level | forest-4, play order 5, room 10 of 19 (960 px, 1.5 screens, x 0-960) |
 | Role | combination |
 | Shape | bumps, a bank at the start, a hollow, then a hill of three steps up and two down (y 304 to 256) |
 | Purpose | Cross the trunk's line from behind a snare, go back over the snare into the hollow and let the trunk roll over, climb the hill it came from, wait for the jaws, jump the thorn root and wait for the leading stone. |
@@ -26,7 +26,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 960 px instead of 1400 and ONE trunk, not two (two trunks, with the waits at each, ran to 22 s); the second hollow, the second snare line and the leg-hold between a line and a hollow are cut, the leg-hold stands after the hill; the thorn root stands on the flat after the hill, not on the bump (a thorn root needs 152 px of flat floor); the hill has three 24 px steps up so the climb is the chain of three required jumps beside the trunk (D271), and a bank 80 px high at the start stops the trunk (D244). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 272 (#1033). Since [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) (2026-12-13) the cave portal and `forest-logs-den` are built; the room's near-fern at the entrance moved from x -88 to x -208 so that no foreground piece covers the ledges (rule B). |
 | Decisions | D72, D105, D115, D221, D228, D244, D271, D272 |
 
-- `Room` (id 9482, `leaves` 10), `RoomStart` (id 9483) (8, 176), `RoomExit` (id 9484) x 928-944, y 256-304.
+- `Room` (id 9482), `RoomStart` (id 9483) (8, 176), `RoomExit` (id 9484) x 928-944, y 256-304.
 - Floors: the bank x 0-48 top y 224, x 48-80 top y 304, the hollow x 80-112 (floor y 352), x 112-278 top y 304, the hill's steps x 278-302 top y 288, x 302-326 top y 272, its top x 326-390 top y 256, then x 390-414 top y 272, x 414-438 top y 288, x 438-960 top y 304; walls (ids 9485, 9486).
 - `Snare` (id 9497) x 150; `RollingTrunk` (id 9498) x 326, line x 190; `LegHold` (id 9499) x 500; `ThornRoot` (id 9500) x 640; `FallingStone` (id 9501) x 840, striking ahead.
 - A tree: the trunk (id 9502) x 272 under a mirrored broad crown (id 9503) (#1033).

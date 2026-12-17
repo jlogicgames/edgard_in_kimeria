@@ -1,10 +1,8 @@
 package com.jlogicsoftware.kimeria.world;
 
-import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
-import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
@@ -13,24 +11,19 @@ import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
-import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
-import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.JumpChains;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -42,52 +35,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * those starts must pass, in the room's own time, with both settings of the longer-warnings assist. The wrong answers to each knot
  * die, from every fourth of those starts ({@link #SAMPLE}); running back from a rolling trunk dies from every one. Scripted measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
-class Forest3CopseForkRoomsTest extends RouteHero {
-    Forest3CopseForkRoomsTest() { super("forest-3"); }
+class Forest3CopseForkRoomsTest extends Forest3RouteHero {
 
-
-
-    /** True while a stone that strikes ahead still hangs or falls and the hero stands at the edge of its shards, which lie from {@code from} to {@code to}. */
-    private static boolean shards(Level l, float from, float to) {
-        Rectangle me = l.player.hitboxBounds();
-        for (int i = 0; i < l.objects.size(); i++) if (l.objects.get(i) instanceof FallingStone s && s.ahead() && !s.isSpent()) {
-            float left = s.shardBounds().x, gap = left - right(me);
-            if (left >= from && left < to && gap >= 0 && gap <= ScriptedAnswers.SHARDS_STOP) return true;
-        }
-        return false;
-    }
-
-    /** What a hero who watches a flyer sees: where it is and which way it goes, hence where it will be. */
-    private static final class Watch {
-        private float last = Float.NaN, now, way;
-        void see(float at) { if (!Float.isNaN(last) && at != last) way = Math.signum(at - last); last = now = at; }
-        /** Where it is {@code seconds} from now, on its line {@code lo} to {@code hi} at {@code speed}. */
-        float in(float seconds, float speed, float lo, float hi) {
-            float at = now + way * speed * seconds;
-            while (at > hi || at < lo) at = at > hi ? 2 * hi - at : 2 * lo - at;
-            return at;
-        }
-    }
-
-    /** What a hero who watches a magpie sees: how long each shadow has lain on the floor, and whether it lies in his way. */
-    private static final class Cones {
-        private static final int REACT = 10;
-        private final List<Magpie> magpies = new ArrayList<>();
-        private int shown;
-        Cones(Level level) { for (var o : level.objects) if (o instanceof Magpie m) magpies.add(m); }
-        /** Called once a frame. */
-        void look() { boolean on = false; for (Magpie m : magpies) on |= m.shadowOn(); shown = on ? shown + 1 : 0; }
-        /** A shadow he has had time to see lies ahead of him, or on him: he stands. */
-        boolean ahead(Level l) {
-            if (shown < REACT) return false;
-            Rectangle me = l.player.hitboxBounds();
-            for (Magpie m : magpies) if (m.shadowOn() && m.spotX() > me.x - 12 && m.spotX() < right(me) + 160) return true;
-            return false;
-        }
-        boolean shadow() { return shown > 0; }
-        /** Seconds until any of them can throw again. */
-        float calm() { float c = 9; for (Magpie m : magpies) c = Math.min(c, m.reloadLeft()); return c; }
-    }
     // -- forest-glade and forest-ridge --
 
     // -- forest-copse --
@@ -155,11 +104,5 @@ class Forest3CopseForkRoomsTest extends RouteHero {
     }
 
     /** The entrance of each room is safe: a hero who stands at the start for 25 s is never hurt. */
-    @Test void theEntrancesAreSafe() {
-        for (String room : new String[]{"forest-copse", "forest-fork"}) {
-            Level level = h.room("forest-3", room);
-            level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-            for (int f = 0; f < 60 * 25; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); assertFalse(dead(level), room + ": the hero standing at the entrance is hurt at frame " + f); }
-        }
-    }
+    @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-copse", "forest-fork"); }
 }

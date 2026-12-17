@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 2 of 17 (1056 px, 1.65 screens, x 0-1056: 224 px longer on the left for #975 (D271); 832 px, x 224-1056 before; where it stood in `forest-2` until [D243](../DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)) |
+| Level | forest-3, play order 4, room 2 of 16 (1056 px, 1.65 screens, x 0-1056: 224 px longer on the left for #975 (D271); 832 px, x 224-1056 before; where it stood in `forest-2` until [D243](../DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)) |
 | Role | variation |
 | Shape | ledges |
 | Purpose | Walk into the room over a leg-hold and a log, then meet the wolf from a branch it cannot reach: jump a thorn root, hop on to a fallen trunk that hides you from the wolf, step out on the one-way branch, watch it notice you, sprint up, stand back and bay, then step off, dodge its bite and strike it; then a knot: a second thorn root stands in the reach of the wolf's lunge, and a stone that strikes ahead lands where the jump over it comes down. |
@@ -48,4 +48,4 @@ y 304 ====================================================
 - Second `ThornRoot` (id 197) x 864 (952 until #954), y 296 in the map, `zoneLeft` 88, `zoneRight` 64: its column lies inside the wolf's longest lunge (which ends at x 949) and 96 px from its span (x 560-768); its trigger zone (x 776-944) begins on the floor the wolf commits to (up to x 840).
 - `FallingStone` (id 8931) x 936, y 116 in the map (its lip under the rock at y 100), `ahead`, zone x 820-952, y 128-304: it lands where the jump over the root comes down, for a hero who does not stop. The rock is a `Wall` (id 8932) x 912-976, y 0-100.
 - `Decor` trees under their crowns: x 344 (ids 1289, 1290) and x 624 (ids 1291, 1292).
-- Right wall `Wall` (id 191) x 1040-1056, y 0-304; `RoomExit` (id 196) x 1024-1040, y 256-304, on the floor against the wall: 16 px wide so it lies outside the wolf's sense box (x 303-1023). `Room` (id 194), `leaves` 10.
+- Right wall `Wall` (id 191) x 1040-1056, y 0-304; `RoomExit` (id 196) x 1024-1040, y 256-304, on the floor against the wall: 16 px wide so it lies outside the wolf's sense box (x 303-1023). `Room` (id 194).

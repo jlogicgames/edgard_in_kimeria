@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 8 of 17 (1920 px, 3 screens, x 0-1920: where it stood in `forest-2` until D243; its side room `forest-copse-den` has its own room x, 0-1280, and is not in the linear list) |
+| Level | forest-3, play order 4, room 8 of 16 (1920 px, 3 screens, x 0-1920: where it stood in `forest-2` until D243; its side room `forest-copse-den` has its own room x, 0-1280, and is not in the linear list) |
 | Role | combination |
 | Shape | pits, one pit and then the second root and the 16 px step with no flat floor between them |
 | Jumps | 5 (`Forest3CopseForkRoomsTest`) |

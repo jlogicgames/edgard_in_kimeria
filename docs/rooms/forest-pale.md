@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 16 of 18 (1080 px, 1.7 screens, x 0-1080) |
+| Level | forest-4, play order 5, room 16 of 19 (1080 px, 1.7 screens, x 0-1080) |
 | Role | combination |
 | Shape | shelves, two one-way stones flush with the floor over the last pit (the room also has two pits and a 32 px and a 48 px step up) |
 | Purpose | Cross a bramble's lane to a 32 px ledge in its rest, hop a rotten log over a pit to land beside a second arm and cross that in its rest to the next ledge, pass a lance root in its calm, and hop the last pit over its stones as the bat rises and falls. |
@@ -26,7 +26,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1080 px instead of 1300; the ground steps up 32 px and 48 px (the arms stand at the faces) and drops 80 px after the second ledge; the lance root's jet lasts 1.5 s of a 3.2 s cycle; two one-way stones lie over the last pit Since [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) (2026-12-13) the cave portal stands on two stacked ledges over the high block (x 664 @152 and x 620 @80), not over the entrance (the entrance tree's crown is there); the foreground `near-fern` at x 727 was removed so that none sweeps over the upper ledge (rule B). |
 | Decisions | D72, D105, D220, D221, D228, D271, D272 |
 
-- `Room` (id 9609, `leaves` 10), `RoomStart` (id 9610) (8, 256), `RoomExit` (id 9611) x 1048-1064, y 256-304.
+- `Room` (id 9609), `RoomStart` (id 9610) (8, 256), `RoomExit` (id 9611) x 1048-1064, y 256-304.
 - Floors: x 0-300 top y 304 (id 9614), x 300-410 and x 520-640 top y 272 (ids 9615, 9616, the pit between them x 410-520 with the log), x 640-740 top y 224 (id 9617, the ledge), x 740-920 top y 304 (id 9618) and x 1016-1080 top y 304 (id 9619); one-way stones (ids 9620, 9621) x 928-960 and x 976-1008, top y 304; walls (ids 9612, 9613).
 - `Bramble` (ids 9622, 9624) x 236 (floor 304, root right at the ledge face x 300, 64 px) and x 548 (floor 272, root right at x 640, 92 px); `FallingPlatform` log (id 9623) x 444; `LanceRoot` (id 9625) x 868; `Bat` (id 9626) x 984, vertical, 100 px.
 - A tree (#1033): the trunk (id 9627) x 296 under a fine broad crown (id 9628).

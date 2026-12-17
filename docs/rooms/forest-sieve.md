@@ -25,6 +25,6 @@
 | Status | new, [#952](https://github.com/jlogicgames/edgard_in_kimeria/issues/952) (card approved by the author 2026-12-11 as a draft; built and reviewed, measured with a scripted hero). Deviations from the draft: the swarm climbs and sinks 12 px past the pit's lip (x 316, y 176 to 240) and not over the pit at x 280, because the load check wants a floor under a swarm's whole sweep: the jump over the pit still has to pass its column; the beetle (x 396 to 428) waits behind the root and is jumped with it, instead of stepped back from: touched or stomped it bursts. A hero who ran blind passed 2 of 100 tries (`BlindRunnerTest`). Two trees (D162, ids 6163 to 6166). |
 | Decisions | D72, D100, D105, D151, D167 |
 
-- `Room` (id 6167, `leaves` 10), `RoomStart` (id 6168) (8, 256), `RoomExit` (id 6169) x 896-912, y 256-304.
+- `Room` (id 6167), `RoomStart` (id 6168) (8, 256), `RoomExit` (id 6169) x 896-912, y 256-304.
 - Walls (ids 6154, 6155) x 0-16 and x 912-928; floors (ids 6156 to 6158) x 0-256, x 304-544 and x 592-928; the pits x 256-304 and x 544-592 (48 px). The start terrace (ids 8835 to 8837) is 48 px high at x 16-48 and steps down at x 48 (y 272, 64 px wide) and x 112 (y 288, 96 px wide) to the floor at x 208, 48 px short of the first pit under the swarm (the review of #974: it stood alone at x 16-112 before, D220).
 - `MosquitoSwarm` (id 6159) x 316, y 192 in the map, `isVertical`, `offPos` 4 (y 176 to 240); `ThornRoot` (id 6160) x 368, `zone` 64; `Beetle` (id 6161) x 428, `offNeg` 2; `ThornRoot` (id 6162) x 656, `zoneLeft` 64, `zoneRight` 88.
