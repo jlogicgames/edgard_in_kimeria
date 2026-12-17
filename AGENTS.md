@@ -98,7 +98,7 @@ Every room and every cave is its own Tiled map with coordinates from 0, `assets/
 `assets/tiles/<level>.level` (D286). There is no other way to load a level, in the game, the tests or the tools. To add a room: the card, a map copied from a room of the same kind,
 its line in the list (a cave gets none, the `DecoyPortal` of its room names it). A room never names or reads another room but its cave (`RoomAloneTest` plays each one alone);
 an object is named by its room and its id, never by the id alone. A new object type, monster or trap is one line in `Spawner.TYPES`: its
-load check and its maker. The gates then ask for a map its check refuses (`RoomChecksTest`), the row in `docs/TRAPS.md` (`TrapCatalogTest`) and in the element registry
+load check and its maker; what stands in the room whatever became of the monster (a bough) is its third, the scenery (D299). The gates then ask for a map its check refuses (`RoomChecksTest`), the row in `docs/TRAPS.md` (`TrapCatalogTest`) and in the element registry
 (`TrapTeachingRoomTest`, `RoomCardsTest`), a trap in `Level.LEAF_AVOIDED` (`LeafRoomsTest`), a monster in `Level.GLINT_PROTECTED` (`WindRoomsTest`). No gate asks for its mirror in `tools/check_tiled_links.py`, a scene in
 `AllocationBudgetTest`, a trap's beats in `TrapCuesTest` or `Restorable` for a state to keep: add them yourself. Rooms and worlds: the recipes in `docs/ROOMS.md`; traps: `kimeria-trap-design`; monsters: `kimeria-combat`.
 
@@ -148,7 +148,7 @@ Every walkable passage is at least 48 px high, one-way and moving platforms incl
 monster that must see a hero on a perch has an 80 px sight band.
 A solid top lies where its earth is drawn (D294): put blocks on the 16 px grid; `CollisionVisibilityTest` fails one drawn more than 2 px lower or any higher, on a stretch of 16 px or more.
 Every open top of earth wears the grass (D295), every one in a cave the lip of bare stone (D296): `python3 tools/parallax_game.py` lays both, `CollisionVisibilityTest` fails a bare one,
-and one drawn where no solid carries the hero (D297): a pit or hollow is empty in `Background` down to its floor,
+and one drawn where no solid carries the hero (D297), or behind a thing fixed to a block's side (D299, `docs/ROOMS.md`): a pit or hollow is empty in `Background` down to its floor,
 never painted ground, bare earth included; under the open sky only bare earth that touches no block is scenery.
 
 ## Git in this repo
@@ -170,7 +170,7 @@ never painted ground, bare earth included; under the open sky only bare earth th
 A trap is visible before it fires (D71). Write its card in `docs/TRAPS.md` before the code; a disguised or hidden
 trap needs an always-drawn at-rest cue and a teaching room. `TrapCatalogTest` fails a spawned type with no catalogue
 row. When it acts it is seen and heard, hit or miss; the hero's death beat does not count (D93). What it sounds, throws and
-shakes is in `TrapCues`, tied to its callbacks by `Spawner`, with its beats in `TrapCuesTest`. Procedure: the `kimeria-trap-design` skill (`.agents/skills/`).
+shakes is in `TrapCues`, tied to its callbacks by `Spawner`, with its beats in `TrapCuesTest`; traps that act in one frame sound once (D299). Procedure: the `kimeria-trap-design` skill (`.agents/skills/`).
 A trap acts from where it is drawn (D194): the falling stone's `y` is its lip's top and it drops from there; there is no `lipTop`.
 Gate: `FallingTrapLayout.validate` and `check_tiled_links.py`.
 

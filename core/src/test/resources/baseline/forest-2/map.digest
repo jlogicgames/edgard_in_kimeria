@@ -93,9 +93,9 @@ level forest-2 forest-ditch size=55x23 sha256=d57795a4004dbc6718b8b3c0267b31ce0f
   foreground-near-forest-ditch roomx=0.0 n=2 sha256=0734024971b067dc9585d3d04da4611a139fb677dbc487b197eac2a37ee4464d
   room forest-ditch Room x=0.0 y=0.0 w=880.0 h=368.0 objects=18:32b26f6911bd2da2cfbf5f200c9ed19142b62651bfdd5e39dffeaaa38c2c7902 tilecells=2640:377eb1926a72ee88056c161ea5692275d492ee591477d5e71f9796bd14b5e20f layers: play=dddd275cd4b1 floor-decor=3a031fd16b0d play-above=fd19418009bd play-below=03d5e02d139e
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
-level forest-2 forest-hollow size=58x23 sha256=5d8885c0c83f5d34881a97e45c4e7d600eb3b6c26f85e28f6102f66b19f3447d
+level forest-2 forest-hollow size=58x23 sha256=70aaefded10fb196a6c2dbb9bbad9f522aa847cfce42a66a2634432bd867c327
   properties n=2 sha256=58bf9d7ea1d80972586169d3c23abcf69eec328a54751e8a7b39dadd4c0df74e
-  objectgroup Collisions n=7 sha256=2f26fa280fa2e4e1cd6a73dd7464a0dc85e6c15944b8c1270d241d4af2b455de
+  objectgroup Collisions n=5 sha256=82efc0da2d8b383cbdd61e0aa2513977fcbf1393f2537541f9ee43c1d0dae78e
   objectgroup Hints n=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   objectgroup Rooms n=3 sha256=a3c8f00377fe29b4c06293264c0fea1a396c1f46bc1fe74a94770d3f1ec0d9bb
   objectgroup SpawnPoints n=8 sha256=4f3f87f3f020653650a6a02c1e801df34d24e6f818cb606c787109fcbc19445d
@@ -103,9 +103,9 @@ level forest-2 forest-hollow size=58x23 sha256=5d8885c0c83f5d34881a97e45c4e7d600
   tilelayer floor-decor size=58x23 offset=0.0,0.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=23 sha256=8b2f8299037398e7fa651b390ed84e5ac681ea17ba4d5c4720403dd55dd43618
   tilelayer play-above size=58x1 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=2 sha256=cb4aa355a9877cbef57cbd9b1f06a34696dae954ecd20c37397cdd7a4fda8f02
   tilelayer play-below size=58x1 offset=0.0,368.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=58 sha256=e9617edeee5c474f301452f055b331ce829a349db767f6715ad7a494fd5b945e
-  foreground-forest-hollow roomx=0.0 n=14 sha256=fafb8d0cfcfde7f22dad1ea61bec4e5ca627725e7ce9fd4df67177fb62db501e
+  foreground-forest-hollow roomx=0.0 n=16 sha256=e3bf70ce32098694b29972ef54842f3308d3dd99e203b4cde71b1aeda740e18d
   foreground-near-forest-hollow roomx=0.0 n=3 sha256=90a07da4253909de858916d2ae99540bc05fd7582801a75f1de11633dfaf0748
-  room forest-hollow Room x=0.0 y=0.0 w=928.0 h=368.0 objects=20:7477e3dc983d6960b5c25dabc6c2f65faff46186400c21ec78b30a8daf7404ba tilecells=2784:fbe323b3fb8c5ce794b599c981cacaac33cc8ccbcffd616a97e9fecf22d2afc0 layers: play=d5a90babff12 floor-decor=fe592f188a89 play-above=d4922f1bff9f play-below=533bd4327d91
+  room forest-hollow Room x=0.0 y=0.0 w=928.0 h=368.0 objects=18:665ed64cae4ad154477d03c2ea1841e68e3d895b84a7f6bf1b39cd120875a97c tilecells=2784:fbe323b3fb8c5ce794b599c981cacaac33cc8ccbcffd616a97e9fecf22d2afc0 layers: play=d5a90babff12 floor-decor=fe592f188a89 play-above=d4922f1bff9f play-below=533bd4327d91
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
 level forest-2 forest-weir size=55x23 sha256=2f35d61f3bbaa388b73d443a74f41465f4a30f3ba998915e45c67823fb1c8816
   properties n=2 sha256=81526775cd98c64fc882811e525c8e21f05b2312790a3442444491629e28662e
@@ -121,9 +121,9 @@ level forest-2 forest-weir size=55x23 sha256=2f35d61f3bbaa388b73d443a74f41465f4a
   foreground-near-forest-weir roomx=0.0 n=3 sha256=c5e333fbbc8d3801eb19bd368aca891ec68818381d992a7914e618c95c76e566
   room forest-weir Room x=0.0 y=0.0 w=880.0 h=368.0 objects=20:dcc4bd54b8dbd42079c233ea5389a3ba4b502b881bec6567bf5acbb7b517d437 tilecells=2640:b01bf4f00b420eadd6e797b5f1a690a3751c387a20b6e1328c30a22fb9ab21cf layers: play=807f47042a72 floor-decor=afe81785b5f5 play-above=d858f21fc2d3 play-below=5513ff6f1330
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
-level forest-2 forest-canopy size=74x23 sha256=0f515d25ea972f837de7dcafb1e68b2654a86790aed54b621fd71e961ab09882
+level forest-2 forest-canopy size=74x23 sha256=531f7bb66d424b4c74395aa33764ef5745fdb12a16d56fbc398cc01fa5c88501
   properties n=2 sha256=da4a77dede95a191ad04509e4f78d6a8299a17873ae087636f134ea45805e490
-  objectgroup Collisions n=10 sha256=435bc6fd8e95e294ab8b91972cfdfcbc3cd80f6a738c55e60248a19cb897250f
+  objectgroup Collisions n=9 sha256=454c4ff53a4bfdc9df909ef88f01421640a2bdbe91ef5b013283bbe7690df41f
   objectgroup Hints n=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   objectgroup Rooms n=3 sha256=1e66bae9afcc061d099c2fb37421c3ccb0a62c3a788bdc8ac35ffc77224d32e4
   objectgroup SpawnPoints n=27 sha256=a2f00b33654f5613096c5162177afaca5ef46a8ccfb38da1ed9277072333a3b5
@@ -133,7 +133,7 @@ level forest-2 forest-canopy size=74x23 sha256=0f515d25ea972f837de7dcafb1e68b265
   tilelayer play-below size=74x1 offset=0.0,368.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=74 sha256=67501257b2586e333657a8756a783908c980166dba9d666fe4d6013200c79e76
   foreground-forest-canopy roomx=0.0 n=36 sha256=f474b7a3071d92b0d275c6222c5df01e30b354d7b2ccfa9c37ea6c27a0e11203
   foreground-near-forest-canopy roomx=0.0 n=12 sha256=21d2d0361c69ea7c7efa1df308df30d25cb58c794af69d00e6f460729f1c77cc
-  room forest-canopy Room x=0.0 y=0.0 w=1184.0 h=368.0 objects=42:fec830bd9629b3165b3d1ea7aabe139fa5e8d7390a23c7dec5a314732295634b tilecells=3552:d391c5caaaa16bf250b3213a982a61f0febfb6327a091e009d878700d7d5ad93 layers: play=5fe36d3fe6bb floor-decor=f1e6fedee84c play-above=014135e7e550 play-below=53757978b7a2
+  room forest-canopy Room x=0.0 y=0.0 w=1184.0 h=368.0 objects=41:8b188aebc6b3671d0b7d77240da5c32495478a5a3d939d84582838757f38fc00 tilecells=3552:d391c5caaaa16bf250b3213a982a61f0febfb6327a091e009d878700d7d5ad93 layers: play=5fe36d3fe6bb floor-decor=f1e6fedee84c play-above=014135e7e550 play-below=53757978b7a2
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
 level forest-2 forest-sieve size=58x23 sha256=15d563ac7a9aa020b4d19f78f9db8834348bb6404afe1b686f535608b1918dda
   properties n=2 sha256=3f3fc9507d5d624e6141406e37cf817eb8c578bc986ea5f9b8a4e886a2a18a16

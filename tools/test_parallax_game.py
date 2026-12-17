@@ -179,12 +179,25 @@ class InstalledMapTest(unittest.TestCase):
         self.assertEqual(out, game.retile(out, solid, **cave), 'idempotent')
         self.assertIn(game.retile(rows, solid - {(2, 2)}, **cave)[2][2], stone, 'where nobody can stand there is no lip')
 
-    def test_a_cave_ledge_shows_no_lip_behind_a_spiders_thread(self):
-        """D296: the silk is the drop's warning, and it is as pale as the lip. Each of the three ledges is solid for part of its end tile."""
+    def test_no_ground_is_drawn_behind_a_spiders_thread(self):
+        """D299: the silk is the drop's warning and as pale as the lip. The ledges end inside a tile and are drawn by layers beside the columns, so the silk hangs in open air."""
         text = tmx.room_file('forest-combs-cave').read_text(encoding='utf-8')
-        self.assertEqual({(15, 17), (15, 40), (15, 61)}, game.silk_cells(text))
         row = game.background_rows(text)[1][15]
-        self.assertEqual([0, True, True], [row[17], *(row[c] in game.CAVE_STONE and row[c - 1] in game.CAVE_LIP for c in (40, 61))])
+        self.assertEqual([0, 0, 0], [row[c] for c in (17, 40, 61)])
+        self.assertEqual(3, sum(f'name="{name}"' in text for name in ('play-aside-12', 'play-half', 'play-aside-3')))
+
+    def test_a_layer_beside_the_columns_is_ground_for_its_neighbours_and_is_not_drawn_twice(self):
+        """D299: what `aside_cells` finds is empty in the Background, stays empty there, and the tile next to it gets no open face."""
+        text = tmx.room_file('forest-pale').read_text(encoding='utf-8')
+        aside, rows = game.aside_cells(text), game.background_rows(text)[1]
+        self.assertTrue(aside)
+        self.assertFalse([cell for cell in aside if rows[cell[0]][cell[1]]])
+        block = [[0, 0, 0, 0], [0, 22, 23, 24], [0, 42, 43, 44], [23, 23, 23, 23]]
+        solid = frozenset((r, c) for r in (1, 2) for c in (1, 2, 3))
+        plain, beside = game.retile(block, solid), game.retile(block, solid, aside=frozenset({(1, 0), (2, 0)}))
+        self.assertIn(plain[2][1], game.FACES[0])
+        self.assertNotIn(beside[2][1], game.FACES[0])
+        self.assertEqual([0, 0], [beside[1][0], beside[2][0]])
 
     def test_a_ledge_one_tile_high_is_the_slab_and_a_hollow_keeps_its_dark_soil(self):
         ledge = [[0] * 5, [0, 62, 63, 64, 0], [0] * 5]

@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.testsupport.GroundPicture;
 import com.jlogicsoftware.kimeria.world.LevelPlan;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -33,6 +35,10 @@ class CollisionVisibilityTest {
      * From 16 px on, a whole tile, a hero stands in the wrong picture and not beside a step.
      */
     private static final int EDGE = 16;
+    /** What grows from a side or hangs beside one; the branch platforms and the spider's walls and threads are read by their own lines. */
+    private static final Set<String> FIXED = Set.of("Bramble", "HangingHive", "FallingBranch", "Ladder", "Owl", "Magpie");
+    /** How much of the open air beside a spider's wall is looked at: less than its body, enough to see a wall drawn too wide. */
+    private static final int BESIDE = 8;
 
     @Test void everySolidCollisionBlockOfEveryShippedMapHasABackgroundTileUnderEveryCell() {
         Assets assets = new Assets() {
@@ -172,6 +178,41 @@ class CollisionVisibilityTest {
         });
         assertTrue(hollows[0] > 10, "only " + hollows[0] + " hollows were read");
         assertTrue(wrong.isEmpty(), "hollows not drawn where they are:\n  " + String.join("\n  ", wrong));
+    }
+
+    /**
+     * #1100, D299: a thing fixed to the side of a block (a bramble, a branch, a bough, a hive, a ladder, the wall and the thread of a spider) grows from the
+     * side that is drawn. A block off the tile columns is drawn up to 15 px wider than it is, and what is fixed to its true side then stands in its picture:
+     * the brambles of forest-scar-den grew inside the stone, and the silk of forest-combs-cave hung in front of it. Such a block is drawn by a layer of play
+     * tiles beside the columns ({@code play-aside-N}). Not one pixel of ground may be drawn behind the thing where no solid is.
+     */
+    @Test void nothingFixedToASideStandsInTheDrawnGround() {
+        List<String> inside = new ArrayList<>();
+        int[] read = {0};
+        everyRoom(room -> {
+            GroundPicture ground = new GroundPicture(room);
+            List<Rectangle> solids = new ArrayList<>();
+            for (TiledObject c : ground.solids()) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
+            for (TiledObject o : room.layer(RoomMap.COLLISIONS))
+                if ("Platform".equals(o.type) && "branch".equals(o.prop("skin", ""))) fixed(room, ground, o, new Rectangle(o.x, o.y, o.width, o.height), "", read, inside);
+            for (TiledObject o : room.layer(RoomMap.SPAWN_POINTS)) {
+                if (FIXED.contains(o.type)) fixed(room, ground, o, new Rectangle(o.x, o.y, o.width, o.height), "", read, inside);
+                if (!"Spider".equals(o.type) || o.polyline == null) continue;
+                Spider.Route route = Spider.Route.trace(o.polyline, solids);
+                for (int side = 0; side < 2; side++) if (route.hasThread(side))
+                    fixed(room, ground, o, new Rectangle(route.threadX(side), route.anchorY(side), 1, route.endY(side) - route.anchorY(side)), " thread", read, inside);
+                for (int leg = 0; leg < route.legs(); leg++) if (route.isWall(leg))
+                    fixed(room, ground, o, new Rectangle(route.line(leg) - (route.solidRight(leg) ? BESIDE : 0), route.lo(leg), BESIDE, route.hi(leg) - route.lo(leg)), " wall", read, inside);
+            }
+        });
+        assertTrue(read[0] > 60, "only " + read[0] + " things were read");
+        assertTrue(inside.isEmpty(), "fixed to a side, and drawn inside the ground (draw the block where it is, play-aside-N):\n  " + String.join("\n  ", inside));
+    }
+
+    private static void fixed(RoomMap room, GroundPicture ground, TiledObject o, Rectangle box, String part, int[] read, List<String> inside) {
+        read[0]++;
+        int wide = ground.buried(box);
+        if (wide > 0) inside.add(room.room.id() + " " + o.type + " " + o.id + part + " at (" + (int) box.x + ", " + (int) box.y + "): " + wide + " px of its width");
     }
 
     /** Hands every room of every shipped level to {@code judge}. */

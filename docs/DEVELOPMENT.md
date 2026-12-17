@@ -365,7 +365,7 @@ Room changes cut under black; a respawn pans (D3).
 
 `TiledMapData` keeps three things apart. The **play layer** is every tile layer that is not scenery: it fills `backgroundGrid`, nothing
 else reads the other layers' cells for collision. A **scenery layer** (`SceneryLayer`) is a tile layer with a `parallaxx` or `parallaxy`
-attribute (Tiled writes them for a factor other than 1) or the layer property `scenery=true` (the factor-1 `floor-decor`, `play-above`, `play-below` and `play-half`, play tiles half a tile aside, D297).
+attribute (Tiled writes them for a factor other than 1) or the layer property `scenery=true` (the factor-1 `floor-decor`, `play-above`, `play-below`, and `play-half` and `play-aside-N`, play tiles 8 or N px right of the columns, D297, D299).
 It carries its factors, `offsetx`/`offsety`, `opacity`, the cloud properties `driftx` (px/s) and `wrapx` (px), and its cells already
 resolved to `TextureRegion`s; its width and height are its own. A **foreground group** (`ForegroundGroup`) is an object group whose name
 starts with `foreground`: tile objects (`gid`, flips; Tiled stores the bottom edge, the parser keeps the top) positioned relative to one
