@@ -11,17 +11,19 @@ import java.util.Set;
  * there while the wolf comes down its mounds, leaping trench and step, notices him, stands back and bays; step off the ledge's far
  * end, stop in the air as it leaps, and finish it with the sword ({@link WolfPerchRoute}); then cross the two mounds and the
  * trench, jump the thorn tuft and the second root, and walk to the exit. World Y grows downward; the take-offs and windows below
- * are measured from {@link #ORIGIN}, 360 px right of the room's left edge.
+ * are measured from {@link #ORIGIN}, 664 px right of the room's left edge.
  */
 final class ForestRidgeRoute extends WolfPerchRoute {
     /** The origin of the route's room x: ORIGIN px right of the room's left edge (#977). Every x below is measured from ORIGIN, not from the edge. */
-    static final float ORIGIN = 360, LEDGE_TOP = 240, MOUND_TOP = 288;
-    /** The ledge, and the first mound's left edge, from ORIGIN. */
-    static final float LEDGE_LEFT = 584, LEDGE_RIGHT = 648, MOUND_LEFT = 808;
+    static final float ORIGIN = 664, LEDGE_TOP = 240, MOUND_TOP = 288;
+    /** The ledge, and the first mound's left edge, from the room's left edge. */
+    static final float LEDGE_LEFT = 888, LEDGE_RIGHT = 952, MOUND_LEFT = 1112;
     /** Take-offs: the first root, the ledge, the thorn tuft, the second root. */
-    /** Take-offs of the hurdle row #975 added at the entrance, room x from {@link #ORIGIN} (negative: the room starts 360 px left of it): a log, the leg-hold, a log. */
-    private static final float HURDLE1 = -352, HURDLE2 = -234, HURDLE3 = -108;
-    private static final float ROOT_JUMP = 41, LEDGE_JUMP = 133, TUFT_JUMP = 558, ROOT2_JUMP = 697;
+    /** Take-offs of the hurdle row #975 added at the entrance, room x from {@link #ORIGIN} (negative: the room starts 664 px left of it): a log, the leg-hold, a log. */
+    private static final float HURDLE1 = -656, HURDLE2 = -538, HURDLE3 = -412;
+    private static final float ROOT_JUMP = 29, LEDGE_JUMP = 133, TUFT_JUMP = 573, ROOT2_JUMP = 695;
+    /** Where the body's right edge leaves the floor before the fungus and before the first three roots (#1105), from the room's left edge. */
+    private static final float FUNGUS_LEAP = 494, ROOTS_LEAP = 610;
     /**
      * The body's front edge, room-relative, from which he jumps up the first mound and out of the trench; each window ends past
      * the face, so a hero who has walked up against it jumps too.
@@ -37,6 +39,7 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     /** He has seen a shadow for this many frames when he answers it; it lies in his way within this many px ahead of him. */
     private static final int REACT = 10;
     private static final float IN_HIS_WAY = 160, ON_HIM = 12;
+    private final float[] lastLeaps;
     private final Magpie bird;
     private final boolean stops;
     /** He stands for no shadow from this room x on (the tuft's landing), or everywhere. */
@@ -48,6 +51,8 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     private ForestRidgeRoute(Level level, boolean patient, int pause, boolean stops) {
         super(level, patient, pause);
         this.stops = stops;
+        float left = level.ground.bounds().x;
+        lastLeaps = new float[]{left + FUNGUS_LEAP, left + ROOTS_LEAP};
         bird = level.objects.stream().filter(Magpie.class::isInstance).map(Magpie.class::cast).findFirst().orElse(null);
     }
 
@@ -101,6 +106,8 @@ final class ForestRidgeRoute extends WolfPerchRoute {
         if (down && floorWait > 0) { floorWait--; return; }
         super.drive(level, held, pressed);
     }
+
+    @Override float[] lastLeaps() { return lastLeaps; }
 
     @Override float perchTop() { return LEDGE_TOP; }
 

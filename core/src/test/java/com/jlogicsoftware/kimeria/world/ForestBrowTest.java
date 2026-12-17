@@ -34,32 +34,38 @@ class ForestBrowTest extends Forest3RouteHero {
         Step none = (l, me) -> true;
         boolean longer = h.game().trapWarnings().duration(TrapWarnings.DEFAULT_WARNING_SECONDS) > TrapWarnings.DEFAULT_WARNING_SECONDS; // the cone then lands behind a hero who keeps climbing (D220)
         Predicate<Level> halt = l -> (cones.ahead(l) || bird.burstActive()) && bird.spotX() - right(l.player.hitboxBounds()) < 36;
-        Step landed = (l, me) -> { if (me.x > BROW + 220) { walk(false); return false; } return !cones.shadow() && !bird.burstActive(); };   // at the hollow's lip he lets the cone come down
-        Step stompIt = stomp ? (l, me) -> { if (ball.isDefeated()) return true; if (me.x < BROW + 594) walk(true); return false; } : none;
-        Hero route = script(walkTo(BROW + 144), hop(BROW + 152, BROW + 1000), spend ? climb(BROW + 304, BROW + 331, BROW + 332, l -> false) : none, waitFor(l -> !spend || bird.state() == Magpie.State.AIM), spend ? spend(bird) : none,
-            (l, me) -> { if (a.phase() != RollingTrunk.Phase.REST) return true; if (right(me) > BROW + 284 && l.player.isOnGround()) jump(); walk(true); return false; }, over1 > 0 ? climb(BROW + 304, a.triggerX() + 7 + over1, a.triggerX() + 8 + over1, l -> false) : none, first && spend ? landed : none, cover(0, a, first, hide(BROW + 176, 0)), first ? rolledPast(a, BROW + 176) : none, first ? out(BROW + 250) : none,
-            walkTo(BROW + 284, halt), waitFor(l -> !cones.ahead(l)), climb(BROW + 296, BROW + 384, BROW + 543, l -> !longer && cones.ahead(l)), walkTo(BROW + 500, l -> !longer && halt.test(l)), stomp ? none : drop(BROW + 528), stomp ? none : walkTo(BROW + 580, halt), waitFor(l -> stomp || ball.state() == Hedgehog.State.UNROLL && !cones.shadow()), stompIt, stomp ? none : hop(BROW + 584, BROW + 642), walkTo(BROW + 652, halt), (l, me) -> { if (b.phase() != RollingTrunk.Phase.REST) return true; if (!halt.test(l)) walk(true); return false; }, over2 > 0 ? walkTo(b.triggerX() + 7 + over2) : none,
-            cover(1, b, second, hide(BROW + 608, 0)), second ? rolledPast(b, BROW + 608) : none, second ? out(BROW + 690) : none, hop(BROW + 702, BROW + 1000, l -> !halt.test(l)), hop(BROW + 812, BROW + 860, l -> !halt.test(l)), walkTo(BROW + 1100, halt));
+        Predicate<Level> clear = l -> !cones.shadow() && !bird.burstActive();   // a leap is longer than the look ahead: nothing may come down while he is in the air
+        Step landed = (l, me) -> { if (me.x > BROW + 220) { walk(false); return false; } return clear.test(l); };   // at the hollow's lip he lets the cone come down
+        Step shortOfIt = (l, me) -> {   // with the assist the cone comes down between him and the hollow: he runs up to the place and no farther until it has burst
+            if (me.x <= BROW + 200) return true;
+            if (clear.test(l) || me.x < bird.spotX() || me.x - bird.spotX() > 30) walk(false);
+            return false;
+        };
+        Step stompIt = stomp ? (l, me) -> { if (ball.isDefeated()) return true; if (me.x < BROW + 626) walk(true); return false; } : none;
+        Hero route = script(walkTo(BROW + 144), hop(BROW + 152, BROW + 1032), spend ? climb(BROW + 304, BROW + 363, BROW + 364, l -> false) : none, waitFor(l -> !spend || bird.state() == Magpie.State.AIM), spend ? spend(bird) : none,
+            (l, me) -> { if (a.phase() != RollingTrunk.Phase.REST) return true; if (right(me) > BROW + 284 && l.player.isOnGround()) jump(); walk(true); return false; }, over1 > 0 ? climb(BROW + 304, a.triggerX() + 7 + over1, a.triggerX() + 8 + over1, l -> false) : none, first && spend ? longer ? shortOfIt : landed : none, cover(0, a, first, hide(BROW + 176, 0)), first ? rolledPast(a, BROW + 176) : none, first ? out(BROW + 250) : none,
+            walkTo(BROW + 284, halt), waitFor(l -> !cones.ahead(l)), climb(BROW + 296, BROW + 384, BROW + 575, l -> !longer && cones.ahead(l)), walkTo(BROW + 532, l -> !longer && halt.test(l)), stomp ? none : drop(BROW + 560), stomp ? none : walkTo(BROW + 612, halt), waitFor(l -> stomp || ball.state() == Hedgehog.State.UNROLL && !cones.shadow()), stompIt, stomp ? none : hop(BROW + 616, BROW + 674), walkTo(BROW + 684, halt), (l, me) -> { if (b.phase() != RollingTrunk.Phase.REST) return true; if (!halt.test(l)) walk(true); return false; }, over2 > 0 ? walkTo(b.triggerX() + 7 + over2) : none,
+            cover(1, b, second, hide(BROW + 640, 0)), second ? rolledPast(b, BROW + 640) : none, second ? out(BROW + 722) : none, hop(BROW + 734, BROW + 1032, l -> !halt.test(l)), hop(BROW + 844, BROW + 892, l -> !halt.test(l)), leap(BROW + 960, BROW + 992, clear), walkTo(BROW + 1372, halt));
         return (l, me) -> { cones.look(); route.act(l, me); };
     }
 
     @Test void theBrowAsksForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-brow", l -> browHero(l, true, true, true, true, 0, 0));
-        assertEquals(7, jumpsAndChain[0], "jumps");
+        assertEquals(8, jumpsAndChain[0], "jumps");
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
     @Sweep
     @Test void browIsPassedFromEveryStart() {
         assertAll(
-            () -> assertEquals(17.22f, everyStart("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), false, 17.22f), PIN_MARGIN),
-            () -> assertEquals(15.73f, everyStart("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), true, 15.73f), PIN_MARGIN));
+            () -> assertEquals(19.22f, everyStart("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), false, 19.22f), PIN_MARGIN),
+            () -> assertEquals(17.88f, everyStart("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), true, 17.88f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void browPassesFromStartZero() {
-        assertAll(() -> assertEquals(17.22f, startZero("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), false), PIN_MARGIN),
-            () -> assertEquals(15.73f, startZero("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(19.22f, startZero("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), false), PIN_MARGIN),
+            () -> assertEquals(17.88f, startZero("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), true), PIN_MARGIN));
     }
 
     @Sweep
@@ -75,12 +81,25 @@ class ForestBrowTest extends Forest3RouteHero {
     @Test void theTrunksLeaveNoPlaceBehindTheirHollows() {
         assertAll(
             () -> theRunBackFails("forest-brow", 0, l -> browHero(l, true, true, true, true, 0, 0), 49, 75, 97, 165),
-            () -> theRunBackFails("forest-brow", 1, l -> browHero(l, true, true, true, true, 0, 0), 481, 500, 528, 600));
+            () -> theRunBackFails("forest-brow", 1, l -> browHero(l, true, true, true, true, 0, 0), 513, 532, 560, 632));
     }
 
     @Test void theBanksBehindTheHollowsAreNotClimbedBack() {
-        assertAll(() -> neverClimbed("forest-brow", 48), () -> neverClimbed("forest-brow", 480));
+        assertAll(() -> neverClimbed("forest-brow", 48), () -> neverClimbed("forest-brow", 512));
+    }
+
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-brow", BROW + 960, l -> browHero(l, true, true, true, true, 0, 0), 0, 0));
     }
 
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-brow"); }
+
+    /** What a death costs him late in the room (D105): the roots on the ledge. */
+    @Sweep
+    @Test void theLateDeathsComeAtTheCardsTimes() {
+        lateDeath("forest-brow", BROW + 960, l -> browHero(l, true, true, true, true, 0, 0), 17.22f, 17.22f);
+    }
 }

@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 
 import java.util.Set;
@@ -31,11 +32,22 @@ abstract class WolfPerchRoute {
     private final boolean patient;
     private int pause;
     private Phase phase = Phase.APPROACH;
+    /** The swarms behind the wolf (#1105), and how many of {@link #lastLeaps} are behind him. */
+    private final UnderSwarm[] clouds;
+    private int leapt;
+    /** What he does not answer (never the route): the leap of {@link #lastLeaps} of this number, every swarm. */
+    private int leftOut = -1;
+    private boolean blindToSwarms;
+
+    final WolfPerchRoute leavesOut(int leap) { leftOut = leap; return this; }
+
+    final WolfPerchRoute blindToSwarms() { blindToSwarms = true; return this; }
 
     WolfPerchRoute(Level level, boolean patient, int pause) {
         this.patient = patient;
         this.pause = pause;
         wolf = level.objects.stream().filter(Wolf.class::isInstance).map(Wolf.class::cast).findFirst().orElse(null);
+        clouds = level.objects.stream().filter(MosquitoSwarm.class::isInstance).map(s -> new UnderSwarm((MosquitoSwarm) s)).toArray(UnderSwarm[]::new);
     }
 
     /** True while the wolf can still bite: not killed. */
@@ -50,8 +62,27 @@ abstract class WolfPerchRoute {
     /** True while the room's other threats (a stone, a cone) ask a hero walking on to stand where he is; he presses nothing. */
     boolean stands(Level level) { return false; }
 
+    /** The take-offs (map x of the body's right edge) of the jumps past the wolf and the room's old route, from left to right (#1105). */
+    float[] lastLeaps() { return NONE; }
+    private static final float[] NONE = {};
+
+    /** He stands before a swarm: the way under it is not open. */
+    private boolean underSwarm(Level level) {
+        boolean stands = false;
+        if (blindToSwarms) return false;
+        for (UnderSwarm cloud : clouds) stands |= cloud.stands(level.player.hitboxBounds(), true);
+        return stands;
+    }
+
+    private boolean leaps(Level level) {
+        Rectangle b = level.player.hitboxBounds();
+        if (leapt == lastLeaps().length || !level.player.isOnGround() || b.x + b.width < lastLeaps()[leapt]) return false;
+        return leapt++ != leftOut;
+    }
+
     /** Adds this frame's keys to {@code held} (and {@code pressed} for a jump or a swing); the caller clears both every frame. */
     void drive(Level level, Set<Integer> held, Set<Integer> pressed) {
+        for (UnderSwarm cloud : clouds) cloud.look();
         if (!patient) {
             if (pause > 0 && onPerch(level)) { pause--; return; }
             walk(level, held, pressed);
@@ -78,9 +109,9 @@ abstract class WolfPerchRoute {
     private boolean pouncing() { return wolf.state() == Wolf.State.POUNCE_COIL || wolf.state() == Wolf.State.POUNCE; }
 
     private void walk(Level level, Set<Integer> held, Set<Integer> pressed) {
-        if (stands(level)) return;
+        if (stands(level) || underSwarm(level)) return;
         held.add(Input.Keys.D);
-        if (jumps(level)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+        if (jumps(level) || leaps(level)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
     }
 
     private void fight(Level level, Set<Integer> held, Set<Integer> pressed) {
