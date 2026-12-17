@@ -24,7 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>A flyer threatens when what kills on it can touch the learned way: the hero's body in any frame of the learned run, or the room a standing hero and his
  * highest jump take up over any place he stands on in that run or over the cave's floor. A harmless one never comes where his head can be at all, from any floor,
- * ledge or platform of the cave, running jumps off their ends included ({@link CaveReach}), nor on the ways that fetch the page or the coin, whenever it is met.
+ * ledge or platform of the cave, running jumps off their ends included ({@link CaveReach}), nor on the ways that fetch the page or the coin, whenever it is met;
+ * a bounce off a monster, which throws him higher, is not counted.
  * Which flyer is which is pinned by its object id in the map. World Y grows downward.
  */
 class CaveFlyersTest extends Forest2CaveRouteHero {
