@@ -430,7 +430,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     /** On a wall, to the height nearest the hero; there it waits, its head towards the hero. It never strikes from a wall. */
     private void climbTo(float dt) {
         float dy = targetU - position.y;
-        if (Math.abs(dy) < AT_END) { faceHero(); return; }
+        if (Math.abs(dy) < AT_END) { turnToHero(); return; }
         headUp = dy < 0;
         float step = (headUp ? CLIMB_SPEED : CHASE_SPEED) * dt;
         position.y += Math.abs(dy) <= step ? dy : Math.signum(dy) * step;

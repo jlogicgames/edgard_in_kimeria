@@ -1179,7 +1179,7 @@ def swarm_problems(o, collisions, spawn, room, standing, view):
     return [] if under or over else [f'leaves no way past open for {SWARM_MIN_OPEN} s of a cycle']
 
 
-HEDGEHOG_SPAN_SLACK = 1.0  # Hedgehog.SPAN_SLACK: floor blocks that meet within this are one floor
+HEDGEHOG_SPAN_SLACK = 1.0  # Enemy.FLOOR_SLACK: floor blocks that meet within this are one floor
 
 
 def hedgehog_problems(o, collisions, room, standing):
