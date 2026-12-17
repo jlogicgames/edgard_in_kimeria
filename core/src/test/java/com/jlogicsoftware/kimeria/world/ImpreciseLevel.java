@@ -45,9 +45,7 @@ final class ImpreciseLevel extends Level {
         Again() { super(null, null, false, false); }
     }
 
-    static final int MAX_FRAMES = 60 * 40, MAX_ACTIONS = 400, JITTER = 12;
-    /** Frames after which a try is given up; the boss's fight gets more. */
-    int limit = MAX_FRAMES;
+    static final int MAX_FRAMES = 60 * 40, MAX_ACTIONS = 160, JITTER = 12;
     /** A stop of this many frames or fewer is the seam between two steps of a script, not a stop. */
     private static final int SEAM = 2;
     /** Frames without progress against a wall after which a correcting hero jumps again. */
@@ -74,12 +72,9 @@ final class ImpreciseLevel extends Level {
     /** Where the hero stopped on the ground in this try, whatever the model, in steps of {@link #SPOT} px. */
     final List<Integer> stops = new ArrayList<>();
     private int actions, frame, runFrames, idle, lastDir, stalled;
-    private boolean setOff, walkedOff;
+    private boolean setOff;
     private float bias, stalledX;
-    private final float[] xs = new float[4 * MAX_FRAMES];
-
-    /** Changes the script's keys for this frame, for things tried in a room that its route does not know; else null. */
-    Runnable answers;
+    private final float[] xs = new float[MAX_FRAMES + 200];
 
     End end;
     float endX, endY;
@@ -100,7 +95,7 @@ final class ImpreciseLevel extends Level {
         this.noise = noise;
         if (!again) Arrays.fill(earlyFrom, -1);
         actions = frame = runFrames = idle = lastDir = stalled = 0;
-        setOff = walkedOff = false;
+        setOff = false;
         bias = 0;
         stops.clear();
         lastHeld.clear(); held.clear(); pressed.clear();
@@ -123,7 +118,6 @@ final class ImpreciseLevel extends Level {
 
     @Override public void update(float dt) {
         if (!measuring) { super.update(dt); return; }
-        if (answers != null) answers.run();
         if (bias != 0) { player.position.x -= bias; }
         wantHeld.clear(); wantHeld.addAll(held);
         wantPressed.clear(); wantPressed.addAll(pressed);
@@ -151,7 +145,7 @@ final class ImpreciseLevel extends Level {
     private Kind kindOf() {
         boolean ground = player.isOnGround();
         int dir = direction(wantHeld);
-        if (wantPressed.contains(Input.Keys.J) && ground) { setOff = true; walkedOff = dir != 0; return Kind.JUMP; }
+        if (wantPressed.contains(Input.Keys.J) && ground) { setOff = true; return Kind.JUMP; }
         if (wantPressed.contains(Input.Keys.K)) return Kind.SWING;
         if (!ground) return null;
         boolean climbs = wantHeld.contains(Input.Keys.W) && !lastHeld.contains(Input.Keys.W);
@@ -216,11 +210,8 @@ final class ImpreciseLevel extends Level {
         if (player.isGotHit()) over(End.HIT);
         if (ground.touchesDeadline(player.hitboxBounds()) || player.hitboxBounds().y > ground.bounds().height) over(End.FELL);
         if (atRoomExit() || player.getState() == Player.State.DISAPPEARING) over(End.OUT);
-        if (frame >= limit) over(End.STUCK);
+        if (frame >= MAX_FRAMES) over(End.STUCK);
     }
-
-    /** For a script that ends before the exit does: the boss is down. */
-    void won() { over(End.OUT); }
 
     private void over(End how) {
         end = how;

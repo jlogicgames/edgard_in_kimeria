@@ -17,7 +17,7 @@ import java.util.TreeMap;
  */
 final class RoomForecast {
     /** Frames either way by which the hero misses each of his moments. */
-    static final double JITTER = 21.1;
+    static final double JITTER = 21.6;
     /** Seconds from the blow to the next try: the thread draws taut (0.45 s) and the fade (0.5 s). */
     static final double RESTART = .95;
     /** Minutes assumed, not measured: tutorial 1.2, boss 2.0, about 100 room changes 1.7, the book's texts, menus and the healer 2.9. */
@@ -25,7 +25,7 @@ final class RoomForecast {
     /** No room is taken to let fewer than this through: the measure is too short to tell less. */
     private static final double FLOOR = .02;
 
-    /** A measured room or cave: the seconds of its undisturbed route and, for each of {@link RoomDifficulty#SWEEP}, share (0 to 1), seconds of the way out, seconds of a lost try. */
+    /** A measured room or cave: the seconds of its undisturbed route from the entrance, the wait for the best moment counted, and, for each of {@link RoomDifficulty#SWEEP}, share (0 to 1), seconds of the way out, seconds of a lost try. */
     record Room(String name, int level, boolean cave, double perfect, double[][] at) {
         double[] with(double jitter) {
             int[] js = RoomDifficulty.SWEEP;
@@ -57,6 +57,7 @@ final class RoomForecast {
         for (String spec : RoomDifficulty.rooms()) levels.put(spec.substring(spec.indexOf('/') + 1), spec.charAt("forest-".length()) - '0');
         List<Room> rooms = new ArrayList<>();
         for (String line : lines) {
+            if (line.startsWith("room\t")) continue;
             String[] p = line.split("\t");
             boolean cave = !p[0].contains("/");
             String name = p[0].substring(p[0].indexOf('/') + 1);
@@ -64,7 +65,7 @@ final class RoomForecast {
             for (int i = at.length - 1; i >= 0; i--) {
                 String[] v = p[i + 2].split(",");
                 at[i] = new double[] {Double.parseDouble(v[0]) / 100, Double.parseDouble(v[1]), Double.parseDouble(v[2])};
-                if (i + 1 < at.length) at[i][0] = Math.max(at[i][0], at[i + 1][0]); // a steadier hand never does worse: the rest is the noise of the measure
+                if (i + 1 < at.length) at[i][0] = Math.max(at[i][0], at[i + 1][0]); // the aim is chosen anew for each imprecision, so a steadier hand does no worse; what is left is the noise of 1000 tries
             }
             rooms.add(new Room(name, levels.get(cave ? name.replaceAll("-(cave|den)$", "") : name), cave, Double.parseDouble(p[1]), at));
         }

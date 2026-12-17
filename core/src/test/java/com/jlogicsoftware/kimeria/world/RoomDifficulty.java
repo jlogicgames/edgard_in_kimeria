@@ -147,7 +147,6 @@ final class RoomDifficulty {
     }
 
     static Measured room(String map, String room) throws Throwable {
-        if (room.equals("forest-boss")) return boss();
         Class<?> type = testOf(room);
         Object test = null;
         for (Class<?> c : type.getDeclaredClasses()) if (c.getSimpleName().equals("EveryStart")) test = make(c);
@@ -156,6 +155,9 @@ final class RoomDifficulty {
         if (room.equals("forest-1-traps")) return traps(test, map, room);
         HeadlessLevelHarness h = (HeadlessLevelHarness) field(test, "h").get(test);
         Function<Level, RouteHero.Hero> hero = room.startsWith("forest-1-") && !(test instanceof RouteHero) ? null : taken(test);
+        // the test's assertAll swallows Taken and goes on to the setting with longer warnings, which it then never takes back
+        if (test instanceof RouteHero) call(test, "setLonger", false);
+        assertOrdinaryWarnings(h.game());
         ImpreciseLevel level = walkTo(new ImpreciseLevel(h, map), room, o -> new Player(h.assets(), h.game(), 0, 0));
         level.rangedStock.restore(0);
         Object t = test;
@@ -173,6 +175,10 @@ final class RoomDifficulty {
             default -> throw new IllegalStateException(room + " has no usable route");
         };
         return new Measured(level, h, () -> level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0)), script);
+    }
+
+    private static void assertOrdinaryWarnings(GameContext game) {
+        if (game.trapWarnings().duration(1f) != 1f) throw new AssertionError("the longer-warnings assist is on");
     }
 
     private static final class RouteHeroBat {
@@ -194,18 +200,6 @@ final class RoomDifficulty {
             Class<?> plan = Arrays.stream(Forest1TrapsTest.class.getDeclaredClasses()).filter(c -> c.getSimpleName().equals("Plan")).findFirst().orElseThrow();
             call(t, "run", l, make(plan), ImpreciseLevel.MAX_FRAMES + 10);
         });
-    }
-
-    /** The fight on the sword alone, without the elixir, as {@link BossFightRouteTest} plays it; won when the boss is down. */
-    private static Measured boss() throws Throwable {
-        BossFightRouteTest test = new BossFightRouteTest();
-        call(test, "setUp");
-        HeadlessLevelHarness h = (HeadlessLevelHarness) field(test, "harness").get(test);
-        ImpreciseLevel level = walkTo(new ImpreciseLevel(h, "forest-4"), "forest-boss", o -> new Player(h.assets(), h.game(), 0, 0));
-        level.limit = 3 * ImpreciseLevel.MAX_FRAMES;
-        Object sword = Arrays.stream(Arrays.stream(BossFightRouteTest.class.getDeclaredClasses()).filter(c -> c.getSimpleName().equals("Weapon")).findFirst().orElseThrow().getEnumConstants())
-            .filter(w -> w.toString().equals("SWORD")).findFirst().orElseThrow();
-        return new Measured(level, h, () -> level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0)), l -> { h.given = l; call(test, "fight", sword, false); l.won(); });
     }
 
     private static ImpreciseLevel enter(HeadlessLevelHarness h, String map, String room, String name) {
@@ -236,7 +230,7 @@ final class RoomDifficulty {
     /** The two dens whose own tests use another model ({@link #caves} leaves them out): played here by the same routes, with this class's imprecision. */
     static final List<String> DENS = List.of("forest-copse-den", "forest-fork-den");
 
-    /** The fork den's recorded keys keep their own clock, so its tries are shifted as {@link ForkDenEscapeTest} shifts them, from any start. */
+    /** The fork den's recorded keys keep their own clock, so its tries are shifted as {@link ForkDenEscapeTest} shifts them, from any start. A try that gets stuck counts as a death here, and lasts as long as the recording: an open-loop recording goes on after a missed hop. */
     private static Result forkDen(Measured m, int jitter, int tries) throws Throwable {
         Result r = new Result();
         int actions = ForkDenRoute.actions(ForkDenRoute.ESCAPE).size();
@@ -349,18 +343,43 @@ final class RoomDifficulty {
         return noise;
     }
 
-    static Result measure(Measured m, boolean aimed, int jitter, int tries) throws Throwable {
-        m.level.correcting = aimed;
+    private static Result caveModel(Measured m, List<Integer> starts, int tries) throws Throwable {
+        m.level.correcting = false;
         m.level.centre = Map.of();
-        List<Integer> starts = starts(m);
-        if (aimed) m.level.centre = learn(m, starts);
-        return tries(m, starts, jitter, tries);
+        return tries(m, starts, SEEDS, ImpreciseLevel.JITTER, tries);
     }
 
-    private static Result tries(Measured m, List<Integer> starts, int jitter, int tries) throws Throwable {
+    private static final int[] AIM_LESSONS = {20_261_217, 1105};
+    private static final int CHOICE_SEED = 1103, CHOICE_TRIES = 200;
+
+    /** The aims a hero may have in this room: the script's own and what he learned in each of two courses of lessons, which do not always come to the same. */
+    static List<Map<Integer, Double>> aims(Measured m, List<Integer> starts) throws Throwable {
+        List<Map<Integer, Double>> aims = new ArrayList<>(List.of(Map.of()));
+        for (int seed : AIM_LESSONS) aims.add(learn(m, starts, seed));
+        return aims;
+    }
+
+    /**
+     * The aimed model at one imprecision. An aim learned at +-12 frames can kill a steadier hero every time (it did in {@code forest-midges} and {@code forest-noose-den}),
+     * so the hero takes, for this imprecision, the aim that gets out most often. It is chosen on tries of its own, so that the choice does not flatter the measure.
+     */
+    static Result aimed(Measured m, List<Integer> starts, List<Map<Integer, Double>> aims, int jitter, int tries) throws Throwable {
+        m.level.correcting = true;
+        Map<Integer, Double> best = aims.get(0);
+        int most = -1;
+        for (Map<Integer, Double> aim : aims) {
+            m.level.centre = aim;
+            int out = tries(m, starts, new int[] {CHOICE_SEED}, jitter, CHOICE_TRIES).out;
+            if (out > most) { most = out; best = aim; }
+        }
+        m.level.centre = best;
+        return tries(m, starts, SEEDS, jitter, tries);
+    }
+
+    private static Result tries(Measured m, List<Integer> starts, int[] seeds, int jitter, int tries) throws Throwable {
         Result r = new Result();
-        for (int s = 0; s < SEEDS.length; s++) {
-            Random rnd = new Random(SEEDS[s]);
+        for (int s = 0; s < seeds.length; s++) {
+            Random rnd = new Random(seeds[s]);
             int out = 0;
             for (int i = 0; i < tries; i++) {
                 int[] noise = noise(rnd, jitter);
@@ -387,7 +406,7 @@ final class RoomDifficulty {
      * The aim a hero comes to when he plays the room many times: for every action at a place, the middle of the shifts he outlived (he is out, or
      * has done two more things and lived on for a while). Of all the aims he has tried, the first one among them the script's own, he keeps the best. An action that waits for something is not aimed: he cannot act before he has seen it.
      */
-    private static Map<Integer, Double> learn(Measured m, List<Integer> starts) throws Throwable {
+    private static Map<Integer, Double> learn(Measured m, List<Integer> starts, int seed) throws Throwable {
         Map<Integer, Double> centre = new HashMap<>(), best = Map.of();
         int most = -1;
         m.level.centre = centre;
@@ -403,7 +422,7 @@ final class RoomDifficulty {
         m.level.spots = spots;
         m.level.correcting = true;
         for (int lesson = 0; lesson < LESSONS; lesson++) {
-            rnd = new Random(20_261_217); // every lesson plays the same tries, so that two aims can be compared; the measurement has seeds of its own
+            rnd = new Random(seed); // every lesson plays the same tries, so that two aims can be compared; the measurement has seeds of its own
             int out = 0;
             Map<Integer, double[]> sums = new HashMap<>();
             for (int i = 0; i < LESSON_TRIES; i++) {
@@ -448,13 +467,17 @@ final class RoomDifficulty {
             StringBuilder s = new StringBuilder(spec);
             double own = Double.NaN;
             if (cave && CAVES.containsKey(spec)) { own = 0; for (int seed : SEEDS) own += nativeShare(spec, m, seed, tries) / SEEDS.length; }
-            int still = starts(m).size();
-            s.append(String.format(Locale.ROOT, "\t%d\t%.2f", still, own));
+            List<Integer> starts = starts(m);
+            if (starts.isEmpty()) return spec + "\tFAILED\tno start passes";
+            s.append(String.format(Locale.ROOT, "\t%d\t%.2f", starts.size(), own));
+            Result caves = caveModel(m, starts, tries);
+            List<Map<Integer, Double>> aims = aims(m, starts);
             for (int model = 0; model < 3; model++) {
-                Result r = measure(m, model > 0, model == 2 ? ImpreciseLevel.JITTER / 2 : ImpreciseLevel.JITTER, tries);
+                Result r = model == 0 ? caves : aimed(m, starts, aims, model == 2 ? ImpreciseLevel.JITTER / 2 : ImpreciseLevel.JITTER, tries);
                 s.append(String.format(Locale.ROOT, "\t%.2f\t%.2f\t%s\t%.2f\t%.1f\t%s\t%s", r.mean(), r.decided(), Arrays.toString(r.shares), r.seconds, r.actions,
                     Result.top(r.ends, 3, Math.max(1, r.tries - r.out)), Result.top(r.places, 4, Math.max(1, r.tries - r.out))));
             }
+            if (m.h != null) assertOrdinaryWarnings(m.h.game());
             return s.toString();
         } catch (Throwable e) {
             StackTraceElement at = e.getStackTrace().length > 0 ? e.getStackTrace()[0] : null;
@@ -465,7 +488,7 @@ final class RoomDifficulty {
     /** The imprecisions (frames either way) a room is played with for the forecast of the author's time ({@link RoomForecast}). */
     static final int[] SWEEP = {0, 3, 6, 9, 12, 15, 18, 22, 27, 33};
 
-    /** A line for {@link RoomForecast}: the name, the seconds from the entrance to the exit of the undisturbed route at its best moment to set off, then for each of {@link #SWEEP} {@code share,seconds out,seconds of a lost try}. */
+    /** A line for {@link RoomForecast}: the name, the seconds from the entrance to the exit of the undisturbed route at its best moment to set off, the wait for that moment counted (a card's time leaves it out: it is the luckiest of many moments), then for each of {@link #SWEEP} {@code share,seconds out,seconds of a lost try}. */
     static String sweepOne(String spec, int tries) {
         try {
             Measured m = spec.contains("/") ? room(spec.substring(0, spec.indexOf('/')), spec.substring(spec.indexOf('/') + 1)) : cave(spec);
@@ -473,18 +496,45 @@ final class RoomDifficulty {
             List<Integer> starts = starts(m);
             if (starts.isEmpty()) return spec + "\tFAILED\tno start passes";
             double perfect = Double.MAX_VALUE;
-            for (int d = 0; d < 60; d++)
+            for (int d = 0; d < Math.min(1200, perfect * 60); d++)
                 if (play(m, new int[ImpreciseLevel.MAX_ACTIONS], d, m.script) == ImpreciseLevel.End.OUT) perfect = Math.min(perfect, m.level.frames() / 60.0);
             StringBuilder s = new StringBuilder(spec).append(String.format(Locale.ROOT, "\t%.2f", perfect));
-            m.level.centre = learn(m, starts);
+            List<Map<Integer, Double>> aims = spec.equals("forest-fork-den") ? List.of() : aims(m, starts);
             for (int jitter : SWEEP) {
-                Result r = spec.equals("forest-fork-den") ? forkDen(m, jitter, tries) : tries(m, starts, jitter, tries);
+                Result r = spec.equals("forest-fork-den") ? forkDen(m, jitter, tries) : aimed(m, starts, aims, jitter, tries);
                 s.append(String.format(Locale.ROOT, "\t%.2f,%.2f,%.2f", r.decided(), r.seconds, r.lostSeconds));
             }
+            if (m.h != null) assertOrdinaryWarnings(m.h.game());
             return s.toString();
         } catch (Throwable e) {
             return spec + "\tFAILED\t" + e + " at " + (e.getStackTrace().length > 0 ? e.getStackTrace()[0] : null);
         }
+    }
+
+    /** The first line of {@code room-difficulty.tsv}; {@code share} is the number to read, {@link #main} explains the others. */
+    static final String HEADER = "room\tstarts\tcave_test" + model("cave") + model("aimed").replace("aimed_decided", "share") + model("half").replace("half_decided", "half_share") + "\tmeasured_s";
+
+    private static String model(String name) {
+        StringBuilder s = new StringBuilder();
+        for (String column : List.of("all", "decided", "seeds", "seconds", "actions", "ends", "places")) s.append('\t').append(name).append('_').append(column);
+        return s.toString();
+    }
+
+    /** The first line of {@code room-sweep.tsv}. */
+    static String sweepHeader() {
+        StringBuilder s = new StringBuilder("room\tperfect_s");
+        for (int jitter : SWEEP) s.append("\tj").append(jitter).append("_share,out_s,lost_s");
+        return s.toString();
+    }
+
+    /** Every cave the maps of the Forest hold: a map with a {@code SideRoom}, named after it. */
+    static Set<String> cavesOfTheMaps() throws IOException {
+        Set<String> names = new java.util.TreeSet<>();
+        try (var files = Files.list(assets().resolve("tiles/forest"))) {
+            for (Path f : files.filter(f -> f.toString().endsWith(".tmx")).toList())
+                if (Files.readString(f).contains("type=\"SideRoom\"")) names.add(f.getFileName().toString().replace(".tmx", ""));
+        }
+        return names;
     }
 
     /**
