@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.jlogicsoftware.kimeria.testsupport.GroundPicture;
 import com.jlogicsoftware.kimeria.world.LevelPlan;
 import com.jlogicsoftware.kimeria.world.RoomMap;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
@@ -24,6 +25,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * tiles; forest-1 has none).
  */
 class CollisionVisibilityTest {
+    /**
+     * A block that does not begin on a tile column is drawn wider than it is, so the edge tile of a step covers up to 15 px of the ground beside it.
+     * From 16 px on, a whole tile, a hero stands in the wrong picture and not beside a step.
+     */
+    private static final int EDGE = 16;
+
     @Test void everySolidCollisionBlockOfEveryShippedMapHasABackgroundTileUnderEveryCell() {
         Assets assets = new Assets() {
             @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
@@ -43,6 +50,35 @@ class CollisionVisibilityTest {
             }
             }
             assertTrue(invisible.isEmpty(), "invisible solid blocks (paint the Background layer under them):\n  " + String.join("\n  ", invisible));
+        } finally {
+            Gdx.files = previous;
+        }
+    }
+
+    /**
+     * #1012: what a hero stands on is where the ground is drawn. A tile under every cell is not enough: 24 steps of forest-4 lay 8 px under the top of
+     * their tiles and covered his feet, the hill of forest-logs-den was drawn up to 48 px over its solid top, and a step of forest-hollow was drawn as twigs.
+     */
+    @Test void everySolidTopOfEveryShippedMapLiesWhereTheGroundIsDrawn() {
+        Assets assets = new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
+        };
+        com.badlogic.gdx.Files previous = Gdx.files;
+        Gdx.files = new HeadlessFiles();
+        try {
+            List<String> sunk = new ArrayList<>();
+            int tops = 0;
+            for (String level : KimeriaGame.levelNames()) for (RoomMap room : LevelPlan.load(assets, level).rooms) {
+                GroundPicture ground = new GroundPicture(room);
+                for (TiledObject c : ground.solids()) {
+                    if (c.y <= 0) continue; // a wall or ceiling from the room's top edge: nothing stands on it
+                    tops++;
+                    for (GroundPicture.Miss m : ground.misses(c, EDGE))
+                        sunk.add(room.room.id() + " block " + c.id + ", top y " + (int) c.y + ": from x " + m.x() + ", " + m.width() + " px wide, the ground is drawn from y " + ((int) c.y + m.off()));
+                }
+            }
+            assertTrue(tops > 300, "only " + tops + " tops were read");
+            assertTrue(sunk.isEmpty(), "solid tops that are not where the ground is drawn (move the block or its tiles):\n  " + String.join("\n  ", sunk));
         } finally {
             Gdx.files = previous;
         }

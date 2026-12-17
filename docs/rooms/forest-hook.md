@@ -27,6 +27,6 @@
 | Decisions | D72, D105, D115, D220, D221, D228, D250, D271, D272 |
 
 - `Room` (id 9504), `RoomStart` (id 9505) (8, 256), `RoomExit` (id 9506) x 1078-1094, y 224-272.
-- Floors: x 0-520 top y 304, the ledge x 520-600 top y 272, x 600-880 top y 304, the stair x 880-912 top y 288, x 912-944 top y 272 and x 944-1070 top y 256 and the last drop x 1070-1110 top y 272; the stump x 800-832 top y 280; walls (ids 9507, 9508).
+- Floors: x 0-520 top y 304, the ledge x 520-600 top y 272, x 600-880 top y 304, the stair x 880-912 top y 288, x 912-944 top y 272 and x 944-1070 top y 256 and the last drop x 1070-1110 top y 272; the stump x 800-832 top y 272; walls (ids 9507, 9508).
 - `Snare` (id 9519) x 300; `Puffball` (id 9520) x 340; `Owl` (id 9517) x 380, y 104, on the snag (id 9518) x 348; `FallingStone` (id 9521) x 760, `ahead`; `YellowMob` (id 9522) x 990, `offNeg` 2, `offPos` 2.
 - A tree: the trunk (id 9523) x 304 under a fine round crown (id 9524) (#1033).

@@ -26,6 +26,6 @@
 | Decisions | D72, D105, D220, D228, D229, D250, D271, D272 |
 
 - `Room` (id 9382), `RoomStart` (id 9383) (8, 256), `RoomExit` (id 9384) x 1128-1144, y 256-304.
-- Floors: x 0-880 top y 304, the pit x 880-928, x 928-1160 top y 304; stumps (blocks) 32x24 at x 200, 440, 530 and 620; shelves (`Platform`, ids 9393, 9394) x 712-776 top y 176 and x 792-856 top y 112; walls (ids 9385, 9386).
+- Floors: x 0-880 top y 304, the pit x 880-928, x 928-1160 top y 304; stumps (blocks) 32x32 at x 200, 440, 530 and 620; shelves (`Platform`, ids 9393, 9394) x 712-776 top y 176 and x 792-856 top y 112; walls (ids 9385, 9386).
 - `Owl` (id 9395) x 400, y 96, on the snag (id 9396) x 368; `Lance Root` (id 9397) x 740, period 4.0; `Beetle` (id 9398) x 820, `offPos` 2; `FallingPlatform` (id 9399) x 668, y 240, a log; `Bat` (id 9400) x 920, y 190 to 290; `ThornRoot` (id 9401) x 1040; the Mushroom (id 95) x 728, y 160.
-- A tree: the trunk (id 9402) x 104 under a broad crown.
+- A tree: the trunk (id 9402) x 240 under a round crown (id 9403).
