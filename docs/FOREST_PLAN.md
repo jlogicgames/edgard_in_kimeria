@@ -73,22 +73,22 @@ blind runner (every room at most 11 passes of 100).
 
 | # | Room | Role | Threats | Knots | Ground | Time | New (D72) | Side room, finds |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `forest-nest` (new) | variation | **magpie**, thorn roots, snail | a cone on a pit's lip; a cone over a snail's line | pits of 48 px | 15.6 s (15.6) | **introduces the magpie**: pocket at the entrance, out of its sight | |
-| 2 | `forest-glade` (today) | variation | wolf, two thorn roots, leading stone | the wolf's lunge by a stake; a leading stone where it died | a trunk, a branch | 10.8 s (16.4) | introduces the wolf | |
-| 3 | `forest-perch` (new) | combination | magpie, crumbling logs, Bat | a cone over the logs: stop, but the log will not hold; a Bat in the next jump | logs over a pit | 12.2 s (14.0) | combines magpie + crumbling support | |
+| 1 | `forest-nest` (new) | variation | **magpie**, thorn roots, snail, swarm | a cone on a pit's lip; a cone over a snail's line | pits of 48 px | 15.5 s (17.0) | **introduces the magpie**: pocket at the entrance, out of its sight | |
+| 2 | `forest-glade` (today) | variation | wolf, thorn roots, leading stone, swarm, false fungus | the wolf's lunge by a stake; a leading stone where it died | a trunk, a branch | 13.6 s (19.2) | introduces the wolf | |
+| 3 | `forest-perch` (new) | combination | magpie, crumbling logs, Bat, swarm, thorn roots and tufts | a cone over the logs: stop, but the log will not hold; a Bat in the next jump | logs over a pit | 14.2 s (17.6) | combines magpie + crumbling support | |
 | 4 | `forest-burr` (new) | variation | **hedgehog**, puffball, leading stone | the hedgehog in a tunnel under the spores; a stone at the tunnel's far mouth, a hedgehog past it | a step, a 48 px tunnel | 13.6 s (18.1) | **introduces the hedgehog**: pocket on a step | |
-| 5 | `forest-ridge` (today) | variation | log, leg-hold, log, wolf on mounds, tuft, thorn roots | three hurdles in a row; the wolf in the trench; the tuft and the second root in its reach | flat with two mounds and a trench | 10.0 s (15.3) | develops the wolf | |
-| 6 | `forest-quill` (new) | combination | hedgehog, swarm, beetle | rolled up below, a swarm above: neither over nor through; the same with a beetle behind | flat, low bank | 13.3 s (13.3) | combines hedgehog + swarm | |
-| 7 | `forest-tumble` (new) | variation | **trunk**, thorn root, Bat | a thorn root behind the first bump; a second trunk with a Bat over the hollow | bumps, hollows | 15.8 s (18.6) | **introduces the trunk**: pocket is the hollow | **soft cave**: page 4 |
+| 5 | `forest-ridge` (today) | variation | log, leg-hold, log, wolf on mounds, tufts, thorn roots, false fungus, swarm | three hurdles in a row; the wolf in the trench; the tuft and the second root in its reach | flat with two mounds and a trench | 16.7 s (18.3) | develops the wolf | |
+| 6 | `forest-quill` (new) | combination | hedgehog, three swarms, beetle, thorn roots and tufts | rolled up below, a swarm above: neither over nor through; the same with a beetle behind | flat, low bank | 16.3 s (17.8) | combines hedgehog + swarm | |
+| 7 | `forest-tumble` (new) | variation | **trunk**, thorn roots, Bat, swarm | a thorn root behind the first bump; a second trunk with a Bat over the hollow | bumps, hollows | 16.6 s (19.4) | **introduces the trunk**: pocket is the hollow | **soft cave**: page 4 |
 | 8 | `forest-copse` (today) | combination | all it has today | the flying beetle over the first lance root (as today); a leading stone by the second | a pit and a step | 17.3 s (19.4) | combines flying beetle + lance root | **hard den** (today): fireball, a coin |
-| 9 | `forest-ruts` (new) | combination | trunk, puffball, lance root | two hollows, spores in the near one; a hollow with a lance root | three hollows | 14.3 s (17.6) | combines trunk + puffball, trunk + lance root: the right hollow, the right moment | |
-| 10 | `forest-cones` (new) | combination | magpie, deadfall, spider | the trip vine under the magpie; a spider where he stops | a ledge over a trench | 14.5 s (14.5) | combines magpie + spider: one says stop, one says never | |
-| 11 | `forest-teeth` (new) | challenge | leg-holds, Bats, leading stones | jaws between pits, twice, each with something over it | five short pits | 15.0 s (18.3) | combines leg-hold + leading stone: the shut jaws are the place to stand | |
+| 9 | `forest-ruts` (new) | combination | trunk, puffball, lance root, thorn roots, swarm | two hollows, spores in the near one; a hollow with a lance root | three hollows | 15.3 s (18.8) | combines trunk + puffball, trunk + lance root: the right hollow, the right moment | |
+| 10 | `forest-cones` (new) | combination | magpie, deadfall, spider, thorn roots, swarm, false fungus | the trip vine under the magpie; a spider where he stops | a ledge over a trench | 15.1 s (16.6) | combines magpie + spider: one says stop, one says never | |
+| 11 | `forest-teeth` (new) | challenge | leg-holds, Bats, leading stones, thorn roots | jaws between pits, twice, each with something over it | five short pits | 15.3 s (18.5) | combines leg-hold + leading stone: the shut jaws are the place to stand | |
 | 12 | `forest-fork` (today) | challenge | all it has today | snail and stake (as today); a magpie over the lance root | its flat floor gets pits | 16.5 s (19.0) | combines magpie + lance root | **hard den** (today): a fireball, a coin; the Mushroom leaves |
-| 13 | `forest-chimes` (new) | combination | hive, trunk, Bat | the hollow lies under a hive; a swarm upright in the next | hollows, a bank | 13.4 s (18.5) | combines trunk + hive | |
-| 14 | `forest-wolfrun` (new) | combination | wolf, magpie, leading stone | the wolf makes him run, the magpie punishes it; a perch that crumbles | ledges | 13.2 s (16.2) | combines wolf + magpie | |
+| 13 | `forest-chimes` (new) | combination | hive, trunk, Bat, swarm, thorn roots | the hollow lies under a hive; a swarm upright in the next | hollows, a bank | 14.6 s (19.3) | combines trunk + hive | |
+| 14 | `forest-wolfrun` (new) | combination | wolf, magpie, leading stone, thorn roots, swarm, false fungus | the wolf makes him run, the magpie punishes it; a perch that crumbles | ledges | 13.5 s (18.1) | combines wolf + magpie | |
 | 15 | `forest-thicket` (new) | combination | bramble, hedgehog, lift | a hedgehog in the bramble's lane; a lift that stops under the arm | a ladder, a shelf | 12.8 s (19.4) | combines bramble + hedgehog | |
-| 16 | `forest-brow` (new) | challenge | magpie, trunk, hedgehog | a trunk under a magpie; a hedgehog in the only hollow | bumps and hollows | 17.2 s (17.2) | combines the level's three | |
+| 16 | `forest-brow` (new) | challenge | magpie, trunk, hedgehog, thorn roots and a tuft | a trunk under a magpie; a hedgehog in the only hollow | bumps and hollows | 19.9 s (19.9) | combines the level's three | |
 
 ## forest-4: 18 rooms, three knots each, then the healer and the boss
 

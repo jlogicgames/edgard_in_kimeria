@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 
@@ -29,38 +30,38 @@ class ForestQuillTest extends Forest3RouteHero {
         Step drawIt = (l, me) -> {
             if (!draw || beetle.isRemoved()) return true;
             if (beetle.isCommitted()) back[0] = true;
-            if (back[0]) { if (right(me) > QUILL + 560) { walk(false); if (feet(me) > 273) jump(); } }
-            else if (right(me) < QUILL + 592 || feet(me) < 303 && right(me) < QUILL + 607) walk(true);
+            if (back[0]) { if (right(me) > QUILL + 688) { walk(false); if (feet(me) > 273) jump(); } }
+            else if (right(me) < QUILL + 720 || feet(me) < 303 && right(me) < QUILL + 735) walk(true);
             else if (feet(me) > 303) walk(true);
             return false;
         };
-        Hero route = script(hop(QUILL + 180, QUILL + 252), wait1 ? strike(pigs.get(0), QUILL + 300, l -> true) : hop(QUILL + off1, QUILL + off1 + 130), walkTo(QUILL + 436), hop(QUILL + 438, QUILL + 480), drawIt,
-            draw ? walkTo(QUILL + 600) : hop(QUILL + 600, QUILL + 675), wait2 ? strike(pigs.get(1), QUILL + 696, l -> true) : hop(QUILL + off2, QUILL + off2 + 130), walkTo(QUILL + 786), climb(QUILL + 800, QUILL + 1000), walkTo(QUILL + 1040));
+        Hero route = script(leap(QUILL + 184, QUILL + 216), leap(QUILL + 312, QUILL + 344), wait1 ? strike(pigs.get(0), QUILL + 428, l -> true) : hop(QUILL + off1, QUILL + off1 + 130), walkTo(QUILL + 564), hop(QUILL + 566, QUILL + 608), drawIt,
+            draw ? walkTo(QUILL + 728) : hop(QUILL + 728, QUILL + 803), wait2 ? strike(pigs.get(1), QUILL + 824, l -> true) : hop(QUILL + off2, QUILL + off2 + 130), leap(QUILL + 954, QUILL + 986), under(all(start, MosquitoSwarm.class).stream().filter(m -> m.isVertical).findFirst().orElseThrow()), leap(QUILL + 1148, QUILL + 1180), climb(QUILL + 1248, QUILL + 1344), walkTo(QUILL + 1488));
         return route;
     }
 
     @Test void theQuillAsksForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-quill", l -> quillHero(l, true, true, true, 0, 0));
-        assertEquals(6, jumpsAndChain[0], "jumps");
-        assertEquals(4, jumpsAndChain[1], "chain");
+        assertEquals(7, jumpsAndChain[0], "jumps");
+        assertEquals(3, jumpsAndChain[1], "chain");
     }
 
     @Sweep
     @Test void quillIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(13.32f, everyStart("forest-quill", l -> quillHero(l, true, true, true, 0, 0), false, 13.33f), PIN_MARGIN), () -> assertEquals(14.15f, everyStart("forest-quill", l -> quillHero(l, true, true, true, 0, 0), true, 14.17f), PIN_MARGIN));
+        assertAll(() -> assertEquals(16.32f, everyStart("forest-quill", l -> quillHero(l, true, true, true, 0, 0), false, 17.78f), PIN_MARGIN), () -> assertEquals(17.15f, everyStart("forest-quill", l -> quillHero(l, true, true, true, 0, 0), true, 18.62f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void quillPassesFromStartZero() {
-        assertAll(() -> assertEquals(13.33f, startZero("forest-quill", l -> quillHero(l, true, true, true, 0, 0), false), PIN_MARGIN),
-            () -> assertEquals(14.17f, startZero("forest-quill", l -> quillHero(l, true, true, true, 0, 0), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(16.33f, startZero("forest-quill", l -> quillHero(l, true, true, true, 0, 0), false), PIN_MARGIN),
+            () -> assertEquals(17.17f, startZero("forest-quill", l -> quillHero(l, true, true, true, 0, 0), true), PIN_MARGIN));
     }
 
     @Sweep
     @Test void theQuillKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
-            () -> { for (int at = 240; at <= 330; at += 10) { float off = at; assertEquals(0, goodOfSample("forest-quill", l -> quillHero(l, false, true, true, off, 0)), "a jump over the first hedgehog from " + off); } },
-            () -> { for (int at = 630; at <= 720; at += 10) { float off = at; assertTrue(goodOfSample("forest-quill", l -> quillHero(l, true, true, false, 0, off)) < SAMPLE / 20, "a jump over the second hedgehog from " + off); } },
+            () -> { for (int at = 368; at <= 458; at += 10) { float off = at; assertEquals(0, goodOfSample("forest-quill", l -> quillHero(l, false, true, true, off, 0)), "a jump over the first hedgehog from " + off); } },
+            () -> { for (int at = 758; at <= 848; at += 10) { float off = at; assertTrue(goodOfSample("forest-quill", l -> quillHero(l, true, true, false, 0, off)) < SAMPLE / 20, "a jump over the second hedgehog from " + off); } },
             () -> assertEquals(0, goodOfSample("forest-quill", l -> quillHero(l, true, false, true, 0, 0)), "the beetle not drawn from the bank"));
     }
 

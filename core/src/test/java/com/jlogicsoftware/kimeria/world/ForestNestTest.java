@@ -1,10 +1,13 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 
@@ -21,8 +24,11 @@ class ForestNestTest extends Forest3RouteHero {
 
     private static final float NEST = RoomEdge.x("forest-3", "forest-nest");
 
+    /** A leap over the roots and the step that stops him after it; how far the first bird sees (room x). */
+    private static final float LEAP_SECONDS = 1f, SEEN = 572;
+
     /** The hero who jumps the pit from {@code takeOff} at a run, with no eye for the magpie. */
-    private Hero nestLeap(float takeOff) { return script(hop(NEST + takeOff, NEST + 1000), walkTo(NEST + 486)); }
+    private Hero nestLeap(float takeOff) { return script(leap(NEST + 186, NEST + 218), hop(NEST + takeOff, NEST + 1000), walkTo(NEST + 486)); }
 
     /** The nest hero: {@code stops} he stands while a shadow lies ahead, {@code gob} he hops the gob, {@code root} he waits for the thorn root. */
     private Hero nestHero(Level start, boolean first, boolean second, boolean gob) { return nestHero(start, first, second, gob, 634, 735); }
@@ -30,37 +36,51 @@ class ForestNestTest extends Forest3RouteHero {
     private Hero nestHero(Level start, boolean first, boolean second, boolean gob, float takeOff, float land) {
         Sword sword = new Sword();
         Snail snail = find(start, Snail.class);
-        ThornTrap root = find(start, ThornTrap.class);
+        ThornTrap root = all(start, ThornTrap.class).stream().filter(t -> t.getX() == NEST + 510).findFirst().orElseThrow();
+        MosquitoSwarm cloud = find(start, MosquitoSwarm.class);
         Cones cones = new Cones(start);
         Predicate<Level> halt = l -> { boolean early = l.player.hitboxBounds().x < NEST + 640; return (early ? first : second) && cones.ahead(l); };
         Predicate<Level> ready = l -> !halt.test(l);
+        Magpie bird = cones.magpies.get(0);
+        // Before a leap he waits until the first bird has just thrown or has lost him; when it holds its cone and sees him he steps back, so that the cone falls behind him.
+        BiFunction<Float, Predicate<Level>, Step> lure = (seconds, safe) -> (l, me) -> {
+            if (!first || safe.test(l) && !cones.ahead(l) && (bird.state() == Magpie.State.PLAY || bird.reloadLeft() > seconds)) return true;
+            if (bird.state() == Magpie.State.AIM && bird.reloadLeft() <= 0 && right(me) < NEST + SEEN) walk(false);
+            return false;
+        };
         Step toSnail = (l, me) -> {
             if (right(me) >= NEST + 922) return true;
             if (gob && ScriptedAnswers.gobClose(l, snail)) jump();
             if (!halt.test(l)) walk(true);
             return false;
         };
-        Hero route = script(walkTo(NEST + 344, halt), hop(NEST + 344, NEST + 430, l -> !halt.test(l)), walkTo(NEST + 486, halt),
-            waitFor(l -> !first || root.phase() == ThornTrap.Phase.ARMED && !cones.ahead(l)), hop(NEST + 486, NEST + 570), walkTo(NEST + takeOff - 4, halt), hop(NEST + takeOff, NEST + land), toSnail,
+        Hero route = script(under(cloud), leap(NEST + 186, NEST + 218, ready), walkTo(NEST + 344, halt), lure.apply(.1f, l -> true), hop(NEST + 344, NEST + 430), walkTo(NEST + 486, halt),
+            lure.apply(LEAP_SECONDS, l -> root.phase() == ThornTrap.Phase.ARMED), leap(NEST + 510, NEST + 542), walkTo(NEST + takeOff - 4, halt), lure.apply(.1f, l -> true), hop(NEST + takeOff, NEST + land), toSnail,
             hop(NEST + 922, NEST + 944, ready), hop(NEST + 952, NEST + 976, ready), hop(NEST + 984, NEST + 1008, ready), walkTo(NEST + 1120, halt));
-        return (l, me) -> { cones.look(); route.act(l, me); sword.answer(l, me); };
+        return (l, me) -> {
+            cones.look();
+            route.act(l, me);
+            int side = first && second && h.held.isEmpty() ? cones.sidestep(l) : 0;
+            if (side != 0) walk(side > 0);
+            sword.answer(l, me);
+        };
     }
 
     @Test void theNestAsksForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-nest", l -> nestHero(l, true, true, true));
-        assertEquals(6, jumpsAndChain[0], "jumps");
+        assertEquals(7, jumpsAndChain[0], "jumps");
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
     @Sweep
     @Test void nestIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(15.62f, everyStart("forest-nest", l -> nestHero(l, true, true, true), false, 15.62f), PIN_MARGIN), () -> assertEquals(18.12f, everyStart("forest-nest", l -> nestHero(l, true, true, true), true, 18.12f), PIN_MARGIN));
+        assertAll(() -> assertEquals(15.52f, everyStart("forest-nest", l -> nestHero(l, true, true, true), false, 16.98f), PIN_MARGIN), () -> assertEquals(18.02f, everyStart("forest-nest", l -> nestHero(l, true, true, true), true, 19.48f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void nestPassesFromStartZero() {
-        assertAll(() -> assertEquals(15.62f, startZero("forest-nest", l -> nestHero(l, true, true, true), false), PIN_MARGIN),
-            () -> assertEquals(18.12f, startZero("forest-nest", l -> nestHero(l, true, true, true), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(15.52f, startZero("forest-nest", l -> nestHero(l, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(18.02f, startZero("forest-nest", l -> nestHero(l, true, true, true), true), PIN_MARGIN));
     }
 
     @Sweep

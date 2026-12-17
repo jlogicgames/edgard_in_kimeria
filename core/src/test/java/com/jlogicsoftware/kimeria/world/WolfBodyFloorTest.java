@@ -42,7 +42,7 @@ class WolfBodyFloorTest extends WolfFloorRuns {
         }
         for (int leap = 0; leap < 2; leap++)
             for (int after = 0; after < 18; after++) {
-                Script s = new Script("forest-ridge", RIDGE_X + 616, -1, SECOND * 60);
+                Script s = new Script("forest-ridge", RIDGE_X + 920, -1, SECOND * 60);
                 s.level.player.position.y = PERCH - HERO_FRAME; // watching from the ledge while it comes down its two links
                 int seen = 0, into = -1;
                 while (s.frame < SECOND * 12 && !s.wolf.isDefeated()) {

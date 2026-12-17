@@ -36,6 +36,16 @@ class ForestTeethTest extends Forest3RouteHero {
         };
     }
 
+    /** Runs to {@code takeOff} (right edge) and jumps there: the step behind it steers him in the air. */
+    private Step off(float takeOff) {
+        return (l, me) -> {
+            walk(true);
+            if (right(me) < takeOff || !l.player.isOnGround()) return false;
+            jump();
+            return true;
+        };
+    }
+
     /** The teeth hero: {@code cut} he cuts the low bat, {@code jaws} he waits for the first jaws to shut, {@code early} for the second across the pit, {@code stands} on them until the stone has landed, {@code look} at the second bat. */
     private Hero teethHero(Level start, boolean cut, boolean jaws, boolean early, boolean stands, boolean look) {
         Sword sword = new Sword();
@@ -46,29 +56,29 @@ class ForestTeethTest extends Forest3RouteHero {
         Step none = (l, me) -> true;
         Predicate<Level> far = l -> !cut || low.in(.65f, 50, TEETH + LOW_LEFT, TEETH + LOW_RIGHT) > TEETH + 278 && low.in(.95f, 50, TEETH + LOW_LEFT, TEETH + LOW_RIGHT) > TEETH + 276;
         Predicate<Level> under = l -> !look || bats.get(1).isDefeated() || high.in(.24f, 50, HIGH_TOP, HIGH_LOW) > 245 && high.in(.43f, 50, HIGH_TOP, HIGH_LOW) > 236;
-        Hero route = script(hop(TEETH + 206, TEETH + 264, far), cut ? cutBat(bats.get(0)) : none, walkTo(TEETH + 286), waitFor(l -> !jaws || teeth.get(0).phase() == LegHold.Phase.SHUT),
-            hop(TEETH + 388, TEETH + 1000), hop(TEETH + 532, early ? TEETH + 592 : TEETH + 1000), waitFor(l -> !early || teeth.get(1).phase() == LegHold.Phase.SHUT), walkTo(TEETH + 752, l -> stands && !stone.isSpent() && right(l.player.hitboxBounds()) > TEETH + 640 ),
+        Hero route = script(leap(TEETH + 110, TEETH + 126), hop(TEETH + 206, TEETH + 264, far), cut ? cutBat(bats.get(0)) : none, walkTo(TEETH + 286), waitFor(l -> !jaws || teeth.get(0).phase() == LegHold.Phase.SHUT),
+            hop(TEETH + 388, TEETH + 1000), hop(TEETH + 532, early ? TEETH + 592 : TEETH + 1000), waitFor(l -> !early || teeth.get(1).phase() == LegHold.Phase.SHUT), walkTo(TEETH + 660, l -> stands && !stone.isSpent() && right(l.player.hitboxBounds()) > TEETH + 640 ),
             hop(TEETH + 756, TEETH + 838), hop(TEETH + 852, TEETH + 1000, under), walkTo(TEETH + 1054), hop(TEETH + 1062, TEETH + 1128), hop(TEETH + 1142, TEETH + 1200), hop(TEETH + 1214, TEETH + 1272), walkTo(TEETH + 1342));
         return (l, me) -> { low.see(bats.get(0).getX()); high.see(bats.get(1).getY()); route.act(l, me); if (right(me) > TEETH + 918) sword.answer(l, me); };
     }
 
     @Test void theTeethAskForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-teeth", l -> teethHero(l, true, true, true, true, true));
-        assertEquals(8, jumpsAndChain[0], "jumps");
+        assertEquals(9, jumpsAndChain[0], "jumps");
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
     @Sweep
     @Test void teethIsPassedFromEveryStart() {
         assertAll(
-            () -> assertEquals(15.02f, everyStart("forest-teeth", l -> teethHero(l, true, true, true, true, true), false, 18.30f), PIN_MARGIN),
-            () -> assertEquals(16.27f, everyStart("forest-teeth", l -> teethHero(l, true, true, true, true, true), true, 19.63f), PIN_MARGIN));
+            () -> assertEquals(15.25f, everyStart("forest-teeth", l -> teethHero(l, true, true, true, true, true), false, 18.53f), PIN_MARGIN),
+            () -> assertEquals(16.50f, everyStart("forest-teeth", l -> teethHero(l, true, true, true, true, true), true, 19.87f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void teethPassesFromStartZero() {
-        assertAll(() -> assertEquals(16.02f, startZero("forest-teeth", l -> teethHero(l, true, true, true, true, true), false), PIN_MARGIN),
-            () -> assertEquals(18.48f, startZero("forest-teeth", l -> teethHero(l, true, true, true, true, true), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(16.03f, startZero("forest-teeth", l -> teethHero(l, true, true, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(18.50f, startZero("forest-teeth", l -> teethHero(l, true, true, true, true, true), true), PIN_MARGIN));
     }
 
     @Sweep

@@ -41,27 +41,27 @@ class ForestChimesTest extends Forest3RouteHero {
         Predicate<Level> up = l -> !rises || watch.now() < 252 && watch.in(.3f, 25, SWARM_TOP, SWARM_LOW) < 252;
         Hero route = script(walkTo(CHIMES + 100), hop(CHIMES + 106, CHIMES + 200, dry), walkTo(CHIMES + 200), waitFor(l -> hive.cycleTime() > from && hive.cycleTime() < to), send(a), cover(0, a, hide1, hide(CHIMES + 128, 0)), hide1 ? rolledPast(a, CHIMES + 128) : none, hide1 ? out(CHIMES + 188) : none,
             climb(CHIMES + 272, CHIMES + 336, CHIMES + 415, l -> false), drop(CHIMES + 400), hop(CHIMES + 432, CHIMES + 536, low), walkTo(CHIMES + 536), waitFor(sends), send(b), cover(1, b, hide2, hide(CHIMES + 464, 0)),
-            hide2 ? rolledPast(b, CHIMES + 464) : none, hide2 ? out(CHIMES + 548, up) : none, hop(CHIMES + 564, CHIMES + 1000), hop(CHIMES + 654, CHIMES + 1000), hop(CHIMES + 744, CHIMES + 1000), walkTo(CHIMES + 1200));
+            hide2 ? rolledPast(b, CHIMES + 464) : none, hide2 ? out(CHIMES + 548, up) : none, hop(CHIMES + 564, CHIMES + 1000), hop(CHIMES + 654, CHIMES + 1000), hop(CHIMES + 744, CHIMES + 1000), leap(CHIMES + 920, CHIMES + 952), walkTo(CHIMES + 1360));
         return (l, me) -> { watch.see(cloud.getY()); route.act(l, me); if (right(me) > CHIMES + 736) sword.answer(l, me); };
     }
 
     @Test void theChimesAskForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true));
-        assertEquals(5, jumpsAndChain[0], "jumps");
+        assertEquals(6, jumpsAndChain[0], "jumps");
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
     @Sweep
     @Test void chimesIsPassedFromEveryStart() {
         assertAll(
-            () -> assertEquals(13.40f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), false, 17.97f), PIN_MARGIN),
-            () -> assertEquals(14.18f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), true, 18.52f), PIN_MARGIN));
+            () -> assertEquals(14.62f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), false, 19.27f), PIN_MARGIN),
+            () -> assertEquals(15.45f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), true, 19.82f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void chimesPassesFromStartZero() {
-        assertAll(() -> assertEquals(17.97f, startZero("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), false), PIN_MARGIN),
-            () -> assertEquals(17.97f, startZero("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(19.27f, startZero("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(19.27f, startZero("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), true), PIN_MARGIN));
     }
 
     @Sweep

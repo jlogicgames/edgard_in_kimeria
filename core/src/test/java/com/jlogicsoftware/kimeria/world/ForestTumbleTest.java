@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
@@ -39,9 +40,9 @@ class ForestTumbleTest extends Forest3RouteHero {
         Predicate<Level> send = l -> !bat || flyer.isDefeated() || watch.in(.8f, 50, FLIT_TOP, FLIT_LOW) < 250 && watch.in(1.2f, 50, FLIT_TOP, FLIT_LOW) < 250;
         Step none = (l, me) -> true;
         Hero route = script(walkTo(TUMBLE + 146), hop(TUMBLE + 152, TUMBLE + 214), send(a), cover(0, a, first, hide(TUMBLE + 176, 0)), first ? rolledPast(a, TUMBLE + 176) : none, first ? out(TUMBLE + 268) : none,
-            hop(TUMBLE + 270, TUMBLE + 336), hop(TUMBLE + 336, TUMBLE + 440), hop(TUMBLE + 525, TUMBLE + 952), walkTo(TUMBLE + 648), waitFor(in), (l, me) -> { walk(true); return me.x > TUMBLE + 658; },
-            waitFor(l -> feet(l.player.hitboxBounds()) > 340 && l.player.isOnGround()), out(TUMBLE + 712, up), walkTo(TUMBLE + 752), waitFor(send), send(b), cover(1, b, second, hide(TUMBLE + 672, 0)),
-            second ? rolledPast(b, TUMBLE + 672) : none, second ? out(TUMBLE + 752, up) : none, hop(TUMBLE + 850, TUMBLE + 1152), walkTo(TUMBLE + 1152));
+            hop(TUMBLE + 270, TUMBLE + 336), hop(TUMBLE + 336, TUMBLE + 412), leap(TUMBLE + 600, TUMBLE + 632), walkTo(TUMBLE + 712), waitFor(in), (l, me) -> { walk(true); return me.x > TUMBLE + 722; },
+            waitFor(l -> feet(l.player.hitboxBounds()) > 340 && l.player.isOnGround()), out(TUMBLE + 776, up), walkTo(TUMBLE + 816), waitFor(send), send(b), cover(1, b, second, hide(TUMBLE + 736, 0)),
+            second ? rolledPast(b, TUMBLE + 736) : none, second ? out(TUMBLE + 816, up) : none, under(find(start, MosquitoSwarm.class)), hop(TUMBLE + 914, TUMBLE + 1216), walkTo(TUMBLE + 1216));
         // the steps: hop up whatever the walk meets
         float[] last = {Float.NaN};
         return (l, me) -> { watch.see(flyer.getY()); route.act(l, me); };
@@ -51,7 +52,7 @@ class ForestTumbleTest extends Forest3RouteHero {
     @Test void theTrunksLeaveNoPlaceBehindTheirHollows() {
         assertAll(
             () -> theRunBackFails("forest-tumble", 0, l -> tumbleHero(l, true, true, true), 81, 110, 144, 200),
-            () -> theRunBackFails("forest-tumble", 1, l -> tumbleHero(l, true, true, true), 465, 480, 600, 640));
+            () -> theRunBackFails("forest-tumble", 1, l -> tumbleHero(l, true, true, true), 465, 480, 600, 704));
     }
 
     @Test void theBanksBehindTheHollowsAreNotClimbedBack() {
@@ -60,8 +61,8 @@ class ForestTumbleTest extends Forest3RouteHero {
 
     @Sweep
     @Test void tumbleIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(15.82f, everyStart("forest-tumble", l -> tumbleHero(l, true, true, true), false, 18.60f), PIN_MARGIN),
-            () -> assertEquals(16.23f, everyStart("forest-tumble", l -> tumbleHero(l, true, true, true), true, 19.02f), PIN_MARGIN));
+        assertAll(() -> assertEquals(16.57f, everyStart("forest-tumble", l -> tumbleHero(l, true, true, true), false, 19.35f), PIN_MARGIN),
+            () -> assertEquals(16.98f, everyStart("forest-tumble", l -> tumbleHero(l, true, true, true), true, 19.77f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */

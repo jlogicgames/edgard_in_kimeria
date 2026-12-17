@@ -4,6 +4,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -42,6 +43,15 @@ abstract class Forest3RouteHero extends RouteHero {
             for (Magpie m : magpies) if (m.shadowOn() && m.spotX() > me.x - 12 && m.spotX() < right(me) + 160) return true;
             return false;
         }
+        /** The shadow he has seen lies on the very place where he stands: he steps out of it, +1 to the right, -1 to the left; 0: none does. */
+        int sidestep(Level l) {
+            if (shown < REACT || !l.player.isOnGround()) return 0;
+            Rectangle me = l.player.hitboxBounds();
+            float centre = me.x + me.width / 2;
+            for (Magpie m : magpies) if (m.shadowOn() && Math.abs(m.spotX() - centre) < Magpie.BURST_HALF_WIDTH + me.width / 2 + SIDE) return m.spotX() < centre ? 1 : -1;
+            return 0;
+        }
+        private static final float SIDE = 4;
         boolean shadow() { return shown > 0; }
         /** Seconds until any of them can throw again. */
         float calm() { float c = 9; for (Magpie m : magpies) c = Math.min(c, m.reloadLeft()); return c; }
@@ -57,6 +67,35 @@ abstract class Forest3RouteHero extends RouteHero {
             if (!go[0]) { go[0] = (h2.state() == Hedgehog.State.UNROLL || h2.state() == Hedgehog.State.SNIFF) && ready.test(l); return false; }
             if (gap > 14) { walk(true); return false; }
             if (!go[1]) { h.pressed.add(Input.Keys.K); go[1] = true; }
+            return false;
+        };
+    }
+
+    /** From a jump's take-off (the body's right edge) to the kill column of the first thorn of a group of two or three, and from the last thorn's object to the
+     * right edge he holds on to in the air: both lie in the middle of what the jump clears. */
+    protected static final float THORN_TAKE_OFF = 26, THORN_LAND = 46;
+
+    /** Jumps the thorns whose objects begin at {@code first} to {@code last} (map x) in one leap. */
+    protected final Step leap(float first, float last) { return leap(first, last, l -> true); }
+
+    protected final Step leap(float first, float last, Predicate<Level> ready) { return hop(first - THORN_TAKE_OFF, last + THORN_LAND, ready); }
+
+    /** Several steps as one. */
+    protected static Step inTurn(Step... steps) {
+        int[] at = {0};
+        return (l, me) -> { while (at[0] < steps.length && steps[at[0]].act(l, me)) at[0]++; return at[0] >= steps.length; };
+    }
+
+    /** Walks up to the swarm that rises and sinks, waits there until the way under it stays open, and goes under. */
+    protected final Step under(MosquitoSwarm swarm) { return under(swarm, l -> true); }
+
+    /** The same, setting off only when {@code ready} says yes too. */
+    protected final Step under(MosquitoSwarm swarm, Predicate<Level> ready) {
+        UnderSwarm way = new UnderSwarm(swarm);
+        return (l, me) -> {
+            way.look();
+            if (way.behind(me)) return true;
+            if (!way.stands(me, ready.test(l))) walk(true);
             return false;
         };
     }
