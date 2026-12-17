@@ -125,7 +125,7 @@ class ForestVergeDenTest extends Forest2CaveRouteHero {
         int[] high = {42, 42, 60, 60, 33};
         for (int k = 0; k < 5; k++) {
             int px = 3 * windowSteps(level, ForestVergeDenRoute::hero, ForestVergeDenRoute.AT, k, stepsAfter[k]);
-            assertTrue(px >= low[k] && px <= high[k], "hop " + k + ": " + px + " px (measured 36, 36, 54, 54, 27)");
+            assertTrue(px >= low[k] && px <= high[k], "hop " + k + ": " + px + " px (measured 36, 36, 60, 54, 27)");
         }
     }
 

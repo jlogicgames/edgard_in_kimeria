@@ -611,7 +611,7 @@ class FallingTrapsTest {
         // forest-1-deadfall, forest-1-spider and forest-1-climb (before the rework, none); since #960 a fourth in the side room forest-1-guard-cave.
         String one = LevelMaps.text("forest-1");
         assertEquals(2, one.split("type=\"FallingBranch\"", -1).length - 1, "forest-1: two branches (#500)");
-        assertEquals(5, one.split("type=\"FallingStone\"", -1).length - 1, "forest-1: three stones (#500) and the guard cave's two (#960, #1103)");
+        assertEquals(5, one.split("type=\"FallingStone\"", -1).length - 1, "forest-1: three stones (#500) and the guard cave's two (#960, #1104)");
         // #261 (D59): forest-2 has no branch; its stones are in forest-canopy, forest-roost (#330) and forest-gate (#947);
         // forest-3 (D243) has one in forest-fork (#856), one in forest-copse, one each in forest-glade, forest-burr, forest-teeth and forest-wolfrun (#954) and nine in its two cave side rooms (#873).
         String two = LevelMaps.text("forest-2");
@@ -637,7 +637,7 @@ class FallingTrapsTest {
             }
             for (RoomLayout.Decoy decoy : load(map).roomLayout.decoys) stones += checkStonesStartAtTheirLips(map, sideRoom(map, decoy));
         }
-        assertEquals(50, stones, "forest-0 one, forest-1 three on the route and two in its side room (#960, #1103), forest-2 eight (#952) and twelve in its two side rooms (#960, #1104), forest-3 six on the route (#954), fourteen in its two dens (nine #873, five more on the copse den's second screen #960), two in the tumble cave and two in the thicket cave (#960)");
+        assertEquals(50, stones, "forest-0 one, forest-1 three on the route and two in its side room (#960, #1104), forest-2 eight (#952) and twelve in its two side rooms (#960, #1104), forest-3 six on the route (#954), fourteen in its two dens (nine #873, five more on the copse den's second screen #960), two in the tumble cave and two in the thicket cave (#960)");
     }
 
     private static int checkStonesStartAtTheirLips(String map, Level l) {
