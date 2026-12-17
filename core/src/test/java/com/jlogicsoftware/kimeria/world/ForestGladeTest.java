@@ -408,8 +408,8 @@ class ForestGladeTest extends Forest3RouteHero {
 
     // -- the scripted hero who looks before he acts, from every start (D271, D272) --
 
-    /** Of {@link #SAMPLE} starts, how many let a hero run past the glade's live wolf (the ridge's: {@link #RIDGE_PAST_THE_WOLF}). */
-    private static final int GLADE_PAST_THE_WOLF = 81, RIDGE_PAST_THE_WOLF = 110;
+    /** Of {@link #SAMPLE} starts, how many let a hero run past the glade's live wolf. */
+    private static final int GLADE_PAST_THE_WOLF = 81;
 
     @Sweep
     @Test void gladeIsPassedFromEveryStart() {
