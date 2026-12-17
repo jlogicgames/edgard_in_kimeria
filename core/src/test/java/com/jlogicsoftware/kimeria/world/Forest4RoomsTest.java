@@ -62,7 +62,6 @@ class Forest4RoomsTest extends Forest4RouteHero {
     }
 
     /** Stands until a stone that strikes ahead has landed, then done. */
-    private Step afterStone(float from, float to) { return (l, me) -> { for (var o : l.objects) if (o instanceof FallingStone s && s.ahead() && !s.isSpent()) return false; return true; }; }
 
     // -- forest-hush --
 

@@ -14,7 +14,6 @@ import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
-import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import com.jlogicsoftware.kimeria.testsupport.Watch;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.Test;
@@ -29,8 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * pass, in the room's own time, with both settings of the longer-warnings assist. The wrong answers to each knot die. Scripted
  * measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
-class Forest2NewRoomsTest extends RouteHero {
-    Forest2NewRoomsTest() { super("forest-2"); settlesAfterExit = true; }
+class Forest2NewRoomsTest extends Forest2RouteHero {
 
     // -- D271: the jumps each room asks of the mastered route (#974) --
 

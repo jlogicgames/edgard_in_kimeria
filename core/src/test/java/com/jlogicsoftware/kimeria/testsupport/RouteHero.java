@@ -52,7 +52,6 @@ public abstract class RouteHero {
     protected final HeadlessLevelHarness h = new HeadlessLevelHarness();
     private final String levelName;
     /** How this level's route tests read D271. */
-    private final JumpRules jumpRules;
     private int wantJumps = -1, wantChain = -1;
     /** The required jumps and the longest chain of the first start of the last {@link #everyStart} that asked for them. */
     protected int[] lastFacts = {0, 0};
@@ -66,7 +65,7 @@ public abstract class RouteHero {
     protected RouteHero(String levelName) { this(levelName, RUN_FRAMES); }
 
     /** @param runFrames the frames after which {@link #run} gives a hero up. */
-    protected RouteHero(String levelName, int runFrames) { this.levelName = levelName; this.runFrames = runFrames; jumpRules = JumpRules.of(levelName); }
+    protected RouteHero(String levelName, int runFrames) { this.levelName = levelName; this.runFrames = runFrames; }
 
     @BeforeEach protected void setUp() { h.setUp(); }
     @AfterEach protected void tearDown() { h.restoreGlobals(); }
@@ -90,7 +89,7 @@ public abstract class RouteHero {
     /** Called by {@link #everyStart} after the run of start 0 ({@code frames} is -1 for a failure): it checks the jumps asked for. */
     protected void firstStart(String room, Level level, int frames) {
         if (wantJumps >= 0) {
-            lastFacts = jumpRules.count(level, watching);
+            lastFacts = JumpRules.of(levelName).count(level, watching);
             assertJumps(room, lastFacts, wantJumps, wantChain);
             watching = null;
             wantJumps = wantChain = -1;
@@ -311,7 +310,7 @@ public abstract class RouteHero {
         int frames = run(level, 0, hero);
         watching = null;
         assertTrue(frames > 0, room + ": the mastered route passes: " + ended);
-        return jumpRules.count(level, counted);
+        return JumpRules.of(levelName).count(level, counted);
     }
 
     /** As {@link #everyStart}, and the first start's jumps (D271): {@code jumps} required ones, the longest chain {@code chain}; -1 leaves them unchecked. */
@@ -330,7 +329,7 @@ public abstract class RouteHero {
         watching = null;
         setLonger(false);
         assertTrue(frames > 0, room + ": the mastered route passes from start 0, longer=" + longer + ": " + ended);
-        if (jumps >= 0) assertJumps(room, jumpRules.count(level, counted), jumps, chain);
+        if (jumps >= 0) assertJumps(room, JumpRules.of(levelName).count(level, counted), jumps, chain);
         System.out.printf(Locale.ROOT, "START0 %s %s %s %.2f%n", getClass().getSimpleName(), room, longer, frames * STEP);
         return frames * STEP;
     }

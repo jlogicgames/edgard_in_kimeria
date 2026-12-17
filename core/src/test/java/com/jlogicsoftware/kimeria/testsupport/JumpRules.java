@@ -17,37 +17,38 @@ import java.util.Set;
  */
 public record JumpRules(Set<String> floorTraps, Set<String> threats, String notGround, Chain chain) {
     public enum Chain {
-        /** A floor trap the chain itself jumps is no threat ({@link JumpChains}). */
-        BESIDE_ANOTHER_THING,
-        /** Every trap and threat near the chain counts, a jumped one too ({@link RouteJumps#longestChain}). */
-        BESIDE_ANY_THREAT
+        /** Beside a threat, or a floor trap that the chain does not jump ({@link JumpChains}). */
+        BESIDE_THREAT_OR_OTHER_TRAP,
+        /** Beside a threat only: no floor trap counts, jumped or not ({@link RouteJumps#longestChain}). */
+        BESIDE_THREAT
     }
 
     /** Walls are not ground; the Owl, the ThornVine and the Snare are not listed. */
     public static final JumpRules FOREST_3 = new JumpRules(
         Set.of("ThornRoot", "ThornTuft", "LegHold", "LanceRoot", "Puffball", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus"),
         Set.of("Magpie", "Snail", "Wolf", "Spider", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Hedgehog", "RedMob", "YellowMob", "FallingStone", "HangingHive", "Bramble", "RollingTrunk"),
-        "Wall", Chain.BESIDE_ANOTHER_THING);
+        "Wall", Chain.BESIDE_THREAT_OR_OTHER_TRAP);
 
-    /** Walls are not ground; a jumped trap may be the chain's threat. */
+    /** Walls are not ground; a floor trap is no threat of a chain; the Bramble and the RollingTrunk are not listed. */
     public static final JumpRules FOREST_2 = new JumpRules(
         Set.of("LegHold", "ThornRoot", "ThornTuft", "LanceRoot", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus", "Puffball", "Snare"),
         Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie"),
-        "Wall", Chain.BESIDE_ANY_THREAT);
+        "Wall", Chain.BESIDE_THREAT);
 
-    /** Walls count as blocks and quicksand does not; four trap types only; a jumped trap may be the chain's threat. */
+    /** Walls count as blocks and quicksand does not; four trap types only; a floor trap is no threat of a chain. */
     public static final JumpRules FOREST_4 = new JumpRules(
         Set.of("ThornRoot", "LanceRoot", "LegHold", "Snare"),
         Set.of("Snail", "Hedgehog", "Beetle", "YellowMob", "RedMob", "MosquitoSwarm", "Bat", "Owl", "FallingStone", "HangingHive",
             "Wolf", "Spider", "ThornVine", "Bramble", "Puffball", "RollingTrunk", "Magpie", "FlyingBeetle"),
-        "QuickSand", Chain.BESIDE_ANY_THREAT);
+        "QuickSand", Chain.BESIDE_THREAT);
 
-    /** The option of {@code levelName}; a level with no option of its own reads the rule as forest-3 does. */
+    /** The option of {@code levelName}; a level without one has to name its own before its jumps are counted. */
     public static JumpRules of(String levelName) {
         return switch (levelName) {
             case "forest-2" -> FOREST_2;
             case "forest-4" -> FOREST_4;
-            default -> FOREST_3;
+            case "forest-3" -> FOREST_3;
+            default -> throw new IllegalArgumentException(levelName + " has no JumpRules");
         };
     }
 
@@ -59,7 +60,7 @@ public record JumpRules(Set<String> floorTraps, Set<String> threats, String notG
             if (!notGround.equals(c.type) && c.x + c.width > bounds.x && c.x < bounds.x + bounds.width) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
         List<Rectangle> traps = RouteJumps.boxes(level.map().layer("SpawnPoints"), floorTraps, bounds.x, bounds.x + bounds.width);
         List<Rectangle> near = RouteJumps.boxes(level.map().layer("SpawnPoints"), threats, bounds.x, bounds.x + bounds.width);
-        int longest = chain == Chain.BESIDE_ANOTHER_THING ? JumpChains.longest(made.jumps(), solids, traps, near) : made.longestChain(solids, traps, near);
+        int longest = chain == Chain.BESIDE_THREAT_OR_OTHER_TRAP ? JumpChains.longest(made.jumps(), solids, traps, near) : made.longestChain(solids, traps, near);
         return new int[]{made.required(solids, traps), longest};
     }
 }

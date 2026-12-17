@@ -20,7 +20,7 @@ abstract class Forest4RouteHero extends RouteHero {
     Forest4RouteHero() { super("forest-4"); }
 
     /** Traces for tuning a route, all off. */
-    protected static final boolean TMPDBG2 = false, TMPDBG = false, DBG = false, GDBG = false, DBGPASS = false;
+    protected static final boolean TMPDBG2 = false, GDBG = false;
 
     protected static final float COLLECTION_LIMIT = 30f; // COLLECTION_LIMIT: the limit of RoomReplayTest for a trip that fetches an item
 
