@@ -11,7 +11,6 @@ import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.physics.ProjectileStep;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -96,22 +95,21 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     public static final float SPECKS_PER_SECOND = 40, SWELLS_PER_SECOND = 30;
 
     /** The death: the empty shell rolls over in a hop this high and long. */
-    private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
+    private static final float FLIP_LIFT = 3;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom of the upturned shell. */
     private static final float PIVOT_X = 12;
     /** The underside of the lying body from left to right: x from the pivot, height above its floor line (RemainsTest measures it). */
     private static final float[] CORNERS = {-6, 2, -5, 1, -3, 0, 2, 0, 4, 1, 5, 2};
     private static final float BODY_CENTRE_ABOVE_FLOOR = 6;
+    private static final Walker WALKER = new Walker(FRAME_WIDTH, FRAME_HEIGHT, 0, FRAME_WIDTH, "crawl");
 
     static final String NOTICE_SOUND = "snail_notice", WINDUP_SOUND = "snail_windup", WINDUP_LONG_SOUND = "snail_windup_long",
-        SPIT_SOUND = "snail_spit", SPLAT_SOUND = "snail_splat", DEATH_SOUND = "bounce";
+        SPIT_SOUND = "snail_spit", SPLAT_SOUND = "snail_splat";
 
     private final TextureRegion[] gobFrames;
-    private final float spawnX, spawnY;
     private final Rectangle boxScratch = new Rectangle(), lineScratch = new Rectangle(), gobScratch = new Rectangle();
     private boolean gone;
-    private float frameClock, lostClock, behindClock, reloadLeft, speckDue, swellDue, warningTotal;
-    private boolean crawlFrame;
+    private float lostClock, behindClock, reloadLeft, speckDue, swellDue;
 
     // The gob, one per snail (D106): plain fields, no allocation.
     private boolean gobActive, gobFalling, gobHitPending, gobRight;
@@ -120,23 +118,13 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     public Snail(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
         super(assets, game, "snail", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.SnailFx.SNAIL_CHIPS,
             SpriteSheets.MONSTER_SNAIL, FRAMES, SpriteSheets.MONSTER_SNAIL_BODY, CORNERS);
-        spawnX = x;
-        spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
         gobFrames = SpriteSheets.MONSTER_SNAIL.cells(assets, GOB_CELL, GOB_FRAMES, (int) GOB_DRAW);
-        rangeNeg = x - offNeg * TILE_SIZE;
-        rangePos = x + offPos * TILE_SIZE;
-        moveDirection = -1;
-        facingRight = false;
-        current = State.CRAWL;
+        calmAtSpawn(State.CRAWL);
     }
 
-    public float rangeNeg() { return rangeNeg; }
-    public float rangePos() { return rangePos; }
-    public State state() { return current; }
-    public float warningTotal() { return warningTotal; }
     /** Seconds of the wind-up left (0 outside it). */
-    public float warningRemaining() { return current == State.WINDUP ? Math.max(0, warningTotal - stateClock) : 0; }
+    public float warningRemaining() { return warningLeft(current == State.WINDUP); }
     /** Seconds of reload left (0 when it is ready to wind up again). */
     public float reloadLeft() { return reloadLeft; }
     public boolean gobActive() { return gobActive; }
@@ -153,17 +141,13 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     public void revisit(Player nextPlayer) {
         super.revisit(nextPlayer);
         // A snail left behind returns calm at its spawn, with no gob in the air (D3, D6).
-        position.set(spawnX, spawnY);
-        velocity.setZero();
-        moveDirection = -1;
-        facingRight = false;
         gobActive = gobHitPending = gone = false;
         reloadLeft = 0;
-        enter(State.CRAWL);
+        calmAtSpawn(State.CRAWL);
     }
 
     @Override protected void entered() {
-        frameClock = speckDue = swellDue = 0;
+        speckDue = swellDue = 0;
     }
 
     @Override
@@ -183,7 +167,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         switch (current) {
             case CRAWL -> crawl(dt);
             case PAUSE -> pause();
-            case NOTICE -> notice();
+            case NOTICE -> { if (noticeOver(NOTICE_SECONDS)) enter(State.WATCH); }
             case WATCH -> watch(dt);
             case WINDUP -> windup(dt);
             case SPIT -> { if (track(dt) && stateClock >= SPIT_SECONDS) enter(State.RELOAD); }
@@ -191,43 +175,26 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
             default -> { }
         }
         if (isRemoved()) return;
-        position.x += velocity.x * dt;
-        if (position.x < rangeNeg) position.x = rangeNeg;
-        else if (position.x > rangePos) position.x = rangePos;
-        checkHorizontalCollisions(ground);
-        applyGravity(dt);
-        checkVerticalCollisions(ground, dt);
+        walkInRange(dt);
     }
 
     private void crawl(float dt) {
         if (heroPresent() && sees()) { startNotice(); return; }
-        boolean atEnd = (moveDirection < 0 && position.x <= rangeNeg) || (moveDirection > 0 && position.x >= rangePos);
-        if (atEnd && rangePos > rangeNeg) { enter(State.PAUSE); return; }
-        facingRight = moveDirection > 0;
-        velocity.x = moveDirection * PATROL_SPEED;
-        frameClock += dt;
-        while (frameClock >= CRAWL_FRAME_SECONDS) { frameClock -= CRAWL_FRAME_SECONDS; crawlFrame = !crawlFrame; }
+        if (atRangeEnd() && rangePos > rangeNeg) { enter(State.PAUSE); return; }
+        walkOn(dt, PATROL_SPEED, CRAWL_FRAME_SECONDS);
     }
 
     /** At a range end: it stops, then turns round; it may still notice the hero ahead. */
     private void pause() {
         if (heroPresent() && sees()) { startNotice(); return; }
         if (stateClock < PAUSE_SECONDS) return;
-        moveDirection = -moveDirection;
-        facingRight = moveDirection > 0;
-        enter(State.CRAWL);
+        turnBack(State.CRAWL);
     }
 
     /** It sees the hero: the notice starts, with its own call (D100). */
     private void startNotice() {
-        enter(State.NOTICE);
         lostClock = behindClock = 0;   // awareness starts: the clocks of tracking run on through the spit and the reload
-        if (game.playSounds()) game.playSound(NOTICE_SOUND);
-    }
-
-    private void notice() {
-        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
-        if (stateClock >= NOTICE_TOTAL) enter(State.WATCH);
+        startNotice(State.NOTICE, NOTICE_SOUND);
     }
 
     /** Aware and ready: it follows the hero round and fires once the hero's body is in its line. */
@@ -268,8 +235,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     /** It commits: the shared warning, sampled once, its facing locked; the spit follows whatever the hero does. */
     private void commit() {
         enter(State.WINDUP);
-        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
-        if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
+        startWarning(TrapWarnings.DEFAULT_WARNING_SECONDS, WINDUP_SOUND, WINDUP_LONG_SOUND);
     }
 
     private void windup(float dt) {
@@ -416,7 +382,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         fx.snail.poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    @Override public boolean isRemains() { return current == State.DEAD && !gone && !isRemoved(); }
+    @Override public boolean isRemains() { return !gone && super.isRemains(); }
 
     /** The body is gone: at once, or, while its gob still flies, once the gob has ended (the gob flies on, D106). */
     @Override
@@ -425,35 +391,21 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         else removeFromParent();
     }
 
-    /** A fireball, a thrown stone or torch ({@code gotHit}) kills it in any state; a stomp kills it with the bounce; touch is harmless. */
-    @Override
-    public void collidedWithActor(boolean gotHit) {
-        if (isDefeated()) return;
-        if (gotHit) { die(); return; }
-        if (!stompedByPlayer()) return; // touch is harmless (D106)
-        player.velocity.y = -BOUNCE_HEIGHT;
-        die();
-    }
-
     /** Killed: it rolls onto its back and stays as the empty shell (D101). Killed winding up, its gob pops on its lips. */
-    private void die() {
+    @Override
+    protected void setDefeated() {
         if (current == State.WINDUP) {
             if (fx != null) fx.snail.splat(mouthX(), lineY(), facingRight ? -1 : 1, false);
             if (game.playSounds()) game.playSound(SPLAT_SOUND);
         }
-        enter(State.DEAD);
-        startBody();
-        if (game.playSounds()) game.playSound(DEATH_SOUND);
+        super.setDefeated();
     }
-
-    @Override
-    protected void setDefeated() { die(); }
 
     // ---- drawing -------------------------------------------------------------------------------------------------
 
     int frameIndex() {
         return switch (current) {
-            case CRAWL -> crawlFrame ? CRAWL2 : CRAWL1;
+            case CRAWL -> walkFrame ? CRAWL2 : CRAWL1;
             case PAUSE -> BLINK;
             case NOTICE -> NOTICE_FRAMES[noticeStep];
             case WATCH -> LOOK;
@@ -481,7 +433,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     }
 
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, PIVOT_X, FLIP_LIFT); }
 
     // ---- load-time checks (D106) -----------------------------------------------------------------------------------
 
@@ -494,18 +446,9 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
      */
     public static String problem(float x, float y, float w, float h, float offNeg, float offPos, List<Rectangle> floors,
                                  List<Rectangle> solids, Rectangle room, float cameraTop, Map<String, Rectangle> standing) {
-        if (!(w > 0) || !(h > 0)) return "needs positive bounds";
-        if (!Float.isFinite(offNeg) || !Float.isFinite(offPos) || offNeg < 0 || offPos < 0) return "needs finite, non-negative offNeg and offPos";
-        float floor = y + h, low = x - offNeg * TILE_SIZE, high = x + offPos * TILE_SIZE;
-        if (low < room.x || high + FRAME_WIDTH > room.x + room.width || floor - FRAME_HEIGHT < room.y || floor > room.y + room.height)
-            return "has its range leaving the room";
-        float covered = low;
-        List<Rectangle> spans = new ArrayList<>();
-        for (Rectangle f : floors) if (Math.abs(f.y - floor) < 1f) spans.add(f);
-        spans.sort((a, b) -> Float.compare(a.x, b.x));
-        for (Rectangle f : spans) if (f.x <= covered + 1f) covered = Math.max(covered, f.x + f.width);
-        if (covered < high + FRAME_WIDTH) return "must crawl on floor without gaps under its whole range";
-        float lineTop = floor - GOB_HEIGHT - GOB_CORE / 2f;
+        String ground = WALKER.problem(x, y, w, h, offNeg, offPos, floors, room);
+        if (ground != null) return ground;
+        float low = x - offNeg * TILE_SIZE, high = x + offPos * TILE_SIZE, lineTop = y + h - GOB_HEIGHT - GOB_CORE / 2f;
         if (lineTop < cameraTop) return "has its firing line above the camera's view of its room";
         float pivot = BODY_X + BODY_WIDTH / 2f;
         Rectangle box = new Rectangle(), path = new Rectangle();
@@ -552,10 +495,5 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
             }
         }
         return "its gob never reaches a floor";
-    }
-
-    private static String crosses(Rectangle path, Map<String, Rectangle> standing) {
-        for (Map.Entry<String, Rectangle> place : standing.entrySet()) if (path.overlaps(place.getValue())) return place.getKey();
-        return null;
     }
 }

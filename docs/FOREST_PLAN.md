@@ -87,7 +87,7 @@ blind runner (every room at most 11 passes of 100).
 | 12 | `forest-fork` (today) | challenge | all it has today | snail and stake (as today); a magpie over the lance root | its flat floor gets pits | 16.5 s (19.0) | combines magpie + lance root | **hard den** (today): a fireball, a coin; the Mushroom leaves |
 | 13 | `forest-chimes` (new) | combination | hive, trunk, Bat | the hollow lies under a hive; a swarm upright in the next | hollows, a bank | 13.4 s (18.5) | combines trunk + hive | |
 | 14 | `forest-wolfrun` (new) | combination | wolf, magpie, leading stone | the wolf makes him run, the magpie punishes it; a perch that crumbles | ledges | 13.2 s (16.2) | combines wolf + magpie | |
-| 15 | `forest-thicket` (new) | combination | bramble, hedgehog, lift | a hedgehog in the bramble's lane; a lift that stops under the arm | a ladder, a shelf | 11.7 s (18.1) | combines bramble + hedgehog | |
+| 15 | `forest-thicket` (new) | combination | bramble, hedgehog, lift | a hedgehog in the bramble's lane; a lift that stops under the arm | a ladder, a shelf | 11.3 s (17.9) | combines bramble + hedgehog | |
 | 16 | `forest-brow` (new) | challenge | magpie, trunk, hedgehog | a trunk under a magpie; a hedgehog in the only hollow | bumps and hollows | 17.2 s (17.2) | combines the level's three | |
 
 ## forest-4: 18 rooms, three knots each, then the healer and the boss

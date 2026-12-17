@@ -1216,6 +1216,18 @@ def hedgehog_problems(o, collisions, room, standing):
     return []
 
 
+def walking_mob_problems(o, collisions):
+    """Mirror of WalkingMob.problem (#977), for the red and the yellow mob: some floor under the feet where it starts."""
+    java = ENEMY_JAVA / 'WalkingMob.java'
+    left, top, width, height = (java_constant(java, n) for n in ('BODY_X', 'BODY_Y', 'BODY_WIDTH', 'BODY_HEIGHT'))
+    x, y, _, _ = box(o)
+    left, feet = x + left, y + top + height
+    for fx, fy, fw, _ in (box(b) for b in collisions if kind(b) != 'QuickSand'):   # RoomMap.floors: a one-way platform is a floor
+        if abs(fy - feet) < 1.0 and fx < left + width and fx + fw > left:
+            return []
+    return ['has no floor under its feet where it starts']
+
+
 def thorn_room(root, o):
     """The (x, y, w, h) of the room holding the object's centre, or the whole map, or None when the map has no size."""
     cx, cy = float(o.get('x', 0)) + float(o.get('width', 0)) / 2, float(o.get('y', 0)) + float(o.get('height', 0)) / 2
@@ -1322,6 +1334,8 @@ def check_map(path):
     for o in (o for o in spawn if kind(o) == 'MosquitoSwarm'):
         errors.extend(f"MosquitoSwarm {describe(o)} {e}" for e in
                       swarm_problems(o, collisions, spawn, thorn_room(root, o), standing_places(root, spawn, o), view_height()))
+    for o in (o for o in spawn if kind(o) in ('RedMob', 'YellowMob')):
+        errors.extend(f"{kind(o)} {describe(o)} {e}" for e in walking_mob_problems(o, collisions))
     for o in (o for o in spawn if kind(o) == 'Hedgehog'):
         errors.extend(f"Hedgehog {describe(o)} {e}" for e in
                       hedgehog_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o)))

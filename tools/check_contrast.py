@@ -2107,11 +2107,14 @@ BAT_FRAME = java_number(BAT_JAVA, 'FRAME_SIZE')
 BAT_FLOOR_IN_FRAME = java_number(BAT_JAVA, 'BODY_Y') + java_number(BAT_JAVA, 'BODY_HEIGHT')  # the lying body's floor line
 
 
+WALKING_MOB_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/WalkingMob.java'
 HITBOX = r'\bhitbox = Hitbox\.rect\((\d+), (\d+), (\d+), (\d+)\)'
 
 
 def hitbox_of(kind):
     """(x, y, width, height) of a monster's live body box, read from its Java source."""
+    if kind in ('RedMob', 'YellowMob'):  # one body for both mobs, by its named numbers
+        return tuple(int(java_number(WALKING_MOB_JAVA, name)) for name in ('BODY_X', 'BODY_Y', 'BODY_WIDTH', 'BODY_HEIGHT'))
     text = (ROOT / f'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/{kind}.java').read_text(encoding='utf-8')
     return tuple(int(v) for v in re.search(HITBOX, text).groups())
 

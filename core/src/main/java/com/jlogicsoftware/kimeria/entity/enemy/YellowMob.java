@@ -22,9 +22,6 @@ public class YellowMob extends WalkingMob<YellowMob.State> {
                       float offNeg, float offPos) {
         super(assets, game, "yellow_mob", x, y, w, h, offNeg, offPos, State.class, State.HIT, BODY, CHIPS,
             State.IDLE, State.RUN, State.WALK, State.NOTICE, STEP_TIME, NOTICE_SOUND);
-        // Every live frame is drawn within x 7..25, y 5..32 (yellow-mob.grid); the hitbox is a pixel larger on each open side (D10).
-        hitbox = Hitbox.rect(6, 4, 20, 28);
-        hurtbox = Hitbox.rect(10, 6, 14, 26); // what kills on touch stays inside the art
     }
 
     @Override

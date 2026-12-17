@@ -124,11 +124,10 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     static final String NOTICE_SOUND = "flying_beetle_notice", WINDUP_SOUND = "flying_beetle_windup",
         WINDUP_LONG_SOUND = "flying_beetle_windup_long", DIVE_SOUND = "flying_beetle_dive";
 
-    private final float spawnX, spawnY;
     /** What its line crosses and it flies over (D146); set once at load, empty on a clear line. */
     private Rectangle[] climbed = NOTHING;
     private final Rectangle nearScratch = new Rectangle(), probeScratch = new Rectangle();
-    private float beatClock, outOfBand, blinkClock, speckDue, lineDue, warningTotal;
+    private float beatClock, outOfBand, blinkClock, speckDue, lineDue;
     /** The dive reached the locked spot (nothing stopped it): its burst is cut at the drawn surface, whatever happens to it. */
     private boolean brightFrame, burstDue, arrived;
     private int beat;
@@ -138,14 +137,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     public FlyingBeetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
         super(assets, game, "flying-beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS,
             SpriteSheets.MONSTER_FLYING_BEETLE, FRAMES, SpriteSheets.MONSTER_FLYING_BEETLE_BODY, CORNERS);
-        spawnX = x;
-        spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
-        rangeNeg = x - offNeg * TILE_SIZE;
-        rangePos = x + offPos * TILE_SIZE;
-        moveDirection = -1;
-        facingRight = false;
-        current = State.PATROL;
+        calmAtSpawn(State.PATROL);
     }
 
     /** The boss's summon this one belongs to (#713, D175), and how far beside the hero it hovers; null for a placed beetle. */
@@ -186,7 +179,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     void vanish() {
         if (!isLiveSummon()) return;
         poof();
-        if (game.playSounds()) game.playSound(Beetle.DEATH_SOUND);
+        if (game.playSounds()) game.playSound(DEATH_SOUND);
         pendingRemoval = true;
         removeFromParent();
     }
@@ -216,9 +209,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         beatWings(dt, CHASE_BEAT_SECONDS);
         flyToHover(dt, ARRIVE_SPEED);
         if (Math.abs(hoverX - position.x) > ARRIVED_WITHIN || Math.abs(hoverY - position.y) > ARRIVED_WITHIN) return;
-        facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
-        enter(State.NOTICE);
-        if (game.playSounds()) game.playSound(NOTICE_SOUND);
+        faceHero();
+        startNotice(State.NOTICE, NOTICE_SOUND);
     }
 
     /** Picks what it will fly over out of the room's static solids and one-way platforms, and takes its place on that route. */
@@ -263,19 +255,14 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         return found.toArray(NOTHING);
     }
 
-    /** Left and right ends of the flight line {@code position.x} stays in outside a dive, for the load checks and tests. */
-    public float rangeNeg() { return rangeNeg; }
-    public float rangePos() { return rangePos; }
     /** Seconds of the wind-up left (0 outside it). */
-    public float warningRemaining() { return current == State.WINDUP ? Math.max(0, warningTotal - stateClock) : 0; }
-    public float warningTotal() { return warningTotal; }
+    public float warningRemaining() { return warningLeft(current == State.WINDUP); }
     /** Winding up or diving: nothing the hero does changes where it bursts, and a stomp bounces him off. */
     public boolean isCommitted() { return current == State.WINDUP || current == State.DIVE; }
     /** The locked burst point of the dive: the middle of the body there, and the surface under it. */
     public float targetX() { return diveToX; }
     public float targetY() { return diveToY; }
     public float targetSurface() { return diveSurface; }
-    public State state() { return current; }
 
     /** The middle of the body. */
     public float centreY() { return position.y + hitbox.offsetY + hitbox.height * HALF; }
@@ -322,12 +309,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     public void revisit(Player nextPlayer) {
         super.revisit(nextPlayer);
         // Left behind, it returns calm to its line (D6): surviving enemies take their authored state.
-        position.set(spawnX, spawnY);
-        velocity.setZero();
-        moveDirection = -1;
-        facingRight = false;
+        calmAtSpawn(State.PATROL);
         followRoute();
-        enter(State.PATROL);
     }
 
     @Override protected void entered() {
@@ -343,7 +326,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         switch (current) {
             case ARRIVE -> flyIn(dt);
             case PATROL -> patrol(dt);
-            case NOTICE -> notice();
+            case NOTICE -> { if (noticeOver(NOTICE_SECONDS)) enter(State.CHASE); }
             case CHASE -> chase(dt);
             case WINDUP -> windup(dt);
             case DIVE -> dive();
@@ -353,9 +336,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
 
     private void patrol(float dt) {
         if (heroPresent() && hears()) {
-            facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
-            enter(State.NOTICE);
-            if (game.playSounds()) game.playSound(NOTICE_SOUND);
+            faceHero();
+            startNotice(State.NOTICE, NOTICE_SOUND);
             return;
         }
         if (position.x <= rangeNeg) moveDirection = 1;
@@ -367,16 +349,11 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         beatWings(dt, PATROL_BEAT_SECONDS);
     }
 
-    private void notice() {
-        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
-        if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
-    }
-
     /** A summoned one hears the hero anywhere in the arena and never loses interest; after his death it only hovers. */
     private void hunt(float dt) {
         beatWings(dt, CHASE_BEAT_SECONDS);
         if (!heroPresent() || !player.canFight()) return;
-        facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
+        faceHero();
         if (tryCommit()) return;
         aimHover();
         flyToHover(dt, CHASE_SPEED);
@@ -385,7 +362,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private void chase(float dt) {
         if (summon != null) { hunt(dt); return; }
         if (!heroPresent() || lostHero(dt)) { enter(State.PATROL); return; }
-        facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
+        faceHero();
         if (tryCommit()) return;
         beatWings(dt, CHASE_BEAT_SECONDS);
         // Towards the point of its line over the hero's middle, never past it and never off the line.
@@ -442,8 +419,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         enter(State.WINDUP);
         diveFromX = cx; diveFromY = cy; diveToX = heroX; diveToY = endY; diveSurface = surface;
         if (Math.abs(heroX - cx) >= 1) facingRight = heroX > cx;
-        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
-        if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
+        startWarning(TrapWarnings.DEFAULT_WARNING_SECONDS, WINDUP_SOUND, WINDUP_LONG_SOUND);
         return true;
     }
 
@@ -517,7 +493,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     @Override
     public void collidedWithActor(boolean gotHit) {
         if (isDefeated()) return;
-        if (gotHit) { die(); return; }
+        if (gotHit) { setDefeated(); return; }
         if (!stompedByPlayer()) return; // touch is harmless
         if (isCommitted()) player.velocity.y = -BOUNCE_HEIGHT; // the hero bounces off, no kill
         else burst(true); // landing on it is melee too: the hero on it is always caught (D145, D148)
@@ -531,17 +507,13 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     protected void strike() { burst(true); }
 
     /** Killed quietly: it turns over and falls, to lie as a body (D101); the poof follows a moment later ({@link #POOF_DELAY}). */
-    private void die() {
+    @Override
+    protected void setDefeated() {
         if (summon != null) summon.quietFromNow();
         clearSides();
-        enter(State.DEAD);
-        startBody();
+        super.setDefeated();
         setOnGround(false);
-        if (game.playSounds()) game.playSound(Beetle.DEATH_SOUND);
     }
-
-    @Override
-    protected void setDefeated() { die(); }
 
     /**
      * The dive's line is thin, so a diving body can overlap a wall or a ledge beside its middle. Killed there, it is moved off
@@ -574,8 +546,6 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         float surface = ground.surfaceUnder(cx, cy, room.y + room.height);
         fx.beetle.poof(cx, cy, Float.isNaN(surface) ? cy + PIT_CHIP_FALL : surface);
     }
-
-    @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
 
     /** The frame index drawn now. */
     int frameIndex() {
@@ -617,7 +587,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
      * batch colour put back are {@link BodyEnemy#renderBody}'s. Nothing allocates.
      */
     @Override
-    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, PIVOT_X, 0); }
 
     /**
      * The load checks (D145, D146), on the 40x32 monster whatever the object's size, all along its route: its range inside the
@@ -630,8 +600,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     public static String problem(float x, float y, float w, float h, float offNeg, float offPos, List<Rectangle> floors,
                                  List<Rectangle> movers, List<Rectangle> blockers, Rectangle room, float cameraTop,
                                  Map<String, Rectangle> standing) {
-        if (!(w > 0) || !(h > 0)) return "needs positive bounds";
-        if (!Float.isFinite(offNeg) || !Float.isFinite(offPos) || offNeg < 0 || offPos < 0) return "needs finite, non-negative offNeg and offPos";
+        String range = rangeProblem(w, h, offNeg, offPos);
+        if (range != null) return range;
         float left = x - offNeg * TILE_SIZE, right = x + offPos * TILE_SIZE;
         if (left < room.x || right + FRAME_WIDTH > room.x + room.width) return "has its range leaving the room";
         Rectangle[] climbed = climbed(floors, x, y, left, right);
@@ -665,8 +635,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
             float at = Math.min(right, left + step), middleY = routeBottom(at, line, climbed) - BODY_HEIGHT * HALF;
             inFlight.set(at + middle - half, middleY - BeetleFx.BLAST_AIR_HALF_HEIGHT, BeetleFx.BLAST_WIDTH,
                 BeetleFx.BLAST_AIR_HALF_HEIGHT * SIDES);
-            for (Map.Entry<String, Rectangle> place : standing.entrySet())
-                if (inFlight.overlaps(place.getValue())) return "can burst over the room " + place.getKey();
+            String place = crosses(inFlight, standing);
+            if (place != null) return "can burst over the room " + place;
         }
         return diveProblem(left + middle, right + middle, line, climbed, floors, movers, standing);
     }
@@ -710,8 +680,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
                         float top = cy - BeetleFx.BLAST_AIR_HALF_HEIGHT;
                         box.set(cx - BeetleFx.BLAST_WIDTH * HALF, top, BeetleFx.BLAST_WIDTH,
                             Math.min(cy + BeetleFx.BLAST_AIR_HALF_HEIGHT, surface) - top);
-                        for (Map.Entry<String, Rectangle> place : standing.entrySet())
-                            if (box.overlaps(place.getValue())) return "can dive on the room " + place.getKey();
+                        String place = crosses(box, standing);
+                        if (place != null) return "can dive on the room " + place;
                     }
                 }
             }
