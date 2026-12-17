@@ -9,7 +9,9 @@ Checks that the shared skills and the Claude pointers stay one consistent set:
   S4 every Claude pointer names an existing shared skill, has the same name and description, links to it and stays
      thin (at most POINTER_MAX_LINES lines);
   S5 a shared skill is never itself a pointer (the import would have overwritten it);
-  S6 everything under `.agents/skills` and `.claude/skills` is English: no Cyrillic (AGENTS.md).
+  S6 everything under `.agents/skills`, `.claude/skills` and `.claude/agents` is English: no Cyrillic (AGENTS.md);
+  S7 every Claude agent `.claude/agents/<name>.md` (D298) has that name and a description, a rule in
+     `.claude/agent-rules.json` and a mention in AGENTS.md, every rule names an agent, and the shared skills it links exist.
 """
 import argparse
 import json
@@ -19,6 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHARED, CLAUDE, INDEX = '.agents/skills', '.claude/skills', '.agents/skills/README.md'
+AGENTS, AGENT_RULES = '.claude/agents', '.claude/agent-rules.json'
+AGENT_FIELDS = re.compile(r'\A---\nname: *(?P<name>\S+) *\ndescription: *(?P<description>.+?) *\n(?:\w+: .*\n)+---\n')
 POINTER_MAX_LINES = 15
 FRONTMATTER = re.compile(r'\A---\nname: *(?P<name>.+?) *\ndescription: *(?P<description>.+?) *\n---\n', re.DOTALL)
 # Wording of a pointer, never of a real procedure: the Claude form below and the Codex copy the import writes.
@@ -73,10 +77,34 @@ def check(root):
                 issues.append(f'{where}: does not link .agents/skills/{folder.name}/SKILL.md')
             if text.count('\n') > POINTER_MAX_LINES:
                 issues.append(f'{where}: a pointer stays thin (at most {POINTER_MAX_LINES} lines); move the content to the shared skill')
-    for base in (shared_dir, claude_dir):
+    issues += check_agents(root)
+    for base in (shared_dir, claude_dir, root / AGENTS):
         for file in sorted(base.rglob('*')) if base.is_dir() else ():
             if file.is_file() and file.suffix in ('.md', '.yaml', '.yml') and CYRILLIC.search(file.read_text(encoding='utf-8')):
                 issues.append(f'{file.relative_to(root).as_posix()}: not English (AGENTS.md)')
+    return issues
+
+
+def check_agents(root):
+    """S7: an agent nobody starts is no agent, and a rule for a missing one would block every pull request."""
+    issues, rules = [], set()
+    files = {p.stem: p for p in sorted((root / AGENTS).glob('*.md'))}
+    if (root / AGENT_RULES).is_file():
+        rules = {r.get('agent') for r in json.loads((root / AGENT_RULES).read_text(encoding='utf-8'))['rules']}
+    told = (root / 'AGENTS.md').read_text(encoding='utf-8') if (root / 'AGENTS.md').is_file() else ''
+    for stem, path in files.items():
+        where, text = f'{AGENTS}/{stem}.md', path.read_text(encoding='utf-8')
+        match = AGENT_FIELDS.match(text)
+        if not match or match['name'] != stem:
+            issues.append(f'{where}: frontmatter needs name "{stem}", a one-line description and its other fields')
+        if stem not in rules:
+            issues.append(f'{where}: no rule in {AGENT_RULES}, so nothing would ever start it')
+        if f'`{stem}`' not in told:
+            issues.append(f'{where}: no moment in AGENTS.md ("The agents run themselves")')
+        for skill in sorted(set(re.findall(r'\.agents/skills/([\w-]+)/SKILL\.md', text))):
+            if not (root / SHARED / skill / 'SKILL.md').is_file():
+                issues.append(f'{where}: links {SHARED}/{skill}/SKILL.md, which does not exist')
+    issues += [f'{AGENT_RULES}: a rule names {name!r}, and there is no such agent' for name in sorted(rules - set(files), key=str)]
     return issues
 
 

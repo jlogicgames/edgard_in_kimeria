@@ -1,0 +1,51 @@
+---
+name: kimeria-playtest
+description: How an agent looks at Edgard in Kimeria in the running web build - build and serve it, start at a given level or room, send keys, step the game clock, take frames at desktop and phone size, and the pitfalls that gave false reports. Use before checking a change in the running game, taking screenshots of a room, menu or effect, or replaying a route in the browser.
+---
+
+# Looking at the running game
+
+Project-owned. Each recipe worked on the date given; when one fails, correct it here in the same change.
+
+## Build and serve
+
+- `./gradlew buildWeb` (some minutes: run it in the background), then serve a **copy** of `web/build/dist/js/release/webapp` from
+  the scratchpad with `python3 -m http.server <port> --bind 127.0.0.1`. Every edit below goes into that copy, never into `assets/`.
+- Not `runWeb`: look at the release build, the one that ships.
+- No free port: Playwright's `page.route('http://kimeria.test/**')` with `route.fulfill({path})` serves the folder without a server.
+- Headless Playwright: about 6 s to the menu, click Play, then Continue, about 14 s to the room. Playwright MCP
+  leaves a `.playwright-mcp` folder in the **main** checkout, also when you work in a worktree: delete it there.
+
+## Start at a level or a room
+
+- Level: `localStorage` `pref:app:edgard-in-kimeria:next-leveli` = the level's index (0 is `forest-0`) and
+  `pref:app:edgard-in-kimeria:level-orderi` = `Settings.LEVEL_ORDER` (3 since D286; a save with another number is dropped). Set them with
+  `page.evaluate`, reload (the game reads them at its start), then Play, Continue.
+- Room: in the served copy put its `room <name>` line first in `assets/tiles/<level>.level` (D286), and start that level. The line at the bottom
+  of the HUD names the level and the room: it proves where you are (both recipes 2026-12-17).
+- A level that stays on "Loading..." was rejected by a load check: the reason is one line in the browser console.
+
+## Keys and time
+
+- Keys of the right-handed set: A and D move, J jump, K sword, L fireball. A synthetic `KeyboardEvent` needs `keyCode` forced with
+  `Object.defineProperty`; Playwright's `keyboard.down` and `up` need nothing.
+- A tool call takes 0.5 to 1 s, so exact jumps need a stepped clock: `page.clock.install()` before `goto`, `pauseAt`, then
+  `runFor(16)` per game frame (2026-11-28). Key frames dumped from a headless route test replay a whole route that way.
+- Without Playwright's clock override `Date.prototype.getTime` (the build reads it) and advance it 1000/60 ms a frame.
+- One frame of play is clamped to 0.05 s (D160), and a hidden tab pauses the level: check that the game is not paused.
+
+## Frames
+
+- `browser_take_screenshot` writes only inside the checkout. To save in the scratchpad use `browser_run_code_unsafe` with
+  `page.screenshot({path})`.
+- Sizes to look at: 1280x720, phone landscape 844x390, and 390x844 with `hasTouch` and `deviceScaleFactor` 3.
+- The hidden built-in browser pane gives black screenshots and slows animation frames: prefer Playwright.
+- Look at the frame itself. A file that exists proves nothing.
+
+## What misled earlier checks
+
+- Page errors collected up to `context.close()` include errors that closing throws: read the log before closing.
+- Playwright turns the back and forward cache off: pass `ignoreDefaultArgs: ['--disable-back-forward-cache']` to test Back.
+- macOS has no `timeout`: `perl -e "alarm 100; exec @ARGV" <command>`.
+- A room started out of its order can differ at its entrance and exit from the same room in play: say so with the frame.
+- Sound, feel and difficulty cannot be judged this way. They stay with a person.

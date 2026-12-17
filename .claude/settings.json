@@ -1,5 +1,29 @@
 {
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/tools/agent_guard.py\" ] || python3 \"$CLAUDE_PROJECT_DIR/tools/agent_guard.py\"",
+            "timeout": 60,
+            "statusMessage": "Checking which agents the change needs"
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task|SendMessage",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/tools/agent_guard.py\" ] || python3 \"$CLAUDE_PROJECT_DIR/tools/agent_guard.py\"",
+            "timeout": 60,
+            "statusMessage": "Checking which agents the change needs"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
@@ -27,6 +51,53 @@
             "command": "python3 \"$(git rev-parse --show-toplevel)/tools/check_style_hook.py\" --hook",
             "timeout": 120,
             "statusMessage": "Checking the style-system gates"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/tools/agent_guard.py\" ] || python3 \"$CLAUDE_PROJECT_DIR/tools/agent_guard.py\"",
+            "timeout": 60,
+            "statusMessage": "Checking which agents the change needs"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/tools/finish_guard.py\" ] || python3 \"$CLAUDE_PROJECT_DIR/tools/finish_guard.py\"",
+            "timeout": 45,
+            "statusMessage": "Checking for a pull request to finish"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/tools/finish_guard.py\" ] || python3 \"$CLAUDE_PROJECT_DIR/tools/finish_guard.py\"",
+            "timeout": 45,
+            "statusMessage": "Checking for a pull request to finish"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/tools/finish_guard.py\" ] || python3 \"$CLAUDE_PROJECT_DIR/tools/finish_guard.py\"",
+            "timeout": 45,
+            "statusMessage": "Checking for a pull request to finish"
           }
         ]
       }
@@ -57,6 +128,16 @@
             "command": "python3 \"$(git rev-parse --show-toplevel)/tools/check_style_hook.py\" --hook",
             "timeout": 120,
             "statusMessage": "Checking the style-system gates"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/tools/finish_guard.py\" ] || python3 \"$CLAUDE_PROJECT_DIR/tools/finish_guard.py\"",
+            "timeout": 45,
+            "statusMessage": "Checking for a pull request to finish"
           }
         ]
       }

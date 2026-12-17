@@ -41,6 +41,15 @@ in `docs/`, and [docs/STYLE_SYSTEM.md](../../docs/STYLE_SYSTEM.md) says how the 
 | --- | --- | --- |
 | [kimeria-issue](kimeria-issue/SKILL.md) | Writing, filing, updating, ticking and closing a GitHub issue in the project's format | [AGENTS.md](../../AGENTS.md) ("Gaps written into docs must be tracked") |
 | [kimeria-feedback-triage](kimeria-feedback-triage/SKILL.md) | A round of playtest or reviewer feedback: analysis, the author's decisions, issues, the playtest record, ticking boxes that waited for players | D66, [PLAYTEST_1.md](../../docs/PLAYTEST_1.md) |
+| [kimeria-playtest](kimeria-playtest/SKILL.md) | Looking at the running web build: start at a room, step the clock, take frames | D298 |
+| [kimeria-finish](kimeria-finish/SKILL.md) | Merge a PR, update main, clean up, archive: one question, one yes | D298, [AGENTS.md](../../AGENTS.md) ("The agents run themselves") |
+
+## Claude Code agents
+
+`.claude/agents/<name>.md` are subagents of Claude Code only. They hold a role and an order of work and link the skills here,
+so no rule is written twice. `.claude/agent-rules.json` says which changed files call for which agent, and
+`tools/agent_guard.py` starts or offers them ([AGENTS.md](../../AGENTS.md), "The agents run themselves"). A new agent gets a
+rule there and a row in that table, or `check_skills.py` fails.
 
 ## Vendored libGDX skills
 
