@@ -2479,7 +2479,8 @@ def standing_problem(body, room, solids, floors, doors):
 
 def check_standing_places(groups):
     """#1010: where the game puts the hero (RoomStart, DecoyStart) his body lies in the room, in no solid and no door, with his feet on the top of a block or a
-    one-way platform; in a door (RoomExit, ReturnPortal) he can stand on some floor. Mirrors StandingPlacesTest."""
+    one-way platform; in a door (RoomExit, ReturnPortal) he can stand on some floor. A lift or a falling platform is no floor here: on a return the room is as he
+    left it, the lift moved, the platform gone. Mirrors StandingPlacesTest."""
     markers = groups.get('Rooms', [])
     owner = next((m for m in markers if kind(m) in ROOM_KINDS), None)
     if owner is None:

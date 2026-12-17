@@ -24,13 +24,13 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * A room depends on no other room (D286). Every room and every cave of the Forest is loaded with no other room's map on the disk, bare rooms standing
+ * A room depends on no other room (D286). Every room and every cave is loaded with no other room's map on the disk, bare rooms standing
  * where its level has others, and a few seeded runs must equal the same runs in the real level to the last bit ({@link RoomTraces}). The one thing a room may
  * name is the cave of its decoy portal, and that is a bare one here too.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class RoomAloneTest {
-    private static final String FOLDER = "tiles/forest/", MAP = ".tmx", BEFORE = "bare-before", AFTER = "bare-after";
+    private static final String MAP = ".tmx", BEFORE = "bare-before", AFTER = "bare-after";
     /** Four blind runs and two armed ones. */
     private static final int[] SAMPLE = {0, 1, 2, 3, RoomTraces.BLIND, RoomTraces.BLIND + 1};
 
@@ -40,29 +40,33 @@ class RoomAloneTest {
     @BeforeAll void setUp() { harness.setUp(); }
     @AfterAll void tearDown() { harness.restoreGlobals(); }
 
+    /** Where the maps of a level lie: its name without the number, as {@link LevelPlan} looks for them. */
+    private static String folder(String level) { return "tiles/" + level.replaceFirst("-\\d+$", "") + "/"; }
+
     /** The game's files with one map of a room; the bare rooms and the list that names them are the only others. */
     private static final class Alone extends FilesOver {
-        private final String shown;
+        private final String folder, shown;
         private final Map<String, String> bare = new HashMap<>();
 
         Alone(Files base, Room room, RoomLayout layout) {
             super(base);
-            shown = FOLDER + room.name() + MAP;
+            folder = folder(room.map());
+            shown = folder + room.name() + MAP;
             String routeName = room.cave() ? room.longRoom() : room.name();
             List<String> route = layout.rooms.subList(0, layout.linearCount).stream().map(RoomLayout.Room::id).toList();
             int at = route.indexOf(routeName);
             String properties = base.internal("tiles/" + room.map() + ".level").readString("UTF-8").lines().filter(line -> line.startsWith("property")).collect(Collectors.joining("\n"));
             bare.put("tiles/" + room.map() + ".level", properties + (at > 0 ? "\nroom " + BEFORE : "") + "\nroom " + routeName + (at < route.size() - 1 ? "\nroom " + AFTER : ""));
-            bare.put(FOLDER + BEFORE + MAP, bareRoom("Room", BEFORE, ""));
-            bare.put(FOLDER + AFTER + MAP, bareRoom("Room", AFTER, ""));
-            if (room.cave()) bare.put(FOLDER + room.longRoom() + MAP, bareRoom("Room", room.longRoom(), marker(5, room.side(), "DecoyPortal", 320, 32, 48) + marker(6, room.side(), "DecoyStart", 240, 0, 0)));
-            else if (layout.decoyIn(at) != null) bare.put(FOLDER + layout.decoyIn(at).side() + MAP, bareRoom("SideRoom", layout.decoyIn(at).side(), marker(5, layout.decoyIn(at).side(), "ReturnPortal", 320, 32, 48)));
+            bare.put(folder + BEFORE + MAP, bareRoom("Room", BEFORE, ""));
+            bare.put(folder + AFTER + MAP, bareRoom("Room", AFTER, ""));
+            if (room.cave()) bare.put(folder + room.longRoom() + MAP, bareRoom("Room", room.longRoom(), marker(5, room.side(), "DecoyPortal", 320, 32, 48) + marker(6, room.side(), "DecoyStart", 240, 0, 0)));
+            else if (layout.decoyIn(at) != null) bare.put(folder + layout.decoyIn(at).side() + MAP, bareRoom("SideRoom", layout.decoyIn(at).side(), marker(5, layout.decoyIn(at).side(), "ReturnPortal", 320, 32, 48)));
         }
 
         @Override public FileHandle internal(String path) {
             if (bare.containsKey(path)) return text(path, bare.get(path));
             boolean level = path.startsWith("tiles/") && (path.endsWith(MAP) || path.endsWith(".level"));
-            if (level && !path.equals(shown) && !path.equals(FOLDER + "backdrop" + MAP)) return base.internal("no-such-file/" + path);
+            if (level && !path.equals(shown) && !path.equals(folder + "backdrop" + MAP)) return base.internal("no-such-file/" + path);
             return base.internal(path);
         }
 
@@ -95,7 +99,7 @@ class RoomAloneTest {
     /** A map that no list and no portal names would never be played, and nothing on the web could tell: there is no folder to look into. */
     @Test void everyRoomMapIsInExactlyOneLevel() throws IOException {
         List<String> maps;
-        try (Stream<Path> files = java.nio.file.Files.list(Path.of("../assets", FOLDER))) {
+        try (Stream<Path> files = java.nio.file.Files.walk(Path.of("../assets/tiles"), 2)) {
             maps = files.map(file -> file.getFileName().toString()).filter(name -> name.endsWith(MAP) && !name.equals("backdrop" + MAP)).map(name -> name.substring(0, name.length() - MAP.length())).sorted().toList();
         }
         assertEquals(maps, traces.rooms().stream().map(Room::name).sorted().toList());
@@ -108,7 +112,7 @@ class RoomAloneTest {
         RoomLayout layout = LevelPlan.load(harness.assets(), first.map()).layout;
         Gdx.files = new Alone(real, first, layout);
         try {
-            assertFalse(Gdx.files.internal(FOLDER + layout.rooms.get(1).id() + MAP).exists());
+            assertFalse(Gdx.files.internal(folder(first.map()) + layout.rooms.get(1).id() + MAP).exists());
             assertThrows(IllegalArgumentException.class, () -> LevelPlan.load(harness.assets(), "forest-4"));
         } finally { Gdx.files = real; }
     }

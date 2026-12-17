@@ -88,6 +88,8 @@ class TrapCuesTest {
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
     private final Rectangle view = new Rectangle();
+    /** What the level is given: {@link #view}, or null while the camera has shown nothing. */
+    private Rectangle seen = view;
 
     @BeforeEach void setUp() { h.setUp(); h.playSounds = true; }
     @AfterEach void tearDown() { h.restoreGlobals(); }
@@ -122,7 +124,7 @@ class TrapCuesTest {
     /** Every room and cave of every level, with the traps of it. */
     private void everyTrap(java.util.function.BiConsumer<Level, Entity> test) {
         for (String name : KimeriaGame.levelNames()) {
-            Level level = h.roomOf(name, 0, () -> view);
+            Level level = h.roomOf(name, 0, () -> seen);
             for (int room = 0; room < level.roomCount(); room++) {
                 level.memory.room = room;
                 level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
@@ -165,8 +167,15 @@ class TrapCuesTest {
                 Rectangle box = extent(trap);
                 view.set(box.x + FAR, box.y, VIEW_W, VIEW_H);
                 assertEquals(cue.everywhere ? List.of(cue.heard) : List.of(), act(level, cue, trap), where + " far off");
-                view.set(0, 0, 0, 0);
+                float[][] empty = {{0, 0}, {VIEW_W, 0}, {0, VIEW_H}}; // right over the trap, where an empty rect still overlaps its box
+                for (float[] size : empty) {
+                    view.set(box.x + (box.width - size[0]) / 2, box.y + (box.height - size[1]) / 2, size[0], size[1]);
+                    assertTrue(view.overlaps(box), where + ": the empty view lies over it");
+                    assertEquals(cue.everywhere ? List.of(cue.heard) : List.of(), act(level, cue, trap), where + " in an empty view");
+                }
+                seen = null;
                 assertEquals(cue.everywhere ? List.of(cue.heard) : List.of(), act(level, cue, trap), where + " without a view");
+                seen = view;
                 if (cue.everywhere) continue;
                 float[][] beside = {{box.x - VIEW_W, box.y, 1, 0}, {box.x + box.width, box.y, -1, 0}, {box.x, box.y - VIEW_H, 0, 1}, {box.x, box.y + box.height, 0, -1}};
                 for (float[] at : beside) {

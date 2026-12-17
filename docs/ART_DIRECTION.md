@@ -90,7 +90,7 @@ Unrelated single-frame world objects keep their own assets. HUD illustrations us
 separate textures and filtering from world sprites; their selected detailed masters,
 including the fireball, live under `art/hud/`.
 
-The lever-driven wall (an `Actionable` Wall with `movement=vertical`: forest-0 x 2464, forest-1 x 480) is a wooden gate,
+The lever-driven wall (an `Actionable` Wall with `movement=vertical`: `forest-0-wall` room x 784, `forest-1-escalators` room x 480) is a wooden gate,
 `assets/images/objects/wall-gate.png`, one 48×96 world-sprite frame drawn at the Wall's rect, which follows the collision
 object as it rises. Its source is the hand-typed grid `art/objects/wall-gate.grid`, exported exactly by
 `tools/export_object_sprites.py` (`export_gate_wall`, then the moon rim: `RIM_OBJECTS`). A mechanism, so the active
@@ -341,7 +341,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   floor and of anything that falls, 64 px between mushrooms and fungi (and the healer's mushroom) and between sticks and root
   traps, never over a trunk or bush and never in the column beside a bare tile tree (a cave side room has its own clearance and pattern, "Cave side rooms" below). About one piece per 70 px of floor. Measured over every camera: outline at most 0.195, body
   0.083 to 0.198.
-  Places the contrast gate measured out of the decor tier in forest-4 are left empty (`OUT_OF_TIER` in the former `tools/foreground_forest_4.py`, [D281](DECISIONS.md); since #977 PR 7d these places are simply empty in the room maps' `floor-decor` layers); the limits are unchanged.
+  The installer (`tools/parallax_game.py --floor ROOM`) measures each piece as the contrast gate does; where one would leave the decor tier it tries the next piece of the pattern, and leaves the place empty when none fits ([D281](DECISIONS.md)).
 - **Shared sky objects (author, 2026-11-19).** One moon and one set of clouds serve every world (Forest, Swamp, Steppe, Castle); in the
   Castle they are seen through the windows. The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
   at the same screen position in every room. The clouds drift continuously over time at a constant speed per cloud layer, independent of
@@ -353,7 +353,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   before; every standing foreground piece rose with them. The y positions in the colour and value tables of this section are the
   layers' art rows and measurements from before the raise: `far`, `grove` and `mid` are now drawn 16 px higher.
 - **Sketch files.** `art/parallax/forest/*.grid` and `art/parallax/shared/*.grid` (one char per pixel, colours `RRGGBB` or `RRGGBBAA`)
-  are the drawing; soft edges are drawn there as flat colours with alpha, the exporter applies no filter; `tools/parallax_sprites.py` exports the sheets and `.tsx` files; `tools/parallax_game.py` installs them into the game (assets and forest-1's layers); `tools/parallax_mock.py` builds
+  are the drawing; soft edges are drawn there as flat colours with alpha, the exporter applies no filter; `tools/parallax_sprites.py` exports the sheets and `.tsx` files; `tools/parallax_game.py` installs them into the game (`assets/` and the drawn layers of every room map); `tools/parallax_mock.py` builds
   `mock.tmx` over the first room of forest-1, renders previews at cameras 0, 320 and 640 and checks the
   foreground (section 3); `--room calm` does the same for the calm room (`mock-calm.tmx`, terrain sketch, `preview-calm-{a,b,c}.png`
   at cameras 0, 80 and 160 and 2x copies), and `--check` checks both mocks. `--room calm` also writes `preview-calm-walk.gif` (start to exit at
@@ -365,17 +365,18 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   resolved to regions) and never reaches `backgroundGrid` or collision. Several tilesets per map work (sheets and collections of images).
   `<imagelayer>` and `repeatx` stay unread: the layers are tile layers, as wide as their factor needs. `world/ParallaxRenderer` draws the
   scenery in `Level.render` before `renderBackground` and the room's foreground after `fairy.renderFront`; the HUD stays its own later pass
-  ([DEVELOPMENT.md](DEVELOPMENT.md#scenery-layers-and-the-foreground-parallax-236), D108). `python3 tools/parallax_game.py` writes the layers
-  into the three forest maps from the sketch pieces; their play tileset is the terrain sketch (`assets/tiles/ForestTerrain.tsx`,
+  ([DEVELOPMENT.md](DEVELOPMENT.md#scenery-layers-and-the-foreground-parallax-236), D108). `python3 tools/parallax_game.py` copies the sheets
+  into `assets/` and lays the drawn layers of every room map from the sketch pieces (the world's distant layers, `forest/backdrop.tmx`, it never touches, D286); their play tileset is the terrain sketch (`assets/tiles/ForestTerrain.tsx`,
   `assets/images/Tileset/ForestTerrain.png`); the third-party `Tileset.png` and `Forest.tsx` are deleted (D112).
 - **Offset.** `x * (1 - factor)` from the camera, **not snapped** to whole pixels on either axis
   ([D154](DECISIONS.md#d154-the-camera-eases-up-and-down-with-slack-above-the-hero-678-2026-11-27-amends-d24-d111)): the camera moves by
   fractions of a pixel, and a snapped offset stepped every layer back and forth while it did. To match what Tiled shows, use the view centre measured from
   the map's `parallaxoriginx` (Tiled lines the layers up when the view is centred on the origin), not the camera's left edge. The
-  map-wide scenery layers (origin 0) never jump horizontally at a room change, and vertically only while the rooms share a floor camera top
+  distant layers are the world's own (`forest/backdrop.tmx`), one pattern each, drawn again every `wrapx` (far 512 px, grove 768, mid 1024, the
+  clouds 1024; the factor-0 sky, stars and moon are one 672 px screen); a room sees them from its `backdropx` (originX minus it), which carries them
+  on from the room before ([ROOMS.md](ROOMS.md)). Across a room change they hold their place vertically only while the rooms share a floor camera top
   (all forest rooms do, `everyForestRoomSharesOneFloorCameraTop`); the foreground's origin is the new room, so it jumps, and `RoomFade` hides
-  the jump. The layers are as wide as their factor needs, not as the map: a layer of factor f is seen up to f x (map width - 640) + 640
-  px (forest-1: far 117 columns, grove 167, mid 242, the factor-0 layers 42, the clouds 64 = `wrapx`).
+  the jump.
 - **Vertical parallax (author, 2026-11-19).** Each layer's vertical factor is its horizontal factor (sky, stars, moon, clouds 0; far
   0.15, grove 0.25, mid 0.4, play 1, foreground 1.6), measured from the floor camera, so the steady frame is the authored one:
   `screenY = (y - originY) - f * (camTop - originY)`, with y the art's y in the room, originY = room y + 8 (`FallingTrapLayout.floorCameraTop`
@@ -398,13 +399,13 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   show there. Trimming it changed no pixel of any room's frame at camera tops 0 to 8 (63 frames of the three game rooms, before and after).
   Tiled: the layers' `parallaxy` equals their `parallaxx` and the map's `parallaxoriginy` is 188 (8 + half the view): Tiled has one
   origin per map, as for x, but every forest room lies at y 0, so in y it is right for every room.
-- **Foreground origin per room.** A factor of 1.6 cannot be authored on one map-wide layer: the layer would have to be about 10.6k px wide for forest-1
+- **Foreground origin per room.** A factor of 1.6 cannot be authored on one map-wide layer: on the long map of forest-1 (before D286) it would have had to be about 10.6k px wide
   (every room's art 1.6 times its length). The foreground is therefore an objectgroup `foreground` of tile objects, each room's pieces
   positioned relative to that room, and the game draws `screenX = (x - roomX) - f * (camX - roomX)` with f = 1.6, x the object's x relative to
   the room origin, roomX the room's left edge and camX the camera's true left edge (the mock and its gate draw whole pixels; the game is never
   more than half a pixel past the places the gate checks). Tiled draws the group with one parallax origin,
-  so it shows the foreground correctly only for one room origin (the group's property `roomx`; the mock shows room 0): the other rooms' art is
-  seen offset in Tiled. The game reads up to two groups per room (`foreground-<room>` at 1.6 and, drawn after every sharp group,
+  so it shows the foreground correctly for one room origin (the group's property `roomx`; the mock shows room 0). A room's map holds only that
+  room's groups (D286). The game reads up to two groups per room (`foreground-<room>` at 1.6 and, drawn after every sharp group,
   `foreground-near-<room>` at 2.2; `roomx` the room's x in the map, objects relative to the room) and draws the current room's in file order. The mock (`tools/parallax_mock.py`) implements the formula for one room; `--check --game` reads the game
   map's own groups.
 - **Web.** Each layer texture at most 2048 px wide; NPOT is fine with clamp and Nearest. Soft-alpha art is drawn 1:1 at integer
@@ -505,8 +506,8 @@ These are the only limits on the layers.
   piece under it is acceptable and nothing is moved or gated for it.
 - **The middle of a long room ([D153](DECISIONS.md#d153-the-middle-of-a-long-forest-room-is-not-left-empty-spread-hanging-pieces-and-rising-stems-664-2026-11-27-amends-d113), [#664](https://github.com/jlogicgames/edgard_in_kimeria/issues/664), author 2026-11-27).**
   In a room 736 px wide or wider the near pieces at the ends are not enough. Between them go **occasional** hanging pieces, spread
-  along the room with open sky between them, and rising stems on the stretches with no traps, where the player only walks through:
-  `MIDDLE` in `tools/parallax_game.py`. Prefer a light piece (`near-sprig`, `near-fern`); in a room with a falling or thrown stone
+  along the room with open sky between them, and rising stems on the stretches with no traps, where the player only walks through,
+  placed in Tiled in the room's own groups. Prefer a light piece (`near-sprig`, `near-fern`); in a room with a falling or thrown stone
   never the canopy, and by a falling stone's swaying `HangingVine` objects a fern rather than a vine curtain. Leave room for the
   trees of [D162](DECISIONS.md#d162-a-tree-with-a-big-crown-on-every-forest-screen-635-2026-11-28).
   `validateParallax` (`check_middle`) fails a room with, in foreground px, more than **320** without a hanging piece, more than
@@ -768,16 +769,15 @@ body 0.118 to 0.164 (limit 0.08 to 0.20). A change to the wall's values or to wh
   **How the cave grid was made** (2026-12-07): the coding agent typed every colour and pixel row by hand, as runs; no script and no
   image model made or computed any of it (D21, no exception, D212). The grid reader only copies: `| 3a 2b` is the run shorthand of
   one typed row (`tools/parallax_sprites.py`). The grid is the source; hand-drawn or imagegen art would replace it and nothing else.
-- Placement: `tools/cave_rooms.py` (it copies tile ids, never pixels) lays five map-wide scenery layers, `cave` (the wall), `cave-grain` (the fine grain), `cave-far` (the far silhouettes),
-  `cave-face` (the features on the wall) and `cave-rock`, filled only in the cave rooms' columns, by the reach rule above from each room's own
+- Placement: `tools/cave_rooms.py` (it copies tile ids, never pixels) lays five scenery layers into the cave's own map, `cave` (the wall), `cave-grain` (the fine grain), `cave-far` (the far silhouettes),
+  `cave-face` (the features on the wall) and `cave-rock`, over the room's columns, by the reach rule above from the room's own
   platforms and fliers; the roof's thickness, horns, mounds, silhouettes and the large and some medium features are typed there per room, the other medium and the small ones placed by the installer's cell hash. `tools/parallax_game.py` calls it, so a reinstall gives the same map. A new
   cave room without its typed entry fails the installer. The same installer swaps the cave rooms' soil for stone from the floor
   row down (`stone_floor`), and lays the ceiling's tiles over the `cave-ceiling` block (`lay_ceiling`).
 - The cave sheet has flat translucent light and shade over a gradient, so it is listed with the soft sheets of
   `tools/sprite_layouts.py` (`PARALLAX_SOFT_SHEETS`): its pixels are crisp, but not a palette on a transparent ground.
 - The mark: the room's `SideRoom` object carries the property `cave` (bool). The installer writes no foreground for it, `Level`
-  starts no wind in it, and `ParallaxRenderer` draws from the rock layers on there (the forest layers stay in the file for the other
-  rooms) and skips them everywhere else.
+  starts no wind in it, and `ParallaxRenderer` draws the cave's own rock layers and none of the world's distant layers (`forest/backdrop.tmx`).
 - A cave is a side room: `cave` on any other room marker fails `check_tiled_links.py` and `RoomLayout`, so the main route stays a
   forest. Every side room of the forest is a cave (`CaveSideRoomTest`).
 - The map's fireflies (a map-wide property) are not touched: this card does not decide whether they belong in a cave.
@@ -1054,7 +1054,7 @@ depends on it.
   dust for a jump every quarter second (capacity 24 at the time; both pools grew in D73, #347: 48 and 32). Dust and grit ignore the Screen shake option, as section 5 says; the
   grit burst and both sounds start with the lever shake in `Level.perform`, so a pause cannot replay them.
 - **Falling stone impact (#347, accepted by the author 2026-11-16).** Every `FallingStone` landing (all skins) calls
-  `EnvironmentFx.stoneImpact(centerX, floorY, width)` from the `Level` impact callback: 10 dust puffs (`KIND_SMOKE`, 4 px,
+  `EnvironmentFx.stoneImpact(centerX, floorY, width)` from the impact callback (`TrapCues.stoneLanded`): 10 dust puffs (`KIND_SMOKE`, 4 px,
   0.35 to 0.6 s) along the stone's width, 8 stone chips (`KIND_GRIT`, 1.5 to 2.5 px, 0.25 to 0.45 s) that fly out and drop to the
   floor, and 6 specks of debris that lie on the floor 2 to 3 s and fade (`KIND_GRIT`, linear alpha). The cracked stone frame
   stays. A 3.5 px, 0.25 s shake through `ScreenShake` (off with the Screen shake option, D62; dust and debris stay). Everything
@@ -1238,7 +1238,7 @@ depends on it.
   green, hue 145): contour `1b291b`, leaves `202e20 / 233223 / 273627`, olive tips `2f301e`, lit `2e4030` and `35492f` (toward the
   moon, up and right), shadow `141f14` (OKLab L 0.225 to 0.381); limbs and leader in the trunk's own bark keys; no ink, no violet,
   chroma p90 0.033. Opaque, no hole (D130).
-  **Placement** (world x of the trunk object; m: mirrored crown; fine: the fine-clump style, else big masses; `kept`: a trunk that
+  **Placement** (x of the trunk object on the level's long map as it was before D286; a room's own map counts from 0, so its x there is this one less the map's `backdropx`. m: mirrored crown; fine: the fine-clump style, else big masses; `kept`: a trunk that
   was there, carrying branches):
 
   | Map | Trees |
@@ -1325,11 +1325,11 @@ depends on it.
 - **Screen shake option.** With `SCREEN_SHAKE` off (`ScreenShake.enabled()`) the vines ignore the impact and stay still.
 - **Placement (by hand, in rooms that have a falling stone: a vine nothing can move would be dead art):**
 
-| Map | Vines | World x (left edge), y = room top (file y 16 in forest-2's SpawnPoints layer, offset -16) |
+| Room | Vines | Room x (left edge), y = room top (file y 16 in a SpawnPoints layer offset -16, as in `forest-canopy`) |
 | --- | --- | --- |
-| `forest-0` | 3 (stone room, stone at x 2544) | 2476, 2614, 2658, at y 80 (under the collision slabs x 2448-2528 and x 2592-2720, D131) |
-| `forest-1` | 0 (no falling stone in this map) | none |
-| `forest-2` | 3 (canopy room, stone at x 2224) | 2146, 2286, 2346 |
+| `forest-0-platform` | 3 (stone at room x 336) | 242, 388, 426, at y 80 (under the collision slabs x 240-320 and x 384-512, D131) |
+| `forest-1` | 0 (none placed) | none |
+| `forest-canopy` | 3 (stone at room x 1008) | 930, 1070, 1130 |
 
   Later levels place a vine when they place a falling stone. `HangingVineTest` pins the counts and measures every vine against the ceiling line or the underside of a solid block.
 - **Cost.** One rotated `batch.draw` per vine; the sheet is 8×40 px. `AllocationBudgetTest.hangingVinesSwayingThroughTheRealLevel` measures the allocation.
@@ -1380,8 +1380,8 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
 
 #### 5. Shared design
 
-- **One manager for events, per-object code for motion.** An `effects.EnvironmentFx` owned by `Level`
-  (`RoomFx.environment`): the screen-shake state, the two particle pools, and a broadcast of ground-shake
+- **One manager for events, per-object code for motion.** An `effects.EnvironmentFx` owned by `RoomFx`
+  (`RoomFx.environment`, one per `Level`): the screen-shake state, the two particle pools, and a broadcast of ground-shake
   events. `HangingVine` and `Decor` keep their own animation state, because it belongs to the object.
 - **Camera shake model.** `ScreenShake.start(amplitudePx, seconds)` keeps the stronger of the running
   and the new shake. The offset is `amplitude * remaining/total * sin(...)`. The **existing boss shake

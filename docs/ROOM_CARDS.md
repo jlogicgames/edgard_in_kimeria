@@ -40,7 +40,7 @@ by a two-column table. Keys, in this order:
 
 | Key | Required | Value |
 | --- | --- | --- |
-| Level | yes | map name, play order, room index |
+| Level | yes | level name, play order, room index |
 | Role | yes | one of `lesson`, `variation`, `combination`, `challenge`, `approach`, `reward`, `rest`, `boss` |
 | Purpose | yes | one sentence: what the player learns or proves here |
 | Introduces | one of these three | element ids met here for the first time, comma-separated, or `-` |
@@ -84,7 +84,7 @@ pace a learner; a late gauntlet of known monsters carries neither (the author, 2
 (`Level`, `Role`, `Purpose`, `Retry cost` and `Mastered route`, the measured escape, not a time budget: D173), every element id known, every Tiled type in the registry, and an
 element met here for the first time is still announced by the card; the card and the map agree on which rooms are side rooms (a card with `Side of` is the room a
 `DecoyPortal` leads to, `Side of` names the long room that holds it, and that room has a card); a side room never carries `Role` `lesson` or `boss`; the check is
-`RoomCardsTest.aSideRoomCardIsExemptFromNoveltyAndDensityAndNothingElse` and its two siblings, on synthetic cards, since no shipped room is a side room yet. D105 keeps binding the long rooms (the decoy is a `Rooms`-layer marker, so it is no
+`RoomCardsTest.aSideRoomCardIsExemptFromNoveltyAndDensityAndNothingElse` and its two siblings, on synthetic cards. D105 keeps binding the long rooms (the decoy is a `Rooms`-layer marker, so it is no
 element of the long room and adds no beat).
 
 ## Element registry
@@ -160,7 +160,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 
 ## Rooms in play order
 
-The room list of each level, in the order of the maps (the linear rooms in play order, then the side rooms in the order of the rooms that lead to them). Each card is the file linked here; a new room's card is added here and in `docs/rooms/`, and `RoomCardsTest` fails a room or a card the index leaves out, repeats or invents, and an order that is not the maps' (so two people meet in this list only when the order of rooms changes). The index goes when a level has its own room list ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).
+The room list of each level, in the order of its `assets/tiles/<level>.level` (the rooms in play order, then the caves in the order of the rooms that lead to them). Each card is the file linked here; a new room's card is added here and in `docs/rooms/`, and `RoomCardsTest` fails a room or a card the index leaves out, repeats or invents, and an order that is not the level list's (so two people meet in this list only when the order of rooms changes).
 
 **forest-0**
 

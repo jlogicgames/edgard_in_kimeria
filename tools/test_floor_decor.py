@@ -89,6 +89,15 @@ class PlacementTest(unittest.TestCase):
             self.assertFalse(column <= 31 and column + SIZES[piece][0] > 29, f'{piece} at column {column} leans on the tree')
 
 
+class RefusedPlaceTest(unittest.TestCase):
+    def test_a_refused_place_gets_the_next_piece_of_the_pattern(self):
+        text = room_map()
+        first = decor.places(text, empty_rows(), SIZES)[0]
+        again = decor.places(text, empty_rows(), SIZES, {first})
+        self.assertNotIn(first, again)
+        self.assertEqual((decor.PATTERN[1][0], first[1]), again[0][:2])
+
+
 class ShippedMapsTest(unittest.TestCase):
     def test_every_forest_room_floor_decor_obeys_the_rules(self):
         for path in tmx.map_files():

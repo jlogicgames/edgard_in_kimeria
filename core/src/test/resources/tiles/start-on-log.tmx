@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map width="80" height="23" tilewidth="16" tileheight="16">
+ <objectgroup name="Rooms">
+  <object id="1" name="start-on-log" type="Room" x="0" y="0" width="1280" height="368"/>
+  <object id="2" name="start-on-log" type="RoomStart" x="400" y="152"><point/></object>
+  <object id="3" name="start-on-log" type="RoomExit" x="1200" y="272" width="32" height="48"/>
+ </objectgroup>
+ <objectgroup name="SpawnPoints">
+  <object id="4" name="carrier" type="FallingPlatform" x="400" y="200" width="64" height="16"/>
+ </objectgroup>
+ <objectgroup name="Collisions">
+  <object id="5" x="0" y="320" width="1280" height="48"/>
+ </objectgroup>
+</map>

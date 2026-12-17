@@ -142,7 +142,7 @@ second). Like Flutter, it picks the least disruptive way for each change:
 - **Hot reload, the run keeps going** — a method-body edit is swapped into the live classes;
   an edited image is re-uploaded into the same texture; an edited sound or shader is reloaded
   on its next use (a shader that does not compile is rejected and the old one keeps running);
-  an edited `.tmx`/`.tsx` rebuilds the current level with the player left where they stood
+  an edited `.tmx`, `.tsx` or `.level` of the current level rebuilds it with the player left where they stood
   (enemies and items reset).
 - **Hot restart, back to the main menu** — when the JVM cannot redefine the change: adding or
   removing a field, method, class member or **lambda**, or editing a fonts/music file. A game
@@ -198,12 +198,12 @@ Two different causes produce this same crash:
 - [x] Decor bush (#239 step 4) — cosmetic `Decor` object (`kind` = `bush`), brushes when the hero walks past; no collision; see [ART_DIRECTION.md](ART_DIRECTION.md) section 4
 - [x] Trees (#635, D162) — `Decor` trunks (`trunk`, `trunk-knot`, behind the play tiles) under big crowns hung from the room top (`crown-droop`, `crown-broad`, `crown-round`), about one per screen in the forest maps; see [ART_DIRECTION.md](ART_DIRECTION.md), "Trees and crowns"
 - [x] Hanging vine (#239 step 5) — cosmetic `HangingVine` object (no properties), sways when a falling stone lands within 160 px (off with the Screen shake option); needs a falling stone in its room (`tools/check_tiled_links.py`); see [ART_DIRECTION.md](ART_DIRECTION.md) section 4
-- [x] Honey fungus and false honey fungus (#295, D63) — Tiled types `HoneyFungus` (harmless, 16 golden `KimeriaParticleSystem` spores, no hitbox) and `FalseHoneyFungus` (lethal lime spore cloud, 1 s, hitbox = drawn 24x24; first the `trap-spores` sprite, now `SporeCloud` sparks and a ring, D152), one base class `FungusTrap` (idle, zone-triggered swell over the shared `TrapWarnings` duration, one burst, then spent; no re-arming); optional properties `zone`, `zoneLeft`, `zoneRight` (px, default 64); load-time placement rules in `RoomChecks.fungus` mirrored by `tools/check_tiled_links.py`; placed in forest-0 (x 150, 1804) and forest-2 canopy (x 1672)
+- [x] Honey fungus and false honey fungus (#295, D63) — Tiled types `HoneyFungus` (harmless, 16 golden `KimeriaParticleSystem` spores, no hitbox) and `FalseHoneyFungus` (lethal lime spore cloud, 1 s, hitbox = drawn 24x24; first the `trap-spores` sprite, now `SporeCloud` sparks and a ring, D152), one base class `FungusTrap` (idle, zone-triggered swell over the shared `TrapWarnings` duration, one burst, then spent; no re-arming); optional properties `zone`, `zoneLeft`, `zoneRight` (px, default 64); load-time placement rules in `RoomChecks.fungus` mirrored by `tools/check_tiled_links.py`; placed in `forest-0-lever` (room x 150), `forest-0-wall` (room x 380) and `forest-canopy` (room x 392)
 - [x] Escalator — patrol, carries the player (including vertically), trigger toggles it
 - [x] Directional actions (#95), one carried stone/portable torch, deliberate throwing and consumable fireballs with two authored +1 refills, capacity three, full-stock hints and a three-icon HUD; see [contract and dependencies](DIRECTIONAL_CONTROLS.md)
 - [x] Trigger → actionable wall removal and torch toggle via Up (D126; Up + Action when it shipped)
 - [x] Checkpoint → next level or ending; death in slow motion, the silver thread's pull under a death fade, then a room reset and respawn (no lives; D81; the fifth death in a room turns a page of the book instead, D217, D276)
-- [x] Torch and firefly ambience; fog only in menus and between levels (since #903 the menus lie on the book, so it is seen while a level loads); a flat per-level background colour (map property `background`, D92)
+- [x] Torch and firefly ambience; fog only in menus and between levels (since #903 the menus lie on the book, so it is seen while a level loads); a flat background colour per world (the property `background` of its `backdrop.tmx`, D92)
 - [x] Shockwave/ripple/bomb-explosion shaders (ported to GLSL, see Assets below)
 - [x] HUD, main menu, About, Options, pause menu
 - [x] Continue / New Game with overwrite confirmation and automatic saves on entering each room ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205))
@@ -398,7 +398,7 @@ a map with `xml.etree` and ask `tmx` for the maps. The Java tests do the same th
 
 ### Wind and leaf glints ([#593](https://github.com/jlogicgames/edgard_in_kimeria/issues/593))
 
-The card is [ART_DIRECTION.md](ART_DIRECTION.md#wind-in-the-crowns-d163-593) (D163). A map with the map property `wind` gets gusts.
+The card is [ART_DIRECTION.md](ART_DIRECTION.md#wind-in-the-crowns-d163-593) (D163). A world whose `backdrop.tmx` has the property `wind` gets gusts in its rooms (a cave has none).
 
 - **`world.Wind`** is the gust model: `reset(seed, left, right)` on every room start, `update(dt)` only from `Level.updateWorld`, then
   `gust`, `blowing`, `width`, `frontX(lag)`, `strength(lag)` and `intensityAt(x, lag)`. A stage passes its own `Wind.Profile`; the
@@ -572,7 +572,7 @@ prints duration, peak, RMS and spectral figures and can render waveform previews
   recipes and levels are in [SOUND_DIRECTION.md](SOUND_DIRECTION.md); `tools/test_generate_sounds.py` pins the levels (voice
   set within 3 dB of the jump's RMS, ambient sounds quieter) and checks that every effect is audible and plain PCM.
   The bomb and explosive-trap explosions have their own `explosion` (#324, awaiting the author's audition; `Bomb.explode`
-  and the `ExplosiveTrap` callback in `Level`). `main_menu.mp3` (written by the author) and
+  and `TrapCues.explosiveBlast`). `main_menu.mp3` (written by the author) and
   `intro.wav` (made by the author by hand) are the two files not synthesized.
 
 ### Known JVM / Gradle startup warnings

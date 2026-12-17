@@ -99,6 +99,8 @@ class StyleHookTest(unittest.TestCase):
         self.assertTrue(routes['text style']('assets/localization/de.json'))
         self.assertTrue(routes['text style']('assets/tiles/forest-0.tmx'))
         self.assertTrue(routes['map links']('assets/tiles/ForestTerrain.tsx'))
+        self.assertTrue(routes['map links']('assets/tiles/forest-1.level'), 'a level is its list of rooms (D286)')
+        self.assertTrue(hook.needs_gradle('assets/tiles/forest-1.level'))
         self.assertTrue(routes['doc gaps']('docs/sub/X.md'))
         self.assertFalse(routes['doc gaps']('docs/references/a.png'))
         self.assertTrue(routes['skills']('.claude/skills/kimeria-sound/SKILL.md'))

@@ -457,7 +457,7 @@ def layers(text, new_layer, variant):
     for room in rooms:
         name, x, y, width, height = room
         if name not in ROOMS:
-            raise ValueError(f'cave room {name}: type its roof, horns, mounds and sides in tools/cave_rooms.py ROOMS')
+            raise ValueError(f'cave room {name}: type its roof, horns, mounds, sides, face and far in tools/cave_rooms.py ROOMS')
         if y or height // TILE != room_rows or x % TILE or width % TILE or len(ROOMS[name]['roof']) != width // TILE:
             raise ValueError(f'cave room {name}: it must sit at y 0 on the tile grid and its roof row must have one entry per column')
         first_col = x // TILE

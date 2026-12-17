@@ -53,7 +53,7 @@ import tmx
 from check_tiled_links import decor_trunk_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
-MAPS = ('forest-0', 'forest-1', 'forest-2', 'forest-3', 'forest-4')
+MAPS = tuple(tmx.level_names())   # every level: a new one is measured without being named here
 ACTIVE_OUTLINE_MIN = 0.28
 # D279 (#957): the bramble chase wall measures 0.229..0.28 over forest-4's backdrop (0.296..0.315 over forest-3's flat colour, D252): the author keeps
 # the art; the wall is large and moves, so it is seen without its outline. The one exemption of the active tier: (sprite key, map) pairs.
@@ -2338,18 +2338,29 @@ def floor_placements(root):
     return placed
 
 
-def floor_rows(scene, root, images):
-    """{key: [(map, x, outline, body, cam)]} of one map's floor decor, over what the game draws behind each piece (its own layer left out)."""
-    results = {}
+def floor_measures(scene, root, images):
+    """Yields (piece, x, y, outline, body, cam) of one map's floor decor, over what the game draws behind each piece (its own layer left out)."""
     under = copy.copy(scene)
     under.layers = [layer for layer in under.layers if layer.name != FLOOR_LAYER]
     for piece, x, y in sorted(floor_placements(root)):
         image = images[piece]
         box = (x - 1, y - 1, x + image.width + 1, y + image.height + 1)
         for cam, ox, oy, window in under.windows(box, x, y, image.width):
-            outline, body = measure(image, window, x - ox, y - oy)
-            results.setdefault(FLOOR_PREFIX + piece.removesuffix('-m'), []).append((scene.name, x, outline, body, cam))
+            yield (piece, x, y, *measure(image, window, x - ox, y - oy), cam)
+
+
+def floor_rows(scene, root, images):
+    """{key: [(map, x, outline, body, cam)]} of one map's floor decor."""
+    results = {}
+    for piece, x, _, outline, body, cam in floor_measures(scene, root, images):
+        results.setdefault(FLOOR_PREFIX + piece.removesuffix('-m'), []).append((scene.name, x, outline, body, cam))
     return results
+
+
+def floor_out_of_tier(name, root):
+    """{(piece, x, y)} of the map's floor decor that `check_floor` refuses where it stands: what tools/parallax_game.py lays elsewhere."""
+    return {(piece, x, y) for piece, x, y, outline, body, _ in floor_measures(Scene(name, root), root, floor_images())
+            if outline > DECOR_OUTLINE_MAX or not DECOR_BODY_MIN <= body <= DECOR_BODY_MAX}
 
 
 def floor_images():

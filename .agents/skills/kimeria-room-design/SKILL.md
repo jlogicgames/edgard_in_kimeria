@@ -12,9 +12,9 @@ Work from the repository root. The substance is in the docs; this skill is the o
 - [ROOMS.md, "Every room gives something new (D72)"](../../../docs/ROOMS.md#every-room-gives-something-new-d72): the rule,
   workflow and gate.
 - [ROOM_CARDS.md](../../../docs/ROOM_CARDS.md): the card format, the element registry and the index of rooms in play order; the cards of the
-  rooms before and after the target room are the files [docs/rooms/](../../../docs/rooms/)`<room>.md` (novelty is counted in play order: `KimeriaGame.LEVEL_NAMES`,
-  then each map's room order). Your card is the file `docs/rooms/<room>.md`, `# <room>` on its first line, and the room's line in the index; every x on it
-  is room x, from the room's left edge (the `Room` marker's x), never the map x; a first-meeting test method takes that number as a literal.
+  rooms before and after the target room are the files [docs/rooms/](../../../docs/rooms/)`<room>.md` (novelty is counted in play order: `KimeriaGame.levelNames()`,
+  then each level's list `assets/tiles/<level>.level`). Your card is the file `docs/rooms/<room>.md`, `# <room>` on its first line, and the room's line in the index; every x on it
+  is room x, from the room's left edge (the `Room` marker's x), never a place on a map; a first-meeting test method takes that number as a literal.
 - [ROOMS.md, "Density and first meetings (D105)"](../../../docs/ROOMS.md#density-and-first-meetings-d105): what a beat is, the band and the pocket.
 - [D72](../../../docs/DECISIONS.md#d72-every-room-gives-the-player-something-new), [D105](../../../docs/DECISIONS.md#d105-rooms-are-dense-one-beat-about-every-3-s-and-a-first-meeting-gets-a-safe-pocket-not-a-room-of-its-own-499), [D84](../../../docs/DECISIONS.md#d84-a-puzzle-never-makes-the-player-guess-or-look-stupid-playtest-418-419-2026-11-17) (no guesswork), D19 (20 s mastered, 60 s first
   learning), D26 (observe, plan, commit; no soft-lock); for a lesson room also D33-D40 and D48.
@@ -31,7 +31,7 @@ Work from the repository root. The substance is in the docs; this skill is the o
    (a reskin shares its element id and does not count); a combine needs both elements already met.
 3. **Load:** outside lessons, at most two introductions, one unknown at a time, before any combination with it. More
    needs an `Overload reason` that cites an issue, and only as a tracked, temporary state.
-4. **Density (D105):** list the required route's beats in rising map x as `id@x` (registry `Beat kind`: hazard,
+4. **Density (D105):** list the required route's beats in rising room x as `id@x` (registry `Beat kind`: hazard,
    monster, a pulled lever with what it drives, a running platform, a skill obstacle posed by its geometry; never a
    pickup or plain geometry; two of one element within 96 px are one beat).
    Divide the planned zero-charge mastered time by their number: aim at 3 s, keep 1.5 to 4.0 s per beat, with at

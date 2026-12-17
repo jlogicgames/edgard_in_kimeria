@@ -98,8 +98,9 @@ Every room and every cave is its own Tiled map with coordinates from 0, `assets/
 `assets/tiles/<level>.level` (D286). There is no other way to load a level, in the game, the tests or the tools. To add a room: the card, a map copied from a room of the same kind,
 its line in the list (a cave gets none, the `DecoyPortal` of its room names it). A room never names or reads another room but its cave (`RoomAloneTest` plays each one alone);
 an object is named by its room and its id, never by the id alone. A new object type, monster or trap is one line in `Spawner.TYPES`: its
-load check and its maker. The gates then ask for the rest: a map its check refuses (`RoomChecksTest`), the row in `docs/TRAPS.md` (`TrapCatalogTest`) and in the element registry
-(`RoomCardsTest`), a trap in `Level.LEAF_AVOIDED` (`LeafRoomsTest`), its mirror in `tools/check_tiled_links.py`, a scene in `AllocationBudgetTest`; with a state to keep it is `Restorable`. `docs/ROOMS.md`, the opening of "Rooms" and the recipes.
+load check and its maker. The gates then ask for a map its check refuses (`RoomChecksTest`), the row in `docs/TRAPS.md` (`TrapCatalogTest`) and in the element registry
+(`TrapTeachingRoomTest`, `RoomCardsTest`), a trap in `Level.LEAF_AVOIDED` (`LeafRoomsTest`), a monster in `Level.GLINT_PROTECTED` (`WindRoomsTest`). No gate asks for its mirror in `tools/check_tiled_links.py`, a scene in
+`AllocationBudgetTest`, a trap's beats in `TrapCuesTest` or `Restorable` for a state to keep: add them yourself. Rooms and worlds: the recipes in `docs/ROOMS.md`; traps: `kimeria-trap-design`; monsters: `kimeria-combat`.
 
 ## Rooms are dense (D105)
 
@@ -269,7 +270,7 @@ The floors carry still mushrooms and sticks (D177) in the scenery layer `floor-d
 hand; after a room changes run the installer, and `validateContrast` measures every piece.
 Every forest room but a cave (D209) has a foreground, and a long one (736 px or wider) is not left empty in the middle (D153): no stretch over 320 px
 without a hanging piece or over 480 px without a rising stem unless none fits, 96 px of open sky between hanging pieces in every
-view (`MIDDLE` in `tools/parallax_game.py`); a room with a falling or thrown stone takes no canopy (D113). A new or changed room
+view (`SKY_MIN` in `tools/parallax_mock.py`); a room with a falling or thrown stone takes no canopy (D113). A new or changed room
 passes `validateParallax` before it is done.
 Procedure: the `kimeria-parallax` skill (`.agents/skills/`).
 

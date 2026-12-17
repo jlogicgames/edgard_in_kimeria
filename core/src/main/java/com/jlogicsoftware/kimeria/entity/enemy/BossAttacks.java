@@ -69,9 +69,7 @@ public final class BossAttacks {
     private final RoomFx fx;
     private final BossArena arena;
     private final FallingStone.Skin skin;
-    private final TextureRegion[] stoneFrames = new TextureRegion[STONE_FRAMES];
-    private final TextureRegion[] shadowFrames = new TextureRegion[SHADOW_FRAMES];
-    private final TextureRegion[] rootFrames = new TextureRegion[EmberFissure.FRAMES];
+    private final TextureRegion[] stoneFrames, shadowFrames, rootFrames;
     private final EmberFissure.Column column;
 
     private Kind kind = Kind.NONE;
@@ -99,9 +97,9 @@ public final class BossAttacks {
         this.fx = fx;
         this.arena = arena;
         skin = FallingStone.skin(FallingStone.DEFAULT_SKIN);
-        for (int i = 0; i < STONE_FRAMES; i++) stoneFrames[i] = skin.stone().frame(assets, i, 0);
-        for (int i = 0; i < SHADOW_FRAMES; i++) shadowFrames[i] = skin.shadow().frame(assets, i, 0);
-        for (int i = 0; i < EmberFissure.FRAMES; i++) rootFrames[i] = SpriteSheets.TRAP_LANCE_ROOT.frame(assets, i, 0);
+        stoneFrames = skin.stone().row(assets, STONE_FRAMES);
+        shadowFrames = skin.shadow().row(assets, SHADOW_FRAMES);
+        rootFrames = SpriteSheets.TRAP_LANCE_ROOT.row(assets, EmberFissure.FRAMES);
         column = new EmberFissure.Column(assets, SpriteSheets.TRAP_LANCE_SHAFT);
     }
 

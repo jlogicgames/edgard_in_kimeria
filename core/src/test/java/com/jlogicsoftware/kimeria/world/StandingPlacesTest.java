@@ -127,6 +127,29 @@ class StandingPlacesTest {
         }
     }
 
+    /**
+     * A lift and a falling platform are no floor for a start: the first visit finds them in place, but a return (from a cave, or to gather for the elixir) rebuilds the room as
+     * the hero left it ({@link RoomMemory#restoreObjects}), and then nothing is under his feet.
+     */
+    @Test void aLiftOrAFallingPlatformIsNoPlaceToStart() {
+        for (String map : List.of("start-on-lift", "start-on-belt", "start-on-log")) {
+            Level level = h.roomOf(map, 0);
+            RoomMap own = level.roomMaps().get(0);
+            assertEquals("has no floor under its feet", Ground.of(own).problem(bodyAt(own.room.entrance()), List.of()), map);
+            for (int f = 0; f < 30; f++) {
+                level.update(STEP);
+                assertTrue(level.player.isOnGround(), map + ": the first visit, in the air in frame " + f);
+            }
+            if (map.equals("start-on-lift")) level.ground.escalators.get(0).performAction();
+            for (int f = 0; f < 90; f++) level.update(STEP);
+            level.memory.secure(level.player);
+            level.resetCurrentRoom(fresh());
+            level.update(STEP);
+            level.update(STEP);
+            assertFalse(level.player.isOnGround(), map + ": nothing is under him when he is back");
+        }
+    }
+
     /** Both ways a hero comes to a cave's return point (D205), and a step to either side of it: half a second of walking hurts nobody. */
     @Test void theHeroStaysWhereEveryCavePutsHimBackAndCanStepEitherWay() {
         int caves = 0;
