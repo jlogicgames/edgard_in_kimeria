@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 14 of 14 (928 px, 1.45 screens, x 0-928: at the map's end, last in the `Rooms` list, which sets the play order; its `Checkpoint` ends the level) |
+| Level | forest-2, play order 3, room 14 of 14 (928 px, 1.45 screens, x 0-928; its `RoomExit` 6464 ends the level) |
 | Role | challenge |
 | Shape | bumps, the entrance mound steps down again in 16 px, six steps in the ground (D272) |
 | Purpose | One place to wait for a lance root, under a stone that strikes ahead and at the end of a swarm's line: draw the stone first, hop the swarm, wait, cross. Then a mob and a second stone past the last pit. |
@@ -10,15 +10,15 @@
 | Develops | - |
 | Combines | clocked-column + falling-stone: the only floor to wait for the root on is where the stone falls, and the swarm crawls along all the floor before it, so the hero draws the stone from outside the swarm's line, hops the swarm into the place the stone has left free, and crosses in the root's calm |
 | Repeats | mosquito-swarm, yellowmob |
-| Mastered route | 10.67 s from the entrance (10.57 s before the step down of D272; `Forest2NewRoomsTest.vergeIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes; at most 14.25 s from any of them, and 11.50 to 15.08 s with the longer-warnings assist, the waits for the swarm and the root included): up the two steps of the entrance (16 px, then 32 px, #974), step into the stone's zone and back, hop the swarm, cross in the calm, jump the pit, cut the mob, draw the second stone from the lip, jump the last pit; under the 20 s of D19 |
+| Mastered route | 10.67 s from the entrance (10.57 s before the step down of D272; `ForestVergeTest.vergeIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes; at most 14.25 s from any of them, and 11.50 to 15.08 s with the longer-warnings assist, the waits for the swarm and the root included): up the two steps of the entrance (16 px, then 32 px, #974), step into the stone's zone and back, hop the swarm, cross in the calm, jump the pit, cut the mob, draw the second stone from the lip, jump the last pit; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the most expensive death is the second stone, about 8.8 s into the route; a hero who does not draw the first stone and runs on passes none of 300 starts, one who does not hop the swarm none, one with no look at the root 76, one who does not draw the second stone none (`Forest2NewRoomsTest.theVergeKillsAHeroWhoLeavesOutAnyAnswer`) |
+| Retry cost | the whole room: the most expensive death is the second stone, about 8.8 s into the route; a hero who does not draw the first stone and runs on passes none of 300 starts, one who does not hop the swarm none, one with no look at the root 76, one who does not draw the second stone none (`ForestVergeTest.theVergeKillsAHeroWhoLeavesOutAnyAnswer`) |
 | Beats | mosquito-swarm@172, falling-stone@276, clocked-column@296, yellowmob@600, falling-stone@786 |
-| Beat time | 10.67 (`Forest2NewRoomsTest`) |
-| Jumps | 4 (`Forest2NewRoomsTest`) |
-| Jump chain | 2 beside mosquito-swarm (`Forest2NewRoomsTest`) |
+| Beat time | 10.67 (`ForestVergeTest`) |
+| Jumps | 4 (`ForestVergeTest`) |
+| Jump chain | 2 beside mosquito-swarm (`ForestVergeTest`) |
 | First meeting | none required: nothing is introduced; all four are known |
-| Optional | the decoy portal (`DecoyPortal`, x 832-864, y 192-240) on a new one-way ledge (x 816-880, top y 240) at the end of the room, after its last stone and before the Checkpoint (x 896), reached by one jump from the floor; it takes a hero to the side room `forest-verge-den` (a coin, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). The hero who comes back, by the cave's exit, by its return portal or by Continue, stands on the floor by the Checkpoint (`DecoyStart` (856, 256), his body x 873-887, 9 px from the portal above him on the left and 9 px from the Checkpoint) and the room is as it was. Until [#1010](https://github.com/jlogicgames/edgard_in_kimeria/issues/1010) the point was x 908, inside the right wall |
+| Optional | the decoy portal (`DecoyPortal`, x 832-864, y 192-240) on a new one-way ledge (x 816-880, top y 240) at the end of the room, after its last stone and before the exit (`RoomExit` 6464, x 896), reached by one jump from the floor; it takes a hero to the side room `forest-verge-den` (a coin, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). The hero who comes back, by the cave's exit, by its return portal or by Continue, stands on the floor by the exit (`DecoyStart` (856, 256), his body x 873-887, 9 px from the portal above him on the left and 9 px from the exit) and the room is as it was. Until [#1010](https://github.com/jlogicgames/edgard_in_kimeria/issues/1010) the point was x 908, inside the right wall |
 | D26 | the exit is reachable: both stones fall once and stay down, the swarm and the root repeat for ever, and no pit is wider than 64 px |
 | Hints | none (forest-2 has none, D33) |
 | Landmark | the two rocks with a stone under each, over the first wait and over the last pit |
