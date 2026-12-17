@@ -164,9 +164,9 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertEqual((255, 255), opaque.crop((left, top, left + pm.TILE, top + pm.TILE)).getextrema(), f'tile {tile}')
 
     @on_every_map
-    def test_no_grass_or_moss_in_a_cave(self):
+    def test_no_grass_moss_or_soil_in_a_cave(self):
         rows = game.background_rows(self.TEXT)[1]
-        mossy = set(game.GROUND[0]) | set(game.ROCK_FOOT) | set(game.MOSSY_ROCK) | {game.INNER_UL, game.INNER_UR, game.INNER_ULR}
+        mossy = set(game.GROUND[0]) | set(game.SLAB) | {game.PILLAR_TOP} | set(game.ROCK_FOOT) | set(game.MOSSY_ROCK) | game.EARTH
         found = {(r, c, row[c]) for r, row in enumerate(rows) for c in cave_rooms.columns(self.TEXT) if row[c] in mossy}
         self.assertEqual(set(), found)
 

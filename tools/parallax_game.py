@@ -166,9 +166,14 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
             return drawn[r][inside[c > inside[1]]] not in (OPEN_LEFT if c < inside[0] else OPEN_RIGHT)
         return r >= 0 and (not (r < height and 0 <= c < width) or c in outside)
 
-    tops = [(r, c) for r, c in solid if (r - 1, c) not in solid and c not in bare and c not in outside]
-    hollow = hollows(rows, kinds, tops)
-    grass(rows, kinds, [(r, c) for r, c in tops if r < height - 1 or c not in hollow], ground)
+    tops = [(r, c) for r, c in solid if (r - 1, c) not in solid and c not in outside and 0 <= r < height and 0 <= c < width]
+    hollow = hollows(rows, kinds, [(r, c) for r, c in tops if c not in bare])
+    # rock painted in mid-room turns to soil below, so it is earth too; an end wall stays rock
+    earth = [(r, c) for r, c in tops if rows[r][c] in EARTH or kinds[r][c] and c not in edges]
+    grass(rows, kinds, [(r, c) for r, c in earth if c not in bare and (r < height - 1 or c not in hollow)], ground)
+    for r, c in earth:   # a cave's open top, painted as soil or as stone, is a top like any other: `bare_cave` gives it the lip (D296)
+        if c in bare and r and not ground(r - 1, c):
+            kinds[r][c] = 0
     for r, row in enumerate(rows):
         for c, kind in enumerate(kinds[r]):
             if kind is None:
@@ -198,6 +203,8 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
         run = []
         for r, row in enumerate(rows):
             if 0 <= c + inward < width and kinds[r][c + inward] is not None:
+                if c in bare:
+                    continue   # a ledge of a cave may meet its end wall, which is rock again under it (D296)
                 break   # the floor: from the first row whose inner neighbour is ground on, the column is soil, never rock or a foot
             if row[c] in FACES[0] + FACES[1] + (PILLAR_TOP, PILLAR_BODY):
                 run.append(r)
@@ -218,14 +225,18 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
 
 
 def grass(rows, kinds, cells, ground):
-    """Grass on every open top (D295), in place: each earth one of `cells` (solid, nothing solid on it) with air above it becomes a top, and one with air
-    below it too a piece of the floating slab, whose end beside a wall has no corner. The room's top row is no top: what is drawn there goes on upward."""
-    open_tops = [(r, c) for r, c in cells if 0 < r < len(rows) and 0 <= c < len(rows[0]) and rows[r][c] in EARTH and not ground(r - 1, c)]
-    slab = [(r, c, SLAB[0 if not ground(r, c - 1) else 2 if not ground(r, c + 1) else 1]) for r, c in open_tops if not ground(r + 1, c)]
+    """Grass on every open top (D295), in place: each of `cells` (solid earth, nothing solid on it) with air above it becomes a top, and one with air
+    below it too a piece of the floating slab, whose end beside a wall has no corner. One tile over a gap between two tops is the floor going on.
+    The room's top row is no top: what is drawn there goes on upward."""
+    open_tops = [(r, c) for r, c in cells if r and not ground(r - 1, c)]
+    hanging = {(r, c) for r, c in open_tops if not ground(r + 1, c)}
+    slab = [(r, c, SLAB[0 if not ground(r, c - 1) else 2 if not ground(r, c + 1) else 1]) for r, c in hanging]
     for r, c in open_tops:
         kinds[r][c] = 0
+    floor = {(r, c) for r, c in open_tops if (r, c) not in hanging}
     for r, c, gid in slab:
-        rows[r][c], kinds[r][c] = gid, None
+        if not {(r, c - 1), (r, c + 1)} <= floor:
+            rows[r][c], kinds[r][c] = gid, None
 
 
 def hollows(rows, kinds, cells):
@@ -240,18 +251,19 @@ def hollows(rows, kinds, cells):
 
 
 def bare_cave(rows, columns, drawn):
-    """The grass and moss out of a cave's `columns`, in place (#873): no cell changes between empty and drawn."""
+    """The grass, the moss and the soil out of a cave's `columns`, in place (#873, D296): every top is the lip and what lies under it bare stone, its
+    sides square as at a pit. No cell changes between empty and drawn."""
     for r, row in enumerate(rows):
         for c in columns:
             gid = row[c]
-            if gid in GROUND[0]:
+            if gid in GROUND[0] + (PILLAR_TOP,):
                 row[c] = pick(r, c, CAVE_LIP, drawn)
             elif gid in ROCK_FOOT:
                 row[c] = CAVE_FOOT[ROCK_FOOT.index(gid)]
             elif gid in MOSSY_ROCK:
                 row[c] = next(v for v in MOSSY_ROCK[gid] if not r or v != rows[r - 1][c])
-            elif gid in (INNER_UL, INNER_UR, INNER_ULR):
-                row[c] = CAVE_STONE[0]
+            elif gid in EARTH:
+                row[c] = pick(r, c, CAVE_STONE, drawn)
 
 
 def stone_floor(rows, columns, floors, drawn):
@@ -300,6 +312,16 @@ def solid_cells(text):
                 for c in range(int(x // pm.TILE), int((x + w - 1) // pm.TILE) + 1):
                     cells.add((r, c))
     return frozenset(cells)
+
+
+def silk_cells(text):
+    """(row, column) of every cell at a ledge's height that a spider's thread comes down through: the end tile of a ledge drawn past its solid. The
+    bright lip would hide the pale silk, its drop's warning, so a cave draws plain stone there (D296)."""
+    root = ET.fromstring(text)
+    return frozenset((int(thread['anchor_y'] // pm.TILE), int(thread['thread_x'] // pm.TILE))
+                     for group in root.findall('objectgroup') for o in group.findall('object') if o.get('type') == 'Spider' and o.find('polyline') is not None
+                     for thread in check_contrast.spider_route(root, float(o.get('x')) + float(group.get('offsetx', 0)), float(o.get('y')) + float(group.get('offsety', 0)),
+                                                               o.find('polyline').get('points'))['threads'])
 
 
 def hanging_roots(text):
@@ -353,10 +375,11 @@ def play_layer(text, rows, below):
     ceiling, drawn = ceiling_cells(text), [list(r) for r in rows]
     for c, r in ceiling:
         rows[r][c] = 0
-    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave_rooms.columns(text), outside_columns(text)), hanging_roots(text))
+    cave = cave_rooms.columns(text)
+    rows = lay_roots(retile(rows, solid_cells(text) - (silk_cells(text) if cave else frozenset()), edge_columns(text), cave, outside_columns(text)), hanging_roots(text))
     lay_ceiling(rows, ceiling, drawn)
     bled = pm.play_bleed(rows, FOREST_FIRST_GID, below)    # the Background's buried bottom row and the deep soil rows below
-    stone_floor(bled, cave_rooms.columns(text), cave_rooms.floors(text), drawn + below)
+    stone_floor(bled, cave, cave_rooms.floors(text), drawn + below)
     return bled
 
 

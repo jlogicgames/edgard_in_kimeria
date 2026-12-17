@@ -147,6 +147,45 @@ class InstalledMapTest(unittest.TestCase):
         top = [[43, 0, 0], [43, 0, 0], [43, 43, 43]]
         self.assertNotIn(game.retile(top, all_solid(top))[0][0], game.GROUND[0], 'a wall goes on over the room top')
 
+    def test_one_run_settles_what_a_hand_painted(self):
+        """Review of #1094: a bridge over a gap of one tile, rock painted in mid-room, a hollow in soil of tile 43 only: the second run changes nothing."""
+        def laid(rows, **cave):
+            solid = frozenset((r, c) for r, row in enumerate(rows) for c, gid in enumerate(row) if gid)
+            out = game.retile(rows, solid, **cave)
+            self.assertEqual(out, game.retile(out, solid, **cave), 'settled')
+            return out
+        bridge = [[0] * 5, [43] * 5, [43, 43, 0, 43, 43], [43] * 5]
+        self.assertEqual([23] * 5, laid(bridge)[1])
+        for gid in (10, 6):
+            step = [[0] * 4, [0, gid, gid, 0], [43] * 4]
+            with self.subTest(gid=gid):
+                self.assertEqual([0, 22, 24, 0], laid(step)[1])
+                self.assertTrue(set(laid(step, bare=frozenset(range(4)))[1][1:3]) <= set(game.CAVE_LIP), 'in a cave the lip')
+        wall = [[0] * 4, [10, 0, 0, 6], [43] * 4]
+        self.assertFalse(set(game.GROUND[0]) & {laid(wall, edges={0: 1, 3: -1})[1][c] for c in (0, 3)}, 'an end wall is rock, not earth')
+        hollow = [[0] * 4, [43, 0, 0, 43], [43] * 4]
+        self.assertEqual([23, 23], laid(hollow)[2][1:3], 'light soil beside it: the usual top, 27 only between dark buried soil')
+
+    def test_every_open_top_of_a_cave_takes_the_stone_lip(self):
+        """D296: painted as soil or as stone, a solid with air above it wears the lip, and all under it is bare stone; the end wall goes on as rock under a ledge."""
+        rows = [[0] * 6, [43, 0, 0, 0, 0, 43], [43, 43, 43, 0, 29, 43], [43, 0, 0, 0, 43, 43], [43, 89, 88, 98, 43, 43], [72] * 6]
+        solid = frozenset((r, c) for r, row in enumerate(rows) for c, gid in enumerate(row) if gid)
+        cave = {'edges': {0: 1, 5: -1}, 'bare': frozenset(range(6))}
+        out = game.retile(rows, solid, **cave)
+        lip, stone = set(game.CAVE_LIP), set(game.CAVE_STONE)
+        self.assertTrue({out[2][1], out[2][2], out[2][4], out[4][1], out[4][2], out[4][3]} <= lip, 'a ledge, a pillar, the floor')
+        self.assertTrue({out[2][0], out[3][4], out[4][0], out[4][4], *out[5]} <= stone, 'a joint, a pillar, what lies under them')
+        self.assertIn(out[3][0], game.CAVE_FOOT, 'the wall is rock again under the ledge, down to its foot')
+        self.assertEqual(out, game.retile(out, solid, **cave), 'idempotent')
+        self.assertIn(game.retile(rows, solid - {(2, 2)}, **cave)[2][2], stone, 'where nobody can stand there is no lip')
+
+    def test_a_cave_ledge_shows_no_lip_behind_a_spiders_thread(self):
+        """D296: the silk is the drop's warning, and it is as pale as the lip. Each of the three ledges is solid for part of its end tile."""
+        text = tmx.room_file('forest-combs-cave').read_text(encoding='utf-8')
+        self.assertEqual({(15, 17), (15, 40), (15, 61)}, game.silk_cells(text))
+        row = game.background_rows(text)[1][15]
+        self.assertEqual([0, True, True], [row[17], *(row[c] in game.CAVE_STONE and row[c - 1] in game.CAVE_LIP for c in (40, 61))])
+
     def test_a_ledge_one_tile_high_is_the_slab_and_a_hollow_keeps_its_dark_soil(self):
         ledge = [[0] * 5, [0, 62, 63, 64, 0], [0] * 5]
         cells = frozenset((1, c) for c in range(1, 4))
