@@ -1,7 +1,12 @@
 package com.jlogicsoftware.kimeria.input;
 
+import com.badlogic.gdx.Files;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import java.lang.reflect.Proxy;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,6 +22,12 @@ class IntroInputTest {
             case "justTouched" -> justTouched;
             default -> throw new UnsupportedOperationException(method.getName());
         });
+
+    private Files oldFiles;
+
+    /** The dialogue's lines are read from the catalogs, which load once per JVM: without files every later class there sees bare keys. */
+    @BeforeEach void openFiles() { oldFiles = Gdx.files; Gdx.files = new HeadlessFiles(); }
+    @AfterEach void restoreFiles() { Gdx.files = oldFiles; }
 
     @Test void menuHoldAndKeyRepeatAreIgnoredButReleaseThenPressSkips() {
         IntroInput intro = new IntroInput();
