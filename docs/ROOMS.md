@@ -1674,7 +1674,7 @@ Room card: [rooms/forest-fissure.md](rooms/forest-fissure.md); trap card: [TRAPS
 
 As built; since D167 the trunk, branch, first root and entrance stand elsewhere ([the table](#passages-raised-to-48-px-704-d167-2026-11-29), the room card).
 
-`forest-glade`, x 3424-4480 (1424 px since #1105, 1056 px since #975, was 832 px at x 3648; 1.7 camera views), floor top y 320, a left wall at x 3424-3440 and a right wall at x 4464-4480
+`forest-glade`, 1424 px since #1105 (1056 px since #975, was 832 px at x 3648; 1.7 camera views). The x below are of the room as #975 left it in the old shared map, x 3424-4480: floor top y 320, a left wall at x 3424-3440 and a right wall at x 4464-4480
 (down to the floor). It is appended at the map's end (forest-2 grew from 228 to 280 tiles) and listed after
 `forest-fissure` in `Rooms`, so it is played between the fissure room and the canopy. The `Deadline` is unchanged: the room has no
 pit. Room card: [rooms/forest-glade.md](rooms/forest-glade.md); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#wolf-card-built-d115-331).
@@ -1772,7 +1772,7 @@ Object positions are on the room card.
 
 ## forest-2 ridge room (#525, D158, D165)
 
-`forest-ridge`, x 5592-6816 (1592 px since #1105, 1224 px since #975, was 864 px at x 5952), floor top y 304, side walls at x 5592-5608 and x 6800-6816 (down to the floor). It is
+`forest-ridge`, 1592 px since #1105 (1224 px since #975, was 864 px at x 5952). The x below are of the room as #975 left it in the old shared map, x 5592-6816: floor top y 304, side walls at x 5592-5608 and x 6800-6816 (down to the floor). It is
 appended at the map's end (forest-2 grew from 372 to 426 tiles) and listed after `forest-hollow` in `Rooms`, so it is played
 between the hollow and the canopy. The `Deadline` is unchanged: the room has no pit. Since [#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719) the entrance is at x 5961 (5968) and the first root's left zone 88 px (80); the current figures are on the room card, the ones below are of their date. Room card:
 [rooms/forest-ridge.md](rooms/forest-ridge.md); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#wolf-develop-card-built-d158-525).
