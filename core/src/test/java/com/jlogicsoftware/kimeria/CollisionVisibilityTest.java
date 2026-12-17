@@ -83,4 +83,36 @@ class CollisionVisibilityTest {
             Gdx.files = previous;
         }
     }
+
+    /**
+     * #1092, D295: grass lies on every top under the open sky, so the lit edge always says "stand here". Judged is every open solid top of every room but the caves, whose
+     * floor is bare stone (D209); a stretch under {@link #EDGE} px passes, the foot of a step that is drawn wider than it is. There is no exception: no room has a solid top
+     * of wood or rock. The first one needs its own list here, with the reason why a hero still sees that he can stand on it. Earth with no solid under it is
+     * scenery and must not wear the grass (D112, {@code tools/parallax_game.py}).
+     */
+    @Test void everyOpenTopUnderTheSkyWearsTheGrass() {
+        Assets assets = new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
+        };
+        com.badlogic.gdx.Files previous = Gdx.files;
+        Gdx.files = new HeadlessFiles();
+        try {
+            List<String> bare = new ArrayList<>();
+            int tops = 0;
+            for (String level : KimeriaGame.levelNames()) for (RoomMap room : LevelPlan.load(assets, level).rooms) {
+                if (room.room.cave()) continue;
+                GroundPicture ground = new GroundPicture(room);
+                for (TiledObject c : ground.solids()) {
+                    if (c.y <= 0) continue; // a wall or ceiling from the room's top edge: nothing stands on it
+                    tops++;
+                    for (GroundPicture.Bare b : ground.bare(c, EDGE))
+                        bare.add(room.room.id() + " block " + c.id + ", top y " + (int) c.y + ": from x " + b.x() + ", " + b.width() + " px wide, tile " + b.gid());
+                }
+            }
+            assertTrue(tops > 300, "only " + tops + " tops were read");
+            assertTrue(bare.isEmpty(), bare.size() + " solid tops without grass (run python3 tools/parallax_game.py):\n  " + String.join("\n  ", bare));
+        } finally {
+            Gdx.files = previous;
+        }
+    }
 }

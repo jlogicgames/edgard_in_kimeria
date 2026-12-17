@@ -60,6 +60,7 @@ KIND = {gid: k for k, kind in enumerate(GROUND) for gid in kind}   # tile -> its
 KIND.update({gid: 1 for gid in BODY_VARIANTS + FACES[0] + FACES[1] + (INNER_UL, INNER_UR, INNER_ULR, PILLAR_BODY)})
 KIND.update({gid: 1 for gid in ROCK_RIGHT + ROCK_LEFT + ROCK_FOOT})
 KIND[PILLAR_TOP] = 0
+EARTH = frozenset(GROUND[1] + GROUND[2] + GROUND[3] + BODY_VARIANTS + FACES[0] + FACES[1] + (INNER_UL, INNER_UR, INNER_ULR, PILLAR_BODY))   # soil without the grass: what takes the cap where it lies open (D295)
 # A cave room (#873, terrain.grid `The cave of the side rooms`) shows no grass and no moss: the walk edge is bare stone, the rock
 # feet are bare, the two rock faces with a moss speck and the mossed inner corners are swapped for their bare neighbours. The
 # stone lip has no end pieces: at the sides of a pit (forest-1-guard-cave) it ends square over the bare stone.
@@ -165,6 +166,9 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
             return drawn[r][inside[c > inside[1]]] not in (OPEN_LEFT if c < inside[0] else OPEN_RIGHT)
         return r >= 0 and (not (r < height and 0 <= c < width) or c in outside)
 
+    tops = [(r, c) for r, c in solid if (r - 1, c) not in solid and c not in bare and c not in outside]
+    hollow = hollows(rows, kinds, tops)
+    grass(rows, kinds, [(r, c) for r, c in tops if r < height - 1 or c not in hollow], ground)
     for r, row in enumerate(rows):
         for c, kind in enumerate(kinds[r]):
             if kind is None:
@@ -188,7 +192,7 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
                 row[c] = (INNER_ULR if inner_l and inner_r else INNER_UL if inner_l else INNER_UR if inner_r
                           else pick(r, c, bodies, drawn))
             else:
-                row[c] = GROUND[kind][1 if left == right else 0 if left else 2]
+                row[c] = SLAB[1] if r == height - 1 and c in hollow else GROUND[kind][1 if left == right else 0 if left else 2]
     for c, inward in sorted(edges.items()):   # inward: +1 where the room lies to the right of the column (its first column), -1 to the left
         faces = ROCK_RIGHT if inward > 0 else ROCK_LEFT
         run = []
@@ -211,6 +215,28 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
         for r in range(height):
             rows[r][c] = drawn[r][c]
     return rows
+
+
+def grass(rows, kinds, cells, ground):
+    """Grass on every open top (D295), in place: each earth one of `cells` (solid, nothing solid on it) with air above it becomes a top, and one with air
+    below it too a piece of the floating slab, whose end beside a wall has no corner. The room's top row is no top: what is drawn there goes on upward."""
+    open_tops = [(r, c) for r, c in cells if 0 < r < len(rows) and 0 <= c < len(rows[0]) and rows[r][c] in EARTH and not ground(r - 1, c)]
+    slab = [(r, c, SLAB[0 if not ground(r, c - 1) else 2 if not ground(r, c + 1) else 1]) for r, c in open_tops if not ground(r + 1, c)]
+    for r, c in open_tops:
+        kinds[r][c] = 0
+    for r, c, gid in slab:
+        rows[r][c], kinds[r][c] = gid, None
+
+
+def hollows(rows, kinds, cells):
+    """The columns of the last row whose solid `cells` are the floor of a hollow between buried soil, marked as buried too: the dark underside of the
+    slab's middle goes on in the soil beside it, where a top's light soil would show as a patch (D295)."""
+    last, found = len(rows) - 1, set()
+    for c in sorted(c for r, c in cells if r == last and 0 < c < len(rows[0]) and kinds[last - 1][c] is None and rows[last][c]):
+        if c - 1 in found or kinds[last][c - 1] == 3:
+            found.add(c)
+            kinds[last][c] = 3
+    return found
 
 
 def bare_cave(rows, columns, drawn):

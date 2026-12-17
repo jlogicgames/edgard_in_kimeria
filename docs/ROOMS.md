@@ -56,8 +56,8 @@ The room is `assets/tiles/<world>/<room>.tmx`; two people can work on two rooms 
 1. The card first: `docs/rooms/<room>.md` (D72), x from the room's left edge.
 2. In Tiled, edit `Collisions`, `SpawnPoints`, `Rooms` and `Hints`. An object that stays keeps its id: saves and the recorded runs name it.
    In the rooms of `forest-2` to `forest-4` the `SpawnPoints` layer is drawn 16 px up: a y in it is 16 px more than on the card.
-   When a block is added, moved or removed, paint its cells in `Background` too: tile 23 on its top row, 43 below, nothing where there is air now. The next step gives them
-   their faces; it never fills or empties a cell. `CollisionVisibilityTest` fails a block without tiles. Leave the other tile layers alone. If the width changes, change it on the map and every layer, and the `Room` rectangle with it, and keep `backdropx`.
+   When a block is added, moved or removed, paint its cells in `Background` too: tile 43 in all of them (in a cave 23 on a top: it becomes the stone lip), nothing where there is air now.
+   The next step gives them their faces and, but in a cave, the grass on every open top (D295); it never fills or empties a cell. `CollisionVisibilityTest` fails a block without tiles. Leave the other tile layers alone. If the width changes, change it on the map and every layer, and the `Room` rectangle with it, and keep `backdropx`.
    A room narrower than the view (640 px) keeps the columns the camera shows beside it, so its `Room` rectangle starts at an x over 0.
 3. `python3 tools/parallax_game.py --floor <room>` lays the play layers and the still mushrooms and sticks again. Without `--floor` the floor decor stays as it
    is: use that when the floor and what stands on it did not change. No other map may change (`git status`).
@@ -81,7 +81,7 @@ The room is `assets/tiles/<world>/<room>.tmx`; two people can work on two rooms 
    Put that `DecoyPortal` and a `DecoyStart`, both named as the cave, into the room's `Rooms` layer: the portal off the route, the start 24 px clear of it and 96 px of anything lethal
    ("Authoring" below). The cave has a card of its own with `Side of`.
    A new cave needs its rock typed first, under its name in `ROOMS` of `tools/cave_rooms.py` (roof with one number per 16 px column, horns, mounds, sides, face, far; the face and the far pieces are its own, not a copy of another cave's): without it the next step stops.
-5. Go on with step 2 of "change one room", with `--floor <room>`. The gates want a foreground (no cave has one), a tree or an accepted gap, and a row in the index of `ROOM_CARDS.md`, in play order, the caves after the last room of the level.
+5. Go on with step 2 of "change one room", with `--floor <room>`: it lays the grass on every open top, but in a cave (D295). The gates want a foreground (no cave has one), a tree or an accepted gap, and a row in the index of `ROOM_CARDS.md`, in play order, the caves after the last room of the level.
    `RoomAloneTest` loads and plays every room with no other room on the disk, so a room that needs another one fails there.
    Write the room's own test class, named after it (`ForestHushTest` for `forest-hush`), on its level's route hero (`forest-1` has none: its classes drive their own): the route from every start, the wrong answers, the jumps; the card's `Beat time`, `Jumps` and
    `Jump chain` name it (`DEVELOPMENT.md`, "One test class per room").
@@ -196,6 +196,8 @@ Every passage is at least **48 px** high ([#704](https://github.com/jlogicgames/
 Put a block on the 16 px grid and draw its tiles from the same row: the hero stands on the solid, the player sees the tiles.
 `CollisionVisibilityTest` checks every solid top of every level (a miss under 16 px wide passes), `HeroStandsOnTheGroundTest` the real landing
 ([D294](DECISIONS.md#d294-a-solid-top-lies-where-its-earth-is-drawn-1012-2026-12-17)).
+Every open top but a cave's wears the grass: `python3 tools/parallax_game.py` lays it, the same test checks it
+([D295](DECISIONS.md#d295-grass-on-every-open-top-of-the-forest-1092-2026-12-17)).
 
 ### Hint zones (#195, D33)
 
