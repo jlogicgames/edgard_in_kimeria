@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
@@ -38,8 +39,8 @@ class ForestRutsTest extends Forest3RouteHero {
         Predicate<Level> sinks = l -> !watch || root.cycleTime() > sendFrom && root.cycleTime() < sendTo;
         Step none = (l, me) -> true;
         return script(walkTo(RUTS + 132), hop(RUTS + 138, RUTS + 200), hop(RUTS + 234, RUTS + 300), send(a), cover(0, a, true, hide(RUTS + (far ? 160 : 256), far ? RUTS + 276 : 0)), rolledPast(a, RUTS + 160), out(RUTS + 236),
-            far ? hop(RUTS + 258, RUTS + 380) : none, far ? hop(RUTS + 372, RUTS + 470) : climb(RUTS + 352, RUTS + 440), walkTo(RUTS + 584), hop(RUTS + 586, RUTS + 660, cross), walkTo(RUTS + 680), waitFor(sinks), send(b),
-            cover(1, b, hideTwice, hide(RUTS + 608, 0)), hideTwice ? rolledPast(b, RUTS + 608) : none, hideTwice ? out(RUTS + 674) : none, hop(RUTS + 786, RUTS + 1000), walkTo(RUTS + 1200));
+            far ? hop(RUTS + 258, RUTS + 380) : none, far ? inTurn(hop(RUTS + 372, RUTS + 452), under(find(start, MosquitoSwarm.class))) : climb(RUTS + 352, RUTS + 440), walkTo(RUTS + 584), hop(RUTS + 586, RUTS + 660, cross), walkTo(RUTS + 680), waitFor(sinks), send(b),
+            cover(1, b, hideTwice, hide(RUTS + 608, 0)), hideTwice ? rolledPast(b, RUTS + 608) : none, hideTwice ? out(RUTS + 674) : none, leap(RUTS + 736, RUTS + 768), hop(RUTS + 834, RUTS + 1048), walkTo(RUTS + 1248));
     }
 
     @Sweep
@@ -55,14 +56,14 @@ class ForestRutsTest extends Forest3RouteHero {
 
     @Sweep
     @Test void rutsIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(14.33f, everyStart("forest-ruts", l -> rutsHero(l, true, true, true), false, 17.60f), PIN_MARGIN),
-            () -> assertEquals(15.17f, everyStart("forest-ruts", l -> rutsHero(l, true, true, true), true, 18.43f), PIN_MARGIN));
+        assertAll(() -> assertEquals(15.33f, everyStart("forest-ruts", l -> rutsHero(l, true, true, true), false, 18.83f), PIN_MARGIN),
+            () -> assertEquals(16.18f, everyStart("forest-ruts", l -> rutsHero(l, true, true, true), true, 19.67f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void rutsPassesFromStartZero() {
-        assertAll(() -> assertEquals(14.78f, startZero("forest-ruts", l -> rutsHero(l, true, true, true), false), PIN_MARGIN),
-            () -> assertEquals(15.20f, startZero("forest-ruts", l -> rutsHero(l, true, true, true), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(15.53f, startZero("forest-ruts", l -> rutsHero(l, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(19.47f, startZero("forest-ruts", l -> rutsHero(l, true, true, true), true), PIN_MARGIN));
     }
 
     @Sweep
@@ -76,7 +77,7 @@ class ForestRutsTest extends Forest3RouteHero {
 
     @Test void theRutsAskForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-ruts", l -> rutsHero(l, true, true, true));
-        assertEquals(6, jumpsAndChain[0], "jumps");
+        assertEquals(7, jumpsAndChain[0], "jumps");
         assertEquals(4, jumpsAndChain[1], "chain");
     }
 
@@ -121,5 +122,19 @@ class ForestRutsTest extends Forest3RouteHero {
         assertTrue(climbsIntoThePortal(level, RUTS + 38, 224), "three hops up the stacked ledges from the entrance bank");
     }
 
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-ruts", RUTS + 476, l -> rutsHero(l, true, true, true), 258, 244),
+            () -> unanswered("forest-ruts", RUTS + 736, l -> rutsHero(l, true, true, true), 0, 0));
+    }
+
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-ruts"); }
+
+    /** What a death costs him late in the room (D105): the roots before the exit. */
+    @Sweep
+    @Test void theLateDeathsComeAtTheCardsTimes() {
+        lateDeath("forest-ruts", RUTS + 736, l -> rutsHero(l, true, true, true), 13.65f, 16.93f);
+    }
 }

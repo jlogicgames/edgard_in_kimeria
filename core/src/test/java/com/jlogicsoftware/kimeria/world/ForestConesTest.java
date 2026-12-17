@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
@@ -28,7 +29,7 @@ class ForestConesTest extends Forest3RouteHero {
     private Hero conesStops(Level start, boolean vine) {
         Cones cones = new Cones(start);
         Predicate<Level> ok = l -> !cones.ahead(l);
-        Hero route = script(walkTo(CONES + 285, cones::ahead), vine ? hop(CONES + 285, CONES + 1000) : (l, me) -> true, walkTo(CONES + 781, cones::ahead), hop(CONES + 786, CONES + 860), walkTo(CONES + 876, cones::ahead), hop(CONES + 880, CONES + 952, ok), walkTo(CONES + 1000, l -> !ok.test(l)), hop(CONES + 1006, CONES + 1078, ok), hop(CONES + 1060, CONES + 1130, ok), hop(CONES + 1146, CONES + 1196, ok), walkTo(CONES + 1262, l -> !ok.test(l)));
+        Hero route = script(under(find(start, MosquitoSwarm.class)), walkTo(CONES + 285, cones::ahead), vine ? hop(CONES + 285, CONES + 1000) : (l, me) -> true, walkTo(CONES + 400, cones::ahead), leap(CONES + 416, CONES + 468, ok), walkTo(CONES + 781, cones::ahead), hop(CONES + 786, CONES + 860), walkTo(CONES + 856, cones::ahead), leap(CONES + 884, CONES + 916, ok), walkTo(CONES + 1000, l -> !ok.test(l)), hop(CONES + 1006, CONES + 1078, ok), hop(CONES + 1060, CONES + 1130, ok), hop(CONES + 1146, CONES + 1196, ok), over(CONES + 1256, CONES + 1218, CONES + 1332, ok), walkTo(CONES + 1342, l -> !ok.test(l)));
         return (l, me) -> { cones.look(); route.act(l, me); };
     }
 
@@ -38,8 +39,8 @@ class ForestConesTest extends Forest3RouteHero {
         DeadfallTrap trap = find(start, DeadfallTrap.class);
         Cones cones = new Cones(start);
         Predicate<Level> ok = l -> !cones.ahead(l);
-        Hero route = script(walkTo(CONES + 170), waitFor(l -> birds.get(0).state() == Magpie.State.AIM), spend(birds.get(0)), walkTo(CONES + 342, cones::ahead),
-            waitFor(l -> trap.phase() == DeadfallTrap.Phase.CAUGHT || trap.phase() == DeadfallTrap.Phase.TIED), walkTo(CONES + 781, cones::ahead), hop(CONES + 786, CONES + 860), walkTo(CONES + 876, cones::ahead), hop(CONES + 880, CONES + 952, ok), walkTo(CONES + 1000, l -> !ok.test(l)), hop(CONES + 1006, CONES + 1078, ok), hop(CONES + 1060, CONES + 1130, ok), hop(CONES + 1146, CONES + 1196, ok), walkTo(CONES + 1262, l -> !ok.test(l)));
+        Hero route = script(under(find(start, MosquitoSwarm.class)), walkTo(CONES + 170), waitFor(l -> birds.get(0).state() == Magpie.State.AIM), spend(birds.get(0)), walkTo(CONES + 342, cones::ahead),
+            waitFor(l -> trap.phase() == DeadfallTrap.Phase.CAUGHT || trap.phase() == DeadfallTrap.Phase.TIED), walkTo(CONES + 400, cones::ahead), leap(CONES + 416, CONES + 468, ok), walkTo(CONES + 781, cones::ahead), hop(CONES + 786, CONES + 860), walkTo(CONES + 856, cones::ahead), leap(CONES + 884, CONES + 916, ok), walkTo(CONES + 1000, l -> !ok.test(l)), hop(CONES + 1006, CONES + 1078, ok), hop(CONES + 1060, CONES + 1130, ok), hop(CONES + 1146, CONES + 1196, ok), over(CONES + 1256, CONES + 1218, CONES + 1332, ok), walkTo(CONES + 1342, l -> !ok.test(l)));
         return (l, me) -> { cones.look(); route.act(l, me); };
     }
 
@@ -68,32 +69,32 @@ class ForestConesTest extends Forest3RouteHero {
         Cones cones = new Cones(start);
         Predicate<Level> ok = l -> !spendB || !cones.ahead(l);
         Step none = (l, me) -> true;
-        Hero route = script(walkTo(CONES + 170), waitFor(l -> birds.get(0).state() == Magpie.State.AIM), spendA ? spend(birds.get(0)) : none, walkTo(CONES + 342, l -> spendA && cones.ahead(l)),
-            waitFor(l -> !log || trap.phase() == DeadfallTrap.Phase.CAUGHT || trap.phase() == DeadfallTrap.Phase.TIED), walkTo(CONES + 640, l -> spendA && right(l.player.hitboxBounds()) < CONES + 540 && cones.ahead(l)),
-            waitFor(l -> !spendB || birds.get(1).state() == Magpie.State.AIM), spendB ? spend(birds.get(1)) : none, sword ? meetTheThread(find(start, Spider.class), CONES + 678, cones) : none, walkTo(CONES + 780, l -> spendB && cones.ahead(l)), hop(CONES + 786, CONES + 860), walkTo(CONES + 876, l -> spendB && cones.ahead(l)), hop(CONES + 880, CONES + 952, ok), walkTo(CONES + 1000, l -> !ok.test(l)), hop(CONES + 1006, CONES + 1078, ok), hop(CONES + 1060, CONES + 1130, ok), hop(CONES + 1146, CONES + 1196, ok), walkTo(CONES + 1262, l -> !ok.test(l)));
+        Hero route = script(under(find(start, MosquitoSwarm.class)), walkTo(CONES + 170), waitFor(l -> birds.get(0).state() == Magpie.State.AIM), spendA ? spend(birds.get(0)) : none, walkTo(CONES + 342, l -> spendA && cones.ahead(l)),
+            waitFor(l -> !log || trap.phase() == DeadfallTrap.Phase.CAUGHT || trap.phase() == DeadfallTrap.Phase.TIED), leap(CONES + 416, CONES + 468, l -> !cones.shadow() && !birds.get(0).burstActive()), walkTo(CONES + 640, l -> spendA && right(l.player.hitboxBounds()) < CONES + 540 && cones.ahead(l)),
+            waitFor(l -> !spendB || birds.get(1).state() == Magpie.State.AIM), spendB ? spend(birds.get(1)) : none, sword ? meetTheThread(find(start, Spider.class), CONES + 678, cones) : none, walkTo(CONES + 780, l -> spendB && cones.ahead(l)), hop(CONES + 786, CONES + 860), walkTo(CONES + 856, l -> spendB && cones.ahead(l)), leap(CONES + 884, CONES + 916, ok), walkTo(CONES + 1000, l -> !ok.test(l)), hop(CONES + 1006, CONES + 1078, ok), hop(CONES + 1060, CONES + 1130, ok), hop(CONES + 1146, CONES + 1196, ok), over(CONES + 1256, CONES + 1218, CONES + 1332, ok), walkTo(CONES + 1342, l -> !ok.test(l)));
         return (l, me) -> { cones.look(); route.act(l, me); };
     }
 
     @Test void theConesAskForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-cones", l -> conesHero(l, true, true, true));
-        assertEquals(5, jumpsAndChain[0], "jumps");
+        assertEquals(6, jumpsAndChain[0], "jumps");
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
     @Sweep
     @Test void conesIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(14.50f, everyStart("forest-cones", l -> conesHero(l, true, true, true), false, 14.50f), PIN_MARGIN), () -> assertEquals(16.55f, everyStart("forest-cones", l -> conesHero(l, true, true, true), true, 16.55f), PIN_MARGIN));
+        assertAll(() -> assertEquals(15.05f, everyStart("forest-cones", l -> conesHero(l, true, true, true), false, 16.52f), PIN_MARGIN), () -> assertEquals(17.53f, everyStart("forest-cones", l -> conesHero(l, true, true, true), true, 19.00f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void conesPassesFromStartZero() {
-        assertAll(() -> assertEquals(14.50f, startZero("forest-cones", l -> conesHero(l, true, true, true), false), PIN_MARGIN),
-            () -> assertEquals(16.55f, startZero("forest-cones", l -> conesHero(l, true, true, true), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(15.05f, startZero("forest-cones", l -> conesHero(l, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(17.53f, startZero("forest-cones", l -> conesHero(l, true, true, true), true), PIN_MARGIN));
     }
 
     @Sweep
     @Test void theConesSpiderIsMetWithTheSwordFromEveryStart() {
-        assertAll(() -> assertEquals(15.40f, everyStart("forest-cones", l -> conesHero(l, true, true, true, true), false, 15.40f), PIN_MARGIN), () -> assertEquals(17.88f, everyStart("forest-cones", l -> conesHero(l, true, true, true, true), true, 17.88f), PIN_MARGIN));
+        assertAll(() -> assertEquals(15.95f, everyStart("forest-cones", l -> conesHero(l, true, true, true, true), false, 17.42f), PIN_MARGIN), () -> assertEquals(18.43f, everyStart("forest-cones", l -> conesHero(l, true, true, true, true), true, 19.90f), PIN_MARGIN));
     }
 
     @Sweep
@@ -107,5 +108,23 @@ class ForestConesTest extends Forest3RouteHero {
             () -> assertEquals(0, goodOfSample("forest-cones", l -> conesHero(l, true, true, false)), "the second cone not spent"));
     }
 
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-cones", CONES + 108, l -> conesHero(l, true, true, true), 265, 265),
+            () -> unanswered("forest-cones", CONES + 416, l -> conesHero(l, true, true, true), 0, 0),
+            () -> unanswered("forest-cones", CONES + 884, l -> conesHero(l, true, true, true), 0, 0),
+            () -> unanswered("forest-cones", CONES + 1256, l -> conesHero(l, true, true, true), 0, 0));
+    }
+
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-cones"); }
+
+    /** What a death costs him late in the room (D105): the thorns behind the trench, the fungus. */
+    @Sweep
+    @Test void theLateDeathsComeAtTheCardsTimes() {
+        assertAll(
+            () -> lateDeath("forest-cones", CONES + 884, l -> conesHero(l, true, true, true), 9.27f, 10.70f),
+            () -> lateDeath("forest-cones", CONES + 1256, l -> conesHero(l, true, true, true), 14.50f, 15.93f));
+    }
 }

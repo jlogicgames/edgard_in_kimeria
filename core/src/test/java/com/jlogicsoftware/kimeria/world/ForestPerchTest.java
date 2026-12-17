@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import com.jlogicsoftware.kimeria.testsupport.Watch;
@@ -24,11 +25,24 @@ class ForestPerchTest extends Forest3RouteHero {
 
     private static final float PERCH = RoomEdge.x("forest-3", "forest-perch"), BAT_TOP = 240, BAT_LOW = 288;
 
-    /** The second root, then the three shelves up to the exit: each jump lands within 32 px of the next take-off (D271). */
+    /** The three roots, the three tufts, then the three shelves up to the exit: each jump but the one before the shelves lands within 32 px of the next take-off (D271). */
     private Step perchShelves() {
-        Step[] steps = {hop(PERCH + 900, PERCH + 972), hop(PERCH + 1020, PERCH + 1064), hop(PERCH + 1076, PERCH + 1112), hop(PERCH + 1124, PERCH + 1162), walkTo(PERCH + 1190)};
-        int[] at = {0};
-        return (l, me) -> { while (at[0] < steps.length && steps[at[0]].act(l, me)) at[0]++; return at[0] >= steps.length; };
+        return inTurn(leap(PERCH + 1064, PERCH + 1096), leap(PERCH + 1184, PERCH + 1216), hop(PERCH + 1292, PERCH + 1336), hop(PERCH + 1348, PERCH + 1384), hop(PERCH + 1396, PERCH + 1434), walkTo(PERCH + 1462));
+    }
+
+    /** Over the first two roots and under the swarm to the lip of the first pit (#1105). */
+    private Step toTheEdge(Level start) {
+        return inTurn(leap(PERCH + 140, PERCH + 156), under(find(start, MosquitoSwarm.class)), walkTo(PERCH + 300));
+    }
+
+    /** Under the pair of swarms on one clock (#1105), which hangs at the end of the magpie's sight: he stands for a shadow ahead as well, with his eye on the swarms. */
+    private Step pastThePair(Level start, Predicate<Level> shadow) {
+        Step under = inTurn(under(all(start, MosquitoSwarm.class).get(1)), under(all(start, MosquitoSwarm.class).get(2)));
+        return (l, me) -> {
+            boolean past = under.act(l, me);
+            if (shadow.test(l)) h.held.clear();
+            return past;
+        };
     }
 
     /** The perch hero: {@code spendA} he spends the cone at the edge, {@code spendB} on the islet, {@code bat} he waits for the bat. */
@@ -38,8 +52,8 @@ class ForestPerchTest extends Forest3RouteHero {
         Bat flyer = find(start, Bat.class);
         Watch watch = new Watch();
         Predicate<Level> high = l -> !bat || watch.in(.15f, 50, BAT_TOP, BAT_LOW) < 250 && watch.in(.45f, 50, BAT_TOP, BAT_LOW) < 250;
-        Hero route = script(walkTo(PERCH + 300), waitFor(l -> bird.state() == Magpie.State.AIM), spendA ? spend(bird) : (l, me) -> true, hop(PERCH + 340, PERCH + (spendA ? 414 : 500)),
-            walkTo(PERCH + 520), waitFor(l -> bird.state() == Magpie.State.AIM && high.test(l)), spendB ? spend(bird) : (l, me) -> true, hop(PERCH + 580, PERCH + (spendB ? 644 : 740)), walkTo(PERCH + 764, l -> spendB && cones.ahead(l)), hop(PERCH + 764, PERCH + 836, l -> !spendB || !cones.ahead(l)), walkTo(PERCH + 890, l -> spendB && cones.ahead(l)), perchShelves());
+        Hero route = script(toTheEdge(start), waitFor(l -> bird.state() == Magpie.State.AIM), spendA ? spend(bird) : (l, me) -> true, hop(PERCH + 340, PERCH + (spendA ? 414 : 500)),
+            walkTo(PERCH + 520), waitFor(l -> bird.state() == Magpie.State.AIM && high.test(l)), spendB ? spend(bird) : (l, me) -> true, hop(PERCH + 580, PERCH + (spendB ? 644 : 740)), walkTo(PERCH + 742, l -> spendB && cones.ahead(l)), hop(PERCH + 742, PERCH + 846, l -> !spendB || !cones.ahead(l)), pastThePair(start, l -> spendB && cones.ahead(l)), perchShelves());
         return (l, me) -> { cones.look(); watch.see(flyer.getY()); route.act(l, me); };
     }
 
@@ -47,7 +61,7 @@ class ForestPerchTest extends Forest3RouteHero {
     private Hero perchStandsOnTheLog(Level start) {
         Cones cones = new Cones(start);
         Magpie bird = find(start, Magpie.class);
-        Hero route = script(walkTo(PERCH + 300), waitFor(l -> bird.state() == Magpie.State.AIM), walkTo(PERCH + 328), waitFor(l -> bird.reloadLeft() > 0 && !cones.ahead(l)), hop(PERCH + 340, PERCH + 414), walkTo(PERCH + 1000));
+        Hero route = script(toTheEdge(start), waitFor(l -> bird.state() == Magpie.State.AIM), walkTo(PERCH + 328), waitFor(l -> bird.reloadLeft() > 0 && !cones.ahead(l)), hop(PERCH + 340, PERCH + 414), walkTo(PERCH + 1144));
         return (l, me) -> { cones.look(); route.act(l, me); };
     }
 
@@ -65,26 +79,26 @@ class ForestPerchTest extends Forest3RouteHero {
             if (rest[0]-- <= 0 && watch.in(.2f, 50, BAT_TOP, BAT_LOW) > 262) { h.pressed.add(Input.Keys.K); rest[0] = 50; }
             return false;
         };
-        Hero route = script(walkTo(PERCH + 300), waitFor(l -> bird.state() == Magpie.State.AIM), spendA ? spend(bird) : (l, me) -> true, hop(PERCH + 304 + takeOff, PERCH + 440),
-            walkTo(PERCH + 514), cut, walkTo(PERCH + 520), waitFor(l -> bird.state() == Magpie.State.AIM), spendB ? spend(bird) : (l, me) -> true, hop(PERCH + 544 + takeOff, PERCH + 680), walkTo(PERCH + 764, l -> spendB && cones.ahead(l)), hop(PERCH + 764, PERCH + 836, l -> !spendB || !cones.ahead(l)), walkTo(PERCH + 890, l -> spendB && cones.ahead(l)), perchShelves());
+        Hero route = script(toTheEdge(start), waitFor(l -> bird.state() == Magpie.State.AIM), spendA ? spend(bird) : (l, me) -> true, hop(PERCH + 304 + takeOff, PERCH + 440),
+            walkTo(PERCH + 514), cut, walkTo(PERCH + 520), waitFor(l -> bird.state() == Magpie.State.AIM), spendB ? spend(bird) : (l, me) -> true, hop(PERCH + 544 + takeOff, PERCH + 680), walkTo(PERCH + 742, l -> spendB && cones.ahead(l)), hop(PERCH + 742, PERCH + 846, l -> !spendB || !cones.ahead(l)), pastThePair(start, l -> spendB && cones.ahead(l)), perchShelves());
         return (l, me) -> { l.ground.fallingPlatforms.clear(); l.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.FallingPlatform); cones.look(); if (flyer != null) watch.see(flyer.getY()); route.act(l, me); };
     }
 
     @Test void thePerchAsksForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-perch", l -> perchHero(l, true, true, true));
-        assertEquals(7, jumpsAndChain[0], "jumps");
+        assertEquals(9, jumpsAndChain[0], "jumps");
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
     @Sweep
     @Test void perchIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(12.15f, everyStart("forest-perch", l -> perchHero(l, true, true, true), false, 13.98f), PIN_MARGIN), () -> assertEquals(13.40f, everyStart("forest-perch", l -> perchHero(l, true, true, true), true, 15.23f), PIN_MARGIN));
+        assertAll(() -> assertEquals(14.22f, everyStart("forest-perch", l -> perchHero(l, true, true, true), false, 17.55f), PIN_MARGIN), () -> assertEquals(15.47f, everyStart("forest-perch", l -> perchHero(l, true, true, true), true, 18.72f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void perchPassesFromStartZero() {
-        assertAll(() -> assertEquals(12.90f, startZero("forest-perch", l -> perchHero(l, true, true, true), false), PIN_MARGIN),
-            () -> assertEquals(13.73f, startZero("forest-perch", l -> perchHero(l, true, true, true), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(14.75f, startZero("forest-perch", l -> perchHero(l, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(15.58f, startZero("forest-perch", l -> perchHero(l, true, true, true), true), PIN_MARGIN));
     }
 
     @Sweep
@@ -100,6 +114,17 @@ class ForestPerchTest extends Forest3RouteHero {
     /** D26: a secured log stays fallen when the healer sends him back, and the room has to let him by all the same: each pit is a jump. */
     @Test void thePerchIsPassedWithItsLogsGone() {
         assertEquals(SAMPLE, goodOfSample("forest-perch", l -> perchWithoutLogs(l, 10, true, true)));
+    }
+
+    /** Each danger of #1105 not answered (the second of the pair of swarms is passed in one wait with the first and has no case), the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-perch", PERCH + 140, l -> perchHero(l, true, true, true), 0, 0),
+            () -> unanswered("forest-perch", PERCH + 232, l -> perchHero(l, true, true, true), 272, 272),
+            () -> unanswered("forest-perch", PERCH + 908, l -> perchHero(l, true, true, true), 271, 271),
+            () -> unanswered("forest-perch", PERCH + 1064, l -> perchHero(l, true, true, true), 0, 0),
+            () -> unanswered("forest-perch", PERCH + 1184, l -> perchHero(l, true, true, true), 0, 0));
     }
 
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-perch"); }

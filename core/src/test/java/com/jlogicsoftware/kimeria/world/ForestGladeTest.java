@@ -32,7 +32,7 @@ class ForestGladeTest extends Forest3RouteHero {
     /** Measured, pinned: the bite on a hop down in front of the wolf (D158). */
     private static final float HOP_DEATH_S = 5.85f;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 10.82f, ASSIST_MASTERED_S = 10.75f, SLOWEST_START_S = 16.42f;
+    private static final float MASTERED_S = 13.57f, ASSIST_MASTERED_S = 13.50f, SLOWEST_START_S = 19.17f;
     /** Commit gaps (px, muzzle to the hero's near edge): at the muzzle and at the edge of its box. */
     private static final float AT_MUZZLE = 1, AT_BOX_EDGE = 71;
 
@@ -130,7 +130,7 @@ class ForestGladeTest extends Forest3RouteHero {
      */
     @Sweep
     @Test void aHeroWhoWalksForwardAndPausesOnTheBranchStompsItOnlyInItsRecoveryAndIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{35, 6, 34, 6}, {20, 21, 18, 22}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{35, 6, 34, 6}, {20, 21, 17, 23}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-glade", ForestGladeRoute::careless, -1), "assist " + (assist == 1));
@@ -348,7 +348,7 @@ class ForestGladeTest extends Forest3RouteHero {
         w.facingRight = true;
         float end = w.jawFrontX() + Wolf.LUNGE_REACH;
         ThornTrap second = level.objects.stream().filter(ThornTrap.class::isInstance).map(ThornTrap.class::cast)
-            .max((a, b) -> Float.compare(a.getX(), b.getX())).orElseThrow();
+            .filter(t -> t.getX() == GLADE_X + 864).findFirst().orElseThrow();
         assertTrue(second.getX() + second.size.x < end, "its footprint (x " + second.getX() + ") lies before x " + end);
     }
 
@@ -413,16 +413,16 @@ class ForestGladeTest extends Forest3RouteHero {
 
     @Sweep
     @Test void gladeIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(10.62f, everyStart("forest-glade", l -> walker(new ForestGladeRoute(l)), false, 16.42f), PIN_MARGIN), () -> assertEquals(10.55f, everyStart("forest-glade", l -> walker(new ForestGladeRoute(l)), true, 16.35f), PIN_MARGIN));
+        assertAll(() -> assertEquals(13.37f, everyStart("forest-glade", l -> walker(new ForestGladeRoute(l)), false, 19.17f), PIN_MARGIN), () -> assertEquals(13.30f, everyStart("forest-glade", l -> walker(new ForestGladeRoute(l)), true, 19.10f), PIN_MARGIN));
     }
 
     @Test void theGladeIsPassedInItsBeatTime() {
-        assertAll(() -> assertEquals(10.82f, startZero("forest-glade", l -> walker(new ForestGladeRoute(l)), false), PIN_MARGIN), () -> assertEquals(10.75f, startZero("forest-glade", l -> walker(new ForestGladeRoute(l)), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(13.57f, startZero("forest-glade", l -> walker(new ForestGladeRoute(l)), false), PIN_MARGIN), () -> assertEquals(13.50f, startZero("forest-glade", l -> walker(new ForestGladeRoute(l)), true), PIN_MARGIN));
     }
 
     @Test void theGladeAsksForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-glade", l -> walker(new ForestGladeRoute(l)));
-        assertEquals(5, jumpsAndChain[0], "jumps");
+        assertEquals(7, jumpsAndChain[0], "jumps");
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
@@ -437,4 +437,21 @@ class ForestGladeTest extends Forest3RouteHero {
     }
 
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-glade"); }
+
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> passesFrom("forest-glade", "no leap over the fungus", l -> walker(new ForestGladeRoute(l).leavesOut(0)), 0, 0),
+            () -> passesFrom("forest-glade", "no leap over the new roots behind it", l -> walker(new ForestGladeRoute(l).leavesOut(1)), 0, 0),
+            () -> passesFrom("forest-glade", "no look at the swarm", l -> walker(new ForestGladeRoute(l).blindToSwarms()), 282, 282));
+    }
+
+    /** What a death costs him late in the room (D105): the fungus, the last roots. */
+    @Sweep
+    @Test void theLateDeathsComeAtTheCardsTimes() {
+        assertAll(
+            () -> lateDeath("forest-glade", l -> walker(new ForestGladeRoute(l).leavesOut(0)), 10.72f, 16.32f),
+            () -> lateDeath("forest-glade", l -> walker(new ForestGladeRoute(l).leavesOut(1)), 12.85f, 18.45f));
+    }
 }
