@@ -43,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * novice playtests. Recipe: docs/ROOMS.md, rule: D37.
  */
 class PlatformLessonTest {
+    private static final String ROOM = "forest-0-platform";
     private static final float STEP = 1f / 60f;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
@@ -555,5 +556,37 @@ class PlatformLessonTest {
             solve(level);
             assertTrue(level.atRoomExit(), "lever=" + lever);
         }
+    }
+
+    @Test void theMapIsAShortRoomWithItsCorridorLedgeAndSlabs() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(960, room.width(), "A short lesson room");
+        assertEquals(6, room.collisions().size(), "is a corridor plus its ledge and the two canopy slabs the vines hang from (#550)");
+        assertEquals(192, room.exit().y + room.exit().height, "Exit stands on the room's ledge");
+    }
+
+    @Test void theMapHoldsOnlyItsLeverPlatformAndFallingStone() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(3, room.objects().size(), "the platform room holds only its lever, platform and falling stone");
+        assertEquals(1, room.ofType("FallingStone").size(), "exactly one falling stone");
+        assertEquals(1, room.ofType("Trigger").size(), "exactly one lever");
+        var platforms = room.ofType("Escalator");
+        assertEquals(1, platforms.size(), "exactly one linked moving platform");
+        assertTrue(platforms.get(0).propBool("isVertical", false), "The platform rises and falls");
+        assertFalse(platforms.get(0).propBool("running", true), "The platform starts stopped");
+        assertEquals(288, platforms.get(0).y, "and waits at the bottom, 16 px above the floor");
+        assertEquals(192 - 32, platforms.get(0).y - platforms.get(0).propFloat("offNeg", 0) * 32, "and rises 32 px above the ledge top so the hero can step off");
+        assertTrue(platforms.get(0).propFloat("offNeg", 0) * 32 > 58, "further than a jump");
+    }
+
+    /** Hints must be readable BEFORE the hero reaches the object they explain (#209). */
+    @Test void theMapsHintsLeadTheStoneTheLeverAndTheRide() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertTrue(room.objectX("Lever [58") - room.hintStart("forest-0-platform-lever") >= 160, "platform-lever message leads the lever (160 px = 0.9 s of full text, HintLeadTest; D48 puts the stone before the lever)");
+        assertTrue(room.objectX("Escalator [57") - room.hintStart("forest-0-platform-ride") >= 150, "ride message leads the platform");
+        room.assertButts("forest-0-platform-stone", "forest-0-platform-lever");
+        room.assertButts("forest-0-platform-lever", "forest-0-platform-ride");
+        assertTrue(room.hintEnd("forest-0-platform-stone") >= room.trap("FallingStone").x + 16, "stone message lasts past the stone column");
+        assertTrue(room.trap("FallingStone").propFloat("zoneX", 0) - room.hintStart("forest-0-platform-stone") >= 160, "stone-fall message leads the stone's zone");
     }
 }

@@ -1,5 +1,8 @@
 package com.jlogicsoftware.kimeria.world;
 
+import org.junit.jupiter.api.Nested;
+import com.jlogicsoftware.kimeria.effects.PortalFx;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
@@ -39,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * (D167; a jump rises about 77 px, D166), and the crown's top is y 64.
  * Everything below is a map coordinate (room 4 starts at x 3360 since #973: the guard room grew 480 px, the tree room moved with its tail).
  */
-class TreeClimbTest {
+class Forest1TreeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-tree"), ROOM_W = 640, START_X = ROOM_X + 32, FLOOR = 304;
     /** The rotten column (right of trunk 3648) and the sound tree (trunk 3744): left branches x 3712, right ones x 3760. */
@@ -146,7 +149,7 @@ class TreeClimbTest {
     private boolean settledOnFloor(Level level) { return standingAt(level, FLOOR) && level.player.velocity().y >= 0; }
 
     private void report(String what, int frames) {
-        System.out.printf(Locale.ROOT, "TreeClimbTest %s: %d frames = %.2f s%n", what, frames, frames * STEP);
+        System.out.printf(Locale.ROOT, "Forest1TreeTest %s: %d frames = %.2f s%n", what, frames, frames * STEP);
     }
 
     // ---- census and geometry ----
@@ -475,5 +478,32 @@ class TreeClimbTest {
         assertThrows(IllegalArgumentException.class, () -> new StaticPlatform(h.assets(), 0, 0, 64, 16, StaticPlatform.Skin.BRANCH, false));
         assertThrows(IllegalArgumentException.class, () -> new FallingPlatform(h.assets(), 0, 0, 32, 16, o -> { }, new TrapWarnings(),
             FallingPlatform.Skin.LOG, true));
+    }
+
+    /**
+     * #728: the level's end on the crown of {@code forest-1-tree} is fully in view. The room is 368 px tall and the view 360, so the camera top is
+     * at best room y 0 when the hero climbs; the amber portal on the crown's checkpoint (x 3240, y 32, 16 by 32) is an oval of half height 20 whose
+     * farthest motes fall in from twice that round its centre. Before D167 the crown stood at y 32 and its portal reached 24 px over the room top.
+     * World Y grows downward, so "over the top" is a negative y.
+     */
+    @Nested class ExitInView {
+        /** {@code PortalFx}'s outermost ring (its infall motes start at twice the oval's radius). */
+        private static final float OUTER_RHO = 2f;
+        private static final int TREE_ROOM = 11;
+
+        @BeforeEach void showTheEffects() { h.visualEffects(true); }
+
+        @Test void theLevelEndPortalOnTheCrownLiesInsideTheViewAtTheHighestCamera() {
+            Level level = new Level(h.assets(), h.game(), player(), "forest-1", Rectangle::new);
+            for (int i = 0; i < TREE_ROOM; i++) level.enterNextRoom(player());
+            PortalFx portal = level.portal();
+            assertTrue(portal.placed() && portal.levelEnd(), "the amber portal marks the level's end");
+            Rectangle room = level.ground.bounds();
+            float top = portal.centreY() - OUTER_RHO * portal.radiusY();
+            level.player.position.set(portal.centreX() - 24, portal.centreY() + 16 - 40); // standing on the crown: feet at its top (y 64), 40 px figure
+            Vector2 camera = level.player.roomCameraTarget();
+            assertEquals(room.y, camera.y, 1e-3, "the highest camera top is the room's top");
+            assertTrue(top >= camera.y + 4, "the portal's outermost motes (y " + top + ") stay at least 4 px under the screen top (y " + camera.y + ")");
+        }
     }
 }

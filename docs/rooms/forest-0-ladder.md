@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-0, play order 1, room 2 of 6 |
+| Level | forest-0, play order 1, room 2 of 6 (1024 px, x 0-1024) |
 | Role | lesson |
 | Shape | rise |
 | Purpose | A lever changes the route: it lowers the ladder to the exit ledge. |

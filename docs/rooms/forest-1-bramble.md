@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-1, play order 2, room 7 of 12 (640 px, one screen, x 0-640: appended at the map's end, listed after `forest-1-spider` in the `Rooms` list, which sets the play order) |
+| Level | forest-1, play order 2, room 7 of 12 (640 px, one screen, x 0-640) |
 | Role | variation |
 | Shape | climb, the ladder up to the shelf; a 48 px pit and a second thorn root on the floor before it, a thorn tuft and two rocks on the shelf and the deck after it |
 | Purpose | A thorn arm grows over a ladder top on a clock: jump a thorn root, walk under a loose branch, watch the arm from the ladder's foot, wait on the ladder, climb out when it pulls back. The floor asks for jumps first (D271, #973): a 48 px pit on the heels of the entrance, then two thorn roots more than 96 px apart before the branch. After the arm the shelf runs on as a one-way deck over the floor (#973, the 2 to 4 s of the draft): a thorn tuft on the shelf, then two rocks on the deck, one after the other, to an exit at the deck's far end. |

@@ -151,7 +151,7 @@ The four pages that leave `forest-1-spider`, `forest-1-hive`, `forest-canopy` an
 while the healer, at the end of `forest-4`, would send a player back only within `forest-4`: whoever missed either could never get the elixir in that run. The way back
 now reaches across levels (item 1 below); both ingredients still lie in `forest-4`.
 
-**Saves after the move ([D262](DECISIONS.md#d262-the-boss-the-healer-and-both-ingredients-move-to-forest-4-959-2026-12-11-amends-d226-to-d230)).** The chapter page about the guardian (`FOREST_CHAPTER_SEAM`) stays after `forest-1` (the author, 2026-12-13).
+**Saves after the move ([D262](DECISIONS.md#d262-the-boss-the-healer-and-both-ingredients-move-to-forest-4-959-2026-12-11-amends-d226-to-d230)).** The chapter page about the guardian (`ChapterSeam.FOREST`) stays after `forest-1` (the author, 2026-12-13).
 
 | A save made | Opens |
 | --- | --- |

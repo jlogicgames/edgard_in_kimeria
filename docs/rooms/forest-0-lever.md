@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-0, play order 1, room 1 of 6 |
+| Level | forest-0, play order 1, room 1 of 6 (656 px, x 0-656) |
 | Role | lesson |
 | Shape | shelves |
 | Purpose | Cause and effect, safely: a lever starts and stops a lift beside it, which hangs above the walking line and never bars the exit (D127). |

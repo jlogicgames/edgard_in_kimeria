@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-0, play order 1, room 6 of 6 |
+| Level | forest-0, play order 1, room 6 of 6 (800 px, x 0-800) |
 | Role | lesson |
 | Shape | pits |
 | Purpose | A support that gives way: cross the falling platform before it drops. |

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-0, play order 1, room 3 of 6 |
+| Level | forest-0, play order 1, room 3 of 6 (944 px, x 0-944) |
 | Role | lesson |
 | Shape | flat |
 | Purpose | A lever moves an obstacle: the wall across the corridor. |

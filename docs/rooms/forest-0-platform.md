@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-0, play order 1, room 4 of 6 |
+| Level | forest-0, play order 1, room 4 of 6 (960 px, x 0-960) |
 | Role | lesson |
 | Shape | rise |
 | Purpose | Ride a platform the lever starts and stops, up to the exit ledge. |

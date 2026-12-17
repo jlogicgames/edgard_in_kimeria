@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-0, play order 1, room 5 of 6 |
+| Level | forest-0, play order 1, room 5 of 6 (848 px, x 0-848) |
 | Role | lesson |
 | Shape | pits |
 | Purpose | Carry a stone and throw it at a lever out of reach across the chasm. |

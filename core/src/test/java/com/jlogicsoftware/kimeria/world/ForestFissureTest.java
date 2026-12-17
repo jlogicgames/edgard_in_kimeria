@@ -2,21 +2,19 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.BeetleFx;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.StaticPlatform;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -26,27 +24,27 @@ import static org.junit.jupiter.api.Assertions.*;
  * the exit ledge. Scripted heroes with the ordinary controls measure the mastered route (D19) over every start offset with
  * and without the assist (D26: timing alone), a careless walker, and the retry. On the ledge a beetle guards the exit (#327,
  * D100): the lure, the fireball and the walk into it are measured and pinned to 0.1 s (D68). World Y grows downward.
+ *
+ * <p>Its knot (#947, D220), one spot where the floor and the air are both dangerous and only a short window lets the hero through: a
+ * scripted hero who looks before he acts passes with no charge whenever he sets off, with and without the longer-warnings assist. He stands
+ * at the entrance for 0 to {@link #WAIT_STARTS} frames first; a start on which the script is caught is a start on which he waits for the
+ * next good one, and that wait counts. Scripted measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
-class ForestFissureTest {
-    private static final float STEP = 1f / 60f;
+class ForestFissureTest extends Forest2RouteHero {
+    ForestFissureTest() { super(WAIT_RUN_FRAMES); }
+
     /** The room's left edge (#977): every x below is it plus the distance inside the room. */
     private static final float ROOM = RoomEdge.x("forest-2", "forest-fissure");
+
     private static final int FISSURE_ROOM = 2;
+
     private static final float FLOOR = 304f, OFFSET_STEP = 0.05f, CYCLE = 3.5f, BRANCH_COLUMN = 112f;
+
     private static final int ROUTE_LIMIT_FRAMES = 60 * 30;
 
-    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
     private final Set<Integer> held = h.held, pressed = h.pressed;
 
-    @BeforeEach void setUp() throws Exception { h.setUp(); setLonger(false); }
-
-    @AfterEach void restoreGlobals() throws Exception { setLonger(false); h.restoreGlobals(); }
-
-    private void setLonger(boolean longer) throws Exception {
-        var field = TrapWarnings.class.getDeclaredField("longer");
-        field.setAccessible(true);
-        field.setBoolean(h.game().trapWarnings(), longer);
-    }
+    @BeforeEach @Override protected void setUp() { super.setUp(); setLonger(false); }
 
     /** entry, walls, then the fissure room (#376, #366). */
     private Level room() {
@@ -56,7 +54,9 @@ class ForestFissureTest {
     }
 
     private void frame(Level level) { level.update(STEP); pressed.clear(); }
+
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
+
     private boolean alive(Level level) { return !level.ground.touchesDeadline(level.player.hitboxBounds()) && !level.player.isGotHit(); }
 
     // -- the room --
@@ -205,7 +205,9 @@ class ForestFissureTest {
 
     /** The beetle (24 x 16, map x 15668, offNeg 0, offPos 2): its centre crawls x 15680-15712, so its blast covers at most x 15640-15752. */
     private static final float BEETLE_X = ROOM + 692, BEETLE_CENTRE_MIN = ROOM + 704, BEETLE_CENTRE_MAX = ROOM + 736;
+
     private static final float LEDGE_LIP = ROOM + 608, EXIT_X = ROOM + 784, LIP_CENTRE = ROOM + 624;
+
     /**
      * Pinned measurements (#327), scripted hero at 60 frames per second, held to {@link #PIN_MARGIN} (D68): the lure and the
      * fireball from the entrance; the death in the burst from the entrance at start offset 0 and at worst over the offsets
@@ -213,6 +215,7 @@ class ForestFissureTest {
      */
     private static final float LURE_S = 7.15f, FIREBALL_S = 6.70f, DEATH_S = 6.23f, DEATH_WORST_S = 9.85f, DEATH_WORST_AFTER_WAIT_S = 8.15f, ROUTE_FASTEST_S = 6.47f,
         ROUTE_SLOWEST_S = 9.35f;
+
     private static final float PIN_MARGIN = 0.1f;
 
     private float heroRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
@@ -386,6 +389,7 @@ class ForestFissureTest {
             assertEquals(longer ? "o".repeat(phases.length()) : WALK_PAST_PHASES, phases.toString(), "assist " + longer);
         }
     }
+
     private static final String WALK_PAST_PHASES = "ooxxxxxxxxxxxxxxxxxxxxxxxooo";
 
     @Test void aRetryRebuildsTheBeetleAtItsSpawn() {
@@ -398,5 +402,55 @@ class ForestFissureTest {
         assertNotNull(after, "a retry brings the beetle back");
         assertEquals(BEETLE_X, after.getX(), 0.01f);
         assertEquals(Beetle.State.CRAWL, after.state());
+    }
+
+    // -- forest-fissure: the first root, the pit (x 15424-15488), the branch the second root pierces --
+
+    private Hero fissureHero(Level start) {
+        ForestFissureRoute route = new ForestFissureRoute(start);
+        return (level, me) -> route.drive(level, h.held, h.pressed);
+    }
+
+    @Sweep
+    @Test void theFissureRoomIsPassedFromEveryStart() { everyStartWaiting("forest-fissure", this::fissureHero, 8.97f, 9.38f, WAIT_STARTS, ROOM + 540, 6f); }
+
+    /** One unbroken run from beside the first root, setting off {@code wait} frames after it has sunk: lives on to the ledge. */
+    private boolean rushLives(Level level, int wait) {
+        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
+        EmberFissure root = ForestFissureRoute.fissures(level).get(0);
+        place(level, ROOM + 384, FLOOR);
+        boolean jetted = false;
+        for (int f = 0; f < 60 * 8 && !(jetted && !root.jetActive()); f++) { jetted |= root.jetActive(); level.update(STEP); }
+        for (int f = 0; f < wait; f++) level.update(STEP);
+        for (int f = 0; f < 120; f++) {
+            h.held.clear(); h.pressed.clear();
+            Rectangle me = level.player.hitboxBounds();
+            boolean ground = level.player.isOnGround();
+            walk(true);
+            if (ground && (right(me) >= ForestFissureRoute.PIT_JUMP && feet(me) > 300 || right(me) >= ForestFissureRoute.LEDGE_JUMP)) jump();
+            level.update(STEP);
+            if (dead(level)) return false;
+            if (level.player.isOnGround() && feet(level.player.hitboxBounds()) <= ForestFissureRoute.LEDGE_TOP + 0.5f) return true;
+        }
+        return false;
+    }
+
+    /** He who goes as the first root sinks runs through in one go; he who dawdles meets the second root in the branch (or the first one's next thrust). */
+    @Test void theFissureRoomsRushIsOpenOnlyRightAfterTheFirstRootSinks() {
+        Level level = h.room("forest-2", "forest-fissure");
+        StringBuilder waits = new StringBuilder();
+        for (int wait = 0; wait <= 150; wait += 6) waits.append(rushLives(level, wait) ? 'o' : 'x');
+        System.out.println("KNOT fissure rush, 0.1 s steps after the first root sinks: " + waits);
+        assertTrue(waits.toString().startsWith("ooo"), "at least 0.2 s of grace: " + waits);
+        int window = waits.indexOf("x");
+        assertTrue(window > 0 && window <= 12, "and closed within 1.2 s: " + waits);
+    }
+
+    /** The second root's column never reaches a hero who stands on the branch's left end, where he lands: a missed window costs a wait, not the room. */
+    @Test void theBranchHasAPlaceToWait() {
+        Level level = h.room("forest-2", "forest-fissure");
+        place(level, ROOM + 524 - HeroBody.W, ForestFissureRoute.BRANCH_TOP);
+        for (int f = 0; f < 60 * 10; f++) { level.update(STEP); assertFalse(dead(level), "frame " + f); }
+        assertEquals(ForestFissureRoute.BRANCH_TOP, feet(level.player.hitboxBounds()), 0.5f);
     }
 }

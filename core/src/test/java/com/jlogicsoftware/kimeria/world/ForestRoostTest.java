@@ -2,16 +2,15 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import java.util.EnumSet;
 import java.util.Set;
+import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
+import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
+import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,43 +20,47 @@ import static org.junit.jupiter.api.Assertions.*;
  * level with the bottom of the beetle's body on its line, which crosses the ledge: the beetle flies over it, 48 px above its top. The thorn
  * root stands at x 4612, the falling stone at x 5096, the exit at x 5184. Hero positions are the frame's x unless a test says
  * "centre".
+ *
+ * <p>Its knot (#947, D220), one spot where the floor and the air are both dangerous and only a short window lets the hero through: a
+ * scripted hero who looks before he acts passes with no charge whenever he sets off, with and without the longer-warnings assist. He stands
+ * at the entrance for 0 to {@link #WAIT_STARTS} frames first; a start on which the script is caught is a start on which he waits for the
+ * next good one, and that wait counts. Scripted measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
-class ForestRoostTest {
-    private static final float STEP = HeadlessLevelHarness.STEP;
+class ForestRoostTest extends Forest2RouteHero {
+    ForestRoostTest() { super(WAIT_RUN_FRAMES); }
+
     /** The room's left edge (#977): every x below is it plus the distance inside the room. */
     private static final float ROOM = RoomEdge.x("forest-2", "forest-roost");
+
     private static final float FLOOR = 304, LEDGE_TOP = 240, HERO_HEIGHT = 48;
+
     private static final float LEDGE_LEFT = ROOM + 320, LEDGE_WIDTH = 64, LEDGE_HEIGHT = 16;
+
     /** The hero's centres under the ledge that no dive reaches (measured: 4799 to 4846; the ledge is 16 px higher since D167). */
     private static final float SAFE_LEFT = ROOM + 320, SAFE_RIGHT = ROOM + 364;
+
     /** A hero leaving a blast's reach runs this far from where he stood. */
     private static final float CLEAR_RUN = 90;
+
     private static final int SECOND = 60;
+
     /** The take-off for the thorn root (the hero's frame x), as in {@code RoomReplayTest.ROOST_JUMPS}. */
     private static final float ROOT_JUMP = ROOM + 74;
+
     /** Where a hero on the mastered pace who stops walking dies: in the beetle's reach, and under the stone. */
     private static final float STOP_AT_BEETLE = ROOM + 390, STOP_AT_STONE = ROOM + 596;
+
     /** Measured, pinned within 0.1 s: the mastered route and the two deaths (the card's times). */
     private static final float ROUTE_S = 5.45f, ROUTE_ASSIST_S = 5.87f, BEETLE_DEATH_S = 3.35f, STONE_DEATH_S = 4.62f; // #947: the stone strikes ahead of a runner (5.17 and 5.37 before)
+
     /** Past one whole patrol to and fro (224 px at 40 px/s each way, 11.2 s), so a start delayed this long meets every phase. */
     private static final int ALL_PHASES = 12 * SECOND;
-
-    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
-
-    @BeforeEach void setUp() { h.setUp(); }
-    @AfterEach void tearDown() { h.restoreGlobals(); }
 
     private Level level() { return h.room("forest-2", "forest-roost"); }
 
     private static FlyingBeetle beetle(Level level) {
         for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof FlyingBeetle b) return b;
         return null;
-    }
-
-    private void setLonger(boolean longer) throws Exception {
-        var field = TrapWarnings.class.getDeclaredField("longer");
-        field.setAccessible(true);
-        field.setBoolean(h.game().trapWarnings(), longer);
     }
 
     /**
@@ -190,5 +193,76 @@ class ForestRoostTest {
             for (int way : new int[]{-1, 1})
                 assertTrue(survivesAt(centre, LEDGE_TOP, way, EnumSet.noneOf(FlyingBeetle.State.class)), "left from centre " + centre + ", way " + way);
         }
+    }
+
+    // -- forest-roost: the flying beetle, then the stone that strikes ahead (x 5096) --
+
+    private static final float ROOT_TAKE_OFF = ROOM + 91, STONE_LEFT = ROOM + 616, STONE_RIGHT = ROOM + 632;
+
+    /** Jumps the thorn root, runs out of the beetle's blast and stands short of the shards until the stone has landed. */
+    private Hero roostHero(boolean looks) {
+        boolean[] jumped = {false};
+        return (level, me) -> {
+            if (!looks || !ScriptedAnswers.shardsAhead(level)) walk(true);
+            if (!jumped[0] && me.x >= ROOT_TAKE_OFF && level.player.isOnGround()) { jump(); jumped[0] = true; }
+        };
+    }
+
+    @Sweep
+    @Test void theRoostRoomIsPassedFromEveryStart() { everyStartWaiting("forest-roost", level -> roostHero(true), 5.45f, 5.87f, WAIT_STARTS, STONE_RIGHT, 1.5f); }
+
+    /** The same hero without looking: wherever the beetle is, the stone comes down on him. */
+    @Test void anEvenRunThroughTheRoostIsHitByTheStone() {
+        Level level = h.room("forest-2", "forest-roost");
+        for (int delay = 0; delay < WAIT_STARTS; delay += 5) {
+            assertEquals(-1, run(level, delay, l -> roostHero(false)), "start " + delay);
+            Rectangle me = level.player.hitboxBounds();
+            assertTrue(right(me) > STONE_LEFT && me.x < STONE_RIGHT, "under the column, start " + delay + ": " + me);
+            assertNotEquals(FallingTrap.State.ARMED, find(level, FallingStone.class).state());
+        }
+    }
+
+    /** A stop of {@code stop} frames, {@code after} frames past the stone's trigger. */
+    private Hero stopper(int after, int stop) {
+        Hero runner = roostHero(false);
+        int[] since = {0};
+        return (level, me) -> {
+            if (find(level, FallingStone.class).state() != FallingTrap.State.ARMED) since[0]++;
+            if (since[0] <= after || since[0] > after + stop) runner.act(level, me);
+        };
+    }
+
+    @Test void aStopOfThreeTenthsOfASecondPassesTheRoostsStone() {
+        Level level = h.room("forest-2", "forest-roost");
+        for (int delay = 0; delay < WAIT_STARTS; delay += 15)
+            for (int after : new int[]{0, 15, 30})
+                assertTrue(run(level, delay, l -> stopper(after, 18)) > 0, "start " + delay + ", a stop " + after + " frames after the trigger");
+    }
+
+    /** Whether a hero who stops for good with his left edge at {@code at} dies in 8 s, for one start in {@code delay} frames. */
+    private boolean standDies(Level level, float at, int delay) {
+        Hero runner = roostHero(true);
+        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
+        h.held.clear(); h.pressed.clear();
+        for (int f = 0; f < delay; f++) level.update(STEP);
+        for (int f = 0; f < 60 * 8; f++) {
+            frame(level, (l, me) -> { if (me.x < at) runner.act(l, me); });
+            if (dead(level)) return true;
+        }
+        return false;
+    }
+
+    /** The beetle punishes a long stand right behind the ledge; from the stone's zone on it has burst behind him, so a stop there is free. */
+    @Test void aLongStandIsPunishedBehindTheLedgeButNotInTheStonesZone() {
+        Level level = h.room("forest-2", "forest-roost");
+        int behindLedge = 0, inZone = 0, starts = 0;
+        for (int delay = 0; delay < WAIT_STARTS; delay += 30) {
+            starts++;
+            if (standDies(level, ROOM + 390, delay)) behindLedge++;
+            if (standDies(level, ROOM + 510, delay)) inZone++;
+        }
+        System.out.println("KNOT roost stands: " + behindLedge + " of " + starts + " die behind the ledge, " + inZone + " in the zone");
+        assertTrue(behindLedge * 2 > starts, "most stands behind the ledge die: " + behindLedge + " of " + starts);
+        assertEquals(0, inZone);
     }
 }

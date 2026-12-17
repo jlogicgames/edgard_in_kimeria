@@ -1,5 +1,8 @@
 package com.jlogicsoftware.kimeria.world;
 
+import org.junit.jupiter.api.Nested;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
+import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -458,5 +461,42 @@ class Forest1SpiderTest {
             l.update(STEP);
         }
         framesSoFar = f;
+    }
+
+    /** A blind runner passed this room too often (#946, {@link BlindRunnerTest}): a scripted hero who looks before he acts still passes it from every start, with and without the longer-warnings assist. */
+    @Nested class EveryStart extends RouteHero {
+        EveryStart() { super("forest-1", WAIT_RUN_FRAMES); }
+
+        /** The slowest start, pinned within 0.1 s. */
+        private static final float SLOWEST_SPIDER_S = 14.25f, SLOWEST_SPIDER_ASSIST_S = 14.92f;
+
+        // -- forest-1-spider: the spider, the snail, the stone with the rock behind it (x 16000-16032), the tuft, then (#973) the third pit, a second rock and a second tuft --
+
+        /** Baits the spider, strikes it in its recovery, jumps the two pits (the second with the gob), the rock before the stone's column, the tuft, the third pit, the second rock and the second tuft. */
+        private Hero spiderHero(Level start) {
+            Spider s = Forest1SpiderTest.spider(start);
+            Snail n = Forest1SpiderTest.snail(start);
+            int[] back = {-1};
+            boolean[] committed = {false}, swung = {false};
+            Sword sword = new Sword(true);
+            return (level, me) -> {
+                if (!s.isDefeated()) {
+                    boolean acts = s.state() == Spider.State.WINDUP || s.state() == Spider.State.LEAP || s.state() == Spider.State.BITE;
+                    if (s.state() == Spider.State.WINDUP && !committed[0]) { committed[0] = true; back[0] = 12; }
+                    if (back[0] > 0) { walk(false); back[0]--; return; }
+                    if (acts) return;
+                    walk(true);
+                    Rectangle b = s.hitboxBounds();
+                    if (committed[0] && s.state() == Spider.State.RECOVER && b.x >= me.x && b.x - right(me) < 8 && !swung[0]) { h.pressed.add(Input.Keys.K); swung[0] = true; }
+                    return;
+                }
+                if (!Forest1SpiderTest.waitsAtPitTwo(level, n)) walk(true);
+                if (Forest1SpiderTest.pitOneAhead(level) || Forest1SpiderTest.pitThreeAhead(level) || ScriptedAnswers.gobClose(level, n) || Forest1SpiderTest.tuftAhead(level) || Forest1SpiderTest.rockAhead(level)) jump();
+                sword.answer(level, me);
+            };
+        }
+
+        @Sweep
+        @Test void theSpiderRoomIsPassedFromEveryStart() { everyStartWaiting("forest-1-spider", this::spiderHero, SLOWEST_SPIDER_S, SLOWEST_SPIDER_ASSIST_S, 690); }
     }
 }

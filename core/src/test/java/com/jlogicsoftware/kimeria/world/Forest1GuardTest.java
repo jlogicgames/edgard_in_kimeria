@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>Y grows downward: the floor top is y 304, the tunnel's ceiling y 256 (48 px up, D167), the roof top y 192 (112 px up). Everything below is a map
  * coordinate (room 3 starts at x 2112).
  */
-class Forest1CombatTest {
+class Forest1GuardTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-guard"), ROOM_END = ROOM_X + 1248, START_X = ROOM_X + 96, FLOOR = 304, DECK = 192, TUNNEL_CEILING = 256;
     private static final float LEVER_X = ROOM_X + 128, LADDER_X = ROOM_X + 176, LADDER_CENTRE = ROOM_X + 184, CHECKPOINT_X = ROOM_X + 1168, SLAB_END = ROOM_X + 592;
