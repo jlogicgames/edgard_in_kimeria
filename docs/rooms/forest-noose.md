@@ -17,7 +17,7 @@
 | Beat time | 13.62 (`ForestNooseTest`) |
 | Jumps | 8 (`ForestNooseTest`) |
 | Jump chain | 5 beside snare (`ForestNooseTest`) |
-| First meeting | snare: beat 1, pocket at x 184, standing in the first loop on safe floor, nothing lethal within 96 px (the pit is 188 px away): the tree whips up and holds him, harmless, and lets him down at 3 s (`FirstMeetingPocketTest.forest4NooseTheSnare`, acting `HELD`) |
+| First meeting | snare: beat 1, pocket at x 184, standing in the first loop on safe floor, nothing lethal within 96 px (the nearest lethal thing is the thorn root at x 292, 108 px away, and the pit at x 400 is 216 px away): the tree whips up and holds him, harmless, and lets him down at 3 s (`FirstMeetingPocketTest.forest4NooseTheSnare`, acting `HELD`) |
 | Optional | none; no coin and no page. The decoy portal of `forest-noose-den` ([D205](../DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)) stands on three stacked one-way ledges over the entrance (x 16 @232, @160 and @88, the portal on the top one), off the mastered route |
 | D26 | the exit is reachable: the snare never kills by itself and a hung hero is let down at 3 s (D251), the hive and the jaws run on their clocks, and the bat never stops |
 | Hints | none (forest-4 has none, D33) |
