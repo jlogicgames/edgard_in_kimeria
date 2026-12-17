@@ -4,7 +4,10 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
+import com.jlogicsoftware.kimeria.entity.objects.PerchBough;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.testsupport.GroundPicture;
 import com.jlogicsoftware.kimeria.world.LevelPlan;
@@ -35,8 +38,8 @@ class CollisionVisibilityTest {
      * From 16 px on, a whole tile, a hero stands in the wrong picture and not beside a step.
      */
     private static final int EDGE = 16;
-    /** What grows from a side or hangs beside one; the branch platforms and the spider's walls and threads are read by their own lines. */
-    private static final Set<String> FIXED = Set.of("Bramble", "HangingHive", "FallingBranch", "Ladder", "Owl", "Magpie");
+    /** What grows from a side or hangs beside one; the branches, the boughs of the birds and the spider's walls and threads are read by their own lines. */
+    private static final Set<String> FIXED = Set.of("Bramble", "HangingHive", "FallingBranch", "Ladder");
     /** How much of the open air beside a spider's wall is looked at: less than its body, enough to see a wall drawn too wide. */
     private static final int BESIDE = 8;
 
@@ -197,6 +200,9 @@ class CollisionVisibilityTest {
                 if ("Platform".equals(o.type) && "branch".equals(o.prop("skin", ""))) fixed(room, ground, o, new Rectangle(o.x, o.y, o.width, o.height), "", read, inside);
             for (TiledObject o : room.layer(RoomMap.SPAWN_POINTS)) {
                 if (FIXED.contains(o.type)) fixed(room, ground, o, new Rectangle(o.x, o.y, o.width, o.height), "", read, inside);
+                if ("FallingPlatform".equals(o.type) && "branch".equals(o.prop("skin", ""))) fixed(room, ground, o, new Rectangle(o.x, o.y, o.width, o.height), "", read, inside);
+                if ("Magpie".equals(o.type)) bough(room, ground, o, Magpie.FRAME_WIDTH, Magpie.FRAME_HEIGHT, read, inside);
+                if ("Owl".equals(o.type) && !Owl.PERCH_ROCK.equals(o.prop("perch", ""))) bough(room, ground, o, Owl.FRAME_WIDTH, Owl.FRAME_HEIGHT, read, inside);
                 if (!"Spider".equals(o.type) || o.polyline == null) continue;
                 Spider.Route route = Spider.Route.trace(o.polyline, solids);
                 for (int side = 0; side < 2; side++) if (route.hasThread(side))
@@ -207,6 +213,12 @@ class CollisionVisibilityTest {
         });
         assertTrue(read[0] > 60, "only " + read[0] + " things were read");
         assertTrue(inside.isEmpty(), "fixed to a side, and drawn inside the ground (draw the block where it is, play-aside-N):\n  " + String.join("\n  ", inside));
+    }
+
+    /** The bough a bird sits on, which reaches past the bird to its trunk. */
+    private static void bough(RoomMap room, GroundPicture ground, TiledObject bird, float width, float height, int[] read, List<String> inside) {
+        float x = "left".equals(bird.prop("trunk", "")) ? bird.x - PerchBough.ROOT_TO_BIRD : bird.x + width + PerchBough.ROOT_TO_BIRD - PerchBough.WIDTH;
+        fixed(room, ground, bird, new Rectangle(x, bird.y + height - PerchBough.RISE, PerchBough.WIDTH, PerchBough.HEIGHT), " bough", read, inside);
     }
 
     private static void fixed(RoomMap room, GroundPicture ground, TiledObject o, Rectangle box, String part, int[] read, List<String> inside) {
