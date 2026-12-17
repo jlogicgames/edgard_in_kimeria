@@ -35,7 +35,7 @@ class Forest1GuardCaveTest {
     private static final String SIDE = "forest-1-guard-cave";
     private static final int SAMPLE = 6000, OTHER_SAMPLE = 2000, DELAYS = 60, JITTER = 12;
     private static final long SEED = 77;
-    /** "About 65 %" (D298; 75 % until the cave was filled, #1103), the same 5 points either way as before. */
+    /** "About 65 %" (D300; 75 % until the cave was filled, #1103), the same 5 points either way as before. */
     private static final double BAND_LOW = 0.60, BAND_HIGH = 0.70;
     /** The learned route from the entrance to the portal back, mostly the platform's own pace. */
     private static final float ROUTE_S = 6.88f;

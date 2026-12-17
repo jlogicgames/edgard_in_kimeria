@@ -306,7 +306,7 @@ class RoomCardsTest {
         for (Room room : rooms) roomNames.add(room.name);
         for (String name : cards.keySet()) if (!roomNames.contains(name)) problems.add("card " + name + ": no shipped room has this name");
 
-        // D298: a side room is left out by many players, so what it shows first counts as met in the side rooms after it and never in a linear room
+        // D300: a side room is left out by many players, so what it shows first counts as met in the side rooms after it and never in a linear room
         Map<String, String> firstSeen = new HashMap<>(), seenAside = new HashMap<>();
         for (Room room : rooms) {
             Map<String, String> card = cards.get(room.name);
@@ -1210,7 +1210,7 @@ class RoomCardsTest {
         assertTrue(p.stream().anyMatch(s -> s.contains("names nowhere, which has no card")), p.toString());
     }
 
-    /** D298: a cave may show an element before the linear rooms do; its card says so, the next cave repeats it, and the linear room still introduces it. */
+    /** D300: a cave may show an element before the linear rooms do; its card says so, the next cave repeats it, and the linear room still introduces it. */
     @Test void whatASideRoomShowsFirstIsStillNewInTheLinearRoomThatIntroducesIt() {
         Set<String> mob = Set.of("RedMob");
         Room k = new Room("k", Set.of("ThornTuft"), List.of()), next = new Room("n", mob, List.of(at(2, "RedMob", 300, 48)));

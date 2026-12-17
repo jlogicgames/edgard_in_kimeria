@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The bats, mosquito swarms and falling stones the author asked for in the caves of the Forest (#1103, #1104, D298): how many each filled cave holds, and that
+ * The bats, mosquito swarms and falling stones the author asked for in the caves of the Forest (#1103, #1104, D300): how many each filled cave holds, and that
  * half of its flyers threaten the hero while half only fill the air (of an odd number the odd one threatens).
  *
  * <p>A flyer threatens when what kills on it can touch the learned way: the hero's body in any frame of the learned run, or the room a standing hero and his

@@ -13,7 +13,7 @@ only the fast gates that apply to the files in question:
   text style   assets/localization/*, tools/text_style.json, docs/TEXT_STYLE.md, Msg.java, maps  -> check_text_style.py
   map links    assets/tiles/**/*.tmx, *.tsx, *.level                                            -> check_tiled_links.py
   doc gaps     docs/**/*.md                                                                     -> check_doc_gaps.py
-  skills       .agents/skills/**, .claude/skills/**                                             -> check_skills.py
+  skills       .agents/skills/**, .claude/skills/**, .claude/agents/**, agent-rules.json, AGENTS.md -> check_skills.py
   contrast     assets/images/**, assets/tiles/**/*.tmx, *.tsx, *.level (placed sprites, D76)      -> check_contrast.py
 
 A failing gate fails the hook (exit 2, its message on stderr), as the sprite, parameter and allocation hooks do. The
@@ -41,7 +41,8 @@ GATES = (
      ['tools/check_text_style.py']),
     ('map links', lambda p: is_map(p) or p == 'tools/check_tiled_links.py', ['tools/check_tiled_links.py']),
     ('doc gaps', lambda p: p.startswith('docs/') and p.endswith('.md'), ['tools/check_doc_gaps.py', '--only', PATHS]),
-    ('skills', lambda p: p.startswith(('.agents/skills/', '.claude/skills/')), ['tools/check_skills.py']),
+    ('skills', lambda p: p.startswith(('.agents/skills/', '.claude/skills/', '.claude/agents/')) or p in ('.claude/agent-rules.json', 'AGENTS.md'),
+     ['tools/check_skills.py']),
     # About 40 s: it composites every placed sprite and the scenery layers behind it (D76, D92, D108). Both hook
     # configs give this dispatcher 120 s: a hook that times out reports no failure.
     ('contrast', lambda p: p.startswith('assets/images/') or is_map(p) or p == 'tools/check_contrast.py',
