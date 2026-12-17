@@ -101,7 +101,7 @@ forest-2/forest-ditch
   Jumps: 4 (`ForestDitchTest`)
   Jump chain: 2 beside snail (`ForestDitchTest`)
 forest-2/forest-hollow
-  Shape: shelves
+  Shape: flat, two steps of 16 px before the exit
   Beats: mosquito-swarm@224, proximity-thorn@416, proximity-thorn@620, mosquito-swarm@660, proximity-thorn@768
   Beat time: 13.52 (`RoomReplayTest`)
   Jumps: 4 (`RoomReplayTest`)

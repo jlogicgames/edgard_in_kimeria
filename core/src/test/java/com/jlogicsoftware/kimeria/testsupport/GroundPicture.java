@@ -19,7 +19,7 @@ import java.util.function.IntPredicate;
 
 /**
  * The ground of a room as it is drawn: the opaque pixels of its Background tiles, read from the shipped sheet (#1012), and where the Background is empty
- * those of its {@value #HALF} layer, the same tiles half a tile aside (D297). World Y grows downward.
+ * those of its layers of the same tiles beside the 16 px columns, {@code play-half} (8 px) and {@code play-aside-N} (D297, D299). World Y grows downward.
  *
  * <p>The sheet also holds scenery that stands behind the hero on the same layer: boulders, dead trees, bushes, grass, the honey fungus. It is no
  * ground, in no room solid, so here it is as good as empty: a hero in front of a boulder has not sunk into it, and a twig is no floor.
@@ -35,8 +35,8 @@ public final class GroundPicture {
     /** From and to (both in it) of a cave's lip of bare stone, as gids. */
     private static final int[][] LIPS = {{39, 39}, {52, 52}};
     private static final int TILE = 16, OPAQUE = 128;
-    /** The room's layer of play tiles that lie 8 px off the Background's columns, for solids whose sides do (D297). */
-    private static final String HALF = "play-half";
+    /** The layers of a room's play tiles are named so; one with an {@code offsetx} lies beside the Background's columns, for solids whose sides do (D297). */
+    private static final String PLAY = "play-";
     /** The grass and the worn corner of a ledge begin up to 2 px under the top of their tile. */
     public static final int GRASS = 2;
     private static final Map<String, BufferedImage> SHEETS = new HashMap<>();
@@ -51,7 +51,7 @@ public final class GroundPicture {
     public record Floating(int x, int y, int width, int gid) { }
 
     private final TiledMapData map;
-    private final SceneryLayer half;
+    private final List<SceneryLayer> aside;
     private final boolean cave;
     private final int[][] caps;
     private final Rectangle bounds;
@@ -62,7 +62,7 @@ public final class GroundPicture {
         cave = room.room.cave();
         caps = cave ? LIPS : CAPS;
         bounds = room.room.bounds();
-        half = map.sceneryLayers.stream().filter(l -> HALF.equals(l.name)).findFirst().orElse(null);
+        aside = map.sceneryLayers.stream().filter(l -> l.name.startsWith(PLAY) && l.offsetX != 0).toList();
         carriers = room.layer("Collisions");
         for (TiledObject o : room.layer("Collisions")) if (solid(o)) solids.add(o);
     }
@@ -77,20 +77,31 @@ public final class GroundPicture {
         return false;
     }
 
-    /** The play tile drawn in the world pixel (x, y), 0 for none: the Background's, which lies in front, else the half layer's. */
+    /** The play tile drawn in the world pixel (x, y), 0 for none: the Background's, which lies in front, else that of the last layer beside the columns that has one there. */
     public int gid(int x, int y) {
         int col = Math.floorDiv(x, TILE), row = Math.floorDiv(y, TILE);
         if (row < 0 || col < 0 || row >= map.heightTiles || col >= map.widthTiles) return 0;
         int gid = map.backgroundGrid[row][col];
-        if (gid != 0 || half == null) return gid;
-        int c = Math.floorDiv(x - (int) half.offsetX, TILE), r = Math.floorDiv(y - (int) half.offsetY, TILE);
-        return c < 0 || r < 0 || c >= half.columns || r >= half.rows ? 0 : half.gids[r * half.columns + c];
+        if (gid != 0) return gid;
+        SceneryLayer layer = beside(x, y);
+        return layer == null ? 0 : gid(layer, x, y);
+    }
+
+    private static int gid(SceneryLayer layer, int x, int y) {
+        int c = Math.floorDiv(x - (int) layer.offsetX, TILE), r = Math.floorDiv(y - (int) layer.offsetY, TILE);
+        return c < 0 || r < 0 || c >= layer.columns || r >= layer.rows ? 0 : layer.gids[r * layer.columns + c];
+    }
+
+    /** The layer beside the columns that is seen in the world pixel (x, y) where the Background is empty: the last one drawn; null without one. */
+    private SceneryLayer beside(int x, int y) {
+        for (int i = aside.size() - 1; i >= 0; i--) if (gid(aside.get(i), x, y) != 0) return aside.get(i);
+        return null;
     }
 
     /** The left edge of the tile drawn in column x of row y. */
     private int left(int x, int y) {
-        boolean own = half == null || map.backgroundGrid[Math.floorDiv(y, TILE)][Math.floorDiv(x, TILE)] != 0;
-        int from = own ? 0 : (int) half.offsetX;
+        boolean own = map.backgroundGrid[Math.floorDiv(y, TILE)][Math.floorDiv(x, TILE)] != 0;
+        int from = own ? 0 : (int) beside(x, y).offsetX;
         return Math.floorDiv(x - from, TILE) * TILE + from;
     }
 
@@ -105,6 +116,20 @@ public final class GroundPicture {
         if (!laid(x, y)) return false;
         TiledMapData.TileSource source = map.tileSource(gid(x, y));
         return sheet(source.image()).getRGB(source.x() + x - left(x, y), source.y() + Math.floorMod(y, TILE)) >>> 24 >= OPAQUE;
+    }
+
+    /** How many columns of the box show drawn ground in which nothing is solid: a thing fixed to the side of a block stands in its picture there (D299). */
+    public int buried(Rectangle box) {
+        int wide = 0;
+        for (int x = (int) Math.floor(box.x); x < box.x + box.width; x++)
+            for (int y = (int) Math.floor(box.y); y < box.y + box.height; y++)
+                if (drawn(x, y) && !solidAt(x, y)) { wide++; break; }
+        return wide;
+    }
+
+    private boolean solidAt(int x, int y) {
+        for (TiledObject o : solids) if (o.x <= x && x < o.x + o.width && o.y <= y && y < o.y + o.height) return true;
+        return false;
     }
 
     /** How far under {@code y} the ground's picture begins in column {@code x}: 0 when it begins there, less than 0 when it reaches higher and covers feet that stand at y. */

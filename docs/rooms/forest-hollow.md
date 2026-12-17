@@ -4,7 +4,7 @@
 | --- | --- |
 | Level | forest-2, play order 3, room 7 of 14 (928 px, 1.45 screens, x 0-928; widened by 192 px before the exit for the jump rule, [D271](../DECISIONS.md), [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974)) |
 | Role | variation |
-| Shape | shelves |
+| Shape | flat, two steps of 16 px before the exit |
 | Purpose | Meet the mosquito swarm on open floor with a stone beside the hero, find that the sword cannot kill it, then jump a low swarm head on, jump a thorn root, and jump a second root and the rising swarm behind it in one leap while the swarm hangs low. |
 | Introduces | mosquito-swarm |
 | Develops | - |
@@ -18,7 +18,7 @@
 | Jumps | 4 (`RoomReplayTest`) |
 | Jump chain | 2 beside proximity-thorn (`RoomReplayTest`) |
 | First meeting | mosquito-swarm: beat 1, pocket at x 134, on open floor 40 px short of the swarm's sweep (x 180), the stone beside him: the swarm flies to and fro in front of him and cannot reach him, and the second swarm is out of the camera's view (`FirstMeetingPocketTest.forestHollowTheSwarm`) |
-| Optional | kill a swarm with the stone in the pocket (21 of 32 throws sampled over its period reach the low one) or with a fireball (every sampled cast); a missed stone can be picked up again. Lore page 6 lay on two planks in the entrance corner until [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960): it moved into `forest-pale-cave`, so that each page lies in one place (`ForestPagesOnceTest`). The two planks (ids 1771, 1772) stay: they are the two one-way shelves that give the room its D272 shape `shelves` (`RoomRulesTest`), the steps lead up to a bare ledge, and the author may rather re-shape the room than keep a step to nothing. `Beats` and `Beat time` are unchanged (`ForestHollowTest`, `RoomReplayTest`) |
+| Optional | kill a swarm with the stone in the pocket (21 of 32 throws sampled over its period reach the low one) or with a fireball (every sampled cast); a missed stone can be picked up again. Lore page 6 lay on two planks in the entrance corner until [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960): it moved into `forest-pale-cave`, so that each page lies in one place (`ForestPagesOnceTest`). The two planks (ids 1771, 1772) led to nothing after that and are gone since [#1101](https://github.com/jlogicgames/edgard_in_kimeria/issues/1101) (D299, the author's remark of 2026-12-17), and with them the shape `shelves`. The route, the jumps and the blind runner's passes (3 of 100) are unchanged (`ForestHollowTest`, `RoomReplayTest`, `BlindRunnerTest`) |
 | D26 | the exit is always reachable: nothing in the room is one-shot, both swarms have a free way past at every phase (checked at load and swept in `ForestHollowTest`), no ammunition or stone is needed |
 | Hints | none (forest-2 has none, D33; new monsters are met in play, D100) |
 | Landmark | the cloud rising and sinking before the exit |

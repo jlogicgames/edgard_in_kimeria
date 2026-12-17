@@ -172,7 +172,7 @@ public class Level implements WorldObject {
 
     /** What is remembered of the rooms, which of them is played, and what makes their objects. */
     final RoomMemory memory;
-    private final Spawner spawner;
+    final Spawner spawner;
     private final List<WorldObject> ambience = new ArrayList<>();
     private boolean fightCommitted, brewed, healerMet;
 
@@ -560,7 +560,7 @@ public class Level implements WorldObject {
         activateRoom(memory.room, nextPlayer, false);
     }
 
-    private void activateRoom(int room, Player nextPlayer, boolean revisit) {
+    void activateRoom(int room, Player nextPlayer, boolean revisit) {
         if (game.keyCoach() != null) game.keyCoach().restart(); // a room starts, is retried or is entered again: its key prompts are open again (#979, D282)
         if (revisit) roomStartAmmo = rangedStock.count();
         else rangedStock.restore(roomStartAmmo);
@@ -1065,6 +1065,7 @@ public class Level implements WorldObject {
 
     @Override
     public void update(float dt) {
+        spawner.nextFrame();
         fx.environment.update(dt);
         if (rumbling && (rumbleSeconds -= dt) <= 0) stopRumble();
         if (victory) {

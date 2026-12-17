@@ -8,7 +8,7 @@ import com.jlogicsoftware.kimeria.entity.Entity;
  * What a bird's bough is, whichever bird (D122): a 48x10 piece of scenery whose top row lies {@link #RISE} px above the bird's feet line,
  * rooted on the side of its trunk, drawn mirrored when the trunk is on the right. {@link OwlBough} and {@link MagpieBough} give it a picture.
  */
-abstract class PerchBough extends Entity {
+public abstract class PerchBough extends Entity {
     public static final float WIDTH = 48, HEIGHT = 10;
     /** The bough's top row lies this far above the bird's feet line (the frame's bottom). */
     public static final float RISE = 1;

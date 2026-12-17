@@ -37,3 +37,5 @@ Runs (run: old frame, new frame):
 **One bare stone in every cave (D296, 2026-12-17):** in the digest of the 6 caves the play tiles moved; objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.
 
 **Open pits and hollows (D297, 2026-12-17):** in the digest of `forest-roots-cave` the play tiles and the `cave-rock` layer (one mound) moved, in `forest-logs-den` the play tiles and the new layer `play-half`, in `forest-noose-den` the `cave-rock` layer (two mounds); objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.
+
+**Blocks drawn where they are ([#1100](https://github.com/jlogicgames/edgard_in_kimeria/issues/1100), D299, 2026-12-17):** in the digest of `forest-combs-cave`, `forest-scar-den` and `forest-pale` play tiles moved into new layers `play-half` and `play-aside-N`; in `forest-pale` also the tree (trunk and crown, decor) and the floor decor. Solids, traps, monsters, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.

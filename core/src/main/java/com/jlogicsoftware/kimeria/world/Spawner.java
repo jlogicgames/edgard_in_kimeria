@@ -68,16 +68,22 @@ import java.util.function.BooleanSupplier;
  * check and its maker. {@link RoomChecks} refuses a type the table has not. Room change only: it allocates.
  */
 final class Spawner {
-    /** What the load checks of a type, for every room of a level, and what makes one when its room starts. */
-    record Type(BiConsumer<RoomChecks, TiledObject> check, BiConsumer<Spawner, TiledObject> maker) {
+    /**
+     * What the load checks of a type, for every room of a level, what makes one when its room starts, and the scenery that comes with it: that is the room's and not
+     * the monster's, so it is there on every entry, whatever became of the monster (#1098). A maker makes its own object and nothing else.
+     */
+    record Type(BiConsumer<RoomChecks, TiledObject> check, BiConsumer<Spawner, TiledObject> maker, BiConsumer<Spawner, TiledObject> scenery) {
         Type {
             Objects.requireNonNull(check, "a type without a check");
             Objects.requireNonNull(maker, "a type without a maker");
+            Objects.requireNonNull(scenery, "a type without its scenery");
         }
     }
 
     /** The check of a type whose maker takes every value a map can give it. */
     static final BiConsumer<RoomChecks, TiledObject> NOTHING = (checks, o) -> { };
+    /** The scenery of a type that comes alone. */
+    private static final BiConsumer<Spawner, TiledObject> ALONE = (spawner, o) -> { };
     /** By the object's type in Tiled. */
     static final Map<String, Type> TYPES = new LinkedHashMap<>();
 
@@ -108,9 +114,9 @@ final class Spawner {
         type("Spider", RoomChecks::spider, Spawner::spider); // D102
         type("Snail", RoomChecks::snail, Spawner::snail); // D106
         type("Hedgehog", RoomChecks::hedgehog, Spawner::hedgehog); // D221
-        type("Magpie", RoomChecks::magpie, Spawner::magpie); // D221
+        type("Magpie", RoomChecks::magpie, Spawner::magpie, Spawner::magpieBough); // D221
         type("Wolf", RoomChecks::wolf, Spawner::wolf); // D115
-        type("Owl", RoomChecks::owl, Spawner::owl); // D250
+        type("Owl", RoomChecks::owl, Spawner::owl, Spawner::owlBough); // D250
         type("Boss", RoomChecks::boss, Spawner::boss); // D157, D175
 
         type("Bomb", NOTHING, Spawner::bomb);
@@ -135,8 +141,10 @@ final class Spawner {
         type("BrambleChase", RoomChecks::chase, Spawner::chase); // D252
     }
 
-    private static void type(String name, BiConsumer<RoomChecks, TiledObject> check, BiConsumer<Spawner, TiledObject> maker) {
-        if (TYPES.put(name, new Type(check, maker)) != null) throw new IllegalStateException("Two lines for " + name);
+    private static void type(String name, BiConsumer<RoomChecks, TiledObject> check, BiConsumer<Spawner, TiledObject> maker) { type(name, check, maker, ALONE); }
+
+    private static void type(String name, BiConsumer<RoomChecks, TiledObject> check, BiConsumer<Spawner, TiledObject> maker, BiConsumer<Spawner, TiledObject> scenery) {
+        if (TYPES.put(name, new Type(check, maker, scenery)) != null) throw new IllegalStateException("Two lines for " + name);
     }
 
     private final Level level;
@@ -161,7 +169,11 @@ final class Spawner {
     /** Fills the level's empty lists with the room {@code checks} read: its objects in the order of its map, then the levers, then what is solid. */
     void fill(RoomChecks checks) {
         this.checks = checks;
-        for (TiledObject o : checks.map.layer(RoomMap.SPAWN_POINTS)) if (!memory.retains(o.id, level.ground, level.player)) TYPES.get(o.type).maker.accept(this, o);
+        for (TiledObject o : checks.map.layer(RoomMap.SPAWN_POINTS)) {
+            Type type = TYPES.get(o.type);
+            type.scenery.accept(this, o); // before the monster, made or given back: it is drawn behind it
+            if (!memory.retains(o.id, level.ground, level.player)) type.maker.accept(this, o);
+        }
         for (Trigger trigger : level.triggers) level.objects.add(new Lever(assets, trigger, face(trigger)));
         for (TiledObject o : checks.map.layer(RoomMap.COLLISIONS)) {
             if ("Platform".equals(o.type)) level.staticPlatforms.add(checks.platform(o));
@@ -169,6 +181,9 @@ final class Spawner {
         }
         level.ground.collisionBlocks.add(RoomGround.ceiling(level.ground.bounds()));
     }
+
+    /** The level's next frame begins. */
+    void nextFrame() { cues.nextFrame(); }
 
     /** The one way into the room for an object of the map: it plays, and one with a state is found as it was left. */
     private void add(TiledObject o, WorldObject object) {
@@ -319,10 +334,13 @@ final class Spawner {
     private void snail(TiledObject o) { add(o, new Snail(assets, game, o.x, o.y, o.width, o.height, RoomChecks.back(o), RoomChecks.ahead(o))); }
     private void hedgehog(TiledObject o) { add(o, new Hedgehog(assets, game, o.x, o.y, o.width, o.height, RoomChecks.back(o), RoomChecks.ahead(o))); }
 
-    private void magpie(TiledObject o) {
-        boolean trunkLeft = "left".equals(o.prop("trunk", ""));
-        level.objects.add(new MagpieBough(assets, o.x, o.y + Magpie.FRAME_HEIGHT, Magpie.FRAME_WIDTH, trunkLeft, Magpie.PERCH_ROCK.equals(o.prop("perch", ""))));
-        add(o, new Magpie(assets, game, o.x, o.y, o.width, o.height, trunkLeft));
+    /** On which side of the bird the trunk of its bough stands. */
+    private static boolean trunkLeft(TiledObject o) { return "left".equals(o.prop("trunk", "")); }
+
+    private void magpie(TiledObject o) { add(o, new Magpie(assets, game, o.x, o.y, o.width, o.height, trunkLeft(o))); }
+
+    private void magpieBough(TiledObject o) {
+        level.objects.add(new MagpieBough(assets, o.x, o.y + Magpie.FRAME_HEIGHT, Magpie.FRAME_WIDTH, trunkLeft(o), Magpie.PERCH_ROCK.equals(o.prop("perch", ""))));
     }
 
     private void wolf(TiledObject o) {
@@ -330,10 +348,10 @@ final class Spawner {
             : new Wolf(assets, game, o.x, o.y, o.width, o.height, RoomChecks.back(o), RoomChecks.ahead(o)));
     }
 
-    private void owl(TiledObject o) {
-        boolean trunkLeft = "left".equals(o.prop("trunk", ""));
-        if (!Owl.PERCH_ROCK.equals(o.prop("perch", ""))) level.objects.add(new OwlBough(assets, o.x, o.y + Owl.FRAME_HEIGHT, Owl.FRAME_WIDTH, trunkLeft));
-        add(o, new Owl(assets, game, o.x, o.y, o.width, o.height, trunkLeft, Owl.parsePhase(o.prop("phase", ""))));
+    private void owl(TiledObject o) { add(o, new Owl(assets, game, o.x, o.y, o.width, o.height, trunkLeft(o), Owl.parsePhase(o.prop("phase", "")))); }
+
+    private void owlBough(TiledObject o) {
+        if (!Owl.PERCH_ROCK.equals(o.prop("perch", ""))) level.objects.add(new OwlBough(assets, o.x, o.y + Owl.FRAME_HEIGHT, Owl.FRAME_WIDTH, trunkLeft(o)));
     }
 
     /** The boss is no monster of the room's memory: its fight starts over on every entry. */
