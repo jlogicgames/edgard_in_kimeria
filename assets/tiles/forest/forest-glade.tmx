@@ -152,7 +152,8 @@
   </object>
   <object id="10440" name="False Honey Fungus" type="FalseHoneyFungus" x="1024" y="304" width="24" height="16">
    <properties>
-    <property name="zone" type="float" value="64"/>
+    <property name="zoneLeft" type="float" value="80"/>
+    <property name="zoneRight" type="float" value="64"/>
    </properties>
   </object>
   <object id="10441" name="Mosquito Swarm" type="MosquitoSwarm" x="1132" y="244" width="22" height="18">

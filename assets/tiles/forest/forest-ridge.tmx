@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="100" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="85" nextobjectid="10454">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="100" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="85" nextobjectid="10456">
  <properties>
   <property name="backdropx" type="int" value="5584"/>
   <property name="fireflies" type="int" value="9"/>
@@ -144,7 +144,8 @@
   </object>
   <object id="10443" name="False Honey Fungus" type="FalseHoneyFungus" x="540" y="304" width="24" height="16">
    <properties>
-    <property name="zone" type="float" value="64"/>
+    <property name="zoneLeft" type="float" value="80"/>
+    <property name="zoneRight" type="float" value="64"/>
    </properties>
   </object>
   <object id="10444" name="Thorn Root" type="ThornRoot" x="640" y="296" width="16" height="24">
@@ -162,11 +163,11 @@
     <property name="zone" type="float" value="80"/>
    </properties>
   </object>
-  <object id="10447" name="Mosquito Swarm" type="MosquitoSwarm" x="440" y="264" width="22" height="18">
+  <object id="10447" name="Mosquito Swarm" type="MosquitoSwarm" x="440" y="272" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
-    <property name="offNeg" type="float" value="3.75"/>
-    <property name="offPos" type="float" value="1.0"/>
+    <property name="offNeg" type="float" value="2.0"/>
+    <property name="offPos" type="float" value="0.5"/>
    </properties>
   </object>
   <object id="10448" name="Tree" type="Decor" x="396" y="32" width="16" height="288">
@@ -238,6 +239,8 @@
   <object id="10274" name="clump-mixed-foot" gid="3247" x="1651" y="384" width="272" height="32"/>
   <object id="10452" name="near-sprig" gid="3259" x="629" y="112" width="128" height="112"/>
   <object id="10453" name="near-sprig-top" gid="3260" x="597" y="8" width="192" height="32"/>
+  <object id="10454" name="rise-reeds" gid="3242" x="343" y="354" width="96" height="224"/>
+  <object id="10455" name="rise-reeds-foot" gid="3254" x="311" y="386" width="160" height="32"/>
  </objectgroup>
  <objectgroup id="77" name="foreground-near-forest-ridge" parallaxx="2.2" parallaxy="2.2">
   <properties>

@@ -56,6 +56,9 @@ final class ForestCopseRoute {
     private LegHold legHold;
     private final Rectangle scratch = new Rectangle();
     private boolean rootA, rootB, pit, step, passingSwarm, crossedA, crossedB, jumpedTeeth;
+    /** He does not jump the first thorn roots ({@code first}), or the two behind the pit (never the route). */
+    ForestCopseRoute leavesOutRoots(boolean first) { if (first) rootA = true; else rootB = true; return this; }
+
     private float swarmBefore = Float.NaN;
     private final float nookWait;
     private final boolean shards;

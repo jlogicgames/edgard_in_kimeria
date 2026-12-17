@@ -29,7 +29,7 @@ a map that uses one twice does not load. Tiled counts them per map, so nothing h
 `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (832 px),
 `forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (928 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
 optional climb to one coin), `forest-sieve` (928 px), `forest-burrow` (1152 px), `forest-gate` (800 px, with the lever-gated portal), `forest-swing` (832 px) and
-`forest-verge` (928 px), whose `RoomExit` ends the level (the loader puts the level's `Checkpoint` on it, D286). Its caves, kept out of the list, are `forest-burrow-cave` and `forest-verge-den` (960 px each). `forest-3` has sixteen: `forest-nest` (1152 px), `forest-glade` (1424 px), `forest-perch` (1488 px), `forest-burr` (1064 px), `forest-ridge` (1592 px), `forest-quill` (1520 px), `forest-tumble` (1088 px), `forest-copse` (1920 px), `forest-ruts` (1008 px), `forest-cones` (1392 px), `forest-teeth` (1360 px), `forest-fork` (1792 px), `forest-chimes` (1056 px), `forest-wolfrun` (1168 px), `forest-thicket` (1104 px), `forest-brow` (1168 px), whose `RoomExit` ends the level. Its caves, which the `DecoyPortal` of a room names and the list does not (D205), are `forest-tumble-cave`, `forest-ruts-cave`, `forest-thicket-cave` and `forest-copse-den` (1280 px each) and `forest-fork-den` (640 px). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
+`forest-verge` (928 px), whose `RoomExit` ends the level (the loader puts the level's `Checkpoint` on it, D286). Its caves, kept out of the list, are `forest-burrow-cave` and `forest-verge-den` (960 px each). `forest-3` has sixteen: `forest-nest` (1152 px), `forest-glade` (1424 px), `forest-perch` (1488 px), `forest-burr` (1064 px), `forest-ridge` (1592 px), `forest-quill` (1520 px), `forest-tumble` (1056 px), `forest-copse` (1920 px), `forest-ruts` (1008 px), `forest-cones` (1376 px), `forest-teeth` (1360 px), `forest-fork` (1792 px), `forest-chimes` (1056 px), `forest-wolfrun` (1200 px), `forest-thicket` (1104 px), `forest-brow` (1088 px), whose `RoomExit` ends the level. Its caves, which the `DecoyPortal` of a room names and the list does not (D205), are `forest-tumble-cave`, `forest-ruts-cave`, `forest-thicket-cave` and `forest-copse-den` (1280 px each) and `forest-fork-den` (640 px). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
 `forest-2` until D243 (with the x of that level's map); the dated sections below that name them were written then.  `forest-4` has eighteen rooms and then `forest-boss`, the 448 px boss chamber, in play order `forest-hush`, `forest-eaves`, `forest-noose`, `forest-pebble`, `forest-roots`, `forest-gorge`, `forest-midges`, `forest-warren`,
 `forest-pack`, `forest-logs`, `forest-hook`, `forest-combs`, `forest-scar`, `forest-spines`, `forest-wake`, `forest-pale`, `forest-watch` and `forest-flight` (widths and times on the [cards](ROOM_CARDS.md)). Its caves are `forest-roots-cave`, `forest-combs-cave`, `forest-noose-den`, `forest-pale-cave`, `forest-scar-den` and `forest-logs-den` (1280 px each). The boss and the healer moved there with [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959) (D262); the `forest-flight` RoomExit
 leads into forest-boss, and the healer stands at that exit. Boss death and the automatic victory walk lead to the post-boss healer dialogue (#86);
@@ -680,7 +680,7 @@ The floor decor installer (`tools/floor_decor.py`) lays mushrooms and sticks on 
 on a tread at one of those heights can measure a body under the decor floor of 0.08 against the far scenery (`check_contrast.py`, `validateContrast`: 0.070 to 0.077 for
 a curled and a forked twig in `forest-tumble`, `forest-wolfrun` and `forest-quill`). Where a stair of the rework would carry one, that tread is **one column wide (16 px)**:
 the 14 px hero still stands on it and the installer lays nothing there. No gate is relaxed and no piece is exempted. Built this way: the third tread of the stairs of
-`forest-tumble` (room x 272) and `forest-wolfrun` (room x 1088), and the first step of `forest-quill` (x 1280 to 1296 of the room); a hero may also hop over such a tread, as the scripted
+`forest-tumble` (room x 272) and `forest-wolfrun` (room x 1120), and the first step of `forest-quill` (x 1280 to 1296 of the room); a hero may also hop over such a tread, as the scripted
 route of `forest-wolfrun` does. The installer's turn counter moves every later stick when one is placed or lost, so after any change of a floor run `python3 tools/floor_decor.py`
 and `validateContrast` again and read the floor pieces by name, not only the room that changed.
 
@@ -1674,7 +1674,7 @@ Room card: [rooms/forest-fissure.md](rooms/forest-fissure.md); trap card: [TRAPS
 
 As built; since D167 the trunk, branch, first root and entrance stand elsewhere ([the table](#passages-raised-to-48-px-704-d167-2026-11-29), the room card).
 
-`forest-glade`, x 3424-4480 (1056 px since #975, was 832 px at x 3648; 1.7 camera views), floor top y 320, a left wall at x 3424-3440 and a right wall at x 4464-4480
+`forest-glade`, x 3424-4480 (1424 px since #1105, 1056 px since #975, was 832 px at x 3648; 1.7 camera views), floor top y 320, a left wall at x 3424-3440 and a right wall at x 4464-4480
 (down to the floor). It is appended at the map's end (forest-2 grew from 228 to 280 tiles) and listed after
 `forest-fissure` in `Rooms`, so it is played between the fissure room and the canopy. The `Deadline` is unchanged: the room has no
 pit. Room card: [rooms/forest-glade.md](rooms/forest-glade.md); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#wolf-card-built-d115-331).
@@ -1772,7 +1772,7 @@ Object positions are on the room card.
 
 ## forest-2 ridge room (#525, D158, D165)
 
-`forest-ridge`, x 5592-6816 (1224 px since #975, was 864 px at x 5952), floor top y 304, side walls at x 5592-5608 and x 6800-6816 (down to the floor). It is
+`forest-ridge`, x 5592-6816 (1592 px since #1105, 1224 px since #975, was 864 px at x 5952), floor top y 304, side walls at x 5592-5608 and x 6800-6816 (down to the floor). It is
 appended at the map's end (forest-2 grew from 372 to 426 tiles) and listed after `forest-hollow` in `Rooms`, so it is played
 between the hollow and the canopy. The `Deadline` is unchanged: the room has no pit. Since [#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719) the entrance is at x 5961 (5968) and the first root's left zone 88 px (80); the current figures are on the room card, the ones below are of their date. Room card:
 [rooms/forest-ridge.md](rooms/forest-ridge.md); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#wolf-develop-card-built-d158-525).

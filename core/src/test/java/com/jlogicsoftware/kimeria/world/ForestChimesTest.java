@@ -84,5 +84,18 @@ class ForestChimesTest extends Forest3RouteHero {
         assertAll(() -> neverClimbed("forest-chimes", 48), () -> neverClimbed("forest-chimes", 400));
     }
 
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-chimes", CHIMES + 920, l -> chimesHero(l, .1f, 1.25f, true, true, true), 0, 0));
+    }
+
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-chimes"); }
+
+    /** What a death costs him late in the room (D105): the roots on the ledge. */
+    @Sweep
+    @Test void theLateDeathsComeAtTheCardsTimes() {
+        lateDeath("forest-chimes", CHIMES + 920, l -> chimesHero(l, .1f, 1.25f, true, true, true), 18.43f, 18.43f);
+    }
 }

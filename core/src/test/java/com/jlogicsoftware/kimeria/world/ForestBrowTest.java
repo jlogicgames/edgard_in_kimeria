@@ -45,27 +45,27 @@ class ForestBrowTest extends Forest3RouteHero {
         Hero route = script(walkTo(BROW + 144), hop(BROW + 152, BROW + 1032), spend ? climb(BROW + 304, BROW + 363, BROW + 364, l -> false) : none, waitFor(l -> !spend || bird.state() == Magpie.State.AIM), spend ? spend(bird) : none,
             (l, me) -> { if (a.phase() != RollingTrunk.Phase.REST) return true; if (right(me) > BROW + 284 && l.player.isOnGround()) jump(); walk(true); return false; }, over1 > 0 ? climb(BROW + 304, a.triggerX() + 7 + over1, a.triggerX() + 8 + over1, l -> false) : none, first && spend ? longer ? shortOfIt : landed : none, cover(0, a, first, hide(BROW + 176, 0)), first ? rolledPast(a, BROW + 176) : none, first ? out(BROW + 250) : none,
             walkTo(BROW + 284, halt), waitFor(l -> !cones.ahead(l)), climb(BROW + 296, BROW + 384, BROW + 575, l -> !longer && cones.ahead(l)), walkTo(BROW + 532, l -> !longer && halt.test(l)), stomp ? none : drop(BROW + 560), stomp ? none : walkTo(BROW + 612, halt), waitFor(l -> stomp || ball.state() == Hedgehog.State.UNROLL && !cones.shadow()), stompIt, stomp ? none : hop(BROW + 616, BROW + 674), walkTo(BROW + 684, halt), (l, me) -> { if (b.phase() != RollingTrunk.Phase.REST) return true; if (!halt.test(l)) walk(true); return false; }, over2 > 0 ? walkTo(b.triggerX() + 7 + over2) : none,
-            cover(1, b, second, hide(BROW + 640, 0)), second ? rolledPast(b, BROW + 640) : none, second ? out(BROW + 722) : none, hop(BROW + 734, BROW + 1032, l -> !halt.test(l)), hop(BROW + 844, BROW + 892, l -> !halt.test(l)), leap(BROW + 960, BROW + 992, clear), leap(BROW + 1088, BROW + 1104, clear), walkTo(BROW + 1372, halt));
+            cover(1, b, second, hide(BROW + 640, 0)), second ? rolledPast(b, BROW + 640) : none, second ? out(BROW + 722) : none, hop(BROW + 734, BROW + 1032, l -> !halt.test(l)), hop(BROW + 844, BROW + 892, l -> !halt.test(l)), leap(BROW + 960, BROW + 992, clear), walkTo(BROW + 1372, halt));
         return (l, me) -> { cones.look(); route.act(l, me); };
     }
 
     @Test void theBrowAsksForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-brow", l -> browHero(l, true, true, true, true, 0, 0));
-        assertEquals(9, jumpsAndChain[0], "jumps");
+        assertEquals(8, jumpsAndChain[0], "jumps");
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
     @Sweep
     @Test void browIsPassedFromEveryStart() {
         assertAll(
-            () -> assertEquals(19.93f, everyStart("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), false, 19.93f), PIN_MARGIN),
-            () -> assertEquals(18.60f, everyStart("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), true, 18.60f), PIN_MARGIN));
+            () -> assertEquals(19.22f, everyStart("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), false, 19.22f), PIN_MARGIN),
+            () -> assertEquals(17.88f, everyStart("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), true, 17.88f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void browPassesFromStartZero() {
-        assertAll(() -> assertEquals(19.93f, startZero("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), false), PIN_MARGIN),
-            () -> assertEquals(18.60f, startZero("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(19.22f, startZero("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), false), PIN_MARGIN),
+            () -> assertEquals(17.88f, startZero("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), true), PIN_MARGIN));
     }
 
     @Sweep
@@ -88,5 +88,18 @@ class ForestBrowTest extends Forest3RouteHero {
         assertAll(() -> neverClimbed("forest-brow", 48), () -> neverClimbed("forest-brow", 512));
     }
 
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-brow", BROW + 960, l -> browHero(l, true, true, true, true, 0, 0), 0, 0));
+    }
+
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-brow"); }
+
+    /** What a death costs him late in the room (D105): the roots on the ledge. */
+    @Sweep
+    @Test void theLateDeathsComeAtTheCardsTimes() {
+        lateDeath("forest-brow", BROW + 960, l -> browHero(l, true, true, true, true, 0, 0), 17.22f, 17.22f);
+    }
 }

@@ -92,4 +92,11 @@ class ForestTeethTest extends Forest3RouteHero {
     }
 
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-teeth"); }
+
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-teeth", TEETH + 110, l -> teethHero(l, true, true, true, true, true), 0, 0));
+    }
 }

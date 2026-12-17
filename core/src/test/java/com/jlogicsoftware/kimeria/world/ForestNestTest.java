@@ -92,5 +92,14 @@ class ForestNestTest extends Forest3RouteHero {
             () -> assertEquals(0, goodOfSample("forest-nest", l -> nestHero(l, true, true, false)), "the stop on the snail's line with no hop: the gob"));
     }
 
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-nest", NEST + 112, l -> nestHero(l, true, true, true), 279, 279),
+            () -> unanswered("forest-nest", NEST + 186, l -> nestHero(l, true, true, true), 0, 0),
+            () -> unanswered("forest-nest", NEST + 510, l -> nestHero(l, true, true, true), 0, 0));
+    }
+
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-nest"); }
 }

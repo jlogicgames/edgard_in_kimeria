@@ -6,14 +6,14 @@
 | Role | combination |
 | Shape | rise, three roots, three more, then two steps of 48 px up to a deck 96 px over the floor (the first step 16 px wide, x 1280-1296, so that no stick stands on it, D177) |
 | Jumps | 7 (`ForestQuillTest`) |
-| Jump chain | 3 beside hedgehog (`ForestQuillTest`) |
+| Jump chain | 3 beside mosquito-swarm (`ForestQuillTest`) |
 | Purpose | A rolled hedgehog cannot be run through and the swarm over it cannot be jumped: wait and strike it soft; the second time a beetle stands before it, to be drawn from the bank first. |
 | Introduces | - |
 | Develops | - |
 | Combines | hedgehog + mosquito-swarm: the swarm hangs at the height of every jump over the spines, so neither over nor through is open and he waits; beetle + hedgehog: the place to wait for the hedgehog is the beetle's, which bursts on the one who stands, so it is drawn off the bank and left to burst before the wait |
 | Mastered route | 16.32 s from the entrance (slowest start 17.78 s, 18.62 s with the longer-warnings assist) (`ForestQuillTest.quillIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, 16.32 to 17.78 s from them, and 17.15 to 18.62 s with the longer-warnings assist, the wait for the third swarm included): leap the first three roots and the next three, wait short of the hedgehog until it unrolls, strike it, up on the bank, step off it so that the beetle commits, back up, then strike the second hedgehog as it unrolls, leap the three tufts, go under the swarm as it rises, leap the last three roots and climb to the deck |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the second hedgehog is struck about 9 s into the route. A hero who jumps over the first dies at every start from all ten places tried (0 of 300), and over the second from nine of ten (6 of 300 from the tenth); one who jumps off the bank past the beetle dies at every start (`ForestQuillTest.theQuillKillsAHeroWhoLeavesOutAnyAnswer`) |
+| Retry cost | the whole room: the second hedgehog is struck about 9 s into the route. A hero who jumps over the first dies at every start from all ten places tried (0 of 300), and over the second from nine of ten (6 of 300 from the tenth); one who jumps off the bank past the beetle dies at every start (`ForestQuillTest.theQuillKillsAHeroWhoLeavesOutAnyAnswer`). The tufts kill at 11.82 s, the last three roots at 13.43 s on a run begun at once and at 14.87 s at the latest (`ForestQuillTest.theLateDeathsComeAtTheCardsTimes`), under the 15 s at which D105 asks for a split |
 | Beats | proximity-thorn@208, hedgehog@460, mosquito-swarm@470, beetle@780, hedgehog@860, mosquito-swarm@861, proximity-thorn@978, mosquito-swarm@1083, proximity-thorn@1172 |
 | Beat time | 16.32 (`ForestQuillTest`) |
 | First meeting | none required: nothing is introduced; the hedgehog was met in `forest-burr` |

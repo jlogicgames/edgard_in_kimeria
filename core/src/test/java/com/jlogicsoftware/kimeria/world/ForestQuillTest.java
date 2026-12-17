@@ -65,5 +65,24 @@ class ForestQuillTest extends Forest3RouteHero {
             () -> assertEquals(0, goodOfSample("forest-quill", l -> quillHero(l, true, false, true, 0, 0)), "the beetle not drawn from the bank"));
     }
 
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-quill", QUILL + 184, l -> quillHero(l, true, true, true, 0, 0), 0, 0),
+            () -> unanswered("forest-quill", QUILL + 312, l -> quillHero(l, true, true, true, 0, 0), 0, 0),
+            () -> unanswered("forest-quill", QUILL + 954, l -> quillHero(l, true, true, true, 0, 0), 0, 0),
+            () -> unanswered("forest-quill", QUILL + 1072, l -> quillHero(l, true, true, true, 0, 0), 279, 273),
+            () -> unanswered("forest-quill", QUILL + 1148, l -> quillHero(l, true, true, true, 0, 0), 0, 0));
+    }
+
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-quill"); }
+
+    /** What a death costs him late in the room (D105): the tufts, the last roots. */
+    @Sweep
+    @Test void theLateDeathsComeAtTheCardsTimes() {
+        assertAll(
+            () -> lateDeath("forest-quill", QUILL + 954, l -> quillHero(l, true, true, true, 0, 0), 11.82f, 11.82f),
+            () -> lateDeath("forest-quill", QUILL + 1148, l -> quillHero(l, true, true, true, 0, 0), 13.43f, 14.87f));
+    }
 }

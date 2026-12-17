@@ -116,5 +116,16 @@ class ForestPerchTest extends Forest3RouteHero {
         assertEquals(SAMPLE, goodOfSample("forest-perch", l -> perchWithoutLogs(l, 10, true, true)));
     }
 
+    /** Each danger of #1105 not answered (the second of the pair of swarms is passed in one wait with the first and has no case), the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-perch", PERCH + 140, l -> perchHero(l, true, true, true), 0, 0),
+            () -> unanswered("forest-perch", PERCH + 232, l -> perchHero(l, true, true, true), 272, 272),
+            () -> unanswered("forest-perch", PERCH + 908, l -> perchHero(l, true, true, true), 271, 271),
+            () -> unanswered("forest-perch", PERCH + 1064, l -> perchHero(l, true, true, true), 0, 0),
+            () -> unanswered("forest-perch", PERCH + 1184, l -> perchHero(l, true, true, true), 0, 0));
+    }
+
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-perch"); }
 }

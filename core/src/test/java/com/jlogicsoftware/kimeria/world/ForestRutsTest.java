@@ -122,5 +122,19 @@ class ForestRutsTest extends Forest3RouteHero {
         assertTrue(climbsIntoThePortal(level, RUTS + 38, 224), "three hops up the stacked ledges from the entrance bank");
     }
 
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-ruts", RUTS + 476, l -> rutsHero(l, true, true, true), 258, 244),
+            () -> unanswered("forest-ruts", RUTS + 736, l -> rutsHero(l, true, true, true), 0, 0));
+    }
+
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-ruts"); }
+
+    /** What a death costs him late in the room (D105): the roots before the exit. */
+    @Sweep
+    @Test void theLateDeathsComeAtTheCardsTimes() {
+        lateDeath("forest-ruts", RUTS + 736, l -> rutsHero(l, true, true, true), 13.65f, 16.93f);
+    }
 }

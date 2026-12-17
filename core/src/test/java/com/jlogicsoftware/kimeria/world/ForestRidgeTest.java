@@ -27,7 +27,7 @@ class ForestRidgeTest extends Forest3RouteHero {
     private static final float RIDGE_X = RoomEdge.x("forest-3", "forest-ridge");
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 16.65f, ASSIST_MASTERED_S = 16.17f, SLOWEST_START_S = 18.25f;
+    private static final float MASTERED_S = 16.65f, ASSIST_MASTERED_S = 16.17f, SLOWEST_START_S = 18.57f;
 
 
 
@@ -102,13 +102,13 @@ class ForestRidgeTest extends Forest3RouteHero {
     }
 
     /**
-     * A hero who only walks forward and stops on the ledge for 0 to 8 s. Without the assist 22 of the 41 pauses up to 4 s are
-     * bitten, and 21 of the 40 longer ones: after a long wait it has often given up and walked off past him. With the assist 3 and
-     * 18 (19 before #719 moved the entrance; none before D170, accepted by the author on 2026-11-30; 20 and 19 without it before
+     * A hero who only walks forward and stops on the ledge for 0 to 8 s. Without the assist 25 of the 41 pauses up to 4 s are
+     * bitten, and 3 of the 40 longer ones: after a long wait it has given up and walked off past him. With the assist 4 and
+     * 9 (D302; 19 before #719 moved the entrance; none before D170, accepted by the author on 2026-11-30; 20 and 19 without it before
      * D170).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheLedgeStompsItOnlyInItsRecoveryAndIsMostlySafeAfterALongWait() throws Exception {
-        int[][] pins = {{17, 24, 12, 28}, {7, 34, 4, 36}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{25, 16, 3, 37}, {4, 37, 9, 31}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.careless(alone(level), wait), -1), "assist " + (assist == 1));
@@ -121,7 +121,7 @@ class ForestRidgeTest extends Forest3RouteHero {
      */
     @Sweep
     @Test void aHeroWhoLeavesTheLedgeByItsBackEndIsBittenAsMeasured() throws Exception {
-        int[][] walks = {{29, 12, 10, 30}, {26, 15, 10, 30}}, stands = {{29, 12, 5, 35}, {26, 15, 10, 30}};
+        int[][] walks = {{35, 6, 3, 37}, {28, 13, 9, 31}}, stands = {{30, 11, 3, 37}, {28, 13, 9, 31}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(walks[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(alone(level), wait, 0), -1),
@@ -133,8 +133,8 @@ class ForestRidgeTest extends Forest3RouteHero {
 
     /**
      * He waits on the ledge until it bays, leaves by the back end, lets go as he clears it, then walks forward after 0 to 8 s.
-     * Without the assist its leap takes him there in all 81 runs. With it 44 are bitten since D170 (accepted by the author on
-     * 2026-11-30; none before it: its bite now arrives after the 0.5 s wind-up of before D170).
+     * Without the assist its leap takes him there in all 81 runs. With it 35 are bitten since D302
+     * (44 since D170, accepted by the author on 2026-11-30; none before it: its bite now arrives after the 0.5 s wind-up of before D170).
      */
     @Test void aHeroWhoLeavesTheBackEndAsItBaysAndWaitsOnTheFloorIsBittenAsMeasured() throws Exception {
         int[][] pins = {{41, 0, 40, 0}, {13, 28, 22, 18}};
@@ -146,12 +146,12 @@ class ForestRidgeTest extends Forest3RouteHero {
     }
 
     /**
-     * The same walk begun at any moment, without a stop: 92 of 121 are bitten without the assist and 30 with it (96 before #719
+     * The same walk begun at any moment, without a stop: 80 of 121 are bitten without the assist and 41 with it (D302; 96 before #719
      * moved the entrance; 88 and none before D170; 69 before D167).
      */
     @Sweep
     @Test void aHeroWhoDoesNotWaitIsMostlyBittenAndNeverStompsItOutsideItsRecovery() throws Exception {
-        int[][] pins = {{73, 48}, {18, 103}};   // {bitten, out}: without the assist, with it
+        int[][] pins = {{80, 41}, {41, 80}};   // {bitten, out}: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             int bitten = 0, out = 0;
@@ -253,7 +253,7 @@ class ForestRidgeTest extends Forest3RouteHero {
 
     /** The retry figures of the card: no jump over the first root, over the tuft, or over the second root. */
     @Test void aHeroWhoMissesAThornJumpIsHitAtTheCardsTimes() {
-        assertEquals(5.65f, -drive(0f, null), .1f, "the first root, the cheapest death (after the hurdles of the entrance, #975)");
+        assertEquals(6.70f, -drive(0f, null), .1f, "the first root, the cheapest death (after the hurdles of the entrance, #975)");
         assertEquals(14.82f, -drive(575f, null), .1f, "the tuft");
         assertEquals(15.58f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, the waits for the swarm and the wolf in it (#1105)");
     }
@@ -314,7 +314,7 @@ class ForestRidgeTest extends Forest3RouteHero {
     // -- the scripted hero who looks before he acts, from every start (D271, D272) --
 
     /** Of {@link #SAMPLE} starts, how many let a hero run past the live wolf. */
-    private static final int RIDGE_PAST_THE_WOLF = 141;
+    private static final int RIDGE_PAST_THE_WOLF = 118;
 
     @Test void theRidgeIsPassedInItsBeatTime() {
         assertAll(() -> assertEquals(16.65f, startZero("forest-ridge", l -> walker(new ForestRidgeRoute(l)), false), PIN_MARGIN), () -> assertEquals(16.17f, startZero("forest-ridge", l -> walker(new ForestRidgeRoute(l)), true), PIN_MARGIN));
@@ -322,7 +322,7 @@ class ForestRidgeTest extends Forest3RouteHero {
 
     @Sweep
     @Test void ridgeIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(12.87f, everyStart("forest-ridge", l -> walker(new ForestRidgeRoute(l)), false, 18.25f), PIN_MARGIN), () -> assertEquals(12.37f, everyStart("forest-ridge", l -> walker(new ForestRidgeRoute(l)), true, 17.77f), PIN_MARGIN));
+        assertAll(() -> assertEquals(12.87f, everyStart("forest-ridge", l -> walker(new ForestRidgeRoute(l)), false, 18.57f), PIN_MARGIN), () -> assertEquals(12.37f, everyStart("forest-ridge", l -> walker(new ForestRidgeRoute(l)), true, 18.08f), PIN_MARGIN));
     }
 
     @Test void theRidgeAsksForJumps() {
@@ -341,4 +341,13 @@ class ForestRidgeTest extends Forest3RouteHero {
     }
 
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-ridge"); }
+
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> passesFrom("forest-ridge", "no leap over the fungus", l -> walker(new ForestRidgeRoute(l).leavesOut(0)), 0, 0),
+            () -> passesFrom("forest-ridge", "no leap over the new roots behind it", l -> walker(new ForestRidgeRoute(l).leavesOut(1)), 0, 0),
+            () -> passesFrom("forest-ridge", "no look at the swarm", l -> walker(new ForestRidgeRoute(l).blindToSwarms()), 251, 251));
+    }
 }

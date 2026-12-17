@@ -437,4 +437,21 @@ class ForestGladeTest extends Forest3RouteHero {
     }
 
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-glade"); }
+
+    /** Each danger of #1105 not answered, the rest of the route as it is: he walks on through it, in both settings of the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> passesFrom("forest-glade", "no leap over the fungus", l -> walker(new ForestGladeRoute(l).leavesOut(0)), 0, 0),
+            () -> passesFrom("forest-glade", "no leap over the new roots behind it", l -> walker(new ForestGladeRoute(l).leavesOut(1)), 0, 0),
+            () -> passesFrom("forest-glade", "no look at the swarm", l -> walker(new ForestGladeRoute(l).blindToSwarms()), 282, 282));
+    }
+
+    /** What a death costs him late in the room (D105): the fungus, the last roots. */
+    @Sweep
+    @Test void theLateDeathsComeAtTheCardsTimes() {
+        assertAll(
+            () -> lateDeath("forest-glade", l -> walker(new ForestGladeRoute(l).leavesOut(0)), 10.72f, 16.32f),
+            () -> lateDeath("forest-glade", l -> walker(new ForestGladeRoute(l).leavesOut(1)), 12.85f, 18.45f));
+    }
 }

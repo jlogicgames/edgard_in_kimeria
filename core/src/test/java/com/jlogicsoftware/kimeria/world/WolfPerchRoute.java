@@ -35,6 +35,13 @@ abstract class WolfPerchRoute {
     /** The swarms behind the wolf (#1105), and how many of {@link #lastLeaps} are behind him. */
     private final UnderSwarm[] clouds;
     private int leapt;
+    /** What he does not answer (never the route): the leap of {@link #lastLeaps} of this number, every swarm. */
+    private int leftOut = -1;
+    private boolean blindToSwarms;
+
+    final WolfPerchRoute leavesOut(int leap) { leftOut = leap; return this; }
+
+    final WolfPerchRoute blindToSwarms() { blindToSwarms = true; return this; }
 
     WolfPerchRoute(Level level, boolean patient, int pause) {
         this.patient = patient;
@@ -62,6 +69,7 @@ abstract class WolfPerchRoute {
     /** He stands before a swarm: the way under it is not open. */
     private boolean underSwarm(Level level) {
         boolean stands = false;
+        if (blindToSwarms) return false;
         for (UnderSwarm cloud : clouds) stands |= cloud.stands(level.player.hitboxBounds(), true);
         return stands;
     }
@@ -69,8 +77,7 @@ abstract class WolfPerchRoute {
     private boolean leaps(Level level) {
         Rectangle b = level.player.hitboxBounds();
         if (leapt == lastLeaps().length || !level.player.isOnGround() || b.x + b.width < lastLeaps()[leapt]) return false;
-        leapt++;
-        return true;
+        return leapt++ != leftOut;
     }
 
     /** Adds this frame's keys to {@code held} (and {@code pressed} for a jump or a swing); the caller clears both every frame. */

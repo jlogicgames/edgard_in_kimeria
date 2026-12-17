@@ -119,19 +119,19 @@
   </object>
   <object id="10437" name="Thorn Root" type="ThornRoot" x="920" y="248" width="16" height="24">
    <properties>
-    <property name="zoneLeft" type="float" value="64"/>
+    <property name="zoneLeft" type="float" value="88"/>
     <property name="zoneRight" type="float" value="64"/>
    </properties>
   </object>
   <object id="10438" name="Thorn Root" type="ThornRoot" x="936" y="248" width="16" height="24">
    <properties>
-    <property name="zoneLeft" type="float" value="64"/>
+    <property name="zoneLeft" type="float" value="88"/>
     <property name="zoneRight" type="float" value="64"/>
    </properties>
   </object>
   <object id="10439" name="Thorn Root" type="ThornRoot" x="952" y="248" width="16" height="24">
    <properties>
-    <property name="zoneLeft" type="float" value="64"/>
+    <property name="zoneLeft" type="float" value="88"/>
     <property name="zoneRight" type="float" value="64"/>
    </properties>
   </object>
