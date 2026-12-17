@@ -1,5 +1,15 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
+import com.jlogicsoftware.kimeria.entity.objects.Puffball;
+import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
+import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+import com.jlogicsoftware.kimeria.entity.items.Wall;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.RangedStock;
+import org.junit.jupiter.api.Nested;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
+import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
@@ -208,5 +218,124 @@ class Forest1EscalatorsTest {
             for (Rectangle s : solids(level)) if (x >= s.x && x < s.x + s.width && s.y <= FLOOR + 1 && s.y + s.height > FLOOR) floor = true;
             assertTrue(floor, "floor under x " + x);
         }
+    }
+
+    /** The escalator room's lever wall (id 14) stands at room x 480. */
+    private static final float WALL_X = EscalatorStretch.ROOM_X + 480;
+
+    private Player hero() { return new Player(h.assets(), h.game(), 0, 0); }
+    private Level fromTheStart() { RangedStock stock = new RangedStock(); stock.restore(0); return new Level(h.assets(), h.game(), hero(), "forest-1", Rectangle::new, stock); }
+    private float bodyRight(Level l) { Rectangle b = l.player.hitboxBounds(); return b.x + b.width; }
+
+    /**
+     * The escalator room after the split (#500, D110) and the rework (#973, D271): its four falling platforms, two escalators, the wall and the lever that opens it,
+     * and past the wall the RedMob and the exploding stump on the middle ledge; no puffball, no thorn.
+     */
+    @Test void theEscalatorRoomHoldsItsFourPlatformsTwoEscalatorsWallAndLeverTheRedMobAndTheStump() {
+        Level l = fromTheStart();
+        l.enterNextRoom(hero());
+        l.enterNextRoom(hero());
+        assertEquals("forest-1-escalators", l.currentRoomName());
+        assertEquals(new Rectangle(EscalatorStretch.ROOM_X, 0, 1072, 368), l.ground.bounds());
+        assertEquals(4, l.ground.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).count(), "the four falling platforms, rotten logs");
+        assertEquals(4, l.ground.fallingPlatforms.size(), "and nothing else that falls");
+        assertEquals(2, l.ground.escalators.size(), "two escalators: lever 33 and its overhead escalator 34 are gone");
+        assertEquals(1, l.ground.escalators.stream().filter(e -> e.isVertical).count());
+        assertEquals(1, l.ground.escalators.stream().filter(e -> !e.isVertical).count());
+        assertEquals(1, l.triggers.size(), "one lever");
+        assertEquals(1, l.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Actionable.class::isInstance).count(), "and the wall it opens");
+        assertEquals(0, l.objects.stream().filter(o -> o instanceof Puffball || o instanceof ThornTrap).count(), "no puffball and no thorn");
+        assertEquals(1, l.objects.stream().filter(RedMob.class::isInstance).count(), "the RedMob between ledge 1 and ledge 2 (#973)");
+        assertEquals(1, l.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap.class::isInstance).count(), "the stump on the middle ledge (#973)");
+        assertEquals(EscalatorStretch.ROOM_X, l.player.position.x, .01f);
+        assertEquals(256, l.player.position.y, .01f);
+    }
+
+    /**
+     * #715: the lever wall cannot be jumped. A root hangs from the ceiling into the wall's top, so from either running
+     * escalator, at every phase of its run, no jump to the right takes the body past the wall's near face while it is down.
+     */
+    @Sweep
+    @Test void noJumpFromARunningEscalatorPassesTheLoweredWall() {
+        for (float step : new float[]{1f / 144f, STEP, 1f / 30f, 1f / 20f})
+            for (boolean vertical : new boolean[]{true, false}) sweepJumps(vertical, step);
+    }
+
+    private void sweepJumps(boolean vertical, float step) {
+        Level l = fromTheStart();
+        l.enterNextRoom(hero());
+        l.enterNextRoom(hero()); // forest-1-escalators
+        int tries = 0;
+        float cycle = vertical ? 4.5f : 7.7f; // seconds there and back, rounded up
+        for (float phase = 0; phase < cycle; phase += 5 * STEP)
+            for (float spot = 0; spot <= 1; spot += .25f)
+                for (float release : new float[]{.25f, .5f, 3f}) {
+                    h.held.clear(); h.pressed.clear();
+                    l.resetCurrentRoom(hero());
+                    var ride = l.ground.escalators.stream().filter(e -> e.isVertical == vertical).findFirst().orElseThrow();
+                    l.player.position.set(EscalatorStretch.ROOM_X, 256);
+                    for (float t = 0; t < phase; t += step) { l.update(step); h.pressed.clear(); }
+                    // The body's left edge from half over the platform's left end to half over its right end.
+                    l.player.position.set(ride.getX() - HeroBody.CENTRE + spot * ride.getWidth(), ride.getY() - HeroBody.FEET);
+                    l.player.velocity.setZero();
+                    for (int i = 0; i < 3; i++) { l.update(step); h.pressed.clear(); }
+                    if (l.player.currentEscalator() != ride) continue; // an end of the platform may slip from under him
+                    tries++;
+                    h.pressed.add(Input.Keys.J);
+                    for (float t = 0; t < 2f; t += step) {
+                        h.held.clear(); h.held.add(Input.Keys.J);
+                        if (t < release) h.held.add(Input.Keys.D);
+                        l.update(step); h.pressed.clear();
+                        assertTrue(bodyRight(l) <= WALL_X + .01f, "past the lowered wall from the " + (vertical ? "lift" : "escalator")
+                            + " at phase " + phase + ", spot " + spot + ", release " + release + ", step " + step + ": " + l.player.position);
+                    }
+                }
+        assertTrue(tries > 300, "the sweep jumps from the platform: " + tries);
+    }
+
+    /** A blind runner passed this room too often (#946, {@link BlindRunnerTest}): a scripted hero who looks before he acts still passes it from every start, with and without the longer-warnings assist. */
+    @Nested class EveryStart extends RouteHero {
+        EveryStart() { super("forest-1", WAIT_RUN_FRAMES); }
+
+        /** The slowest start, pinned within 0.1 s. */
+        private static final float SLOWEST_ESCALATORS_S = 10.53f;
+
+        // -- forest-1-escalators (#973: room x 0 at EscalatorStretch.ROOM_X): the lever, the step block, then the three ledges, the RedMob and the stump --
+
+        /**
+         * Pulls the lever and sees the wall move, hops onto the falling platforms and the step block (x 304-352); carried by the running escalator he jumps from its
+         * leading end once the wall is open, and goes back left if it is not. Past the wall he takes {@link EscalatorStretch#JUMPS} (ledge 1, ledge 2, the stump's
+         * hop, ledge 3 from the floor) and swings at the RedMob. #973 took out the pit (x 352-416) of #946: the RedMob and the ledges stop a blind runner now.
+         */
+        private Hero escalatorHero(Level start) {
+            Wall wall = (Wall) start.objects.stream().filter(Wall.class::isInstance).findFirst().orElseThrow();
+            float shut = wall.getY(), x0 = EscalatorStretch.ROOM_X;
+            boolean[] pulled = {false};
+            int[] next = {2};
+            Sword sword = new Sword(true);
+            return (level, me) -> {
+                Player p = level.player;
+                boolean open = wall.getY() != shut, ground = p.isOnGround(), up = false;
+                Escalator ride = p.currentEscalator() != null && !p.currentEscalator().isVertical ? p.currentEscalator() : null;
+                float rx = right(me) - x0;
+                if (!open && p.canInteract()) { if (!pulled[0]) h.held.add(Input.Keys.W); pulled[0] = !pulled[0]; return; }
+                boolean back = !open && (rx >= 289 || ride != null && rx > 262);
+                walk(!back);
+                if (ground && !back) {
+                    boolean ledge = open && rx > 490 && next[0] < EscalatorStretch.JUMPS.length && p.position.x >= EscalatorStretch.JUMPS[next[0]]
+                        && (next[0] < EscalatorStretch.JUMPS.length - 1 || feet(me) > FLOOR - 1);  // the ledges and the stump's hop; the last from the floor of the gap
+                    if (ledge) next[0]++;
+                    up = ledge
+                        || rx >= 150 && rx < 160 && feet(me) > FLOOR - 4                      // onto the falling platforms
+                        || open && rx >= 303 && rx <= 305 && feet(me) > FLOOR - 4             // onto the step block
+                        || open && ride != null && right(me) >= ride.getX() + 28;             // off the escalator
+                }
+                if (up) jump();
+                sword.answer(level, me);
+            };
+        }
+
+        @Sweep
+        @Test void theEscalatorRoomIsPassedFromEveryStart() { everyStartWaiting("forest-1-escalators", this::escalatorHero, SLOWEST_ESCALATORS_S, SLOWEST_ESCALATORS_S, WAIT_STARTS); }
     }
 }
