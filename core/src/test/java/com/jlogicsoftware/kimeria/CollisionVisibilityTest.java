@@ -85,12 +85,12 @@ class CollisionVisibilityTest {
     }
 
     /**
-     * #1092, D295: grass lies on every top under the open sky, so the lit edge always says "stand here". Judged is every open solid top of every room but the caves, whose
-     * floor is bare stone (D209); a stretch under {@link #EDGE} px passes, the foot of a step that is drawn wider than it is. There is no exception: no room has a solid top
+     * #1092, D295: grass lies on every top under the open sky, and a lip of bare stone on every top in a cave (D209, D296), so the lit edge always says
+     * "stand here". Judged is every open solid top of every room; a stretch under {@link #EDGE} px passes, the foot of a step that is drawn wider than it is. There is no exception: no room has a solid top
      * of wood or rock. The first one needs its own list here, with the reason why a hero still sees that he can stand on it. Earth with no solid under it is
      * scenery and must not wear the grass (D112, {@code tools/parallax_game.py}).
      */
-    @Test void everyOpenTopUnderTheSkyWearsTheGrass() {
+    @Test void everyOpenTopWearsTheGrassAndInACaveTheStoneLip() {
         Assets assets = new Assets() {
             @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
         };
@@ -100,7 +100,6 @@ class CollisionVisibilityTest {
             List<String> bare = new ArrayList<>();
             int tops = 0;
             for (String level : KimeriaGame.levelNames()) for (RoomMap room : LevelPlan.load(assets, level).rooms) {
-                if (room.room.cave()) continue;
                 GroundPicture ground = new GroundPicture(room);
                 for (TiledObject c : ground.solids()) {
                     if (c.y <= 0) continue; // a wall or ceiling from the room's top edge: nothing stands on it
@@ -110,7 +109,7 @@ class CollisionVisibilityTest {
                 }
             }
             assertTrue(tops > 300, "only " + tops + " tops were read");
-            assertTrue(bare.isEmpty(), bare.size() + " solid tops without grass (run python3 tools/parallax_game.py):\n  " + String.join("\n  ", bare));
+            assertTrue(bare.isEmpty(), bare.size() + " solid tops without grass or, in a cave, without the stone lip (run python3 tools/parallax_game.py):\n  " + String.join("\n  ", bare));
         } finally {
             Gdx.files = previous;
         }

@@ -29,6 +29,8 @@ public final class GroundPicture {
         {30, 32}, {104, 104}, {106, 108}, {121, 123}, {126, 128}};                                                 // twigs, trunks, the honey fungus
     /** From and to (both in it) of the tiles with the grass cap, as gids: left edge, middle, right edge and the pillar; the floating slab's three. */
     private static final int[][] CAPS = {{22, 25}, {26, 28}};
+    /** From and to (both in it) of a cave's lip of bare stone, as gids. */
+    private static final int[][] LIPS = {{39, 39}, {52, 52}};
     private static final int TILE = 16, OPAQUE = 128;
     /** The grass and the worn corner of a ledge begin up to 2 px under the top of their tile. */
     public static final int GRASS = 2;
@@ -37,14 +39,16 @@ public final class GroundPicture {
     /** A stretch of a solid top that does not lie where the ground is drawn; {@code off} is of its middle column: less than 0, the picture begins that much higher. */
     public record Miss(int x, int width, int off) { }
 
-    /** A stretch of an open solid top whose tiles carry no grass cap; {@code gid} is the tile in its middle. */
+    /** A stretch of an open solid top whose tiles do not carry the cap of its place; {@code gid} is the tile in its middle. */
     public record Bare(int x, int width, int gid) { }
 
     private final TiledMapData map;
+    private final int[][] caps;
     private final List<TiledObject> solids = new ArrayList<>();
 
     public GroundPicture(RoomMap room) {
         map = room.map;
+        caps = room.room.cave() ? LIPS : CAPS;
         for (TiledObject o : room.layer("Collisions")) if (solid(o)) solids.add(o);
     }
 
@@ -90,11 +94,11 @@ public final class GroundPicture {
         return found;
     }
 
-    /** The stretches of a block's open top, {@code least} px wide or more, drawn without the grass cap (#1092). */
+    /** The stretches of a block's open top, {@code least} px wide or more, drawn without the grass cap (#1092), in a cave without the lip of bare stone. */
     public List<Bare> bare(TiledObject block, int least) {
         List<Bare> found = new ArrayList<>();
         int[] row = map.backgroundGrid[(int) block.y / TILE];
-        stretches(block, least, x -> !in(CAPS, row[x / TILE]), (x, width) -> found.add(new Bare(x, width, row[(x + width / 2) / TILE])));
+        stretches(block, least, x -> !in(caps, row[x / TILE]), (x, width) -> found.add(new Bare(x, width, row[(x + width / 2) / TILE])));
         return found;
     }
 

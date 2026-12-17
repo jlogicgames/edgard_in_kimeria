@@ -21,3 +21,5 @@
 **The first step of `forest-hollow` is drawn as earth since 2026-12-17 ([#1012](https://github.com/jlogicgames/edgard_in_kimeria/issues/1012)); it had been drawn with a twig of the dead tree.** Only its digest was recorded again: the play tiles of the step and the floor decor. No solid moved, and its traces, saves and blind runs are equal.
 
 **Grass on every open top ([#1092](https://github.com/jlogicgames/edgard_in_kimeria/issues/1092), D295, 2026-12-17):** in the digest of 10 rooms the play tiles moved; objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.
+
+**One bare stone in every cave (D296, 2026-12-17):** in the digest of `forest-burrow-cave` the play tiles moved; objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.
