@@ -17,3 +17,5 @@
 - **Room saves:** the line of `forest-gate`: the hero opens the room at 32, 256 instead of 32, 240.
 - **Traces:** the 120 runs of `forest-gate`, all by hash (the hero no longer falls 16 px at the start). End and frame of 111 are the same. Eight blind runs die 1 to 10 frames earlier: 17 (309, 299), 26 (287, 286), 42 (312, 302), 50 (207, 202), 58 (348, 344), 82 (169, 163), 87 (375, 370), 95 (421, 420). The armed run 119 passed at frame 800 and now walks about until its 25 s are over, as 16 of the 20 armed runs of this room did before (they turn back at random and seldom pull the lever). No other room differs: a run of `forest-verge` starts at its entrance and one of the den in the den.
 - **Side trips, blind runner:** unchanged. `pinned-cards.txt`: the `Beat time` of `forest-gate` is 7.40 s (was 7.50 s).
+
+**The first step of `forest-hollow` is drawn as earth since 2026-12-17 ([#1012](https://github.com/jlogicgames/edgard_in_kimeria/issues/1012)); it had been drawn with a twig of the dead tree.** Only its digest was recorded again: the play tiles of the step and the floor decor. No solid moved, and its traces, saves and blind runs are equal.

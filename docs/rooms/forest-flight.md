@@ -27,7 +27,7 @@
 | Decisions | D72, D105, D220, D221, D228, D252, D271, D272 |
 
 - `Room` (id 9648), `RoomStart` (id 9649) (104, 256), `RoomExit` (id 9650) x 1168-1184, y 64-112.
-- Floors: x 0-470 and x 518-1016 top y 304 (ids 9653, 9654, the pit between them), the ledge x 1016-1200 top y 112 (id 9655); the stump (id 9656) x 330-362 top y 280; walls (ids 9651, 9652).
+- Floors: x 0-470 and x 518-1016 top y 304 (ids 9653, 9654, the pit between them), the ledge x 1016-1200 top y 112 (id 9655); the stump (id 9656) x 330-362 top y 272; walls (ids 9651, 9652).
 - `BrambleChase` (id 9659) x 0-48, `start` x 296; `ThornRoot` (id 9660) x 620; `FallingStone` (id 9661) x 830, striking ahead.
 - A tree (#1033): the trunk (id 12333) x 664 under a broad crown (id 12334), left of the snag.
 - A snag (id 9662) x 960 with two one-way branches (ids 9657, 9658) x 930 (mirrored, y 240) and x 976 (y 176); no crown (a snag stays crownless, D162).
