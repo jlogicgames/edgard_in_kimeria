@@ -220,7 +220,10 @@ public final class HeadlessLevelHarness {
      * The level {@code map} entered at the room named {@code room} (its `Room` marker's name), walking the `Rooms` list in play
      * order, so a room inserted before it does not move it (#484). Fails when the map has no such room.
      */
-    public Level room(String map, String room) { return room(map, room, () -> emptyView); }
+    public Level room(String map, String room) { return given != null ? given : room(map, room, () -> emptyView); }
+
+    /** Set by the difficulty measure (#1013): the level {@link #room(String, String)} answers with instead of a new one, for a script that asks for its own room; else null. */
+    public Level given;
 
     /** As {@link #room(String, String)} with the camera's visible world rect the level reads. */
     public Level room(String map, String room, java.util.function.Supplier<Rectangle> view) {

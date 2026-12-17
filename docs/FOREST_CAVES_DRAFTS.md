@@ -54,6 +54,8 @@ the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; th
 
 **Built, 2026-12-11** (the card has what changed): 48.4 to 50.6 % get out. The ledges are 64 px wide, the snails stand at 520 and 690 on the floor and 578 on the fourth ledge, two stones remain.
 
+**Since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) and [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104) (D300):** 7 bats, 7 swarms and 6 stones; 49.0 to 53.0 % get out (the figure above was an artefact of the script).
+
 - **Holds:** page 3, on the far ledge.
 - **First screen:** one-way ledges 160-240 @ 240, 272-352 @ 176, 400-480 @ 112, 528-608 @ 176; snail 520 on the floor, snail 566 on the ledge @ 176; plain falling stones 200 and 568.
 - **Beyond it:** ledges 704-784 @ 240 and 816-896 @ 176 with the page 856; a third snail 880 on the floor, plain falling stone 720.
@@ -96,6 +98,8 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 ### `forest-verge-den` (`forest-2`): the jaws; where can I stand at all? ![draft](references/soft-caves/draft-verge-den.png)
 
 **Built, 2026-12-11** (the card has what changed): 12.2 to 13.8 % get out; the leg-holds come in pairs; the portal stands at the end of `forest-verge`; the route is 21.35 s, which the author allows.
+
+**Since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) and [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104) (D300):** 8 bats, 8 swarms and 6 stones; 12.6 to 15.4 % get out. With the longer warnings on no way out is known ([#1108](https://github.com/jlogicgames/edgard_in_kimeria/issues/1108)).
 
 - **Holds:** a coin, on the far ledge.
 - **First screen:** leg-holds 150, 290, 500; swarms 225 and 425 (y 200-290, out of step); ledge 320-400 @ 240; lance root 455; leading stone 555.

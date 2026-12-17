@@ -648,6 +648,9 @@ whose numbers may only go down. After building or changing a room, run `./gradle
 `core/build/reports/blind-runner.txt`: it says where the runs die. A room most runs leave alive needs a threat where they get through,
 and one that kills them all at its first object leaves the rest of it unmeasured.
 
+How hard a room is for an imprecise hero (the share of tries that get through) and how long the author's run of the Forest takes are measured by `RoomDifficultyTest`,
+a measure and no gate ([#1013](https://github.com/jlogicgames/edgard_in_kimeria/issues/1013); how to run it and what its numbers are: [DEVELOPMENT.md](DEVELOPMENT.md#how-hard-a-room-is-and-how-long-the-author-takes)).
+
 ## A room asks for jumps (D271)
 
 Every ordinary room makes the player jump on its mastered route: at least 3 required jumps in `forest-1`, 4 in `forest-2`, 5 in `forest-3` and 6 in

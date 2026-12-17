@@ -324,7 +324,7 @@ while it plays with its cone.
 
 ### Forest owl (#955, seeds 8501-8507, D250)
 
-Four voice-synth sounds for the owl, generated 2026-12-11: a night bird's soft hoot and the dry creak of lids, never the magpie's rattle or the wolf's bark. Constants: `OWL_*` in `tools/audio/generate_sounds.py`. They have not been heard by the author yet: tracked by [#955](https://github.com/jlogicgames/edgard_in_kimeria/issues/955).
+Four voice-synth sounds for the owl, generated 2026-12-11: a night bird's soft hoot and the dry creak of lids, never the magpie's rattle or the wolf's bark. Constants: `OWL_*` in `tools/audio/generate_sounds.py`. The author heard them in the run of 2026-12-17 and accepted them ([PLAYTEST_9.md](PLAYTEST_9.md#what-this-playtest-verified), [#955](https://github.com/jlogicgames/edgard_in_kimeria/issues/955)).
 
 - `owl_notice` (0.50 s, RMS -19.0 dBFS): two soft low /u/ hoots, the second a little lower (330 to 300 Hz, then 300 to 250 Hz); it plays once, at the first sight (D100).
 - `owl_lids` (0.40 s) and `owl_lids_long` (0.80 s, the longer-warnings assist), RMS -19.4 dBFS: a thin dry squeak rising 520 to 900 Hz over a ratchet of clicks speeding from 9 to 22 a second, and a last soft click as the lids come up. A one-shot: it plays to its end. It is heard within 384 px.
@@ -334,7 +334,7 @@ Its death plays the shared kill sound `bounce`; its body reuses `remains_crumble
 
 ### Snare (#956, seeds 8601-8603, D251)
 
-Three voice-synth sounds for the snare, generated 2026-12-11: rope, bough and air, never the leg-hold's wooden snap or the root's thrust. Constants: `SNARE_*` in `tools/audio/generate_sounds.py`; previews: `art/audio/previews/snare_*.png`. They have not been heard by the author yet: tracked by [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956).
+Three voice-synth sounds for the snare, generated 2026-12-11: rope, bough and air, never the leg-hold's wooden snap or the root's thrust. Constants: `SNARE_*` in `tools/audio/generate_sounds.py`; previews: `art/audio/previews/snare_*.png`. The author heard them in the run of 2026-12-17 and accepted them ([PLAYTEST_9.md](PLAYTEST_9.md#what-this-playtest-verified), [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956)).
 
 - `snare_whip` (0.30 s, RMS -23.0 dBFS, seed 8601): the bent tree letting go, heard hit or empty (D93): noise through a band-pass swept 700 to 3800 Hz (quicker and thinner than `root_thrust`), a low 150 Hz "tok" under its start and a short thin whistle rising 1.8 to 2.6 kHz as the tip goes over.
 - `snare_cut` (0.30 s, RMS -22.0 dBFS, seed 8602): the cord parting, at the sword's cut and when the fraying cord lets go: a 330 Hz twang with its octave falling 6 % as it dies away, over a 12 ms fibre crack 6 ms in (no click).
@@ -342,7 +342,7 @@ Three voice-synth sounds for the snare, generated 2026-12-11: rope, bough and ai
 
 ### Bramble chase (#957, seeds 8701-8704, D252)
 
-Four voice-synth sounds for the wall of thorns, generated 2026-12-11: the creeping bramble's dry cane snaps grown to a whole thicket over a low groan of wood. Constants: `CHASE_*` in `tools/audio/generate_sounds.py`; previews: `art/audio/previews/chase_*.png`. They have not been heard by the author yet: tracked by [#957](https://github.com/jlogicgames/edgard_in_kimeria/issues/957).
+Four voice-synth sounds for the wall of thorns, generated 2026-12-11: the creeping bramble's dry cane snaps grown to a whole thicket over a low groan of wood. Constants: `CHASE_*` in `tools/audio/generate_sounds.py`; previews: `art/audio/previews/chase_*.png`. The author heard them in the run of 2026-12-17 and accepted them ([PLAYTEST_9.md](PLAYTEST_9.md#what-this-playtest-verified), [#957](https://github.com/jlogicgames/edgard_in_kimeria/issues/957)).
 
 - `chase_rustle` (0.40 s) and `chase_rustle_long` (0.80 s, the longer-warnings assist), RMS -24.0 dBFS, seeds 8701 and 8702: the warning, snaps coming three times as thick at the end as at the start, over a rough groan climbing 70 to 125 Hz.
 - `chase_creep` (0.30 s, RMS -25.0 dBFS, seed 8703): one heave of the coming wall, a drag of earth around 240 Hz under sixteen snaps. The game repeats it by distance: every 0.8, 0.6, 0.45 and 0.35 s at 30, 50, 75 and 100 % volume (beyond 320 px, 200, 100 and nearer).
