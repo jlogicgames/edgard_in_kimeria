@@ -766,7 +766,7 @@ class AllocationBudgetTest {
     @Test void forest2FissureRoom() { assertWithinBudget("forest-2 fissure room", FOREST_2_FISSURE_CEILING, room("forest-2", 2)); }
 
     /**
-     * #856 (D205): the side room {@code forest-fork-den} with its whole crowd alive (3 beetles, 3 flying beetles, 3 spiders, 2 bats, 3 thorn roots, 2 stones),
+     * #856 (D205): the side room {@code forest-fork-den} with its whole crowd alive (3 beetles, 3 flying beetles, 3 spiders, 12 bats, 12 mosquito swarms, 3 thorn roots; 2 stones to throw and 16 that fall),
      * through the real {@code Level.update} and {@code Level.render}, the way the first decoy's den is measured: the invulnerable hero walks the room right and
      * left (150 frames each way, on the floor as far as the first platform), so the monsters notice, chase, wind up and strike on the measured frames. The beetles
      * burst on him, which is their one act, so every {@value #DEN_CYCLE_FRAMES} frames the room is reset (the crowd is rebuilt whole, the hero goes back to the
@@ -809,12 +809,12 @@ class AllocationBudgetTest {
         };
         double crowd = AllocationProbe.medianPairedDifference(DEN_PAIRS, DEN_CYCLE_FRAMES, () -> den[0] = 0, frame, () -> den[0] = 1, frame);
         harness.held.clear();
-        assertEquals(14, seen[0][0], "the den's whole crowd is alive when each cycle starts");
+        assertEquals(36, seen[0][0], "the den's whole crowd is alive when each cycle starts");
         assertEquals(0, seen[1][0], "no enemy or thorn root is left in the comparison run");
         assertEquals(0, seen[0][2], "the hero never reached the den's exit or left it");
         assertEquals(0, seen[1][2], "the comparison hero never reached the den's exit or left it");
         assertTrue(seen[0][3] > 200, "the hero walked the den: farthest x " + seen[0][3] + " px into it");
-        assertTrue(seen[0][1] < 14, "the crowd acted: in the worst cycle " + seen[0][1] + " of its 14 were still there at its end (the beetles burst on the hero)");
+        assertTrue(seen[0][1] < 36, "the crowd acted: in the worst cycle " + seen[0][1] + " of its 36 were still there at its end (the beetles burst on the hero)");
         System.out.printf(java.util.Locale.ROOT, "ALLOCATION forest-fork-den: median crowd %.1f B/frame over %d pairs (reset %.1f with the crowd, %.1f without); alive at a cycle's start (least) %.0f, end (least) %.0f; hero hit %.0f frames%n",
             crowd, DEN_PAIRS, resetBytes[0], resetBytes[1], seen[0][0], seen[0][1], seen[0][4]);
         assertWithinBudget("forest-fork-den, the crowd's own cost", FOREST_FORK_DEN_CROWD_CEILING, crowd);

@@ -6,7 +6,8 @@ scenery behind the play tiles, every object and the hero, so they can never cove
 the map alone: it walks every static floor from left to right and lays the typed PATTERN along it, skipping each place that is
 not free. A place is free when the whole piece stands on one floor inside one room, its cells are empty, and it keeps its
 distance from everything the player must read:
-- CLEAR px from any gameplay object near that floor, or anywhere over it when the object falls from above;
+- CLEAR px from any gameplay object near that floor, or anywhere over it when the object falls from above (a stone
+  over a ledge lands there, so the floor under the ledge is free);
 - FAMILY_CLEAR px from the traps a piece could be taken for: mushrooms from the fungi and the healer's mushroom, sticks from
   the root traps;
 - not over a trunk, a bush or a flower kind (they are drawn in front and would cut it);
@@ -66,7 +67,7 @@ class Map:
     def __init__(self, text, rows):
         root = ET.fromstring(text)
         self.rows = rows
-        self.solids, self.rooms, self.objects, self.cave = [], [], [], False
+        self.solids, self.rooms, self.objects, self.cave, ledges = [], [], [], False, []
         for group in root.findall('objectgroup'):
             offset = float(group.get('offsetx', 0)), float(group.get('offsety', 0))
             for obj in group.findall('object'):
@@ -74,6 +75,8 @@ class Map:
                 if group.get('name') == 'Collisions' and kind is None:
                     self.solids.append(box)
                     continue
+                if group.get('name') == 'Collisions' and kind == 'Platform':
+                    ledges.append(box)
                 if kind in ('Room', 'SideRoom'):   # a side room is a room (D205)
                     self.rooms.append(box)
                     if _props(obj).get('cave') == 'true':
@@ -88,6 +91,9 @@ class Map:
                 if kind == 'Collectable' and _props(obj).get('kind', obj.get('name', '')).lower() == 'mushroom':
                     kind = 'Mushroom'
                 self.objects.append((kind, box))
+        # A stone over a ledge lands on it (D300): the floor under that ledge is none it falls on.
+        self.objects = [('LedgeStone' if kind == 'FallingStone' and any(p[0] <= box[0] and box[0] + box[2] <= p[0] + p[2] and p[1] > box[1]
+                                                                       for p in ledges) else kind, box) for kind, box in self.objects]
         for r, row in enumerate(rows):
             self.objects += [('HoneyFungus', (c * TILE, r * TILE, TILE, TILE)) for c, gid in enumerate(row) if gid in FUNGUS_GIDS]
 

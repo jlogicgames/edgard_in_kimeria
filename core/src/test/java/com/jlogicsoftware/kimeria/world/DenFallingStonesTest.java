@@ -14,12 +14,14 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The falling stones of the two cave side rooms (#873, the author's addition of 2026-12-06): ten in {@code forest-copse-den} (five a screen, #960),
- * four in {@code forest-fork-den}, all landing on the floor, none by the start or the portals. The far stones of each den (two on a screen)
+ * The falling stones of the two cave side rooms (#873, the author's addition of 2026-12-06): forty in {@code forest-copse-den},
+ * sixteen in {@code forest-fork-den} (#1104), none by the start or the portals. Most land on the floor; a stone whose whole column stands
+ * over a ledge lands on that ledge and only a hero up there wakes it. The far stones of each den (two on a screen)
  * lead (the author's decision of 2026-12-07): their zone starts {@link #LEAD} px before the column, so they catch a hero who
  * keeps running; the others start 16 px before it and catch only one who stops. The monsters and roots are taken out of the
  * room here, so a death is a stone's. World Y grows downward: the room top is y 0, the underside of the solid ceiling y 48 (the
@@ -31,8 +33,14 @@ class DenFallingStonesTest {
     private static final float CLEAR_OF_START = 48;
     /** How far before its column a zone starts: a leading stone's and any other's. The zone ends at the column's far side. */
     private static final float LEAD = 136, SHORT = 16, STONE = 16;
-    private static final int[] COPSE = {128, 216, 312, 440, 520, 768, 856, 952, 1080, 1160}, FORK = {128, 216, 352, 496};
-    private static final int[] COPSE_LEADING = {440, 520, 1080, 1160}, FORK_LEADING = {352, 496};
+    /** Seconds before a stone over a ledge can touch a hero who stands there: its 0.4 s of warning and most of the shortest fall (0.3 s, its last frames are his height). */
+    private static final float LEDGE_WARNING = 0.55f;
+    private static final int[] COPSE = {128, 150, 176, 196, 216, 242, 262, 284, 312, 448, 520, 537, 554, 571, 590, 609, 626, 643, 660, 724, 742, 768, 790, 812, 834, 856, 884, 904,
+        924, 952, 978, 1000, 1022, 1096, 1114, 1160, 1178, 1196, 1214, 1232}, FORK = {120, 144, 160, 176, 192, 208, 224, 240, 257, 274, 352, 410, 432, 449, 496, 512};
+    private static final int[] COPSE_LEADING = {448, 520, 1096, 1160}, FORK_LEADING = {352, 496};
+    /** The stones that land on a ledge: the column and the ledge's top (room y); every other lands on the floor. */
+    private static final Map<Integer, Integer> COPSE_ON_LEDGES = Map.of(242, 240, 262, 240, 284, 240, 884, 240, 904, 240, 924, 240, 978, 240, 1000, 240, 1022, 240),
+        FORK_ON_LEDGES = Map.of(144, 240, 160, 240, 176, 240, 192, 240, 240, 192, 257, 192, 274, 192, 410, 192, 432, 128, 449, 128);
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }
@@ -57,8 +65,17 @@ class DenFallingStonesTest {
         return found;
     }
 
+    private static int column(Level level, FallingStone s) { return Math.round(s.bodyBounds().x - level.ground.bounds().x); }
+
+    /** The room y of what the card says the stone lands on. */
+    private static float ground(Level level, FallingStone s) {
+        return (level.currentRoomName().equals("forest-copse-den") ? COPSE_ON_LEDGES : FORK_ON_LEDGES).getOrDefault(column(level, s), (int) FLOOR);
+    }
+
+    private static boolean onTheFloor(Level level, FallingStone s) { return ground(level, s) == FLOOR; }
+
     private static boolean leads(Level level, FallingStone s) {
-        int x = Math.round(s.bodyBounds().x - level.ground.bounds().x);
+        int x = column(level, s);
         for (int column : level.currentRoomName().equals("forest-copse-den") ? COPSE_LEADING : FORK_LEADING) if (column == x) return true;
         return false;
     }
@@ -77,7 +94,8 @@ class DenFallingStonesTest {
             assertEquals(room.y + CEILING, s.bodyBounds().y, 0.01f, where + ": from under the ceiling");
             assertEquals(CEILING, s.lipBounds().y, 0.01f, where + ": the lip on the ceiling's underside");
             assertEquals(leads(level, s), s.ahead(), where + ": a leading stone looks it and no other does (#945)");
-            assertEquals(FLOOR, s.landingBottom(), 0.01f, where + ": it lands on the floor, never on a platform");
+            assertEquals(ground(level, s), s.landingBottom(), 0.01f, where + ": it lands on the floor or on the ledge it stands over");
+            assertEquals(onTheFloor(level, s) ? FLOOR : ground(level, s), s.zone().y + s.zone().height, 0.01f, where + ": who stands where it lands wakes it");
             assertEquals(s.bodyBounds().x - (leads(level, s) ? LEAD : SHORT), s.zone().x, 0.01f, where + ": where its zone starts");
             assertEquals(s.bodyBounds().x + STONE, s.zone().x + s.zone().width, 0.01f, where + ": the zone ends with the column");
             assertTrue(s.zone().x > startRight, where + ": the start is outside its zone");
@@ -98,8 +116,8 @@ class DenFallingStonesTest {
         return level;
     }
 
-    private static void stand(Level level, float centerX) {
-        level.player.position.set(centerX - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, FLOOR - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT);
+    private static void stand(Level level, float centerX, float ground) {
+        level.player.position.set(centerX - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, ground - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT);
     }
 
     @Test void aHeroWhoStandsUnderAStoneIsHitByIt() {
@@ -107,13 +125,14 @@ class DenFallingStonesTest {
             for (int i = 0; i < stones(stonesOnly(side)).size(); i++) {
                 Level level = stonesOnly(side);
                 FallingStone s = stones(level).get(i);
-                stand(level, s.bodyBounds().x + s.bodyBounds().width / 2);
+                stand(level, s.bodyBounds().x + s.bodyBounds().width / 2, ground(level, s));
                 int frames = 0;
                 while (!level.player.isGotHit() && frames++ < 180) level.update(STEP);
                 String where = side + " stone at x " + s.bodyBounds().x;
                 assertTrue(level.player.isGotHit(), where);
                 assertNotEquals(FallingTrap.State.ARMED, s.state(), where);
-                assertTrue(frames * STEP > 1.0f, where + ": the shadow warns for over a second first, " + frames * STEP + " s");
+                if (onTheFloor(level, s)) assertTrue(frames * STEP > 1.0f, where + ": the shadow warns for over a second first, " + frames * STEP + " s");
+                else assertTrue(frames * STEP > LEDGE_WARNING, where + ": a ledge is nearer, the shadow still warns for the warning and the shortest fall, " + frames * STEP + " s");
             }
         }
     }
@@ -135,7 +154,7 @@ class DenFallingStonesTest {
         h.held.clear();
     }
 
-    /** One stone alone and a hero who never stops: a leading stone hits him, any other lands behind him. */
+    /** One stone alone and a hero who never stops: a leading stone hits him, any other on the floor lands behind him, and one over a ledge he runs under never stirs. */
     @Test void aHeroWhoKeepsRunningIsHitByEachLeadingStoneAndByNoOther() {
         for (String side : new String[]{"forest-copse-den", "forest-fork-den"}) {
             for (int i = 0; i < stones(stonesOnly(side)).size(); i++) {
@@ -149,7 +168,7 @@ class DenFallingStonesTest {
                     return false;
                 });
                 assertEquals(leads(level, s), level.player.isGotHit(), where);
-                assertNotEquals(FallingTrap.State.ARMED, s.state(), where + ": it was triggered");
+                assertEquals(onTheFloor(level, s), s.state() != FallingTrap.State.ARMED, where + ": triggered by a runner on the floor");
                 if (level.player.isGotHit()) assertTrue(since[0] * STEP > 1.0f, where + ": over a second of warning, " + since[0] * STEP + " s");
                 else assertTrue(level.atRoomExit(), where);
             }
@@ -173,7 +192,7 @@ class DenFallingStonesTest {
             });
             assertFalse(level.player.isGotHit(), side);
             assertTrue(level.atRoomExit(), side);
-            for (FallingStone s : stones) assertNotEquals(FallingTrap.State.ARMED, s.state(), side + ": triggered at x " + s.bodyBounds().x);
+            for (FallingStone s : stones) assertEquals(onTheFloor(level, s), s.state() != FallingTrap.State.ARMED, side + ": triggered at x " + s.bodyBounds().x);
         }
     }
 

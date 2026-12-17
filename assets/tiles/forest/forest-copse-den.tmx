@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="80" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="85" nextobjectid="10437">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="80" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="85" nextobjectid="10483">
  <properties>
   <property name="fireflies" type="int" value="10"/>
  </properties>
@@ -120,14 +120,14 @@
 0,4437,4438,4492,0,4573,4574,5029,0,0,4439,4440,4441,0,4437,4438,5032,0,4513,4959,4960,4316,4317,4318,4319,0,4961,4962,0,5048,4462,4463,4464,4465,4466,4455,4456,4457,4492,0,5045,4458,4459,4460,4461,0,4339,4340,4341,4342,0,4973,4974,5046,0,0,0,0,0,4458,4459,4460,4461,0,0,0,4453,4454,4571,4572,0,4493,0,0,4494,0,0,4359,4360,0,
 0,4453,4454,0,4344,4589,4590,5045,0,0,4455,4456,4457,4497,4453,4454,5048,0,0,4488,0,0,4333,4334,4335,4336,0,0,0,0,0,0,0,0,0,4961,4962,4493,0,0,0,4474,4475,4476,4477,0,0,0,4563,0,4496,0,0,0,0,0,0,0,0,4474,4475,4476,4477,4339,4340,4341,4342,0,4571,4572,0,0,4488,0,0,4567,0,4375,4376,0,
 0,4571,4572,4359,4360,0,0,4488,0,5027,5028,4570,0,4513,0,0,0,0,4503,4504,0,4339,4340,4341,4342,4573,4574,4339,4340,4341,4342,0,0,4571,4572,0,0,0,0,4565,0,4571,4572,4566,0,0,4492,0,0,0,4512,4439,4440,4441,4446,4447,4448,4449,4450,0,4570,0,0,0,4569,0,4573,4574,0,5032,4498,4503,4504,0,0,4961,4962,4391,0,0,
-0,4345,4346,4375,4376,4564,4503,4504,0,5043,5044,4492,0,0,4344,4573,4574,4563,4519,4520,0,4345,4346,5027,5028,4589,4590,0,0,4344,4497,4316,4317,4318,4319,0,4310,4311,4312,4313,4314,4315,4571,4572,4570,0,0,0,4567,4573,4574,4455,4456,4457,4462,4463,4464,4465,4466,4491,0,4316,4317,4318,4319,0,4589,4590,0,5048,4514,4519,4520,0,0,0,0,4565,5032,0,
-0,4361,4362,4391,0,5032,4519,4520,0,4345,4346,4345,4346,4359,4360,4589,4590,0,4535,4536,4537,4361,4362,5043,5044,0,4490,0,4359,4360,4513,0,4333,4334,4335,4336,5032,4446,4447,4448,4449,4450,4442,4443,4444,4445,5030,5031,0,4589,4590,0,4344,0,0,0,0,0,0,0,4566,0,4333,4334,4335,4336,4437,4438,0,0,0,4535,4536,4537,4493,0,0,0,5048,0,
-0,0,4378,4568,0,5048,4535,4536,4537,4361,4362,4361,4362,4375,4376,4564,0,0,4551,0,0,0,4378,0,0,4491,0,4565,4375,4376,5029,0,0,0,4957,4958,5048,4462,4463,4464,4465,4466,4458,4459,4460,4461,5046,0,4439,4440,4441,4359,4360,0,0,0,0,4959,4960,4345,4346,0,0,4961,4962,0,4453,4454,4439,4440,4441,4551,0,0,0,4568,0,0,0,0,
+0,4345,4346,4375,4376,4564,4503,4504,0,5043,5044,4492,0,0,4344,4573,4574,4563,4519,4520,0,4345,4346,0,0,4589,4590,0,0,4344,4497,4316,4317,4318,4319,0,4310,4311,4312,4313,4314,4315,4571,4572,4570,0,0,0,4567,4573,4574,4455,4456,4457,4462,4463,4464,4465,4466,4491,0,4316,4317,4318,4319,0,4589,4590,0,5048,4514,4519,4520,0,0,0,0,4565,5032,0,
+0,4361,4362,4391,0,5032,4519,4520,0,4345,4346,4345,4346,4359,4360,4589,4590,0,4535,4536,4537,4361,4362,4495,5027,5028,4490,0,4359,4360,4513,0,4333,4334,4335,4336,5032,4446,4447,4448,4449,4450,4442,4443,4444,4445,5030,5031,0,4589,4590,0,4344,0,0,0,0,0,0,0,4566,0,4333,4334,4335,4336,4437,4438,0,0,0,4535,4536,4537,4493,0,0,0,5048,0,
+0,0,4378,4568,0,5048,4535,4536,4537,4361,4362,4361,4362,4375,4376,4564,0,0,4551,0,0,0,4378,0,5043,5044,0,4565,4375,4376,5029,0,0,0,4957,4958,5048,4462,4463,4464,4465,4466,4458,4459,4460,4461,5046,0,4439,4440,4441,4359,4360,0,0,0,0,4959,4960,4345,4346,0,0,4961,4962,0,4453,4454,4439,4440,4441,4551,0,0,0,4568,0,0,0,0,
 0,0,4491,0,0,0,4551,0,0,0,4378,0,4378,4391,0,0,0,4497,4310,4311,4312,4313,4314,4315,0,0,0,0,4391,0,5045,4570,0,0,4973,4974,0,0,0,0,0,0,4474,4475,4476,4477,0,0,4455,4456,4457,4375,4376,4493,0,4567,0,4495,0,4361,4362,4490,0,4568,0,0,0,5029,4455,4456,4457,0,5027,5028,0,0,0,0,4497,0,
-0,0,0,0,0,0,4498,0,0,0,0,4490,4565,0,0,0,0,4513,0,4498,0,0,0,0,0,0,4497,0,0,0,0,0,0,4569,4495,0,0,0,0,4494,0,4564,0,4494,0,0,0,0,0,0,4490,4391,0,0,0,0,0,0,0,0,4378,5032,0,0,0,0,0,5045,0,4569,0,0,5043,5044,4494,0,0,0,4513,0,
+0,0,0,0,0,0,4498,0,0,0,0,4490,4565,0,0,0,0,4513,0,4498,0,0,0,0,0,0,4497,0,0,0,0,0,0,4569,4495,0,0,0,0,4494,0,4961,4962,4494,0,0,0,0,0,0,4490,4391,0,0,0,0,0,0,0,0,4378,5032,0,0,0,0,0,5045,0,4569,0,0,5043,5044,4494,0,0,0,4513,0,
 0,0,0,4493,0,4570,4514,0,5030,5031,4573,4574,0,0,0,4498,0,4437,4438,4514,4569,0,4492,0,4564,0,4513,0,0,4345,4346,0,0,0,0,0,4565,0,0,0,0,0,0,0,4568,5029,4493,0,0,5027,5028,0,4566,0,4494,0,0,4569,0,0,4567,5048,0,4494,0,4567,4493,0,0,0,5032,0,4563,0,0,0,0,4566,0,0,
-0,4573,4574,0,0,4497,0,0,5046,0,4589,4590,0,0,0,4514,5029,4453,4454,0,0,5030,5031,0,4569,0,4490,0,4567,4361,4362,0,0,0,0,0,4563,4492,0,0,4565,0,4490,0,0,5045,0,0,0,5043,5044,0,0,4495,0,0,4339,4340,4341,4342,5027,5028,0,0,0,4490,0,0,0,0,5048,0,4570,0,4573,4574,4565,5029,4490,0,
-0,4589,4590,0,4563,4513,0,4564,0,4491,0,4569,0,0,4493,0,5045,4495,0,0,4564,5046,0,0,0,4959,4960,0,0,0,4378,0,4568,0,4959,4960,0,0,4339,4340,4341,4342,4961,4962,0,4495,0,4564,0,4491,0,4564,0,0,0,0,4567,0,4496,0,5043,5044,4492,4565,0,0,0,4568,4571,4572,0,0,0,4498,4589,4590,0,5045,0,0,
+0,4573,4574,0,0,4497,0,0,5046,0,4589,4590,0,0,0,4514,5029,4453,4454,0,0,5030,5031,0,4569,0,4498,0,4567,4361,4362,0,0,0,0,0,4563,4492,0,0,4565,0,4497,0,0,5045,0,0,0,5043,5044,0,0,4495,0,0,4339,4340,4341,4342,5027,5028,0,0,0,4490,0,0,0,0,5048,0,4570,0,4573,4574,4565,5029,4490,0,
+0,4589,4590,0,4563,4513,0,4564,0,4491,0,4569,0,0,4493,0,5045,4495,0,0,4564,5046,0,0,0,0,4514,0,0,0,4378,0,4568,0,4959,4960,0,0,4339,4340,4341,4342,4513,4566,0,4495,0,4564,0,4491,0,4564,0,0,0,0,4567,0,4496,0,5043,5044,4492,4565,0,0,0,4568,4571,4572,0,0,0,4498,4589,4590,0,5045,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4512,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4514,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -144,15 +144,15 @@
 4650,4649,4650,4650,4650,4650,4650,4649,4650,4650,4650,4650,4649,4650,4650,4650,4650,4649,4649,4650,4649,4650,4650,4650,4649,4649,4649,4650,4649,4649,4650,4649,4650,4649,4650,4650,4649,4650,4650,4650,4649,4650,4649,4649,4649,4649,4649,4650,4650,4649,4649,4649,4650,4650,4650,4650,4649,4649,4650,4649,4649,4650,4649,4649,4649,4649,4649,4649,4650,4649,4650,4649,4650,4650,4650,4650,4649,4650,4649,4650,
 4649,4650,4650,4649,4650,4649,4650,4650,4649,4650,4650,4649,4650,4649,4649,4649,4649,4649,4650,4650,4649,4650,4649,4650,4649,4650,4650,4650,4650,4649,4649,4650,4650,4649,4649,4650,4650,4649,4650,4650,4649,4650,4649,4650,4650,4649,4650,4650,4649,4650,4649,4649,4650,4650,4649,4650,4650,4649,4650,4649,4650,4650,4650,4649,4650,4650,4650,4650,4650,4649,4649,4650,4649,4649,4649,4650,4650,4650,4650,4650,
 4650,4650,4649,4649,4649,4649,4650,4650,4649,4650,4649,4650,4649,4650,4649,4650,4650,4649,4649,4650,4650,4649,4649,4649,4649,4650,4649,4650,4650,4650,4649,4649,4650,4649,4650,4650,4649,4650,4649,4649,4649,4650,4650,4650,4650,4650,4650,4650,4650,4650,4649,4649,4650,4649,4649,4650,4649,4650,4650,4650,4650,4650,4649,4650,4649,4650,4649,4649,4649,4650,4649,4649,4650,4650,4649,4650,4649,4649,4649,4649,
-4649,4649,4649,4649,4649,4649,4649,4649,4649,4650,4649,4649,4650,4649,4650,4649,4649,4649,4649,4649,4650,4649,4650,4649,4649,4649,4649,4649,4649,4650,4650,4649,4649,4649,4650,4649,4649,4649,4650,4650,4649,4649,4650,4649,4649,4649,4649,4649,4649,4650,4649,4650,4650,4650,4650,4649,4650,4650,4649,4650,4649,4650,4650,4650,4649,4649,4650,4650,4649,4650,4649,4649,4649,4649,4649,4649,4650,4650,4649,4649,
-4649,4650,4650,4650,4649,4649,4649,4650,4649,4650,4650,4650,4649,4650,4650,4649,4650,4649,4649,4649,4649,4649,4649,4649,4650,4650,4650,4650,4649,4650,4650,4649,4650,4650,4649,4650,4649,4650,4649,4649,4649,4650,4649,4650,4649,4650,4650,4649,4649,4650,4650,4649,4650,4650,4650,4650,4650,4650,4650,4650,4649,4649,4649,4649,4649,4649,4649,4650,4650,4649,4650,4650,4650,4650,4649,4650,4649,4649,4650,4649,
-4652,4650,4649,4650,4649,4652,4651,4651,4651,4649,4649,4649,4650,4649,4650,4650,4650,4651,4651,4651,4651,4649,4650,4650,4649,4650,4652,4652,4649,4650,4650,4649,4650,4650,4649,4650,4651,4651,4652,4650,4652,4650,4650,4649,4652,4652,4650,4649,4649,4649,4650,4652,4651,4651,4651,4650,4649,4650,4649,4650,4650,4649,4649,4649,4651,4651,4649,4651,4652,4649,4649,4649,4649,4649,4650,4649,4649,4650,4649,4649,
-0,4654,4649,4650,4655,0,0,0,0,4949,4950,4656,4651,4651,4651,4655,4947,0,0,0,0,4656,4649,4652,4651,4655,0,0,4656,4649,4652,4652,4651,4650,4652,4655,0,0,0,4947,0,4656,4652,4655,0,0,4948,4656,4651,4651,4653,0,0,0,0,4948,4656,4651,4652,4652,4651,4651,4651,4655,0,0,4948,0,0,4656,4652,4650,4651,4651,4652,4652,4649,4650,4649,4651,
-0,4654,4649,4655,0,0,0,0,0,4965,4966,0,0,0,0,0,0,0,0,0,0,0,4947,0,0,0,0,0,0,4947,0,0,0,4948,0,0,0,0,0,0,0,0,0,0,0,0,4964,0,0,0,4948,0,0,0,0,4964,0,0,0,0,0,0,0,0,0,0,4964,0,0,0,0,4947,0,0,0,0,4656,4649,4653,0,
-0,4654,4653,0,0,0,0,0,0,4981,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4964,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4964,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4654,4653,0,
-0,4654,4655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4656,4653,0,
-0,4654,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4654,0,
-0,4657,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4657,0,
+4649,4649,4651,4651,4651,4651,4651,4651,4651,4652,4651,4651,4652,4651,4652,4651,4651,4651,4649,4649,4650,4649,4650,4649,4649,4649,4649,4649,4649,4650,4650,4651,4651,4651,4652,4651,4651,4651,4652,4650,4649,4651,4652,4651,4651,4651,4651,4651,4649,4650,4649,4650,4650,4650,4650,4649,4650,4650,4649,4650,4649,4650,4650,4650,4649,4651,4652,4652,4651,4650,4651,4651,4651,4651,4651,4651,4652,4652,4649,4649,
+4649,4655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4656,4649,4649,4649,4649,4649,4650,4650,4650,4650,4649,4650,4655,0,0,0,0,0,0,0,0,4656,4655,0,0,0,0,0,0,0,4656,4650,4650,4649,4650,4650,4650,4650,4650,4650,4650,4650,4649,4649,4649,4649,4655,0,0,0,4658,4657,0,0,0,0,0,0,0,4658,4656,4649,
+4655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4656,4651,4649,4650,4650,4649,4650,4652,4652,4649,4655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4656,4650,4652,4651,4651,4651,4650,4649,4650,4649,4650,4650,4649,4649,4655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4656,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4656,4649,4652,4651,4655,0,0,4657,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4657,0,0,0,0,4948,4656,4651,4652,4652,4651,4651,4655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4947,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4964,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -189,8 +189,8 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,4215,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4216,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4215,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4216,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,4213,4211,0,0,4231,0,0,0,0,0,4218,0,0,4212,0,4214,4217,0,0,4223,4224,4232,4211,0,4213,0,0,4218,0,0,0,0,0,0,4212,4213,4211,4231,0,4218,4212,0,0,0,4214,0,0,0,0,0,4217,0,0,4223,4224,4232,4211,0,0,4213,4218,0,4212,4213,4211,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,4215,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4216,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4215,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,4213,4211,0,0,4231,0,0,0,0,0,0,0,0,4218,4212,0,4214,0,0,4217,4223,4224,4232,4211,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4213,0,0,0,0,0,0,0,0,0,0,0,4218,0,4212,4213,0,0,4211,4231,0,4218,4212,0,4214,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -269,20 +269,6 @@
     <property name="offPos" type="float" value="0.5"/>
    </properties>
   </object>
-  <object id="3034" name="Bat" type="Bat" x="312" y="192" width="16" height="16">
-   <properties>
-    <property name="isVertical" type="bool" value="true"/>
-    <property name="offNeg" type="float" value="1"/>
-    <property name="offPos" type="float" value="5"/>
-   </properties>
-  </object>
-  <object id="3035" name="Bat" type="Bat" x="424" y="192" width="16" height="16">
-   <properties>
-    <property name="isVertical" type="bool" value="true"/>
-    <property name="offNeg" type="float" value="1"/>
-    <property name="offPos" type="float" value="4"/>
-   </properties>
-  </object>
   <object id="3036" name="Stone" type="Stone" x="316" y="308" width="12" height="12"/>
   <object id="3038" name="Spider" type="Spider" x="336" y="240" width="32" height="16">
    <properties>
@@ -312,48 +298,6 @@
    <properties>
     <property name="zoneLeft" type="float" value="88"/>
     <property name="zoneRight" type="float" value="64"/>
-   </properties>
-  </object>
-  <object id="3047" name="Falling Stone" type="FallingStone" x="128" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="112"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="3048" name="Falling Stone" type="FallingStone" x="216" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="200"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="3049" name="Falling Stone" type="FallingStone" x="312" y="64" width="16" height="16">
-   <properties>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneX" type="float" value="296"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="3050" name="Falling Stone" type="FallingStone" x="440" y="64" width="16" height="16">
-   <properties>
-    <property name="ahead" type="bool" value="true"/>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="152"/>
-    <property name="zoneX" type="float" value="304"/>
-    <property name="zoneY" type="float" value="272"/>
-   </properties>
-  </object>
-  <object id="3051" name="Falling Stone" type="FallingStone" x="520" y="64" width="16" height="16">
-   <properties>
-    <property name="ahead" type="bool" value="true"/>
-    <property name="zoneHeight" type="float" value="32"/>
-    <property name="zoneWidth" type="float" value="152"/>
-    <property name="zoneX" type="float" value="384"/>
-    <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
   <object id="9784" name="Stone" type="Stone" x="712" y="308" width="12" height="12"/>
@@ -412,6 +356,20 @@
     <property name="offPos" type="float" value="0.5"/>
    </properties>
   </object>
+  <object id="3034" name="Bat" type="Bat" x="312" y="192" width="16" height="16">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="1"/>
+    <property name="offPos" type="float" value="5"/>
+   </properties>
+  </object>
+  <object id="3035" name="Bat" type="Bat" x="424" y="192" width="16" height="16">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="1"/>
+    <property name="offPos" type="float" value="4"/>
+   </properties>
+  </object>
   <object id="9717" name="Bat" type="Bat" x="940" y="160" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
@@ -426,46 +384,436 @@
     <property name="offPos" type="float" value="2"/>
    </properties>
   </object>
+  <object id="3047" name="Falling Stone" type="FallingStone" x="128" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="112"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="3048" name="Falling Stone" type="FallingStone" x="216" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="200"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="3049" name="Falling Stone" type="FallingStone" x="312" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="296"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="3050" name="Falling Stone" type="FallingStone" x="448" y="64" width="16" height="16">
+   <properties>
+    <property name="ahead" type="bool" value="true"/>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="152"/>
+    <property name="zoneX" type="float" value="312"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="3051" name="Falling Stone" type="FallingStone" x="520" y="64" width="16" height="16">
+   <properties>
+    <property name="ahead" type="bool" value="true"/>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="152"/>
+    <property name="zoneX" type="float" value="384"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
   <object id="9790" name="Falling Stone" type="FallingStone" x="768" y="64" width="16" height="16">
    <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
     <property name="zoneX" type="float" value="752"/>
     <property name="zoneY" type="float" value="272"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneHeight" type="float" value="32"/>
    </properties>
   </object>
   <object id="9791" name="Falling Stone" type="FallingStone" x="856" y="64" width="16" height="16">
    <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
     <property name="zoneX" type="float" value="840"/>
     <property name="zoneY" type="float" value="272"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneHeight" type="float" value="32"/>
    </properties>
   </object>
   <object id="9792" name="Falling Stone" type="FallingStone" x="952" y="64" width="16" height="16">
    <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
     <property name="zoneX" type="float" value="936"/>
     <property name="zoneY" type="float" value="272"/>
-    <property name="zoneWidth" type="float" value="32"/>
-    <property name="zoneHeight" type="float" value="32"/>
    </properties>
   </object>
-  <object id="9793" name="Falling Stone" type="FallingStone" x="1080" y="64" width="16" height="16">
+  <object id="9793" name="Falling Stone" type="FallingStone" x="1096" y="64" width="16" height="16">
    <properties>
     <property name="ahead" type="bool" value="true"/>
-    <property name="zoneX" type="float" value="944"/>
-    <property name="zoneY" type="float" value="272"/>
-    <property name="zoneWidth" type="float" value="152"/>
     <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="152"/>
+    <property name="zoneX" type="float" value="960"/>
+    <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
   <object id="9794" name="Falling Stone" type="FallingStone" x="1160" y="64" width="16" height="16">
    <properties>
     <property name="ahead" type="bool" value="true"/>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="152"/>
     <property name="zoneX" type="float" value="1024"/>
     <property name="zoneY" type="float" value="272"/>
-    <property name="zoneWidth" type="float" value="152"/>
+   </properties>
+  </object>
+  <object id="10437" name="Mosquito Swarm" type="MosquitoSwarm" x="476" y="266" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.75"/>
+    <property name="offPos" type="float" value="1.75"/>
+   </properties>
+  </object>
+  <object id="10438" name="Mosquito Swarm" type="MosquitoSwarm" x="688" y="274" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="2.25"/>
+    <property name="offPos" type="float" value="0.5"/>
+   </properties>
+  </object>
+  <object id="10439" name="Mosquito Swarm" type="MosquitoSwarm" x="360" y="216" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="2"/>
+    <property name="offPos" type="float" value="0.5"/>
+   </properties>
+  </object>
+  <object id="10440" name="Mosquito Swarm" type="MosquitoSwarm" x="1055" y="298" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="2.75"/>
+    <property name="offPos" type="float" value="0.25"/>
+   </properties>
+  </object>
+  <object id="10441" name="Bat" type="Bat" x="716" y="276" width="16" height="16">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="3.75"/>
+    <property name="offPos" type="float" value="1.625"/>
+   </properties>
+  </object>
+  <object id="10442" name="Falling Stone" type="FallingStone" x="609" y="64" width="16" height="16">
+   <properties>
     <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="593"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10443" name="Falling Stone" type="FallingStone" x="196" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="180"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10444" name="Falling Stone" type="FallingStone" x="537" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="521"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10445" name="Falling Stone" type="FallingStone" x="554" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="538"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10446" name="Falling Stone" type="FallingStone" x="571" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="555"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10447" name="Falling Stone" type="FallingStone" x="626" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="610"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10448" name="Falling Stone" type="FallingStone" x="643" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="627"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10449" name="Falling Stone" type="FallingStone" x="660" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="644"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10450" name="Falling Stone" type="FallingStone" x="724" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="708"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10451" name="Falling Stone" type="FallingStone" x="742" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="726"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10452" name="Falling Stone" type="FallingStone" x="790" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="774"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10453" name="Falling Stone" type="FallingStone" x="812" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="796"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10454" name="Falling Stone" type="FallingStone" x="834" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="818"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10455" name="Falling Stone" type="FallingStone" x="1114" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="1098"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10456" name="Falling Stone" type="FallingStone" x="1178" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="1162"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10457" name="Falling Stone" type="FallingStone" x="1196" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="1180"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10458" name="Falling Stone" type="FallingStone" x="1214" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="1198"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10459" name="Falling Stone" type="FallingStone" x="1232" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="1216"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10460" name="Falling Stone" type="FallingStone" x="242" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="226"/>
+    <property name="zoneY" type="float" value="208"/>
+   </properties>
+  </object>
+  <object id="10461" name="Falling Stone" type="FallingStone" x="262" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="246"/>
+    <property name="zoneY" type="float" value="208"/>
+   </properties>
+  </object>
+  <object id="10462" name="Falling Stone" type="FallingStone" x="284" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="268"/>
+    <property name="zoneY" type="float" value="208"/>
+   </properties>
+  </object>
+  <object id="10463" name="Falling Stone" type="FallingStone" x="884" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="868"/>
+    <property name="zoneY" type="float" value="208"/>
+   </properties>
+  </object>
+  <object id="10464" name="Falling Stone" type="FallingStone" x="904" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="888"/>
+    <property name="zoneY" type="float" value="208"/>
+   </properties>
+  </object>
+  <object id="10465" name="Falling Stone" type="FallingStone" x="924" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="908"/>
+    <property name="zoneY" type="float" value="208"/>
+   </properties>
+  </object>
+  <object id="10466" name="Falling Stone" type="FallingStone" x="978" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="962"/>
+    <property name="zoneY" type="float" value="208"/>
+   </properties>
+  </object>
+  <object id="10467" name="Falling Stone" type="FallingStone" x="1000" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="984"/>
+    <property name="zoneY" type="float" value="208"/>
+   </properties>
+  </object>
+  <object id="10468" name="Falling Stone" type="FallingStone" x="1022" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="1006"/>
+    <property name="zoneY" type="float" value="208"/>
+   </properties>
+  </object>
+  <object id="10469" name="Mosquito Swarm" type="MosquitoSwarm" x="412" y="270" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="1"/>
+    <property name="offPos" type="float" value="1.25"/>
+   </properties>
+  </object>
+  <object id="10470" name="Falling Stone" type="FallingStone" x="150" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="134"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10471" name="Falling Stone" type="FallingStone" x="176" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="160"/>
+    <property name="zoneY" type="float" value="272"/>
+   </properties>
+  </object>
+  <object id="10472" name="Bat" type="Bat" x="578" y="80" width="16" height="16">
+   <properties>
+    <property name="offNeg" type="float" value="3.25"/>
+    <property name="offPos" type="float" value="0.5"/>
+   </properties>
+  </object>
+  <object id="10473" name="Bat" type="Bat" x="204" y="74" width="16" height="16">
+   <properties>
+    <property name="offNeg" type="float" value="4.875"/>
+    <property name="offPos" type="float" value="1.875"/>
+   </properties>
+  </object>
+  <object id="10474" name="Mosquito Swarm" type="MosquitoSwarm" x="690" y="86" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="1.125"/>
+    <property name="offPos" type="float" value="1.875"/>
+   </properties>
+  </object>
+  <object id="10475" name="Mosquito Swarm" type="MosquitoSwarm" x="66" y="84" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.875"/>
+    <property name="offPos" type="float" value="1.625"/>
+   </properties>
+  </object>
+  <object id="10476" name="Mosquito Swarm" type="MosquitoSwarm" x="62" y="156" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="1"/>
+    <property name="offPos" type="float" value="1"/>
+   </properties>
+  </object>
+  <object id="10477" name="Mosquito Swarm" type="MosquitoSwarm" x="92" y="80" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.625"/>
+    <property name="offPos" type="float" value="1.125"/>
+   </properties>
+  </object>
+  <object id="10478" name="Mosquito Swarm" type="MosquitoSwarm" x="1056" y="104" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.875"/>
+    <property name="offPos" type="float" value="0.875"/>
+   </properties>
+  </object>
+  <object id="10479" name="Bat" type="Bat" x="1148" y="78" width="16" height="16">
+   <properties>
+    <property name="offNeg" type="float" value="0.125"/>
+    <property name="offPos" type="float" value="2.875"/>
+   </properties>
+  </object>
+  <object id="10480" name="Bat" type="Bat" x="732" y="120" width="16" height="16">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="1.625"/>
+    <property name="offPos" type="float" value="0.125"/>
+   </properties>
+  </object>
+  <object id="10481" name="Bat" type="Bat" x="1236" y="118" width="16" height="16">
+   <properties>
+    <property name="offNeg" type="float" value="4.25"/>
+    <property name="offPos" type="float" value="0.25"/>
+   </properties>
+  </object>
+  <object id="10482" name="Falling Stone" type="FallingStone" x="590" y="64" width="16" height="16">
+   <properties>
+    <property name="zoneHeight" type="float" value="32"/>
+    <property name="zoneWidth" type="float" value="32"/>
+    <property name="zoneX" type="float" value="574"/>
+    <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
  </objectgroup>

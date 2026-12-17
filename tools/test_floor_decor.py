@@ -64,6 +64,12 @@ class PlacementTest(unittest.TestCase):
         placed = decor.places(room_map(('FallingStone', 480, 32, 32, 32)), empty_rows(), SIZES)
         self.assertTrue(all(gap(span, 480, 512) >= decor.CLEAR for span in spans(placed)))
 
+    def test_a_stone_over_a_ledge_leaves_the_floor_under_the_ledge_free(self):
+        ledge = '<object type="Platform" x="448" y="{}" width="96" height="16"/></objectgroup></map>'
+        under = lambda y: spans(decor.places(room_map(('FallingStone', 480, 48, 16, 16)).replace('</objectgroup></map>', ledge.format(y)), empty_rows(), SIZES))
+        self.assertTrue(any(gap(span, 480, 496) < decor.CLEAR for span in under(192)), 'it lands on the ledge')
+        self.assertTrue(all(gap(span, 480, 496) >= decor.CLEAR for span in under(16)), 'a ledge over the stone stops nothing')
+
     def test_nothing_stands_on_a_floor_that_has_the_sky_behind_it(self):
         high = room_map().replace('y="304" width="960" height="64"', 'y="80" width="960" height="16"')
         self.assertEqual(decor.places(high, empty_rows(), SIZES), [])

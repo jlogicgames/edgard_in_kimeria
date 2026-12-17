@@ -1,63 +1,50 @@
 package com.jlogicsoftware.kimeria.world;
 
-import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import java.util.function.BooleanSupplier;
 
+import static com.jlogicsoftware.kimeria.world.Flyer.batHigh;
+import static com.jlogicsoftware.kimeria.world.Flyer.both;
+import static com.jlogicsoftware.kimeria.world.Flyer.swarmHigh;
+
 /**
- * The learned way through {@code forest-thicket-cave}, the briar run (#960): two pairs of brambles face each other across a stretch
- * of floor with a swarm bobbing over it. Wait at each arm until it has just withdrawn and hop over it and its root; stand in the gap,
- * wait for the swarm to rise and go under it; hop the next arm and stand still while the leading stone that its far side wakes falls.
+ * The learned way through {@code forest-thicket-cave}, the briar run (#960, #1103): two pairs of brambles face each other across a stretch of floor with a
+ * swarm bobbing over it. Wait at each arm until it has just withdrawn and the bat over it has gone up, and hop over it and its root; stand in the gap, wait for
+ * the swarm to rise and go under it; hop the next arm and stand still while the leading stone that its far side wakes falls. Between the pairs and beyond them
+ * the low bats and swarms are waited for one by one.
  */
 final class ForestThicketCaveRoute {
-    /** Where he stands to wait (body-centre room x): before each first arm, in the gaps either side of the swarm, and beyond the pairs. */
-    static float[] STAND = {130, 269, 337, 0, 704, 845, 913};
-    /** Take-offs: from the floor over the first arm and its root, and from the near side of the gap over the second arm and its root. */
-    static float[] JUMP = {140, 337, 714, 913};
-    /** The swarm is waited for when its box top rises through this (his head is at 276 and its box bottom is its top + 18, so it is clear above 258; the swarm's highest is 252: he goes when it is near its top). */
-    static float[] RISEN = {251.6f, 251.6f};
-    /** Past the swarm's column: where he walks to when it is high. */
-    static float[] PAST = {337, 913};
-    /** Timed actions: four brambles waited for, four take-offs, two swarms waited for, two stones waited for. */
-    static final int TIMED = 12;
+    /** Timed actions: four arms, nine more waits for a flyer or a stone, four take-offs. */
+    static final int TIMED = 17;
 
     private ForestThicketCaveRoute() {}
 
-    /** True on the frame the arm has just withdrawn: the first frame of its rest (the cycle begins there). */
-    static BooleanSupplier restBegins(Level level, int index) {
+    /** The arm has withdrawn {@code within} frames ago or less (the cycle begins with its rest). */
+    static BooleanSupplier restJustBegan(Level level, int index, int within) {
         Bramble b = ForestVergeDenRoute.all(level, Bramble.class).get(index);
-        boolean[] was = {b.currentPhase() == Bramble.Phase.REST};
+        int[] rested = {within};
         return () -> {
-            boolean now = b.currentPhase() == Bramble.Phase.REST;
-            boolean edge = now && !was[0];
-            was[0] = now;
-            return edge;
-        };
-    }
-
-    /** True on the frame the swarm has just risen through {@code y} (box top, going up). */
-    static BooleanSupplier swarmRisingThrough(Level level, int index, float y) {
-        MosquitoSwarm s = ForestVergeDenRoute.all(level, MosquitoSwarm.class).get(index);
-        float[] last = {s.position.y};
-        return () -> {
-            boolean up = s.position.y < last[0] && s.position.y <= y && last[0] > y;
-            last[0] = s.position.y;
-            return up;
+            rested[0] = b.currentPhase() == Bramble.Phase.REST ? rested[0] + 1 : 0;
+            return rested[0] > 0 && rested[0] <= within;
         };
     }
 
     static CaveHero out(Level level, int delay, int[] shifts) {
-        CaveHero hero = new CaveHero(level, delay, shifts);
-        hero.walkTo(STAND[0]).waitFor(restBegins(level, 0)).jump(JUMP[0], JUMP[0] + 100)
-            .walkTo(STAND[1]).waitFor(swarmRisingThrough(level, 0, RISEN[0])).walkTo(PAST[0])
-            .waitFor(restBegins(level, 1)).jump(JUMP[1], JUMP[1] + 100)
-            .waitFor(ForestTumbleCaveRoute.spent(level, 0))
-            .walkTo(STAND[4]).waitFor(restBegins(level, 2)).jump(JUMP[2], JUMP[2] + 100)
-            .walkTo(STAND[5]).waitFor(swarmRisingThrough(level, 1, RISEN[1])).walkTo(PAST[1])
-            .waitFor(restBegins(level, 3)).jump(JUMP[3], JUMP[3] + 100)
-            .waitFor(ForestTumbleCaveRoute.spent(level, 1))
+        return new CaveHero(level, delay, shifts)
+            .walkTo(108).waitFor(swarmHigh(level, 120, 245, 260, 52))
+            .walkTo(150).waitFor(both(restJustBegan(level, 0, 6), batHigh(level, 196, 120, 184, 70)))
+            .jumpAgainst(152, 248).walkTo(269).waitFor(swarmHigh(level, 292, 218, 251.6f, 0))
+            .walkTo(337).waitFor(both(restJustBegan(level, 1, 6), batHigh(level, 384, 120, 184, 70)))
+            .jump(337, 437).waitFor(both(ForestTumbleCaveRoute.spent(level, 520), swarmHigh(level, 484, 245, 260, 50)))
+            .walkTo(543).waitFor(both(batHigh(level, 548, 190, 262.5f, 55), swarmHigh(level, 574, 245, 260, 60)))
+            .walkTo(690).waitFor(both(restJustBegan(level, 2, 6), batHigh(level, 776, 120, 184, 80)))
+            .jump(714, 814).walkTo(845).waitFor(swarmHigh(level, 868, 218, 251.6f, 0))
+            .walkTo(913).waitFor(both(restJustBegan(level, 3, 6), batHigh(level, 960, 120, 184, 70)))
+            .jump(913, 1013).waitFor(both(ForestTumbleCaveRoute.spent(level, 1100), swarmHigh(level, 1060, 245, 260, 55)))
+            .walkTo(1138).waitFor(batHigh(level, 1150, 190, 262.5f, 40))
+            .walkTo(1176).waitFor(swarmHigh(level, 1184, 245, 260, 44))
+            .walkTo(1214).waitFor(batHigh(level, 1226, 190, 262.5f, 40))
             .walkTo(1262);
-        return hero;
     }
 
     static CaveHero walker(Level level) { return new CaveHero(level, 0, null).walkTo(1262); }
