@@ -55,9 +55,7 @@ class ForestThicketTest extends Forest3RouteHero {
         List<Bramble> arms = all(start, Bramble.class);
         Bramble a = arms.get(0), b = arms.get(1);
         Hedgehog ball = find(start, Hedgehog.class);
-        RedMob mob = find(start, RedMob.class);
         Lift lift = new Lift(start);
-        Step pit = hop(THICKET + 878, THICKET + 932);
         float warn = h.game().trapWarnings().duration(TrapWarnings.DEFAULT_WARNING_SECONDS);
         float wake = .1f + Hedgehog.NOTICE_TOTAL + warn + Hedgehog.ROLLED_SECONDS;   // from the step into its hearing to its unrolling
         Predicate<Level> due = l -> { float t = (a.cycleTime() + wake) % a.period(); return !plans || t < .3f || t > a.period() - .6f; };
@@ -78,18 +76,17 @@ class ForestThicketTest extends Forest3RouteHero {
             return false;
         };
         Hero route = script(walkTo(THICKET + 96), waitFor(pig ? due : l -> !arm || rests(a, .5f, .95f)), pig ? walkTo(THICKET + 154) : (l, me) -> true, pig ? waitFor(in) : (l, me) -> true, strike, walkTo(THICKET + 400), hop(THICKET + 406, THICKET + 470),
-            hop(THICKET + 550, THICKET + 606, board), walkTo(THICKET + 606), out(THICKET + 690, off), hop(THICKET + 696, THICKET + 764), walkTo(THICKET + 808), hop(THICKET + 812, THICKET + 880), (l, me) -> right(me) >= THICKET + 930 || pit.act(l, me), walkTo(THICKET + 1100));
+            hop(THICKET + 550, THICKET + 606, board), walkTo(THICKET + 606), out(THICKET + 690, off), hop(THICKET + 696, THICKET + 764), walkTo(THICKET + 916), hop(THICKET + 938, THICKET + 1000), hop(THICKET + 1004, THICKET + 1066), walkTo(THICKET + 1200));
         return (l, me) -> {
             lift.look();
             route.act(l, me);
             if (right(me) > THICKET + 760) sword.answer(l, me);
-            if (mob.isDefeated() && !l.player.isOnGround() && right(me) < THICKET + 932) walk(true);   // he came down on the mob: the stomp's bounce carries him over the pit
         };
     }
 
     @Test void theThicketAsksForJumps() {
         int[] jumpsAndChain = jumpsAndChain("forest-thicket", l -> thicketHero(l, true, true, true, true));
-        assertEquals(5, jumpsAndChain[0], "jumps");
+        assertEquals(6, jumpsAndChain[0], "jumps");
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
@@ -107,21 +104,21 @@ class ForestThicketTest extends Forest3RouteHero {
             left = Math.min(left, body.x - THICKET);
             right = Math.max(right, right(body) - THICKET);
         }
-        assertEquals(838, left, 1, "the left end of its walk");
-        assertEquals(880, right, 1, "the right end: the edge of the pit");
+        assertEquals(862, left, 1, "the left end of its walk");
+        assertEquals(914, right, 1, "the right end: past the mouth of the passage");
     }
 
     @Sweep
     @Test void thicketIsPassedFromEveryStart() {
         assertAll(
-            () -> assertEquals(11.33f, everyStart("forest-thicket", l -> thicketHero(l, true, true, true, true), false, 17.93f), PIN_MARGIN),
-            () -> assertEquals(11.75f, everyStart("forest-thicket", l -> thicketHero(l, true, true, true, true), true, 18.33f), PIN_MARGIN));
+            () -> assertEquals(12.77f, everyStart("forest-thicket", l -> thicketHero(l, true, true, true, true), false, 19.40f), PIN_MARGIN),
+            () -> assertEquals(13.18f, everyStart("forest-thicket", l -> thicketHero(l, true, true, true, true), true, 19.80f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void thicketPassesFromStartZero() {
-        assertAll(() -> assertEquals(15.10f, startZero("forest-thicket", l -> thicketHero(l, true, true, true, true), false), PIN_MARGIN),
-            () -> assertEquals(15.10f, startZero("forest-thicket", l -> thicketHero(l, true, true, true, true), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(16.57f, startZero("forest-thicket", l -> thicketHero(l, true, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(16.57f, startZero("forest-thicket", l -> thicketHero(l, true, true, true, true), true), PIN_MARGIN));
     }
 
     @Sweep

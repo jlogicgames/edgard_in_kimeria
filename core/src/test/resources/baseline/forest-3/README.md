@@ -13,3 +13,5 @@ moved by the room's old x and nothing else. The blind-runner report and the pinn
 **Side trips:** `side-trips.txt` hashes the positions of the monsters, which are room positions now, so every hash moved; the monster counts are the same.
 
 **The mob of `forest-thicket` (#977):** RedMob 7941 stood over the pit at x 880 and fell out of the room; it stands at x 848 now. The digest of that map, the side trip of that room and its 120 traces moved (its monsters are in the hash); 119 of the 120 runs end as before, at the same frame and place, and one armed run passes the room at frame 1192 instead of 1369.
+
+**The end of `forest-thicket` (2026-12-17, the author's choice):** a rock hangs over the drop from the cliff, because the leap from it skipped the leg-hold, the mob and the last pit. The room is 1104 px (was 992); the digest of that map, one room-save line, its side-trip hash and its 120 traces were recorded again.
