@@ -20,7 +20,7 @@ strikes ahead is written *leading stone*.
 | `forest-1` | 12 | 0 | 0 to 1 | about 114 s | order unchanged; four rooms changed against blind running (#946), ten grown by 3 to 4 s each with jumps (#973) |
 | `forest-2` | 14 | 7 | 1 | about 2 min | leading stone; the first soft cave |
 | `forest-3` | 16 | 12 | 2 | about 3 min 45 s | magpie, hedgehog, trunk, wolf; a soft cave and both hard dens |
-| `forest-4` | 18 and the boss | 18 | 3 | about 4 min 15 s (the cards' routes, 257 s since D301; planned 5 min) | owl, snare, bramble chase; healer and boss; its caves and dens are built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) |
+| `forest-4` | 18 and the boss | 18 | 3 | about 4 min 15 s (the cards' routes, 258 s since D301; planned 5 min) | owl, snare, bramble chase; healer and boss; its caves and dens are built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) |
 
 A clean run of all of it was planned at about 12 minutes, three times the first build's; built, the cards of `forest-4` add up to about 4 minutes, not 5. 37 new rooms; new caves: four soft ones and, in `forest-4`, two hard dens. The Forest grows from 29 rooms and the boss to 66 and the boss.
 It is the shortest stage: the Swamp, the Steppe and the Fortress have five, six and seven levels (D219).
@@ -109,11 +109,11 @@ in `forest-logs` and `forest-scar` (a hollow is a step, so a trunk cannot stand 
 | 6 | `forest-gorge` | challenge | running platform, thorn vine, rotten log, vertical bat, thorn roots, swarm | the vine swings through the platform's ride; a log under a bat | rise | 14.9 s (19.6) | combines running platform + vine | the Bat on a shelf |
 | 7 | `forest-midges` | combination | snare, swarms, snail, leg-hold | a swarm sinking through the hanging place; a snare in the snail's line; a low swarm | descent | 12.8 s (17.1) | combines snare + swarm | |
 | 8 | `forest-warren` | combination | hedgehogs, flying beetle, leg-hold, thorn roots, swarm | jaws before the tunnel; a beetle's line between two tunnels | tunnel | 17.8 s (18.5) | combines hedgehog + flying beetle | |
-| 9 | `forest-pack` | combination | wolf, thorn root, leading stone, YellowMob, swarm, false honey fungus | the wolf's lunge runs under a jump into a stump; a stone before the steps | rise | 13.3 s (19.6) | combines wolf + proximity thorn | |
-| 10 | `forest-logs` | combination | rolling trunk, snare, leg-hold, thorn root, leading stone, swarm | one trunk and its hollow, a snare on the road to it | bumps | 17.5 s (18.1) | combines trunk + snare | **hard den**: a coin |
+| 9 | `forest-pack` | combination | wolf, thorn root, leading stone, YellowMob, swarm, false honey fungus | the wolf's lunge runs under a jump into a stump; a stone before the steps | rise | 13.3 s (18.8) | combines wolf + proximity thorn | |
+| 10 | `forest-logs` | combination | rolling trunk, snare, leg-hold, thorn root, leading stone, swarm | one trunk and its hollow, a snare on the road to it | bumps | 17.6 s (18.7) | combines trunk + snare | **hard den**: a coin |
 | 11 | `forest-hook` | combination | owl, snare, puffball, leading stone, YellowMob, swarms, thorn roots, false honey fungus | a snare and spores 40 px apart in the owl's sight: one hop in the dark | ledges | 14.5 s (19.8) | combines owl + snare | |
 | 12 | `forest-combs` | challenge | lifts, hive, spider, leg-hold, leading stone, RedMob, swarm, thorn roots | a lift arrives under a hive; jaws in a spider's reach | shaft | 14.5 s (19.4) | combines hive + lift | |
-| 13 | `forest-scar` | combination | owl, rolling trunk, thorn root, YellowMob, swarm, thorn tufts | the hollow hides him from the trunk; the owl's sight begins where the hill ends | descent | 15.1 s (18.7) | combines owl + trunk | **hard den**: a coin |
+| 13 | `forest-scar` | combination | owl, rolling trunk, thorn root, YellowMob, swarm, thorn tufts | the hollow hides him from the trunk; the owl's sight begins at the stump behind it | descent | 16.1 s (18.8) | combines owl + trunk | **hard den**: a coin |
 | 14 | `forest-spines` | combination | hedgehogs, swarm, YellowMob, a second swarm, thorn roots, false honey fungus | a hedgehog under a swarm; a hedgehog in a tunnel | tunnel | 16.2 s (17.9) | combines hedgehog + swarm | |
 | 15 | `forest-wake` | challenge | owl, leg-hold, snare, hedgehog, thorn root, low bat, swarms | jaws and snare in one dark spell; a hedgehog under a roof | flat | 14.0 s (19.0) | combines owl + hedgehog | |
 | 16 | `forest-pale` | combination | two brambles, rotten log, lance root, vertical bat, swarm, thorn roots and tufts | two arms and a log between them; a lance root at a pit's lip | shelves | 12.2 s (18.6) | combines bramble + crumbling support | **soft cave**: page 6 |

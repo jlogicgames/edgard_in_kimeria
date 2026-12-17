@@ -310,14 +310,14 @@ forest-4/forest-warren
   Jump chain: 3 beside flying-beetle (`ForestWarrenTest`)
 forest-4/forest-pack
   Shape: rise, the floor climbs 64 px in four 16 px steps at the end (y 304 to 240)
-  Beats: proximity-thorn@134, wolf@458, mosquito-swarm@476, falling-stone@520, proximity-thorn@652, false-honey-fungus@792, yellowmob@1084
+  Beats: proximity-thorn@134, wolf@458, falling-stone@520, mosquito-swarm@580, proximity-thorn@652, false-honey-fungus@792, yellowmob@1084
   Beat time: 13.27 (`ForestPackTest`)
   Jumps: 7 (`ForestPackTest`)
   Jump chain: 4 beside yellowmob (`ForestPackTest`)
 forest-4/forest-logs
   Shape: bumps, a bank at the start, a hollow, then a hill of three steps up and two down (y 304 to 256)
-  Beats: snare@150, rolling-trunk@326, leg-hold@500, proximity-thorn@624, mosquito-swarm@744, falling-stone@840
-  Beat time: 17.53 (`ForestLogsTest`)
+  Beats: snare@150, rolling-trunk@326, leg-hold@500, proximity-thorn@624, mosquito-swarm@744, falling-stone@880
+  Beat time: 17.57 (`ForestLogsTest`)
   Jumps: 7 (`ForestLogsTest`)
   Jump chain: 3 beside rolling-trunk (`ForestLogsTest`)
 forest-4/forest-hook
@@ -334,8 +334,8 @@ forest-4/forest-combs
   Jump chain: 5 beside hanging-hive (`ForestCombsTest`)
 forest-4/forest-scar
   Shape: descent, a bank 80 px high at the start, a hollow, a hill of three steps up and two down, the floor 80 px lower than the bank and a ledge of 16 px at the exit
-  Beats: mosquito-swarm@236, rolling-trunk@326, proximity-thorn@578, owl@756, yellowmob@826
-  Beat time: 15.10 (`ForestScarTest`)
+  Beats: mosquito-swarm@236, rolling-trunk@326, proximity-thorn@512, proximity-thorn@706, owl@840, yellowmob@922
+  Beat time: 16.10 (`ForestScarTest`)
   Jumps: 7 (`ForestScarTest`)
   Jump chain: 3 beside rolling-trunk (`ForestScarTest`)
 forest-4/forest-spines
@@ -352,7 +352,7 @@ forest-4/forest-wake
   Jump chain: 3 beside owl (`ForestWakeTest`)
 forest-4/forest-pale
   Shape: shelves, two one-way stones flush with the floor over the last pit (the room also has two pits and a 32 px and a 48 px step up)
-  Beats: proximity-thorn@110, mosquito-swarm@236, bramble@332, crumble-support@540, bramble@644, proximity-thorn@928, clocked-column@1044, bat-enemy@1160
+  Beats: proximity-thorn@110, mosquito-swarm@236, bramble@332, crumble-support@540, bramble@644, proximity-thorn@935, clocked-column@1044, bat-enemy@1160
   Beat time: 12.23 (`ForestPaleTest`)
   Jumps: 8 (`ForestPaleTest`)
   Jump chain: 3 beside bramble (`ForestPaleTest`)

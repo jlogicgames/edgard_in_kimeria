@@ -31,28 +31,27 @@ class ForestLogsTest extends Forest4RouteHero {
         FallingStone leading = lead;
         Predicate<Level> shut = l -> !jaws || hold.phase() == LegHold.Phase.SHUT;
         MosquitoSwarm cloud = find(start, MosquitoSwarm.class);
-        if (!wait) start.objects.remove(cloud);   // the wrong answer is asked of the stone alone: the swarm would hold him until the stone has fallen
         Watch sink = new Watch();
         Predicate<Level> sinking = sinks(cloud, sink, 188, 268, 304);
         Step none = (l, me) -> true;
         Hero route = script(walkTo(B + 60), hop(B + 76, B + 130), hop(B + 138, B + 192), send(a), hide ? hide(B + 96, B + 186) : standUntilRolling(a),
             rolledPast(a, B + 96), hide ? out(B + 186) : none, hop(B + 270, B + 296), hop(B + 298, B + 320), hop(B + 322, B + 344), walkTo(B + 497), waitFor(shut), walkTo(B + 600),
-            root ? hop(B + 598, B + 712) : walkTo(B + 700), walkTo(B + 788, l -> wait && (shards(l, B, B + 960) || sinking.test(l))), waitFor(l -> !wait || leading.isSpent()), walkTo(B + 930));
+            root ? hop(B + 598, B + 712) : walkTo(B + 700), walkTo(B + 828, l -> sinking.test(l) || wait && shards(l, B, B + 960)), waitFor(l -> !wait || leading.isSpent()), walkTo(B + 930));
         return (l, me) -> { sink.see(cloud.position.y); route.act(l, me); };
     }
 
     @Sweep
     @Test void logsIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(17.53f, everyStart("forest-logs", l -> logsHero(l, true, true, true, true), false, 18.15f, 7, 3), PIN_MARGIN),
-            () -> assertEquals(18.78f, everyStart("forest-logs", l -> logsHero(l, true, true, true, true), true, 18.98f, 7, 3), PIN_MARGIN),
+        assertAll(() -> assertEquals(17.57f, everyStart("forest-logs", l -> logsHero(l, true, true, true, true), false, 18.72f, 7, 3), PIN_MARGIN),
+            () -> assertEquals(18.82f, everyStart("forest-logs", l -> logsHero(l, true, true, true, true), true, 19.97f, 7, 3), PIN_MARGIN),
             () -> assertEquals(7, lastFacts[0], "logs: required jumps"),
             () -> assertEquals(3, lastFacts[1], "logs: jump chain"));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void logsPassesFromStartZero() {
-        assertAll(() -> assertEquals(17.83f, startZero("forest-logs", l -> logsHero(l, true, true, true, true), false, 7, 3), PIN_MARGIN),
-            () -> assertEquals(18.78f, startZero("forest-logs", l -> logsHero(l, true, true, true, true), true, 7, 3), PIN_MARGIN));
+        assertAll(() -> assertEquals(18.40f, startZero("forest-logs", l -> logsHero(l, true, true, true, true), false, 7, 3), PIN_MARGIN),
+            () -> assertEquals(18.82f, startZero("forest-logs", l -> logsHero(l, true, true, true, true), true, 7, 3), PIN_MARGIN));
     }
 
     @Sweep

@@ -258,7 +258,7 @@ forest-4/forest-warren: passes 0, deaths 100, stuck 0 (threat objects in the roo
   deaths at x 256..287: 1, nearest LegHold#9458 Leg-hold
 forest-4/forest-pack: passes 0, deaths 100, stuck 0 (threat objects in the room: 10)
   deaths at x 128..159: 65, nearest ThornRoot#12627 Thorn Root
-  deaths at x 512..543: 13, nearest Wolf#9477 Wolf
+  deaths at x 512..543: 18, nearest Wolf#9477 Wolf
   deaths at x 160..191: 6, nearest ThornRoot#9476 Thorn Root
   deaths at x 352..383: 4, nearest Wolf#9477 Wolf
   deaths at x 416..447: 4, nearest Wolf#9477 Wolf
@@ -266,7 +266,7 @@ forest-4/forest-logs: passes 0, deaths 100, stuck 0 (threat objects in the room:
   deaths at x 256..287: 96, nearest RollingTrunk#9498 Rolling Trunk
   deaths at x 608..639: 2, nearest ThornRoot#12627 Thorn Root
   deaths at x 512..543: 1, nearest LegHold#9499 Leg-hold
-  deaths at x 832..863: 1, nearest MosquitoSwarm#12629 Mosquito Swarm
+  deaths at x 864..895: 1, nearest MosquitoSwarm#12629 Mosquito Swarm
 forest-4/forest-hook: passes 0, deaths 100, stuck 0 (threat objects in the room: 10)
   deaths at x 96..127: 50, nearest MosquitoSwarm#12627 Mosquito Swarm
   deaths at x 192..223: 26, nearest ThornRoot#12628 Thorn Root
@@ -289,10 +289,10 @@ forest-4/forest-wake: passes 0, deaths 100, stuck 0 (threat objects in the room:
   deaths at x 128..159: 13, nearest LegHold#9601 Leg-hold
 forest-4/forest-pale: passes 0, deaths 100, stuck 0 (threat objects in the room: 11)
   deaths at x 96..127: 50, nearest ThornRoot#12631 Thorn Root
-  deaths at x 224..255: 21, nearest MosquitoSwarm#12633 Mosquito Swarm
-  deaths at x 128..159: 16, nearest ThornRoot#12632 Thorn Root
-  deaths at x 352..383: 5, nearest Bramble#9622 Bramble
+  deaths at x 128..159: 23, nearest ThornRoot#12632 Thorn Root
+  deaths at x 224..255: 19, nearest MosquitoSwarm#12633 Mosquito Swarm
   deaths at x 608..639: 3, nearest pit
+  deaths at x 352..383: 2, nearest Bramble#9622 Bramble
 forest-4/forest-watch: passes 0, deaths 100, stuck 0 (threat objects in the room: 8)
   deaths at x 160..191: 81, nearest LegHold#9640 Leg-hold
   deaths at x 128..159: 19, nearest LegHold#9640 Leg-hold

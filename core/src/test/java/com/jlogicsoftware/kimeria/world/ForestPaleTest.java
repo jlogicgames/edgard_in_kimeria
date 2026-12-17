@@ -44,7 +44,7 @@ class ForestPaleTest extends Forest4RouteHero {
         Predicate<Level> calmRoot = l -> !lance || calm(root, .5f);
         Predicate<Level> clear = l -> { if (!batWatch) return true; for (float t = .25f; t <= .55f; t += .05f) if (watch.in(t, 50, 190, 290) < 262) return false; return true; };
         Hero route = script(hop(B + 85, B + 199), overSwarm(low, B + 190, B + 322), walkTo(B + 324), waitFor(first), hop(B + 354, B + 426), walkTo(B + 496), hop(B + 500, B + 566, second), hop(B + 568, B + 636), waitFor(cross), hop(B + 662, B + 758),
-            hop(B + 904, B + 1018), walkTo(B + 1018), waitFor(calmRoot), walkTo(B + 1088), hop(B + 1092, B + 1130), hop(B + 1130, B + 1210, clear), walkTo(B + 1246));
+            hop(B + 911, B + 1018), walkTo(B + 1018), waitFor(calmRoot), walkTo(B + 1088), hop(B + 1092, B + 1130), hop(B + 1130, B + 1210, clear), walkTo(B + 1246));
         return (l, me) -> { watch.see(flyer.getY()); route.act(l, me); };
     }
 

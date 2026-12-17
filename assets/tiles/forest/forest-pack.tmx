@@ -126,7 +126,7 @@
     <property name="zoneRight" type="float" value="64"/>
    </properties>
   </object>
-  <object id="12628" name="Mosquito Swarm" type="MosquitoSwarm" x="476" y="204" width="22" height="18">
+  <object id="12628" name="Mosquito Swarm" type="MosquitoSwarm" x="580" y="204" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0"/>
