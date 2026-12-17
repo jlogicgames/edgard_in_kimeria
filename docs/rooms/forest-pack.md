@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 9 of 18 (1000 px, 2 screens, x 0-1000) |
+| Level | forest-4, play order 5, room 9 of 19 (1000 px, 2 screens, x 0-1000) |
 | Role | combination |
 | Shape | rise, the floor climbs 64 px in four 16 px steps at the end (y 304 to 240) |
 | Purpose | Jump a thorn root, stop in front of a stump with a wolf that answers a swing, jump its lunge so it runs under the hero into the stump and land on its back while it recovers, wait for the leading stone, climb four steps and strike the YellowMob. |
@@ -26,7 +26,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1000 px instead of 1350 (the wolf's wait made the draft 23 s); the wolf's range is x 330-490 (the draft's 420) and the plain stone, the perch, the pit and both snares are cut: a snare under a wolf that bays out of reach was not lethal (the hung hero passed 300 of 300), and the second beat is a thorn root instead; a stump 32x24 stands 66 px short of the wolf's range, the answer the draft's flat floor lacked (the wolf runs 118 px past a hero who jumps its lunge and the swing at its wind-up makes it hop back: 364 of 1200 starts hung for ever); the floor climbs 64 px in four steps (D271 jumps) and the YellowMob stands on top. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 104. |
 | Decisions | D72, D105, D115, D158, D165, D220, D228, D271, D272 |
 
-- `Room` (id 9465, `leaves` 10), `RoomStart` (id 9466) (8, 256), `RoomExit` (id 9467) x 968-984, y 192-240.
+- `Room` (id 9465), `RoomStart` (id 9466) (8, 256), `RoomExit` (id 9467) x 968-984, y 192-240.
 - Floors: x 0-752 top y 304, then four steps x 752-800 top y 288, x 800-848 top y 272, x 848-896 top y 256 and x 896-1000 top y 240; the stump x 232-264 top y 280; walls (ids 9468, 9469).
 - `ThornRoot` (id 9476) x 150; `Wolf` (id 9477) x 458, range x 330-490 (`offNeg` 8, `offPos` 2); `FallingStone` (id 9478) x 520, striking ahead; `YellowMob` (id 9479) x 940, y 240.
 - A tree: the trunk (id 9480) x 104 under a broad crown (id 9481).

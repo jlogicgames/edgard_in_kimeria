@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 11 of 18 (1110 px, 1.7 screens, x 0-1110) |
+| Level | forest-4, play order 5, room 11 of 19 (1110 px, 1.7 screens, x 0-1110) |
 | Role | combination |
 | Shape | ledges, a ledge 32 px high in the owl's sight, a stump after the leading stone and a stair of three 16 px rises (its two lower steps 32 px wide) to the yellow mob and a last drop of 16 px |
 | Purpose | Hop a snare and a puffball in one spell of the owl's dark, climb the ledge in the next, wait for the leading stone, hop the stump, climb the stair and strike the yellow mob. |
@@ -26,7 +26,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1110 px instead of 1300 (an owl's waits made the draft's route run past 20 s with the jumps D271 asks for); the bank that hides the hero from the owl and the second snare behind it are cut, and so are the low swarm and the cut of the snare in the dark (a hung hero who waits for the dark is a second answer the script does not measure); the bank became a ledge 32 px high in the owl's sight, and a stump and a stair of 16 px steps came instead of the swarm so that the room asks for 6 jumps and a chain of 4, and the last floor drops 16 px so that the ground ends within 48 px of where it began (the shape `ledges`, D272). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 304 (#1033). |
 | Decisions | D72, D105, D115, D220, D221, D228, D250, D271, D272 |
 
-- `Room` (id 9504, `leaves` 10), `RoomStart` (id 9505) (8, 256), `RoomExit` (id 9506) x 1078-1094, y 224-272.
+- `Room` (id 9504), `RoomStart` (id 9505) (8, 256), `RoomExit` (id 9506) x 1078-1094, y 224-272.
 - Floors: x 0-520 top y 304, the ledge x 520-600 top y 272, x 600-880 top y 304, the stair x 880-912 top y 288, x 912-944 top y 272 and x 944-1070 top y 256 and the last drop x 1070-1110 top y 272; the stump x 800-832 top y 280; walls (ids 9507, 9508).
 - `Snare` (id 9519) x 300; `Puffball` (id 9520) x 340; `Owl` (id 9517) x 380, y 104, on the snag (id 9518) x 348; `FallingStone` (id 9521) x 760, `ahead`; `YellowMob` (id 9522) x 990, `offNeg` 2, `offPos` 2.
 - A tree: the trunk (id 9523) x 304 under a fine round crown (id 9524) (#1033).

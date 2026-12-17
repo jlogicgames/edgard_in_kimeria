@@ -15,7 +15,6 @@ import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
-import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
@@ -50,18 +49,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest3TrunkBRoomsTest extends RouteHero {
     Forest3TrunkBRoomsTest() { super("forest-3"); }
 
-
-
-    /** True while a stone that strikes ahead still hangs or falls and the hero stands at the edge of its shards, which lie from {@code from} to {@code to}. */
-    private static boolean shards(Level l, float from, float to) {
-        Rectangle me = l.player.hitboxBounds();
-        for (int i = 0; i < l.objects.size(); i++) if (l.objects.get(i) instanceof FallingStone s && s.ahead() && !s.isSpent()) {
-            float left = s.shardBounds().x, gap = left - right(me);
-            if (left >= from && left < to && gap >= 0 && gap <= ScriptedAnswers.SHARDS_STOP) return true;
-        }
-        return false;
-    }
-
     /** What a hero who watches a flyer sees: where it is and which way it goes, hence where it will be. */
     private static final class Watch {
         private float last = Float.NaN, now, way;
@@ -94,66 +81,7 @@ class Forest3TrunkBRoomsTest extends RouteHero {
         float calm() { float c = 9; for (Magpie m : magpies) c = Math.min(c, m.reloadLeft()); return c; }
     }
 
-
-    private Step spend(Magpie bird) {
-        return (l, me) -> { if (bird.state() == Magpie.State.WINDUP) return true; walk(false); return false; };
-    }
-
-
-    private static <T> List<T> all(Level level, Class<T> type) {
-        List<T> out = new ArrayList<>();
-        for (var o : level.objects) if (type.isInstance(o)) out.add(type.cast(o));
-        return out;
-    }
-
     // -- the rolling trunk --
-
-    /** Jumps where he stands and holds right until the right edge reaches {@code landRight}; done on landing. */
-    private Step out(float landRight) { return out(landRight, l -> true); }
-
-    private Step out(float landRight, Predicate<Level> ready) {
-        int[] t = {0};
-        return (l, me) -> {
-            if (t[0] == 0) { if (!l.player.isOnGround() || !ready.test(l)) return false; jump(); walk(true); t[0] = 1; return false; }
-            if (++t[0] > 4 && l.player.isOnGround()) return true;
-            if (right(me) < landRight) walk(true);
-            return false;
-        };
-    }
-
-    /** Goes left into the hollow whose middle is {@code mid}, jumping at {@code hopAt} (the body's left edge) unless it is 0; done when he stands in it. */
-    private Step hide(float mid, float hopAt) {
-        boolean[] hopped = {false};
-        return (l, me) -> {
-            if (feet(me) > 340 && l.player.isOnGround() && Math.abs(me.x + me.width / 2 - mid) < 12) return true;
-            if (hopAt > 0 && !hopped[0] && me.x <= hopAt && l.player.isOnGround()) { jump(); hopped[0] = true; }
-            if (me.x + me.width / 2 > mid + 2) walk(false);
-            return false;
-        };
-    }
-
-    /** Waits until the trunk has rolled past a hero whose middle is at {@code x}. */
-    private Step rolledPast(RollingTrunk trunk, float x) { return waitFor(l -> trunk.phase() == RollingTrunk.Phase.BROKEN || trunk.centreX() < x - RollingTrunk.RADIUS - 2); }
-
-    /** Walks right until the trunk stirs. */
-    private Step send(RollingTrunk trunk) { return (l, me) -> { if (trunk.phase() != RollingTrunk.Phase.REST) return true; walk(true); return false; }; }
-
-    /** Runs at the steps that begin at {@code foot} and jumps from one to the next until he stands on the top, past {@code top}. */
-    private Step climb(float foot, float top) { return climb(foot, top, Float.MAX_VALUE, l -> false); }
-
-    /** As {@link #climb(float, float)}; he lets go in the air past {@code letGo}, and waits on a step while {@code halt} says so. */
-    private Step climb(float foot, float top, float letGo, Predicate<Level> halt) {
-        return (l, me) -> {
-            if (right(me) >= top && l.player.isOnGround()) return true;
-            if (l.player.isOnGround() ? halt.test(l) : right(me) >= letGo) return false;
-            if (right(me) >= foot - 20 && l.player.isOnGround()) jump();
-            walk(true);
-            return false;
-        };
-    }
-
-    /** Walks off the cliff at {@code edge} and lets go, so that he lands at its foot. */
-    private Step drop(float edge) { return (l, me) -> { if (me.x >= edge) return l.player.isOnGround(); walk(true); return false; }; }
 
     /** The trunk a hero does not hide from, 0 or 1 (-1: none): he runs back past its hollow instead, and stands with his left edge at {@link #perch}. */
     private int fled = -1;
@@ -172,7 +100,6 @@ class Forest3TrunkBRoomsTest extends RouteHero {
             return false;
         };
     }
-
 
     // -- forest-chimes --
 
@@ -197,7 +124,6 @@ class Forest3TrunkBRoomsTest extends RouteHero {
             hide2 ? rolledPast(b, CHIMES + 464) : none, hide2 ? out(CHIMES + 548, up) : none, hop(CHIMES + 564, CHIMES + 1000), hop(CHIMES + 654, CHIMES + 1000), hop(CHIMES + 744, CHIMES + 1000), walkTo(CHIMES + 1200));
         return (l, me) -> { watch.see(cloud.getY()); route.act(l, me); if (right(me) > CHIMES + 736) sword.answer(l, me); };
     }
-
 
     // -- forest-brow --
 
@@ -283,7 +209,6 @@ class Forest3TrunkBRoomsTest extends RouteHero {
             assertTrue(me.x >= edge - 1, room + ": he gets on to the bank at " + wall + " in frame " + f);
         }
     }
-
 
     // -- tests: forest-chimes --
 

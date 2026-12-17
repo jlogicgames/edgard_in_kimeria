@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 7 of 18 (1300 px, 2 screens, x 0-1300) |
+| Level | forest-4, play order 5, room 7 of 19 (1300 px, 2 screens, x 0-1300) |
 | Role | combination |
 | Shape | descent, the floor steps down 32 px after the stump and ends 48 px lower than it began |
 | Purpose | Jump the first loop only while the swarm that sinks through the hanging place is low, jump the loop in the snail's sight, hop the low swarm and the last loop, then the pit. |
@@ -26,7 +26,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1300 px as drafted, the floor 288, 320 and 336 high (descent) instead of 304 and 336; two stump blocks 32x24 (x 100 and x 360) for the jumps of D271 and a leg-hold at x 1210 after the pit, crossed shut (a hero who ran blind passed 2 of 100 tries without it); the swarm over the first loop sinks only 72 px (y 184 to 256) so that a hero hung in the loop is always stung within the 3 s of the hold; the third swarm is a low horizontal one at x 820 to 836 that is hopped, instead of one at the hanging height (a swarm that hangs over the last loop cannot be crossed by a jump); the draft's loop at y 336 and the YellowMob are cut for time. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 104. |
 | Decisions | D72, D105, D220, D228, D271, D272 |
 
-- `Room` (id 9425, `leaves` 10), `RoomStart` (id 9426) (8, 240), `RoomExit` (id 9427) x 1268-1284, y 288-336.
+- `Room` (id 9425), `RoomStart` (id 9426) (8, 240), `RoomExit` (id 9427) x 1268-1284, y 288-336.
 - Floors: x 0-460 top y 288, x 460-1090 top y 320, the pit x 1090-1138, x 1138-1300 top y 336; the stumps x 100-132 and x 360-392 top y 264; walls (ids 9428, 9429).
 - `Snare` (ids 9435, 9437, 9440) x 296, 500 and 990, bend left; `MosquitoSwarm` (id 9436) x 300, y 184 to 256, vertical, and (id 9439) x 820, y 296, horizontal, `offPos` 1; `Snail` (id 9438) x 730; `LegHold` (id 9441) x 1210, y 320.
 - A tree: the trunk (id 9442) x 104 under a broad crown (id 9443).

@@ -691,6 +691,13 @@ as an artifact, pass or fail (the XML holds the class times for the table below)
   `./gradlew :core:test -x :core:allocationTest && python3 tools/test_times.py [DIR ...]` (default: `core/build/test-results/test`, the `test`
   task only; reports of several runs are averaged), and commit `core/test-times.txt`. `python3 tools/test_times.py --simulate 4` prints the
   load each shard gets from the table. The tool's test: `python -m unittest discover -s tools -p 'test_test_times.py'`.
+- **A new, split or renamed test class needs no entry** in `core/test-times.txt` or `core/sweep-shards.txt`, the Gradle build or CI: a class a
+  table does not list goes to a shard or slice by its name, and a row for a class that is gone is only a warning. So work on single rooms or
+  levels leaves both tables alone; whoever merges the last of several such changes refreshes both in a change of their own
+  (`test-times.txt` by the tool above, `sweep-shards.txt` by hand: simple class name and the seconds of its `:core:sweepTest` XML report).
+  Three things hold for a split class: its file name ends in `Test.java`; a `@Sweep` method is written in that file itself, not inherited from a
+  base class (the nightly slices take the files that say `@Sweep`); and the literal of a card's `Beat time` is asserted in the class the card names
+  (`RoomCardsTest` reads that file). Shared steps of the scripted hero are in `testsupport/RouteHero`.
 - **What is and is not checked**: the Python `assign` in `tools/test_times.py` repeats the Kotlin deal for `--simulate` only; nothing compares the
   two, so `--simulate` can differ from the real deal.
 - **Choosing N and the wall clock**: a shard cannot finish before its longest class. With the sweeps out of `:core:test` (D285) the
@@ -911,7 +918,7 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
   (`-PsweepShard=K/N` runs the K-th of N slices of its classes, dealt out by the measured seconds in `core/sweep-shards.txt`; N may not exceed the number of sweep classes); `:core:check` depends on it, so `./gradlew :core:check` still runs everything
   locally. [`nightly.yml`](../.github/workflows/nightly.yml) runs it on `main` at 02:17 UTC and on "Run workflow", in four parallel slices (6 min 35 s to 8 min 20 s each in run 49376873887, 2026-12-14; one slice rerun after a Maven Central 429 took 4 min 33 s);
   a failed slice turns the run red and opens, or comments on, the issue labelled `nightly-failure`. A new sweep over 5 s gets `@Sweep` on its method, and its room keeps an untagged `...PassesFromStartZero` test (the mastered route at start 0 in both settings, its seconds pinned) so a pull request still checks it. GitHub switches scheduled workflows off after 60 days without repository activity; then "Run workflow" (`workflow_dispatch`) on `nightly.yml` is the fallback, and enabling the workflow again restarts the schedule.
-  Commands: `./gradlew :core:test` (pull request path), `./gradlew :core:sweepTest` (the sweeps), `./gradlew :core:sweepTest --tests '*Forest4RoomsTest'` (one class).
+  Commands: `./gradlew :core:test` (pull request path), `./gradlew :core:sweepTest` (the sweeps), `./gradlew :core:sweepTest --tests '*Forest4*'` (the classes of one level).
 - `org.gradle.parallel=true` runs the Python gates (root project) beside `:core:test`; `allocationTest` waits for them,
   since its numbers move when the machine is busy.
 - `tools/check_skills.py` (`validateSkills`): shared skills, [their index](../.agents/skills/README.md) and the Claude

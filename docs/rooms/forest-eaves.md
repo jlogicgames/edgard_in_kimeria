@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 2 of 18 (1200 px, 1.9 screens, x 0-1200) |
+| Level | forest-4, play order 5, room 2 of 19 (1200 px, 1.9 screens, x 0-1200) |
 | Role | combination |
 | Shape | pits, two pits crossed by a rotten log each, with an islet between |
 | Purpose | Cross two pits on rotten logs in the owl's dark, freeze on an islet under a swarm that rises and falls, jump a low bat and wait for a leading stone. |
@@ -25,7 +25,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1200 px instead of 1250; two rotten logs instead of four (a dark spell holds two jumps at most and a jump takes 0.9 s); the islet is 120 px wide; the owl stands at x 330 (the draft's x 640) so that the second chain is out of its sight and the entrance holds a pocket; the swarm hangs over the islet's right half; the vertical bat became a low horizontal one that is jumped (the vertical bat kept the owl's phase and never killed a walker); two blocks 32x24 were added for the jumps of D271; the RedMob at the end is cut (time). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 256 (#1033). |
 | Decisions | D72, D105, D220, D221, D228, D250, D271, D272 |
 
-- `Room` (id 9322, `leaves` 10), `RoomStart` (id 9323) (8, 256), `RoomExit` (id 9324) x 1168-1184, y 256-304.
+- `Room` (id 9322), `RoomStart` (id 9323) (8, 256), `RoomExit` (id 9324) x 1168-1184, y 256-304.
 - Floors: x 0-340 and x 528-648 (the islet) and x 748-1200 top y 304, the pits between; blocks 32x24 at x 784 and x 972 (top y 280); walls (ids 9325, 9326).
 - `FallingPlatform` (ids 9332, 9333) x 408 and x 672, y 320, logs; `Owl` (id 9334) x 330, y 104, on the snag (id 9335) x 298; `MosquitoSwarm` (id 9336) x 580, `isVertical`, `offPos` 5.25; `Bat` (id 9337) x 880, y 288, horizontal, `offPos` 3; `FallingStone` (id 9338) x 1120, `ahead`.
 - A tree: the trunk (id 9339) x 256 under a mirrored round crown (id 9340) (#1033).

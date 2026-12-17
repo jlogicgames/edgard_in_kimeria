@@ -66,6 +66,10 @@ by a two-column table. Keys, in this order:
 | Decisions | no | the D-numbers the room implements |
 | Side of | no | **Approved in outline by the author, 2026-12-05 ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), [#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)).** `<long room id>`: this room is the one-screen side room that the `DecoyPortal` of that long room leads to; it is not in the linear room list. It exempts this card, and only this card, from D72 and D105 (below). The long room keeps both |
 
+**What a card does not repeat.** The `leaves` property of the `Room` marker (how many leaves fall in the room, 100 where a map sets it) is read off the map,
+never written on a card. The `Level` row counts "room N of M" over the rooms of the level's `.level` list: a cave is a side room and is not counted, the
+boss's room is a line of that list and is counted.
+
 **Room x.** Every x on a card is room x: counted from the room's left edge (the x of its `Room` marker, which `RoomEdge.x(map, room)` reports in tests), so a card does not change when the room moves on the map or its level is converted to one map per room (#977). `Beats`, `pocket at x N` and the x values in the notes are all room x; a first-meeting test method adds the edge itself and takes N as a literal. A note that names a room's old place on the map as history ("it lay at x 3520-4320", "moved from x 6880") keeps the map x of that time.
 
 Lesson rooms (`Role` = `lesson`) follow D33-D40 and D48 (one lesson element, plus at most one trap) instead of the

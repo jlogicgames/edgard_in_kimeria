@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 17 of 18 (1100 px, 1.7 screens, x 0-1100) |
+| Level | forest-4, play order 5, room 17 of 19 (1100 px, 1.7 screens, x 0-1100) |
 | Role | combination |
 | Shape | flat, one floor from end to end with no pit and no step over 16 px (a 16 px stump at each end), and a slab 200 px long, 48 px over the floor, in the middle |
 | Purpose | Hop a leg-hold and a snare in one dark spell of the first owl, cross the slab that hides him from both owls, and when the second owl, half a cycle behind the first, has its eyes shut, hop a snare and a leg-hold in its dark and the last stump out of its sight. |
@@ -26,7 +26,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1100 px instead of 1500 (the draft's 16-20 s did not fit with the jumps D271 asks for); decided by the author 2026-12-13 the shape is `flat`: the draft's two pits are floor traps (leg-hold and snare, twice) and the hive, the leading stone and the yellow mob are cut; the slab is 200 px long, 80 px thick, and covers the whole stretch where both owls see (the owls stand 330 px apart so that the two sights overlap by 182 px only), the room stands after `forest-pale` (the author, 2026-12-13: two `flat` rooms may not be neighbours, D272), so there is no stretch to cross in the dark of both; the stumps give the jumps D271 asks for. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 296 (#1033). |
 | Decisions | D72, D105, D220, D221, D228, D250, D271, D272 |
 
-- `Room` (id 9629, `leaves` 10), `RoomStart` (id 9630) (8, 256), `RoomExit` (id 9631) x 1068-1084, y 256-304.
+- `Room` (id 9629), `RoomStart` (id 9630) (8, 256), `RoomExit` (id 9631) x 1068-1084, y 256-304.
 - Floor: x 0-1100 top y 304 (id 9634); stumps (ids 9635, 9637) x 70-102 and x 880-912, top y 288; the slab (id 9636) x 450-650, y 176-256; walls (ids 9632, 9633).
 - `Owl` (ids 9638, 9642) x 370 and x 700 (the second 2.0 s behind), snags (ids 9639, 9643); `LegHold` (ids 9640, 9645) x 150 and x 770; `Snare` (ids 9641, 9644) x 235 and x 690.
 - A tree (#1033): the trunk (id 9646) x 296 under a round crown (id 9647).

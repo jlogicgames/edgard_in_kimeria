@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 6 of 18 (1168 px, 1.8 screens, x 0-1168) |
+| Level | forest-4, play order 5, room 6 of 19 (1168 px, 1.8 screens, x 0-1168) |
 | Role | combination |
 | Shape | rise, three steps up from the floor after the platform, so the room ends 48 px higher than it began |
 | Purpose | Ride a running platform under a swinging thorn vine by walking back from the vine, climb the steps, and cross a pit by a rotten log when the bat under it is low. |
@@ -26,7 +26,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: the magpie is cut (a magpie's snag stands 200 px tall, so on the steps' floor its top lies at y 56 and reads against the moon at the screen's edge, which the contrast gate refuses at every x tried, and a magpie nearer the start would throw its cone on the moving plank); 1168 px instead of 1400; one running platform instead of two, 96 px of travel, and the vine hangs 204 px high over it as in `forest-swing` (the draft's vine at y 40 hung out of reach); the vine's period equals the platform's cycle (3.84 s) so that a hero who stands on the plank meets it at every start; one rotten log with a vertical bat over the pit instead of two logs (the draft's bat crossed the log's column, which the contrast gate refuses); three 16 px steps up (shape rise and the D271 jumps); the Bat lies on a one-way shelf over the steps, reached by a rotten log. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 240 (#1033). |
 | Decisions | D72, D105, D220, D228, D229, D271, D272 |
 
-- `Room` (id 9404, `leaves` 10), `RoomStart` (id 9405) (8, 256), `RoomExit` (id 9406) x 1136-1152, y 208-256.
+- `Room` (id 9404), `RoomStart` (id 9405) (8, 256), `RoomExit` (id 9406) x 1136-1152, y 208-256.
 - Floors: x 0-268 top y 304, the pit x 268-460, x 460-508 top y 304, the steps x 508-556 top y 288 and x 556-604 top y 272, x 604-780 top y 256, the pit x 780-900, x 900-1168 top y 256; the vine's rock x 340-420, y 0-192; walls (ids 9407, 9408).
 - `Escalator` (id 9417) x 284, y 272, 64 px wide, `offPos` 3 (its left edge runs to x 380); `ThornVine` (id 9418) x 368, y 204, `amplitude` 50, `period` 3.84, `phase` 2.3, `tether` 12; `FallingPlatform` (id 9419) x 692, y 192, a log, and (id 9420) x 796, y 256, a log; `Bat` (id 9421) x 892, y 142 to 242; `ThornRoot` (id 9422) x 1040; the Bat ingredient (id 94) x 760, y 112 on the one-way shelf (id 9416) x 736-800, top y 128.
 - A tree: the trunk (id 9423) x 240 under a mirrored fine round crown (id 9424) (#1033).

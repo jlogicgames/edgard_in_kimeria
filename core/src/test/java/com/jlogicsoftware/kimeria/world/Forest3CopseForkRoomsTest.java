@@ -13,7 +13,6 @@ import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
-import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
@@ -46,16 +45,6 @@ class Forest3CopseForkRoomsTest extends RouteHero {
     Forest3CopseForkRoomsTest() { super("forest-3"); }
 
 
-
-    /** True while a stone that strikes ahead still hangs or falls and the hero stands at the edge of its shards, which lie from {@code from} to {@code to}. */
-    private static boolean shards(Level l, float from, float to) {
-        Rectangle me = l.player.hitboxBounds();
-        for (int i = 0; i < l.objects.size(); i++) if (l.objects.get(i) instanceof FallingStone s && s.ahead() && !s.isSpent()) {
-            float left = s.shardBounds().x, gap = left - right(me);
-            if (left >= from && left < to && gap >= 0 && gap <= ScriptedAnswers.SHARDS_STOP) return true;
-        }
-        return false;
-    }
 
     /** What a hero who watches a flyer sees: where it is and which way it goes, hence where it will be. */
     private static final class Watch {

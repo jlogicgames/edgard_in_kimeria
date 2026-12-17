@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 1 of 17 (1152 px, 1.8 screens, x 0-1152): the first room of the level |
+| Level | forest-3, play order 4, room 1 of 16 (1152 px, 1.8 screens, x 0-1152): the first room of the level |
 | Role | variation |
 | Shape | bumps, six steps and two pits: a pit and two logs before the magpie, a log after the snail |
 | Jumps | 6 (`Forest3NewRoomsTest`) |
@@ -25,6 +25,6 @@
 | Status | new, [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: the first bird stands at x 332 and the second over the snail (x 872 and 884), where their cones fall on a runner; the room is 1040 px instead of 1200, the cut being an empty walk after the snail. A step 16 px high (x 928-976) stops the snail's gob before the exit, which the load check asks for. The cone's shadow is the falling stone's dark one (the author, D245). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162, x 164) and the two snags of the boughs; the right half takes no crown, an accepted gap: from x 470 on every crown shape stands before the moon at some camera or covers a bird. #975 (D271, D272): the room grows 112 px (1040 to 1152) and its first stretch is a pit and logs between the entrance and the magpie, then three hops in a row after the snail (a log, a pit, a log) beside the magpie and the snail: 6 jumps, a chain of 3. Measured with scripted heroes, 1200 start moments, not played by a person. |
 | Decisions | D72, D105, D167, D220, D221, D228, D240, D271, D272 |
 
-- `Room` (id 7015, `leaves` 10), `RoomStart` (id 7016) (8, 256), `RoomExit` (id 7017) x 1008-1024, y 256-304.
+- `Room` (id 7015), `RoomStart` (id 7016) (8, 256), `RoomExit` (id 7017) x 1008-1024, y 256-304.
 - Floors (ids 7002, 7003, 7004, 7006) x 0-352, x 400-640, x 688-928 and x 976-1040, top y 304; the step (id 7005) x 928-976, top y 288; walls (ids 7000, 7001).
 - `Magpie` (ids 7007, 7009) x 332 and x 872, y 136 in the map (top y 120, the floor 160 px under its feet), `trunk=left` on the snags (ids 7011, 7012) x 300 and x 840; `ThornRoot` (id 7008) x 510; `Snail` (id 7010) x 884.

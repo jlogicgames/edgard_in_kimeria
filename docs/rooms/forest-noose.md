@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 3 of 18 (1250 px, 2 screens, x 0-1250) |
+| Level | forest-4, play order 5, room 3 of 19 (1250 px, 2 screens, x 0-1250) |
 | Role | combination |
 | Shape | bumps, two stumps and a step 16 px up over the floor |
 | Purpose | Meet the snare: jump the loop, jump the loop under the hive's curtain in its calm, and hold for the jaws; the last snare lies behind a low bat that is jumped. |
@@ -25,7 +25,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1250 px instead of 1300; two stump blocks 32x24, one after the loop under the hive (the chain pit, loop, stump, step) and one that the last loop is jumped onto (x 1130); the hive's period is 3.6 s and its curtain 0.9 s and it hangs at y 104 (higher, it read against the cloud at the contrast gate); the bat is low and horizontal at x 1000-1064 and is jumped before the last snare (the draft's bat at hanging height could not be dodged by a jump). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). Three trees since #1033 (D162): the crownless trunk x 474 and two crowned, x 376 and x 888. Since [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) (2026-12-13) the portal of `forest-noose-den` stands on three stacked one-way ledges at room x 16; the foreground `near-fern` and `rise-reeds` moved 112 px left so that none covers a ledge (rule B). |
 | Decisions | D72, D105, D220, D221, D228, D251, D271, D272 |
 
-- `Room` (id 9341, `leaves` 10), `RoomStart` (id 9342) (8, 256), `RoomExit` (id 9343) x 1218-1234, y 256-304.
+- `Room` (id 9341), `RoomStart` (id 9342) (8, 256), `RoomExit` (id 9343) x 1218-1234, y 256-304.
 - Floors: x 0-400 top y 304, the pit x 400-448, x 448-620 top y 304, x 620-900 top y 288, x 900-1250 top y 304; the stump x 540-572 and x 1130-1162 top y 280; walls (ids 9344, 9345).
 - `Snare` (ids 9352, 9353, 9357, 9359) x 200, 482, 752 and 1080, bend left; `HangingHive` (id 9354) x 482, y 104, `period` 3.6, `curtain` 0.9; `LegHold` (ids 9356, 9358) x 680 and x 830; `Bat` (id 9360) x 1000, y 288, horizontal, `offPos` 4.
 - Trees: the trunk (id 9355) x 474, crownless; since #1033 the trunk (id 12327) x 376 under a round crown (id 12328) and the trunk (id 12329) x 888 under a fine droop crown (id 12330).

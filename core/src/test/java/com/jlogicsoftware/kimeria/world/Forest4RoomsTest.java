@@ -80,16 +80,6 @@ class Forest4RoomsTest extends RouteHero {
     private int[] lastFacts = {0, 0};
     private int curDelay;
 
-    /** True while a stone that strikes ahead still hangs or falls and the hero stands at the edge of its shards, which lie from {@code from} to {@code to}. */
-    private static boolean shards(Level l, float from, float to) {
-        Rectangle me = l.player.hitboxBounds();
-        for (int i = 0; i < l.objects.size(); i++) if (l.objects.get(i) instanceof FallingStone s && s.ahead() && !s.isSpent()) {
-            float left = s.shardBounds().x, gap = left - right(me);
-            if (left >= from && left < to && gap >= 0 && gap <= ScriptedAnswers.SHARDS_STOP) return true;
-        }
-        return false;
-    }
-
     /** What a hero who watches a flyer sees: where it is and which way it goes, hence where it will be. */
     private static final class Watch {
         private float last = Float.NaN, now, way;
@@ -700,44 +690,6 @@ class Forest4RoomsTest extends RouteHero {
     }
 
     // -- forest-logs --
-
-    /** Jumps where he stands and holds right until the right edge reaches {@code landRight}; done on landing. */
-    private Step out(float landRight) {
-        int[] t = {0};
-        return (l, me) -> {
-            if (t[0] == 0) { if (!l.player.isOnGround()) return false; jump(); walk(true); t[0] = 1; return false; }
-            if (++t[0] > 4 && l.player.isOnGround()) return true;
-            if (right(me) < landRight) walk(true);
-            return false;
-        };
-    }
-
-    /** Goes left into the hollow whose middle is {@code mid}, jumping at {@code hopAt} (the body's left edge) unless it is 0; done when he stands in it. */
-    private Step hide(float mid, float hopAt) {
-        boolean[] hopped = {false};
-        return (l, me) -> {
-            if (feet(me) > 340 && l.player.isOnGround() && Math.abs(me.x + me.width / 2 - mid) < 12) return true;
-            if (hopAt > 0 && !hopped[0] && me.x <= hopAt && l.player.isOnGround()) { jump(); hopped[0] = true; }
-            if (me.x + me.width / 2 > mid + 2) walk(false);
-            return false;
-        };
-    }
-
-    /** Waits until the trunk has rolled past a hero whose middle is at {@code x}. */
-    private Step rolledPast(RollingTrunk trunk, float x) { return waitFor(l -> trunk.phase() == RollingTrunk.Phase.BROKEN || trunk.centreX() < x - RollingTrunk.RADIUS - 2); }
-
-    /** Walks right until the trunk stirs. */
-    private Step send(RollingTrunk trunk) { return (l, me) -> { if (trunk.phase() != RollingTrunk.Phase.REST) return true; walk(true); return false; }; }
-
-    /** Runs at the steps that begin at {@code foot} and jumps from one to the next until he stands on the top, past {@code top}. */
-    private Step climb(float foot, float top) {
-        return (l, me) -> {
-            if (right(me) >= top && l.player.isOnGround()) return true;
-            if (right(me) >= foot - 20 && l.player.isOnGround()) jump();
-            walk(true);
-            return false;
-        };
-    }
 
     private static List<RollingTrunk> trunksOf(Level l) { List<RollingTrunk> r = new ArrayList<>(); for (var o : l.objects) if (o instanceof RollingTrunk t) r.add(t); return r; }
 

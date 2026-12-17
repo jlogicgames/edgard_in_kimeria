@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-4, play order 5, room 14 of 18 (1066 px, 1.7 screens, x 0-1066) |
+| Level | forest-4, play order 5, room 14 of 19 (1066 px, 1.7 screens, x 0-1066) |
 | Role | combination |
 | Shape | tunnel, one ceiling 48 px over the floor (x 506-666) with a hedgehog under it, and a stretch of open floor under a swarm before it |
 | Purpose | Strike a hedgehog soft where a swarm hangs over the hop that would clear it, hop a stump, strike the second hedgehog under a low ceiling, hop stump, pit and stump in a row, and strike the yellow mob that waits at the end. |
@@ -26,7 +26,7 @@
 | Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1066 px instead of 1450 (the route is 13.5 to 15.3 s); the snail and its line are cut (a third wait did not fit, and the second hedgehog already stands in a tunnel); the magpie and its cone are cut (its snag is 200 px tall and reaches the moon on any floor above 304, as in `forest-gorge`); the two hedgehogs are no longer out of step side by side: the first stands under a swarm on open floor, the second in a tunnel; four stumps and two pits (x 170-218 and x 776-824) give the jumps of D271. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 130. |
 | Decisions | D72, D105, D220, D221, D228, D271, D272 |
 
-- `Room` (id 9571, `leaves` 10), `RoomStart` (id 9572) (8, 240), `RoomExit` (id 9573) x 1034-1050, y 256-304.
+- `Room` (id 9571), `RoomStart` (id 9572) (8, 240), `RoomExit` (id 9573) x 1034-1050, y 256-304.
 - Floors: x 0-170, x 218-776 and x 824-1066 top y 304, the pits between them; the stumps x 70-102, x 416-448, x 688-720 and x 878-910 top y 280; the ceiling x 506-666, y 176-256; walls (ids 9574, 9575).
 - `Hedgehog` (ids 9584, 9586) x 330 and x 576; `MosquitoSwarm` (id 9585) x 296, y 226, horizontal, `offPos` 4; `YellowMob` (id 9587) x 986.
 - A tree: the trunk (id 9588) x 130 under a broad crown (id 9589).

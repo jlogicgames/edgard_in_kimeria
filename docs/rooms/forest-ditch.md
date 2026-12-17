@@ -25,6 +25,6 @@
 | Status | new, [#952](https://github.com/jlogicgames/edgard_in_kimeria/issues/952) (card approved by the author 2026-12-11 as a draft; built and reviewed, measured with a scripted hero). Deviations from the draft: the leg-hold lies at x 364, on the lip, the pit behind it is 80 px and the snail's floor 16 px higher, so that the jaws cannot simply be jumped; the snail stands still at x 484, facing the hero; the bat flies at x 676 (y 152 to 216), 12 of its 16 px over the last pit and the rest over the lip, because a monster that dies over a pit leaves no body spot (`validateContrast`). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). Two trees (D162, ids 6129 to 6132). |
 | Decisions | D72, D105, D106, D128, D167 |
 
-- `Room` (id 6133, `leaves` 10), `RoomStart` (id 6134) (8, 256), `RoomExit` (id 6135) x 848-864, y 256-304.
+- `Room` (id 6133), `RoomStart` (id 6134) (8, 256), `RoomExit` (id 6135) x 848-864, y 256-304.
 - Walls (ids 6120, 6121) x 0-16 and x 864-880; floors (ids 6122 to 6125) x 0-208, x 256-400, x 480-640 (top y 288) and x 688-880; the pits are x 208-256 and 640-688 (48 px) and x 400-480 (80 px).
 - `LegHold` (id 6126) x 364, y 304 in the map; `Snail` (id 6127) x 484, y 288 in the map, standing (no range), its line from about x 258; `Bat` (id 6128) x 676, y 168 in the map, vertical, `offPos` 4 (y 152 to 216).

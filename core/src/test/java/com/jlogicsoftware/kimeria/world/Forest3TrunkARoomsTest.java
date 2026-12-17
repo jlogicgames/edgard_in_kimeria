@@ -31,7 +31,6 @@ import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -49,8 +48,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest3TrunkARoomsTest extends RouteHero {
     Forest3TrunkARoomsTest() { super("forest-3"); }
 
-
-
     /** What a hero who watches a flyer sees: where it is and which way it goes, hence where it will be. */
     private static final class Watch {
         private float last = Float.NaN, now, way;
@@ -63,61 +60,7 @@ class Forest3TrunkARoomsTest extends RouteHero {
         }
     }
 
-
-    private static <T> List<T> all(Level level, Class<T> type) {
-        List<T> out = new ArrayList<>();
-        for (var o : level.objects) if (type.isInstance(o)) out.add(type.cast(o));
-        return out;
-    }
-
     // -- the rolling trunk --
-
-    /** Jumps where he stands and holds right until the right edge reaches {@code landRight}; done on landing. */
-    private Step out(float landRight) { return out(landRight, l -> true); }
-
-    private Step out(float landRight, Predicate<Level> ready) {
-        int[] t = {0};
-        return (l, me) -> {
-            if (t[0] == 0) { if (!l.player.isOnGround() || !ready.test(l)) return false; jump(); walk(true); t[0] = 1; return false; }
-            if (++t[0] > 4 && l.player.isOnGround()) return true;
-            if (right(me) < landRight) walk(true);
-            return false;
-        };
-    }
-
-    /** Goes left into the hollow whose middle is {@code mid}, jumping at {@code hopAt} (the body's left edge) unless it is 0; done when he stands in it. */
-    private Step hide(float mid, float hopAt) {
-        boolean[] hopped = {false};
-        return (l, me) -> {
-            if (feet(me) > 340 && l.player.isOnGround() && Math.abs(me.x + me.width / 2 - mid) < 12) return true;
-            if (hopAt > 0 && !hopped[0] && me.x <= hopAt && l.player.isOnGround()) { jump(); hopped[0] = true; }
-            if (me.x + me.width / 2 > mid + 2) walk(false);
-            return false;
-        };
-    }
-
-    /** Waits until the trunk has rolled past a hero whose middle is at {@code x}. */
-    private Step rolledPast(RollingTrunk trunk, float x) { return waitFor(l -> trunk.phase() == RollingTrunk.Phase.BROKEN || trunk.centreX() < x - RollingTrunk.RADIUS - 2); }
-
-    /** Walks right until the trunk stirs. */
-    private Step send(RollingTrunk trunk) { return (l, me) -> { if (trunk.phase() != RollingTrunk.Phase.REST) return true; walk(true); return false; }; }
-
-    /** Runs at the steps that begin at {@code foot} and jumps from one to the next until he stands on the top, past {@code top}. */
-    private Step climb(float foot, float top) { return climb(foot, top, Float.MAX_VALUE, l -> false); }
-
-    /** As {@link #climb(float, float)}; he lets go in the air past {@code letGo}, and waits on a step while {@code halt} says so. */
-    private Step climb(float foot, float top, float letGo, Predicate<Level> halt) {
-        return (l, me) -> {
-            if (right(me) >= top && l.player.isOnGround()) return true;
-            if (l.player.isOnGround() ? halt.test(l) : right(me) >= letGo) return false;
-            if (right(me) >= foot - 20 && l.player.isOnGround()) jump();
-            walk(true);
-            return false;
-        };
-    }
-
-    /** Walks off the cliff at {@code edge} and lets go, so that he lands at its foot. */
-    private Step drop(float edge) { return (l, me) -> { if (me.x >= edge) return l.player.isOnGround(); walk(true); return false; }; }
 
     /** The trunk a hero does not hide from, 0 or 1 (-1: none): he runs back past its hollow instead, and stands with his left edge at {@link #perch}. */
     private int fled = -1;
@@ -178,7 +121,6 @@ class Forest3TrunkARoomsTest extends RouteHero {
             far ? hop(RUTS + 258, RUTS + 380) : none, far ? hop(RUTS + 372, RUTS + 470) : climb(RUTS + 352, RUTS + 440), walkTo(RUTS + 584), hop(RUTS + 586, RUTS + 660, cross), walkTo(RUTS + 680), waitFor(sinks), send(b),
             cover(1, b, hideTwice, hide(RUTS + 608, 0)), hideTwice ? rolledPast(b, RUTS + 608) : none, hideTwice ? out(RUTS + 674) : none, hop(RUTS + 786, RUTS + 1000), walkTo(RUTS + 1200));
     }
-
 
     // -- the assertions --
 

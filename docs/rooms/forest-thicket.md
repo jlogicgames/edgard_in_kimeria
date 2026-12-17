@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 15 of 17 (992 px, 1.6 screens, x 0-992) |
+| Level | forest-3, play order 4, room 15 of 16 (992 px, 1.6 screens, x 0-992) |
 | Role | combination |
 | Shape | climb, a cliff top with a pit in it and a leg-hold before the exit |
 | Jumps | 6 (`Forest3NewRoomsTest`) |
@@ -25,7 +25,7 @@
 | Status | new, [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: the room is 992 px instead of 1250, the cut being empty walks; the tunnel is a trench (floor y 336 under a rock), because the arm roots in a face at the floor; the lift rises 52 px to a cliff (top y 160) instead of 120 px, and is boarded from a one-way ledge, with a pit under it #975 (D271, D272): in place: a pit in the cliff top (x 752 to 800 area), a leg-hold at x 816 and a pit before the exit: 6 jumps, a chain of 3 beside the leg-hold; +1.1 s only, the room sits near the 20 s cap. Measured with scripted heroes, 1200 start moments, not played by a person. |
 | Decisions | D72, D89, D105, D167, D220, D221, D228, D271, D272 |
 
-- `Room` (id 7944, `leaves` 10), `RoomStart` (id 7945) (8, 256), `RoomExit` (id 7946) x 960-976, y 256-304.
+- `Room` (id 7944), `RoomStart` (id 7945) (8, 256), `RoomExit` (id 7946) x 960-976, y 256-304.
 - Floors (ids 7928 to 7932): x 0-160 and x 416-560, top y 304; the trench x 160-416, floor y 336, under the rock x 208-384, y 208-288 (id 7935), hung from the room's top by a stem x 224-352 (id 8615); a pit x 560-656; the cliff x 656-752, top y 160; x 752-992, top y 304; walls (ids 7933, 7934).
 - `Bramble` (id 7936) x 160-256, `root=left`, `period` 3.25, `hold` 0.9; `Hedgehog` (id 7937) x 262, stands still; the ledge (id 7939), a one-way platform x 528-592, top y 192; `Escalator` (id 7938) x 592-656, top y 192 to 244; `Bramble` (id 7940) x 576-656, floor line y 192, `root=right`, `period` 3.25, `hold` 0.9, `phase` 2.5; `RedMob` (id 7941) x 880, `offNeg` 1, `offPos` 1.
 - A tree: the trunk (id 7942) x 472 under a broad fine crown (id 7943).

@@ -31,13 +31,14 @@ import static org.junit.jupiter.api.Assertions.*;
  * <li>{@code update} ({@code -Ptraces.update}): rewrites the record.</li>
  * </ul>
  * {@code src/test/resources/baseline/README.md} says what the record holds. The other tests are the sample of {@code :core:test}: the record is the same
- * twice, a fresh level gives the runs of a reused one, and the order of the rooms does not matter.
+ * twice, a fresh level gives the runs of a reused one, and the order of the rooms does not matter. Every run on a fresh level is compared by one
+ * sweep class per level, {@code Forest0FreshTracesTest} and on ({@link FreshLevelTraces}).
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class RoomTracesTest {
     private static final Path DIR = Path.of("src/test/resources/baseline"), REPORT = Path.of("build/reports/room-traces.txt");
     private static final String MODE = System.getProperty("traces.mode", "exact");
-    private static final int MAX_LISTED = 12;
+    static final int MAX_LISTED = 12;
     /** The sample: a mover room, a wolf room, the boss room and two caves; they stand for the different objects. */
     private static final List<String> SAMPLE = List.of("forest-1-escalators", "forest-wolfrun", "forest-boss", "forest-burrow-cave", "forest-ruts-cave");
 
@@ -59,7 +60,7 @@ class RoomTracesTest {
         return s.toString();
     }
 
-    private static Map<String, List<Trace>> read() throws IOException {
+    static Map<String, List<Trace>> read() throws IOException {
         Map<String, List<Trace>> record = new LinkedHashMap<>();
         for (String level : KimeriaGame.levelNames()) {
             Path file = record(level);
@@ -174,15 +175,13 @@ class RoomTracesTest {
         }
     }
 
-    /** Every run of every room on a level built for it alone equals the record, which was made on a reused level: a reset leaves nothing behind. */
-    @Sweep @Test void everyRunOnAFreshLevelEqualsTheRecord() throws IOException {
-        Map<String, List<Trace>> record = read();
-        List<String> failures = new ArrayList<>();
-        for (Room room : traces.rooms())
-            for (int run = 0; run < RoomTraces.RUNS; run++) {
-                String why = firstDifference(record.get(room.name()).get(run), traces.recordFresh(room, run));
-                if (why != null && failures.size() < MAX_LISTED) failures.add("room " + room.name() + ", run " + run + " (seed " + traces.seed(room.name(), run) + "): " + why);
-            }
-        assertTrue(failures.isEmpty(), "a fresh level differs from the record:\n" + String.join("\n", failures));
+    /** The sweep over every run on a fresh level is one class per level ({@link FreshLevelTraces}: a nightly slice takes whole classes), so no level may lack its own. */
+    @Test void everyLevelHasItsSweepOnFreshLevels() throws ReflectiveOperationException {
+        for (String level : KimeriaGame.levelNames()) {
+            String name = getClass().getPackageName() + "." + Character.toUpperCase(level.charAt(0)) + level.substring(1).replace("-", "") + "FreshTracesTest";
+            Class<?> sweep = Class.forName(name);
+            assertTrue(FreshLevelTraces.class.isAssignableFrom(sweep), name);
+            assertTrue(sweep.getDeclaredMethod("everyRunOnAFreshLevelEqualsTheRecord").isAnnotationPresent(Sweep.class), name + " holds no sweep");
+        }
     }
 }
