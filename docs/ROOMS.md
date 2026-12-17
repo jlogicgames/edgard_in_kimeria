@@ -192,7 +192,7 @@ Every passage is at least **48 px** high ([#704](https://github.com/jlogicgames/
 ### A solid top lies where its earth is drawn (D294)
 
 Put a block on the 16 px grid and draw its tiles from the same row: the hero stands on the solid, the player sees the tiles.
-`CollisionVisibilityTest` checks every solid top of every level, `HeroStandsOnTheGroundTest` the real landing
+`CollisionVisibilityTest` checks every solid top of every level (a miss under 16 px wide passes), `HeroStandsOnTheGroundTest` the real landing
 ([D294](DECISIONS.md#d294-a-solid-top-lies-where-its-earth-is-drawn-1012-2026-12-17)).
 
 ### Hint zones (#195, D33)
