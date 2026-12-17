@@ -17,7 +17,7 @@
 | D26 | nothing one-shot closes the way out: the portal back is on the floor against the right wall and no answer needs ammunition |
 | Hints | none |
 | Landmark | the two arches of logs under a bird on a stone shelf |
-| Look | a cave (D209): hanging rock typed in `tools/cave_rooms.py` (`forest-noose-den`, face and far pieces shifted from the thicket's so the walls differ). |
+| Look | a cave (D209): hanging rock typed in `tools/cave_rooms.py` (`forest-noose-den`, face and far pieces shifted from the thicket's so the walls differ). No mound stands over the two pits (D297). |
 | Side of | forest-noose |
 | Status | built 2026-12-13, measured with scripted heroes, not played by a person yet. Changes from the draft: logs 40 px higher (top 200-240, D167), five on the first arch at pitch 139 and three on the second at pitch 139-143 over a pit (the draft's pitch of 64 let a hero pass at 60 to 70 %; the hop window is about 160 minus the pitch); a pit before the first arch and one under the second; wolf at 346 with range 346-602 (the load check wants low >= 340); one thorn root at 808 (not three); magpies at 512 and 1220 on stone shelves, `perch=rock` (2026-12-13, the author: no tree grows in a cave, D162, D209, so no snag or trunk stands here and D122 asks for none): each shelf is a `MagpieBough` drawn from `trap-magpie-rock.png`, its root over a far column of the cave's rock (`far` columns at tile 30 and 74 in `tools/cave_rooms.py`), pinned by `Forest4NooseDenTest.theDenHoldsNoTreeAndItsMagpiesSitOnRockShelvesRootedInFarColumns`; the hedgehog at 1200. |
-| Decisions | D3, D26, D45, D100, D122, D167, D173, D205, D209, D261, D277 |
+| Decisions | D3, D26, D45, D100, D122, D167, D173, D205, D209, D261, D277, D297 |

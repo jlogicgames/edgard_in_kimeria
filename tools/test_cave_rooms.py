@@ -317,6 +317,30 @@ class Forest2CaveRoomsTest(CaveRoomsTest):
                     self.assertLess(len(walls[a][kind] & walls[b][kind]), 4, f'{a} and {b} share their {label} pieces')
 
 
+class OpenPitsTest(unittest.TestCase):
+    """Every pit of every cave (D297): the columns with no solid from the floor down, read off the collisions and not typed."""
+
+    def test_a_pit_is_open_and_nothing_stands_over_it(self):
+        mounds, pits = piece_ids('mound-'), {}
+        for path in tmx.map_files():
+            text = path.read_text(encoding='utf-8')
+            if not cave_rooms.caves(text):
+                continue
+            first, solid = cave_first_gid(ET.fromstring(text)), game.solid_cells(text)
+            play, rock, decor = (layer_of(text, name) for name in ('Background', 'cave-rock', 'floor-decor'))
+            floor = min(r for r, c in solid if r > CEILING_ROWS and c == 1)
+            for c in range(len(play[0])):
+                if any((r, c) in solid for r in range(floor, pm.ROWS)):
+                    continue
+                pits[path.stem] = pits.get(path.stem, 0) + 1
+                with self.subTest(room=path.stem, column=c):
+                    self.assertEqual([], [r for r in range(floor, pm.ROWS) if play[r][c]], 'ground drawn in the pit')
+                    self.assertEqual([], [r for r, row in enumerate(rock) if row[c] and row[c] - first in mounds], 'a mound over the pit')
+                    self.assertEqual([], [r for r, row in enumerate(decor) if row[c]], 'floor decor over the pit')
+        self.assertEqual(23, pits.get('forest-roots-cave'), 'its three pits, 8 and 8 and 7 whole columns')
+        self.assertGreaterEqual(len(pits), 4, f'{pits}')
+
+
 class PlatformReachTest(unittest.TestCase):
     """The roof rule reads a running platform's whole travel (#960): its surface is one the hero jumps off anywhere along it."""
 

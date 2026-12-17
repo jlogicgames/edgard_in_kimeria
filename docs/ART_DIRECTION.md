@@ -349,7 +349,8 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
 - **Grass on every open top ([D295](DECISIONS.md#d295-grass-on-every-open-top-of-the-forest-1092-2026-12-17), [#1092](https://github.com/jlogicgames/edgard_in_kimeria/issues/1092), author 2026-12-17).**
   Every top of earth under the open sky wears the pale grass cap: floors, steps, cliffs, hanging blocks, ledges and the floors of hollows. It is the
   walk cue, so it lies on all ground the hero can stand on and on nothing else: earth with no solid in it is scenery and stays bare (D112), a cave has its lip of
-  bare stone (D209, D296). The installer lays it from the tiles there are; `CollisionVisibilityTest` fails a bare top.
+  bare stone (D209, D296). The installer lays it from the tiles there are; `CollisionVisibilityTest` fails a bare top,
+  and any ground of a cave drawn where no solid carries the hero (D297). No mound and no floor decor stands over a pit (`tools/test_cave_rooms.py`).
 - **Floor line and soil band (D144, [#648](https://github.com/jlogicgames/edgard_in_kimeria/issues/648), 2026-11-26).** The floor
   line of every forest room is **y 304**, so **64 px** of soil (four tile rows, y 304 to 368) show under it for the bottom foreground
   detail. Everything measured from the floor sits 16 px higher than before; the ceiling, sky, moon and clouds stay. The `far`,
@@ -365,7 +366,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   The look frames (`-up`, `-down`) and `preview-calm-look.gif` went with the look up/down (D111).
 - **Code (built 2026-11-19, forest-1).** The game does not use libGDX's `TmxMapLoader` or `OrthogonalTiledMapRenderer`; `tiled/TiledMapData`
   keeps the scenery apart: a tile layer is scenery when it has a `parallaxx` or `parallaxy` attribute or the layer property `scenery=true`
-  (the factor-1 `floor-decor`, `play-above` and `play-below`); it is read into a `SceneryLayer` (factors, `offsetx/y`, `opacity`, `driftx`, `wrapx`, cells
+  (the factor-1 `floor-decor`, `play-above`, `play-below` and, in `forest-logs-den` only, `play-half`, D297); it is read into a `SceneryLayer` (factors, `offsetx/y`, `opacity`, `driftx`, `wrapx`, cells
   resolved to regions) and never reaches `backgroundGrid` or collision. Several tilesets per map work (sheets and collections of images).
   `<imagelayer>` and `repeatx` stay unread: the layers are tile layers, as wide as their factor needs. `world/ParallaxRenderer` draws the
   scenery in `Level.render` before `renderBackground` and the room's foreground after `fairy.renderFront`; the HUD stays its own later pass
