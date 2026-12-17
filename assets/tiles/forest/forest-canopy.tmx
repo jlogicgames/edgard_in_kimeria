@@ -209,7 +209,6 @@
   <object id="76" type="Platform" x="208" y="240" width="32" height="16" name="Platform"/>
   <object id="78" type="Platform" x="368" y="176" width="32" height="16" name="Platform"/>
   <object id="5496" name="Platform" type="Platform" x="640" y="128" width="32" height="16"/>
-  <object id="2006" name="Platform" type="Platform" x="16" y="240" width="32" height="16"/>
   <object id="79" name="Wall" type="Wall" x="1168" y="0" width="16" height="304"/>
   <object id="81" x="0" y="304" width="1184" height="64"/>
   <object id="5497" name="Wall" x="992" y="0" width="64" height="40"/>

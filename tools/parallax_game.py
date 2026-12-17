@@ -124,7 +124,7 @@ def variant(r, c, count):
     return (x ^ x >> 16) % count
 
 
-def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset()):
+def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset(), aside=frozenset()):
     """The play rows with the room-edge seams gone (#236) and the blocks given faces (D114), every cell's emptiness
     unchanged (collision and `CollisionVisibilityTest` read it). A slab tile set into a floor (ground tops on both sides) becomes the
     floor's top. The lit walk edge is
@@ -136,7 +136,7 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
     top-right neighbour is air carries the inner corner; the faces take a variant from `variant`, and
     other body cells a soil body by `variant` among those unlike their left and upper neighbours. In the `edges` columns ({column: side of the room}) the faces and one-tile pillar cells above the floor (the first row whose inner neighbour is ground)
     become rock (#547): a variant by `variant` unlike the one above, facing the room, the last one a foot. The `bare` columns are
-    a cave's (`bare_cave`, last).
+    a cave's (`bare_cave`, last). The `aside` cells are drawn by a layer of play tiles beside the columns (`aside_cells`): ground for their neighbours, and they stay empty here.
     A tile already drawn stays where it is one of the variants its cell may take, the ground beyond the map's sides is open where the drawn
     edge tile shows an open side, and the `outside` columns (the rock beside a room narrower than the view) stay as they are."""
     edges = edges or {}
@@ -160,7 +160,7 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
     inside = own[0], own[-1]   # the room's first and last column
 
     def ground(r, c):   # past the map's sides and bottom, and in a stretch no room owns, the soil goes on; above its top is open air
-        if 0 <= r < height and 0 <= c < width and kinds[r][c] is not None:
+        if (r, c) in aside or 0 <= r < height and 0 <= c < width and kinds[r][c] is not None:
             return True
         if 0 <= r < height and not inside[0] <= c <= inside[1]:
             return drawn[r][inside[c > inside[1]]] not in (OPEN_LEFT if c < inside[0] else OPEN_RIGHT)
@@ -314,14 +314,21 @@ def solid_cells(text):
     return frozenset(cells)
 
 
-def silk_cells(text):
-    """(row, column) of every cell at a ledge's height that a spider's thread comes down through: the end tile of a ledge drawn past its solid. The
-    bright lip would hide the pale silk, its drop's warning, so a cave draws plain stone there (D296)."""
-    root = ET.fromstring(text)
-    return frozenset((int(thread['anchor_y'] // pm.TILE), int(thread['thread_x'] // pm.TILE))
-                     for group in root.findall('objectgroup') for o in group.findall('object') if o.get('type') == 'Spider' and o.find('polyline') is not None
-                     for thread in check_contrast.spider_route(root, float(o.get('x')) + float(group.get('offsetx', 0)), float(o.get('y')) + float(group.get('offsety', 0)),
-                                                               o.find('polyline').get('points'))['threads'])
+def aside_cells(text):
+    """(row, column) of every empty play cell that a layer of play tiles beside the columns reaches into: a `play-*` layer with an `offsetx`, which draws
+    blocks off the 16 px columns where they are (D297, D299). Its tiles are typed in the map; the installer only reads them."""
+    cells = set()
+    for layer in ET.fromstring(text).findall('layer'):
+        ox, oy = int(layer.get('offsetx', 0)), int(layer.get('offsety', 0))
+        if not layer.get('name').startswith('play-') or not ox:
+            continue
+        for r, row in enumerate(layer_rows(text, layer.get('name'))[1]):
+            for c, gid in enumerate(row):
+                x, y = c * pm.TILE + ox, r * pm.TILE + oy
+                if gid:
+                    cells.update((y // pm.TILE, at // pm.TILE) for at in (x, x + pm.TILE - 1))
+    drawn = background_rows(text)[1]
+    return frozenset((r, c) for r, c in cells if not drawn[r][c])
 
 
 def hanging_roots(text):
@@ -376,7 +383,7 @@ def play_layer(text, rows, below):
     for c, r in ceiling:
         rows[r][c] = 0
     cave = cave_rooms.columns(text)
-    rows = lay_roots(retile(rows, solid_cells(text) - (silk_cells(text) if cave else frozenset()), edge_columns(text), cave, outside_columns(text)), hanging_roots(text))
+    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave, outside_columns(text), aside_cells(text)), hanging_roots(text))
     lay_ceiling(rows, ceiling, drawn)
     bled = pm.play_bleed(rows, FOREST_FIRST_GID, below)    # the Background's buried bottom row and the deep soil rows below
     stone_floor(bled, cave, cave_rooms.floors(text), drawn + below)

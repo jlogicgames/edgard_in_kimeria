@@ -6,6 +6,7 @@ import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
+import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.objects.FallingBranch;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
@@ -113,8 +114,9 @@ class TrapCuesTest {
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
-    /** Runs the beat and gives the sounds it made. */
+    /** Runs the beat in a frame of its own and gives the sounds it made. */
     private List<String> act(Level level, Cue cue, Object trap) {
+        level.spawner.nextFrame();
         h.loudness.clear();
         level.fx.environment.clear();
         cue.beat.accept(trap);
@@ -187,6 +189,58 @@ class TrapCuesTest {
                 }
             }
         });
+    }
+
+    /** #1099: ten copies of one sound that start together are 20 dB louder than one. Every beat of every trap, but the chase's creep, which has its own volume and stands alone. */
+    @Test void trapsThatActInOneFrameAreHeardAsOneAndInTheNextFrameAgain() {
+        everyTrap((level, trap) -> {
+            for (Cue cue : cuesOf(trap)) {
+                if (cue.heard.startsWith("chase_creep")) continue;
+                String where = level.currentRoomName() + " " + trap.getClass().getSimpleName() + " " + cue.heard;
+                Rectangle box = extent(trap);
+                view.set(box.x + box.width / 2 - VIEW_W / 2, box.y + box.height / 2 - VIEW_H / 2, VIEW_W, VIEW_H);
+                assertEquals(List.of(cue.heard), act(level, cue, trap), where);
+                cue.beat.accept(trap);
+                assertEquals(List.of(cue.heard), h.loudness, where + ": a second one in the same frame");
+                assertEquals(List.of(cue.heard), act(level, cue, trap), where + ": in the next frame");
+            }
+        });
+    }
+
+    /** Every comb of the shipped cave, through the real clock: ten roots in step give one creak and one thrust a turn, each comb its own. */
+    @Test void aCombOfTenRootsGivesOneCreakAndOneThrust() {
+        view.set(0, 0, 5000, 368);
+        Level level = h.room("forest-4", "forest-combs", () -> view);
+        level.memory.room = level.roomLayout.decoyNamed("forest-combs-cave").sideRoom();
+        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
+        assertEquals("forest-combs-cave", level.currentRoomName());
+        List<LanceRoot> roots = level.objects.stream().filter(LanceRoot.class::isInstance).map(LanceRoot.class::cast).toList();
+        assertEquals(30, roots.size());
+        int[] begun = new int[2];
+        List<EmberFissure.Phase> before = new ArrayList<>(roots.stream().map(LanceRoot::currentPhase).toList());
+        h.sounds.clear();
+        for (int i = 0; i < 2 * 3.1f / HeadlessLevelHarness.STEP; i++) { // two turns of the roots' clock
+            level.update(HeadlessLevelHarness.STEP);
+            for (int r = 0; r < roots.size(); r++) {
+                EmberFissure.Phase now = roots.get(r).currentPhase();
+                if (now != before.set(r, now) && now != EmberFissure.Phase.CALM) begun[now == EmberFissure.Phase.WARNING ? 0 : 1]++;
+            }
+        }
+        assertEquals(60, begun[0], "warnings: ten roots, three combs, two turns");
+        assertEquals(60, begun[1], "thrusts");
+        assertEquals(6, h.sounds.stream().filter("root_creak"::equals).count(), h.sounds.toString());
+        assertEquals(6, h.sounds.stream().filter("root_thrust"::equals).count(), h.sounds.toString());
+    }
+
+    /** D93 stays: two roots out of step (0.6 s apart) are heard one by one. */
+    @Test void twoRootsOutOfStepAreHeardOneByOne() {
+        view.set(0, 0, 5000, 368);
+        Level level = h.room("forest-2", "forest-fissure", () -> view);
+        assertEquals(2, level.objects.stream().filter(LanceRoot.class::isInstance).count());
+        h.sounds.clear();
+        for (int i = 0; i < 3.5f / HeadlessLevelHarness.STEP; i++) level.update(HeadlessLevelHarness.STEP);
+        assertEquals(2, h.sounds.stream().filter("root_creak"::equals).count(), h.sounds.toString());
+        assertEquals(2, h.sounds.stream().filter("root_thrust"::equals).count(), h.sounds.toString());
     }
 
     @Test void aPuffballIsHeardAsFarAsItsCloudReaches() {

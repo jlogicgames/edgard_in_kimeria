@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
@@ -15,7 +16,8 @@ import java.util.List;
 
 /**
  * What a trap that acts is heard and seen doing, hit or miss (D93, #977); {@link Spawner} ties the traps' callbacks to it. A trap that runs on a clock or acts far
- * from the hero is {@link #heard} only on the screen; one his own step sets off right there always sounds ({@link #play}).
+ * from the hero is {@link #heard} only on the screen; one his own step sets off right there always sounds ({@link #play}). Traps that do the same in one frame, a comb of
+ * lance roots, are heard as one: copies of one sound that start together do not tell more, they only add up and are much louder than all else (#1099).
  */
 public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Listener, BrambleChase.Listener {
     private static final String STONE_IMPACT_SOUND = "stone_impact", BRANCH_IMPACT_SOUND = "branch_impact";
@@ -47,11 +49,16 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
     /** The bramble chase's sounds (#957, D252): the warning's rustle (and the assist's), its creep as it comes, the lash that takes the hero. */
     private static final String CHASE_RUSTLE_SOUND = "chase_rustle", CHASE_RUSTLE_LONG_SOUND = "chase_rustle_long", CHASE_CREEP_SOUND = "chase_creep", CHASE_LASH_SOUND = "chase_lash";
 
+    /** More different sounds than the traps of one room can start in one frame. */
+    private static final int SOUNDS_AT_ONCE = 16;
+
     private final GameContext game;
     private final RoomFx fx;
     /** The room's scenery vines, which sway when a stone lands near. */
     private final List<HangingVine> vines;
     private final Rectangle trunkScratch = new Rectangle();
+    /** What the traps have sounded in this frame. The names are constants, so it is asked by identity; it holds one entry per sound, so it does not grow. */
+    private final Array<String> sounded = new Array<>(false, SOUNDS_AT_ONCE);
 
     public TrapCues(GameContext game, RoomFx fx, List<HangingVine> vines) {
         this.game = game;
@@ -59,7 +66,15 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
         this.vines = vines;
     }
 
-    void play(String sound) { if (game.playSounds()) game.playSound(sound); }
+    /** The level's next frame begins: every sound may start again. */
+    void nextFrame() { sounded.clear(); }
+
+    /** Plays {@code sound}, but not a second time in one frame. */
+    void play(String sound) {
+        if (!game.playSounds() || sounded.contains(sound, true)) return;
+        sounded.add(sound);
+        game.playSound(sound);
+    }
 
     /** Plays {@code sound} only while {@code extent}, all that the trap's picture and its reach can cover, is in the camera's view (D93). */
     void heard(Rectangle extent, String sound) { if (fx.inCameraView(extent)) play(sound); }

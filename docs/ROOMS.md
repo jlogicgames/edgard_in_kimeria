@@ -200,6 +200,15 @@ Every open top but a cave's wears the grass: `python3 tools/parallax_game.py` la
 ([D295](DECISIONS.md#d295-grass-on-every-open-top-of-the-forest-1092-2026-12-17)); a cave's wears the lip of bare stone, by the same tool and test
 ([D296](DECISIONS.md#d296-one-bare-stone-in-every-cave-of-the-forest-2026-12-17)).
 
+### What is fixed to a side grows from the drawn side (D299)
+
+A block off the 16 px columns is drawn up to 15 px wider than it is. That is no harm until something hangs on its true side: a bramble, a branch, a
+bough, a hive, a ladder, a spider's wall or thread then stands inside the picture of the block. Put such a block on the columns, or type its edge tiles in a
+layer `play-aside-N` (`scenery` true, `offsetx` N, right under `Background`; in the open air with an empty first row) and empty their cells in `Background`:
+the installer reads the layer, counts it as ground for the tiles beside it and does not change it. No tree may stand behind it, because decor is drawn over the layer.
+`CollisionVisibilityTest.nothingFixedToASideStandsInTheDrawnGround` checks every room
+([D299](DECISIONS.md#d299-ninth-playtest-what-was-drawn-heard-and-left-over-1098-to-1101-2026-12-17)).
+
 ### Hint zones (#195, D33)
 
 An optional object layer `Hints` holds `Hint` rectangles (each inside one room). Properties:
@@ -1747,8 +1756,8 @@ Object positions are on the room card.
   The room asks for 4 required jumps and a chain of 2 beside the second swarm (D271, `RoomReplayTest.forestHollowRequiredRouteFitsTwentySecondsAndAsksForItsJumps`).
 - Foreground: `tools/parallax_game.py` (`forest-hollow` entries): fewer low pieces than the other rooms, and no clump or fern over
   either swarm's line, because they would cover it (rule B); the second clump stands at room offset 443 and the right fern at 884. The start corner takes a `near-fern` instead of the
-  canopy (a thrown stone, D113), the middle a sprig at x 464 with a `rise-fern` at x 1001 (the reeds at x 853 covered the tuft), and a `rise-fern` stands partly out of view at the
-  start (x -210, D153, #664).
+  canopy (a thrown stone, D113), the middle a sprig at x 464 with a `rise-fern` at x 1001 (the reeds at x 853 covered the tuft),
+  and a `rise-reeds` stands partly out of view at the start (x -42, D153; the planks of that corner left no room for it until D299).
 - Measured (`RoomReplayTest`, `ForestHollowTest`, `FirstMeetingPocketTest`, 2026-11-27, scripted hero, forest-2.tmx SHA-256
   `6c3ec8568e4b45046f134e128b27ce8d4d78555fd8132e04c0e61f87515fbe74`): the mastered route 10.08 s (three identical attempts, 3.36 s per beat), 6.43 to 13.35 s over start delays of 5 frames
   at a time through 12 s, with and without the assist, 6.43 s on a collection return. Evidence limit: a scripted hero, no novice
