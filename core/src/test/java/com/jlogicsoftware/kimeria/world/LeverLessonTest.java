@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * map. Times are author (mastered) measurements, not novice playtests. Recipe: docs/ROOMS.md.
  */
 class LeverLessonTest {
+    private static final String ROOM = "forest-0-lever";
     private static final float STEP = 1f / 60f;
     /** The lever room's two-piece ledge (D127). */
     private static final float LEDGE_TOP = 144;
@@ -361,5 +362,32 @@ class LeverLessonTest {
         float seconds = frames * STEP;
         System.out.printf(java.util.Locale.ROOT, "forest-0-lever mastered route (walk, operate lever, exit): %.2f s%n", seconds);
         assertTrue(seconds < 30, "Author check, not a novice playtest (#129-#131): " + seconds);
+    }
+
+    @Test void theMapIsAShortRoomWithItsCorridorStepAndLedge() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(656, room.width(), "A short lesson room");
+        assertEquals(6, room.collisions().size(), "is a corridor plus the lift's step and two ledge pieces (D127)");
+        assertEquals(304, room.exit().y + room.exit().height, "Exit stands on the floor line");
+    }
+
+    @Test void theMapAuthorsOneLeverAndOneStoppedLift() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertEquals(1, room.ofType("Trigger").size(), "exactly one lever");
+        var lifts = room.ofType("Escalator");
+        assertEquals(1, lifts.size(), "exactly one linked object: the lift the lever starts and stops (D127)");
+        assertFalse(lifts.get(0).propBool("running", true), "The lift starts at rest");
+        assertTrue(room.ofType("Actionable").isEmpty(), "no torch or wall in the lever room");
+        assertTrue(lifts.get(0).y + lifts.get(0).height <= 256, "the lift's deck never reaches the hero's head, so it cannot bar the floor (D26)");
+        assertTrue(lifts.get(0).y - lifts.get(0).propFloat("offNeg", 0) * 32 >= 0, "and its travel stays inside the room");
+        assertTrue(room.ofType("Ladder").isEmpty(), "Room 0 has no ladder");
+    }
+
+    /** Hints must be readable BEFORE the hero reaches the object they explain (#209). */
+    @Test void theMapsHintsStartWellBeforeTheLeverAndButtAgainstEachOther() {
+        TutorialRoom room = new TutorialRoom(assets, ROOM);
+        assertTrue(room.objectX("Lever [41") - room.hintStart("forest-0-lever-torch") >= 100, "lever message leads the lever");
+        room.assertButts("forest-0-walk", "forest-0-lever-torch");
+        room.assertButts("forest-0-lever-torch", "forest-0-lever-exit");
     }
 }

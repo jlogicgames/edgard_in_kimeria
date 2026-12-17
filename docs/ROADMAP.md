@@ -109,6 +109,7 @@ six short lesson rooms without monsters, hints always on, one new element per ro
 with no hints. Hints are authored in the map ([D33](DECISIONS.md#d33-the-forest-0-tutorial-level-and-map-authored-hints)).
 Rooms in order, each a separate ticket: lever (#186), ladder/bridge (#196), wall (#197), moving
 platform (#198), thrown stone (#199), existing traps (#200).
+The room sizes and route times in the "is built" notes below are those of each first build. As of 2026-12-17 (maps and room tests; width, mastered route): lever 656 px, 3.9 s; ladder 1024 px, 8.4 s; wall 944 px, 6.3 s; platform 960 px, 11.6 s; stone 848 px, 7.3 s; traps 800 px, 5.4 s.
 **Lever room (#186) is built** (`forest-0-lever`, room shortened to 576 px by #206/#209, mastered route about 4.3 s, headless author check, then the author's desktop and web play-through of 2026-11-05; the first
 external playtest is [PLAYTEST_1.md](PLAYTEST_1.md)) and is the sample the other lessons copy: see the
 [tutorial lesson room recipe](ROOMS.md#tutorial-lesson-room-recipe-186) and [D34](DECISIONS.md#d34-the-tutorial-lever-lesson-rule).
