@@ -1725,6 +1725,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Not verified:** whether a "develop" really changes the answer and whether each element is first met alone (the gate
   cannot judge it; review does); first-learning times (none measured, #135); how the follow-up splits will feel.
 
+- **Update ([#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), 2026-12-17, [D300](#d300-the-caves-of-the-forest-hold-more-bats-swarms-and-stones-1103-1104-2026-12-17-amends-d72-d205-d260-d277)):** an element a side room shows first (the guard cave's mosquito swarm) counts as met in later side rooms only; the linear room that shows it next still introduces it, with its pocket.
+
 ## D73. Falling stone impact feedback (#347, 2026-11-16)
 
 - **Status:** Accepted by the author, 2026-11-16 (frames and sound reviewed). Closes playtest finding F17.
@@ -7298,6 +7300,7 @@ points above are met where the text does not say, and what was added:
 - **Update (2026-12-07, [#890](https://github.com/jlogicgames/edgard_in_kimeria/issues/890)): the two long rooms are denser.** The author played the build, found `forest-copse` and `forest-fork` thin and asked for almost twice as much from known monsters and traps: the copse took a falling stone, a snail, a wolf, a spider and a leg-hold, the fork a bat, a leg-hold, a clocked column and a RedMob. The route figures above (the copse's six beats and 17.23 s; the fork's 13.42 s, six beats and 11.42 s retry) are history: the copse is 17.25 s for eleven beats (1.57 s each), the fork 15.28 s for ten (1.53 s each, close to D105's 1.5 s floor) with a worst retry of 13.28 s. The side rooms are untouched. Figures and placements: the cards.
 - **Tracked in:** #854 (mechanism), #855 and #856 (rooms), #853 (umbrella).
 
+- **Update ([#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), 2026-12-17, [D300](#d300-the-caves-of-the-forest-hold-more-bats-swarms-and-stones-1103-1104-2026-12-17-amends-d72-d205-d260-d277)):** a cave may show an element before the levels do, because it is optional; its card names the element under `Introduces`.
 
 ## D206. A room's exit can be shut until a lever opens it ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852), 2026-12-06, amends D123, D72, D105)
 
@@ -7959,6 +7962,8 @@ points above are met where the text does not say, and what was added:
 - **How to apply:** build to the aim, measure on four seeds, and stop once every seed lies within ±3 points; the card states the aim, the measured range and the band. A
   cave's test pins the band it measured (for example 45 to 55 % for an aim of 50), never wider than ±3 points around the measured range without a decision.
 
+- **Update ([#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), 2026-12-17, [D300](#d300-the-caves-of-the-forest-hold-more-bats-swarms-and-stones-1103-1104-2026-12-17-amends-d72-d205-d260-d277)):** the guard cave's aim is 65 % (a working setting, was 75 %); its test keeps the 5 points either way around the new aim.
+
 ## D278. A coin on a hell den's second screen is earned by mastering the den ([#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000), [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), 2026-12-12, amends D227's "hard, not frame-exact", details D205, D277)
 
 - **Rule (the author, 2026-12-12):** a coin in a hell den is earned by mastering the den. On the second screen of a grown den (`forest-copse-den`, 1280 px) a coin's way may ride the den's own learned escape, so it is as hard to carry out as the escape is to repeat; it need not forgive a hand that shakes by 2 frames as the coins of the one-screen dens do (`DenCoinsTest`, floors of 50 % and 5 %).
@@ -8221,3 +8226,27 @@ points above are met where the text does not say, and what was added:
 - **A test's script, not its limit:** `ForestCanopyTest` held its walker at the entrance, but let him jump on the spot while held; he was caught by the plank. He now stands still until he is let go. Every number in the test is the same (the vine's cheapest death 5.00 s at 37 frames held).
 - **Gates:** `CollisionVisibilityTest.nothingFixedToASideStandsInTheDrawnGround` named five things on the old maps (two silk threads, two brambles of the den, one of `forest-pale`); `RoomFillTest` enters every room again with its monsters dead and compares; `TrapCuesTest` plays a comb of ten and two roots out of step. Each was seen to fail on the old state.
 - **Play:** no solid, object or time moved but the three planks. Of the 9,720 recorded runs 15 differ, all of them armed runs at random in the two rooms that lost planks. The blind runner's passes are the same (3 and 0 of 100).
+
+## D300. The caves of the Forest hold more bats, swarms and stones ([#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104), 2026-12-17, amends D72, D205, D260, D277)
+
+- **Decision (the author):** every cave gets more flyers, from five bats and five swarms in the first to nineteen of each in the last, and more falling stones. Only these counts are the author's.
+- **Working settings, to be confirmed after the author has played:** soft caves may become harder while a hell den keeps its aim; the guard cave's 65 %; the curve of the soft caves below. They were set while the caves were filled, not by the author.
+- **Half threatens, half fills the air.** Half of a cave's bats and half of its swarms threaten the hero on the learned way and ask for something (a wait, a jump); of an odd number the odd one threatens. The other half never comes where his head can be: not from the floor, nor from any ledge, rock step or platform he can get to, with a full jump up or a running jump off its ends, nor on the ways that fetch the page or the coin. The first placement kept clear of the learned way only, and a jump on the burrow's page ledge met a harmless flyer. A bounce off a monster throws him higher and is not counted. They differ in height, range and start, and some fly close together.
+- **Built first:** `forest-1-guard-cave` (5 bats, 5 swarms, 2 stones), `forest-burrow-cave` (7, 7, 6) and `forest-verge-den` (8, 8, 6).
+- **The share of imprecise tries that get out**, four seeds of 2000 (the guard cave 6000 and three of 2000):
+
+  | Cave | Before | After | Aim |
+  | --- | --- | --- | --- |
+  | `forest-1-guard-cave` | 75.4 to 78.0 % | 65.4 to 65.8 % | 65 % (was 75 %) |
+  | `forest-burrow-cave` | 87.7 to 89.2 % (the card said 48.4 to 50.6 %) | 49.0 to 53.0 % | 50 %, unchanged |
+  | `forest-verge-den` | 13.2 to 15.2 % | 12.6 to 15.4 % | 15 %, unchanged |
+
+- **The burrow's old figure was wrong.** Of the old tries 37 % ended with the script standing against the rock step for ever, because it had taken off too late to reach its take-off point before the rock stopped it. A player jumps there, so `CaveHero.jumpAgainst` does too. The other routes do not use it.
+- **One clock per cave.** The threatening flyers of a cave share one round, or half of it (232 frames beside the platform and in the burrow, 346 in the den), so every wait is a look at one or two of them and no start of the cave is worse than another. Two rounds that do not divide each other would make waits of up to 5 s.
+- **The curve (a working setting):** soft caves fall from about 65 % in `forest-1` to about 25 % in `forest-4`; each cave's aim is set on its card when it is filled.
+- **D72 and D205:** the guard cave now shows a mosquito swarm before `forest-hollow` introduces it. A cave is optional, so it cannot teach for the levels: its card names the element under `Introduces`, later caves may repeat it, and the linear room introduces it as if nobody had seen it. `RoomCardsTest` holds this; no limit of D105 changes.
+- **D260:** in the guard cave the sword still answers the two bats over the pit; the leap off the platform stays, because no blade stops the swarm behind it (D151).
+- **Cost:** nineteen bats and nineteen swarms in the widest cave allocate 0.0 B a frame; update and render take 7 to 18 microseconds a frame more on the desktop (`AllocationBudgetTest.theLargestCavesFlyersAtOnce`). The test runs headless: the graphics card's work and the browser are not in that number.
+- **Ranges on exact sixteenths:** a swarm whose lowest point lies on the floor must have its start and range written in numbers that are exact in binary (270.5, not 270.6): with 270.6 the browser's arithmetic put it a hair into the floor and the level did not load there (`BrowserArithmeticTest`).
+- **The rock and the mushrooms stay.** No flyer near a side wall is so high and so close to it that the rock under the ceiling there has to go (`cave_rooms.reach`). The mushrooms of a cave's floor keep no distance from a swarm's start spot, as D209 says of every monster: `CAVE_UNREAD` in `tools/floor_decor.py` had left the swarm out. `forest-thicket-cave`, which already had swarms, gets its floor scenery laid out again by it, six pieces more than before; nothing of its play changes.
+- **Gates:** `CaveFlyersTest` (the numbers; which flyers threaten, read off the learned run and pinned by object id; the rest against the reach of his jumps over the whole cave, `CaveReach`), the three caves' tests. The burrow's and the den's bands are as they were; the guard cave's keeps its 5 points either way around the new aim.

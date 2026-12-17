@@ -22,7 +22,7 @@ TILE = 16
 CLEAR = 16            # px between a piece and a gameplay object
 FAMILY_CLEAR = 64     # px between a piece and a trap of the family it could be taken for
 CAVE_CLEAR = 8        # CLEAR inside a cave (the author, 2026-12-07: more mushrooms)
-CAVE_UNREAD = frozenset(('Wall', 'RoomStart', 'Beetle', 'FlyingBeetle', 'Bat', 'Spider'))   # no clearance from these in a cave
+CAVE_UNREAD = frozenset(('Wall', 'RoomStart', 'Beetle', 'FlyingBeetle', 'Bat', 'MosquitoSwarm', 'Spider'))   # no clearance from these in a cave
 NEAR_FLOOR = 48       # px over a floor within which an object's lower edge makes it part of that floor
 # (piece, empty columns after it): typed so that mushrooms and sticks take turns unevenly and no twin stands beside itself
 PATTERN = (('shroom-cluster', 1), ('twig-low', 0), ('shroom-toad', 0), ('twig-curl-m', 1), ('shroom-pair', 0), ('twig-snag', 1),
