@@ -14,17 +14,14 @@ import com.jlogicsoftware.kimeria.world.Level;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
-import com.jlogicsoftware.kimeria.tiled.TiledMapData;
-import com.jlogicsoftware.kimeria.tiled.TiledObject;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -34,9 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link Sword}, and pins its numbers; the hero's machinery is here and nowhere else. World Y grows downward: {@link #feet} is the
  * lower edge.
  *
- * <p>Covered: the seven copies of the route tests of forest-3 (five classes), forest-2 (the new rooms) and forest-4 ({@code
- * Forest4RoomsTest}), whose differences are the named hooks: {@link #watching} and {@link #settlesAfterExit} (the jump counter of
- * D271; {@code watching} must be cleared for each run, {@link #jumpsAndChain} does), {@link #deathNote} (what a failure message adds) and {@link #firstStart} (a check on the first start).
+ * <p>The levels' differences are named: {@link JumpRules} (how D271's jumps are counted), {@link #settlesAfterExit},
+ * {@link #deathNote} (what a failure message adds) and {@link #firstStart} (a check on the first start). What only one level's
+ * rooms use stands in that level's base class ({@code Forest3RouteHero}, {@code Forest4RouteHero}).
  *
  * <p>{@code Forest1PitRoomsTest} and {@code Forest2KnotRoomsTest} have a second rule, {@link #everyStartWaiting}: {@link #WAIT_STARTS} starts,
  * runs of {@link #WAIT_RUN_FRAMES}, the slowest start counted with the wait for the next good one, and the knot of the room.
@@ -54,6 +51,11 @@ public abstract class RouteHero {
 
     protected final HeadlessLevelHarness h = new HeadlessLevelHarness();
     private final String levelName;
+    /** How this level's route tests read D271. */
+    private final JumpRules jumpRules;
+    private int wantJumps = -1, wantChain = -1;
+    /** The required jumps and the longest chain of the first start of the last {@link #everyStart} that asked for them. */
+    protected int[] lastFacts = {0, 0};
 
     private final int runFrames;
     /** The body's left edge past which a room's knot lies behind the hero, and the frame the last {@link #run} passed it (0: never). */
@@ -64,7 +66,7 @@ public abstract class RouteHero {
     protected RouteHero(String levelName) { this(levelName, RUN_FRAMES); }
 
     /** @param runFrames the frames after which {@link #run} gives a hero up. */
-    protected RouteHero(String levelName, int runFrames) { this.levelName = levelName; this.runFrames = runFrames; }
+    protected RouteHero(String levelName, int runFrames) { this.levelName = levelName; this.runFrames = runFrames; jumpRules = JumpRules.of(levelName); }
 
     @BeforeEach protected void setUp() { h.setUp(); }
     @AfterEach protected void tearDown() { h.restoreGlobals(); }
@@ -85,8 +87,15 @@ public abstract class RouteHero {
     /** What a failure message adds when the hero dies in {@link #run}: the state of the monsters, for a route that is being tuned. */
     protected String deathNote(Level level) { return ""; }
 
-    /** Called by {@link #everyStart} after the run of start 0, for a check on that start ({@code frames} is -1 for a failure). */
-    protected void firstStart(String room, Level level, int frames) { }
+    /** Called by {@link #everyStart} after the run of start 0 ({@code frames} is -1 for a failure): it checks the jumps asked for. */
+    protected void firstStart(String room, Level level, int frames) {
+        if (wantJumps >= 0) {
+            lastFacts = jumpRules.count(level, watching);
+            assertJumps(room, lastFacts, wantJumps, wantChain);
+            watching = null;
+            wantJumps = wantChain = -1;
+        }
+    }
 
     protected final void setLonger(boolean longer) {
         try {
@@ -294,25 +303,50 @@ public abstract class RouteHero {
         return best * STEP;
     }
 
-    private static final Set<String> FLOOR_TRAPS = Set.of("ThornRoot", "ThornTuft", "LegHold", "LanceRoot", "Puffball", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus");
-    private static final Set<String> THREATS = Set.of("Magpie", "Snail", "Wolf", "Spider", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Hedgehog", "RedMob", "YellowMob", "FallingStone", "HangingHive", "Bramble", "RollingTrunk");
-
-    /** The required jumps and the longest chain of the mastered route of {@code room}, from the first frame (D271): {jumps, chain}. Reads the level's own map. */
+    /** The required jumps and the longest chain of the mastered route of {@code room}, from the first frame (D271): {jumps, chain}. */
     protected final int[] jumpsAndChain(String room, Function<Level, Hero> hero) {
         Level level = h.room(levelName, room);
-        TiledMapData map = level.map();
         level.rangedStock.restore(0);
-        Rectangle bounds = level.ground.bounds();
-        List<Rectangle> solids = new ArrayList<>();
-        for (TiledObject c : map.layer("Collisions")) if (!"Wall".equals(c.type) && c.x + c.width > bounds.x && c.x < bounds.x + bounds.width) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
-        List<Rectangle> traps = RouteJumps.boxes(map.layer("SpawnPoints"), FLOOR_TRAPS, bounds.x, bounds.x + bounds.width);
-        List<Rectangle> threats = RouteJumps.boxes(map.layer("SpawnPoints"), THREATS, bounds.x, bounds.x + bounds.width);
-        watching = new RouteJumps();
+        RouteJumps counted = watching = new RouteJumps();
         int frames = run(level, 0, hero);
-        RouteJumps counted = watching;
         watching = null;
         assertTrue(frames > 0, room + ": the mastered route passes: " + ended);
-        return new int[]{counted.required(solids, traps), JumpChains.longest(counted.jumps(), solids, traps, threats)};
+        return jumpRules.count(level, counted);
+    }
+
+    /** As {@link #everyStart}, and the first start's jumps (D271): {@code jumps} required ones, the longest chain {@code chain}; -1 leaves them unchecked. */
+    protected final float everyStart(String room, Function<Level, Hero> hero, boolean longer, float slowest, int jumps, int chain) {
+        watching = new RouteJumps(); wantJumps = jumps; wantChain = chain;
+        return everyStart(room, hero, longer, slowest);
+    }
+
+    /** The seconds of the mastered route from start 0 in {@code longer}'s setting, with its jumps and chain (D271); -1 leaves them unchecked. */
+    protected final float startZero(String room, Function<Level, Hero> hero, boolean longer, int jumps, int chain) {
+        setLonger(longer);
+        Level level = h.room(levelName, room);
+        level.rangedStock.restore(0);
+        RouteJumps counted = watching = new RouteJumps();
+        int frames = run(level, 0, hero);
+        watching = null;
+        setLonger(false);
+        assertTrue(frames > 0, room + ": the mastered route passes from start 0, longer=" + longer + ": " + ended);
+        if (jumps >= 0) assertJumps(room, jumpRules.count(level, counted), jumps, chain);
+        System.out.printf(Locale.ROOT, "START0 %s %s %s %.2f%n", getClass().getSimpleName(), room, longer, frames * STEP);
+        return frames * STEP;
+    }
+
+    private static void assertJumps(String room, int[] counted, int jumps, int chain) {
+        assertEquals(jumps, counted[0], room + ": jumps");
+        assertEquals(chain, counted[1], room + ": chain");
+    }
+
+    /** The entrance of each of {@code rooms} is safe: a hero who stands at its start for 25 s is never hurt. */
+    protected final void entrancesAreSafe(String... rooms) {
+        for (String room : rooms) {
+            Level level = h.room(levelName, room);
+            level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
+            for (int f = 0; f < 60 * 25; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); assertFalse(dead(level), room + ": the hero standing at the entrance is hurt at frame " + f); }
+        }
     }
 
     /** How many of {@link #SAMPLE} starts, every fourth of {@link #STARTS}, a hero who answers wrongly still passes. */

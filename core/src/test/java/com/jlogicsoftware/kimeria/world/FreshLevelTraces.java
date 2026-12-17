@@ -20,7 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 abstract class FreshLevelTraces {
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private final RoomTraces traces = new RoomTraces(harness);
-    private final String level;
+    /** The level this class sweeps; {@link RoomTracesTest} reads it. */
+    final String level;
 
     FreshLevelTraces(String level) { this.level = level; }
 

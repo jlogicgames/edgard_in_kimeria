@@ -22,13 +22,11 @@ import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
-import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.JumpChains;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -45,18 +43,13 @@ import static org.junit.jupiter.api.Assertions.*;
  * longer-warnings assist. The wrong answers die, from every fourth of those starts ({@link #SAMPLE}). Scripted measurements, not
  * playtests. World Y grows downward: the floor top is y 304.
  */
-class Forest3WolfRoomsTest extends RouteHero {
+class Forest3WolfRoomsTest extends Forest3RouteHero {
     private static final float GLADE_X = RoomEdge.x("forest-3", "forest-glade");
-    Forest3WolfRoomsTest() { super("forest-3"); }
-
-
 
     // -- the two wolf rooms --
 
     /** Of {@link #SAMPLE} starts, how many let a hero run past the glade's live wolf (the ridge's: {@link #RIDGE_PAST_THE_WOLF}). */
     private static final int GLADE_PAST_THE_WOLF = 81, RIDGE_PAST_THE_WOLF = 110;
-
-    private Hero walker(WolfPerchRoute route) { return (l, me) -> route.drive(l, h.held, h.pressed); }
 
     @Sweep
     @Test void gladeIsPassedFromEveryStart() {
@@ -108,11 +101,5 @@ class Forest3WolfRoomsTest extends RouteHero {
     }
 
     /** The entrance of each room is safe: a hero who stands at the start for 25 s is never hurt. */
-    @Test void theEntrancesAreSafe() {
-        for (String room : new String[]{"forest-glade", "forest-ridge"}) {
-            Level level = h.room("forest-3", room);
-            level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-            for (int f = 0; f < 60 * 25; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); assertFalse(dead(level), room + ": the hero standing at the entrance is hurt at frame " + f); }
-        }
-    }
+    @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-glade", "forest-ridge"); }
 }

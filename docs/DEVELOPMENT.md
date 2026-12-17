@@ -683,7 +683,8 @@ as an artifact, pass or fail (the XML holds the class times for the table below)
 - **The guard**: `validateTestShards` (part of `:core:check`, run by the gates job) compiles the tests and then asks Gradle's own include
   patterns, for every N from 1 to 8, which shard each compiled test class file (nested classes too) falls in: it fails if one is in no shard or
   in two, if the compiled classes differ from the `*Test.java` sources, or if a file that does not end in `Test.java` holds test methods. It
-  warns about table rows for classes that no longer exist.
+  warns about rows of `core/test-times.txt` for classes that no longer exist, and about rows of `core/sweep-shards.txt` for classes that hold
+  no `@Sweep` method any more.
 - **Run one shard locally**: `./gradlew :core:test -PtestShard=2/4 -x :core:allocationTest` (add `-PtestForks=2` to mimic a CI runner).
   `./gradlew :core:validateTestShards` runs the guard alone.
 - **Refresh the table** when tests have moved or a new class takes more than a few seconds: run the suite on a quiet machine (or download the
@@ -697,7 +698,9 @@ as an artifact, pass or fail (the XML holds the class times for the table below)
   (`test-times.txt` by the tool above, `sweep-shards.txt` by hand: simple class name and the seconds of its `:core:sweepTest` XML report).
   Three things hold for a split class: its file name ends in `Test.java`; a `@Sweep` method is written in that file itself, not inherited from a
   base class (the nightly slices take the files that say `@Sweep`); and the literal of a card's `Beat time` is asserted in the class the card names
-  (`RoomCardsTest` reads that file). Shared steps of the scripted hero are in `testsupport/RouteHero`.
+  (`RoomCardsTest` reads that file). Shared steps of the scripted hero are in `testsupport/RouteHero` (with `Watch` and `JumpRules`, the one counter of D271's jumps for those
+  routes, whose per-level options keep each card's numbers); what more than one room of a level uses is in `world/Forest3RouteHero` and
+  `world/Forest4RouteHero`.
 - **What is and is not checked**: the Python `assign` in `tools/test_times.py` repeats the Kotlin deal for `--simulate` only; nothing compares the
   two, so `--simulate` can differ from the real deal.
 - **Choosing N and the wall clock**: a shard cannot finish before its longest class. With the sweeps out of `:core:test` (D285) the

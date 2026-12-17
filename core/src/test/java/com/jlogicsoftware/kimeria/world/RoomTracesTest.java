@@ -175,12 +175,15 @@ class RoomTracesTest {
         }
     }
 
-    /** The sweep over every run on a fresh level is one class per level ({@link FreshLevelTraces}: a nightly slice takes whole classes), so no level may lack its own. */
+    /** The sweep over every run on a fresh level is one class per level ({@link FreshLevelTraces}: a nightly slice takes whole classes), so no level may lack its own, and each must run the level it is named for. */
     @Test void everyLevelHasItsSweepOnFreshLevels() throws ReflectiveOperationException {
         for (String level : KimeriaGame.levelNames()) {
             String name = getClass().getPackageName() + "." + Character.toUpperCase(level.charAt(0)) + level.substring(1).replace("-", "") + "FreshTracesTest";
             Class<?> sweep = Class.forName(name);
             assertTrue(FreshLevelTraces.class.isAssignableFrom(sweep), name);
+            var constructor = sweep.getDeclaredConstructor();
+            constructor.setAccessible(true);
+            assertEquals(level, ((FreshLevelTraces) constructor.newInstance()).level, name + " sweeps another level");
             assertTrue(sweep.getDeclaredMethod("everyRunOnAFreshLevelEqualsTheRecord").isAnnotationPresent(Sweep.class), name + " holds no sweep");
         }
     }

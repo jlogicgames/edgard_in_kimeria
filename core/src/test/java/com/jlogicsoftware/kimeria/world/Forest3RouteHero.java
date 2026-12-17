@@ -1,0 +1,140 @@
+package com.jlogicsoftware.kimeria.world;
+
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
+import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
+import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
+import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.RouteHero;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** What more than one room of forest-3 takes besides {@link RouteHero}: the magpie's shadow, the hedgehog's strike, the wolf rooms' walker, the run
+ * back from a rolling trunk. */
+abstract class Forest3RouteHero extends RouteHero {
+    Forest3RouteHero() { super("forest-3"); }
+
+    /** What a hero who watches a magpie sees: how long each shadow has lain on the floor, and whether it lies in his way. */
+    protected static final class Cones {
+        protected static final int REACT = 10;
+        protected final List<Magpie> magpies = new ArrayList<>();
+        protected int shown;
+        Cones(Level level) { for (var o : level.objects) if (o instanceof Magpie m) magpies.add(m); }
+        /** Called once a frame. */
+        void look() { boolean on = false; for (Magpie m : magpies) on |= m.shadowOn(); shown = on ? shown + 1 : 0; }
+        /** A shadow he has had time to see lies ahead of him, or on him: he stands. */
+        boolean ahead(Level l) {
+            if (shown < REACT) return false;
+            Rectangle me = l.player.hitboxBounds();
+            for (Magpie m : magpies) if (m.shadowOn() && m.spotX() > me.x - 12 && m.spotX() < right(me) + 160) return true;
+            return false;
+        }
+        boolean shadow() { return shown > 0; }
+        /** Seconds until any of them can throw again. */
+        float calm() { float c = 9; for (Magpie m : magpies) c = Math.min(c, m.reloadLeft()); return c; }
+    }
+
+    /** Walks to {@code stand} (right edge), waits there until the hedgehog has just unrolled and {@code ready} says yes, goes up to it and strikes it; done when it lies. */
+    protected Step strike(Hedgehog h2, float stand, Predicate<Level> ready) {
+        boolean[] go = {false, false};
+        return (l, me) -> {
+            if (h2.isDefeated()) return true;
+            float gap = h2.hitboxBounds().x - right(me);
+            if (right(me) < stand) { walk(true); return false; }
+            if (!go[0]) { go[0] = (h2.state() == Hedgehog.State.UNROLL || h2.state() == Hedgehog.State.SNIFF) && ready.test(l); return false; }
+            if (gap > 14) { walk(true); return false; }
+            if (!go[1]) { h.pressed.add(Input.Keys.K); go[1] = true; }
+            return false;
+        };
+    }
+
+    /** The trunk a hero does not hide from, 0 or 1 (-1: none): he runs back past its hollow instead, and stands with his left edge at {@link #perch}. */
+    protected int fled = -1;
+
+    protected float perch;
+
+    /** His cover from the room's trunk {@code number}: {@code hide}, or the run back past the hollow when {@link #fled} says so. */
+    protected Step cover(int number, RollingTrunk trunk, boolean hides, Step hide) { return number == fled ? runBack(trunk) : hides ? hide : (l, me) -> true; }
+
+    /** Runs left to {@link #perch}, jumping every hollow and every thorn root on the way, and stands there. */
+    protected Step runBack(RollingTrunk trunk) {
+        return (l, me) -> {
+            if (me.x <= perch) return false;
+            for (float[] hollow : trunk.course().hollows) if (me.x <= hollow[1] + 28 && me.x > hollow[0] - 4 && l.player.isOnGround()) jump();
+            for (ThornTrap root : all(l, ThornTrap.class)) if (me.x > root.getX() && me.x < root.getX() + 60 && l.player.isOnGround()) jump();
+            walk(false);
+            return false;
+        };
+    }
+
+    /** A hero who runs back past the hollow and stands on any place he can reach behind it is alive when the trunk breaks, from none of the starts. */
+    protected void theRunBackFails(String room, int number, Function<Level, Hero> hero, float... perches) {
+        Level level = h.room("forest-3", room);
+        float roomX = level.ground.bounds().x;
+        fled = number;
+        for (float at : perches) {
+            perch = roomX + at;
+            int alive = 0;
+            byTrunk = 0;
+            String first = "";
+            for (int d = 0; d < STARTS; d++) if (!rolledOver(level, d, hero, number)) { if (alive++ < 3) first += "\n  start " + d + ": " + ended; }
+            System.out.println("NEW " + room + " trunk " + number + " run back to " + at + ": alive " + alive + ", by the trunk " + byTrunk + ", last " + ended + first);
+            assertEquals(0, alive, room + ": the run back from trunk " + number + " to x " + at + first);
+        }
+        fled = -1;
+    }
+
+    /** How many of the last runs of {@link #theRunBackFails} the trunk itself ended. */
+    protected int byTrunk;
+
+    /** True when the trunk of this number kills the hero; false when he outlives it, or dies before it rolls. */
+    protected boolean rolledOver(Level level, int delay, Function<Level, Hero> hero, int number) {
+        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
+        h.held.clear(); h.pressed.clear();
+        for (int f = 0; f < delay; f++) level.update(STEP);
+        Hero script = hero.apply(level);
+        RollingTrunk trunk = all(level, RollingTrunk.class).get(number);
+        for (int f = 1; f <= RUN_FRAMES; f++) {
+            h.held.clear(); h.pressed.clear();
+            script.act(level, level.player.hitboxBounds());
+            level.update(STEP);
+            Rectangle me = level.player.hitboxBounds();
+            boolean hit = trunk.phase() == RollingTrunk.Phase.ROLLING && trunk.lethalTo(me);
+            if (hit && dead(level)) byTrunk++;
+            ended = String.format(Locale.ROOT, "%s right %.0f feet %.0f frame %d trunk %s", dead(level) ? "dead" : "alive", right(me) - level.ground.bounds().x, feet(me), f, trunk.phase());
+            if (dead(level)) return trunk.phase() == RollingTrunk.Phase.ROLLING;
+            if (trunk.phase() == RollingTrunk.Phase.BROKEN) return false;
+        }
+        return false;
+    }
+
+    /** The bank or bump behind a hollow is a wall from below: a hero who jumps at it from its foot for 10 s never stands on it. */
+    protected void neverClimbed(String room, float wall) {
+        Level level = h.room("forest-3", room);
+        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
+        Rectangle me = level.player.hitboxBounds();
+        float edge = level.ground.bounds().x + wall;
+        level.player.position.x += edge + 1 - me.x;
+        level.player.position.y += 304 - feet(me);
+        for (int f = 0; f < 600; f++) {
+            h.held.clear(); h.pressed.clear();
+            walk(false);
+            if (f % 2 == 0) jump();
+            level.update(STEP);
+            me = level.player.hitboxBounds();
+            assertFalse(dead(level), room + ": at the foot of " + wall);
+            assertTrue(me.x >= edge - 1, room + ": he gets on to the bank at " + wall + " in frame " + f);
+        }
+    }
+
+    protected Hero walker(WolfPerchRoute route) { return (l, me) -> route.drive(l, h.held, h.pressed); }
+}

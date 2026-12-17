@@ -13,14 +13,12 @@ import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
-import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.RouteHero;
-import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
+import com.jlogicsoftware.kimeria.testsupport.Watch;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.Test;
 
-import java.util.function.Function;
 import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,85 +32,48 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest2NewRoomsTest extends RouteHero {
     Forest2NewRoomsTest() { super("forest-2"); settlesAfterExit = true; }
 
-    /**
-     * D271: {required jumps, longest chain} of the run, by the definitions of {@code RouteJumps}: floor traps are the hero's
-     * ground hazards, threats every monster and falling hazard of the room's map (a chain needs one within 96 px).
-     */
-    private int[] jumpCounts(Level level, RouteJumps meter) {
-        java.util.List<Rectangle> solids = new java.util.ArrayList<>(), traps = new java.util.ArrayList<>(), threats = new java.util.ArrayList<>();
-        java.util.Set<String> trapTypes = java.util.Set.of("LegHold", "ThornRoot", "ThornTuft", "LanceRoot", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus", "Puffball", "Snare");
-        java.util.Set<String> threatTypes = java.util.Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie");
-        for (var o : level.map().layer("Collisions")) if (!"Wall".equals(o.type)) solids.add(new Rectangle(o.x, o.y, o.width, o.height));
-        for (var o : level.map().layer("SpawnPoints")) {
-            if (trapTypes.contains(o.type)) traps.add(new Rectangle(o.x, o.y, o.width, o.height));
-            if (threatTypes.contains(o.type)) threats.add(new Rectangle(o.x, o.y, o.width, o.height));
-        }
-        return new int[]{meter.required(solids, traps), meter.longestChain(solids, traps, threats)};
-    }
-
-    /** One mastered run from the entrance of {@code room}, then its D271 counts. */
-    private int[] jumpsOf(String room, Function<Level, Hero> hero) {
-        Level level = h.room("forest-2", room);
-        RouteJumps meter = watching = new RouteJumps();
-        try { assertTrue(run(level, 0, hero) > 0, room + ": the mastered run reaches the exit"); } finally { watching = null; }
-        return jumpCounts(level, meter);
-    }
-
     // -- D271: the jumps each room asks of the mastered route (#974) --
 
     @Test void screeAsksForItsJumps() {
-        int[] j = jumpsOf("forest-scree", l -> screeHero(true, true));
+        int[] j = jumpsAndChain("forest-scree", l -> screeHero(true, true));
         assertEquals(5, j[0], "jumps of the mastered route (D271)");
         assertEquals(3, j[1], "the chain of required jumps beside a threat (D271)");
     }
 
     @Test void weirAsksForItsJumps() {
-        int[] j = jumpsOf("forest-weir", l -> weirHero(l, true, true));
+        int[] j = jumpsAndChain("forest-weir", l -> weirHero(l, true, true));
         assertEquals(4, j[0], "jumps of the mastered route (D271)");
         assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
     }
 
     @Test void burrowAsksForItsJumps() {
-        int[] j = jumpsOf("forest-burrow", l -> burrowHero(l, 0, true));
+        int[] j = jumpsAndChain("forest-burrow", l -> burrowHero(l, 0, true));
         assertEquals(5, j[0], "jumps of the mastered route (D271)");
         assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
     }
 
     @Test void vergeAsksForItsJumps() {
-        int[] j = jumpsOf("forest-verge", l -> vergeHero(l, true, true, true, true));
+        int[] j = jumpsAndChain("forest-verge", l -> vergeHero(l, true, true, true, true));
         assertEquals(4, j[0], "jumps of the mastered route (D271)");
         assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
     }
 
     @Test void ditchAsksForItsJumps() {
-        int[] j = jumpsOf("forest-ditch", l -> ditchHero(l, true, true, true));
+        int[] j = jumpsAndChain("forest-ditch", l -> ditchHero(l, true, true, true));
         assertEquals(4, j[0], "jumps of the mastered route (D271)");
         assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
     }
 
     @Test void sieveAsksForItsJumps() {
-        int[] j = jumpsOf("forest-sieve", l -> sieveHero(l, true, true));
+        int[] j = jumpsAndChain("forest-sieve", l -> sieveHero(l, true, true));
         assertEquals(4, j[0], "jumps of the mastered route (D271)");
         assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
     }
 
     @Test void swingAsksForItsJumps() {
-        int[] j = jumpsOf("forest-swing", l -> swingHero(l, true, true));
+        int[] j = jumpsAndChain("forest-swing", l -> swingHero(l, true, true));
         assertEquals(4, j[0], "jumps of the mastered route (D271)");
         assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
-    }
-
-    /** What a hero who watches a flyer sees: where it is and which way it goes, hence where it will be. */
-    private static final class Watch {
-        private float last = Float.NaN, now, way;
-        void see(float at) { if (!Float.isNaN(last) && at != last) way = Math.signum(at - last); last = now = at; }
-        /** Where it is {@code seconds} from now, on its line {@code lo} to {@code hi} at {@code speed}. */
-        float in(float seconds, float speed, float lo, float hi) {
-            float at = now + way * speed * seconds;
-            if (at > hi) at = 2 * hi - at;
-            if (at < lo) at = 2 * lo - at;
-            return at;
-        }
     }
 
     // -- forest-scree --
@@ -373,13 +334,7 @@ class Forest2NewRoomsTest extends RouteHero {
     }
 
     /** The entrance of each room is safe: a hero who stands at the start for 25 s is never hurt. */
-    @Test void theEntrancesAreSafe() {
-        for (String room : new String[]{"forest-scree", "forest-ditch", "forest-weir", "forest-sieve", "forest-burrow", "forest-swing", "forest-verge"}) {
-            Level level = h.room("forest-2", room);
-            level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-            for (int f = 0; f < 60 * 25; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); assertFalse(dead(level), room + ": the hero standing at the entrance is hurt at frame " + f); }
-        }
-    }
+    @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-scree", "forest-ditch", "forest-weir", "forest-sieve", "forest-burrow", "forest-swing", "forest-verge"); }
 
     @Sweep
     @Test void burrowIsPassedFromEveryStart() {

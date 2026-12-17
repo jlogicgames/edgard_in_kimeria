@@ -201,6 +201,8 @@ tasks.register("validateTestShards") {
     dependsOn("compileTestJava")
     val classes = shardableClasses
     val times = readTestTimes()
+    val sweepRows = file("sweep-shards.txt").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.substringBefore(' ') }
+    val sweepNames = testClassFiles.filter { "@Sweep" in it.readText() }.map { it.nameWithoutExtension }.toSet()
     val classesDirs = sourceSets.test.get().output.classesDirs.files
     val allocationNames = allocationTestClasses.map { it.removePrefix("**/").removeSuffix(".class") }.toSet()
     val misnamed = fileTree(testSourceRoot) { include("**/*.java"); exclude("**/*Test.java") }.files
@@ -231,6 +233,8 @@ tasks.register("validateTestShards") {
         }
         val stale = times.keys - classes.toSet()
         if (stale.isNotEmpty()) logger.warn("test-times.txt lists classes that no longer exist (refresh it): $stale")
+        val staleSweeps = sweepRows - sweepNames
+        if (staleSweeps.isNotEmpty()) logger.warn("sweep-shards.txt lists classes with no @Sweep method (refresh it): $staleSweeps")
         val total = classes.sumOf { times[it] ?: 0.0 }
         val floor = classes.maxOfOrNull { times[it] ?: 0.0 } ?: 0.0
         logger.lifecycle("Test shards: ${classes.size} classes; every compiled class file is in exactly one shard for N of 1..8; " +
