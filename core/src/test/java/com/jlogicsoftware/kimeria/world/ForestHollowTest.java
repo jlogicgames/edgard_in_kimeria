@@ -4,18 +4,14 @@ import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.List;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,22 +20,29 @@ import static org.junit.jupiter.api.Assertions.*;
  * keyboard controls: the mastered route at every phase of both swarms, with and without the longer-warnings assist; the stone and
  * the fireball; the deaths a careless hero meets, at the card's times; and that the exit stays reachable once the swarms are gone.
  * World Y grows downward.
+ *
+ * <p>Its knot (#947, D220), one spot where the floor and the air are both dangerous and only a short window lets the hero through: a
+ * scripted hero who looks before he acts passes with no charge whenever he sets off, with and without the longer-warnings assist. He stands
+ * at the entrance for 0 to {@link #WAIT_STARTS} frames first; a start on which the script is caught is a start on which he waits for the
+ * next good one, and that wait counts. Scripted measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
-class ForestHollowTest {
-    private static final float STEP = HeadlessLevelHarness.STEP;
+class ForestHollowTest extends Forest2RouteHero {
+    ForestHollowTest() { super(WAIT_RUN_FRAMES); }
+
+    private static final float FLOOR = 304;
+
     /** The room's left edge (#977): every x below is it plus the distance inside the room. */
     private static final float ROOM = RoomEdge.x("forest-2", "forest-hollow");
+
     private static final float POCKET_X = ROOM + 134, STONE_X = ROOM + 100;
+
     /** The hero's frame x from its middle, and its frame's y on the floor (top 304). */
     private static final float HERO_MIDDLE = HeroBody.CENTRE, FLOOR_Y = 256;
+
     private static final int LIMIT = 60 * 30;
+
     /** The low swarm's period in frames: 80 px there and back at 25 px/s. */
     private static final int LOW_PERIOD = 384;
-
-    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
-
-    @BeforeEach void setUp() { h.setUp(); }
-    @AfterEach void tearDown() { h.restoreGlobals(); }
 
     private Level level() { return h.room("forest-2", "forest-hollow"); }
 
@@ -51,13 +54,8 @@ class ForestHollowTest {
     }
 
     private void frame(Level level) { level.update(STEP); h.pressed.clear(); }
-    private static boolean alive(Level level) { return !level.player.isGotHit(); }
 
-    private void setLonger(boolean longer) throws Exception {
-        var field = TrapWarnings.class.getDeclaredField("longer");
-        field.setAccessible(true);
-        field.setBoolean(h.game().trapWarnings(), longer);
-    }
+    private static boolean alive(Level level) { return !level.player.isGotHit(); }
 
     /** Seconds to the exit by the route after waiting {@code delay} frames at the entrance; fails on a hit. */
     private float route(Level level, int delay) {
@@ -274,5 +272,48 @@ class ForestHollowTest {
         assertFalse(low.isDefeated());
         Rectangle shape = low.shapeInto(new Rectangle());
         assertTrue(shape.width >= MosquitoSwarm.WIDTH - 2 * MosquitoSwarm.CORE_INSET);
+    }
+
+    // -- forest-hollow: the second root (x 17580) and the rising swarm behind it (x 17616-17638), one jump over both --
+
+    private static final float KNOT_LEFT = ROOM + 620, SWARM_RIGHT = ROOM + 678;
+
+    private Hero hollowHero(Level start) {
+        ForestHollowRoute route = new ForestHollowRoute(start);
+        return (level, me) -> route.drive(level, h.held, h.pressed);
+    }
+
+    @Sweep
+    @Test void theHollowRoomIsPassedFromEveryStart() { everyStartWaiting("forest-hollow", this::hollowHero, 13.57f, 13.57f, WAIT_STARTS, SWARM_RIGHT, 2.9f); }
+
+    /** The jump over the second root, standing before it, {@code wait} frames in: 'o' he lives to the exit, 'x' he does not; {@code walk}: he runs at the root without a jump. */
+    private char overTheSecondRoot(Level level, int wait, boolean walk) {
+        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
+        place(level, ROOM + 584, FLOOR);
+        for (int f = 0; f < wait; f++) { level.update(STEP); assertFalse(dead(level), "the place before the root is safe, frame " + f); }
+        for (int f = 0; f < 120; f++) {
+            h.held.clear(); h.pressed.clear();
+            walk(true);
+            if (f == 0 && !walk) jump();
+            level.update(STEP);
+            if (dead(level)) return 'x';
+            if (level.player.hitboxBounds().x > SWARM_RIGHT + 16 && level.player.isOnGround()) return 'o'; // past the root and the swarm, on the floor before the steps (#974)
+        }
+        return 'x';
+    }
+
+    /** The reverse of the walk under the swarm it was before #947: the root stops a walker at every moment, and the jump clears the swarm only while it hangs low. */
+    @Test void theSecondRootTurnsTheHollowsSwarmIntoAJumpWhileItIsLow() {
+        Level level = h.room("forest-2", "forest-hollow");
+        StringBuilder moments = new StringBuilder();
+        for (int wait = 30; wait < 30 + 232; wait += 4) {
+            moments.append(overTheSecondRoot(level, wait, false));
+            assertEquals('x', overTheSecondRoot(level, wait, true), "nobody walks through, frame " + wait);
+        }
+        System.out.println("KNOT hollow jumps by the swarm's phase, 0.07 s steps: " + moments);
+        int longest = 0;
+        for (String open : moments.toString().split("x+")) longest = Math.max(longest, open.length());
+        assertTrue(longest * 4 * STEP >= 0.8f, "a readable window: " + moments);
+        assertTrue(moments.chars().filter(c -> c == 'x').count() * 4 * STEP >= 1f, "and it is shut while the swarm hangs high: " + moments);
     }
 }
