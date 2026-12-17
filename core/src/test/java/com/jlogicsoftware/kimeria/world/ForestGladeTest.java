@@ -1,19 +1,20 @@
 package com.jlogicsoftware.kimeria.world;
 
-import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.Input;
-import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The wolf's first room, {@code forest-glade} (#331, D115, D158, D165), through the real map and real Level updates with ordinary controls.
@@ -22,9 +23,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * muzzle is at x 4143 and the hero stands to its left unless a test says otherwise. Hero positions are the frame's x (the 14 px
  * body starts 17 px right of it, D166).
  */
-class ForestGladeTest {
+class ForestGladeTest extends Forest3RouteHero {
     private static final float GLADE_X = RoomEdge.x("forest-3", "forest-glade");
-    private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float FLOOR = 304, BRANCH_TOP = 240, TRUNK_LEFT = GLADE_X + 432, TRUNK_RIGHT = GLADE_X + 464;
     private static final int SECOND = 60;
     /** Measured, pinned within 0.1 s: the death at the second thorn root on the mastered pace (the card's retry cost). */
@@ -36,10 +36,7 @@ class ForestGladeTest {
     /** Commit gaps (px, muzzle to the hero's near edge): at the muzzle and at the edge of its box. */
     private static final float AT_MUZZLE = 1, AT_BOX_EDGE = 71;
 
-    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { h.setUp(); }
-    @AfterEach void tearDown() { h.restoreGlobals(); }
 
     private Level level() { return h.room("forest-3", "forest-glade"); }
 
@@ -51,11 +48,6 @@ class ForestGladeTest {
     private void frame(Level level) { level.update(STEP); h.pressed.clear(); }
     private static boolean alive(Level level) { return !level.player.isGotHit(); }
 
-    private void setLonger(boolean longer) throws Exception {
-        var field = TrapWarnings.class.getDeclaredField("longer");
-        field.setAccessible(true);
-        field.setBoolean(h.game().trapWarnings(), longer);
-    }
 
     private int until(Level level, java.util.function.BooleanSupplier condition, int limit) {
         for (int f = 0; f < limit; f++) {
@@ -413,4 +405,36 @@ class ForestGladeTest {
         }
         assertTrue(bayed && gaveUp, "it stands back and bays, gives up and trots off; he may drop to the floor whenever he likes");
     }
+
+    // -- the scripted hero who looks before he acts, from every start (D271, D272) --
+
+    /** Of {@link #SAMPLE} starts, how many let a hero run past the glade's live wolf (the ridge's: {@link #RIDGE_PAST_THE_WOLF}). */
+    private static final int GLADE_PAST_THE_WOLF = 81, RIDGE_PAST_THE_WOLF = 110;
+
+    @Sweep
+    @Test void gladeIsPassedFromEveryStart() {
+        assertAll(() -> assertEquals(10.62f, everyStart("forest-glade", l -> walker(new ForestGladeRoute(l)), false, 16.42f), PIN_MARGIN), () -> assertEquals(10.55f, everyStart("forest-glade", l -> walker(new ForestGladeRoute(l)), true, 16.35f), PIN_MARGIN));
+    }
+
+    @Test void theGladeIsPassedInItsBeatTime() {
+        assertAll(() -> assertEquals(10.82f, startZero("forest-glade", l -> walker(new ForestGladeRoute(l)), false), PIN_MARGIN), () -> assertEquals(10.75f, startZero("forest-glade", l -> walker(new ForestGladeRoute(l)), true), PIN_MARGIN));
+    }
+
+    @Test void theGladeAsksForJumps() {
+        int[] jumpsAndChain = jumpsAndChain("forest-glade", l -> walker(new ForestGladeRoute(l)));
+        assertEquals(5, jumpsAndChain[0], "jumps");
+        assertEquals(3, jumpsAndChain[1], "chain");
+    }
+
+    @Sweep
+    @Test void theGladeKillsAHeroWhoLeavesOutAnyAnswer() {
+        assertAll(
+            () -> assertEquals(0, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.unhurdled(l, true, false))), "no jump over the leg-hold"),
+            () -> assertEquals(0, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.unhurdled(l, false, true))), "no jump over the log: he stands against it"),
+            () -> { for (float at = GLADE_X + 774; at <= GLADE_X + 802; at += 4) { float off = at; assertEquals(0, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.hasty(l, off))), "the stake jumped at a run from " + off + ": on under the stone"); } },
+            () -> assertEquals(0, goodOfSample("forest-glade", l -> walker(new ForestGladeRoute(l, false))), "no jump over the stake"),
+            () -> assertEquals(GLADE_PAST_THE_WOLF, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.careless(l, 0))), 3, "the wolf run past alive: about a quarter of the starts find it trotting away"));
+    }
+
+    @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-glade"); }
 }

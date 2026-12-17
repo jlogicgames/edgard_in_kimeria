@@ -1,41 +1,35 @@
 package com.jlogicsoftware.kimeria.world;
 
-import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.Input;
-import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The room that develops the wolf, {@code forest-ridge} (#525, D158, D165): its route leaps a step and a trench, through the real map
  * and real Level updates with ordinary controls. The room is x 5952-6816; the floor top is y 304, the mounds (x 6400-6448 and
  * 6480-6528) y 288, the ledge (x 6176-6240) y 240 (272 before D167).
  */
-class ForestRidgeTest {
+class ForestRidgeTest extends Forest3RouteHero {
     private static final float RIDGE_X = RoomEdge.x("forest-3", "forest-ridge");
-    private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
     private static final float MASTERED_S = 10.02f, ASSIST_MASTERED_S = 9.52f, SLOWEST_START_S = 15.33f;
 
-    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { h.setUp(); }
-    @AfterEach void tearDown() { h.restoreGlobals(); }
 
     private Level level() { return h.room("forest-3", "forest-ridge"); }
 
@@ -46,18 +40,13 @@ class ForestRidgeTest {
 
     /**
      * The wolf with no magpie over it: the sweeps of a hero who only walks on measure the wolf's answers (D158, D165). With the bird
-     * none of those heroes gets out ({@code Forest3NewRoomsTest.theRidgeKillsAHeroWhoLeavesOutAnyAnswer}).
+     * none of those heroes gets out ({@link #theRidgeKillsAHeroWhoLeavesOutAnyAnswer}).
      */
     private static Level alone(Level level) {
         level.objects.removeIf(Magpie.class::isInstance);
         return level;
     }
 
-    private void setLonger(boolean longer) throws Exception {
-        var field = TrapWarnings.class.getDeclaredField("longer");
-        field.setAccessible(true);
-        field.setBoolean(h.game().trapWarnings(), longer);
-    }
 
     /**
      * The seconds from the start to the exit, or the negative seconds to the hit, on the mastered route; from the room-relative x
@@ -321,4 +310,35 @@ class ForestRidgeTest {
         assertTrue(reached, "it came on to his mound");
         assertTrue(level.player.isGotHit());
     }
+
+    // -- the scripted hero who looks before he acts, from every start (D271, D272) --
+
+    /** Of {@link #SAMPLE} starts, how many let a hero run past the live wolf. */
+    private static final int RIDGE_PAST_THE_WOLF = 110;
+
+    @Test void theRidgeIsPassedInItsBeatTime() {
+        assertAll(() -> assertEquals(10.02f, startZero("forest-ridge", l -> walker(new ForestRidgeRoute(l)), false), PIN_MARGIN), () -> assertEquals(9.52f, startZero("forest-ridge", l -> walker(new ForestRidgeRoute(l)), true), PIN_MARGIN));
+    }
+
+    @Sweep
+    @Test void ridgeIsPassedFromEveryStart() {
+        assertAll(() -> assertEquals(10.02f, everyStart("forest-ridge", l -> walker(new ForestRidgeRoute(l)), false, 15.33f), PIN_MARGIN), () -> assertEquals(9.52f, everyStart("forest-ridge", l -> walker(new ForestRidgeRoute(l)), true, 14.85f), PIN_MARGIN));
+    }
+
+    @Test void theRidgeAsksForJumps() {
+        int[] jumpsAndChain = jumpsAndChain("forest-ridge", l -> walker(new ForestRidgeRoute(l)));
+        assertEquals(7, jumpsAndChain[0], "jumps");
+        assertEquals(3, jumpsAndChain[1], "chain");
+    }
+
+    @Sweep
+    @Test void theRidgeKillsAHeroWhoLeavesOutAnyAnswer() {
+        assertAll(
+            () -> assertEquals(0, goodOfSample("forest-ridge", l -> walker(ForestRidgeRoute.unhurdled(l, 0))), "no jump over the first log: he stands against it"),
+            () -> assertEquals(0, goodOfSample("forest-ridge", l -> walker(ForestRidgeRoute.unhurdled(l, 1))), "no jump over the leg-hold"),
+            () -> assertEquals(0, goodOfSample("forest-ridge", l -> walker(ForestRidgeRoute.unhurdled(l, 2))), "no jump over the second log: he stands against it"),
+            () -> assertEquals(RIDGE_PAST_THE_WOLF, goodOfSample("forest-ridge", l -> walker(ForestRidgeRoute.careless(l, 0))), 3, "the wolf run past alive"));
+    }
+
+    @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-ridge"); }
 }
