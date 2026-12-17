@@ -130,6 +130,36 @@ class InstalledMapTest(unittest.TestCase):
         solid = frozenset((r, c) for r in range(2) for c in range(7))
         self.assertEqual([[33, 34, 35, 0, 22, 23, 23], [53, 54, 55, 0, 42, 43, 43]], canonical(game.retile(rows, solid)), 'solid ground keeps its lip')
 
+    def test_open_earth_takes_the_grass(self):
+        """D295: solid earth with air above it is a top, whatever tile was painted; scenery, rock, a cave and what lies under a solid are not."""
+        def all_solid(rows):
+            return frozenset((r, c) for r, row in enumerate(rows) for c, gid in enumerate(row) if gid)
+        step = [[0] * 6, [0, 15, 44, 0, 29, 0], [43, 9, 5, 12, 43, 9], [43] * 6]
+        out = game.retile(step, all_solid(step))
+        self.assertEqual([[0, 22, 24, 0, 25, 0], [23, game.INNER_UL, game.INNER_UR, 23, game.INNER_ULR, 23]], out[1:3], 'edges, inner corners, a pillar')
+        self.assertEqual(out, game.retile(out, all_solid(out)), 'idempotent')
+        self.assertNotIn(23, sum(game.retile(step, frozenset({(9, 9)})), []), 'earth nobody can stand on stays bare (D112)')
+        self.assertFalse(set(game.GROUND[0]) & set(sum(game.retile(step, all_solid(step), bare=frozenset(range(6))), [])), 'a cave has no grass (D209)')
+        trunk = [[0, 0, 0], [0, game.ROOT_BODY[0], 0], [43, 43, 43]]
+        self.assertEqual(trunk[1], game.retile(trunk, all_solid(trunk))[1], 'wood stays wood')
+        under = [[0, 0, 0, 0], [0, 26, 28, 0], [0, 15, 16, 0], [43, 43, 43, 43]]
+        self.assertEqual(under[1:3], [[0, 26, 28, 0], [{42: 15, 44: 16}.get(v, v) for v in game.retile(under, all_solid(under))[2]]], 'no second grass under a slab')
+        top = [[43, 0, 0], [43, 0, 0], [43, 43, 43]]
+        self.assertNotIn(game.retile(top, all_solid(top))[0][0], game.GROUND[0], 'a wall goes on over the room top')
+
+    def test_a_ledge_one_tile_high_is_the_slab_and_a_hollow_keeps_its_dark_soil(self):
+        ledge = [[0] * 5, [0, 62, 63, 64, 0], [0] * 5]
+        cells = frozenset((1, c) for c in range(1, 4))
+        self.assertEqual([0, *game.SLAB, 0], game.retile(ledge, cells)[1])
+        beside = [[43, 0, 0, 0], [43, 63, 64, 0], [43, 0, 0, 0]]
+        solid = frozenset({(0, 0), (1, 0), (2, 0), (1, 1), (1, 2)})
+        self.assertEqual([27, 28], game.retile(beside, solid)[1][1:3], 'beside a wall the slab has no corner')
+        for floor in ([72, 72], [23, 23], [27, 27]):
+            hollow = [[43, 0, 0, 43], [72, *floor, 72]]
+            solid = frozenset((r, c) for r in range(2) for c in range(4) if hollow[r][c])
+            with self.subTest(floor=floor):
+                self.assertEqual([72, 27, 27, 72], game.retile(hollow, solid)[1])
+
     def test_only_a_slab_set_into_a_floor_becomes_floor(self):
         self.assertEqual([[23, 23, 23]], game.retile([[23, 27, 23]]))
         slab = [[26, 27, 28, 27], [43, 43, 43, 0]]

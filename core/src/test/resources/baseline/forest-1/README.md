@@ -9,3 +9,5 @@ and one block per room map. The room saves moved by the room's old x and nothing
 58: 345, 346; 59: 333, 334; 65: 518, 519; 71: 262, 263; 73: 291, 292; 74: 276, 277; 75: 324, 325; 79: 266, 267; 86: 454, 455; 89: 317, 318; 90: 557, 558; 92: 219, 220;
 97: 321, 322; 98: 307, 308. Three more `forest-1-spider` runs, 101, 110 and 112, are armed runs that time out at frame 1,500 (the hero cannot be hurt) with the hero still falling under the pit, and end 260, 208 and 258 px farther along (x 1055.6, 2080.9, 1668.4 to x 1315.6, 2289.2, 1926.2; y 8074.7, 8107.0, 7894.1 to 8068.3, 8100.5, 7887.7): the hero runs off the pit's edge one frame later.
 `side-trips.txt`: the hash of `forest-1-guard` after its cave changed, as it holds the monsters' x, now the room's own.
+
+**Grass on every open top ([#1092](https://github.com/jlogicgames/edgard_in_kimeria/issues/1092), D295, 2026-12-17):** in the digest of 3 rooms the play tiles moved; objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.

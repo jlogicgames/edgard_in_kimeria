@@ -346,6 +346,10 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   Castle they are seen through the windows. The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
   at the same screen position in every room. The clouds drift continuously over time at a constant speed per cloud layer, independent of
   the hero and the camera, and wrap at `wrapx`; the sketch uses 3 px/s. The drift is not snapped to whole pixels, so the clouds glide.
+- **Grass on every open top ([D295](DECISIONS.md#d295-grass-on-every-open-top-of-the-forest-1092-2026-12-17), [#1092](https://github.com/jlogicgames/edgard_in_kimeria/issues/1092), author 2026-12-17).**
+  Every top of earth under the open sky wears the pale grass cap: floors, steps, cliffs, hanging blocks, ledges and the floors of hollows. It is the
+  walk cue, so it lies on all ground the hero can stand on and on nothing else: earth with no solid in it is scenery and stays bare (D112), a cave has its lip of
+  bare stone (D209). The installer lays it from the tiles there are; `CollisionVisibilityTest` fails a bare top.
 - **Floor line and soil band (D144, [#648](https://github.com/jlogicgames/edgard_in_kimeria/issues/648), 2026-11-26).** The floor
   line of every forest room is **y 304**, so **64 px** of soil (four tile rows, y 304 to 368) show under it for the bottom foreground
   detail. Everything measured from the floor sits 16 px higher than before; the ceiling, sky, moon and clouds stay. The `far`,

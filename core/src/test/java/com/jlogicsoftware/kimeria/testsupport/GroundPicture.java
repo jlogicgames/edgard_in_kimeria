@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.IntPredicate;
 
 /**
  * The ground of a room as it is drawn: the opaque pixels of its Background tiles, read from the shipped sheet (#1012). World Y grows downward.
@@ -25,6 +27,8 @@ public final class GroundPicture {
         {45, 51}, {67, 67}, {74, 78}, {82, 87},                                                                    // boulders
         {91, 97}, {110, 117}, {130, 137}, {138, 138},                                                              // dead trees, grass
         {30, 32}, {104, 104}, {106, 108}, {121, 123}, {126, 128}};                                                 // twigs, trunks, the honey fungus
+    /** From and to (both in it) of the tiles with the grass cap, as gids: left edge, middle, right edge and the pillar; the floating slab's three. */
+    private static final int[][] CAPS = {{22, 25}, {26, 28}};
     private static final int TILE = 16, OPAQUE = 128;
     /** The grass and the worn corner of a ledge begin up to 2 px under the top of their tile. */
     public static final int GRASS = 2;
@@ -32,6 +36,9 @@ public final class GroundPicture {
 
     /** A stretch of a solid top that does not lie where the ground is drawn; {@code off} is of its middle column: less than 0, the picture begins that much higher. */
     public record Miss(int x, int width, int off) { }
+
+    /** A stretch of an open solid top whose tiles carry no grass cap; {@code gid} is the tile in its middle. */
+    public record Bare(int x, int width, int gid) { }
 
     private final TiledMapData map;
     private final List<TiledObject> solids = new ArrayList<>();
@@ -46,13 +53,17 @@ public final class GroundPicture {
 
     public List<TiledObject> solids() { return solids; }
 
+    private static boolean in(int[][] spans, int gid) {
+        for (int[] span : spans) if (gid >= span[0] && gid <= span[1]) return true;
+        return false;
+    }
+
     /** Is the ground drawn in the world pixel (x, y)? */
     public boolean drawn(int x, int y) {
         int col = Math.floorDiv(x, TILE), row = Math.floorDiv(y, TILE);
         if (row < 0 || col < 0 || row >= map.heightTiles || col >= map.widthTiles) return false;
         int gid = map.backgroundGrid[row][col];
-        if (gid == 0) return false;
-        for (int[] span : SCENERY) if (gid >= span[0] && gid <= span[1]) return false;
+        if (gid == 0 || in(SCENERY, gid)) return false;
         TiledMapData.TileSource source = map.tileSource(gid);
         return sheet(source.image()).getRGB(source.x() + x - col * TILE, source.y() + y - row * TILE) >>> 24 >= OPAQUE;
     }
@@ -74,14 +85,27 @@ public final class GroundPicture {
     /** The stretches of a block's open top, {@code least} px wide or more, where the picture does not begin within {@link #GRASS} px under it. */
     public List<Miss> misses(TiledObject block, int least) {
         List<Miss> found = new ArrayList<>();
-        int top = (int) block.y, wide = 0, end = (int) (block.x + block.width);
+        int top = (int) block.y;
+        stretches(block, least, x -> off(x, top) < 0 || off(x, top) > GRASS, (x, width) -> found.add(new Miss(x, width, off(x + width / 2, top))));
+        return found;
+    }
+
+    /** The stretches of a block's open top, {@code least} px wide or more, drawn without the grass cap (#1092). */
+    public List<Bare> bare(TiledObject block, int least) {
+        List<Bare> found = new ArrayList<>();
+        int[] row = map.backgroundGrid[(int) block.y / TILE];
+        stretches(block, least, x -> !in(CAPS, row[x / TILE]), (x, width) -> found.add(new Bare(x, width, row[(x + width / 2) / TILE])));
+        return found;
+    }
+
+    /** Hands every unbroken stretch of the block's open top that is {@code wrong} and {@code least} px wide or more to {@code found}: its x and its width. */
+    private void stretches(TiledObject block, int least, IntPredicate wrong, BiConsumer<Integer, Integer> found) {
+        int wide = 0, end = (int) (block.x + block.width);
         for (int x = (int) block.x; x <= end; x++) {
-            int off = x < end && open(block, x) ? off(x, top) : 0;
-            if (off < 0 || off > GRASS) { wide++; continue; }
-            if (wide >= least) found.add(new Miss(x - wide, wide, off(x - wide / 2, top)));
+            if (x < end && open(block, x) && wrong.test(x)) { wide++; continue; }
+            if (wide >= least) found.accept(x - wide, wide);
             wide = 0;
         }
-        return found;
     }
 
     private static BufferedImage sheet(String path) {
