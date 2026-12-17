@@ -30,6 +30,8 @@ Built so far (2026-12-13; `forest-3` reworked to the jump and shape rules on 202
 `forest-2` has all fourteen rooms of its table ([#952](https://github.com/jlogicgames/edgard_in_kimeria/issues/952), the times of the new ones are measured), with the burrow cave and the verge den ([#982](https://github.com/jlogicgames/edgard_in_kimeria/issues/982); [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
 The six caves of `forest-4` are built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), D283): `forest-roots-cave`, `forest-combs-cave`, `forest-noose-den`, `forest-pale-cave`, `forest-scar-den` and `forest-logs-den`; the three dens hold a coin each.
 
+The author's timed run of 2026-12-17, with the caves, took 50:52. After it the author asked for more bats, swarms and stones in the caves ([#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104)) and for more roots, thorns, false fungi and swarms in the rooms ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)), and chose amounts forecast to make the author's own run about 81 minutes ([PLAYTEST_9.md](PLAYTEST_9.md#since-the-playtest)). The times and tables below are from before the rooms change.
+
 ## forest-1: which rooms changed
 
 Order and number stay. Four rooms let a blind run through too often (the limit is 20 of 100) and were changed in

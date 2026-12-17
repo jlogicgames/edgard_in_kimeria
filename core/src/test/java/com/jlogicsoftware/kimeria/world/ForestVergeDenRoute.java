@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
@@ -12,13 +13,17 @@ import java.util.function.BooleanSupplier;
 
 /**
  * The learned way through {@code forest-verge-den}, the jaws (#960): five jumps over the leg-holds (take-offs at body-centre x 92, 241,
- * 444, 623 and 845, windows of 27 to 54 px) between waits for the three mosquito swarms to rise, for the two lance roots to be calm
- * and for the two "ahead" stones to be drawn (the hero steps into a stone's zone, back out, and waits for it to be spent).
+ * 444, 623 and 845, windows of 27 to 54 px) between waits for the swarm ahead to rise and the bat over the jump to be high
+ * (#1103), for the two lance roots to be calm and for the two "ahead" stones to be drawn (the hero steps into a stone's zone, back out, and
+ * waits for it to be spent). Swarms and bats share one round of 346 frames, so one look settles both.
  */
 final class ForestVergeDenRoute {
     static final float[] AT = {92, 241, 444, 623, 845};
-    /** Timed actions of the route: the five jumps and the seven waits. */
-    static final int TIMED = 12;
+    /** Timed actions of the route: the five jumps and the eight waits. */
+    static final int TIMED = 13;
+
+    /** The top of a bat's box (map y) that a jumping hero passes under, and px it covers in a frame. */
+    private static final float BAT_HIGH = 178, BAT_PACE = 50f / 60f;
 
     private ForestVergeDenRoute() {}
 
@@ -29,8 +34,14 @@ final class ForestVergeDenRoute {
         return out;
     }
 
-    /** True while the swarm's bottom is at least {@code clear} px over the floor line. */
-    static boolean high(MosquitoSwarm s, float clear) { return s.position.y + s.size.y <= 276 - clear; }
+    /** True while the swarm's bottom is at least {@code clear} px over the line of a standing hero's head (y 276). */
+    static boolean high(Flyer s, float clear) { return s.y() + MosquitoSwarm.HEIGHT <= 276 - clear; }
+
+    /** True when a bat will stay over a hero who jumps now and crosses its column {@code frames} frames later, near the top of his jump. */
+    static boolean over(Flyer bat, int frames) {
+        if (bat.sinking()) return bat.y() + frames * BAT_PACE <= BAT_HIGH;
+        return bat.rising() && bat.y() - (frames - 12) * BAT_PACE <= BAT_HIGH;
+    }
 
     /** Seconds the root stays calm from now (its warning not counted), -1 while it warns or jets. */
     static float calmLeft(LanceRoot r) {
@@ -44,21 +55,25 @@ final class ForestVergeDenRoute {
     static CaveHero withTheCoin(Level level, int delay, int[] shifts) { return build(level, delay, shifts, true); }
 
     private static CaveHero build(Level level, int delay, int[] shifts, boolean coin) {
-        List<MosquitoSwarm> swarms = all(level, MosquitoSwarm.class);
+        Flyer first = swarm(level, 214), second = swarm(level, 414), third = swarm(level, 585), fourth = swarm(level, 829);
+        Flyer overFirst = bat(level, 160), overSecond = bat(level, 290), overThird = bat(level, 680), overLast = bat(level, 888);
         List<LanceRoot> roots = all(level, LanceRoot.class);
         List<FallingStone> stones = all(level, FallingStone.class);
+        stones.removeIf(s -> !s.ahead());
         java.util.function.IntFunction<BooleanSupplier> spent = i -> () -> stones.get(i).state() == FallingTrap.State.SPENT;
         CaveHero hero = new CaveHero(level, delay, shifts);
-        hero.jump(AT[0], 232)
-            .waitFor(() -> high(swarms.get(0), 26)).jump(AT[1], 345)
-            .waitFor(() -> high(swarms.get(1), 46)).walkTo(396).walkTo(440).walkBackTo(402).waitFor(spent.apply(0))
-            .waitFor(() -> high(swarms.get(1), 26) && calmLeft(roots.get(0)) > 0.9f).jump(AT[2], 560)
-            .jump(AT[3], 738)
-            .waitFor(() -> high(swarms.get(2), 46));
+        hero.walkTo(72).waitFor(() -> over(overFirst, 45)).jump(AT[0], 232)
+            .waitFor(() -> high(first, 26) && over(overSecond, 45)).jump(AT[1], 345)
+            .waitFor(() -> high(second, 46)).walkTo(396).walkTo(440).walkBackTo(402).waitFor(spent.apply(0))
+            .waitFor(() -> high(second, 26) && calmLeft(roots.get(0)) > 0.9f).jump(AT[2], 560)
+            .waitFor(() -> high(third, 26) && over(overThird, 70)).jump(AT[3], 738);
         if (coin) hero.hop(765).walkBackTo(716);
         else hero.walkTo(758).walkBackTo(716);
         hero.waitFor(spent.apply(1))
-            .waitFor(() -> high(swarms.get(2), 26) && calmLeft(roots.get(1)) > 0.9f).jump(AT[4], 935);
+            .waitFor(() -> high(fourth, 26) && calmLeft(roots.get(1)) > 0.9f && over(overLast, 90)).jump(AT[4], 935);
         return hero.walkTo(930);
     }
+
+    private static Flyer swarm(Level level, float x) { return Flyer.of(level, MosquitoSwarm.class, x); }
+    private static Flyer bat(Level level, float x) { return Flyer.of(level, Bat.class, x); }
 }

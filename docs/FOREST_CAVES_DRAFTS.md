@@ -22,7 +22,7 @@ on one screen.
 
 | # | Room, its place in the level | Cave | Kind | Holds | Aim |
 | ---: | --- | --- | --- | --- | ---: |
-| 1 | `forest-1-guard`, 10 of 12 | the ride | simple | a fireball | 75 % |
+| 1 | `forest-1-guard`, 10 of 12 | the ride | simple | a fireball | 65 % (75 % until D300; a working setting) |
 | 2 | `forest-burrow`, forest-2, 11 of 14 | the snails' stair | hard | page 3 | 50 % |
 | 3 | `forest-verge`, forest-2, 14 of 14 | the jaws | hell | a coin | 15 % |
 | 4 | `forest-tumble`, forest-3, 7 of 16 | the gap | simple | page 4 | 70 % |
@@ -40,12 +40,12 @@ on one screen.
 ## The first cave, in `forest-1`
 
 **Built, 2026-12-11:** `forest-1-guard-cave`, the ride, one screen. Its card, with the draft's changes and the measured share (77.0 % of imprecise tries get out, the aim
-about 75 %), is in [rooms/forest-1-guard-cave.md](rooms/forest-1-guard-cave.md); the draft it was built from is [draft-guard.png](references/soft-caves/draft-guard.png).
+about 75 %; 65.5 % for an aim of 65 % since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), D300), is in [rooms/forest-1-guard-cave.md](rooms/forest-1-guard-cave.md); the draft it was built from is [draft-guard.png](references/soft-caves/draft-guard.png).
 
 **Built, 2026-12-11:** the two caves of `forest-2`, 960 px each, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960). Their cards, with the draft's changes, are in
 [rooms/forest-burrow-cave.md](rooms/forest-burrow-cave.md) and [rooms/forest-verge-den.md](rooms/forest-verge-den.md):
-the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; [built frame](references/soft-caves/built-burrow-cave.png)), and the jaws,
-12.2 to 13.8 % (aim about 15 %; [built frame](references/soft-caves/built-verge-den.png)). Both were measured with scripted heroes (2000 tries on each of four seeds; `ForestBurrowCaveTest` and `ForestVergeDenTest` run 1000 and hold 45 to 55 % and 11 to 17 %), not played by a person yet.
+the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; the figure was an artefact of the script, the true one 88 %, and is 49.0 to 53.0 % since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), D300; [built frame](references/soft-caves/built-burrow-cave.png)), and the jaws,
+12.2 to 13.8 % (12.6 to 15.4 % since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103); aim about 15 %; [built frame](references/soft-caves/built-verge-den.png)). Both were measured with scripted heroes (2000 tries on each of four seeds; `ForestBurrowCaveTest` and `ForestVergeDenTest` run 1000 and hold 45 to 55 % and 11 to 17 %), not played by a person yet.
 **Pages (2026-12-13):** each page lies in one place: the old pages 3 to 6 (`forest-1-hive`, `forest-fissure`, `forest-canopy`, `forest-hollow`) and their ledges were taken out, 1 stays in `forest-1` and 2 in `forest-fissure`, and `ForestPagesOnceTest` pins it.
 
 ## Four caves with a page
@@ -53,6 +53,8 @@ the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; [b
 ### `forest-burrow-cave` (`forest-2`): the snails' stair; when do I climb? ![draft](references/soft-caves/draft-burrow.png)
 
 **Built, 2026-12-11** (the card has what changed): 48.4 to 50.6 % get out. The ledges are 64 px wide, the snails stand at 520 and 690 on the floor and 578 on the fourth ledge, two stones remain.
+
+**Since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) and [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104) (D300):** 7 bats, 7 swarms and 6 stones; 49.0 to 53.0 % get out (the figure above was an artefact of the script).
 
 - **Holds:** page 3, on the far ledge.
 - **First screen:** one-way ledges 160-240 @ 240, 272-352 @ 176, 400-480 @ 112, 528-608 @ 176; snail 520 on the floor, snail 566 on the ledge @ 176; plain falling stones 200 and 568.
@@ -96,6 +98,8 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 ### `forest-verge-den` (`forest-2`): the jaws; where can I stand at all? ![draft](references/soft-caves/draft-verge-den.png)
 
 **Built, 2026-12-11** (the card has what changed): 12.2 to 13.8 % get out; the leg-holds come in pairs; the portal stands at the end of `forest-verge`; the route is 21.35 s, which the author allows.
+
+**Since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) and [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104) (D300):** 8 bats, 8 swarms and 6 stones; 12.6 to 15.4 % get out. With the longer warnings on no way out is known ([#1108](https://github.com/jlogicgames/edgard_in_kimeria/issues/1108)).
 
 - **Holds:** a coin, on the far ledge.
 - **First screen:** leg-holds 150, 290, 500; swarms 225 and 425 (y 200-290, out of step); ledge 320-400 @ 240; lance root 455; leading stone 555.
