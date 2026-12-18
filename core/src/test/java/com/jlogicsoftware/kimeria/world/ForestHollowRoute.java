@@ -26,9 +26,11 @@ final class ForestHollowRoute {
     static final float LOW_WAIT = ROOM + 170f, TAKE_OFF_FROM = ROOM + 204f, TAKE_OFF_TO = ROOM + 234f;
     /** Hero frame x of the take-off over the second root (x 17580) and the swarm behind it (x 17616 to 17638): the middle of the jump lies over both. */
     static final float KNOT_JUMP = ROOM + 566f;
+    /** The first of the two roots before the first swarm, and of the two before the rising one. */
+    static final float ROOTS = ROOM + 416f, KNOT_ROOTS = ROOM + 604f;
     /** The left edges of the two steps after them (#974, D271), 16 px and 32 px high, and of the thorn tuft on step A (the review of #974): he jumps
      * each from its foot. Step A is 176 px wide, wider than a jump carries from its foot, so no jump from the floor reaches step B. */
-    static final float STEP_A = ROOM + 704f, TUFT = ROOM + 768f, STEP_B = ROOM + 880f, ON_A = 288f;
+    static final float STEP_A = ROOM + 704f, TUFT = ROOM + 784f, STEP_B = ROOM + 880f, ON_A = 288f;
     /** The swarm's top from which he jumps it: sinking past the first (it turns at 276), or barely risen past the second. */
     static final float LOW_SINKING = 250f, LOW_RISING = 274f;
 
@@ -36,7 +38,13 @@ final class ForestHollowRoute {
     private boolean lowJumped, rootJumped, knotJumped, stepAJumped, tuftJumped, stepBJumped;
     private float lowBefore = Float.NaN, highBefore = Float.NaN;
 
-    ForestHollowRoute(Level level) {
+    ForestHollowRoute(Level level) { this(level, Float.NaN); }
+
+    /** The same route, which does not jump the thorn group whose first object stands at {@code skip} (map x; #1105, D303): {@link #ROOTS}, {@link #KNOT_ROOTS} or {@link #TUFT}. */
+    ForestHollowRoute(Level level, float skip) {
+        rootJumped = skip == ROOTS;
+        knotJumped = skip == KNOT_ROOTS;
+        tuftJumped = skip == TUFT;
         MosquitoSwarm first = null, second = null;
         for (var o : level.objects) if (o instanceof MosquitoSwarm s) {
             if (s.isVertical) second = s;
@@ -68,7 +76,7 @@ final class ForestHollowRoute {
         held.add(Input.Keys.D);   // he holds right all the way: no jump reaches step B from the floor, and B stands against the wall
         boolean onA = ground && Math.abs(b.y + b.height - ON_A) < 1f && front > STEP_A;
         if (onA) stepAJumped = true;
-        if (onA && front > TUFT + 16) tuftJumped = true;   // a jump on to step A that came down past the tuft has cleared it
+        if (onA && front > TUFT + 32) tuftJumped = true;   // a jump on to step A that came down past the tuft has cleared it
         if (knotJumped && ground && !stepAJumped && front >= STEP_A - 6) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); stepAJumped = true; }
         else if (onA && !tuftJumped && front >= TUFT - 30) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); tuftJumped = true; }
         else if (onA && tuftJumped && !stepBJumped && front >= STEP_B - 1) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); stepBJumped = true; }

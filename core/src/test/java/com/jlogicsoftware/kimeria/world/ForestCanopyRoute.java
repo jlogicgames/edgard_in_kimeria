@@ -4,6 +4,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.util.Set;
@@ -20,7 +21,11 @@ final class ForestCanopyRoute {
     private static final float[] CLIMB = {138, 188, 228, 308, 388, 476, 564}, TOPS = {FLOOR, 288, 240, 224, 176, 160, 144};
     /** On the perch (its top y 128, its right end x 672) he waits until the bat under its far side (x 690 to 770, y 192) has flown right past this x, and steps off behind it. */
     private static final float BAT_FROM = 722, PERCH = 128, PERCH_WAIT = 660;
-    private static final float FUNGUS_JUMP = 338, ROOT_JUMP = 804;
+    private static final float FUNGUS_JUMP = 338, ROOT_JUMP = 1188;
+    /** The low swarm on the first new stretch (#1105, D303): its line begins at x 856, he waits with his right edge 22 px short of it and jumps it head
+     * on when it comes within 34 to 64 px of him; the two thorn roots on the second (x 1056 and 1072), which he leaps from 26 px short of the first. */
+    static final float SWARM = 856, ROOTS = 1056;
+    private static final float SWARM_WAIT = SWARM - 22, SWARM_NEAR = 34, SWARM_FAR = 64, ROOTS_TAKE_OFF = ROOTS - 26;
     /** The left edge he lands at after each of those jumps: the middle of the next support. */
     private static final float[] LANDINGS = {217, 217, 297, 377, 465, 553, 649};
 
@@ -29,7 +34,18 @@ final class ForestCanopyRoute {
     private boolean hurdled, fungusJumped, rootJumped, swinging;
     private float landing = Float.MAX_VALUE, batBefore = Float.NaN;
 
-    ForestCanopyRoute(boolean coin) { this.coin = coin; }
+    ForestCanopyRoute(boolean coin) { this(coin, Float.NaN); }
+
+    /** The same hero, who leaves out his answer to the swarm or the roots whose x is {@code skip} ({@link #SWARM}, {@link #ROOTS}; NaN: none). */
+    ForestCanopyRoute(boolean coin, float skip) { this.coin = coin; swarmJumped = skip == SWARM; rootsJumped = skip == ROOTS; }
+
+    private boolean swarmJumped, rootsJumped;
+    private float swarmBefore = Float.NaN;
+
+    private static MosquitoSwarm swarm(Level level) {
+        for (var o : level.objects) if (o instanceof MosquitoSwarm s) return s;
+        return null;
+    }
 
     private static Bat bat(Level level) {
         for (var o : level.objects) if (o instanceof Bat b) return b;
@@ -62,6 +78,16 @@ final class ForestCanopyRoute {
             jumped[i] = true;
             landing = LANDINGS[i];
         }
+        MosquitoSwarm cloud = swarm(level);
+        boolean coming = cloud != null && cloud.getX() < swarmBefore;
+        if (cloud != null) swarmBefore = cloud.getX();
+        if (cloud == null) swarmJumped = true;
+        if (!swarmJumped && ground && feet > FLOOR - 1 && x + b.width >= SWARM_WAIT) {
+            float gap = cloud.getX() - ROOM_X - (x + b.width);
+            if (!(coming && gap >= SWARM_NEAR && gap <= SWARM_FAR)) return; // he stands short of its line until it comes
+            jump(held, pressed); swarmJumped = true;
+        }
+        if (!rootsJumped && ground && feet > FLOOR - 1 && x + b.width >= ROOTS_TAKE_OFF) { jump(held, pressed); rootsJumped = true; }
         if (ground || !coin || x < landing) held.add(Input.Keys.D); // in the air he steers for the middle of the next support
         if (!coin && !fungusJumped && x >= FUNGUS_JUMP && ground) { jump(held, pressed); fungusJumped = true; }
         if (!rootJumped && x >= ROOT_JUMP && ground && feet > FLOOR - 4) { jump(held, pressed); rootJumped = true; landing = Float.MAX_VALUE; }

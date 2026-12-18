@@ -83,7 +83,7 @@ class ForestHollowTest extends Forest2RouteHero {
         assertEquals(276, swarms.get(1).rangePos(), 0, "and 10 px up");
         var roots = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class::isInstance)
             .map(o -> ((com.jlogicsoftware.kimeria.entity.objects.ThornTrap) o).getX()).sorted().toList();
-        assertEquals(List.of(ROOM + 416, ROOM + 620, ROOM + 768), roots, "the second root stands just before the rising swarm (#947), the tuft on step A (the review of #974)");
+        assertEquals(List.of(ROOM + 416, ROOM + 432, ROOM + 604, ROOM + 620, ROOM + 784, ROOM + 800), roots, "the second pair of roots stands just before the rising swarm (#947), the tufts on step A (the review of #974; #1105)");
         assertEquals(new Vector2(ROOM + 32, 256), level.player.position);
     }
 
@@ -315,5 +315,27 @@ class ForestHollowTest extends Forest2RouteHero {
         for (String open : moments.toString().split("x+")) longest = Math.max(longest, open.length());
         assertTrue(longest * 4 * STEP >= 0.8f, "a readable window: " + moments);
         assertTrue(moments.chars().filter(c -> c == 'x').count() * 4 * STEP >= 1f, "and it is shut while the swarm hangs high: " + moments);
+    }
+
+    /** Each thorn group not jumped (#1105, D303), the rest of the route as it is, in both settings of the longer-warnings assist. Leaving out the jump
+     * over the second pair of roots leaves out the jump over the rising swarm too. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        for (float skip : new float[]{ForestHollowRoute.ROOTS, ForestHollowRoute.KNOT_ROOTS, ForestHollowRoute.TUFT}) {
+            int[] good = new int[2];
+            for (int i = 0; i < 2; i++) { setLonger(i == 1); good[i] = goodOfSample("forest-hollow", start -> { ForestHollowRoute route = new ForestHollowRoute(start, skip); return (level, me) -> route.drive(level, h.held, h.pressed); }); }
+            setLonger(false);
+            System.out.println("LEFT forest-hollow, no jump over the group at " + skip + ": " + good[0] + ", " + good[1]);
+            assertArrayEquals(new int[]{0, 0}, good, "no jump over the group at " + skip + "; {without, with longer warnings}");
+        }
+    }
+
+    /** What a death at the new thorns costs (D105): the route that leaves out one group dies there this long after setting off, at once and at the latest start. */
+    @Sweep
+    @Test void aDeathAtTheNewThornsIsPinned() {
+        assertAll(
+            () -> lateDeath("forest-hollow", l -> { ForestHollowRoute route = new ForestHollowRoute(l, ForestHollowRoute.ROOTS); return (level, me) -> route.drive(level, h.held, h.pressed); }, 6.70f, 7.97f),
+            () -> lateDeath("forest-hollow", l -> { ForestHollowRoute route = new ForestHollowRoute(l, ForestHollowRoute.KNOT_ROOTS); return (level, me) -> route.drive(level, h.held, h.pressed); }, 8.15f, 9.42f),
+            () -> lateDeath("forest-hollow", l -> { ForestHollowRoute route = new ForestHollowRoute(l, ForestHollowRoute.TUFT); return (level, me) -> route.drive(level, h.held, h.pressed); }, 12.03f, 13.43f));
     }
 }
