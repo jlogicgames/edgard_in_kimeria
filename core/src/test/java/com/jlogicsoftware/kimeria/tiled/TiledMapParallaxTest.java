@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class TiledMapParallaxTest {
     private static final float ESCALATORS_ROOM_X = RoomEdge.x("forest-1", "forest-1-escalators");
     private static final float TRAPS_ROOM_X = RoomEdge.x("forest-1", "forest-1-traps");
-    private static final int FOREST_TILE_COUNT = 140;
+    private static final int FOREST_TILE_COUNT = 160;   // the sheet holds the wolf dens' 18 burrow tiles as its eighth row (#995): ids 141 to 158; scenery gids start at 3229
     private static final int BURIED_GIDS_FIRST = 71, BURIED_GIDS_LAST = 73;
     private static final double FOREGROUND_FACTOR = 1.6, NEAR_FACTOR = 2.2;
     private static final float MOB_ROOM_X = RoomEdge.x("forest-1", "forest-1-mob");

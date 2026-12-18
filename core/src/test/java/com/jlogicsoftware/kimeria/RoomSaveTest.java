@@ -56,7 +56,7 @@ class RoomSaveTest {
         String good = full().encode();
         for (String bad : new String[]{null, "", "1", "|||||||||||", good + "|", "3" + good.substring(1), good.replace("|3|2|", "|3|4|"),
             good.replace("|1|4|", "|1|-4|"), good.replace("|1|4|", "|1|x|"), good.replace("|1|0|", "|yes|0|"), good.replace("BAT", "BOOT"),
-            good.replace("BAT", "COIN"), good.replace("PAGE:4", "PAGE:7"), good.replace("PAGE:4", "PAGE:0"), good.replace("BAT:0", "BAT"),
+            good.replace("BAT", "COIN"), good.replace("PAGE:4", "PAGE:9"), good.replace("PAGE:4", "PAGE:0"), good.replace("BAT:0", "BAT"),
             good.replace("walls/37,", "walls/37,,"), good.replace("walls/37,", "37,"), good.replace("walls/37,", "walls/,"), good.replace("forest-walls/37,", "/37,"), good.replace("forest-2|", "|")}) {
             assertNotEquals(good, bad);
             assertNull(RoomSave.decode(bad), bad);

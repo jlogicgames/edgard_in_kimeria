@@ -158,11 +158,14 @@ class StandingPlacesTest {
                 caves++;
                 String where = map + "/" + decoy.side();
                 Level level = h.room(map, h.roomOf(map, 0).roomLayout.rooms.get(decoy.longRoom()).id());
-                level.player.position.set(decoy.rect().x + decoy.rect().width / 2 - HeroBody.CENTRE, decoy.rect().y + decoy.rect().height - HeroBody.FEET);
-                level.beginLeaving();
-                assertTrue(level.decoyLeaving(), where);
-                level.enterNextRoom(fresh());
-                level.roomRipple().clear();
+                if (decoy.den()) RoomTraces.enterSide(level, h, decoy); // a wolf den (#995): the hero falls in through its pit and stands on its plateau
+                else {
+                    level.player.position.set(decoy.rect().x + decoy.rect().width / 2 - HeroBody.CENTRE, decoy.rect().y + decoy.rect().height - HeroBody.FEET);
+                    level.beginLeaving();
+                    assertTrue(level.decoyLeaving(), where);
+                    level.enterNextRoom(fresh());
+                    level.roomRipple().clear();
+                }
                 assertEquals(decoy.side(), level.currentRoomName());
                 standsStill(level, level.roomLayout.rooms.get(decoy.sideRoom()).entrance(), where + " entrance");
                 level.enterNextRoom(fresh());
@@ -184,6 +187,6 @@ class StandingPlacesTest {
                 }
             }
         }
-        assertEquals(17, caves);
+        assertEquals(19, caves, "seventeen caves and the two wolf dens (#995)");
     }
 }

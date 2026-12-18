@@ -129,6 +129,10 @@ public class Level implements WorldObject {
     private final PortalFx decoyPortal = new PortalFx();
     /** The leave in progress goes through the room's decoy and not its exit (D205). */
     private boolean decoyLeave;
+    /** The pit of the room's den (#995), drawn from the room's first frame; and the fall into it, which {@link #update} raises when the hero's feet pass the room's lower edge inside it. */
+    private final DenPitView denPit;
+    private boolean denDrop;
+    private final Rectangle denBodyScratch = new Rectangle();
     /**
      * The way back of a side room (#872): deaths in a row in this stay, and after {@link SideRoomReturn#DEATHS} of them a second violet portal that grows at the left of the room.
      * {@code returnPortal} is cosmetic like {@link #portal}; the leave reads {@code returnRect} and {@code returnClock} (seconds since it began to grow, -1 before; live when it
@@ -301,7 +305,7 @@ public class Level implements WorldObject {
 
     public void playerDied() {
         clearCameraEffects();
-        if (inSideRoom()) sideReturn.recordDeath(); // #872: the way back opens after 15 deaths in a row in the stay
+        if (inSideRoom()) sideReturn.recordDeath(); // #872: the way back opens after a number of deaths in a row in the stay: 15 in a cave, a den's own count in a wolf den (#995)
         if (boss != null) {
             retryBossEnergy = boss.energy();
             boss.abandonAttack();
@@ -421,7 +425,47 @@ public class Level implements WorldObject {
     /** True when the hero stands in the decoy portal of this room (D205): his body box in its rectangle, the same test as {@link #atRoomExit}. */
     public boolean atDecoy() {
         RoomLayout.Decoy decoy = roomLayout.decoyIn(memory.room);
-        return decoy != null && !victory && player.canLeaveRoom() && decoy.rect().overlaps(player.hitboxBoundsInto(exitBodyScratch));
+        return decoy != null && !decoy.den() && !victory && player.canLeaveRoom() && decoy.rect().overlaps(player.hitboxBoundsInto(exitBodyScratch));
+    }
+
+    /**
+     * #995: the hero's feet (his body {@code body}) are past the room's lower edge inside the pit of this room's den. A den's pit is no death: {@code Player} lets the
+     * deadline pass it, and the game takes the hero into the den's room by {@link #dropIntoDen}. False in any room without a den.
+     */
+    public boolean fallsIntoDen(Rectangle body) {
+        RoomLayout.Decoy den = roomLayout.decoyIn(memory.room);
+        if (den == null || !den.den() || victory || player.isGotHit()) return false; // a lethal overlap beats the pit, as it beats a door
+        Rectangle room = ground.bounds();
+        float centre = body.x + body.width / 2;
+        return body.y + body.height > room.y + room.height && centre >= den.rect().x && centre <= den.rect().x + den.rect().width;
+    }
+
+    /** The pit's picture is placed in this room (#995), for tests. */
+    public boolean denPitPlaced() { return denPit.placed(); }
+
+    /** Where the pit's picture starts on the left and right side (world y), for tests (#995). */
+    public float denPitLeftTop() { return denPit.leftTop(); }
+    public float denPitRightTop() { return denPit.rightTop(); }
+
+    /** True from the frame the hero fell into a den's pit until {@link #dropIntoDen} (#995): the game takes him in then, with no fade. */
+    public boolean denDropDue() { return denDrop; }
+
+    /**
+     * The hero falls into the den (#995): the side trip begins as through a decoy (D205), but with no ripple and no pause. {@code nextPlayer} appears in the den's room at its
+     * top edge, over its shaft, with the sideways and downward speed the old hero had in the pit, and falls onto the landing ledge; a death there sets him on that ledge at once.
+     */
+    public void dropIntoDen(Player nextPlayer) {
+        RoomLayout.Decoy den = roomLayout.decoyIn(memory.room);
+        player.hitboxBoundsInto(denBodyScratch);
+        float offset = denBodyScratch.x + denBodyScratch.width / 2 - (den.rect().x + den.rect().width / 2), vx = player.velocity.x, vy = player.velocity.y;
+        boolean facingRight = player.facingRight;
+        float reach = den.shaft().width / 2 - Player.BODY_WIDTH / 2 - 1;
+        enterSideRoom(nextPlayer, false);
+        float centre = den.shaft().x + den.shaft().width / 2 + Math.max(-reach, Math.min(reach, offset));
+        player.position.set(centre - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2, room().room.bounds().y - Player.BODY_OFFSET_Y);
+        player.velocity.set(vx, vy);
+        player.facingRight = facingRight;
+        player.resetCamera();
     }
 
     /** The hero is at a door of this room: its exit, or its decoy (D205). */
@@ -449,7 +493,7 @@ public class Level implements WorldObject {
     public boolean hasNextRoom() { return memory.room + 1 < roomLayout.linearCount; }
 
     public void enterNextRoom(Player nextPlayer) {
-        if (decoyLeave) { enterSideRoom(nextPlayer); return; }
+        if (decoyLeave) { enterSideRoom(nextPlayer, true); return; }
         if (inSideRoom()) { returnFromSideRoom(nextPlayer); return; }
         if (!hasNextRoom()) throw new IllegalStateException("No next room");
         keepPickups();
@@ -477,15 +521,16 @@ public class Level implements WorldObject {
      * provisional pickups and ammunition are set aside, and the side room is built fresh, as on any first entry. The room's own visit is not touched, so a death in the long room
      * later still resets it. {@code KimeriaGame} keeps the coins and writes the side-trip mark of the level save.
      */
-    private void enterSideRoom(Player nextPlayer) {
+    private void enterSideRoom(Player nextPlayer, boolean ripple) {
         RoomLayout.Decoy decoy = roomLayout.decoyIn(memory.room);
-        decoyLeave = false;
+        decoyLeave = denDrop = false;
         sideReturn.reset(); // a new visit: the count starts at 0 (#872)
+        sideReturn.limit(decoy.deaths()); // a den opens its way back sooner (#995)
         memory.startTrip(player);
         tripStartAmmoLead = roomStartAmmo - rangedStock.count();
         game.artifacts().shelve();
         activateRoom(decoy.sideRoom(), nextPlayer, true);
-        roomRipple.enter(player.centerX(), player.centerY(), true);
+        if (ripple) roomRipple.enter(player.centerX(), player.centerY(), true);
         game.sideTripChanged(decoy.side());
     }
 
@@ -578,7 +623,7 @@ public class Level implements WorldObject {
         clearCameraEffects();
         fairy.reset(); // the marks belong to the room that was left (D87)
         player = nextPlayer;
-        heroLeft = leaving = decoyLeave = false;
+        heroLeft = leaving = decoyLeave = denDrop = false;
         leaveClock = 0;
         roomRipple.clear();
         resetGatedExit();
@@ -594,7 +639,8 @@ public class Level implements WorldObject {
 
     private void placePortal() {
         RoomLayout.Decoy decoy = roomLayout.decoyIn(memory.room);
-        if (decoy != null) decoyPortal.placeDecoy(decoy.rect().x, decoy.rect().y, decoy.rect().width, decoy.rect().height); else decoyPortal.clear();
+        if (decoy != null && !decoy.den()) decoyPortal.placeDecoy(decoy.rect().x, decoy.rect().y, decoy.rect().width, decoy.rect().height); else decoyPortal.clear();
+        if (decoy != null && decoy.den()) denPit.place(decoy.rect(), ground); else denPit.clear(); // #995: a den's pit has its own picture, not the red portal
         placeReturnPortal();
         Rectangle exit = room().room.exit();
         if (exit != null && gatedExitId >= 0) { portal.placeDormant(exit.x, exit.y, exit.width, exit.height); return; } // #852: nothing drawn until the lever is pulled
@@ -678,6 +724,7 @@ public class Level implements WorldObject {
         this.rangedStock = rangedStock;
         roomStartAmmo = rangedStock.count();
         this.assets = assets;
+        denPit = new DenPitView(assets);
         this.game = game;
         fx = new RoomFx(() -> !game.screenShakeDisabled(), visibleWorldRect);
         fairy = new FairyGuide(assets);
@@ -1100,6 +1147,7 @@ public class Level implements WorldObject {
         killOnLethalHazards();
         for (int i = 0; i < objects.size(); i++) if (objects.get(i) instanceof Carryable c) c.followHolder();
         if (boss != null) boss.resolveCombat();
+        if (!denDrop && fallsIntoDen(player.hitboxBoundsInto(denBodyScratch))) denDrop = true; // last, so a lethal touch of this frame stands (a hit hero is no drop)
 
         finishUpdate(dt);
     }
@@ -1241,6 +1289,7 @@ public class Level implements WorldObject {
         fairy.renderBehind(batch); // the target glows: light behind the objects, the objects stay crisp (D82)
         portal.render(batch); // behind every object and the hero: it marks the exit and never covers anything (#552)
         decoyPortal.render(batch); // the side-room portal (D205): the same, in red with its halo
+        denPit.render(batch); // a den's pit (#995): always drawn, so it is seen before it is jumped
         returnPortal.render(batch); // the side room's way back (#872): the violet portal of D123, grown from its centre
         for (int i = 0; i < staticPlatforms.size(); i++) staticPlatforms.get(i).render(batch);
         for (int i = 0; i < ground.escalators.size(); i++) ground.escalators.get(i).render(batch);

@@ -21,6 +21,8 @@ BACKDROP = 'backdrop'                     # the stem of a world's distant layers
 
 
 # What a room map holds once under its room's name, besides the marker itself (RoomLayout.java).
+# What a long room holds that names a cave: a decoy portal, or a den's pit (#995).
+CAVE_DOORS = ('DecoyPortal', 'DenPit')
 ROOM_MARKERS = {'Room': ('RoomStart', 'RoomExit'), 'SideRoom': ('RoomStart', 'RoomExit', 'ReturnPortal')}
 COLLECTABLES = ('coin', 'bat', 'mushroom', 'page')   # ItemType.fromMapName
 # What a level may set (LevelFacts.java): the values each property takes, and how an error says so.
@@ -65,7 +67,7 @@ def markers(path):
 @functools.lru_cache(maxsize=None)
 def _markers(path, _changed, _size):
     """`markers` of one state of a file: a tool asks for the same maps again for every room it checks."""
-    return tuple((o.get('type'), o.get('name')) for o in ET.parse(path).getroot().iter('object') if o.get('type') in (*ROOM_KINDS, 'DecoyPortal'))
+    return tuple((o.get('type'), o.get('name')) for o in ET.parse(path).getroot().iter('object') if o.get('type') in (*ROOM_KINDS, *CAVE_DOORS))
 
 
 def _room_file(path):
@@ -173,7 +175,7 @@ def level(name, tiles=TILES):
         found.append((words[1], path))
         kinds.append('Room')
         for kind, cave in markers(path):
-            if kind == 'DecoyPortal':
+            if kind in CAVE_DOORS:
                 found.append((cave, path.with_name(cave + '.tmx')))
                 kinds.append('SideRoom')
     if not found:
@@ -184,7 +186,7 @@ def level(name, tiles=TILES):
         raise LayoutError(f"level '{name}': room name {twice[0]!r} is used twice")
     for (room, path), kind in zip(found, kinds, strict=True):
         if not path.exists():
-            raise LayoutError(f"level '{name}': no map {path.name} for '{room}', named by a DecoyPortal")
+            raise LayoutError(f"level '{name}': no map {path.name} for '{room}', named by a DecoyPortal or a DenPit")
         _check_room(path, room, kind, f"level '{name}'")
         _check_ids(path, f"level '{name}'")
     return found

@@ -1,5 +1,6 @@
 forest-noose after its cave: 1 monsters, 6ba00481cc68dabe
 forest-roots after its cave: 4 monsters, 51a2012e2d276c62
+forest-midges after its cave: 4 monsters, 06ef16f916efeefe
 forest-logs after its cave: 1 monsters, bbd15d54fb1344bc
 forest-combs after its cave: 3 monsters, 6351b080233637a9
 forest-scar after its cave: 3 monsters, f064316a4614c121

@@ -104,7 +104,7 @@ class ArtifactInventoryTest {
         assertTrue(inventory.contains("forest-1", at(10)));
         assertFalse(inventory.hasFullSet("forest-1"));
         assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", at(12), 0));
-        assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", at(12), 7));
+        assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", at(12), 9));
         assertThrows(IllegalArgumentException.class, () -> inventory.collect("forest-1", at(12), ItemType.PAGE), "a page has its own call");
     }
 

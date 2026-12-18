@@ -175,6 +175,7 @@ public final class SavedProgress {
             preferences.remove(Settings.KEY_PAGES_READ);
             preferences.remove(Settings.KEY_WITCH_TALE_TOLD);
             preferences.remove(Settings.KEY_FIRE_TALE_TOLD);
+            preferences.remove(Settings.KEY_DEN_TALE_TOLD);
             for (ChapterSeam seam : ChapterSeam.ALL) preferences.remove(seam.key);
             preferences.flush();
         }
@@ -210,10 +211,21 @@ public final class SavedProgress {
     /** Whether the fire piece (#773) was told in this run; absent or malformed counts as told. */
     public boolean fireTaleTold() { return told(Settings.KEY_FIRE_TALE_TOLD); }
 
+    /**
+     * Whether the wolf dens' piece (#995, told on entering forest-teeth in forest-3) was told in this run; malformed counts as told. An
+     * absent key is a save from before it: told only when the saved run is already past forest-3, so a run still before it hears it.
+     */
+    public boolean denTaleTold() {
+        if (preferences != null && !preferences.contains(Settings.KEY_DEN_TALE_TOLD)) return past(DEN_TALE_LEVEL);
+        return told(Settings.KEY_DEN_TALE_TOLD);
+    }
+
     /** Written at once, false when a New Game starts and true when the piece opens, as {@link #setFirstDeathTold}. */
     public void setWitchTaleTold(boolean told) { put(Settings.KEY_WITCH_TALE_TOLD, told); }
 
     public void setFireTaleTold(boolean told) { put(Settings.KEY_FIRE_TALE_TOLD, told); }
+
+    public void setDenTaleTold(boolean told) { put(Settings.KEY_DEN_TALE_TOLD, told); }
 
     /**
      * Whether the book's spread at {@code seam} (#776, D192, D293) was shown in this run; a malformed value counts as told. An absent
@@ -229,9 +241,14 @@ public final class SavedProgress {
      * The saved level is after the seam's, or the run remembers a level after it (the healer's way back goes to earlier levels, #959).
      * The seam's own mark is no proof: the way back records a level it leaves backwards too.
      */
-    private boolean past(ChapterSeam seam) {
+    private boolean past(ChapterSeam seam) { return past(seam.level); }
+
+    /** The level holding the room that tells the dens' piece. */
+    static final String DEN_TALE_LEVEL = "forest-3";
+
+    private boolean past(String level) {
         List<String> levels = KimeriaGame.levelNames();
-        int at = levels.indexOf(seam.level);
+        int at = levels.indexOf(level);
         if (!exists() || nextLevel > at) return true;
         RoomSave room = room();
         if (room == null) return false;

@@ -157,7 +157,7 @@ final class RoomChecks {
 
     /** D205, #872: the hero beside the decoy portal of this room, and the hero at the start of a side room, stand clear of the portal there. */
     private void portalStarts() {
-        if (map.decoy != null && gap(bodyAt(map.decoy.start()), map.decoy.rect()) < DECOY_START_CLEAR)
+        if (map.decoy != null && !map.decoy.den() && gap(bodyAt(map.decoy.start()), map.decoy.rect()) < DECOY_START_CLEAR) // a den's start lies beyond its pit (#995)
             throw new IllegalArgumentException("The hero at the decoy start of " + map.decoy.side() + " stands less than " + DECOY_START_CLEAR + " px from the decoy: it would send him back at once");
         if (map.decoyTo != null && gap(bodyAt(room.entrance()), map.decoyTo.back()) < DECOY_START_CLEAR)
             throw new IllegalArgumentException("The hero at the start of " + room.id() + " stands less than " + DECOY_START_CLEAR + " px from its return portal: it would send him back at once");

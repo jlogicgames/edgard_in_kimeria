@@ -27,6 +27,7 @@ import re
 import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import NamedTuple
 import cave_rooms
 import check_contrast
 import floor_decor
@@ -40,7 +41,7 @@ IMAGES = ROOT / 'assets/images/parallax'
 TERRAIN_FROM = ROOT / 'art/terrain/forest/out/ForestTerrain.png'
 TERRAIN_TO = ROOT / 'assets/images/Tileset/ForestTerrain.png'
 TERRAIN_TSX = TILES / 'ForestTerrain.tsx'   # the play tileset of every forest map: the terrain sketch
-FOREST_FIRST_GID, FOREST_TILES = 1, 140          # ForestTerrain.tsx: the play tileset, the first of the map
+FOREST_FIRST_GID, FOREST_TILES = 1, 160          # ForestTerrain.tsx: the play tileset, the first of the map
 SHEET_COLUMNS = 20                                # tiles per row of ForestTerrain.png (320 px)
 # the ground tiles of the play tileset: (left, middle, right) of its top, body, bottom and buried bottom rows (D111)
 GROUND = ((22, 23, 24), (42, 43, 44), (62, 63, 64), (71, 72, 73))
@@ -82,9 +83,35 @@ ROOT_BODY = (124, 125)                            # the a and b body rows
 ROOT_JOINT = {-1: 129, 1: 109}                    # the a body open on the left, on the right
 ROOT_FOOT = 118
 ROOT_SIDES = {4: (-1, 30), 6: (1, 31), 8: (-1, 32), 10: (1, 104), 12: (-1, 30)}   # knot, knot, rootlet, rootlet, knot
+# The burrow of the two wolf dens (#995, terrain.grid `den-*`, docs/ART_DIRECTION.md "Den burrows"): packed earth where the stone cave has rock, in the
+# sheet's eighth row. The walk edge is trodden clay with a root fringe, lit as the stone lip it replaces; there is no grass, as under the stone
+# lip (D296), for a den has no sky. A `Kit` names the tiles a cave is built of, one for the stone and one for the burrow.
+DEN_LIP, DEN_FOOT, DEN_EARTH, DEN_DEEP = (141, 142), (143, 144), (145, 146, 147), 148   # the feet in ROCK_FOOT's order (right, left)
+DEN_CEILING, DEN_HEAD = (149, 150, 151, 152), (153, 154)                                # the underside of the ceiling; a wall's head, in CAVE_HEAD's order
+DEN_WALL_RIGHT, DEN_WALL_LEFT = (155, 156), (157, 158)                                  # the faces of an end wall: air on the right (lit), air on the left (dark)
+KIND.update({gid: 0 for gid in DEN_LIP})
+KIND.update({gid: 1 for gid in DEN_FOOT + DEN_EARTH + DEN_HEAD + DEN_WALL_RIGHT + DEN_WALL_LEFT})
+KIND[DEN_DEEP] = 3
+
+
+class Kit(NamedTuple):
+    """The tiles a cave room is built of: the lip, the feet, the floor body, the course below it, the ceiling's underside, the wall heads, all wall faces and those
+    with air on the left."""
+    lip: tuple
+    foot: tuple
+    stone: tuple
+    deep: int
+    ceiling: tuple
+    head: tuple
+    wall: tuple
+    left: tuple
+
+
+STONE_KIT = Kit(CAVE_LIP, CAVE_FOOT, CAVE_STONE, CAVE_DEEP, CEILING_UNDER, CAVE_HEAD, ROCK_RIGHT + ROCK_LEFT + CAVE_HEAD, ROCK_LEFT + CAVE_HEAD[1:])
+EARTH_KIT = Kit(DEN_LIP, DEN_FOOT, DEN_EARTH, DEN_DEEP, DEN_CEILING, DEN_HEAD, DEN_WALL_RIGHT + DEN_WALL_LEFT + DEN_HEAD, DEN_WALL_LEFT + DEN_HEAD[1:])
 TERRAIN_TSX_TEXT = ('<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1.10" tiledversion="1.11.2" name="ForestTerrain" '
-                    'tilewidth="16" tileheight="16" tilecount="140" columns="20">\n'
-                    ' <image source="../images/Tileset/ForestTerrain.png" width="320" height="112"/>\n</tileset>\n')
+                    'tilewidth="16" tileheight="16" tilecount="160" columns="20">\n'
+                    ' <image source="../images/Tileset/ForestTerrain.png" width="320" height="128"/>\n</tileset>\n')
 CAVE_LAYERS = ('cave', 'cave-grain', 'cave-far', 'cave-face', 'cave-rock')
 
 
@@ -124,7 +151,7 @@ def variant(r, c, count):
     return (x ^ x >> 16) % count
 
 
-def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset(), aside=frozenset()):
+def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset(), aside=frozenset(), burrow=frozenset()):
     """The play rows with the room-edge seams gone (#236) and the blocks given faces (D114), every cell's emptiness
     unchanged (collision and `CollisionVisibilityTest` read it). A slab tile set into a floor (ground tops on both sides) becomes the
     floor's top. The lit walk edge is
@@ -136,7 +163,7 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
     top-right neighbour is air carries the inner corner; the faces take a variant from `variant`, and
     other body cells a soil body by `variant` among those unlike their left and upper neighbours. In the `edges` columns ({column: side of the room}) the faces and one-tile pillar cells above the floor (the first row whose inner neighbour is ground)
     become rock (#547): a variant by `variant` unlike the one above, facing the room, the last one a foot. The `bare` columns are
-    a cave's (`bare_cave`, last). The `aside` cells are drawn by a layer of play tiles beside the columns (`aside_cells`): ground for their neighbours, and they stay empty here.
+    a cave's (`bare_cave`, last; a wolf den's `burrow` columns, a subset of them, take `burrow_cave` instead). The `aside` cells are drawn by a layer of play tiles beside the columns (`aside_cells`): ground for their neighbours, and they stay empty here.
     A tile already drawn stays where it is one of the variants its cell may take, the ground beyond the map's sides is open where the drawn
     edge tile shows an open side, and the `outside` columns (the rock beside a room narrower than the view) stay as they are."""
     edges = edges or {}
@@ -217,7 +244,8 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
             rows[r][c] = options[variant(r, c, len(options))]
         if run:
             rows[run[-1]][c] = ROCK_FOOT[inward < 0]
-    bare_cave(rows, bare, drawn)
+    bare_cave(rows, bare - burrow, drawn)
+    burrow_cave(rows, burrow, drawn)
     for c in outside:
         for r in range(height):
             rows[r][c] = drawn[r][c]
@@ -266,13 +294,31 @@ def bare_cave(rows, columns, drawn):
                 row[c] = pick(r, c, CAVE_STONE, drawn)
 
 
-def stone_floor(rows, columns, floors, drawn):
-    """A cave's floor as bare stone, in place (#873): every drawn cell of `columns` from its floor row down that is not the lip,
-    the room's bottom row and the bleed under it in the darker course. `floors` = {column: floor row}; nothing empty is filled."""
+def burrow_cave(rows, columns, drawn):
+    """The grass, the moss and the soil out of a wolf den's `columns`, in place (#995): every top is the lip of trodden clay, the end walls are earth, their feet
+    and the soil under the lip packed earth. No cell changes between empty and drawn (the same walk as `bare_cave`)."""
+    for r, row in enumerate(rows):
+        for c in columns:
+            gid = row[c]
+            if gid in GROUND[0] + (PILLAR_TOP,):
+                row[c] = pick(r, c, DEN_LIP, drawn)
+            elif gid in ROCK_FOOT:
+                row[c] = DEN_FOOT[ROCK_FOOT.index(gid)]
+            elif gid in ROCK_RIGHT + ROCK_LEFT:
+                faces = DEN_WALL_RIGHT if gid in ROCK_RIGHT else DEN_WALL_LEFT
+                row[c] = next(v for v in faces if not r or v != rows[r - 1][c])
+            elif gid in EARTH:
+                row[c] = pick(r, c, DEN_EARTH, drawn)
+
+
+def stone_floor(rows, columns, floors, drawn, burrow=frozenset()):
+    """A cave's floor as bare stone (a wolf den's `burrow` columns as packed earth), in place (#873, #995): every drawn cell of `columns` from its floor row down that is
+    not the lip, the room's bottom row and the bleed under it in the darker course. `floors` = {column: floor row}; nothing empty is filled."""
     for c in columns:
+        kit = EARTH_KIT if c in burrow else STONE_KIT
         for r in range(floors[c], len(rows)):
-            if rows[r][c] and rows[r][c] not in CAVE_LIP:
-                rows[r][c] = pick(r, c, CAVE_STONE, drawn) if r < pm.ROWS - 1 else CAVE_DEEP
+            if rows[r][c] and rows[r][c] not in kit.lip:
+                rows[r][c] = pick(r, c, kit.stone, drawn) if r < pm.ROWS - 1 else kit.deep
 
 
 def ceiling_cells(text):
@@ -281,19 +327,20 @@ def ceiling_cells(text):
             for c in range(column, column + width) for r in range(rows)}
 
 
-def lay_ceiling(rows, cells, drawn):
+def lay_ceiling(rows, cells, drawn, burrow=frozenset()):
     """The ceiling's tiles over its cells, in place, after `retile` (which must not see them: a ceiling beside an end wall would
     turn the wall into soil): the dark course on top, bare stone, and the broken underside on its last row. The ceiling runs the
     whole width of the room, over the end walls, as the floor runs under them: a wall butts into it (`head`) and never crosses
-    it, so the last row over a wall is plain stone."""
+    it, so the last row over a wall is plain stone. The ceiling of a wolf den's `burrow` columns is packed earth with a fringe of root hairs (#995)."""
     for (c, r), depth in cells.items():
-        under_wall = r == depth - 1 and (rows[depth][c] in ROCK_RIGHT + ROCK_LEFT + CAVE_HEAD)
+        kit = EARTH_KIT if c in burrow else STONE_KIT
+        under_wall = r == depth - 1 and (rows[depth][c] in kit.wall)
         if under_wall:
-            rows[depth][c] = CAVE_HEAD[rows[depth][c] in ROCK_LEFT + CAVE_HEAD[1:]]
+            rows[depth][c] = kit.head[rows[depth][c] in kit.left]
         if r == depth - 1 and not under_wall:
-            rows[r][c] = pick(r, c, CEILING_UNDER, drawn)
+            rows[r][c] = pick(r, c, kit.ceiling, drawn)
         else:
-            rows[r][c] = pick(r, c, CAVE_STONE, drawn) if r else CAVE_DEEP
+            rows[r][c] = pick(r, c, kit.stone, drawn) if r else kit.deep
 
 
 def solid_cells(text):
@@ -395,11 +442,11 @@ def play_layer(text, rows, below):
     ceiling, drawn = ceiling_cells(text), [list(r) for r in rows]
     for c, r in ceiling:
         rows[r][c] = 0
-    cave = cave_rooms.columns(text)
-    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave, outside_columns(text), aside_cells(text)), hanging_roots(text))
-    lay_ceiling(rows, ceiling, drawn)
+    cave, burrow = cave_rooms.columns(text), cave_rooms.burrow_columns(text)
+    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave, outside_columns(text), aside_cells(text), burrow), hanging_roots(text))
+    lay_ceiling(rows, ceiling, drawn, burrow)
     bled = pm.play_bleed(rows, FOREST_FIRST_GID, below)    # the Background's buried bottom row and the deep soil rows below
-    stone_floor(bled, cave, cave_rooms.floors(text), drawn + below)
+    stone_floor(bled, cave, cave_rooms.floors(text), drawn + below, burrow)
     return bled
 
 
@@ -422,13 +469,14 @@ def build_room(text, floor=False, folder=TILES / 'forest'):
     bled = play_layer(text, background_rows(text)[1], layer_rows(text, 'play-below')[1])
     rows = bled[:pm.ROWS]
     drawn = {'Background': rows, 'play-above': lay_overhangs(pm.play_above(rows), rows, hanging_roots(text)), 'play-below': bled[pm.ROWS:]}
+    look = cave_rooms.look_of(text)
     if cave_rooms.caves(text):
-        key = 'forest/cave'
+        key = look.tileset
         info = (first[label(key)], sprites.layout(key)[0], sprites.blank_ids(key))
         drawn.update(zip(CAVE_LAYERS, cave_rooms.layers(text, lambda height: pm.Layer(info, len(rows[0]), height), variant)))
     for name, grid in drawn.items():
         text = with_layer(text, name, grid)
-    return lay_floor(text, rows, first[label('forest/floor')], folder) if floor else text
+    return lay_floor(text, rows, 'forest/den' if look is cave_rooms.BURROW else 'forest/floor', first, folder) if floor else text
 
 
 def with_layer(text, name, grid):
@@ -438,11 +486,12 @@ def with_layer(text, name, grid):
     return text[:found[0].start(2)] + pm.csv(grid) + '\n' + text[found[0].end(2):]
 
 
-def lay_floor(text, rows, first_gid, folder):
-    """The room map with its floor decor laid anew, once more as long as the contrast gate refuses a piece where it stands."""
-    key, refused = 'forest/floor', set()
+def lay_floor(text, rows, key, first, folder):
+    """The room map with its floor decor laid anew (the pieces of tileset `key`: the forest's floor, or the wolf dens' bones), once more as long as the
+    contrast gate refuses a piece where it stands."""
+    refused = set()
     while True:
-        text = with_layer(text, 'floor-decor', floor_decor.layer_grid(text, rows, first_gid, sprites.layout(key)[0], sprites.blank_ids(key),
+        text = with_layer(text, 'floor-decor', floor_decor.layer_grid(text, rows, first[label(key)], sprites.layout(key)[0], sprites.blank_ids(key),
                                                                      sprites.SHEET_COLUMNS, len(rows), refused))
         found = check_contrast.floor_out_of_tier('floor-decor', tmx.parse(text, folder))
         if not found:

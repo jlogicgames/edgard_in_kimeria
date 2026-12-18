@@ -68,3 +68,7 @@ Tests: the telegraph equals the shared warning (both assist values), lethal only
 counter passes at every phase or offset, reset on retry and Restart Level, pause freezes it. Run `./gradlew :core:test`
 and `python3 -m unittest discover -s tools -p 'test_*.py'`. Record the decision in DECISIONS.md and the card's final
 values in TRAPS.md; any "not yet" gets an open issue linked from the doc (AGENTS.md).
+
+## The wolf den pit (D304)
+
+`DenPit` is a position family that never acts and never kills: it is a `Rooms` marker of `RoomLayout`, not a `Spawner.TYPES` entry, so it has no `TrapCues` beats (its card says "intentionally none", D93). Its card is [TRAPS.md](../../../docs/TRAPS.md#wolf-den-pit-denpit), the plan [WOLF_DENS.md](../../../docs/WOLF_DENS.md); the load checks are in `RoomLayout` and `RoomChecks`, the fall in `DenDropTest`.

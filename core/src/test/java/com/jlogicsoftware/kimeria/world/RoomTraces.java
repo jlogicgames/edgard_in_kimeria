@@ -79,18 +79,41 @@ final class RoomTraces {
         return rooms;
     }
 
-    /** The room as the game opens it for a first visit: a straight room by walking to it, a cave through its portal. */
+    /** The room as the game opens it for a first visit: a straight room by walking to it, a cave through its portal, a wolf den by falling through its pit. */
     Level open(Room room) {
         if (!room.cave()) return harness.room(room.map(), room.name());
         Level level = harness.room(room.map(), room.longRoom());
-        Rectangle portal = level.roomLayout.decoyNamed(room.side()).rect();
-        level.player.position.set(portal.x + portal.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f,
-            portal.y + portal.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
-        level.beginLeaving();
-        level.enterNextRoom(fresh());
-        level.roomRipple().clear();
+        enterSide(level, harness, level.roomLayout.decoyNamed(room.side()));
         if (!level.inSideRoom() || !room.name().equals(level.sideRoomName())) throw new AssertionError(room.name() + ": the portal did not lead to the cave");
         return level;
+    }
+
+    /**
+     * The hero of {@code level} (a room that holds {@code decoy}) goes into its side room as the game takes him: through the portal, or, for a wolf den (#995), by falling
+     * through its pit, landing on the plateau and set there as after a death, so that every run begins alike.
+     */
+    static void enterSide(Level level, HeadlessLevelHarness harness, RoomLayout.Decoy decoy) {
+        enterSide(level, decoy, () -> new Player(harness.assets(), harness.game(), 0, 0));
+    }
+
+    /** {@link #enterSide(Level, HeadlessLevelHarness, RoomLayout.Decoy)} for a test that has no harness: {@code fresh} makes a hero as the game builds one. */
+    static void enterSide(Level level, RoomLayout.Decoy decoy, java.util.function.Supplier<Player> fresh) {
+        Rectangle portal = decoy.rect();
+        if (decoy.den()) {
+            level.player.position.set(portal.x + 24 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, 320);
+            level.player.velocity.set(0, 0);
+            for (int i = 0; i < 600 && !level.denDropDue(); i++) level.update(HeadlessLevelHarness.STEP);
+            if (!level.denDropDue()) throw new AssertionError("the hero did not fall into the den's pit");
+            level.dropIntoDen(fresh.get());
+            for (int i = 0; i < 120; i++) level.update(HeadlessLevelHarness.STEP);   // he lands on the plateau
+            level.resetCurrentRoom(fresh.get());
+        } else {
+            level.player.position.set(portal.x + portal.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f,
+                portal.y + portal.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+            level.beginLeaving();
+            level.enterNextRoom(fresh.get());
+        }
+        level.roomRipple().clear();
     }
 
     /**

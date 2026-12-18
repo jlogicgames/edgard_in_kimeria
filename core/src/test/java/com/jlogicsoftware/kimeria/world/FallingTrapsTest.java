@@ -619,7 +619,7 @@ class FallingTrapsTest {
         assertEquals(25, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: eight stones on the route (three, two in scree, one in weir and two in verge, #952) and seventeen in its three side rooms (six in the burrow cave, six in the verge den, five in the weir den, #960, #1008, #1104)");
         String three = LevelMaps.text("forest-3");
         assertFalse(three.contains("FallingBranch"), "forest-3 has no branch");
-        assertEquals(76, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: six stones on the route (four from #954) and seventy in its five side rooms: thirty in the copse den, twenty in the fork den (ten since #1000, D305), eight each in the tumble and thicket caves, four in the ruts cave (#1104)");
+        assertEquals(82, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: six stones on the route (four from #954) and seventy-six in its six side rooms: thirty in the copse den, twenty in the fork den (ten since #1000, D305), eight each in the tumble and thicket caves, four in the ruts cave (#1104), six in the teeth den (#995)");
         String text = LevelMaps.text("forest-0");
         assertEquals(1, text.split("type=\"FallingBranch\"", -1).length - 1, "D48: one branch");
         assertEquals(1, text.split("type=\"FallingStone\"", -1).length - 1, "D48: one stone");
@@ -637,7 +637,7 @@ class FallingTrapsTest {
             }
             for (RoomLayout.Decoy decoy : load(map).roomLayout.decoys) stones += checkStonesStartAtTheirLips(map, sideRoom(map, decoy));
         }
-        assertEquals(111, stones, "forest-0 one, forest-1 three on the route and six in its three side rooms (#960, #1008, #1104), forest-2 eight (#952) and seventeen in its three side rooms (#960, #1008, #1104), forest-3 six on the route (#954) and seventy in its five side rooms (#1104, #1000)");
+        assertEquals(117, stones, "forest-0 one, forest-1 three on the route and six in its three side rooms (#960, #1008, #1104), forest-2 eight (#952) and seventeen in its three side rooms (#960, #1008, #1104), forest-3 six on the route (#954) and seventy-six in its six side rooms (#1104, #1000, the teeth den #995)");
     }
 
     private static int checkStonesStartAtTheirLips(String map, Level l) {
@@ -658,6 +658,11 @@ class FallingTrapsTest {
     private Level sideRoom(String map, RoomLayout.Decoy decoy) {
         Level l = load(map);
         for (int i = 0; i < decoy.longRoom(); i++) l.enterNextRoom(new Player(assets, game, 0, 0));
+        if (decoy.den()) { // a wolf den (#995) is entered by falling through its pit, as the game takes the hero
+            RoomTraces.enterSide(l, decoy, () -> new Player(assets, game, 0, 0));
+            assertTrue(l.inSideRoom(), map);
+            return l;
+        }
         l.player.position.set(decoy.rect().x + decoy.rect().width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f,
             decoy.rect().y + decoy.rect().height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         l.beginLeaving();

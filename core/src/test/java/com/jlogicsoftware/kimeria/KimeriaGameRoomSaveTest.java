@@ -50,7 +50,11 @@ class KimeriaGameRoomSaveTest {
 
     private void set(String name, Object value) throws Exception { Field f = KimeriaGame.class.getDeclaredField(name); f.setAccessible(true); f.set(game, value); }
     private Object get(String name) throws Exception { Field f = KimeriaGame.class.getDeclaredField(name); f.setAccessible(true); return f.get(game); }
-    private void call(String name) throws Exception { Method m = KimeriaGame.class.getDeclaredMethod(name); m.setAccessible(true); m.invoke(game); }
+    private void call(String name) throws Exception {
+        Method m = KimeriaGame.class.getDeclaredMethod(name); m.setAccessible(true); m.invoke(game);
+        // forest-teeth opens the healer's word of the wolf dens once (#995); a walk through it hears it out, as a player does
+        if (name.equals("enterNextRoom") && get("healer") instanceof HealerDialogue d && d.kind() == HealerDialogue.Kind.TALE_DEN) choose(HealerDialogue.Choice.CONTINUE);
+    }
     private Level level() throws Exception { return (Level) get("level"); }
     private String room() throws Exception { return level().currentRoomName(); }
     private RangedStock stock() throws Exception { return (RangedStock) get("rangedStock"); }

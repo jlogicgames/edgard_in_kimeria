@@ -219,7 +219,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * ({@link SavedProgress#setWitchTaleTold}), because Continue lands in forest-1; New Game clears them and a save without
      * the keys counts as told. Never on a death rebuild, a collection return, Restart Level or a re-entry once told.
      */
-    private boolean witchTaleTold = true, fireTaleTold = true;
+    private boolean witchTaleTold = true, fireTaleTold = true, denTaleTold = true;
     /**
      * The book's chapter spreads at the seams of {@link ChapterSeam} (#776, D192, D293), by its ordinal: once per New Game run, saved the
      * moment one opens ({@link SavedProgress#setChapterTold}) so Continue never repeats it.
@@ -985,11 +985,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             savedProgress.setFirstDeathTold(false);
             savedProgress.setWitchTaleTold(false);
             savedProgress.setFireTaleTold(false);
+            savedProgress.setDenTaleTold(false);
             for (ChapterSeam seam : ChapterSeam.ALL) savedProgress.setChapterTold(seam, false);
         }
         firstDeathTold = savedProgress != null ? savedProgress.firstDeathTold() : !data.newRun();
         witchTaleTold = savedProgress != null ? savedProgress.witchTaleTold() : !data.newRun();
         fireTaleTold = savedProgress != null ? savedProgress.fireTaleTold() : !data.newRun();
+        denTaleTold = savedProgress != null ? savedProgress.denTaleTold() : !data.newRun();
+        if (savedProgress != null && savedProgress.exists()) savedProgress.setDenTaleTold(denTaleTold); // an older save is read once and kept (#959)
         for (ChapterSeam seam : ChapterSeam.ALL) {
             boolean told = savedProgress != null ? savedProgress.chapterTold(seam) : !data.newRun();
             chapterTold[seam.ordinal()] = told;
@@ -1163,6 +1166,19 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (side.isEmpty()) savedProgress.clearSideTrip(); else savedProgress.setSideTrip(currentLevelIndex, side);
     }
 
+    /** The hero fell into a den's pit (#995): the side trip begins at once, as a fall and not a room change, with no fade; his retries restore the coins held at the pit. */
+    private void dropIntoDen() {
+        flights.clear();
+        tripLongStartCoins = roomStartCoins;
+        tripSideEntryCoins = roomStartCoins = coinsCollected;
+        timeScale = 1f;
+        player = new Player(assets, this, 0, 0);
+        level.dropIntoDen(player);
+        cameraTarget.set(player.roomCameraTarget());
+        cameraPanning = false;
+        saveRoom();
+    }
+
     private void enterNextRoom() {
         flights.clear();
         boolean backFromSide = level.inSideRoom();
@@ -1208,6 +1224,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             fireTaleTold = true;
             if (savedProgress != null) savedProgress.setFireTaleTold(true);
             openScriptedHealer(HealerDialogue.taleFire(firstDeathTold));
+        } else if (RoomLayout.TALE_DEN.equals(tale) && !denTaleTold) {
+            denTaleTold = true;
+            if (savedProgress != null) savedProgress.setDenTaleTold(true);
+            openScriptedHealer(HealerDialogue.taleDen(firstDeathTold));
         }
     }
 
@@ -1377,7 +1397,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 if (healer == null) return;
                 switch (healer.kind()) {
                     case VICTORY, TUTORIAL_END -> completeLevel();
-                    case TALE_FAIRY, TALE_WITCH, TALE_FIRE, FIRST_DEATH -> {
+                    case TALE_FAIRY, TALE_WITCH, TALE_FIRE, TALE_DEN, FIRST_DEATH -> {
                         // The healer's gift arrives at his shoulder with a twinkle once, as the fairy piece closes (D82);
                         // closing any other piece leaves her as she is.
                         if (healer.kind() == HealerDialogue.Kind.TALE_FAIRY) level.fairy().arrive();
@@ -1641,7 +1661,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 level.update(dt * timeScale);
                 flights.update(dt); // real time, not the assist's time scale; a paused game never reaches this line
                 if (gameStarted) advanceCameraPan(dt);
-                if (gameStarted && !roomResetPending && level.atDoor()) {
+                if (gameStarted && !roomResetPending && level.denDropDue()) dropIntoDen();
+                else if (gameStarted && !roomResetPending && level.atDoor()) {
                     player.resetJumpInput();
                     level.clearCameraEffects();
                     level.beginLeaving();

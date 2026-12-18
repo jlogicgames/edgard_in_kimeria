@@ -553,6 +553,19 @@ class KimeriaGameDeathTimingTest {
         assertEquals(java.util.List.of(), walkTo(ROUTE), "and it was saved the moment it opened");
     }
 
+    /** #995: the dens' piece opens once on entering forest-teeth in forest-3 after a New Game, is saved at once, and Continue never repeats it. */
+    @Test void theDenPieceOpensOnEnteringForestTeethOnceAndSavedAtOnce() throws Exception {
+        int forestThree = KimeriaGame.levelNames().indexOf("forest-3");
+        build(HZ); start(forestThree, true);
+        assertFalse(progress.denTaleTold(), "New Game clears it");
+        assertEquals(java.util.List.of("TALE_DEN@forest-teeth"), walkTo("forest-teeth"), "the one piece of forest-3's walk to its first den");
+        assertTrue(progress.denTaleTold(), "written when the piece opens");
+        build(HZ); start(forestThree, false);
+        assertEquals(java.util.List.of(), walkTo("forest-teeth"), "Continue never repeats it");
+        build(HZ); start(forestThree, true); // New Game: a new run
+        assertEquals(java.util.List.of("TALE_DEN@forest-teeth"), walkTo("forest-teeth"));
+    }
+
     @Test void aNewGameAfterAContinueTellsBothAgain() throws Exception {
         build(HZ); start(true);
         walkTo(ROUTE);

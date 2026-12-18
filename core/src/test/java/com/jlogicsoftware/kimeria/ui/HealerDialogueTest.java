@@ -45,7 +45,7 @@ class HealerDialogueTest {
 
     @Test void instantTextOnAtOpeningShowsEveryKindOfDialogueWholeBeforeAnyUpdate() {
         Language language = Language.ENGLISH;
-        for (HealerDialogue dialogue : new HealerDialogue[]{HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(false),
+        for (HealerDialogue dialogue : new HealerDialogue[]{HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(false), HealerDialogue.taleDen(true),
             HealerDialogue.tutorialEnd(true), HealerDialogue.firstDeath(), HealerDialogue.afterVictory(true), new HealerDialogue(true, true, true, true, false, false, true), new HealerDialogue(false, false, false, false, false, true, true)}) {
             dialogue.setInstantText(true);
             String page = dialogue.completeText(language).substring(dialogue.pageStart(language), dialogue.pageEnd(language));
@@ -67,7 +67,7 @@ class HealerDialogueTest {
         assertEquals(HealerDialogue.Choice.CONTINUE, dialogue.advance(language)); // the 4th press leaves the last line
         assertNull(dialogue.advance(language), "a press after the end does nothing");
         assertEquals(Msg.HEALER_TALE_BLESSING.t(language), dialogue.completeText(language));
-        for (HealerDialogue piece : new HealerDialogue[]{HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false), HealerDialogue.firstDeath()}) {
+        for (HealerDialogue piece : new HealerDialogue[]{HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false), HealerDialogue.taleDen(false), HealerDialogue.firstDeath()}) {
             piece.setInstantText(true); // #773: a short piece is one line, so its last page closes it, once
             assertEquals(HealerDialogue.Choice.CONTINUE, passLine(piece, language), piece.kind().toString());
             assertNull(piece.advance(language), piece.kind() + " completes once");
@@ -151,6 +151,7 @@ class HealerDialogueTest {
             {HealerDialogue.Kind.TALE_FAIRY, java.util.List.of(Msg.HEALER_TALE_FAIRY)},
             {HealerDialogue.Kind.TALE_WITCH, java.util.List.of(Msg.HEALER_TALE_WITCH)},
             {HealerDialogue.Kind.TALE_FIRE, java.util.List.of(Msg.HEALER_TALE_FIREGIFT)},
+            {HealerDialogue.Kind.TALE_DEN, java.util.List.of(Msg.HEALER_TALE_DEN)},
             {HealerDialogue.Kind.FIRST_DEATH, java.util.List.of(Msg.HEALER_FIRST_DEATH)},
             {HealerDialogue.Kind.TUTORIAL_END, java.util.List.of(Msg.HEALER_TALE_PRAISE, Msg.EDGARD_TALE_READY,
                 Msg.HEALER_TALE_HEROES, Msg.HEALER_TALE_BLESSING)}};
@@ -160,6 +161,7 @@ class HealerDialogueTest {
                     case TALE_FAIRY -> HealerDialogue.taleFairy(false);
                     case TALE_WITCH -> HealerDialogue.taleWitch(false);
                     case TALE_FIRE -> HealerDialogue.taleFire(false);
+                    case TALE_DEN -> HealerDialogue.taleDen(false);
                     case FIRST_DEATH -> HealerDialogue.firstDeath();
                     default -> HealerDialogue.tutorialEnd(false);
                 };
@@ -255,7 +257,7 @@ class HealerDialogueTest {
         for (Language language : Language.values()) {
             var groups = registerGroups(language);
             for (HealerDialogue d : new HealerDialogue[]{HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false),
-                HealerDialogue.taleFire(false), HealerDialogue.tutorialEnd(false)}) {
+                HealerDialogue.taleFire(false), HealerDialogue.taleDen(false), HealerDialogue.tutorialEnd(false)}) {
                 String text = "";
                 for (int i = 0; i < 12; i++) { text += d.completeText(language) + " "; if (d.advance(language) == null) d.advance(language); }
                 for (var group : groups.entrySet()) for (var pattern : group.getValue())
@@ -654,6 +656,7 @@ class HealerDialogueTest {
         assertSpeakers(HealerDialogue.taleFairy(false), "H"); // #773: each short piece is one healer line
         assertSpeakers(HealerDialogue.taleWitch(false), "H");
         assertSpeakers(HealerDialogue.taleFire(false), "H");
+        assertSpeakers(HealerDialogue.taleDen(false), "H");
         assertSpeakers(HealerDialogue.firstDeath(), "H");
         assertSpeakers(HealerDialogue.tutorialEnd(false), "HEHH");
         assertSpeakers(HealerDialogue.afterVictory(true), "HEH");

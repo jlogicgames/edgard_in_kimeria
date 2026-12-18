@@ -13,7 +13,7 @@ TILE = decor.TILE
 ROWS = 23
 COLUMNS = 60
 FLOOR = 19                       # tile row of the floor's top (y 304)
-SIZES = {name: (spot[2], spot[3]) for name, spot in sprites.layout('forest/floor')[0].items()}
+SIZES = {name: (spot[2], spot[3]) for key in ('forest/floor', 'forest/den') for name, spot in sprites.layout(key)[0].items()}   # the forest's floor, and the wolf dens' bones (#995)
 
 
 def room_map(*objects):
@@ -102,6 +102,36 @@ class RefusedPlaceTest(unittest.TestCase):
         again = decor.places(text, empty_rows(), SIZES, {first})
         self.assertNotIn(first, again)
         self.assertEqual((decor.PATTERN[1][0], first[1]), again[0][:2])
+
+
+class BurrowTest(unittest.TestCase):
+    """The floor of a wolf den's burrow (#995): bones, far apart, on the lowest floor only."""
+    BONES = {piece for piece, _ in decor.BURROW_PATTERN}
+
+    @staticmethod
+    def den_map(burrow):
+        """A cave side room 960 px wide with a ledge at y 288 over the first 6 columns, a floor at y 304, and `burrow` set or not."""
+        flag = '<property name="burrow" type="bool" value="true"/>' if burrow else ''
+        return ('<map><objectgroup name="SpawnPoints"><object type="SideRoom" x="0" y="0" width="960" height="368"><properties>'
+                f'<property name="cave" type="bool" value="true"/>{flag}</properties></object></objectgroup>'
+                '<objectgroup name="Collisions"><object x="0" y="304" width="960" height="64"/><object x="48" y="288" width="96" height="16"/></objectgroup></map>')
+
+    def test_a_burrow_floor_carries_bones_and_a_skull_and_nothing_else(self):
+        placed = decor.places(self.den_map(True), empty_rows(), SIZES)
+        self.assertGreaterEqual(len(placed), 5)
+        self.assertLessEqual({piece for piece, _, _ in placed}, self.BONES, 'no mushroom and no twig in a burrow')
+        self.assertIn('skull', {piece for piece, _, _ in placed})
+
+    def test_a_burrow_lays_its_bones_on_the_lowest_floor_only(self):
+        on = {top + SIZES[piece][1] for piece, _, top in decor.places(self.den_map(True), empty_rows(), SIZES)}
+        self.assertEqual({FLOOR}, on, 'never on the landing ledge')
+        ledge = {top + SIZES[piece][1] for piece, _, top in decor.places(self.den_map(False), empty_rows(), SIZES)}
+        self.assertIn(288 // TILE, ledge, 'a stone cave still takes its mushrooms on a ledge')
+
+    def test_a_stone_cave_keeps_its_mushrooms(self):
+        placed = {piece for piece, _, _ in decor.places(self.den_map(False), empty_rows(), SIZES)}
+        self.assertTrue(placed & {name for name, _ in decor.CAVE_PATTERN}, 'the stone cave is untouched')
+        self.assertFalse(placed & self.BONES)
 
 
 class ShippedMapsTest(unittest.TestCase):

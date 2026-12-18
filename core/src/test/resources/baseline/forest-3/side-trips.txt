@@ -1,5 +1,6 @@
 forest-tumble after its cave: 2 monsters, 0f3398babdd4975c
 forest-copse after its cave: 5 monsters, 7b036baac6a578cf
 forest-ruts after its cave: 1 monsters, 7e0d2c9253656092
+forest-teeth after its cave: 3 monsters, cd3a7289dbadafb4
 forest-fork after its cave: 6 monsters, a93995dfb7176e8d
 forest-thicket after its cave: 2 monsters, e84a45b495ef36d4

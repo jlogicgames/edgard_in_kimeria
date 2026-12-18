@@ -149,19 +149,19 @@ level forest-3 forest-cones size=86x23 sha256=7c1d3157346146ace8ad452e6a4d178597
   foreground-near-forest-cones roomx=0.0 n=2 sha256=944a34195965bd6b10fd63a8e48790a0749627621d9d3942a603e6103c4db105
   room forest-cones Room x=0.0 y=0.0 w=1376.0 h=368.0 objects=34:03e195c5fe1a1d374af107d9a37c45705b04df88acb516f81dff13ad2a81b843 tilecells=4128:531a8e937d11d57e2154e240bcb04cf6f26e75db803d5559722f7fbf3a562357 layers: play=ab910936ce51 floor-decor=b7957203c2e9 play-above=cf115baca395 play-below=550a2349b9d5
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
-level forest-3 forest-teeth size=85x23 sha256=de81876573b320b3cb4c1463fa15158477e03db138c3525c4aa59938d6550f30
+level forest-3 forest-teeth size=85x23 sha256=2781dcd21d4dc87e897783fde11be52ba5868d6b7bd5be1cc9b67aa5f9945a04
   properties n=2 sha256=72882f701e795baa2a472118c96af38118b26d00d816fb51c3d5132c69678879
-  objectgroup Collisions n=12 sha256=d577fdf806810c04d6185672aeec490befe1c9601ab8a20a17ea554da438c34b
+  objectgroup Collisions n=12 sha256=a56764476a768cb21903fe8b491a87ef18c0c5d2f92c7af6f43c555a85256f7c
   objectgroup Hints n=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  objectgroup Rooms n=3 sha256=5fdc7c3d91481e110f3f905da20dd630b5d2de249d1f5ecb3428f6d21d428e9f
+  objectgroup Rooms n=5 sha256=73b7cda4be2691bf517e7fc11baefb9a11d1105c6606cf4400efcbaa9721c986
   objectgroup SpawnPoints n=12 sha256=f045c95ba6aca900d64880d5d7884647feaa561cd67931eb5b56a1e6d59cfde9
-  tilelayer play size=85x23 tile=16x16 filled=322 sha256=f4a5320b19b878e44047ee1cfe98edb12550f18b8a91f0196148ba856f2a3057
-  tilelayer floor-decor size=85x23 offset=0.0,0.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=24 sha256=a6932176a41a1582680de8ffa366dbba5847ab4fba595f528d1529b73259cbb2
+  tilelayer play size=85x23 tile=16x16 filled=318 sha256=31f9195209e7d099b4b781463593aaa01839d795cfaccd2725d653c26aace106
+  tilelayer floor-decor size=85x23 offset=0.0,0.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=23 sha256=cf3fafe1d4d1bd33696379931f6e4433806c93bf754e543dd012c268ab94f17d
   tilelayer play-above size=85x1 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=2 sha256=a79a7b2fb316064fa8455c157a059645e150f4a74f16b53618dd353f4882f0e8
-  tilelayer play-below size=85x1 offset=0.0,368.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=85 sha256=eb7c66a0423da3e8437602c7a4a33dfeaaa901ad3cdbc27775987acdbefdb11e
+  tilelayer play-below size=85x1 offset=0.0,368.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=85 sha256=a4a8044df99f0a8ec63175643652e37e90de2178287ae6a5e646256068553719
   foreground-forest-teeth roomx=0.0 n=16 sha256=c7bca47282126eddba6e76ce61ddf52bbaeddde7ff036c1d275bd42bbb64265d
   foreground-near-forest-teeth roomx=0.0 n=2 sha256=0a7d627d0d1cf531cb0d1f6254c9278095cbdf325b5156644e7bb44a205a002b
-  room forest-teeth Room x=0.0 y=0.0 w=1360.0 h=368.0 objects=29:e889b6397ebf1552c4ec14252defa48d2833d73e0b9cfb523c5273f5c1acc6c0 tilecells=4080:8c9fe28c0db9da157d6a80d57bc3c806a01dfdcdd905b6ffa5c9c80bf48d0818 layers: play=174f72e5c550 floor-decor=fea425951f9a play-above=6cf528ec5bef play-below=dbcc689f72d5
+  room forest-teeth Room x=0.0 y=0.0 w=1360.0 h=368.0 objects=31:7aec2dc9bc5ff1eaaa9ae2b8f05b7204e8c8f3e085fac4dbbd9aca6bf82cd657 tilecells=4080:b1fcae327fdcc056b3dc5c9002ddaef274c9c0d930bada7c14318038bb27324d layers: play=7c048bb75d3f floor-decor=f3f64ebdd368 play-above=6cf528ec5bef play-below=9c193e979cb3
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
 level forest-3 forest-fork size=112x23 sha256=36948905b7fffff45545014d54004477f3f3fa037c8ec686f487acd9c15d9b0c
   properties n=2 sha256=a87166d2a80ea5d2c2bc1f72820d3284d93190adcd1419f71085e95c090c836f

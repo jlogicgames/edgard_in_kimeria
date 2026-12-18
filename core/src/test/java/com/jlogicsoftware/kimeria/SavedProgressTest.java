@@ -239,10 +239,15 @@ class SavedProgressTest {
         assertEquals(TaleSpreads.ALL_PAGES, TaleSpreads.pagesOf(before | chapter | TaleSpreads.PAGES_MASK), "a chapter bit is no page");
         int last = TaleSpreads.bit(TaleSpreads.OWLS_CHAPTER);
         assertEquals(1 << 10, last, "the wolves are bit 9, the owls bit 10 (D293)");
-        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, last << 1 | chapter);
-        assertEquals(chapter, new SavedProgress(prefs, 3).taleMask(), "the bit after the last entry (a later build's chapter) is dropped");
+        assertEquals(1 << 11, TaleSpreads.spreadsOfPages(1 << 6), "pages 7 and 8 take the next bits after the owls, bits 11 and 12 (#995)");
+        assertEquals(1 << 12, TaleSpreads.spreadsOfPages(1 << 7));
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, before | chapter | TaleSpreads.spreadsOfPages(0b11000000));
+        assertEquals(before | chapter | TaleSpreads.spreadsOfPages(0b11000000), new SavedProgress(prefs, 3).taleMask(), "pages 7 and 8 are kept, beside every bit an older build wrote");
+        assertEquals(0b11000000 | 0b101010, TaleSpreads.pagesOf(new SavedProgress(prefs, 3).taleMask()), "and read back as pages");
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 1 << 13 | chapter);
+        assertEquals(chapter, new SavedProgress(prefs, 3).taleMask(), "the bit after the last entry (a later build's entry) is dropped");
         prefs.putInteger(Settings.KEY_PAGES_READ, -1);
-        assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "the chapter has no read bit: only the six pages");
+        assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "the chapter has no read bit: only the eight pages");
     }
 
     /** #776: the book's chapter spread at the forest seam is saved like the tales: absent counts as told, written at once, cleared by New Game. */
@@ -308,6 +313,26 @@ class SavedProgressTest {
         assertTrue(new SavedProgress(preferences(), 3).fireTaleTold(), "cleared: absent counts as told until a New Game writes false");
     }
 
+    /** #995: the dens' piece has its own key, is cleared by New Game, and a save from before it counts as told only once the run is past forest-3. */
+    @Test
+    void theDenTaleIsToldOnlyByAWrittenKeyOrARunPastForestThree() {
+        for (int saved = 0; saved < 5; saved++) {
+            preferences().clear();
+            new SavedProgress(preferences(), 5).save(saved);
+            assertEquals(saved > 3, new SavedProgress(preferences(), 5).denTaleTold(), "saved " + saved);
+        }
+        preferences().clear();
+        SavedProgress before = new SavedProgress(preferences(), 3);
+        assertTrue(before.denTaleTold(), "no save at all: nothing to tell");
+        before.setDenTaleTold(false);
+        assertFalse(new SavedProgress(preferences(), 3).denTaleTold(), "written at once");
+        assertTrue(new SavedProgress(preferences(), 3).witchTaleTold(), "each piece has its own key");
+        new SavedProgress(preferences(), 3).setDenTaleTold(true);
+        assertTrue(new SavedProgress(preferences(), 3).denTaleTold());
+        before.clear();
+        assertFalse(preferences().contains(Settings.KEY_DEN_TALE_TOLD));
+    }
+
     @Test
     void theLorePagesTheRunHeldAreBitsOfTheTaleMaskAndTheReadOnesHaveTheirOwnKey() {
         Preferences prefs = preferences();
@@ -345,7 +370,7 @@ class SavedProgressTest {
         prefs.putString(Settings.KEY_PAGES_READ, "broken");
         assertEquals(0, new SavedProgress(prefs, 3).pagesRead());
         prefs.putInteger(Settings.KEY_PAGES_READ, -1);
-        assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "bits past the six pages are dropped");
+        assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "bits past the eight pages are dropped");
     }
 
     /** D205: the side-trip mark is one key, "level:side", valid only for the saved next level; no other value is read as a side room. */

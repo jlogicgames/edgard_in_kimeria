@@ -688,7 +688,7 @@ class RoomCardsTest {
                         }
                     }
                     // the decoy portal is a Rooms-layer marker, not an element group: the long room it stands in shows it (#855, TrapTeachingRoomTest)
-                    if (layout.decoyIn(i) != null) keys.add("DecoyPortal");
+                    if (layout.decoyIn(i) != null) keys.add(layout.decoyIn(i).den() ? "DenPit" : "DecoyPortal"); // a den's pit (#995) is its own element
                     for (TiledObject o : room.layer("Rooms")) // a gated exit (#852): the way out is not drawn until a lever opens it
                         if ("RoomExit".equals(o.type) && o.propBool("dormant", false)) {
                             keys.add("RoomExit:dormant");
@@ -709,7 +709,7 @@ class RoomCardsTest {
 
     @Test void everyShippedRoomHasACardThatGivesTheEnforcedNovelty() throws IOException {
         List<Room> rooms = shippedRooms();
-        assertEquals(84, rooms.size(), "forest-0 has six rooms, forest-1 twelve and three side rooms, forest-2 fourteen and three side rooms, forest-3 sixteen and five side rooms, forest-4 eighteen, the boss's room and six caves (D243, #954, #958, #960, #1008): update this count with a new card");
+        assertEquals(86, rooms.size(), "forest-0 has six rooms, forest-1 twelve and three side rooms, forest-2 fourteen and three side rooms, forest-3 sixteen and five side rooms, forest-4 eighteen, the boss's room and six caves and the two wolf dens (D243, #954, #958, #960, #1008, #995): update this count with a new card");
         List<String> problems = problems(shippedCards(), rooms);
         assertTrue(problems.isEmpty(), "docs/rooms/ and docs/ROOM_CARDS.md are out of step with the maps (D72):\n  " + String.join("\n  ", problems));
     }

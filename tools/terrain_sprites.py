@@ -2,7 +2,7 @@
 """Forest terrain tileset (#189, #236): the hand-authored grid -> the play tileset of every forest map.
 
 `art/terrain/forest/terrain.grid` is the drawing, one character per pixel. This module only parses it, places the pieces on a
-320x112 sheet (20x7 tiles, the tile ids of the retired third-party sheet, which the maps keep), and writes `out/ForestTerrain.png`
+320x128 sheet (20x8 tiles: the first 140 are at the tile ids of the retired third-party sheet, which the maps keep, the last row is the dens' burrow, #995), and writes `out/ForestTerrain.png`
 and `Forest-new.tsx`; it contains no drawing logic. Grid format: `tile N`, `color <char> <RRGGBB>`, then
 `piece <name> <wtiles> <htiles> at <col> <row>` plus rows. The third-party props the maps still use (`prop-<id>`) are pieces too.
 """
@@ -12,7 +12,7 @@ import parallax_sprites as sprites
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'art/terrain/forest'
-SHEET = (320, 112)
+SHEET = (320, 128)
 AT_ROW = 2   # `at <col> <row>`: the row follows the column, two words after `at`
 
 
@@ -37,7 +37,7 @@ def export():
     sheet().save(out / 'ForestTerrain.png')
     (DIR / 'Forest-new.tsx').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1.10" tiledversion="1.12.1" name="Forest" tilewidth="16" '
-        'tileheight="16" tilecount="140" columns="20">\n <image source="out/ForestTerrain.png" width="320" height="112"/>\n</tileset>\n',
+        'tileheight="16" tilecount="160" columns="20">\n <image source="out/ForestTerrain.png" width="320" height="128"/>\n</tileset>\n',
         encoding='utf-8')
     print((out / 'ForestTerrain.png').relative_to(ROOT))
 

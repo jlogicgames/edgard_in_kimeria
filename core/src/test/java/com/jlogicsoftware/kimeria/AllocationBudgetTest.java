@@ -2684,6 +2684,34 @@ class AllocationBudgetTest {
         return level;
     }
 
+    /**
+     * A den's pit (#995) through the real {@code Level}: the fall test {@code Level.update} and {@code Player} run every frame ({@code fallsIntoDen}, over the pit, beside it and
+     * below the room's edge, with the door test beside it) and the pit's picture drawn with the room, on the {@code den-test} fixture. The drop itself builds a room and allocates
+     * as every room change does; it is not per frame. Measured 0.1 B/frame for the test and 0.0 for the render (2026-12-18, ThreadMXBean).
+     */
+    @Test void denPitFallTestAndPictureThroughTheRealLevel() {
+        Level level = harness.roomOf("den-test", 0);
+        Rectangle view = new Rectangle(level.ground.bounds()), pit = level.roomLayout.decoyIn(0).rect(), body = new Rectangle();
+        boolean[] seen = new boolean[2];
+        double test = AllocationProbe.bytesPerFrame(i -> {
+            float x = i % 3 == 0 ? pit.x + pit.width / 2 : i % 3 == 1 ? pit.x - 60 : pit.x + pit.width / 2 + 3;
+            level.player.position.set(x - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, i % 2 == 0 ? 330 : 250);
+            level.player.hitboxBoundsInto(body);
+            seen[0] |= level.fallsIntoDen(body); seen[1] |= !level.fallsIntoDen(body);
+            level.denDropDue(); level.atDoor();
+        });
+        assertTrue(seen[0] && seen[1], "the hero must be met in the pit and out of it in this scenario");
+        assertWithinBudget("the den pit's fall test", DEN_PIT_CEILING, test);
+        assertTrue(level.denPitPlaced(), "the pit's picture is placed");
+        level.player.position.set(64, 256);
+        assertWithinBudget("the den pit's picture with its room", DEN_PIT_RENDER_CEILING, AllocationProbe.bytesPerFrame(i -> level.render(batch, view)));
+    }
+
+    /** The den pit's fall test (#995): no iterator, no new object (the same 8 B ceiling as the door test). */
+    static final double DEN_PIT_CEILING = 8;
+    /** The den room drawn with the pit's picture (#995): the room's own render cost, measured as in the other whole-room scenes. */
+    static final double DEN_PIT_RENDER_CEILING = 8;
+
     /** The door test the game runs every frame of play ({@code KimeriaGame.updatePlay}: {@code Level.atDoor}, so {@code atRoomExit}, {@code atDecoy} and {@code RoomLayout.decoyIn}), with the hero off the doors, on the exit and on the decoy in turn. */
     @Test void theDoorTestThroughTheRealLevel() {
         Level level = harness.roomOf("decoy-test", 0);
@@ -3890,16 +3918,16 @@ class AllocationBudgetTest {
     }
 
     /**
-     * The tale so far (#775, D191, D200): the whole book of eight spreads drawn with its arrows and the skip button, turned forward to the last
+     * The tale so far (#775, D191, D200): the whole book of nine spreads drawn with its arrows and the skip button, turned forward to the last
      * spread (the owls' chapter) and back again, with every leaf held, with the chapters told and some pages held and some torn out, with
-     * everything held but the chapters torn out, and with nothing but the opening (six torn spreads).
+     * everything held but the chapters torn out, and with nothing but the opening (seven torn spreads).
      */
     @Test void taleReader() {
         harness.font = new MetricsFont(FontSizes.STORY);
         int opening = com.jlogicsoftware.kimeria.ui.TaleSpreads.OPENING_MASK;
         int chapter = com.jlogicsoftware.kimeria.ui.TaleSpreads.CHAPTERS_MASK;
         int[] masks = {com.jlogicsoftware.kimeria.ui.TaleSpreads.ALL_MASK, com.jlogicsoftware.kimeria.ui.TaleSpreads.ALL_MASK & ~chapter,
-            opening | chapter | com.jlogicsoftware.kimeria.ui.TaleSpreads.spreadsOfPages(1 << 0 | 1 << 3), opening};
+            opening | chapter | com.jlogicsoftware.kimeria.ui.TaleSpreads.spreadsOfPages(1 << 0 | 1 << 3 | 1 << 6), opening};
         for (int mask : masks) for (boolean instant : new boolean[]{false, true}) {
             Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
             com.jlogicsoftware.kimeria.ui.TaleReader reader = com.jlogicsoftware.kimeria.ui.TaleReader.open(mask, com.jlogicsoftware.kimeria.ui.TaleSpreads.ALL_PAGES, 0,

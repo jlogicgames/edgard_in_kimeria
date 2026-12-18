@@ -58,7 +58,7 @@ class KimeriaGameTaleTest {
     private static final int RESUME_ROW = 0, RESTART_ROW = 1, TALE_ROW = 2, EXIT_ROW = 3;
     private static final float LEFT_HALF_X = 100f, RIGHT_HALF_X = 500f, MIDDLE_Y = 200f;
     /** The forest chapter's bit in the told mask (D200) and the spread it is on. */
-    private static final int CHAPTER_BIT = 1 << TaleSpreads.FOREST_CHAPTER, CHAPTER_SPREAD = 5;
+    private static final int CHAPTER_BIT = 1 << TaleSpreads.FOREST_CHAPTER, CHAPTER_SPREAD = 6;
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -217,7 +217,7 @@ class KimeriaGameTaleTest {
         float x = player().position.x, y = player().position.y;
         openFromMenu();
         assertNotNull(tale());
-        assertEquals(8, tale().spreadCount(), "the whole book");
+        assertEquals(9, tale().spreadCount(), "the whole book");
         assertFalse(running(), "the level stays paused behind the reader");
         frames(SETTLE_FRAMES);
         assertEquals("TALE", state(), "nothing leaves by itself, and the held Enter that chose the row does nothing");
@@ -265,17 +265,17 @@ class KimeriaGameTaleTest {
     @Test void aRunThatToldNothingHasTheWholeBookTornOutAndLeftAtTheFirstSpreadIsNoWayOut() throws Exception {
         pauseWithTale(0);
         openFromMenu();
-        assertEquals(8, tale().spreadCount());
-        for (int spread = 0; spread < 8; spread++) for (int side = 0; side < 2; side++) assertFalse(tale().leafHeld(spread, side), "nothing told, nothing held");
+        assertEquals(9, tale().spreadCount());
+        for (int spread = 0; spread < 9; spread++) for (int side = 0; side < 2; side++) assertFalse(tale().leafHeld(spread, side), "nothing told, nothing held");
         assertEquals(0, tale().spread());
         tap(Input.Keys.LEFT);
         assertEquals("TALE", state(), "back at the first spread turns nothing and never leaves");
         assertEquals(0, tale().spread());
         harness.held.clear();
-        for (int turn = 1; turn <= 7; turn++) { tap(Input.Keys.RIGHT); assertEquals(turn, tale().spread()); }
+        for (int turn = 1; turn <= 8; turn++) { tap(Input.Keys.RIGHT); assertEquals(turn, tale().spread()); }
         tap(Input.Keys.RIGHT);
         assertEquals("TALE", state(), "nor does next at the last");
-        assertEquals(7, tale().spread());
+        assertEquals(8, tale().spread());
     }
 
     // ---- what is told, saved and restored ----
@@ -399,14 +399,14 @@ class KimeriaGameTaleTest {
         release(Input.Keys.ENTER);
         tap(Input.Keys.RIGHT);
         assertEquals(1, tale().spread());
-        for (int i = 0; i < 6; i++) tap(Input.Keys.RIGHT);
+        for (int i = 0; i < 7; i++) tap(Input.Keys.RIGHT);
         tap(Input.Keys.ENTER);
         tap(Input.Keys.SPACE);
-        assertEquals(7, tale().spread(), "the last spread stays");
+        assertEquals(8, tale().spread(), "the last spread stays");
         assertEquals("TALE", state(), "and next there never leaves");
         tap(Input.Keys.LEFT);
-        assertEquals(6, tale().spread());
-        for (int i = 0; i < 7; i++) tap(Input.Keys.LEFT);
+        assertEquals(7, tale().spread());
+        for (int i = 0; i < 8; i++) tap(Input.Keys.LEFT);
         assertEquals(0, tale().spread());
         tap(Input.Keys.SPACE);
         assertEquals(1, tale().spread(), "Space and Enter go forward too");
@@ -427,9 +427,9 @@ class KimeriaGameTaleTest {
         frame();
         touchAt(RIGHT_HALF_X, MIDDLE_Y);
         assertEquals(1, tale().spread(), "a tap on the right half goes on");
-        for (int i = 0; i < 7; i++) touchAt(RIGHT_HALF_X, MIDDLE_Y);
-        assertEquals(7, tale().spread(), "and stops at the last");
-        for (int i = 0; i < 6; i++) touchAt(LEFT_HALF_X, MIDDLE_Y);
+        for (int i = 0; i < 8; i++) touchAt(RIGHT_HALF_X, MIDDLE_Y);
+        assertEquals(8, tale().spread(), "and stops at the last");
+        for (int i = 0; i < 7; i++) touchAt(LEFT_HALF_X, MIDDLE_Y);
         assertEquals(1, tale().spread());
         touchAt(LEFT_HALF_X, MIDDLE_Y);
         assertEquals(0, tale().spread(), "a tap on the left half goes back");
@@ -540,7 +540,7 @@ class KimeriaGameTaleTest {
         assertTrue(taleItem().mark.getAsBoolean(), "a page held is new");
         for (int row : new int[]{RESUME_ROW, RESTART_ROW, EXIT_ROW}) assertFalse(pauseMenu().items.get(row).mark.getAsBoolean(), "only the tale's row carries the mark");
         openFromMenu();
-        assertEquals(8, tale().spreadCount());
+        assertEquals(9, tale().spreadCount());
         assertEquals(3, tale().spread(), "it opens on the spread of the new page: page 3 is the left leaf of the fourth spread");
         assertTrue(tale().leafHeld(3, 0), "page 3 fills its leaf");
         assertFalse(tale().leafHeld(3, 1), "page 4 is still torn out");
@@ -554,17 +554,35 @@ class KimeriaGameTaleTest {
         assertTrue(taleItem().visible.getAsBoolean());
     }
 
+    @Test void pagesSevenAndEightLieBetweenTheOthersInTheOrderOfTheTale() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        collectPage(8);
+        collectPage(7);
+        assertTrue(taleItem().mark.getAsBoolean(), "a page found is new");
+        openFromMenu();
+        assertEquals(4, tale().spread(), "page 7 is the first unread in the order of the tale: the fifth spread");
+        assertTrue(tale().leafHeld(4, 0), "page 7: left leaf of the fifth spread, before page 5");
+        assertFalse(tale().leafHeld(4, 1));
+        assertTrue(tale().leafHeld(5, 0), "page 8: left leaf of the sixth spread, before page 6");
+        assertFalse(tale().leafHeld(5, 1));
+        assertEquals(0b01000000, pagesRead(), "page 7 on show");
+        tale().next(); frame();
+        assertEquals(0b11000000, pagesRead(), "page 8 shown");
+        assertFalse(taleItem().mark.getAsBoolean());
+    }
+
     @Test void pagesSitOnTheirFixedLeavesWhateverOrderTheyWereFoundAndEachPageIsReadWhenItsSpreadShows() throws Exception {
         pauseWithTale(TaleSpreads.OPENING_MASK);
         collectPage(5);
         collectPage(1); // found second, but its leaf comes first in the book
         assertTrue(taleItem().mark.getAsBoolean());
         openFromMenu();
-        assertEquals(8, tale().spreadCount(), "the whole book, whatever was found");
+        assertEquals(9, tale().spreadCount(), "the whole book, whatever was found");
         assertEquals(2, tale().spread(), "it opens on the first unread page in the order of the tale: page 1");
         assertTrue(tale().leafHeld(2, 0), "page 1: left leaf of the third spread");
         assertFalse(tale().leafHeld(2, 1), "page 2 is torn out");
-        assertTrue(tale().leafHeld(4, 0), "page 5: left leaf of the fifth spread");
+        assertTrue(tale().leafHeld(4, 1), "page 5: right leaf of the fifth spread, after page 7 (#995)");
+        assertFalse(tale().leafHeld(4, 0), "page 7 is torn out");
         assertEquals(0b00001, pagesRead(), "page 1 on show");
         assertTrue(taleItem().mark.getAsBoolean(), "page 5 is still unread");
         tale().next(); tale().next(); frame();
@@ -609,8 +627,8 @@ class KimeriaGameTaleTest {
         collectPage(6); // found while the player was out of the book
         assertTrue(taleItem().mark.getAsBoolean());
         openFromMenu();
-        assertEquals(4, tale().spread(), "page 6 is the right leaf of the fifth spread: the fresh find, not spread 1");
-        assertTrue(tale().leafHeld(4, 1));
+        assertEquals(5, tale().spread(), "page 6 is the right leaf of the sixth spread (after page 8): the fresh find, not spread 1");
+        assertTrue(tale().leafHeld(5, 1));
         assertFalse(taleItem().mark.getAsBoolean());
         harness.held.clear();
         tap(Input.Keys.LEFT);
@@ -618,7 +636,7 @@ class KimeriaGameTaleTest {
         harness.held.clear();
         frame();
         openFromMenu();
-        assertEquals(3, tale().spread(), "read now: where the player left it");
+        assertEquals(4, tale().spread(), "read now: where the player left it");
     }
 
     @Test void aNewGameAndAReleasedGameStartTheReaderOnTheFirstSpreadAgain() throws Exception {
@@ -692,9 +710,9 @@ class KimeriaGameTaleTest {
         pause();
         assertTrue(taleItem().mark.getAsBoolean(), "pages 4 and 6 are still new");
         openFromMenu();
-        assertEquals(8, tale().spreadCount(), "the whole book");
+        assertEquals(9, tale().spreadCount(), "the whole book");
         assertEquals(3, tale().spread(), "opens on the first page held and unread: page 4");
-        assertTrue(tale().leafHeld(2, 1) && tale().leafHeld(3, 1) && tale().leafHeld(4, 1), "pages 2, 4 and 6 are the right leaves");
+        assertTrue(tale().leafHeld(2, 1) && tale().leafHeld(3, 1) && tale().leafHeld(5, 1), "pages 2, 4 and 6 are the right leaves");
         assertFalse(tale().leafHeld(2, 0), "page 1 is torn out");
     }
 
@@ -779,9 +797,9 @@ class KimeriaGameTaleTest {
 
     @Test void theOpeningAndTheSeamNumberTheirLeavesAsTheBookDoes() throws Exception {
         reachTheForestSeam();
-        assertEquals("11/16 12/16", storyNumbers());
+        assertEquals("13/18 14/18", storyNumbers());
         call("newGame");
-        assertEquals("1/16 2/16 3/16 4/16", storyNumbers());
+        assertEquals("1/18 2/18 3/18 4/18", storyNumbers());
     }
 
     @Test void theSeamTellsTheChapterIntoTheBookWithoutTellingTheOpeningAndTheSaveCarriesIt() throws Exception {

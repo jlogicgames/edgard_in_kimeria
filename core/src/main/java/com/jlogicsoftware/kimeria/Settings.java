@@ -60,7 +60,7 @@ public final class Settings {
      * Whether the healer's witch and fire tales (#773), told on entering rooms of forest-1, were shown in the current run: false
      * is written when a New Game starts and true when the piece opens. Absent (a save from before the tales) counts as told.
      */
-    public static final String KEY_WITCH_TALE_TOLD = "witch-tale-told", KEY_FIRE_TALE_TOLD = "fire-tale-told";
+    public static final String KEY_WITCH_TALE_TOLD = "witch-tale-told", KEY_FIRE_TALE_TOLD = "fire-tale-told", KEY_DEN_TALE_TOLD = "den-tale-told";
     /**
      * Whether the book's chapter spread at the forest-1 to forest-2 seam (#776) was shown in the current run: false is written when
      * a New Game starts and true when the spread opens. Absent (a save from before the spread) counts as told.
