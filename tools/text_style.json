@@ -23,6 +23,7 @@
       "exclude": [
         "HEALER_RETURN",
         "HEALER_BREW",
+        "HEALER_BUY_FIREBALLS",
         "HEALER_FIGHT",
         "HEALER_RETRY_GO_BACK",
         "HEALER_RETRY_FIGHT_ON",

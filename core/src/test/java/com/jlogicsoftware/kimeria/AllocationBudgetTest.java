@@ -3646,6 +3646,16 @@ class AllocationBudgetTest {
         assertWithinBudget("Hud.render", HUD_CEILING, bytes);
     }
 
+    /** The fourth fireball icon (D304): the stock of four, the coin count and the FPS counter drawn each frame allocate no more than three did. */
+    @Test void hudWithTheHealersFourthFireball() {
+        Hud hud = hudWithMetricsFont();
+        Level level = bossRoom();
+        level.rangedStock.buyBonus();
+        assertEquals(4, level.player.ammunitionCapacity());
+        double bytes = AllocationProbe.bytesPerFrame(i -> hud.render(batch, level.boss(), true, level.player, "60 FPS"));
+        assertWithinBudget("Hud.render with four fireballs", HUD_CEILING, bytes);
+    }
+
     /**
      * The level-end count of finds (D274, #980): the whole 3 s salute drawn again and again at 60 frames a second (the invisible 0.3 s, the fade in,
      * the hold, the fade out), with both rows (a page and a coin) and the 24 px digits. The counts are taken once per salute (an event), so the same

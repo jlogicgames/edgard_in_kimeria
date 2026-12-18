@@ -1,16 +1,45 @@
 package com.jlogicsoftware.kimeria;
 
-/** The run's fireballs, shared by the Forest levels; the room save keeps them as they were on entering the room (D226). */
+/**
+ * The run's fireballs, shared by the Forest levels; the room save keeps them as they were on entering the room (D226). Capacity is
+ * {@link #CAPACITY} in normal play. The healer's fireballs (D304) lift it to {@link #BONUS_CAPACITY} from the purchase until the boss falls.
+ */
 public final class RangedStock {
-    public static final int CAPACITY = 3;
+    public static final int CAPACITY = 3, BONUS_CAPACITY = 4;
     private int count = CAPACITY, levelEntry = CAPACITY;
+    /** The healer's fireballs are bought and the boss is not yet defeated: the stock holds {@link #BONUS_CAPACITY}. */
+    private boolean bonus;
+    /** The purchase stood already when the level began (the hero bought it in a later level and went back across levels): Restart Level keeps it. */
+    private boolean levelBonus;
     public int count() { return count; }
-    public boolean isFull() { return count == CAPACITY; }
+    /** The most the stock holds now: {@link #CAPACITY}, or {@link #BONUS_CAPACITY} while the healer's fireballs are bought and the boss stands. */
+    public int capacity() { return bonus ? BONUS_CAPACITY : CAPACITY; }
+    public boolean bonus() { return bonus; }
+    public boolean isFull() { return count >= capacity(); }
     public boolean refill() { if (isFull()) return false; count++; return true; }
     public boolean spend() { if (count == 0) return false; count--; return true; }
-    public void restore(int value) { count = Math.max(0, Math.min(CAPACITY, value)); }
-    public void beginLevel() { levelEntry = count; }
+    public void restore(int value) { count = Math.max(0, Math.min(capacity(), value)); }
+    public void beginLevel() { levelEntry = count; levelBonus = bonus; }
     public int levelEntry() { return levelEntry; }
-    public void restartLevel() { count = levelEntry; }
-    public void reset() { count = levelEntry = CAPACITY; }
+    /** The purchase stood when the level began. */
+    public boolean levelBonus() { return levelBonus; }
+    /**
+     * Restart Level goes back to the level's start: a purchase made in this level is undone with the coins it cost, one that stood on entering it
+     * (the healer's way back across levels, D304) stays with the coins held then.
+     */
+    public void restartLevel() { bonus = levelBonus; count = Math.min(levelEntry, capacity()); levelEntry = count; }
+    public void reset() { bonus = levelBonus = false; count = levelEntry = CAPACITY; }
+
+    /** The healer's fireballs (D304): the capacity becomes four and the stock four, whatever it held. */
+    public void buyBonus() { bonus = true; count = BONUS_CAPACITY; }
+
+    /** A save or a retry puts the purchase back as it was: the capacity first, so that {@link #restore} may reach four. */
+    public void restoreBonus(boolean bought) { bonus = bought; count = Math.min(count, capacity()); }
+
+    /** The boss is defeated: the capacity is three again in every level after, and the stock is cut to it. */
+    public void endBonus() {
+        bonus = levelBonus = false;
+        count = Math.min(count, CAPACITY);
+        levelEntry = Math.min(levelEntry, CAPACITY);
+    }
 }

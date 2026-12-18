@@ -48,12 +48,11 @@ its character inspiration from the supplied DOS screenshots recorded there.
 For the future campaign, required tablet fragments and optional ingredients/coins
 have distinct roles; see [collection design](GAME_DESIGN.md#collection-and-elixirs).
 The author has selected limited coins and a spending choice between boss elixirs
-and additional fireballs. The Forest has a surplus over the price, to be tested ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)); later prices,
-income and purchase limits are still open. A second currency is unselected.
+and additional fireballs, and it is built for the Forest ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)): the eleven coins of the
+Forest pay the elixir's six (`coinPrice`, [D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)) and the fireballs' five (`fireballPrice`), so a hero who found every coin
+buys both and a hero short of the elixir's ingredients still buys the fireballs. A second currency is unselected.
 See [campaign economy](GAME_DESIGN.md#economy-proposals) and
 [D18](DECISIONS.md#d18-directional-controls-steppe-double-jump-and-replay-target).
-These sales are not implemented in the current encounter.
-The current recipe and payment rules below remain specific to this test encounter.
 
 ## Dialogue and choices
 
@@ -104,7 +103,9 @@ boss; the elixir makes the sword "strike five times harder" and does not touch "
 encounter lock is told with the silver thread (the elixir stays when the night swallows Edgard and fades when the guardian
 falls); he names what is missing himself instead of pointing at the checklist; the paid line no longer narrates the
 player drinking. A returning visit opens with Edgard's name, and the lock line closes with the sending-off "Go on". The
-mechanics above are unchanged. Every line is at most 152 EN characters; how many lines each takes on a leaf is pinned in `HealerDialogueTest`.
+mechanics above are unchanged. The two retry lines are at most 152 EN characters (`HealerDialogueTest`); for every line what binds is that each page fits its leaf; how many lines each takes on a leaf is pinned in `HealerDialogueTest`.
+
+**The fireballs' choice ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227), #1118).** While the hero holds the fireballs' price (`fireballPrice`, 5) and has not bought them, the meeting gains ONE healer line, `HEALER_FIREBALLS` (tale voice, no number: "Edgard, I can give you my fire again, and a spark beyond what the road lets you keep, until the guardian falls. For it I ask as many coins as the fingers of one hand.", on two pages, approved by the author on 2026-12-18; the price is counted on the fingers, with no digit, as the elixir's is: "a hand of coins and one more"), and a choice of its own, `HealerDialogue.Choice.FIREBALLS` (`HEALER_BUY_FIREBALLS`, "Pay for the fire", the price after a colon: "Pay for the fire: 5"). It stands: (a) beside the elixir on the ready branch, where brewing is then a choice and no longer automatic, as `[Brew, Fireballs]`; (b) on the refusal branch, in the middle of three rows, `[Return, Fireballs, Fight]`, 84 px apart; (c) on the paid screen, before the single fight choice, `[Fireballs, Fight]`, which a purchase there turns back into `[Fight]` without replaying the hand-over. Buying on an unpaid meeting goes on with the same meeting from the line of what the coins left can still do (no greeting, question or thread again), and ends in the choice `[Brew, Fight]` when the elixir can still be paid for: the two purchases are separate (the author), so the elixir is never brewed by the press that ends the meeting, and the fight with the fire alone stays open. With nothing else to buy (the fireballs not on offer) the brewing is still automatic, as before. The meeting with the offer has one line more than before (six lines at most, `LONGEST_MEETING`). The coins held and the price are not on the checklist's count row, which is the elixir's; the choice carries its own price. A hero who cannot pay, or who has bought them, sees none of this and the meeting is as before.
 
 The first unpaid pre-boss meeting uses the introduction above. After Edgard returns from a
 collection trip, the healer greets him as a returning visitor and restates the existing Bat,
@@ -120,7 +121,14 @@ keeps that the healer was met ([D226](DECISIONS.md#d226-entering-a-room-saves-th
 - Require a secured Bat and Mushroom and the price in coins, the map's `coinPrice` (6 in `forest-4`), counted over every
   level of the Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). `forest-1` holds three coins, `forest-2` three, `forest-3` two and `forest-4` three, in its dens and caves: eleven in all (D305); the Bat lies in `forest-gorge` and the Mushroom in `forest-roots`, both rooms of `forest-4` (D262). Provisional
   pickups become secured at healer entry. A level with no price sells no elixir. Each pickup identity is counted once, including after repeated visits/deaths.
-- Consume Bat, Mushroom and exactly the price once; the surplus coins stay.
+- **The fireballs ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227), #1118).** A level that writes `fireballPrice` (5 in `forest-4`; 0 or no line sells none) sells the boss fight
+  a fourth fireball apart from the elixir: only the coins, no ingredient, once per boss encounter. Buying sets the stock to
+  **four** whatever it held (0 to 3: a full refill and one more), takes the coins at once and raises the stock's capacity to four
+  (a fourth icon in the HUD; refill pickups fill to four) until the boss is defeated, when the capacity is three again and a stock of four is cut
+  to three. A hero short of an ingredient cannot brew but can buy the fireballs and fight; a hero with eleven coins and both ingredients buys
+  both, in either order. Fireball damage is unchanged (2 energy, with or without the elixir) and the fight stays winnable with no coin. The
+  choice is shown only while the hero can pay and has not bought them. Brewing is not blocked by the purchase: the six coins left pay for it.
+- Consume Bat, Mushroom and exactly the price once; the surplus coins stay (five of them buy the fireballs, above).
   Remove the two inventory icons, immediately drink the elixir and acknowledge payment. The state is settled before the paid screen opens; D132 (#541) only adds the picture: the three checklist icons, waiting in a column left of the "Paid" message, take off in turn and fly to the healer's portrait (0.5, 0.7, 0.9 s, 0.6 s each, a `handover` sound at each arrival), then the elixir flies from the healer to Edgard (1.7 s, 0.8 s, a soft green light, an `elixir` sound). Nothing waits for it, the pause freezes it, and with instant text there is no flight (one `elixir` sound). On the fairy piece (`HEALER_TALE_FAIRY`, the start of `forest-0`) the fairy twinkles in by the healer's portrait, flies to Edgard's and hovers beside his head until the tale closes (D132, #539).
   Spent artifact identities and the unique coin completion record remain separate from
   remaining inventory/currency. No duplicate brewing exists: the save of the boss's room keeps the payment and the elixir together (D226).
@@ -134,7 +142,7 @@ keeps that the healer was met ([D226](DECISIONS.md#d226-entering-a-room-saves-th
 - Choosing the fight commits the encounter. Until this boss is defeated, neither return
   to the healer/collection route nor progression to the next level is available, except through the offer below. Death
   retries this boss at full energy with the elixir still active; the pre-boss dialogue does not repeat.
-  Boss defeat ends the elixir immediately. It never transfers to another level/boss.
+  Boss defeat ends the elixir immediately. It never transfers to another level/boss. The same defeat ends the fourth fireball ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)): the capacity is three again and the stock is cut to three. A retry of the committed boss gives the four charges again (the stock restored at the room's entry is the four bought).
 - **The offer after repeated deaths ([D183](DECISIONS.md#d183-after-repeated-deaths-in-the-boss-fight-without-the-elixir-the-healer-offers-the-way-back-763-2026-12-02-amends-d26), #763).**
   Deaths in the committed boss fight while the elixir is not drunk are counted (`world.BossRetryOffers`, owned by the live `Level`). After
   the 10th the healer opens where the first-death line opens (the black of the death fade, after the room is rebuilt; after a pit, on the
@@ -148,10 +156,12 @@ keeps that the healer was met ([D226](DECISIONS.md#d226-entering-a-room-saves-th
   to the usual pre-boss meeting (a returning visit); fighting again without the elixir restarts the count from 10. Deaths with the
   elixir drunk are never counted. The count and the schedule are run state: they restart on acceptance, on brewing, on Restart Level,
   New Game and on leaving the run or level, and are never written to the save.
-- Restart Level restores the level-entry inventory/currency and rebuilds the entire level.
+- Restart Level restores the level-entry inventory/currency and rebuilds the entire level; the coins return to the level's start and the fireballs bought in the level are undone with them, as the elixir is (one bought before the level began stays, as its coins are gone already; [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)).
   New Game and level transition clear the effect. Continue opens the last room entered as a death in it would
   ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)): in the boss's room with the elixir if it was drunk and the coins paid; in the room
-  before it, after a quit between payment and fight, with neither.
+  before it, after a quit between payment and fight, with neither. The fireballs follow the same line: the room save carries a flag
+  of the purchase (the optional 14th field of the `RoomSave` text, [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)) and Continue in the boss's room gives the capacity of four and the stock
+  of four back; a save without the field (an older one) reads as no purchase. The field says `1` for a purchase made in the level and `2` for one made before it began (the way back across levels): Restart Level undoes the first with its coins and keeps the second.
 
 ## The way back across levels and the thread's pull (#959, D262)
 
@@ -183,6 +193,7 @@ keeping only secured loot and killed monsters; the table below describes the ord
 | --- | --- | --- |
 | Secured coins/artifacts | Remain absent, including paid ingredients | Remain absent |
 | Fireball stock and refill identities | Keep stock and consumed authored IDs; never refill or respawn a secured charge | Restore room-entry stock and provisional refills together |
+| The fireballs bought at the healer ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)) | Kept (the capacity of four and the stock) until the boss is defeated; no second purchase | The stock of the room's entry is restored, four after the purchase |
 | New provisional pickups | Secured before leaving/returning | Roll back, including coin counter and artifact icons |
 | Secured defeated enemies | Remain absent, even if their death animation had not finished | Remain absent |
 | Surviving enemies | Resume retained position, direction, animation/AI and velocity with the new hero reference | Rebuilt at authored spawn/AI state; defeats from this attempt roll back |
@@ -419,7 +430,7 @@ author with the card; the uk, pl, de and be texts are in the catalogs.
 | 1 | **The fairy** (`TALE_FAIRY`, `HEALER_TALE_FAIRY`) | At the start of `forest-0`, before the first room is played (where the start tale opened). The first lever is the first thing the player meets, so the third gift is told at once; she arrives with her twinkle as the piece closes (D82, unchanged). | "Listen, Edgard. I give you a fairy, one of the little lights the night could not put out. Reach for a thing, and she flies to it and lights it. Go on." |
 | - | **Farewell** (`TUTORIAL_END`) | End of `forest-0`, unchanged (author: fine as it is) | 4 lines; Edgard's line `EDGARD_TALE_READY` is reworded to "The kingdom still waits, healer. Am I ready for the road, then?" (author-approved 2026-12-04), since "Forgive my haste" answered the removed `EDGARD_TALE_NO_TIME` |
 | 2 | **The witch's traps** (`TALE_WITCH`, `HEALER_TALE_WITCH`) | On the change from `forest-1-escalators` (room 3) into `forest-1-traps` (room 4 of 12), the trap course (Tiled property `tale=witch` on that `Room` object). Three rooms of `forest-1` played, the thorns, the branch and the stump long since met, so the piece lists none of them (#868); told whether or not he has died. | "Edgard, the wicked witch has sown this wood with traps. Keep quick feet. Go on." |
-| 3 | **The fire gift** (`TALE_FIRE`, `HEALER_TALE_FIREGIFT`) | On the change from `forest-1-climb` (room 8) into `forest-1-route` (room 9 of 12; `tale=fire` on that `Room` object): five rooms after the witch, and after the first refill (room 1) and the first ranged monsters (room 6). | "Edgard, the spark that leaps from your hand is my own fire. The sparks you find on the road are the same, but it is not endless. Spend it as you would your last bread." |
+| 3 | **The fire gift** (`TALE_FIRE`, `HEALER_TALE_FIREGIFT`) | On the change from `forest-1-climb` (room 8) into `forest-1-route` (room 9 of 12; `tale=fire` on that `Room` object): five rooms after the witch, and after the first refill (room 1) and the first ranged monsters (room 6). | "Edgard, the spark that leaps from your hand is my own fire. The sparks you find on the road are the same, but it is not endless.\n\nSpend it as you would your last bread, and bring me the coins you find: before the guardian I will trade them for more of my fire." Since [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227) the second page also hints that coins buy more fire (the fireballs sold before the boss), so that the player has a reason to look for them. |
 | 4 | **The thread** (`FIRST_DEATH`, `HEALER_FIRST_DEATH`; or `HEALER_TALE_THREAD_BOSS` in the first pre-boss meeting) | The first death of a New Game run, at the black of the death fade (D81, the order unchanged); for a player who has not died by the boss, the first pre-boss meeting ties it instead (author-approved 2026-12-04), once, whichever comes first. | "I tied a silver thread about your wrist, Edgard, and I hold the other end. The night swallowed you, so I drew it, and you rise again at the path's edge. Go on." (3 lines in all five languages, pinned by `HealerDialogueTest`; was 2) |
 
 One screen before play (nine lines before), then nothing until the witch piece. Removed with the start tale: `HEALER_TALE_ROAD`,

@@ -818,6 +818,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (room != null) {
             memory.addAll(room.earlier());
             rememberHealer();
+            rangedStock.restoreBonus(room.levelFireballs()); // before the stock, so that a level that began with the healer's fireballs may hold four (D304)
             rangedStock.restore(room.levelAmmo());
             artifacts.restoreSecured(room.earlierPickups());
             for (ArtifactInventory.Pickup p : room.levelPickups())
@@ -1069,6 +1070,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // Paid again from the same pickups, so Restart Level still finds those of earlier levels; a changed recipe keeps the elixir all the same.
         if (save.elixir() && !artifacts.consumeIngredients(level.name)) artifacts.drinkBossElixir(level.name);
         coinsCollected = roomStartCoins = save.coins();
+        rangedStock.restoreBonus(save.fireballs()); // the healer's fireballs stay bought (D304): the capacity first, so that the stock may reach four
         rangedStock.restore(save.ammo());
         level.restore(save, player);
         tutorialIntroPending |= TUTORIAL_LEVEL.equals(level.name) && level.currentRoomNumber() == 1;
@@ -1079,13 +1081,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (savedProgress == null || level.inSideRoom()) return;
         savedProgress.save(currentLevelIndex, savedTale(), pagesRead, new RoomSave(level.name, level.currentRoomName(), levelStartCoins, roomStartCoins,
             rangedStock.levelEntry(), level.roomStartAmmo(), level.healerMet(), artifacts.bossElixirActive(level.name), level.keptPickups(),
-            level.defeatedMonsters(), artifacts.secured(), Set.copyOf(memory)));
+            level.defeatedMonsters(), artifacts.secured(), Set.copyOf(memory), rangedStock.bonus(), rangedStock.levelBonus()));
     }
 
     /** The save of the current level's start, before the level is built: at the end of the one before it and at Restart Level (D226). */
     private void saveLevelStart() {
         savedProgress.save(currentLevelIndex, savedTale(), pagesRead,
-            RoomSave.levelStart(LEVEL_NAMES.get(currentLevelIndex), coinsCollected, rangedStock.count(), artifacts.secured(), Set.copyOf(memory)));
+            RoomSave.levelStart(LEVEL_NAMES.get(currentLevelIndex), coinsCollected, rangedStock.count(), artifacts.secured(), Set.copyOf(memory), rangedStock.bonus()));
     }
 
     /** The spreads a save writes: those told, and the pages that survive a death. */
@@ -1259,7 +1261,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         player = new Player(assets, this, 0, 0);
         RoomSave at = remembered();
         continueRoom = new RoomSave(LEVEL_NAMES.get(index), room, coinsCollected, coinsCollected, rangedStock.count(), rangedStock.count(), false, false,
-            Set.of(), Set.of(), artifacts.secured(), at.earlier());
+            Set.of(), Set.of(), artifacts.secured(), at.earlier(), rangedStock.bonus(), rangedStock.bonus()); // the level entered begins with the purchase, if any (D304)
         continueSide = "";
         tripLongStartCoins = tripSideEntryCoins = 0;
         healer = null;
@@ -1300,13 +1302,16 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         travelTo(LEVEL_NAMES.indexOf(metHealerLevel), LevelFacts.load(assets, metHealerLevel).healerRoomName(), true);
     }
 
-    private void openHealer(boolean paid, boolean returning) {
+    private void openHealer(boolean paid, boolean returning) { openHealer(paid, returning, false); }
+
+    /** {@code resumed}: the meeting goes on after the fireballs were bought in it, with no greeting again (D304). */
+    private void openHealer(boolean paid, boolean returning, boolean resumed) {
         metHealerLevel = level.name;
         metHealerPrice = level.coinPrice();
         healer = new HealerDialogue(artifacts.hasIngredient(ItemType.BAT),
             artifacts.hasIngredient(ItemType.MUSHROOM),
             level.priceMet(),
-            level.canBrew(), paid, returning, firstDeathTold);
+            level.canBrew(), paid, returning, firstDeathTold, level.canBuyFireballs(), resumed);
         if (healer.tiesThread()) { // the first meeting of a player who has not died ties the thread: the first death is told (D188, #773)
             firstDeathTold = true; // consumed on opening, so a death in the boss fight opens no first-death line
             if (savedProgress != null) savedProgress.setFirstDeathTold(true);
@@ -1361,6 +1366,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 uiState = UiState.PLAYING;
             }
             case BREW -> { if (level.brewElixir()) { roomStartCoins = coinsCollected; openHealer(true, false); } }
+            case FIREBALLS -> {
+                if (healer == null || !level.buyFireballs()) return;
+                roomStartCoins = coinsCollected;
+                // A paid scene stays as it is (the hand-over is not played again) and only loses the offer; otherwise the meeting goes on from what the
+                // coins left can still do, with no greeting again, since they may no longer pay for the elixir (D304).
+                if (healer.paid()) healer.boughtFireballs(); else openHealer(false, true, true);
+            }
             case CONTINUE -> {
                 if (healer == null) return;
                 switch (healer.kind()) {

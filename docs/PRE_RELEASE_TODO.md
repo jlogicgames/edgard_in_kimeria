@@ -288,7 +288,7 @@ Before release, manually check desktop and browser:
 
 - Find refill 121 before the first boss-room entrance and jump from moving platform
   17 to refill 25 on level two. Confirm the native sprite is readable against terrain.
-- At three charges, touch the pickup: it remains; the local full-stock hint fades
+- At three charges (four in the boss fight after the healer's fireball, [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227): pickups follow the current capacity), touch the pickup: it remains; the local full-stock hint fades
   and slides using the torch/lever system, including outside the tutorial. Check
   all five languages, leaving/re-entering contact, and carrying a stone/torch.
 - Spend a charge while touching it: refill +1 exactly once and dismiss the message.

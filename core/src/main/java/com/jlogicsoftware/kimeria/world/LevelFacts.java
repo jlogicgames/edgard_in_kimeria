@@ -19,7 +19,7 @@ import java.util.Set;
  */
 public final class LevelFacts {
     /** What a level may set, in its list. */
-    static final String HEALER = "healerBeforeBoss", INGREDIENTS = "ingredients", COIN_PRICE = "coinPrice";
+    static final String HEALER = "healerBeforeBoss", INGREDIENTS = "ingredients", COIN_PRICE = "coinPrice", FIREBALL_PRICE = "fireballPrice";
 
     private record Pickup(RoomObject at, ItemType type, int room) { }
 
@@ -32,6 +32,8 @@ public final class LevelFacts {
     public final Set<ItemType> ingredients;
     /** What the healer asks in coins, the level's {@code coinPrice} (D227); 0 in a level that sells no elixir. */
     public final int coinPrice;
+    /** What the healer asks for his fireballs, the level's {@code fireballPrice} (D304); 0 in a level that sells none. */
+    public final int fireballPrice;
     public final boolean healerBeforeBoss;
     /** The index of the boss's room, or -1. */
     public final int bossRoom;
@@ -52,7 +54,8 @@ public final class LevelFacts {
         coins = all(ItemType.COIN);
         pages = all(ItemType.PAGE);
         ingredients = Collections.unmodifiableSet(recipe(plan.properties.getOrDefault(INGREDIENTS, "")));
-        coinPrice = price(plan.properties.getOrDefault(COIN_PRICE, "0"));
+        coinPrice = price(COIN_PRICE, plan.properties.getOrDefault(COIN_PRICE, "0"));
+        fireballPrice = price(FIREBALL_PRICE, plan.properties.getOrDefault(FIREBALL_PRICE, "0"));
         healerBeforeBoss = yes(plan.properties.getOrDefault(HEALER, "false"));
     }
 
@@ -60,7 +63,7 @@ public final class LevelFacts {
     static void check(String name, String value) {
         switch (name) {
             case INGREDIENTS -> recipe(value);
-            case COIN_PRICE -> price(value);
+            case COIN_PRICE, FIREBALL_PRICE -> price(name, value);
             case HEALER -> yes(value);
             default -> throw new IllegalArgumentException("a level has no property " + name);
         }
@@ -72,14 +75,14 @@ public final class LevelFacts {
         return recipe;
     }
 
-    private static int price(String value) {
+    private static int price(String name, String value) {
         int price;
         try {
             price = Integer.parseInt(value);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(COIN_PRICE + " is a number of coins, not '" + value + "'", e);
+            throw new IllegalArgumentException(name + " is a number of coins, not '" + value + "'", e);
         }
-        if (price < 0) throw new IllegalArgumentException(COIN_PRICE + " is a number of coins, not '" + value + "'");
+        if (price < 0) throw new IllegalArgumentException(name + " is a number of coins, not '" + value + "'");
         return price;
     }
 

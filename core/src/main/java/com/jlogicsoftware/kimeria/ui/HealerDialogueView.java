@@ -57,6 +57,9 @@ public final class HealerDialogueView {
     static final float BACK_ZONE_W = SCREEN_W / 3f, BACK_ZONE_TOP = 204f;
     /** The choices: two rows on the right leaf, where the words were; a single one (after the payment) stands between them. */
     public static final float CHOICE_Y = 48f, CHOICE_STEP = 120f, CHOICE_TEXT_W = LINE_W - BookPage.ROW_INDENT;
+    /** Three rows (the healer's fireballs beside going back and the fight, D304) stand closer: three lines of the 24 px face still fit a row. */
+    public static final float CHOICE_STEP_OF_THREE = 84f;
+    private static final int TWO_CHOICES = 2;
     /** The ink line under the chosen choice, this thick and this far under its last line's capitals. */
     private static final float CHOICE_UNDERLINE = 2f, CHOICE_UNDERLINE_GAP = 6f;
     /** The three ingredients of the meeting (#540, D132) in a row: the item's HUD icon and how many of it Edgard holds. */
@@ -110,7 +113,7 @@ public final class HealerDialogueView {
     static final String UI = "images/ui/dialogue-";
     /** Frame size of the authored window strip (tools/sprite_layouts.py DIALOGUE_SHEETS); the dim frame starts one width in. */
     static final float WINDOW_ART = 32f;
-    private static final int MAX_CHOICES = 2;
+    private static final int MAX_CHOICES = 3;
 
     private final Assets assets;
     private final TextureRegion edgard, healer;
@@ -142,6 +145,8 @@ public final class HealerDialogueView {
     private Msg blockLine;
     private int blockPage;
     private HealerDialogue blockDialogue;
+    /** The choices the blocks were built for: a purchase in a paid scene takes one away without a new dialogue (D304). */
+    private List<HealerDialogue.Choice> blockChoices;
     /** Which side the name colours were set for: 1 Edgard lit, 0 the healer lit, -1 not yet. */
     private int namesLit = -1;
     // The checklist's inputs, read once per dialogue: the world is paused while it is open, so no pickup or coin changes
@@ -161,10 +166,13 @@ public final class HealerDialogueView {
         healer = assets.region("images/portraits/healer.png", Texture.TextureFilter.Linear);
     }
 
-    /** The top of choice {@code index} of {@code count}: a single choice stands between the two rows. */
+    /** The top of choice {@code index} of {@code count}: a single choice stands between the two rows, three stand closer. */
     static float choiceTop(int index, int count) {
-        return CHOICE_Y + (count == 1 ? CHOICE_STEP / 2f : index * CHOICE_STEP);
+        return CHOICE_Y + (count == 1 ? CHOICE_STEP / 2f : index * rowStep(count));
     }
+
+    /** The height of one choice row when {@code count} choices share the leaf. */
+    static float rowStep(int count) { return count > TWO_CHOICES ? CHOICE_STEP_OF_THREE : CHOICE_STEP; }
 
     /** The choice under {@code p} (logical, Y down), anywhere across the right leaf, or -1. */
     public int choiceAt(Vector2 p, int count) {
@@ -172,7 +180,7 @@ public final class HealerDialogueView {
         if (p.x < leaf || p.x >= leaf + IntroBook.LEAF_WIDTH) return -1;
         for (int i = 0; i < count; i++) {
             float top = choiceTop(i, count);
-            if (p.y >= top && p.y < top + CHOICE_STEP) return i;
+            if (p.y >= top && p.y < top + rowStep(count)) return i;
         }
         return -1;
     }
@@ -415,14 +423,15 @@ public final class HealerDialogueView {
     /** Rebuilds the text blocks whose source changed: an event (a new line, a dialogue, a language), not a frame. */
     private void rebuildBlocks(Overlay overlay, HealerDialogue dialogue, Language lang, Level level, ArtifactInventory inventory) {
         boolean languageChanged = lang != blockLanguage;
-        if (languageChanged || dialogue != blockDialogue) {
+        if (languageChanged || dialogue != blockDialogue || dialogue.choices() != blockChoices) {
             name(edgardName, overlay, Msg.EDGARD.t(lang), EDGARD_WINDOW_X);
             name(healerName, overlay, Msg.HEALER.t(lang), HEALER_WINDOW_X);
             layout.setText(font, Msg.HEALER_HINT.t(lang), HINT, HINT_W, Align.right, false);
             hintBlock.setText(layout, HINT_NEXT_RIGHT - HINT_W, overlay.textY(HINT_Y));
             layout.setText(font, Msg.HEALER_HINT_BACK.t(lang), HINT, HINT_W, Align.left, false);
             backHintBlock.setText(layout, HINT_BACK_X, overlay.textY(HINT_Y));
-            buildChoices(overlay, dialogue.choices(), lang);
+            blockChoices = dialogue.choices();
+            buildChoices(overlay, blockChoices, lang, level.fireballPrice());
             namesLit = -1;
             blockLine = null; // a new dialogue rebuilds its line even when it opens on the same Msg
             if (dialogue.showsChecklist()) buildChecklist(overlay, dialogue, lang, level, inventory);
@@ -447,12 +456,18 @@ public final class HealerDialogueView {
     }
 
     /** The choices' words, each centred in its row. */
-    private void buildChoices(Overlay overlay, List<HealerDialogue.Choice> choices, Language lang) {
+    /** The choices the last built block holds (what the rows on screen say), for the tests. */
+    List<HealerDialogue.Choice> builtChoices() { return blockChoices; }
+
+    /** Where the text of built row {@code index} starts, from the top of the screen, for the tests. */
+    float builtChoiceTextTop(int index) { return choiceTextTop[index]; }
+
+    private void buildChoices(Overlay overlay, List<HealerDialogue.Choice> choices, Language lang, int fireballPrice) {
         for (int i = 0; i < choices.size(); i++) {
-            layout.setText(font, choiceLabel(choices.get(i)).t(lang), BookPage.INK, CHOICE_TEXT_W, Align.left, true);
+            layout.setText(font, choiceText(choices.get(i), lang, fireballPrice), BookPage.INK, CHOICE_TEXT_W, Align.left, true);
             choiceWidth[i] = (float) Math.ceil(layout.width);
             choiceHeight[i] = (layout.runs.size - 1) * FontSizes.LARGE_LINE + LARGE_CAP;
-            choiceTextTop[i] = choiceTop(i, choices.size()) + (float) Math.floor((CHOICE_STEP - choiceHeight[i]) / 2f);
+            choiceTextTop[i] = choiceTop(i, choices.size()) + (float) Math.floor((rowStep(choices.size()) - choiceHeight[i]) / 2f);
             choiceBlocks[i].setText(layout, LINE_X + BookPage.ROW_INDENT, overlay.textY(choiceTextTop[i]));
         }
     }
@@ -495,10 +510,17 @@ public final class HealerDialogueView {
     /** The spoken line's prebuilt block, for tests. */
     BitmapFontCache lineBlock() { return lineBlock; }
 
+    /** A choice's words; the fireballs' carry their price in coins (D304), built when the choices are, never per frame. */
+    public static String choiceText(HealerDialogue.Choice choice, Language lang, int fireballPrice) {
+        String label = choiceLabel(choice).t(lang);
+        return choice == HealerDialogue.Choice.FIREBALLS ? label + ": " + fireballPrice : label;
+    }
+
     private static Msg choiceLabel(HealerDialogue.Choice choice) {
         return switch (choice) {
             case RETURN -> Msg.HEALER_RETURN;
             case BREW -> Msg.HEALER_BREW;
+            case FIREBALLS -> Msg.HEALER_BUY_FIREBALLS;
             case FIGHT -> Msg.HEALER_FIGHT;
             case GATHER -> Msg.HEALER_RETRY_GO_BACK;
             case FIGHT_ON -> Msg.HEALER_RETRY_FIGHT_ON;

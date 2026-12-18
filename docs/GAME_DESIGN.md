@@ -375,7 +375,7 @@ are concrete forms of the attacks.
 | --- | --- | --- |
 | Movement and jump | Positioning, avoiding danger, precision and timing between supports. | Implemented in the test build. |
 | Melee | Remove an enemy from the right position at the right moment. | Sword implemented; current limits in D4/D10. |
-| Ranged attack | A consumable advantage against distant danger. | Consumable fireball, capacity three and two rare single-charge pickups implemented for the test campaign (#98); campaign economy remains future work. |
+| Ranged attack | A consumable advantage against distant danger. | Consumable fireball, capacity three and two rare single-charge pickups implemented for the test campaign (#98); the healer's fourth fireball for the boss fight is built ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)). |
 | Interaction | Operate a lever or another mechanism. | Up (a fresh press, no Action chord since [D126](DECISIONS.md#d126-up-and-down-interact-no-two-button-chords-548-2026-11-22)) chooses the nearest eligible carryable or mechanism; the smaller Tiled object ID breaks equal-distance ties. While carrying, Up operates a mechanism. Earlier: [D30](DECISIONS.md#d30-one-direction-for-pickup-and-mechanism-interaction) and [#175](https://github.com/jlogicgames/edgard_in_kimeria/issues/175). |
 | Pick up and place | Move a stone or torch to change the room situation. | Up picks up a nearby item or uses a mechanism; Down puts down a held item (D126; Action chords before). Ranged throws it; one visible slot is shared (#95/#97/#175). Authored Forest puzzles remain #103–#104, Fortress light puzzles #112–#115. |
 | Throw an object | Affect something distant or place an object ahead. | Implemented on Ranged; does not spend fireballs (#95). |
@@ -411,11 +411,13 @@ and the forest wolf (a stomp kills it only while it recovers, and otherwise boun
 shots per stage. A new/continued test run starts full; the next level carries the
 remaining stock. Two optional authored pickups restore one charge on contact. At
 capacity the pickup stays available and a local hint says the inventory is full.
-Three fixed HUD icons show available/spent charges without a number. Room death
+Three fixed HUD icons (a fourth only while the healer's fireball is bought) show available/spent charges without a number. Room death
 rolls back provisional pickups and stock together; secured pickup identities prevent
 farming on healer returns. Restart Level restores entry stock and authored pickups.
-Required routes remain playable without firing; campaign shop prices and supply
-balance remain separate design work. See [current rules](DIRECTIONAL_CONTROLS.md#fireball-refills-98).
+Required routes remain playable without firing. **The healer's fourth fireball ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227), #1118):** the Forest's
+healer sells the boss fight a fourth charge for five coins, no ingredient: the stock becomes four whatever it held and the capacity is four,
+with a fourth HUD icon, from the purchase until the boss is defeated; then it is three again and a stock of four is cut to three.
+See [current rules](DIRECTIONAL_CONTROLS.md#fireball-refills-98).
 
 The one-slot input/state, throwing rules and deterministic target selection are implemented in
 [the #95 baseline](DIRECTIONAL_CONTROLS.md); visible front-hand stone rendering
@@ -520,7 +522,7 @@ A new/continued test run starts with three; moving between levels carries the
 remainder rather than refilling. The test campaign has one authored refill before
 the first boss entrance and another above a moving platform after that boss.
 Full stock retains the pickup and shows a local hint; the HUD uses three icons
-with missing charges darkened. Validate campaign supply and prices on real levels.
+with missing charges darkened (a fourth while the healer's fireball is held, [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)). Validate campaign supply and prices on real levels.
 
 **Story origin (#340):** the fireball is a spark of the healer's own fire, given with the
 silver thread; every refill found on the road is the same fire. The fire piece, told on entering
@@ -542,7 +544,7 @@ See the recovery boundary below.
 | --- | --- | --- |
 | Four tablet fragments | Required to complete the campaign. | Lift eternal night; one per stage. |
 | Ingredients | Optional. | Healer elixirs that shorten boss fights. |
-| Coins | Optional. | Payment for elixirs and, in the planned campaign economy, extra fireballs. |
+| Coins | Optional. | Payment for the elixir (6) and the boss fight's fourth fireball (5): the Forest's eleven coins buy both ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)). |
 
 **Finds count at the level end (D274, [#980](https://github.com/jlogicgames/edgard_in_kimeria/issues/980), the author, 2026-12-12):** while the hero salutes at a level's end (D189) the picture shows how many of the level's lore pages and coins the run found, as "found/total" next to a page and a coin: for example page 1/3, coin 2/2. The total is shown on purpose: it tells the player that something was missed, at the cost of telling that the level holds a secret. Digits and icons only, standing on the portrait window's frame so they read on any background (the author's correction after playing it); no percentage, deaths or time; a kind the level lacks is left out, and the tutorial and the boss's level show nothing. It counts the level's cave side rooms with the level, and a coin spent at the healer is still a coin found. The way back to a level for what it missed comes with the world map ([#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94)). The hero is safe from the moment he reaches the exit: nothing kills him during the salute, which always ends in the next level ([D275](DECISIONS.md#d275-the-hero-is-safe-during-the-level-end-salute-987-2026-12-12-details-d189-d274), [#987](https://github.com/jlogicgames/edgard_in_kimeria/issues/987)).
 
@@ -575,9 +577,11 @@ effect-retention rules on boss retries.
 ### Economy: accepted direction and balancing
 
 **Accepted direction:** coins are limited; the player chooses between an elixir
-and extra fireballs. Full collection should not create enough surplus to buy
-everything without a choice. Ingredients enable elixirs; coins pay for help and
-ammunition. Exact prices, income and limits remain open.
+and extra fireballs. Ingredients enable elixirs; coins pay for help and
+ammunition. **Built for the Forest ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227), the author, 2026-12-18):** the Forest holds eleven coins, the elixir costs six
+(`coinPrice`) and a fourth fireball for the boss fight five (`fireballPrice`), so a full collection buys both and the choice is what a short
+collection gives up. The fireballs need no ingredient: a hero short of one can still buy them. Later stages' prices and income are decided
+with their levels.
 
 Use coins and ingredient items. A separate crystal currency is not selected.
 The earlier surplus-coins proposal was not accepted. Higher jump and two rapid
@@ -1348,7 +1352,7 @@ Further discussion must specify:
 2. Validation of 4, 5, 6 and 7 levels a stage (D219), pacing, bosses and fragment acquisition.
 3. Double-jump acquisition (including on ladders) (the wall jump was removed, D121); #95 dispatch and #99 ladders are implemented.
 4. Ranged stock, rare refills and restoration after Continue.
-5. Elixir/fireball prices, coin income, recipes, purchase limits and collection/return boundaries.
+5. Later stages' elixir and fireball prices, coin income and recipes (the Forest's are decided, [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)).
 6. Persistent tablet progress and the story's conclusion.
 
 The test build retains its explicit contracts in [MVP.md](MVP.md),

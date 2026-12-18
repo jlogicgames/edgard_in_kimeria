@@ -16,6 +16,7 @@ import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.BossHud;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
+import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
 import com.jlogicsoftware.kimeria.ui.HintLayout;
 import com.jlogicsoftware.kimeria.ui.IntroBook;
@@ -205,7 +206,7 @@ class LocalizationLayoutTest {
                     assertTrue(lines(zone, message.t(language), Hud.ZONE_WIDTH) <= 2, prefix + message);
                 // Spoken healer/player lines are measured against the actual two-thirds regions
                 // and frame-derived height in HealerDialogueTest, including every typed dialogue key.
-                for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_FIGHT, Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON})
+                for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_BUY_FIREBALLS, Msg.HEALER_FIGHT, Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON})
                     assertTrue(new GlyphLayout(dialogue, message.t(language)).width <= 512, prefix + message);
                 // D138 (#492): the touch buttons carry pictograms, so the only touch text is the portrait strip's rotate prompt (D140, #493):
                 // at most two lines in the strip's 360 units minus the side margins, at the prompt's own large size.
@@ -251,9 +252,13 @@ class LocalizationLayoutTest {
                 assertTrue(paid.width <= BookPage.WIDTH + 1, language.code() + " paid message width");
                 float paidBottom = HealerDialogueView.PAID_TOP + (paid.runs.size - 1) * FontSizes.LARGE_LINE + capital;
                 assertTrue(paidBottom <= BookPage.BOTTOM, language.code() + " the payment's words end on the page: " + paidBottom);
-                for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_FIGHT, Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON}) {
-                    GlyphLayout label = new GlyphLayout(dialogue, message.t(language), Color.WHITE, HealerDialogueView.CHOICE_TEXT_W, Align.left, true);
+                for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_BUY_FIREBALLS, Msg.HEALER_FIGHT, Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON}) {
+                    String text = message == Msg.HEALER_BUY_FIREBALLS ? HealerDialogueView.choiceText(HealerDialogue.Choice.FIREBALLS, language, 99) : message.t(language); // the price follows the words (D304)
+                    GlyphLayout label = new GlyphLayout(dialogue, text, Color.WHITE, HealerDialogueView.CHOICE_TEXT_W, Align.left, true);
                     assertTrue(label.width <= HealerDialogueView.CHOICE_TEXT_W + 1 && label.runs.size <= 3, language.code() + " " + message + " lines: " + label.runs.size);
+                    // Three rows of the leaf (the way back, the fireballs, the fight) are 84 px apart: three lines of the label fit one.
+                    float height = (label.runs.size - 1) * FontSizes.LARGE_LINE + capital;
+                    assertTrue(height + 2f <= HealerDialogueView.CHOICE_STEP_OF_THREE, language.code() + " " + message + " fits a row of three: " + height);
                 }
             }
         } finally { Gdx.files = previous; }

@@ -133,6 +133,19 @@ class HealerDialogueTest {
         }
     }
 
+    /**
+     * D304 (the author, 2026-12-18): the healer hints early, in the fire gift told in forest-1, that coins buy more of his fire, so that the player has a reason
+     * to look for them. Two pages (D217), the second one saying it, with no number.
+     */
+    @Test void theFireGiftTellsEarlyThatCoinsBuyMoreFire() {
+        assertTrue(Msg.HEALER_TALE_FIREGIFT.t(Language.ENGLISH).split("\n\n")[1].contains("coins"), "the second page names the coins");
+        for (Language language : Language.values()) {
+            HealerDialogue gift = HealerDialogue.taleFire(false);
+            assertEquals(2, gift.pageCount(language), language + ": two pages, not three");
+            assertFalse(Msg.HEALER_TALE_FIREGIFT.t(language).matches("(?s).*\\d.*"), language + ": no number in the tale");
+        }
+    }
+
     @Test void tutorialTalesAreScriptedWithoutChoicesChecklistOrRepeatedCompletion() {
         Object[][] scripts = {
             {HealerDialogue.Kind.TALE_FAIRY, java.util.List.of(Msg.HEALER_TALE_FAIRY)},
@@ -410,6 +423,102 @@ class HealerDialogueTest {
         }
     }
 
+    /** D304: the healer's fireballs are a choice of their own, with one new line before it, whatever else the meeting offers. */
+    @Test void theFireballsAreAChoiceOfTheirOwnBesideTheElixirTheWayBackAndTheFight() {
+        for (Language language : Language.values()) {
+            // The elixir can be brewed: the brewing is a choice too now, the line of the fireballs after the ready line.
+            HealerDialogue brewable = new HealerDialogue(true, true, true, true, false, true, true, true);
+            assertEquals(Msg.HEALER_RETURN_GREETING.t(language), brewable.completeText(language));
+            passLine(brewable, language); passLine(brewable, language);
+            assertEquals(Msg.HEALER_READY.t(language), brewable.completeText(language));
+            assertNull(passLine(brewable, language), "no automatic brewing while the fireballs are on offer");
+            assertEquals(Msg.HEALER_FIREBALLS.t(language), brewable.completeText(language));
+            assertFalse(brewable.edgardSpeaking());
+            assertNull(passLine(brewable, language));
+            assertTrue(brewable.choosing());
+            assertEquals(java.util.List.of(HealerDialogue.Choice.BREW, HealerDialogue.Choice.FIREBALLS), brewable.choices());
+            // The elixir cannot be brewed: back, fireballs, fight, in that order, the way back first.
+            HealerDialogue missing = new HealerDialogue(true, false, true, false, false, true, true, true);
+            for (Msg expected : java.util.List.of(Msg.HEALER_RETURN_GREETING, Msg.HEALER_RETURN_CHECK, Msg.HEALER_INGREDIENTS, Msg.HEALER_FIREBALLS, Msg.HEALER_OFFER)) {
+                assertEquals(expected.t(language), missing.completeText(language));
+                passLine(missing, language);
+            }
+            assertEquals(java.util.List.of(HealerDialogue.Choice.RETURN, HealerDialogue.Choice.FIREBALLS, HealerDialogue.Choice.FIGHT), missing.choices());
+            assertEquals(0, missing.selected(), "the way back stays the first selection");
+            // After the elixir is paid: the fireballs between the two lines, then the fireballs or the fight.
+            HealerDialogue paid = new HealerDialogue(false, false, true, false, true, false, true, true);
+            for (Msg expected : java.util.List.of(Msg.HEALER_PAID, Msg.HEALER_FIREBALLS, Msg.HEALER_LOCK)) {
+                assertEquals(expected.t(language), paid.completeText(language));
+                passLine(paid, language);
+            }
+            assertEquals(java.util.List.of(HealerDialogue.Choice.FIREBALLS, HealerDialogue.Choice.FIGHT), paid.choices());
+        }
+    }
+
+    /**
+     * D304, the author's decision: the two purchases are separate. The meeting that goes on after the fireballs were bought, with the elixir still within the
+     * hero's means, ends in the choice of brewing or fighting; the last press never brews it.
+     */
+    @Test void afterTheFireballsTheElixirIsAChoiceBesideTheFightNeverAutomatic() {
+        for (Language language : Language.values()) {
+            HealerDialogue resumed = new HealerDialogue(true, true, true, true, false, true, true, false, true);
+            resumed.setInstantText(true);
+            resumed.update(HealerDialogue.OPEN_SECONDS);
+            assertEquals(Msg.HEALER_READY.t(language), resumed.completeText(language), "no greeting again");
+            for (int press = 0; press < 6 && !resumed.choosing(); press++) assertNull(resumed.advance(language), "no press of the ready line brews anything");
+            assertTrue(resumed.choosing());
+            assertEquals(java.util.List.of(HealerDialogue.Choice.BREW, HealerDialogue.Choice.FIGHT), resumed.choices());
+            resumed.update(HealerDialogue.CHOICE_SETTLE_SECONDS);
+            assertEquals(HealerDialogue.Choice.BREW, resumed.interact(language, false, 0, true, -1), "the elixir first");
+            resumed.select(1);
+            assertEquals(HealerDialogue.Choice.FIGHT, resumed.interact(language, false, 0, true, -1), "or the fight with the fire alone");
+        }
+        HealerDialogue untouched = new HealerDialogue(true, true, true, true, false, true, true, false, false);
+        untouched.setInstantText(true);
+        HealerDialogue.Choice taken = null;
+        for (int press = 0; press < 8 && taken == null; press++) taken = untouched.advance(Language.ENGLISH);
+        assertEquals(HealerDialogue.Choice.BREW, taken, "with nothing else to buy the brewing is still automatic");
+    }
+
+    /** D304: the fireballs bought in a paid scene take their choice away and nothing else, and the press that bought cannot also start the fight. */
+    @Test void buyingTheFireballsInAPaidSceneLeavesTheFightAloneOnTheLeaf() {
+        Language language = Language.ENGLISH;
+        HealerDialogue paid = new HealerDialogue(false, false, true, false, true, false, true, true);
+        paid.setInstantText(true);
+        paid.update(HealerDialogue.OPEN_SECONDS);
+        toChoices(paid, language);
+        paid.update(HealerDialogue.CHOICE_SETTLE_SECONDS);
+        assertTrue(paid.fireballsOffered());
+        paid.select(1);
+        assertEquals(HealerDialogue.Choice.FIGHT, paid.choices().get(paid.selected()));
+        paid.select(0);
+        assertEquals(HealerDialogue.Choice.FIREBALLS, paid.interact(language, false, 0, true, -1));
+        paid.boughtFireballs();
+        assertFalse(paid.fireballsOffered());
+        assertTrue(paid.choosing(), "the scene stays where it is");
+        assertEquals(java.util.List.of(HealerDialogue.Choice.FIGHT), paid.choices());
+        assertEquals(0, paid.selected());
+        assertNull(paid.interact(language, false, 0, true, -1), "the same press does not start the fight");
+        paid.update(HealerDialogue.CHOICE_SETTLE_SECONDS);
+        assertEquals(HealerDialogue.Choice.FIGHT, paid.interact(language, false, 0, true, -1));
+    }
+
+    /** D304: with nothing to buy a meeting is what it was: the same lines, the same choices, an elixir brewed by the press that ends the ready line. */
+    @Test void withNoFireballsOnOfferTheMeetingIsUnchanged() {
+        for (Language language : Language.values()) {
+            HealerDialogue ready = new HealerDialogue(true, true, true, true, false, true, true, false);
+            passLine(ready, language); passLine(ready, language);
+            assertEquals(HealerDialogue.Choice.BREW, passLine(ready, language));
+            assertFalse(ready.fireballsOffered());
+            HealerDialogue refused = new HealerDialogue(false, false, false, false, false, true, true, false);
+            toChoices(refused, language);
+            assertEquals(java.util.List.of(HealerDialogue.Choice.RETURN, HealerDialogue.Choice.FIGHT), refused.choices());
+            HealerDialogue paid = new HealerDialogue(false, false, true, false, true, false, true, false);
+            toChoices(paid, language);
+            assertEquals(java.util.List.of(HealerDialogue.Choice.FIGHT), paid.choices());
+        }
+    }
+
     /** Reads the line on screen to its end, every page of it, and goes to the next line (or the choices, or the end). */
     private static HealerDialogue.Choice passLine(HealerDialogue dialogue, Language language) {
         Msg line = dialogue.currentLine();
@@ -460,6 +569,13 @@ class HealerDialogueTest {
         assertEquals(-1, view.choiceAt(new Vector2(150, 100), 2), "the left leaf is not a button");
         assertEquals(-1, view.choiceAt(new Vector2(450, 300), 2), "below the rows nothing is chosen");
         assertTrue(HealerDialogueView.CHOICE_STEP >= BookPage.ROW_TIGHT_H, "touch targets stay as large as a menu row");
+        // D304: three rows (the way back, the fireballs, the fight) stand 84 px apart from the same top and stay on the page.
+        assertEquals(0, view.choiceAt(new Vector2(450, 60), 3));
+        assertEquals(1, view.choiceAt(new Vector2(450, 140), 3));
+        assertEquals(2, view.choiceAt(new Vector2(450, 220), 3));
+        assertEquals(-1, view.choiceAt(new Vector2(450, 304), 3), "below the third row nothing is chosen");
+        assertTrue(HealerDialogueView.CHOICE_STEP_OF_THREE >= BookPage.ROW_TIGHT_H, "touch targets of three rows stay as large as a menu row");
+        assertTrue(HealerDialogueView.CHOICE_Y + 3 * HealerDialogueView.CHOICE_STEP_OF_THREE <= BookPage.BOTTOM, "three choices on the page");
     }
 
     /** D217: the words stand in the story's column of the right leaf, and eight lines of the 24 px font end on the page. */
@@ -648,7 +764,7 @@ class HealerDialogueTest {
     }
 
     private static boolean isSpokenDialogueLine(Msg message) {
-        if (message == Msg.HEALER_RETURN || message == Msg.HEALER_BREW || message == Msg.HEALER_FIGHT
+        if (message == Msg.HEALER_RETURN || message == Msg.HEALER_BREW || message == Msg.HEALER_BUY_FIREBALLS || message == Msg.HEALER_FIGHT
             || message == Msg.HEALER_RETRY_GO_BACK || message == Msg.HEALER_RETRY_FIGHT_ON || message == Msg.HEALER_HINT || message == Msg.HEALER_HINT_BACK) return false;
         return message.name().startsWith("HEALER_") || message.name().startsWith("EDGARD_");
     }

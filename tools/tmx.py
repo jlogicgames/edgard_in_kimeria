@@ -26,6 +26,7 @@ COLLECTABLES = ('coin', 'bat', 'mushroom', 'page')   # ItemType.fromMapName
 # What a level may set (LevelFacts.java): the values each property takes, and how an error says so.
 PROPERTIES = {'healerBeforeBoss': (re.compile('true|false'), 'is true or false'),
               'coinPrice': (re.compile(r'\+?\d+'), 'is a number of coins'),
+              'fireballPrice': (re.compile(r'\+?\d+'), 'is a number of coins'),
               'ingredients': (re.compile(rf"\s*(?:(?:{'|'.join(COLLECTABLES)})?\s*(?:,\s*|$))*", re.IGNORECASE), f"names {', '.join(COLLECTABLES)}")}
 
 

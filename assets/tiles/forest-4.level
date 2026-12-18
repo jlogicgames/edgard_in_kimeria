@@ -1,6 +1,7 @@
 property healerBeforeBoss true
 property ingredients BAT,MUSHROOM
 property coinPrice 6
+property fireballPrice 5
 room forest-hush
 room forest-eaves
 room forest-noose

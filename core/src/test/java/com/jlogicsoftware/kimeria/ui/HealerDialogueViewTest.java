@@ -117,6 +117,44 @@ class HealerDialogueViewTest {
         }
     }
 
+    /** D304: the way back, the fireballs and the fight are three rows of the right leaf, and the fireballs' row says its price in coins. */
+    @Test void theFireballsStandBesideTheOtherChoicesWithTheirPrice() {
+        for (Language language : Language.values()) {
+            HealerDialogue meeting = new HealerDialogue(true, false, true, false, false, true, true, true);
+            meeting.setInstantText(true);
+            meeting.update(HealerDialogue.OPEN_SECONDS);
+            for (int press = 0; press < 12 && !meeting.choosing(); press++) { meeting.advance(language); frame(meeting, language); }
+            assertTrue(meeting.choosing());
+            frame(meeting, language);
+            assertEquals(3, meeting.choices().size());
+            assertEquals(Msg.HEALER_BUY_FIREBALLS.t(language) + ": 5", HealerDialogueView.choiceText(HealerDialogue.Choice.FIREBALLS, language, 5), "the price follows the words");
+            assertEquals(Msg.HEALER_FIGHT.t(language), HealerDialogueView.choiceText(HealerDialogue.Choice.FIGHT, language, 5), "no other row carries a number");
+            for (int row = 0; row < 3; row++) {
+                float top = HealerDialogueView.choiceTop(row, 3);
+                assertTrue(top >= BookPage.TOP && top + HealerDialogueView.rowStep(3) <= BookPage.BOTTOM, language + " row " + row + " on the page");
+                assertEquals(row, view.choiceAt(new com.badlogic.gdx.math.Vector2(HealerDialogueView.LINE_X + 4, top + 4), 3));
+            }
+        }
+    }
+
+    /** D304: a purchase in a paid scene takes a choice away; the next frame lays out the choices that are left, not the ones it had. */
+    @Test void aPurchaseInAPaidSceneRebuildsTheChoices() {
+        HealerDialogue paid = new HealerDialogue(false, false, true, false, true, false, true, true);
+        paid.setInstantText(true);
+        paid.update(HealerDialogue.OPEN_SECONDS);
+        for (int press = 0; press < 6 && !paid.choosing(); press++) { paid.advance(Language.ENGLISH); frame(paid, Language.ENGLISH); }
+        frame(paid, Language.ENGLISH);
+        assertEquals(2, paid.choices().size());
+        assertEquals(paid.choices(), view.builtChoices(), "the rows on screen are the dialogue's choices");
+        float before = view.builtChoiceTextTop(0);
+        paid.boughtFireballs();
+        frame(paid, Language.ENGLISH);
+        assertEquals(1, paid.choices().size());
+        assertEquals(List.of(HealerDialogue.Choice.FIGHT), view.builtChoices(), "the fireballs' row is gone from what is laid out, not only from the list");
+        assertNotEquals(before, view.builtChoiceTextTop(0), "and the one row that is left is laid out alone");
+        assertEquals(0, view.choiceAt(new com.badlogic.gdx.math.Vector2(HealerDialogueView.LINE_X + 4, HealerDialogueView.choiceTop(0, 1) + 4), 1), "one choice again, between the two rows");
+    }
+
     /** The highlight alone names the speaker: the view asks for no pointer art. */
     @Test void nothingPointsAtTheSpeaker() {
         HealerDialogue tale = HealerDialogue.taleFairy(true);
@@ -131,7 +169,9 @@ class HealerDialogueViewTest {
         return new HealerDialogue[]{HealerDialogue.taleFairy(true), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.tutorialEnd(true),
             HealerDialogue.firstDeath(), HealerDialogue.bossRetry(true), HealerDialogue.afterVictory(true), new HealerDialogue(false, false, false, false, false, false, false),
             new HealerDialogue(false, false, false, false, false, false, true), new HealerDialogue(false, false, false, false, false, true, true),
-            new HealerDialogue(true, true, true, true, false, false, true), new HealerDialogue(false, false, false, false, true, false, true)};
+            new HealerDialogue(true, true, true, true, false, false, true), new HealerDialogue(false, false, false, false, true, false, true),
+            new HealerDialogue(true, true, true, true, false, true, true, true), new HealerDialogue(true, false, true, false, false, true, true, true),
+            new HealerDialogue(false, false, true, false, true, false, true, true)};
     }
 
     /** x from, x to, top, bottom (Y down) of a block's glyph quads. */

@@ -25,21 +25,35 @@ import java.util.Set;
  * @param earlier what the run remembers of the levels it has left (#959): {@code level:room/id} for each coin taken there, {@code level:n} for a level
  *                that was recorded at all, {@code level:h<price>} for the healer met in it. Only with this can the healer's way back lead into an earlier
  *                level without a coin being taken twice; a level with no {@code :n} mark is never gone back to
+ * @param fireballs the healer's fireballs are bought and the boss stands (D304): the stock holds four, as the elixir stays drunk
+ * @param levelFireballs they were bought before this level began (the way back across levels), so Restart Level keeps them; implies {@code fireballs}
  */
 public record RoomSave(String level, String room, int levelCoins, int coins, int levelAmmo, int ammo, boolean healerMet, boolean elixir,
-                       Set<RoomObject> taken, Set<RoomObject> defeated, List<ArtifactInventory.Pickup> pickups, Set<String> earlier) {
+                       Set<RoomObject> taken, Set<RoomObject> defeated, List<ArtifactInventory.Pickup> pickups, Set<String> earlier, boolean fireballs, boolean levelFireballs) {
     /** The first field; a value written by a later, different format is not read. */
     private static final String FORMAT = "2";
     private static final String FIELD = "|", ITEM = ",", PART = ":";
-    private static final int FIELDS = 12, FIELDS_WITH_MEMORY = 13, PARTS = 4, TYPE = 2, PAGE = 3;
+    private static final int FIELDS = 12, FIELDS_WITH_MEMORY = 13, FIELDS_WITH_FIREBALLS = 14, PARTS = 4, TYPE = 2, PAGE = 3;
     /** The marks of {@link #earlier}: a level recorded, and the healer met (followed by the price). */
     public static final String RECORDED = "n", HEALER = "h";
-    private static final String YES = "1", NO = "0";
+    private static final String YES = "1", NO = "0", BEFORE_LEVEL = "2";
+
+    /** A room save with no healer's fireballs bought (D304): every save written before them reads as one. */
+    public RoomSave(String level, String room, int levelCoins, int coins, int levelAmmo, int ammo, boolean healerMet, boolean elixir,
+                    Set<RoomObject> taken, Set<RoomObject> defeated, List<ArtifactInventory.Pickup> pickups, Set<String> earlier) {
+        this(level, room, levelCoins, coins, levelAmmo, ammo, healerMet, elixir, taken, defeated, pickups, earlier, false, false);
+    }
+
+    /** A room save whose fireballs were bought in this level, if at all. */
+    public RoomSave(String level, String room, int levelCoins, int coins, int levelAmmo, int ammo, boolean healerMet, boolean elixir,
+                    Set<RoomObject> taken, Set<RoomObject> defeated, List<ArtifactInventory.Pickup> pickups, Set<String> earlier, boolean fireballs) {
+        this(level, room, levelCoins, coins, levelAmmo, ammo, healerMet, elixir, taken, defeated, pickups, earlier, fireballs, false);
+    }
 
     /** A room save that remembers nothing of earlier levels. */
     public RoomSave(String level, String room, int levelCoins, int coins, int levelAmmo, int ammo, boolean healerMet, boolean elixir,
                     Set<RoomObject> taken, Set<RoomObject> defeated, List<ArtifactInventory.Pickup> pickups) {
-        this(level, room, levelCoins, coins, levelAmmo, ammo, healerMet, elixir, taken, defeated, pickups, Set.of());
+        this(level, room, levelCoins, coins, levelAmmo, ammo, healerMet, elixir, taken, defeated, pickups, Set.of(), false, false);
     }
 
     /** The room save of a level that has just begun, with nothing of its own done yet. */
@@ -48,7 +62,12 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
     }
 
     public static RoomSave levelStart(String level, int coins, int ammo, List<ArtifactInventory.Pickup> secured, Set<String> earlier) {
-        return new RoomSave(level, "", coins, coins, ammo, ammo, false, false, Set.of(), Set.of(), secured, earlier);
+        return levelStart(level, coins, ammo, secured, earlier, false);
+    }
+
+    /** As above, with the healer's fireballs bought before the level began (D304): the stock {@code ammo} may then be four. */
+    public static RoomSave levelStart(String level, int coins, int ammo, List<ArtifactInventory.Pickup> secured, Set<String> earlier, boolean fireballs) {
+        return new RoomSave(level, "", coins, coins, ammo, ammo, false, false, Set.of(), Set.of(), secured, earlier, fireballs, fireballs);
     }
 
     /** The coins the run took in {@code level} on a visit it has left. */
@@ -93,7 +112,10 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
         }
         List<String> fields = new ArrayList<>(List.of(FORMAT, level, room, String.valueOf(levelCoins), String.valueOf(coins), String.valueOf(levelAmmo),
             String.valueOf(ammo), healerMet ? YES : NO, elixir ? YES : NO, written(taken), written(defeated), items.toString()));
-        if (!earlier.isEmpty()) fields.add(String.join(ITEM, new java.util.TreeSet<>(earlier))); // the 13th field only when there is something to remember: older text stays as it was
+        // The 13th field only when there is something to remember, the 14th only with the healer's fireballs bought (D304): "1" bought in this
+        // level, "2" before it began. Older text stays as it was.
+        if (!earlier.isEmpty() || fireballs) fields.add(String.join(ITEM, new java.util.TreeSet<>(earlier)));
+        if (fireballs) fields.add(levelFireballs ? BEFORE_LEVEL : YES);
         return String.join(FIELD, fields);
     }
 
@@ -101,15 +123,24 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
     public static RoomSave decode(String text) {
         if (text == null) return null;
         List<String> f = split(text, FIELD);
-        if ((f.size() != FIELDS && f.size() != FIELDS_WITH_MEMORY) || !FORMAT.equals(f.get(0)) || f.get(1).isEmpty()) return null;
+        if ((f.size() != FIELDS && f.size() != FIELDS_WITH_MEMORY && f.size() != FIELDS_WITH_FIREBALLS) || !FORMAT.equals(f.get(0)) || f.get(1).isEmpty()) return null;
         try {
             int i = 1;
-            return new RoomSave(f.get(i++), f.get(i++), count(f.get(i++), Integer.MAX_VALUE), count(f.get(i++), Integer.MAX_VALUE),
-                count(f.get(i++), RangedStock.CAPACITY), count(f.get(i++), RangedStock.CAPACITY), flag(f.get(i++)), flag(f.get(i++)),
-                readObjects(f.get(i++)), readObjects(f.get(i++)), readPickups(f.get(i)), f.size() == FIELDS_WITH_MEMORY ? readEarlier(f.get(FIELDS)) : Set.of());
+            RoomSave save = new RoomSave(f.get(i++), f.get(i++), count(f.get(i++), Integer.MAX_VALUE), count(f.get(i++), Integer.MAX_VALUE),
+                count(f.get(i++), RangedStock.BONUS_CAPACITY), count(f.get(i++), RangedStock.BONUS_CAPACITY), flag(f.get(i++)), flag(f.get(i++)),
+                readObjects(f.get(i++)), readObjects(f.get(i++)), readPickups(f.get(i)), memoryOf(f),
+                f.size() == FIELDS_WITH_FIREBALLS && boughtOf(f.get(FIELDS_WITH_MEMORY)) > 0, f.size() == FIELDS_WITH_FIREBALLS && boughtOf(f.get(FIELDS_WITH_MEMORY)) > 1);
+            // A fourth fireball exists only with the healer's fireballs bought (D304), the entry stock's only if they were bought before the level
+            return (save.fireballs() || save.ammo() <= RangedStock.CAPACITY) && (save.levelFireballs() || save.levelAmmo() <= RangedStock.CAPACITY) ? save : null;
         } catch (IllegalArgumentException malformed) { // NumberFormatException and an unknown item type among them
             return null;
         }
+    }
+
+    /** The 13th field; with the 14th beside it, it may be empty (nothing remembered, the fireballs bought). */
+    private static Set<String> memoryOf(List<String> f) {
+        if (f.size() == FIELDS || f.size() == FIELDS_WITH_FIREBALLS && f.get(FIELDS).isEmpty()) return Set.of();
+        return readEarlier(f.get(FIELDS));
     }
 
     private static String written(Collection<RoomObject> objects) {
@@ -158,6 +189,12 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
         int value = Integer.parseInt(text);
         if (value < 0 || value > most) throw new IllegalArgumentException("Out of range: " + text);
         return value;
+    }
+
+    /** The fireballs field is written only as {@code 1} (bought in this level) or {@code 2} (before it began): 1 or 2. */
+    private static int boughtOf(String text) {
+        if (!YES.equals(text) && !BEFORE_LEVEL.equals(text)) throw new IllegalArgumentException("Not a purchase: " + text);
+        return Integer.parseInt(text);
     }
 
     private static boolean flag(String text) {

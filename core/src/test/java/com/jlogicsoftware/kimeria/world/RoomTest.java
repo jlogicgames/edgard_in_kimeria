@@ -775,7 +775,7 @@ class RoomTest {
         toTheHealer(level);
         level.prepareHealer();
         assertEquals(20, coins.get());
-        assertEquals(6, level.coinPrice());
+        assertEquals(6, level.coinPrice(), "the elixir's price: the healer's lines (HEALER_*, which count it on the fingers in all five catalogs) must change with it");
         coins.set(5);
         assertFalse(level.canBrew(), "one coin short");
         assertFalse(level.brewElixir());
@@ -800,6 +800,129 @@ class RoomTest {
         assertFalse(level.healerAhead());
         level.bossDefeated();
         assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-4"));
+    }
+
+    /** D304: the healer sells fireballs apart from the elixir: five coins and nothing else, once, whatever the elixir has done. */
+    @Test void theFireballsCostFiveCoinsAloneAndTheElixirNeedsItsIngredientsAsBefore() {
+        coins.set(11);
+        Level level = forestFour();
+        assertEquals(5, level.fireballPrice(), "the fireballs' price: HEALER_FIREBALLS counts it on the fingers in all five catalogs and must change with it");
+        assertEquals(6, level.coinPrice(), "the elixir's price: the healer's lines (HEALER_*, which count it on the fingers in all five catalogs) must change with it");
+        assertEquals(level.coinPrice() + level.fireballPrice(), 11, "the eleven coins of the Forest buy both");
+        assertEquals(0, forest().fireballPrice(), "a level with no price sells none");
+        assertFalse(forest().canBuyFireballs());
+        assertFalse(level.canBuyFireballs(), "the healer is not ahead in the first room");
+        assertFalse(level.buyFireballs());
+        assertEquals(11, coins.get());
+        to(level, MUSHROOM_ROOM);
+        collect(level, ItemType.MUSHROOM);
+        to(level, BAT_ROOM);
+        collect(level, ItemType.BAT);
+        toTheHealer(level);
+        level.prepareHealer();
+        assertTrue(level.canBrew());
+        assertTrue(level.canBuyFireballs());
+        assertTrue(level.buyFireballs());
+        assertEquals(6, coins.get(), "five coins paid");
+        assertEquals(4, level.rangedStock.count());
+        assertEquals(4, level.rangedStock.capacity());
+        assertFalse(level.canBuyFireballs(), "once per boss encounter");
+        assertFalse(level.buyFireballs());
+        assertEquals(6, coins.get());
+        assertTrue(level.canBrew(), "the elixir is still his: the coins left are its price");
+        assertTrue(level.brewElixir());
+        assertEquals(0, coins.get());
+        assertEquals(4, level.rangedStock.count(), "drinking the elixir changes no fireball");
+    }
+
+    /** D304: five coins and no ingredient buy the fireballs but not the elixir; four coins buy neither; ten coins buy one of the two. */
+    @Test void theFireballsAreSoldWithoutTheIngredientsAndEachPurchaseNeedsItsOwnCoins() {
+        coins.set(5);
+        Level level = forestFour();
+        toTheHealer(level);
+        level.prepareHealer();
+        assertFalse(level.canBrew(), "no ingredient");
+        assertTrue(level.canBuyFireballs());
+        coins.set(4);
+        assertFalse(level.canBuyFireballs(), "one coin short");
+        assertFalse(level.buyFireballs());
+        assertEquals(4, coins.get(), "a refusal takes nothing");
+        assertEquals(3, level.rangedStock.count());
+        coins.set(5);
+        assertTrue(level.buyFireballs());
+        assertEquals(0, coins.get());
+        assertEquals(4, level.rangedStock.count());
+
+        for (boolean fireballsFirst : new boolean[]{true, false}) { // ten coins pay for one of the two, in either order
+            artifacts.clear(); coins.set(10);
+            Level both = forestFour();
+            to(both, MUSHROOM_ROOM);
+            collect(both, ItemType.MUSHROOM);
+            to(both, BAT_ROOM);
+            collect(both, ItemType.BAT);
+            toTheHealer(both);
+            both.prepareHealer();
+            if (fireballsFirst) {
+                assertTrue(both.buyFireballs());
+                assertEquals(5, coins.get());
+                assertFalse(both.canBrew(), "five coins are short of the elixir's six");
+            } else {
+                assertTrue(both.brewElixir());
+                assertEquals(4, coins.get());
+                assertFalse(both.canBuyFireballs(), "four coins are short of the fireballs' five");
+            }
+        }
+    }
+
+    /** D304: the purchase fills the stock to four from whatever it held, holds through a retry of the boss and ends, cut to three, when the boss falls. */
+    @Test void theFourthFireballLastsFromThePurchaseToTheBossesDefeat() {
+        for (int held = 0; held <= 3; held++) {
+            artifacts.clear(); coins.set(5);
+            Level level = forestFour();
+            level.rangedStock.restore(held);
+            toTheHealer(level);
+            level.prepareHealer();
+            assertTrue(level.buyFireballs());
+            assertEquals(4, level.rangedStock.count(), "held " + held + ": a full refill and one more");
+            level.commitBossEncounter();
+            to(level, "forest-boss");
+            assertEquals(4, level.rangedStock.count());
+            level.rangedStock.spend(); level.rangedStock.spend(); level.rangedStock.spend();
+            level.resetCurrentRoom(player());
+            assertEquals(4, level.rangedStock.count(), "a retry of the boss gives the four charges again, held " + held);
+            level.rangedStock.spend();
+            level.bossDefeated();
+            assertEquals(3, level.rangedStock.capacity(), "three again once the boss has fallen");
+            assertEquals(3, level.rangedStock.count(), "a stock of three is kept");
+            assertFalse(level.rangedStock.bonus());
+        }
+        artifacts.clear(); coins.set(5);
+        Level full = forestFour();
+        toTheHealer(full);
+        full.prepareHealer();
+        full.buyFireballs();
+        full.commitBossEncounter();
+        to(full, "forest-boss");
+        full.bossDefeated();
+        assertEquals(3, full.rangedStock.count(), "four is cut to three");
+        assertFalse(full.rangedStock.refill(), "and three is full in every level after");
+    }
+
+    /** D304: a refill pickup respects the capacity of the moment: it waits at four while the healer's fireballs last. */
+    @Test void aRefillPickupFillsToTheCurrentCapacityOnly() {
+        Level level = forestFour();
+        var refill = new com.jlogicsoftware.kimeria.entity.items.FireballRefill(assets, game, level.rangedStock, () -> { }, 0, 0);
+        assertTrue(refill.inventoryFull(), "three of three");
+        level.rangedStock.buyBonus();
+        assertTrue(refill.inventoryFull(), "the stock holds four of four");
+        level.rangedStock.spend();
+        level.rangedStock.spend();
+        assertFalse(refill.inventoryFull(), "two of four: there is room");
+        refill.collideWithPlayer();
+        assertTrue(refill.isRemoved());
+        assertEquals(3, level.rangedStock.count());
+        level.rangedStock.endBonus();
+        assertTrue(level.rangedStock.isFull(), "three of three once the boss has fallen");
     }
 
     @Test void coinsCannotReplaceAMissingIngredient() {

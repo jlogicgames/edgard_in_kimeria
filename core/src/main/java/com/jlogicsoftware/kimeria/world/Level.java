@@ -322,6 +322,7 @@ public class Level implements WorldObject {
     public void bossDefeated() {
         clearCameraEffects();
         game.artifacts().endBossElixir(name);
+        rangedStock.endBonus(); // the healer's fourth fireball lasts only until the guardian falls (D304)
         victory = true;
         player.beginVictoryWalk();
         placeVictoryPortal();
@@ -500,7 +501,7 @@ public class Level implements WorldObject {
         memory.comeBack();
         activateRoom(decoy.longRoom(), nextPlayer, true);
         memory.endTrip();
-        roomStartAmmo = Math.max(0, Math.min(RangedStock.CAPACITY, tripStartAmmoLead + rangedStock.count()));
+        roomStartAmmo = Math.max(0, Math.min(rangedStock.capacity(), tripStartAmmoLead + rangedStock.count()));
         placePlayerAt(decoy.start());
         roomRipple.enter(player.centerX(), player.centerY());
         game.sideTripChanged("");
@@ -769,6 +770,8 @@ public class Level implements WorldObject {
     public int coinPrice() { return facts.coinPrice; }
     /** The coins Edgard can pay with: all he holds, from every level of the Forest (D227). */
     public int coinsHeld() { return game.coinsCollected(); }
+    /** The healer's price for his fireballs (D304); 0 where he sells none. */
+    public int fireballPrice() { return facts.fireballPrice; }
     /** The level sells the elixir and Edgard's coins meet its price. */
     public boolean priceMet() { return facts.coinPrice > 0 && coinsHeld() >= facts.coinPrice; }
     /** The coins this level's map holds and how many of them are secured, for tests; the healer counts {@link #coinsHeld} (D227). */
@@ -796,6 +799,20 @@ public class Level implements WorldObject {
         game.spendCoins(facts.coinPrice);
         brewed = true;
         retryOffers.reset(); // the elixir is drunk: no counting, no offers (#763)
+        return true;
+    }
+    /**
+     * The fireballs are on offer (D304): the healer is ahead, sells them here, they are not bought yet (the capacity of four stands from the purchase
+     * until the boss falls) and Edgard's coins meet their price. They need no ingredient, and the elixir's price is not reserved for it.
+     */
+    public boolean canBuyFireballs() {
+        return !rangedStock.bonus() && healerAhead() && facts.fireballPrice > 0 && coinsHeld() >= facts.fireballPrice;
+    }
+    /** Pays for the fireballs: the capacity becomes four and the stock four, whatever it held (D304). False, and nothing changes, when {@link #canBuyFireballs} is not. */
+    public boolean buyFireballs() {
+        if (!canBuyFireballs()) return false;
+        game.spendCoins(facts.fireballPrice);
+        rangedStock.buyBonus();
         return true;
     }
     public void commitBossEncounter() {

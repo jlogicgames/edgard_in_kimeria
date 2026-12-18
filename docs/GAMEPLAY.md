@@ -107,7 +107,7 @@ and torch follow the front palm through turning, movement and jumps and render
 after the hero. World items retain tiny hard-edged pixel art; HUD icons use
 separate detailed images.
 Coin and fireball icons use equal 32×32 logical slots. Coins retain their count;
-fireballs use three fixed icons without a number, with spent charges darkened.
+fireballs use three fixed icons (a fourth while the healer's fireball is held, [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)) without a number, with spent charges darkened.
 Fireball stock is at the top right in release launches. Development launches
 reserve the far-right column for FPS and shift stock left to avoid overlap.
 Pickup requires contact within a 3 px tolerance;
@@ -203,7 +203,7 @@ sword damage against the forest boss**; a magical fireball always removes 2 ener
 or without the elixir. The boss starts with 12 energy and six landed fireballs defeat it.
 The healer requires Bat, Mushroom and **six coins**, counted over every level of the Forest
 ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). Payment consumes the two artifacts and
-the six coins and leaves the rest; collection completion remains recorded separately. The elixir is drunk at once.
+the six coins and leaves the rest; five coins buy a full stock of four fireballs for the boss fight, with or without the elixir ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)); collection completion remains recorded separately. The elixir is drunk at once.
 It applies only to this boss, including retries until victory, and ends on boss defeat.
 Empowered sword hits produce 48 thicker blood droplets with longer trails and a mild screen shake.
 Restart Level, transition and New Game clear the effect; Continue in the boss's room keeps it (D226).

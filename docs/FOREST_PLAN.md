@@ -180,7 +180,7 @@ Each line: the clash, then what was decided on 2026-12-11, or a recommendation t
 2. **Continue (D6, D8).** Coins and ingredients are forgotten when the game is closed. Over five levels that would cost the elixir to anyone who plays on two
    evenings. **Built:** the game saves on entering each room and keeps them, with the pages ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)).
 3. **Surplus coins (GAME_DESIGN, economy; D18).** "Full collection should not create enough surplus" was the direction. The author's ten for six replaces it
-   for the Forest. *Recommendation:* the four left over buy nothing for now ([#137](https://github.com/jlogicgames/edgard_in_kimeria/issues/137)).
+   for the Forest. *Recommendation:* the surplus (four left over at ten coins, five at the eleven the Forest holds now) buys nothing for now ([#137](https://github.com/jlogicgames/edgard_in_kimeria/issues/137)). *Decided 2026-12-18 ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227), [#1118](https://github.com/jlogicgames/edgard_in_kimeria/issues/1118)):* with eleven coins, the elixir's six and a fourth fireball's five spend them all.
 4. **Pages in caves (D199).** A page lies on a safe ledge with nothing lethal within 96 px; a cave is the opposite. *Recommendation:* the rule stays for the
    two pages on the way; a cave page follows the cave's own rule, kept when carried out through the portal (D205).
 5. **What a soft cave looks like from outside (D71, D205).** Red with a halo meant "hard to leave". **Decided:** every cave has the same red portal (D260; a blue one was
