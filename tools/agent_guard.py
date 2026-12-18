@@ -473,22 +473,21 @@ def stop_hint(payload: dict, project: str) -> str | None:
     The branch is the one each edited file lies in, not the session's folder: a session in the main checkout often edits a
     worktree by absolute paths.
     """
-    session, edited = payload.get("session_id") or "", {}
+    session, edited, tops = payload.get("session_id") or "", {}, {}  # tops: two git calls once per folder
     for record in records(payload.get("transcript_path") or "", ['"file_path"']):
         for b in blocks(record):
             path = (b.get("input") or {}).get("file_path") if b.get("type") == "tool_use" and b.get("name") in EDITS else None
             folder = os.path.dirname(path) if isinstance(path, str) and os.path.isabs(path) else ""
             while folder and not os.path.isdir(folder):
                 folder = os.path.dirname(folder) if os.path.dirname(folder) != folder else ""
-            if not folder:
-                continue
-            try:  # a file of another repository, or of none, is not this guard's business
-                if common_dir(folder) != common_dir(project):
-                    continue
-                top = os.path.realpath(output(["git", "rev-parse", "--show-toplevel"], folder).strip())
-            except CannotTell:
-                continue
-            edited.setdefault(top, set()).add(os.path.relpath(os.path.realpath(path), top))
+            if folder and folder not in tops:
+                try:  # a file of another repository, or of none, is not this guard's business
+                    tops[folder] = os.path.realpath(output(["git", "rev-parse", "--show-toplevel"], folder).strip()) \
+                        if common_dir(folder) == common_dir(project) else None
+                except CannotTell:
+                    tops[folder] = None
+            if folder and tops[folder]:
+                edited.setdefault(tops[folder], set()).add(os.path.relpath(os.path.realpath(path), tops[folder]))
     told = []
     for top, files in sorted(edited.items()):
         branch = output(["git", "rev-parse", "--abbrev-ref", "HEAD"], top).strip()
