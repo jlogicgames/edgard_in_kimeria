@@ -1,6 +1,9 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.enemy.Bat;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
+import java.util.function.BooleanSupplier;
 
 /**
  * One bat or swarm of a cave as a scripted hero watches it (#1103): where it is now and which way it goes. It is asked once a frame while he
@@ -28,6 +31,35 @@ final class Flyer {
 
     boolean rising() { look(); return way < 0; }
     boolean sinking() { look(); return way > 0; }
+
+    /** The way under the bat at room x {@code x} is free: its box top is above {@code y} and stays there for {@code frames} more, up to its turn at {@code top} and back down. */
+    static BooleanSupplier batHigh(Level level, float x, float top, float y, int frames) { return of(level, Bat.class, x).high(top, y, frames, 50 / 60f); }
+
+    /** As {@link #batHigh}, for a swarm. */
+    static BooleanSupplier swarmHigh(Level level, float x, float top, float y, int frames) { return of(level, MosquitoSwarm.class, x).high(top, y, frames, 25 / 60f); }
+
+    /** A jump over the bat at room x {@code x} is free: its box top is below {@code y} and stays there for {@code frames} more, down to its turn at {@code low} and back up. */
+    static BooleanSupplier batLow(Level level, float x, float low, float y, int frames) {
+        Flyer bat = of(level, Bat.class, x);
+        return () -> {
+            bat.look();
+            if (bat.defeated()) return true;
+            float now = bat.y();
+            return bat.way != 0 && now > y && (bat.way > 0 ? low - now + low - y : now - y) / (50 / 60f) >= frames;
+        };
+    }
+
+    /** Both at once; each is looked at every frame, so that both ways are known. */
+    static BooleanSupplier both(BooleanSupplier one, BooleanSupplier other) { return () -> one.getAsBoolean() & other.getAsBoolean(); }
+
+    private BooleanSupplier high(float top, float y, int frames, float pxPerFrame) {
+        return () -> {
+            look();
+            if (defeated()) return true;
+            float now = y();
+            return way != 0 && now < y && (way < 0 ? now - top + y - top : y - now) / pxPerFrame >= frames;
+        };
+    }
 
     /** Two looks in one frame see it at one place: its way is the last one seen. */
     private void look() {

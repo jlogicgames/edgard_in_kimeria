@@ -45,9 +45,9 @@ class ForestRutsCaveTest extends Forest3CaveRoom {
     }
 
     @Sweep
-    @Test void aboutSixInTenImpreciseTriesLeaveTheRuts() {
+    @Test void aboutFourOrFiveInTenImpreciseTriesLeaveTheRuts() {
         Level level = cave("forest-ruts", RUTS);
-        assertShareNear(65, level, ForestRutsCaveRoute::out, ForestRutsCaveRoute.TIMED, "ruts");
+        assertShareNear(45, level, ForestRutsCaveRoute::out, ForestRutsCaveRoute.TIMED, "ruts");
     }
 
     @Test void theRutsHoldsNothingToTakeAndItsLedgeIsEmpty() {

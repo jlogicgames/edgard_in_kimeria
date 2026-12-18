@@ -1,10 +1,13 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
+import com.jlogicsoftware.kimeria.testsupport.Watch;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,24 +26,27 @@ class ForestSpinesTest extends Forest4RouteHero {
         List<Hedgehog> pigs = new ArrayList<>();
         for (var o : start.objects) if (o instanceof Hedgehog g) pigs.add(g);
         Sword sword = new Sword();
-        Step first = hopA ? hop(B + 286, B + 400) : strike ? strikeSoft(pigs.get(0), B + 292) : walkTo(B + 406);
-        Hero route = script(hop(B + 66, B + 156), hop(B + 166, B + 250), first, walkTo(B + 406), hop(B + 410, B + 496),
-            strike ? strikeSoft(pigs.get(1), B + 538) : walkTo(B + 676), walkTo(B + 678), hop(B + 682, B + 770), hop(B + 772, B + 866), hop(B + 870, B + 942), walkTo(B + 1061));
-        return (l, me) -> { route.act(l, me); if (mob && right(me) > B + 906) sword.answer(l, me); };
+        MosquitoSwarm cloud = all(start, MosquitoSwarm.class).stream().filter(m -> m.isVertical).findFirst().orElseThrow();
+        Watch sink = new Watch();
+        Predicate<Level> sinking = sinks(cloud, sink, 188, 268, 304);
+        Step first = hopA ? hop(B + 606, B + 720) : strike ? strikeSoft(pigs.get(0), B + 612) : walkTo(B + 726);
+        Hero route = script(hop(B + 66, B + 156), hop(B + 166, B + 250), walkTo(B + 350, sinking), hop(B + 354, B + 468), hop(B + 490, B + 604), first, walkTo(B + 726), hop(B + 730, B + 816),
+            strike ? strikeSoft(pigs.get(1), B + 858) : walkTo(B + 996), walkTo(B + 998), hop(B + 1002, B + 1090), hop(B + 1092, B + 1186), hop(B + 1190, B + 1262), walkTo(B + 1381));
+        return (l, me) -> { sink.see(cloud.position.y); route.act(l, me); if (mob && right(me) > B + 1226) sword.answer(l, me); };
     }
 
     @Sweep
     @Test void spinesIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(13.48f, everyStart("forest-spines", l -> spinesHero(l, true, false, true), false, 14.48f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(14.32f, everyStart("forest-spines", l -> spinesHero(l, true, false, true), true, 15.32f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(6, lastFacts[0], "spines: required jumps"),
+        assertAll(() -> assertEquals(16.22f, everyStart("forest-spines", l -> spinesHero(l, true, false, true), false, 17.87f, 7, 3), PIN_MARGIN),
+            () -> assertEquals(17.05f, everyStart("forest-spines", l -> spinesHero(l, true, false, true), true, 18.20f, 7, 3), PIN_MARGIN),
+            () -> assertEquals(7, lastFacts[0], "spines: required jumps"),
             () -> assertEquals(3, lastFacts[1], "spines: jump chain"));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void spinesPassesFromStartZero() {
-        assertAll(() -> assertEquals(14.00f, startZero("forest-spines", l -> spinesHero(l, true, false, true), false, 6, 3), PIN_MARGIN),
-            () -> assertEquals(14.33f, startZero("forest-spines", l -> spinesHero(l, true, false, true), true, 6, 3), PIN_MARGIN));
+        assertAll(() -> assertEquals(16.23f, startZero("forest-spines", l -> spinesHero(l, true, false, true), false, 7, 3), PIN_MARGIN),
+            () -> assertEquals(17.07f, startZero("forest-spines", l -> spinesHero(l, true, false, true), true, 7, 3), PIN_MARGIN));
     }
 
     @Sweep

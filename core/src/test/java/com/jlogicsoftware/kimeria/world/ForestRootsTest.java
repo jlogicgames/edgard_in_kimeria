@@ -51,7 +51,7 @@ class ForestRootsTest extends Forest4RouteHero {
             else if (right(me) < B + 816) walk(true);
             return false;
         };
-        List<Step> steps = new ArrayList<>(List.of(walkTo(B + 148), waitFor(free.apply(2.5f)), hop(B + 196, B + 262), walkTo(B + 412), waitFor(free.apply(2.5f)),
+        List<Step> steps = new ArrayList<>(List.of(hop(B + 60, B + 154), waitFor(free.apply(2.5f)), hop(B + 196, B + 262), hop(B + 294, B + 408), walkTo(B + 412), waitFor(free.apply(2.5f)),
             hop(B + 412, B + 500), hop(B + 504, B + 592), hop(B + 594, B + 690)));
         if (mushroom) {
             // up the tower: back left onto the log, then right onto the two shelves; the Mushroom lies on the upper one
@@ -59,7 +59,7 @@ class ForestRootsTest extends Forest4RouteHero {
             steps.add(hop(B + 696, B + 752));
             steps.add(hop(B + 772, B + 840));
             steps.add(waitFor(l -> false));
-        } else steps.addAll(List.of(walkTo(B + 748, second), drawIt, walkTo(B + 780, second), walkTo(B + 876), hop(B + 876, B + 960, clear), walkTo(B + 1012), hop(B + 1012, B + 1090), walkTo(B + 1150)));
+        } else steps.addAll(List.of(walkTo(B + 748, second), drawIt, walkTo(B + 780, second), walkTo(B + 876), hop(B + 876, B + 960, clear), hop(B + 998, B + 1112), walkTo(B + 1150)));
         Hero route = script(steps.toArray(new Step[0]));
         return (l, me) -> { watch.see(flyer.getY()); route.act(l, me); };
     }
@@ -105,16 +105,16 @@ class ForestRootsTest extends Forest4RouteHero {
 
     @Sweep
     @Test void rootsIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(12.25f, everyStart("forest-roots", l -> rootsHero(l, true, true, true, true), false, 16.27f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(14.25f, everyStart("forest-roots", l -> rootsHero(l, true, true, true, true), true, 19.70f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(6, lastFacts[0], "roots: required jumps"),
-            () -> assertEquals(3, lastFacts[1], "roots: jump chain"));
+        assertAll(() -> assertEquals(12.18f, everyStart("forest-roots", l -> rootsHero(l, true, true, true, true), false, 16.20f, 7, 4), PIN_MARGIN),
+            () -> assertEquals(14.18f, everyStart("forest-roots", l -> rootsHero(l, true, true, true, true), true, 19.42f, 7, 4), PIN_MARGIN),
+            () -> assertEquals(7, lastFacts[0], "roots: required jumps"),
+            () -> assertEquals(4, lastFacts[1], "roots: jump chain"));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void rootsPassesFromStartZero() {
-        assertAll(() -> assertEquals(15.70f, startZero("forest-roots", l -> rootsHero(l, true, true, true, true), false, 6, 3), PIN_MARGIN),
-            () -> assertEquals(19.70f, startZero("forest-roots", l -> rootsHero(l, true, true, true, true), true, 6, 3), PIN_MARGIN));
+        assertAll(() -> assertEquals(15.42f, startZero("forest-roots", l -> rootsHero(l, true, true, true, true), false, 7, 4), PIN_MARGIN),
+            () -> assertEquals(19.42f, startZero("forest-roots", l -> rootsHero(l, true, true, true, true), true, 7, 4), PIN_MARGIN));
     }
 
     @Sweep

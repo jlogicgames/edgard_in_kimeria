@@ -62,25 +62,25 @@ class ForestCombsTest extends Forest4RouteHero {
         Sword sword = new Sword();
         Escalator lift1 = start.ground.escalators.get(0), lift2 = start.ground.escalators.get(1);
         Predicate<Level> clear = l -> !wait || calmFor(hives.get(0), 20, .8f);
-        Hero route = script(hop(B + 62, B + 108), ride(lift1, B + 148, B + 215, 288, 240),
-            hop(B + 216, B + 280, l -> lift1.getY() <= 240 + 22 && clear.test(l)), hop(B + 286, B + 344), ride(lift2, B + 344, B + 405, 240, 192),
-            hop(B + 412, B + 470, l -> lift2.getY() <= 192 + 22), walkTo(B + 506), walkTo(B + 530),
-            bait ? baitSpider(spider) : walkTo(B + 600), walkTo(B + 640), waitFor(l -> !jaws || hold.phase() == LegHold.Phase.SHUT), walkTo(B + 705), walkTo(B + 750, l -> root && shards(l, B, B + 950)), waitFor(l -> !root || leading.isSpent()), walkTo(B + 826), walkTo(B + 940));
-        return (l, me) -> { route.act(l, me); if (mob && right(me) > B + 826) sword.answer(l, me); };
+        Hero route = script(hop(B + 62, B + 108), hop(B + 112, B + 190), ride(lift1, B + 196, B + 263, 288, 240),
+            hop(B + 264, B + 328, l -> lift1.getY() <= 240 + 22 && clear.test(l)), hop(B + 334, B + 392), ride(lift2, B + 392, B + 453, 240, 192),
+            hop(B + 460, B + 518, l -> lift2.getY() <= 192 + 22), walkTo(B + 554), hop(B + 630, B + 744),
+            bait ? baitSpider(spider) : walkTo(B + 744), walkTo(B + 776), waitFor(l -> !jaws || hold.phase() == LegHold.Phase.SHUT), walkTo(B + 841), walkTo(B + 862, l -> root && shards(l, B, B + 1062)), waitFor(l -> !root || leading.isSpent()), walkTo(B + 938), walkTo(B + 1052));
+        return (l, me) -> { route.act(l, me); if (mob && right(me) > B + 938) sword.answer(l, me); };
     }
 
     @Sweep
     @Test void combsIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(12.88f, everyStart("forest-combs", l -> combsHero(l, true, true, true, true), false,  17.25f, 6, 5), PIN_MARGIN),
-            () -> assertEquals(13.55f, everyStart("forest-combs", l -> combsHero(l, true, true, true, true), true,  18.83f, 6, 5), PIN_MARGIN),
-            () -> assertEquals(6, lastFacts[0], "combs: required jumps"),
+        assertAll(() -> assertEquals(14.52f, everyStart("forest-combs", l -> combsHero(l, true, true, true, true), false, 19.38f, 7, 5), PIN_MARGIN),
+            () -> assertEquals(15.18f, everyStart("forest-combs", l -> combsHero(l, true, true, true, true), true, 19.97f, 7, 5), PIN_MARGIN),
+            () -> assertEquals(7, lastFacts[0], "combs: required jumps"),
             () -> assertEquals(5, lastFacts[1], "combs: jump chain"));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void combsPassesFromStartZero() {
-        assertAll(() -> assertEquals(15.52f, startZero("forest-combs", l -> combsHero(l, true, true, true, true), false, 6, 5), PIN_MARGIN),
-            () -> assertEquals(16.68f, startZero("forest-combs", l -> combsHero(l, true, true, true, true), true, 6, 5), PIN_MARGIN));
+        assertAll(() -> assertEquals(16.40f, startZero("forest-combs", l -> combsHero(l, true, true, true, true), false, 7, 5), PIN_MARGIN),
+            () -> assertEquals(17.07f, startZero("forest-combs", l -> combsHero(l, true, true, true, true), true, 7, 5), PIN_MARGIN));
     }
 
     @Sweep

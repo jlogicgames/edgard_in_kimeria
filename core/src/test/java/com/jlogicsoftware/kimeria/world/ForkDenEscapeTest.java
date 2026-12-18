@@ -131,7 +131,7 @@ class ForkDenEscapeTest {
     @Test void theLearnedRouteIsEscapedByAboutOneImpreciseRunInTen() {
         Level level = den();
         // the seed-77 share in the band (7 % to 13 %, 2026-12-07) is asserted as `twelve` in theShareOfTheFastestRouteDependsOnTheSizeOfTheShift (same sweep, same band)
-        // the share is a measurement, not a number tuned to one seed: other draws of the same imprecise hero land in the band too (9.18, 8.17 and 8.20 % when measured; the sampling error of 6,000 runs is about 0.4 points)
+        // the share is a measurement, not a number tuned to one seed: other draws of the same imprecise hero land in the band too (9.35, 8.93 and 8.68 % when measured; the sampling error of 6,000 runs is about 0.4 points)
         for (long other : new long[]{4242, 9001, 31337}) {
             double otherShare = sweep(level, ForkDenRoute.ESCAPE, false, JITTER, other) / (double) SAMPLE;
             System.out.printf(Locale.ROOT, "DEN sweep, learned route, seed %d: %.2f %%%n", other, 100 * otherShare);
@@ -141,7 +141,7 @@ class ForkDenEscapeTest {
 
     /**
      * The share is set by the size of the imprecision the model gives the hero, and that size is the model's choice (D205): the same fastest route is
-     * escaped by 28.70 % of the runs shifted by 3 frames, 13.40 % by 6 and 9.48 % by 12 (the {@link #JITTER} the card uses, 0.2 s). The three are pinned in
+     * escaped by 29.55 % of the runs shifted by 3 frames, 13.52 % by 6 and 9.75 % by 12 (the {@link #JITTER} the card uses, 0.2 s). The three are pinned in
      * bands, so a change of the model or of the den that moves any of them fails here and reopens the author's call (the share is a measurement, never a
      * constant to re-tune: {@link #JITTER} is not to be moved to make {@link #theLearnedRouteIsEscapedByAboutOneImpreciseRunInTen} pass).
      */
@@ -160,7 +160,7 @@ class ForkDenEscapeTest {
     /**
      * What this shows: a forgiving route out of the den EXISTS (44 segments of waits, jumps and sword, ordinary controls, no pickup and no bypass), so the room is
      * learned, not luck (D173). What it does not show: that a human can learn it. {@link ForkDenRoute#PATIENT} was hill-climbed against the sweep of seed
-     * {@link #SEED}, so on that seed it is overfitted by construction; the pin on another seed (4242, 9001, 31337: 99.8 % to 99.9 % when measured) is the
+     * {@link #SEED}, so on that seed it is overfitted by construction; the pin on another seed (4242, 9001, 31337: 99.9 % when measured) is the
      * honest one. Either way the room's escape rate for a practised player is unknown and may be far above one in ten; only the fastest learned route is
      * about one in ten (about one in twenty before the den's ceiling: the author's calls, #856 and #873).
      */

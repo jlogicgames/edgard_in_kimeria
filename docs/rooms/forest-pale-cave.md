@@ -38,4 +38,4 @@
 | `Collectable` page 6 | x 700 | dead end |
 | `RoomExit` | x 1248, top storey | |
 | `ReturnPortal` | x 16 | opens after 15 deaths |
-| `DecoyPortal` (in `forest-pale`) | room x 628-660, y 32-80 | on the upper ledge; ledges are `Platform`s |
+| `DecoyPortal` (in `forest-pale`) | room x 724-756, y 32-80 | on the upper ledge; ledges are `Platform`s |

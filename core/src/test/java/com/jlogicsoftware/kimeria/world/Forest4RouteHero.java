@@ -9,7 +9,9 @@ import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.RouteHero;
+import com.jlogicsoftware.kimeria.testsupport.Watch;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +63,46 @@ abstract class Forest4RouteHero extends RouteHero {
         int[] n = {0};
         return (l, me) -> { if (right(me) < rightEdge) { walk(true); return false; } return ++n[0] > frames; };
     }
+
+    /** {@code step}, but on the ground he stands still while {@code halt} says so. */
+    protected static Step unless(Predicate<Level> halt, Step step) { return (l, me) -> !(l.player.isOnGround() && halt.test(l)) && step.act(l, me); }
+
+    /** Leaps a low swarm that lies ahead: walks to {@code from} (right edge), then on until it is {@link #SWARM_LEAP} px ahead, jumps and holds right until {@code landRight}; done on landing. */
+    protected Step overSwarm(MosquitoSwarm cloud, float from, float landRight) { return overSwarm(cloud, from, landRight, l -> true); }
+
+    /** As above, and he leaps only when {@code ready} allows it, at any moment the cloud is in reach of the leap. */
+    protected Step overSwarm(MosquitoSwarm cloud, float from, float landRight, Predicate<Level> ready) {
+        Step leap = hop(from, landRight, l -> true);
+        boolean[] near = {false};
+        return (l, me) -> {
+            if (!near[0]) { float gap = cloud.getX() - right(me);
+                near[0] = right(me) >= from && gap <= SWARM_LEAP && ready.test(l);
+                if (!near[0]) { if (right(me) < from || gap > SWARM_LEAP) walk(true); return false; } }
+            return leap.act(l, me);
+        };
+    }
+
+    /** The middle of the 55 px in which a leap clears a low swarm (D301). */
+    protected static final float SWARM_LEAP = 39;
+
+    /**
+     * The hero stands still short of a rising swarm whose line runs from {@code top} to {@code bottom} (the cloud's y) over the floor {@code floor}: walking on now, he
+     * would meet its core before he is past it. {@code watch} has seen its y every frame; the stand begins {@link #SWARM_STAND} px before the cloud.
+     */
+    protected static Predicate<Level> sinks(MosquitoSwarm cloud, Watch watch, float top, float bottom, float floor) {
+        return l -> {
+            float gap = cloud.getX() - right(l.player.hitboxBounds());
+            if (gap < 0 || gap > SWARM_STAND) return false;
+            for (float t = gap / Player.MOVE_SPEED; t <= (gap + MosquitoSwarm.WIDTH + Player.BODY_WIDTH) / Player.MOVE_SPEED + .1f; t += .05f)
+                if (watch.in(t, MosquitoSwarm.SPEED, top, bottom) + MosquitoSwarm.HEIGHT > floor - Player.BODY_HEIGHT) return true;
+            return false;
+        };
+    }
+
+    protected static final float SWARM_STAND = 12;
+
+    /** He stands at the last step before the swarm that rises and sinks. */
+    protected static boolean beforeCloud(MosquitoSwarm cloud, Level l) { float gap = cloud.getX() - right(l.player.hitboxBounds()); return gap >= 0 && gap <= SWARM_STAND; }
 
     /** True while a lance root is calm and stays so for {@code spare} more seconds. */
     protected static boolean calm(LanceRoot root, float spare) { return root.currentPhase() == EmberFissure.Phase.CALM && root.cycleTime() < root.period() - root.jetSeconds() - root.warningSeconds() - spare; }
