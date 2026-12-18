@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
@@ -34,6 +35,7 @@ class ForestGorgeTest extends Forest4RouteHero {
         ThornVine vine = find(start, ThornVine.class);
         Bat flyer = find(start, Bat.class);
         Watch watch = new Watch();
+        MosquitoSwarm low = find(start, MosquitoSwarm.class);
         float[] last = {raft.getX(), 0};
         int[] st = {0, 0};
         Predicate<Level> halt = l -> false;
@@ -44,7 +46,7 @@ class ForestGorgeTest extends Forest4RouteHero {
             float rx = raft.getX() - B;
             switch (st[0]) {
                 case 0 -> {
-                    if (right(me) < B + 264) { walk(true); return false; }
+                    if (right(me) < B + 264) { if (l.player.isOnGround() && right(me) >= B + 112 && right(me) < B + 130) jump(); walk(true); return false; }
                     if (last[1] < 0 && rx < 300) { st[0] = 1; st[1] = 0; jump(); walk(true); }
                     return false;
                 }
@@ -72,7 +74,7 @@ class ForestGorgeTest extends Forest4RouteHero {
         if (tower) {
             steps.addAll(List.of(walkTo(B + 680, halt), hop(B + 680, B + 714, go), hop(B + 724, B + 768, go), waitFor(l -> false)));
         } else {
-            steps.addAll(List.of(walkTo(B + 778, halt), hop(B + 778, B + 818, early), hop(B + 826, B + 928), walkTo(B + 1010), hop(B + 1010, B + 1090), walkTo(B + 1150)));
+            steps.addAll(List.of(walkTo(B + 778, halt), hop(B + 778, B + 818, early), hop(B + 826, B + 928), overSwarm(low, B + 930, B + 1070), hop(B + 1094, B + 1208), walkTo(B + 1246)));
         }
         Hero route = script(steps.toArray(new Step[0]));
         return (l, me) -> { float d = raft.getX() - last[0]; if (d != 0) last[1] = d; last[0] = raft.getX(); watch.see(flyer.getY()); route.act(l, me); };
@@ -95,16 +97,16 @@ class ForestGorgeTest extends Forest4RouteHero {
 
     @Sweep
     @Test void gorgeIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(14.40f, everyStart("forest-gorge", l -> gorgeHero(l, true, true, false), false, 19.05f, 8, 4), PIN_MARGIN),
-            () -> assertEquals(14.40f, everyStart("forest-gorge", l -> gorgeHero(l, true, true, false), true, 19.05f, 8, 4), PIN_MARGIN),
-            () -> assertEquals(8, lastFacts[0], "gorge: required jumps"),
+        assertAll(() -> assertEquals(14.93f, everyStart("forest-gorge", l -> gorgeHero(l, true, true, false), false, 19.55f, 9, 4), PIN_MARGIN),
+            () -> assertEquals(14.93f, everyStart("forest-gorge", l -> gorgeHero(l, true, true, false), true, 19.55f, 9, 4), PIN_MARGIN),
+            () -> assertEquals(9, lastFacts[0], "gorge: required jumps"),
             () -> assertEquals(4, lastFacts[1], "gorge: jump chain"));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void gorgePassesFromStartZero() {
-        assertAll(() -> assertEquals(16.65f, startZero("forest-gorge", l -> gorgeHero(l, true, true, false), false, 8, 4), PIN_MARGIN),
-            () -> assertEquals(16.65f, startZero("forest-gorge", l -> gorgeHero(l, true, true, false), true, 8, 4), PIN_MARGIN));
+        assertAll(() -> assertEquals(17.17f, startZero("forest-gorge", l -> gorgeHero(l, true, true, false), false, 9, 4), PIN_MARGIN),
+            () -> assertEquals(17.17f, startZero("forest-gorge", l -> gorgeHero(l, true, true, false), true, 9, 4), PIN_MARGIN));
     }
 
     @Test void gorgeKillsAHeroWhoLeavesOutAnAnswer() {
