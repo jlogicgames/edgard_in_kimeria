@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * hero while he must wait, and a snail on the block top makes him jump. An 880 px room (x 6240-7120 since #973: it moved from x 8000
  * into the slot the old hive and spider rooms left empty, and grew 240 px after the lift), seventh in the Rooms list. A 48 px pit (x 6304-6352) and a 32 px ledge beyond it (x 6352-6384, top y 272,
  * #973, D271) open the approach; the falling stone's column (x 6360) is over the ledge; a root hangs from
- * the ceiling at x 6400-6416 down to y 192 (D166 review: the snail's 227 px gob splats on it instead of falling on the entrance;
+ * a soil overhang (#1009, x 144-192, y 0-32 of the room) at x 160-176 of the room, from y 32 down to y 192 (D166 review: the snail's 227 px gob splats on it instead of falling on the entrance;
  * the hero walks and jumps under it); one step (since D167 a 64 px one-way step x 6448-6512 at top y 240, a 48 px passage under it,
  * which leaves no room for the second step D166 had at y 224) leads onto a block (x 6528-6672, top y 192); the way to the exit is a running lift (x 6624-6656, its top between y 63 and 128, starting at y 88 on the
  * way down since D169; 68 to 128 from the top with D167, 72 to 144 with D166) beside a shelf (x 6528-6624, top y 80) and, since #973, an exit deck right of the lift (x 6656-7104, top y 112) with two rocks (x 6752, x 6960),
