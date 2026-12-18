@@ -948,8 +948,16 @@ top of the screen (they carry on into `play-above`), its body twists with the da
 rootlets grow beside it, and it ends in a frayed tip. The body is exactly the collision's 16 px and ends at its foot; the knots
 and rootlets lie in the empty cells beside it and are not solid. Terrain colours only, lit on the right, the moon's side.
 
-In the map it is a collision block named `Hanging Root`, one tile wide, from the room top, an even number of tiles high;
+In the map it is a collision block named `Hanging Root`, one tile wide, from the room top (or from the foot of a soil overhang, see below), an even number of tiles high;
 `tools/parallax_game.py` lays its tiles (`terrain.grid`, `Hanging root`) into the `Background` layer. Never lay them by hand.
+
+A root that hangs from the top edge of the screen over open sky reads as a log floating in the air: with nothing to see above it, nothing
+holds it ([#1009](https://github.com/jlogicgames/edgard_in_kimeria/issues/1009), the author's screenshot of `forest-1-climb`, 2026-12-13). In
+`forest-1-climb` the root therefore hangs from a **soil overhang**, a solid `Overhang` block at the room top, 3 tiles wide and 2 high (a plain
+collision block, no registry row), whose soil goes on over the top edge in `play-above` like a wall's. The root's crown (`ROOT_CROWN`) starts at the
+overhang's underside, so its three upper roots enter the soil, and the root's object starts at the overhang's foot (`y` 32, an even number of rows
+below it); `hanging_roots` reads the root's `y`, `lay_overhangs` lays the soil above. The look is the author's to approve on a captured frame, and the
+roots of `forest-1-escalators` and `forest-1-lever` still hang from the room top and are judged with it: both wait on [#1009](https://github.com/jlogicgames/edgard_in_kimeria/issues/1009), whose checklist lists this section.
 
 ## Environment effects (author checklist, 2026-11-05, [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239))
 

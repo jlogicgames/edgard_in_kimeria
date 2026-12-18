@@ -332,27 +332,40 @@ def aside_cells(text):
 
 
 def hanging_roots(text):
-    """(column, rows) of every hanging root: the solid blocks named HANGING_ROOT."""
-    return [(int(float(o.get('x'))) // pm.TILE, int(float(o.get('height'))) // pm.TILE)
+    """(column, top row, rows) of every hanging root: the solid blocks named HANGING_ROOT. A root hangs from the room top (top row 0) or
+    from the soil overhang that ends at its top row (#1009)."""
+    return [(int(float(o.get('x'))) // pm.TILE, int(float(o.get('y'))) // pm.TILE, int(float(o.get('height'))) // pm.TILE)
             for o in ET.fromstring(text).iter('object') if o.get('name') == HANGING_ROOT]
 
 
 def lay_roots(rows, roots):
     """The play rows with each root's tiles over its column and its side pieces beside it. The body must end on an `a` row, which
-    the foot continues, so a root has an even number of rows, at least 4."""
+    the foot continues, so a root has an even number of rows, at least 4. A root under an overhang (top row over 0) starts its three upper roots at the overhang's
+    underside, where they enter the soil."""
     rows = [list(r) for r in rows]
-    for c, height in roots:
+    for c, top, height in roots:
         if height % 2 or height < len(ROOT_CROWN) + len(ROOT_BODY):
             raise ValueError(f'{HANGING_ROOT} at column {c}: {height} rows, needs an even number of at least 4')
         for r, crown in enumerate(ROOT_CROWN):
-            rows[r][c - 1:c + 2] = crown
+            rows[top + r][c - 1:c + 2] = crown
         for r in range(len(ROOT_CROWN), height - 1):
             side, piece = ROOT_SIDES.get(r, (0, 0))
-            rows[r][c] = ROOT_JOINT[side] if side else ROOT_BODY[r % 2]
+            rows[top + r][c] = ROOT_JOINT[side] if side else ROOT_BODY[r % 2]
             if side:
-                rows[r][c + side] = piece
-        rows[height - 1][c] = ROOT_FOOT
+                rows[top + r][c + side] = piece
+        rows[top + height - 1][c] = ROOT_FOOT
     return rows
+
+
+def lay_overhangs(above, rows, roots):
+    """`play-above` with the soil of each overhang a root hangs from (top row over 0) going on over the room top, as a wall's does (#1009):
+    the overhang's top row repeats, never the root's body, which the column's own period would pick."""
+    above = [list(r) for r in above]
+    for c, top, _ in roots:
+        if top:
+            for k in range(len(above)):
+                above[k][c - 1:c + 2] = rows[0][c - 1:c + 2]
+    return above
 
 
 def edge_columns(text):
@@ -408,7 +421,7 @@ def build_room(text, floor=False, folder=TILES / 'forest'):
             raise ValueError(f'the tileset {label(key)} has outgrown its room between the first gids of the map')
     bled = play_layer(text, background_rows(text)[1], layer_rows(text, 'play-below')[1])
     rows = bled[:pm.ROWS]
-    drawn = {'Background': rows, 'play-above': pm.play_above(rows), 'play-below': bled[pm.ROWS:]}
+    drawn = {'Background': rows, 'play-above': lay_overhangs(pm.play_above(rows), rows, hanging_roots(text)), 'play-below': bled[pm.ROWS:]}
     if cave_rooms.caves(text):
         key = 'forest/cave'
         info = (first[label(key)], sprites.layout(key)[0], sprites.blank_ids(key))

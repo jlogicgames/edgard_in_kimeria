@@ -107,19 +107,19 @@ level forest-1 forest-1-bramble size=40x23 sha256=e8598910d93b249ee551758028d7cb
   foreground-near-forest-1-bramble roomx=0.0 n=4 sha256=61b9dd02e3f62c629786520d4359f59957889b9ac9219d8915aaf29bfde5d4fe
   room forest-1-bramble Room x=0.0 y=0.0 w=640.0 h=368.0 objects=21:24ede7e25f0b8640f4c2201d3dce33605395ceedbb4f12a19fdd909f4b34efac tilecells=1920:dddebeb3187ac345f8704561481ea6d6351e9e2ae49b3027785d984be5a27d66 layers: play=966a40570d0b floor-decor=4851d0a9962f play-above=b880011a160d play-below=d29922404f81
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
-level forest-1 forest-1-climb size=74x23 sha256=973cc163cf144e87111387ab0df463b61367a674d8f5031a36919b87e3aaa2fb
+level forest-1 forest-1-climb size=74x23 sha256=c4e4568a065a62891c820202eafa6108c820c1b676cec4eef9561bba3d97f638
   properties n=2 sha256=659e7303175fdb7108a14047363072e68d3e8ed02290320e170ed6686032244c
-  objectgroup Collisions n=12 sha256=06b74da1e9cc711a32f535206b679b13b2244be701b968da34f34af648b76e78
+  objectgroup Collisions n=13 sha256=fc41d8769d44a1e1e6f6ecce913cc297bd3c95698deaf8af60fd1b9c5ec381a3
   objectgroup Hints n=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   objectgroup Rooms n=3 sha256=667b81098fba40dbd230cbcd85924d874e408afcb3b51aadcc6fb3bf008d2c0b
   objectgroup SpawnPoints n=9 sha256=ebe2497ddd6db8f443cedfc5fa7893ae9221bcf75762d718f3c800ab2414e9be
-  tilelayer play size=74x23 tile=16x16 filled=472 sha256=b0e2a4165b99c3d324c09077ec43ef6e206dc33d6c3a16a78d4ea6f4579e6859
+  tilelayer play size=74x23 tile=16x16 filled=475 sha256=2970c147e11d21fce7553071319639443643e7e9b7f302e7173e6991f8565cd4
   tilelayer floor-decor size=74x23 offset=0.0,0.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=40 sha256=75fd96f9c4d8e1d103f7634c0f9870b1e66a5dd5c88ad108049b90005dd8db9b
-  tilelayer play-above size=74x1 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=5 sha256=586cd0ed08f199e7525abebb7791f487a457e4ecb63ca635f9ac6d094053b75d
+  tilelayer play-above size=74x1 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=5 sha256=7f9954ef6e8d710b90f38905abb3d1dad17c40f10697d39e829d1ed86e79358e
   tilelayer play-below size=74x1 offset=0.0,368.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=74 sha256=cf3adb3e3fabdee5d8219916c9152550928b0da4b2a72e32ec637d5d38b082f1
   foreground-forest-1-climb roomx=0.0 n=20 sha256=11b51242884cbdc3d298bb8718ac1b259fa53c6fad3a2b4a65965ac7d412338c
   foreground-near-forest-1-climb roomx=0.0 n=3 sha256=d9580009c226a9a72daeb651194d34b1c855116eb48eb9c80b091f8e827756be
-  room forest-1-climb Room x=0.0 y=0.0 w=1184.0 h=368.0 objects=26:7c07e123d892f1aae3e85852586e494d74470fd745c2c70c10a4f5a0647f4d9d tilecells=3552:8ef506f4870cc47dc7ce6a03a26ade1492b2bae4d5e288e6a1e3fb7657f04c2c layers: play=ebc1fb360b3c floor-decor=cfce8ad2a5ac play-above=527cee6f266b play-below=c36e000be9e3
+  room forest-1-climb Room x=0.0 y=0.0 w=1184.0 h=368.0 objects=27:c92937393a4f90a63e367f93e2cd3437c8f7eabaa47d0b3e8fb3516037f3b3f0 tilecells=3552:660d7a90daa03583a1bf367408205e604363589e1cb3c4b7be67779fd6311e00 layers: play=32f8190669e0 floor-decor=cfce8ad2a5ac play-above=85be1a462884 play-below=c36e000be9e3
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
 level forest-1 forest-1-route size=74x23 sha256=0601071f6661b5dbd0a116ed2a8ceecc63a5d0f939f6d84f604c6b8e1fe08228
   properties n=2 sha256=030d46746bbfe7804bd50087845d4730cf869ba8571ccfc361e619203c987c56
