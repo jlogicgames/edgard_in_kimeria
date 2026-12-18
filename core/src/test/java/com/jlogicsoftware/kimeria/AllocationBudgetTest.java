@@ -285,6 +285,8 @@ class AllocationBudgetTest {
     static final double PORTAL_CEILING = 8;
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-11-22, #553, D123; 3.2 to 3.5 while each change still created its own {@code RippleEffect}, which {@code RoomRippleFx} now reuses): the ripple of a room change, a leave and an enter every 60 frames, its rings, motes and screen ripple, update and render every frame. */
     static final double ROOM_CHANGE_CEILING = 8;
+    /** The tablet piece scene (#994): its repeat in frames, and where the hero starts it, px left of the piece. */
+    static final int PIECE_SCENE_FRAMES = 240, PIECE_SCENE_RUN_UP = 80;
     private static final int PORTAL_ROOM = 6;
     /** The lever-gated portal's cycle (#852, D206): dormant, opened, growing for a second, full size, then placed dormant again. Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-06, ThreadMXBean, the same 8 B ceiling as the portal), with a peak of 184 motes (of 256) and 27 lights: the grow rescales the live orbits in place ({@code KimeriaParticleSystem.scaleOrbits}) and spawns at the current size, nothing is built. */
     static final double GATE_PORTAL_CEILING = 8;
@@ -2850,6 +2852,9 @@ class AllocationBudgetTest {
         for (int i = 0; i < 50; i++) level.update(STEP);
         assertTrue(boss.deathFinished());
         Gdx.input = new MockInput(); // The harness proxy allocates an argument array on each pause poll.
+        for (int i = 0; i < 600 && !level.tabletPieceTaken(); i++) level.update(STEP); // the piece of the tablet comes first (#994): its scene is measured below
+        for (int i = 0; i < Math.round(Level.PIECE_HOLD_SECONDS / STEP) + 2; i++) level.update(STEP);
+        assertTrue(level.tabletPieceTaken());
 
         Rectangle view = new Rectangle(level.ground.bounds());
         Rectangle body = level.player.hitboxBounds();
@@ -2868,6 +2873,49 @@ class AllocationBudgetTest {
         assertTrue(observed[0] && observed[1], "the measured path starts the ripple and hides the hero");
         assertFalse(level.victoryExitComplete());
         assertWithinBudget("boss victory walk and leave", ROOM_CHANGE_CEILING, bytes);
+    }
+
+    /**
+     * The victory scene's piece of the tablet (#994, D308): it fades in where the guardian stood, the hero walks to it, takes it (the
+     * {@code RippleEffect} wave, its sound) and holds. The scene repeats every {@link #PIECE_SCENE_FRAMES} frames, its state set back by
+     * reflection and the portal's leave cut short; the {@code TabletPiece} made each time is an event cost and is counted. Measured on 2026-12-18: 0.8 B/frame (the walk and leave after it, 1.0), ceiling {@link #ROOM_CHANGE_CEILING}.
+     */
+    @Test void bossVictoryTabletPieceScene() throws Exception {
+        Level level = bossRoom();
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        Boss boss = level.boss();
+        var energy = Boss.class.getDeclaredField("energy");
+        energy.setAccessible(true);
+        energy.setInt(boss, 2);
+        boss.hitByFireball();
+        for (int i = 0; i < 50; i++) level.update(STEP);
+        assertNotNull(level.tabletPiece(), "the piece lies where the guardian stood");
+        Gdx.input = new MockInput(); // The harness proxy allocates an argument array on each pause poll.
+        var piece = Level.class.getDeclaredField("piece"); piece.setAccessible(true);
+        var taken = Level.class.getDeclaredField("pieceTaken"); taken.setAccessible(true);
+        var hold = Level.class.getDeclaredField("pieceHold"); hold.setAccessible(true);
+        var rippling = Level.class.getDeclaredField("pieceRippling"); rippling.setAccessible(true);
+        float pieceX = level.tabletPiece().centerX();
+        Rectangle view = new Rectangle(level.ground.bounds());
+        boolean[] observed = new boolean[2];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (i % PIECE_SCENE_FRAMES == 0) {
+                try {
+                    level.objects.remove(level.tabletPiece());
+                    piece.set(level, null); taken.setBoolean(level, false); hold.setFloat(level, 0f); rippling.setBoolean(level, false);
+                } catch (IllegalAccessException e) { throw new AssertionError(e); }
+                level.cancelLeaving();
+                Rectangle hero = level.player.hitboxBounds();
+                level.player.position.x += pieceX - PIECE_SCENE_RUN_UP - (hero.x + hero.width / 2f);
+            }
+            if (i % 10 == 0) level.cancelLeaving(); // the walk to the portal after the scene is not measured here
+            level.update(STEP);
+            level.render(batch, view);
+            observed[0] |= level.activeRipple() != null;
+            observed[1] |= level.tabletPieceTaken();
+        });
+        assertTrue(observed[0] && observed[1], "the measured path takes the piece and plays its wave");
+        assertWithinBudget("boss victory tablet piece scene", ROOM_CHANGE_CEILING, bytes);
     }
 
     /** The leaves of a Forest room (#473) through the real {@code Level}: the room's ten leaves come from its map, so the scenario is the game's own. */

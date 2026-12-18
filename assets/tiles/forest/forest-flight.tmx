@@ -193,6 +193,7 @@
   <object id="9648" name="forest-flight" type="Room" x="0" y="0" width="1600" height="368">
    <properties>
     <property name="leaves" type="int" value="100"/>
+    <property name="tale" value="tablet"/>
    </properties>
   </object>
   <object id="9649" name="forest-flight" type="RoomStart" x="104" y="256">

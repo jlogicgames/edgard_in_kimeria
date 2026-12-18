@@ -241,6 +241,15 @@ class RoomTest {
         assertTrue(layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-teeth") > 0, "never the first room of a level");
     }
 
+    /** #994: the healer's word of the tablet opens on entering the room before the guardian's, which holds his door; the guardian's room names none. */
+    @Test void onlyForestFlightNamesTheTabletTale() {
+        RoomLayout layout = plan("forest-4").layout;
+        for (RoomLayout.Room room : layout.rooms)
+            assertEquals(room.id().equals("forest-flight") ? RoomLayout.TALE_TABLET : "", room.tale(), room.id());
+        List<String> ids = layout.rooms.stream().map(RoomLayout.Room::id).toList();
+        assertEquals(ids.indexOf("forest-boss") - 1, ids.indexOf("forest-flight"), "the room before the guardian's");
+    }
+
     @Test void onlyTheTrapCourseAndTheRouteRoomOfForestOneNameATale() {
         RoomLayout layout = plan("forest-1").layout;
         for (RoomLayout.Room room : layout.rooms) {
@@ -250,7 +259,7 @@ class RoomTest {
         assertEquals(3, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-traps"), "room 4 of 12 (0-based 3)");
         assertEquals(8, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-route"), "room 9 of 12 (0-based 8)");
         for (String level : List.of("forest-0", "forest-2", "forest-3", "forest-4")) for (RoomLayout.Room room : plan(level).layout.rooms)
-            assertEquals(level.equals("forest-3") && room.id().equals("forest-teeth") ? RoomLayout.TALE_DEN : "", room.tale(), level + " " + room.id() + ": only forest-1 tells in rooms, but the healer's word of the dens (#995) in forest-teeth");
+            assertEquals(level.equals("forest-3") && room.id().equals("forest-teeth") ? RoomLayout.TALE_DEN : level.equals("forest-4") && room.id().equals("forest-flight") ? RoomLayout.TALE_TABLET : "", room.tale(), level + " " + room.id() + ": only forest-1 tells in rooms, but the healer's word of the dens (#995) in forest-teeth and of the tablet (#994) in forest-flight");
     }
     @Test void anUnknownTaleNameFailsAtLoad() {
         List<TiledMapData> maps = bombMaps();
