@@ -22,16 +22,16 @@ session with these agents; start a session of its own only when the author asks 
 
 | Moment | What happens |
 | --- | --- |
-| The work is finished and its gates are green | say that the checks start with the PR, and offer to open it |
+| The work is finished and its gates are green | **one** question: commit, open the PR, merge it, update main, tick what the merge proves, clean up and archive? One yes covers all, the checks the PR calls for included; the `kimeria-finish` skill is the order of work |
 | A PR is asked for, or new commits go to an open one, and the branch changes code, maps, art or text | `kimeria-reviewer`; fix its must-fix findings; then `kimeria-docs-keeper` with its notes on documents; then the PR or the push |
-| That branch changes what a player sees | *offer* `kimeria-playtester` before the PR |
+| That branch changes what a player sees | *offer* `kimeria-playtester` before the PR, inside the one question above |
 | The author says they checked something, a run proved a box, or a PR merged | `kimeria-docs-keeper` brings the documents in line and ticks the boxes that evidence proves |
 | An issue is about to close | `kimeria-docs-keeper` first, its brief naming the issue |
 | The author asks, in any words, to review something | `kimeria-reviewer` |
 | The author asks whether something works or looks right in the game | `kimeria-playtester` |
 | The author approves a room card | `kimeria-room-builder`, one per room, in parallel for rooms that share no files |
 | The author asks to update documents or tick boxes | `kimeria-docs-keeper` |
-| The PR is open | **one** question: merge, update main, tick the issue, clean up and archive? One yes covers all; the `kimeria-finish` skill is the order of work |
+| The PR is open | go on if the author's yes already covered the merge; otherwise the same one question from the merge on |
 
 `tools/agent_guard.py` refuses `gh pr create`, and `git push` to a branch whose PR is open, until the agents that the changed
 files call for (`.claude/agent-rules.json`) have reported; a brief names the branch first, or the run does not count. It refuses
@@ -39,7 +39,7 @@ files call for (`.claude/agent-rules.json`) have reported; a brief names the bra
 it reminds once per commit when this session's edits lie on a branch with no PR. `tools/finish_guard.py` raises the last row, and says so when a
 PR has merged and a branch, a worktree or an old main is left. A review made in a session of its own, or a no from the
 author: `SKIP_AGENTS="<reason in words>"` directly before `gh` or `git`, and tell the author. Committing, pushing and merging still need the
-author's yes. Codex and Qwen have no such agents: there the same checks are done by hand, with the same skills.
+author's yes, and the one question asks it once for the whole way to main. Codex and Qwen have no such agents: there the same checks are done by hand, with the same skills.
 
 ## Coordinates: world Y grows DOWNWARD
 

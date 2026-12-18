@@ -5,7 +5,7 @@ Ported from the jZen repository (`.claude/hooks/finish_guard.py`). The clean-up 
 they had to dictate "merge, pull, clean up, archive" each time. The steps are in the `kimeria-finish` skill; this Claude
 Code hook (`.claude/settings.json`) only says when:
 
-  PostToolUse Bash   after `gh pr create`: end the turn with the one question that covers every step;
+  PostToolUse Bash   after `gh pr create`: go on if the author's yes covered the merge, else ask the one question;
                      after `gh pr merge` (its failure too): what is left to do, now
   UserPromptSubmit   if a remembered PR has merged meanwhile (on the site, by auto-merge), say so, once
   Stop               if a merged PR still has a branch or a worktree here, or main lacks the merge, hold the turn, once
@@ -29,7 +29,7 @@ from agent_memory import CannotTell, common_dir, digest, forget_old, output  # n
 PR_URL = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/pull/\d+")
 FIELDS = "number,url,state,baseRefName,headRefName,headRefOid,mergeCommit,isCrossRepository"
 MOST_PULLS = 5  # each one is a call to GitHub
-ASK = ("The pull request {url} is open. Unless the author has already approved the merge, end this turn with ONE question in their "
+ASK = ("The pull request {url} is open. If the author's yes already covered the merge, go on with the `kimeria-finish` skill now. Otherwise end this turn with ONE question in their "
        "language: merge it, update main, tick what the merge proves in its issue, clean up what this work made and archive its finished sessions? One yes covers all of "
        "these steps for this pull request; load the `kimeria-finish` skill before the first. Say what is still open: "
        "findings that were not fixed, checks that are red or running. Never merge without the author's yes.")
