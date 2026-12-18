@@ -31,7 +31,7 @@ class CaveSideRoomTest {
     private static final String[] FOREST_LAYERS = {"sky", "stars", "moon", "clouds", "far", "grove", "mid"};
     private static final String[] ROCK_LAYERS = {"cave", "cave-grain", "cave-far", "cave-face", "cave-rock"};
     /** {map, side room} of every cave of the forest. */
-    private static final String[][] CAVES = {{"forest-1", "forest-1-guard-cave"}, {"forest-3", "forest-copse-den"}, {"forest-3", "forest-fork-den"}, {"forest-2", "forest-burrow-cave"}, {"forest-2", "forest-verge-den"}};
+    private static final String[][] CAVES = {{"forest-1", "forest-1-guard-cave"}, {"forest-1", "forest-1-hive-cave"}, {"forest-1", "forest-1-tree-cave"}, {"forest-3", "forest-copse-den"}, {"forest-3", "forest-fork-den"}, {"forest-2", "forest-weir-den"}, {"forest-2", "forest-burrow-cave"}, {"forest-2", "forest-verge-den"}};
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); h.visualEffects(true); }
@@ -46,7 +46,7 @@ class CaveSideRoomTest {
                 if (layout.isSide(i)) sides++;
             }
         }
-        assertEquals(14, sides, "the guard cave, the copse den, the fork den, the tumble cave, the ruts cave, the thicket cave, the burrow cave, the verge den and the six of forest-4 (noose, roots, logs, combs, scar, pale)");
+        assertEquals(17, sides, "the guard, hive and tree caves, the copse den, the fork den, the tumble cave, the ruts cave, the thicket cave, the weir den, the burrow cave, the verge den and the six of forest-4 (noose, roots, logs, combs, scar, pale)");
     }
 
     @Test void onlyASideRoomMayBeACave() {

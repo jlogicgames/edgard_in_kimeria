@@ -180,8 +180,10 @@ class RoomTest {
             assertEquals(order.get(i), layout.rooms.get(i).id(), "room " + i);
             if (i < order.size() - 1) assertNotNull(layout.rooms.get(i).exit(), order.get(i) + " leads on to " + order.get(i + 1));
         }
-        assertEquals(order.size() + 1, layout.rooms.size(), "one side room after the linear ones, the guard room's cave (#960, D205)");
+        assertEquals(order.size() + 3, layout.rooms.size(), "three side rooms after the linear ones, the guard room's cave (#960, D205), the hive room's and the tree room's (#1008)");
         assertEquals("forest-1-guard-cave", layout.rooms.get(order.size()).id());
+        assertEquals("forest-1-hive-cave", layout.rooms.get(order.size() + 1).id());
+        assertEquals("forest-1-tree-cave", layout.rooms.get(order.size() + 2).id());
         var spawn = plan.rooms.get(0).layer("SpawnPoints").stream().filter(o -> "Player".equals(o.type)).findFirst().orElseThrow();
         assertEquals(new Vector2(spawn.x, spawn.y), layout.rooms.get(0).entrance());
         int last = order.size() - 1;
@@ -190,7 +192,7 @@ class RoomTest {
     }
     /** Fourteen linear rooms (D243: the wolf rooms and the boss moved to forest-3; #952: seven new ones); the verge is last, its Checkpoint the level's only one; then the two side rooms of the decoys (D205, #960), kept out of the linear list. */
     @Test void forestTwoRunsFromTheEntryToTheVergeWithTheCheckpointInPlayOrder() {
-        RoomLayout layout = layout("forest-2", 14, "forest-entry", "forest-walls", "forest-fissure", "forest-scree", "forest-roost", "forest-ditch", "forest-hollow", "forest-weir", "forest-canopy", "forest-sieve", "forest-burrow", "forest-gate", "forest-swing", "forest-verge", "forest-burrow-cave", "forest-verge-den");
+        RoomLayout layout = layout("forest-2", 14, "forest-entry", "forest-walls", "forest-fissure", "forest-scree", "forest-roost", "forest-ditch", "forest-hollow", "forest-weir", "forest-canopy", "forest-sieve", "forest-burrow", "forest-gate", "forest-swing", "forest-verge", "forest-weir-den", "forest-burrow-cave", "forest-verge-den");
         var spawns = LevelMaps.objects(plan("forest-2"), "SpawnPoints");
         assertEquals(List.of(13), roomsWith("forest-2", "Checkpoint"));
         assertTrue(spawns.stream().noneMatch(o -> "Boss".equals(o.type)));

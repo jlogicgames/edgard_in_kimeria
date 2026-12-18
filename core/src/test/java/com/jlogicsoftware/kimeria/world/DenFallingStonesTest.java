@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The falling stones of the two cave side rooms (#873, the author's addition of 2026-12-06): thirty in {@code forest-copse-den},
- * ten in {@code forest-fork-den} (#1104, the author's numbers of 2026-12-17: as many as hang without touching), none by the start or the portals. Most land on the floor; a stone whose whole column stands
+ * twenty in {@code forest-fork-den} (#1104, the author's ten of 2026-12-17: as many as hang without touching on a screen; the second screen of the grown den, #1000, holds the same ten 640 px on), none by the start or the portals. Most land on the floor; a stone whose whole column stands
  * over a ledge lands on that ledge and only a hero on it, or one who jumps up through it, wakes it. The far stones of each den (two on a screen)
  * lead (the author's decision of 2026-12-07): their zone starts {@link #LEAD} px before the column, so they catch a hero who
  * keeps running; the others start 16 px before it and catch only one who stops. The monsters and roots are taken out of the
@@ -36,11 +36,13 @@ class DenFallingStonesTest {
     /** Seconds before a stone over a ledge touches a hero who stands there, by the ledge's top: the lower the ledge, the longer the fall after the 0.4 s of warning. Just under what was measured (D300). */
     private static final Map<Integer, Float> LEDGE_WARNING = Map.of(128, 0.69f, 192, 0.87f, 240, 0.97f);
     private static final int[] COPSE = {126, 152, 184, 218, 252, 286, 320, 400, 448, 520, 549, 574, 607, 633, 659, 750, 776, 802, 836, 862, 888, 922, 948, 976, 1040, 1096, 1126, 1160,
-        1194, 1228}, FORK = {120, 146, 174, 208, 242, 276, 352, 410, 444, 496};
-    private static final int[] COPSE_LEADING = {448, 520, 1096, 1160}, FORK_LEADING = {352, 496};
+        1194, 1228},
+        FORK = {120, 146, 174, 208, 242, 276, 352, 410, 444, 496, 760, 786, 814, 848, 882, 916, 992, 1050, 1084, 1136};
+    private static final int[] COPSE_LEADING = {448, 520, 1096, 1160}, FORK_LEADING = {352, 496, 992, 1136};
     /** The stones that land on a ledge: the column and the ledge's top (room y); every other lands on the floor. */
     private static final Map<Integer, Integer> COPSE_ON_LEDGES = Map.of(252, 240, 286, 240, 888, 240, 922, 240, 976, 240),
-        FORK_ON_LEDGES = Map.of(146, 240, 174, 240, 242, 192, 276, 192, 410, 192, 444, 128);
+        FORK_ON_LEDGES = Map.ofEntries(Map.entry(146, 240), Map.entry(174, 240), Map.entry(242, 192), Map.entry(276, 192), Map.entry(410, 192), Map.entry(444, 128),
+            Map.entry(786, 240), Map.entry(814, 240), Map.entry(882, 192), Map.entry(916, 192), Map.entry(1050, 192), Map.entry(1084, 128));
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }

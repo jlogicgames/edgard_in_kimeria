@@ -1,2 +1,3 @@
+forest-weir after its cave: 4 monsters, 2edb4af83cc7d0d5
 forest-burrow after its cave: 4 monsters, 6fff193e0e628d4c
 forest-verge after its cave: 2 monsters, 4de4d941f794a1ee

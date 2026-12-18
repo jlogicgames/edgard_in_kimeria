@@ -1,1 +1,3 @@
 forest-1-guard after its cave: 3 monsters, 5068308d2603f543
+forest-1-hive after its cave: 1 monsters, f1249acf7ad83e78
+forest-1-tree after its cave: 0 monsters, 0d4d71a7817d491e

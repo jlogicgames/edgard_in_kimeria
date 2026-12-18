@@ -11,43 +11,89 @@ import com.badlogic.gdx.Input;
  * {@code {frames, keys}}; a segment's keys are held for all its frames, and a jump or a sword press is a fresh press on its first frame. The
  * search that found them (a hill-climb over such lists against the real level) is not part of the game: the routes are pinned here and replayed.
  * <ul>
- * <li>{@link #ESCAPE}: the fastest way out the search found, without the Mushroom, the route the sweep of {@code ForkDenEscapeTest} measures.</li>
+ * <li>{@link #ESCAPE}: the fastest way out the search found, without the coin, the route the sweep of {@code ForkDenEscapeTest} measures. Every route is the first screen's
+ * (as it was before the den grew to two screens, #1000) followed by the second's.</li>
  * <li>{@link #PATIENT}: the way out of a hero who has practised the room (it was climbed against the sweep itself, so it forgives imprecision).</li>
- * <li>{@link #DETOUR}: a short way that takes the Mushroom from its ledge and then leaves; {@link #DETOUR_PATIENT} the practised one.</li>
+ * <li>{@link #DETOUR}: a short way that takes the coin from its ledge and then leaves; {@link #DETOUR_PATIENT} the practised one.</li>
  * </ul>
  */
 public final class ForkDenRoute {
     public static final int RIGHT = 1, LEFT = 2, JUMP = 4, SWORD = 8, PICK = 16, THROW = 32;
 
-    /** The fastest escape the search found, without the Mushroom. */
-    public static final int[][] ESCAPE = {
+    /**
+     * The fastest escape the search found, without the coin: the first screen's stomp chain over the platforms to the floor (the whole of the den before #1000),
+     * then the second screen, searched on 2026-12-18 against the sweep of {@code ForkDenEscapeTest} (it never takes the coin on its ledge).
+     */
+    public static final int[][] ESCAPE = join(new int[][]{
         {9, RIGHT | JUMP}, {36, RIGHT}, {36, RIGHT | JUMP}, {12, RIGHT}, {9, RIGHT}, {36, RIGHT}, {36, JUMP}, {12, RIGHT}, {18, RIGHT}, {36, RIGHT},
         {36, RIGHT}
-    };
+    }, new int[][]{
+        {102, RIGHT}, {36, RIGHT | JUMP}, {9, RIGHT | JUMP}, {38, RIGHT},
+        {16, RIGHT | JUMP}, {23, JUMP}, {29, RIGHT}, {27, 0},
+        {21, RIGHT}, {7, 0}, {197, RIGHT}
+    });
 
-    /** The practised escape, without the Mushroom. */
-    public static final int[][] PATIENT = {
-        {18, RIGHT}, {9, RIGHT | JUMP}, {6, RIGHT | JUMP}, {34, RIGHT}, {3, RIGHT | LEFT}, {39, RIGHT | JUMP}, {12, RIGHT | JUMP | SWORD},
-        {18, RIGHT | SWORD}, {1, SWORD}, {10, RIGHT | SWORD}, {20, 0}, {3, 0}, {6, JUMP}, {12, RIGHT}, {37, RIGHT | SWORD},
-        {38, RIGHT | JUMP | SWORD}, {7, RIGHT}, {19, RIGHT}, {32, RIGHT | LEFT}, {9, JUMP | SWORD}, {36, RIGHT}, {36, RIGHT}, {12, JUMP}, {18, 0},
-        {24, SWORD}, {3, LEFT}, {36, RIGHT}, {18, RIGHT | SWORD}, {36, 0}, {24, 0}, {6, RIGHT}, {36, RIGHT | JUMP}, {36, RIGHT},
-        {38, RIGHT | LEFT | JUMP | SWORD}, {3, RIGHT}, {18, RIGHT | SWORD}, {36, RIGHT}, {18, LEFT}, {9, JUMP}, {3, SWORD}, {37, SWORD}, {9, RIGHT},
-        {36, LEFT}, {15, RIGHT}
-    };
+    /**
+     * The practised escape, without the coin: the first screen's 44 segments as far as the old portal (x 556, on the third platform), the run to the second
+     * screen's start, and the same 44 again there with a wait that puts the second screen's crowd in the step of the first's (searched, #1000).
+     */
+    public static final int[][] PATIENT = join(new int[][]{
+        {18, RIGHT}, {9, RIGHT | JUMP}, {6, RIGHT | JUMP}, {34, RIGHT},
+        {3, RIGHT | LEFT}, {39, RIGHT | JUMP}, {12, RIGHT | JUMP | SWORD}, {18, RIGHT | SWORD},
+        {1, SWORD}, {10, RIGHT | SWORD}, {20, 0}, {3, 0},
+        {6, JUMP}, {12, RIGHT}, {37, RIGHT | SWORD}, {38, RIGHT | JUMP | SWORD},
+        {7, RIGHT}, {19, RIGHT}, {32, RIGHT | LEFT}, {9, JUMP | SWORD},
+        {10, RIGHT}, {57, RIGHT}
+    }, new int[][]{
+        {67, 0}, {18, RIGHT}, {8, RIGHT | JUMP}, {6, RIGHT | JUMP},
+        {34, RIGHT}, {39, RIGHT | JUMP}, {13, RIGHT | JUMP | SWORD}, {22, JUMP | SWORD},
+        {1, SWORD}, {8, SWORD}, {20, 0}, {1, 0},
+        {6, JUMP}, {9, RIGHT | JUMP}, {36, RIGHT | SWORD}, {3, RIGHT | JUMP},
+        {8, RIGHT}, {26, RIGHT}, {7, RIGHT | JUMP | SWORD}, {32, RIGHT | JUMP},
+        {13, RIGHT | JUMP}, {14, RIGHT}, {16, RIGHT | JUMP}, {13, RIGHT | LEFT | JUMP},
+        {24, SWORD}, {39, RIGHT | LEFT}, {12, RIGHT | SWORD}, {33, JUMP},
+        {40, RIGHT | LEFT | JUMP}, {34, LEFT | JUMP | SWORD}, {11, LEFT}, {15, RIGHT},
+        {29, RIGHT}, {17, RIGHT | JUMP}, {7, JUMP}, {4, RIGHT | LEFT},
+        {41, SWORD}, {3, 0}, {9, RIGHT | LEFT}, {33, LEFT},
+        {15, RIGHT}, {15, RIGHT}, {305, 0}, {200, RIGHT}
+    });
 
-    /** A short trip that takes the Mushroom and leaves, searched again on 2026-12-07 under the den's low ceiling (#873). */
-    public static final int[][] DETOUR = {
-        {7, RIGHT | JUMP | SWORD}, {38, RIGHT}, {39, RIGHT | JUMP}, {5, RIGHT}, {38, RIGHT | JUMP}, {24, 0}, {20, RIGHT | JUMP},
-        {15, RIGHT | JUMP}, {11, RIGHT}, {37, RIGHT}, {1, JUMP}, {32, RIGHT}, {3, LEFT}, {38, RIGHT}
-    };
+    /** A short trip that takes the coin on the second screen's ledge and leaves: the first screen's escape, the second's detour (searched on 2026-12-18, #1000). */
+    public static final int[][] DETOUR = join(new int[][]{
+        {9, RIGHT | JUMP}, {36, RIGHT}, {36, RIGHT | JUMP}, {12, RIGHT},
+        {9, RIGHT}, {36, RIGHT}, {36, JUMP}, {12, RIGHT},
+        {18, RIGHT}, {36, RIGHT}, {36, RIGHT}, {57, RIGHT}
+    }, new int[][]{
+        {3, RIGHT}, {5, JUMP | SWORD}, {38, RIGHT}, {38, RIGHT | JUMP},
+        {1, RIGHT}, {38, RIGHT | JUMP}, {30, RIGHT | LEFT | JUMP}, {1, RIGHT | LEFT},
+        {12, RIGHT}, {1, RIGHT | JUMP}, {296, RIGHT | JUMP}
+    });
 
-    /** The practised trip that takes the Mushroom and leaves. */
-    public static final int[][] DETOUR_PATIENT = {
-        {6, RIGHT | JUMP}, {39, RIGHT}, {37, RIGHT | JUMP}, {8, RIGHT}, {38, RIGHT | JUMP}, {31, 0}, {1, JUMP}, {37, RIGHT | JUMP}, {7, RIGHT},
-        {12, RIGHT}, {37, RIGHT}, {9, RIGHT}, {36, RIGHT}, {9, LEFT}, {3, 0}, {17, 0}, {6, RIGHT}, {3, 0}, {1, RIGHT | JUMP}, {3, RIGHT}, {36, 0},
-        {3, RIGHT}, {36, RIGHT | LEFT | JUMP}, {36, LEFT}, {18, RIGHT | LEFT}, {15, RIGHT | SWORD}, {12, JUMP | SWORD}, {5, RIGHT},
-        {3, RIGHT | LEFT | JUMP}, {4, RIGHT | JUMP}, {6, RIGHT}, {12, RIGHT | SWORD}, {12, RIGHT}, {12, RIGHT}, {6, RIGHT | LEFT | JUMP | SWORD}
-    };
+    /** The practised trip that takes the coin and leaves: the first screen's practised route as far as its old portal, then the second screen's (searched, #1000). */
+    public static final int[][] DETOUR_PATIENT = join(new int[][]{
+        {18, RIGHT}, {9, RIGHT | JUMP}, {6, RIGHT | JUMP}, {34, RIGHT},
+        {3, RIGHT | LEFT}, {39, RIGHT | JUMP}, {12, RIGHT | JUMP | SWORD}, {18, RIGHT | SWORD},
+        {1, SWORD}, {10, RIGHT | SWORD}, {20, 0}, {3, 0},
+        {6, JUMP}, {12, RIGHT}, {37, RIGHT | SWORD}, {38, RIGHT | JUMP | SWORD},
+        {7, RIGHT}, {19, RIGHT}, {32, RIGHT | LEFT}, {9, JUMP | SWORD},
+        {10, RIGHT}, {57, RIGHT}
+    }, new int[][]{
+        {3, 0}, {8, RIGHT | JUMP}, {39, RIGHT}, {33, RIGHT | JUMP},
+        {5, RIGHT}, {41, RIGHT | JUMP}, {40, 0}, {1, RIGHT | JUMP},
+        {33, RIGHT}, {4, RIGHT}, {42, RIGHT}, {11, RIGHT},
+        {36, RIGHT}, {10, RIGHT}, {1, RIGHT | LEFT | JUMP}, {3, RIGHT | JUMP},
+        {1, RIGHT}, {5, RIGHT}, {14, 0}, {33, RIGHT | LEFT | JUMP},
+        {39, LEFT}, {22, RIGHT | LEFT}, {11, RIGHT | SWORD}, {10, JUMP | SWORD},
+        {2, JUMP}, {4, 0}, {3, JUMP}, {8, RIGHT},
+        {14, RIGHT | JUMP | SWORD}, {7, RIGHT}, {302, JUMP}
+    });
+
+    private static int[][] join(int[][] first, int[][] second) {
+        int[][] all = new int[first.length + second.length][];
+        System.arraycopy(first, 0, all, 0, first.length);
+        System.arraycopy(second, 0, all, first.length, second.length);
+        return all;
+    }
 
     private final int[] keys;
     private final boolean[] fresh;

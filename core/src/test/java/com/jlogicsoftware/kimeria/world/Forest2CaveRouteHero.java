@@ -130,6 +130,21 @@ abstract class Forest2CaveRouteHero extends Forest2RouteHero {
         return false;
     }
 
+    /** Hops straight up in place, again each time he lands, until the portal takes him or the frames run out: the way in is a climb he chooses. */
+    boolean climbsIntoThePortal(Level level, float centreX, float floorY) {
+        level.player.position.set(centreX - HeroBody.CENTRE, floorY - HeroBody.FEET);
+        level.player.velocity.set(0, 0);
+        for (int f = 0; f < 600; f++) {
+            h.held.clear();
+            h.pressed.clear();
+            if (level.player.isOnGround()) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); }
+            level.update(STEP);
+            if (level.atDecoy()) return true;
+            if (level.player.isGotHit()) return false;
+        }
+        return false;
+    }
+
     /** From beside the portal (D205): standing there takes him nowhere, and holding right (where the room is safe to walk) ends at the room's exit, not in the portal again. */
     void walkOnToTheExit(Level level, String room, boolean holdRight) {
         assertEquals(room, level.currentRoomName());

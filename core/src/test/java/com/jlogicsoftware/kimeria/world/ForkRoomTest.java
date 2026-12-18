@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The second decoy room (#856, D205): {@code forest-fork}, a long room (1792 px, about three screens) with its real exit at the end and a decoy
- * portal on a ledge off the route, and its side room {@code forest-fork-den} (one screen) where the Mushroom lies on a detour ledge. The route is
+ * portal on a ledge off the route, and its side room {@code forest-fork-den} (two screens since #1000) where the coin lies on a detour ledge of the second. The route is
  * the scripted hero of {@link ForestForkRoute}: ordinary controls, no ammunition, never the decoy. Times are the author's (mastered) measurements
  * of that hero, not novice playtests. World Y grows downward: the floor top is y 304, the decoy ledge top y 240.
  */
@@ -136,10 +136,10 @@ class ForkRoomTest extends Forest3RouteHero {
         enterTheDen(level);
         float roomX = level.ground.bounds().x;
         Collectable denCoin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.COIN && c.position.y < 128).findFirst().orElseThrow();
-        assertEquals(408f, denCoin.position.x - roomX, 0.01f, "hanging in the air just left of the detour ledge (x 432-496, top y 128), clear of the practised escape (the den's coin since #959)");
+        assertEquals(1048f, denCoin.position.x - roomX, 0.01f, "hanging in the air just left of the second screen's detour ledge (x 1072-1136, top y 128), the den's one coin (D305, #1000)");
         assertTrue(denCoin.position.y < 128, "above the ledge");
         Rectangle exit = level.roomLayout.rooms.get(level.roomLayout.decoyNamed("forest-fork-den").sideRoom()).exit();
-        assertTrue(exit.x - roomX > 560, "the portal back is at the room's far end, in view from the entrance (640 px)");
+        assertEquals(1224f, exit.x - roomX, 0.01f, "the portal back is at the far end of the two screens, out of view from the entrance (#1000)");
     }
 
     // -- the scripted hero who looks before he acts, from every start (D271, D272) --
