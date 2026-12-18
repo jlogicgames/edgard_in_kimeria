@@ -28,6 +28,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import com.jlogicsoftware.kimeria.testsupport.EscalatorStretch;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
@@ -41,13 +42,6 @@ class RoomReplayTest {
     private static final float TRAPS_ROOM_X = RoomEdge.x("forest-1", "forest-1-traps");
     private static final float CANOPY_ROOM_X = RoomEdge.x("forest-2", "forest-canopy"), ROOST_ROOM_X = RoomEdge.x("forest-2", "forest-roost"), GATE_ROOM_X = RoomEdge.x("forest-2", "forest-gate"), ENTRY_ROOM_X = RoomEdge.x("forest-2", "forest-entry");
     private static final float REAL_STEP = 1f / 60f;
-    /** Hero x (frame position) of the take-off over the false honey fungus (D63, cloud x 1688..1712) for a route that walks the floor: body right edge 43 px short of the cloud. A route that flies over it on the falling platform (first pass) needs none. */
-    private static final float FUNGUS_JUMP = CANOPY_ROOM_X + 320;
-    /**
-     * Hero x of the take-off over the exploding root (x 2144): body right edge about 31 px short of it. Since D170 (accepted by the
-     * author on 2026-11-30) walking through the lit root is a death, so every canopy route jumps it.
-     */
-    private static final float ROOT_JUMP = CANOPY_ROOM_X + 786;
     private static final float REQUIRED_LIMIT = 20f;
     private static final float COLLECTION_LIMIT = 30f;
     /**
@@ -189,8 +183,8 @@ class RoomReplayTest {
         float t = measure("forest-hollow", 6, new float[]{});
         assertAll(
             () -> assertEquals(HOLLOW_S, t, PIN_MARGIN, "the card's beat time (D105)"),
-            () -> assertEquals(4, jumpCounts("forest-hollow")[0], "jumps of the mastered route (D271)"),
-            () -> assertEquals(2, jumpCounts("forest-hollow")[1], "the chain of required jumps beside a threat (D271)"));
+            () -> assertEquals(5, jumpCounts("forest-hollow")[0], "jumps of the mastered route (D271)"),
+            () -> assertEquals(3, jumpCounts("forest-hollow")[1], "the chain of required jumps beside a threat (D271)"));
     }
     /** #525 (D158, D165): watch the wolf leap its mounds from the ledge, step off as it bays, dodge and strike it, cross the mounds and both thorns. */
     @Test void forestRidgeRequiredRouteFitsTwentySeconds() {
@@ -210,16 +204,16 @@ class RoomReplayTest {
         float t = measure("forest-gate", 11, GATE_JUMPS);
         assertAll(
             () -> assertEquals(GATE_S, t, PIN_MARGIN, "the card's beat time (D105)"),
-            () -> assertEquals(4, jumpCounts("forest-gate")[0], "jumps of the mastered route (D271)"),
+            () -> assertEquals(6, jumpCounts("forest-gate")[0], "jumps of the mastered route (D271)"),
             () -> assertEquals(2, jumpCounts("forest-gate")[1], "the chain of required jumps beside a threat (D271)"),
             () -> assertEquals(GATE_LEGHOLD_ARRIVAL_S, legHoldArrival, 0.1f, "the card's retry (first reached at " + legHoldArrival + " s)"));
     }
 
     @Test void forestCanopyRequiredRouteFitsTwentySecondsAndAsksForItsJumps() {
-        float t = measure("forest-canopy", 8, new float[]{CANOPY_ROOM_X - 6, CANOPY_ROOM_X + 120, FUNGUS_JUMP, ROOT_JUMP});
+        float t = measure("forest-canopy", 8, new float[]{});
         assertAll(
             () -> assertEquals(CANOPY_S, t, PIN_MARGIN, "the card's beat time (D105)"),
-            () -> assertEquals(4, jumpCounts("forest-canopy")[0], "jumps of the mastered route (D271)"),
+            () -> assertEquals(5, jumpCounts("forest-canopy")[0], "jumps of the mastered route (D271)"),
             () -> assertEquals(2, jumpCounts("forest-canopy")[1], "the chain of required jumps beside a threat (D271)"));
     }
     @Test void forestForkRequiredRouteFitsTwentySeconds() {
@@ -248,12 +242,13 @@ class RoomReplayTest {
     /** Seconds from the room's start at which the mastered route first stands short of the leg-hold's open teeth: the soonest a death at them can replay from (D105's retry), -1 before it. */
     private float legHoldArrival = -1;
     private static final float[] ENTRY_JUMPS = {ENTRY_ROOM_X + 80, ENTRY_ROOM_X + 225, ENTRY_ROOM_X + 540, ENTRY_ROOM_X + 645}, WALLS_JUMPS = {}, ROOST_JUMPS = {ROOST_ROOM_X + 74};
-    /** #947: the gate room's thorn root is gone, so nothing in it is jumped. */
-    private static final float[] GATE_JUMPS = {GATE_ROOM_X + 44, GATE_ROOM_X + 119, GATE_ROOM_X + 519, GATE_ROOM_X + 694};
+    /** The gate room's take-offs: the two blocks before the RedMob, the two roots and the two tufts of #1105 (D303, body right edge 26 px short of the
+     *  first of each pair), the block after the jaws and the terrace at the portal; its two low swarms are answered by {@link LowSwarmAnswer}. */
+    private static final float[] GATE_JUMPS = {GATE_ROOM_X + 44, GATE_ROOM_X + 119, GATE_ROOM_X + 912 - 26 - HeroBody.RIGHT, GATE_ROOM_X + 1040 - 26 - HeroBody.RIGHT, GATE_ROOM_X + 1191, GATE_ROOM_X + 1430};
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
-    private static final float GATE_LEGHOLD_ARRIVAL_S = 4.18f;
+    private static final float GATE_LEGHOLD_ARRIVAL_S = 9.55f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 8.58f, ESCALATORS_S = 8.67f, MOB_S = 8.20f, ENTRY_S = 5.50f, WALLS_S = 6.90f, FISSURE_S = 7.15f, GLADE_S = 13.57f, ROOST_S = 5.45f, HOLLOW_S = 13.52f, RIDGE_S = 16.65f, COPSE_S = 17.25f, GATE_S = 7.40f, CANOPY_S = 8.57f, FORK_S = 16.50f;
+    static final float TRAPS_S = 8.58f, ESCALATORS_S = 8.67f, MOB_S = 8.45f, ENTRY_S = 5.50f, WALLS_S = 6.90f, FISSURE_S = 7.15f, GLADE_S = 13.57f, ROOST_S = 5.45f, HOLLOW_S = 16.70f, RIDGE_S = 16.65f, COPSE_S = 17.25f, GATE_S = 13.25f, CANOPY_S = 11.53f, FORK_S = 16.50f;
     private static final float PIN_MARGIN = 0.1f;
     /** Puts the hero on {@code type}'s item of the room and lets the player's own update touch it, as in play. */
     private void takeByContact(Level level, ItemType type) {
@@ -538,6 +533,10 @@ class RoomReplayTest {
         ForestCopseRoute copseRoute = route.equals("forest-copse") ? new ForestCopseRoute(level) : null;
         // #856: the long room is walked on the floor by its own route, sword work included; it never climbs to the decoy (ForestForkRoute).
         ForestForkRoute forkRoute = route.equals("forest-fork") ? new ForestForkRoute(level) : null;
+        // #1105, D303: the gate's two low swarms, jumped head on when they fly back at him.
+        LowSwarmAnswer[] gateSwarms = route.equals("forest-gate") ? new LowSwarmAnswer[]{new LowSwarmAnswer(LowSwarmAnswer.at(level, GATE_ROOM_X + 312)), new LowSwarmAnswer(LowSwarmAnswer.at(level, GATE_ROOM_X + 728))} : new LowSwarmAnswer[0];
+        // #1105, D303: the canopy is passed by its own mastered route, which waits for the low swarm and leaps the roots after it.
+        ForestCanopyRoute canopyRoute = route.equals("forest-canopy") ? new ForestCanopyRoute(false) : null;
         for (int frame = 0; frame < 60 * COLLECTION_LIMIT; frame++) {
             // #486: forest-entry has two pits (x 240-320 and x 560-608); every route crosses them, none falls (the floor is y 320).
             if (route.equals("forest-entry")) assertTrue(player.position.y < 284, "the route fell into a pit at x " + player.position.x);
@@ -549,6 +548,7 @@ class RoomReplayTest {
             else if (ridgeRoute != null) ridgeRoute.drive(level, held, pressed);
             else if (copseRoute != null) copseRoute.drive(level, held, pressed);
             else if (forkRoute != null) forkRoute.drive(level, held, pressed);
+            else if (canopyRoute != null) canopyRoute.drive(level, held, pressed);
             else held.add(Input.Keys.D);
             // D128: the leg-hold's mastered answer needs no jump: stand short of the open jaws, let them snap empty, walk over them shut.
             if ((route.equals("forest-entry") || route.equals("forest-gate")) && held.contains(Input.Keys.D)) {
@@ -559,6 +559,11 @@ class RoomReplayTest {
                 float teeth = legHold == null ? 0 : legHold.openBoxInto(new Rectangle()).x, right = me.x + me.width;
                 if (legHold != null && me.y + me.height > LEGHOLD_FLOOR_BELOW && right < teeth && right > teeth - LEGHOLD_WAIT_PX && legHold.phase() != com.jlogicsoftware.kimeria.entity.objects.LegHold.Phase.SHUT)
                 { held.remove(Input.Keys.D); if (legHoldArrival < 0) legHoldArrival = frame * REAL_STEP; }
+            }
+            for (LowSwarmAnswer answer : gateSwarms) {
+                LowSwarmAnswer.Act act = answer.act(level);
+                if (act == LowSwarmAnswer.Act.WAIT) held.remove(Input.Keys.D);
+                if (act == LowSwarmAnswer.Act.JUMP) { held.add(Input.Keys.J); lastJumpFrame = frame; }
             }
             // #947: a stone that strikes ahead of a runner: stand short of its shards until it has landed.
             if (Set.of("forest-roost", "forest-gate", "forest-canopy").contains(route) && ScriptedAnswers.shardsAhead(level)) held.remove(Input.Keys.D);

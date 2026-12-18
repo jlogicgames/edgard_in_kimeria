@@ -17,8 +17,8 @@ strikes ahead is written *leading stone*.
 | Level | Rooms | Of them new | Knots a room | Clean run, whole level | New here |
 | --- | ---: | ---: | ---: | ---: | --- |
 | `forest-0` | 6 | 0 | none | about 43 s | unchanged |
-| `forest-1` | 12 | 0 | 0 to 1 | about 114 s | order unchanged; four rooms changed against blind running (#946), ten grown by 3 to 4 s each with jumps (#973) |
-| `forest-2` | 14 | 7 | 1 | about 2 min | leading stone; the first soft cave |
+| `forest-1` | 12 | 0 | 0 to 1 | about 118 s (114 s before [#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105), whose thorns add 4.1 s to the cards' routes) | order unchanged; four rooms changed against blind running (#946), ten grown by 3 to 4 s each with jumps (#973); thorns in three rooms (#1105, D303) |
+| `forest-2` | 14 | 7 | 1 | about 2 min 27 s (the cards' routes, 147 s since [#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105); about 2 min before) | leading stone; the first soft cave |
 | `forest-3` | 16 | 12 | 2 | about 3 min 45 s | magpie, hedgehog, trunk, wolf; a soft cave and both hard dens |
 | `forest-4` | 18 and the boss | 18 | 3 | about 4 min 15 s (the cards' routes, 258 s since D301; planned 5 min) | owl, snare, bramble chase; healer and boss; its caves and dens are built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) |
 
@@ -59,17 +59,17 @@ blind runner (every room at most 11 passes of 100).
 | 1 | `forest-entry` (today) | variation | YellowMob, Bat, leg-hold | a second leg-hold on the lip of the last pit, the Bat crossing at jump height | stair, two pits, a 48 px terrace at the exit | 5.5 s (6) | introduces YellowMob, leg-hold | no coin (D230) |
 | 2 | `forest-walls` (today) | variation | YellowMob, RedMob | a Bat across the leap to the second wall: wait on the top branch | climb, two walls | 6.9 s (8.7) | develops the branch climb | the Bat ingredient leaves |
 | 3 | `forest-fissure` (today) | variation | two lance roots, beetle | the root lances through the branch, the beetle waits above | climb to a ledge, two 32 px blocks before the first root | 7.2 s (9.4) | introduces the lance root | page 2 on the way |
-| 4 | `forest-scree` (new) | variation | leading stone, thorn root, YellowMob | a leading stone, then a log that crumbles: stop, and then do not | first bumps of 16 px | 9.5 s (10) | develops the falling stone: it strikes ahead | |
+| 4 | `forest-scree` (new) | variation | leading stone, thorn roots, YellowMob | a leading stone, then a log that crumbles: stop, and then do not | first bumps of 16 px | 10.3 s (10.8) | develops the falling stone: it strikes ahead | |
 | 5 | `forest-roost` (today) | variation | thorn root, flying beetle, stone | the beetle dives, and its stone becomes a leading one | flat, one ledge | 5.5 s (7) | introduces the flying beetle | |
-| 6 | `forest-ditch` (new) | combination | leg-hold, Bat, snail | a leg-hold between two pits, the gob coming along the floor | two short pits, one of 80 px | 8.4 s (10.5) | combines leg-hold + snail: no standing still for the jaws | |
-| 7 | `forest-hollow` (today) | variation | two swarms, thorn root, thorn tuft | the second swarm sinks over a second root; the leap over both lands on a step with a thorn tuft before the exit | flat, two steps at the exit | 13.5 s (13.6) | introduces the swarm | |
-| 8 | `forest-weir` (new) | combination | leading stone, swarm, RedMob | **stone, then swarm**: stop for one, go for the other | a step up, a step down, two steps at the exit, the RedMob on the first | 8.4 s (11.9) | combines leading stone + swarm | |
-| 9 | `forest-canopy` (today, earlier) | challenge | RedMob, false fungus, vine, root, stone | a leading stone beside the exploding root | platforms over a drop, a hurdle block at the start | 8.6 s (9.6) | introduces the vine, the false fungus | page 5 leaves; one coin high over the vine (D230) |
-| 10 | `forest-sieve` (new) | combination | thorn root, swarm, beetle | **pit, stake and swarm** in one jump | a 48 px start terrace that steps down to the first pit, two pits with a stake past the lip | 7.3 s (12) | combines proximity thorn + swarm over a pit | |
-| 11 | `forest-burrow` (new) | variation | deadfall, beetle, snail, YellowMob | a jump over the trip vine comes down on the beetle, running on meets the log | a bank of 32 px, a pit, two steps with a YellowMob on the first | 13.1 s (13.9) | introduces the side-room portal | **soft cave**: page 3 |
-| 12 | `forest-gate` (today) | variation | RedMob, leg-hold | a leading stone over the snapped leg-hold | a 16 px start step, blocks, a 48 px terrace | 7.4 s (8.0) | introduces the lever portal | |
-| 13 | `forest-swing` (new) | combination | vine, hive, running platform | a platform that carries him under the vine, to an islet under the hive | a 48 px start terrace that steps down to where the platform is boarded, a wide pit | 8.0 s (15.7) | combines vine + running platform | |
-| 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm | the root's clock, a leading stone at its foot, a swarm behind | two pits, a step, two steps in the entrance | 10.7 s (14.3) | combines lance root + leading stone | |
+| 6 | `forest-ditch` (new) | combination | leg-hold, Bat, snail, thorn roots and tufts | a leg-hold between two pits, the gob coming along the floor | two short pits, one of 80 px | 9.5 s (11.6) | combines leg-hold + snail: no standing still for the jaws | |
+| 7 | `forest-hollow` (today) | variation | four swarms, thorn roots, thorn tufts | the second swarm sinks over a second root; two low swarms after the leap over both, then a step with a thorn tuft before the exit | flat, two steps at the exit | 16.7 s (16.8) | introduces the swarm | |
+| 8 | `forest-weir` (new) | combination | leading stone, three swarms, thorn roots, RedMob | **stone, then swarm**: stop for one, go for the other | a step up, a step down, two steps at the exit, the RedMob on the first | 11.4 s (18.3) | combines leading stone + swarm | |
+| 9 | `forest-canopy` (today, earlier) | challenge | RedMob, false fungus, vine, swarm, thorn roots, root, stone | a leading stone beside the exploding root | platforms over a drop, a hurdle block at the start | 11.5 s (15.0) | introduces the vine, the false fungus | page 5 leaves; one coin high over the vine (D230) |
+| 10 | `forest-sieve` (new) | combination | thorn roots, two swarms, beetle, false fungus | **pit, stake and swarm** in one jump | a 48 px start terrace that steps down to the first pit, two pits with a stake past the lip | 10.5 s (17.5) | combines proximity thorn + swarm over a pit | |
+| 11 | `forest-burrow` (new) | variation | deadfall, beetle, snail, YellowMob, thorn roots, swarm | a jump over the trip vine comes down on the beetle, running on meets the log | a bank of 32 px, a pit, two steps with a YellowMob on the first | 14.9 s (17.6) | introduces the side-room portal | **soft cave**: page 3 |
+| 12 | `forest-gate` (today) | variation | RedMob, leg-hold, two swarms, thorn roots and tufts | a leading stone over the snapped leg-hold | a 16 px start step, blocks, a 48 px terrace | 13.3 s (16.3) | introduces the lever portal | |
+| 13 | `forest-swing` (new) | combination | vine, hive, running platform, thorn roots, swarm | a platform that carries him under the vine, to an islet under the hive | a 48 px start terrace that steps down to where the platform is boarded, a wide pit | 9.6 s (19.8) | combines vine + running platform | |
+| 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm, false fungus, thorn tuft | the root's clock, a leading stone at its foot, a swarm behind | two pits, a step, two steps in the entrance | 14.0 s (17.5) | combines lance root + leading stone | |
 
 ## forest-3: 16 rooms, two knots each
 
@@ -188,7 +188,7 @@ Each line: the clash, then what was decided on 2026-12-11, or a recommendation t
 6. **Caves skip the density and novelty rules because they are late (D205).** `forest-burrow` is room 11 of `forest-2`, hardly late. *Recommendation:* keep the
    exemption: the cave is optional and its crowd is known monsters. No cave in `forest-1`.
 7. **The 15 s split (D105).** `forest-4` rooms replay for 14 to 20 s. Decided by the 20 s (D219); it binds `forest-0` to `forest-2` still.
-8. **Short rooms are not padded (D218).** `forest-entry`, `forest-walls`, `forest-roost` and `forest-gate` run 5 to 6.5 s, under the level's 7 to 11.
+8. **Short rooms are not padded (D218).** `forest-entry`, `forest-walls` and `forest-roost` run 5 to 6.5 s, under the level's 7 to 15; `forest-gate` was one of them until [#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105) gave it two swarms and four thorns on new floor (D303).
    *Recommendation:* they get their knot and whatever time it brings; the band is a guide.
 9. **Two rooms over their level's band.** `forest-copse` (17.3 s, 19.4 at the slowest) and `forest-fork` (16.5 s, 19.4) pass the 10 to 15 s of `forest-3`, and
    `forest-copse` has 0.6 s left for its second knot. *Recommendation:* keep both, as the long rooms of the level; the copse's knot replaces a beat.

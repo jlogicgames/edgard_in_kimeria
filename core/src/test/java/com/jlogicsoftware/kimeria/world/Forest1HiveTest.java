@@ -41,6 +41,10 @@ class Forest1HiveTest {
      * before the ladder hive's trunk.
      */
     static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-hive"), PIT1_X = ROOM_X + 160, PIT1_W = 48, STUMP_X = ROOM_X + 304, ROCK_X = ROOM_X + 416, ROCK2_X = ROOM_X + 576, PIT_X = ROOM_X + 704, PIT_W = 48;
+    /** #1105 (D303): two thorn tufts in one leap on the exit ledge (x 1104-1136), past the spider, on the 192 px the ledge grew by; jumped from about 30 px before them. */
+    static final float TUFTS_X = ROOM_X + 1104, TUFTS_TAKE_OFF = 30;
+    /** When set, the scripted hero of {@link #route} walks on at the tufts instead of leaping them (the answer left out). */
+    private boolean walkIntoTheTufts;
     /** The body's right edge is at most this far short of the rock's or a pit's lip when the scripted hero takes off; the stump is jumped from a window (swept below). */
     static final float ROCK_TAKE_OFF = 2, PIT_TAKE_OFF = 2;
     private float stumpTakeOff = 24;
@@ -163,6 +167,7 @@ class Forest1HiveTest {
             } else {
                 held.add(Input.Keys.W);
                 if (!level.player.onLadder()) held.add(Input.Keys.D);
+                if (!walkIntoTheTufts && lipAhead(level, TUFTS_X, TUFTS_TAKE_OFF)) ScriptedAnswers.jump(held, pressed);
                 if (level.player.position.y + 48 <= LEDGE_TOP + 1 && !level.player.onLadder()) held.remove(Input.Keys.W);
             }
             frame(level);
@@ -175,7 +180,7 @@ class Forest1HiveTest {
     }
 
     /** The mastered route from a fresh start: the room card's beat time (D105). */
-    static final float MASTERED_S = 10.70f;
+    static final float MASTERED_S = 12.18f;
 
     @Sweep
     @Test void theMasteredRouteIsMeasuredAndEveryStartOffsetReachesTheExitWithAndWithoutTheAssist() throws Exception {
@@ -196,8 +201,8 @@ class Forest1HiveTest {
     }
 
     /**
-     * D271 (#973): the mastered route asks for six required jumps: the first 48 px pit (x 14160-14208), the exploding stump 96 px past it (a floor trap), the rock before the
-     * floor hive (a 32 px block on the floor), the second rock (x 14576-14608) and the second 48 px pit (x 14704-14752) after the hive's band and the ladder's top onto the ledge.
+     * D271 (#973): the mastered route asks for seven required jumps (six before #1105): the first 48 px pit (x 14160-14208), the exploding stump 96 px past it (a floor trap), the rock before the
+     * floor hive (a 32 px block on the floor), the second rock (x 14576-14608) and the second 48 px pit (x 14704-14752) after the hive's band, the ladder's top onto the ledge and the two tufts of #1105 on the ledge.
      */
     @Test void theMasteredRouteMakesTheRequiredJumps() {
         watch = new RouteJumps();
@@ -207,7 +212,8 @@ class Forest1HiveTest {
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
         for (var b : level.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         floorTraps.add(new Rectangle(STUMP_X, 288, 16, 16));
-        assertEquals(6, watch.required(solids, floorTraps), "jumps");
+        floorTraps.add(new Rectangle(TUFTS_X, 176, 32, 16));
+        assertEquals(7, watch.required(solids, floorTraps), "jumps");
         watch = null;
     }
 
@@ -238,6 +244,30 @@ class Forest1HiveTest {
     }
 
     /** The spider's retry cost: the mastered climb, then walking on along the ledge without baiting it: bitten (measured, the card's worst case). */
+    /** The card's retry cost at the tufts of #1105 (D303): a hero who walks on at them dies this long after the entrance, at once and at the latest start offset. */
+    static final float TUFTS_DEATH_S = 11.22f, TUFTS_DEATH_LATEST_S = 16.23f;
+
+    /** #1105 (D303): the tufts left out, a hero who plays the hives and the spider and walks on at them dies there at every start offset, with and without the longer-warnings assist. */
+    @Test void aHeroWhoWalksOnAtTheTuftsIsHitThereAtEveryStartOffset() throws Exception {
+        walkIntoTheTufts = true;
+        float latest = 0, first = 0;
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            for (float delay = 0f; delay < 9f; delay += 0.1f) {
+                Level level = room();
+                assertEquals(-1f, route(level, delay), "longer=" + longer + " delay " + delay + ": walked through the tufts");
+                Rectangle b = body(level);
+                assertTrue(b.x + b.width >= TUFTS_X - 8 && b.x <= TUFTS_X + 40, "longer=" + longer + " delay " + delay + ": died at the tufts, not at " + b.x);
+                if (!longer && delay == 0f) first = diedAt;
+                latest = Math.max(latest, diedAt - delay);
+            }
+        }
+        walkIntoTheTufts = false;
+        System.out.printf(java.util.Locale.ROOT, "forest-1-hive tufts death: %.2f s at once, at most %.2f s from the moment he starts%n", first, latest);
+        assertEquals(TUFTS_DEATH_S, first, 0.1f, "at once");
+        assertEquals(TUFTS_DEATH_LATEST_S, latest, 0.1f, "at the latest start offset");
+    }
+
     @Test void aHeroWhoWalksOnAlongTheLedgeWithoutBaitingTheSpiderIsBitten() {
         blindOnLedge = true;
         Level level = room();

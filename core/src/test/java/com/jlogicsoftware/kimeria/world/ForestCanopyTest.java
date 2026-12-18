@@ -8,6 +8,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
@@ -37,7 +38,7 @@ class ForestCanopyTest extends Forest2RouteHero {
     /** The false honey fungus (D63) stands at x 1688: the mastered hero takes off here (body right edge 22 px short of its cloud) and clears it. */
     static final float CANOPY = RoomEdge.x("forest-2", "forest-canopy"), FUNGUS_JUMP_X = CANOPY + 339;
 
-    static final float VINE_X = CANOPY + 570, ROOT_X = CANOPY + 848, STONE_X = CANOPY + 1008, EXIT_X = CANOPY + 1104, ENTRANCE_X = CANOPY + 16;
+    static final float VINE_X = CANOPY + 570, ROOT_X = CANOPY + 1232, STONE_X = CANOPY + 1392, EXIT_X = CANOPY + 1488, ENTRANCE_X = CANOPY + 16;
 
     static final float VINE_PERIOD = 3.7f;
 
@@ -98,6 +99,9 @@ class ForestCanopyTest extends Forest2RouteHero {
         Player p = l.player;
         int lastJump = -2;
         boolean jumpedHurdle = p.position.x > CANOPY + 64, jumpedStep = p.position.x > CANOPY + 220, jumpedFungus = p.position.x > FUNGUS_JUMP_X, actionWasDown = false, wasMechanism = false;
+        // #1105 (D303): the low swarm and the two roots of the new stretches, answered as ForestCanopyRoute answers them.
+        boolean jumpedSwarm = p.position.x > CANOPY + ForestCanopyRoute.SWARM + 70, jumpedRoots = p.position.x > CANOPY + ForestCanopyRoute.ROOTS + 32;
+        float swarmBefore = Float.NaN;
         for (int f = 0; f < maxFrames; f++) {
             held.clear(); pressed.clear();
             float r = bodyRight(l);
@@ -105,6 +109,14 @@ class ForestCanopyTest extends Forest2RouteHero {
             if (!jumpedHurdle && f >= plan.delayFrames && p.position.x >= CANOPY + 4 && p.isOnGround()) { doJump = true; jumpedHurdle = true; } // the block at x 80-112 (D271); a walker held at the entrance is held in this too (#1101)
             if (!jumpedStep && p.position.x >= CANOPY + 120 && p.isOnGround()) { doJump = true; jumpedStep = true; }
             if (!jumpedFungus && p.position.x >= FUNGUS_JUMP_X && p.isOnGround()) { doJump = true; jumpedFungus = true; }
+            MosquitoSwarm cloud = l.objects.stream().filter(MosquitoSwarm.class::isInstance).map(MosquitoSwarm.class::cast).findFirst().orElse(null);
+            boolean coming = cloud != null && cloud.getX() < swarmBefore;
+            if (cloud != null) swarmBefore = cloud.getX();
+            if (cloud != null && !jumpedSwarm && p.isOnGround() && r >= CANOPY + ForestCanopyRoute.SWARM - 22) {
+                float gap = cloud.getX() - r;
+                if (coming && gap >= 34 && gap <= 64) { doJump = true; jumpedSwarm = true; } else right = false;
+            }
+            if (!jumpedRoots && p.isOnGround() && r >= CANOPY + ForestCanopyRoute.ROOTS - 26) { doJump = true; jumpedRoots = true; }
             if (plan.jumpRoot && r >= plan.rootJumpRight && r < plan.rootJumpRight + 6 && p.isOnGround() && f - lastJump > 1) doJump = true;
             if (right) held.add(Input.Keys.D);
             if (doJump) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); lastJump = f; }
@@ -198,7 +210,7 @@ class ForestCanopyTest extends Forest2RouteHero {
         assertTrue(l.roomMaps().stream().filter(m -> "forest-entry".equals(m.room.id())).flatMap(m -> m.layer("SpawnPoints").stream()).anyMatch(o -> o.id == 54 && "Leg-hold".equals(o.name) && "LegHold".equals(o.type) && o.x == 496 && o.y == 304 - 16 && o.width == 32 && o.height == 16), "the leg-hold on the entry room's floor"); // the layer is drawn 16 px up (offsety -16); the file says y 304
         assertEquals(0, l.objects.stream().filter(FallingTrap.class::isInstance).filter(o -> !(o instanceof FallingStone)).count());
         Rectangle room = l.ground.bounds();
-        assertEquals(CANOPY, room.x); assertEquals(1184, room.width, "the canopy grew by 448 px, then 64 px (#705); it moved 16 px right with the longer walls room (#794)");
+        assertEquals(CANOPY, room.x); assertEquals(1568, room.width, "the canopy grew by 448 px, then 64 px (#705), then 384 px (#1105, D303); it moved 16 px right with the longer walls room (#794)");
     }
 
     @Test void nothingSharesAnEnvelopeOrATelegraphAndEveryGapIsAtLeast48Px() {
@@ -214,7 +226,8 @@ class ForestCanopyTest extends Forest2RouteHero {
         assertTrue(EXIT_X - (blast.x + blast.width) >= 48, "root blast square to the RoomExit");
         assertTrue(blast.x - ENTRANCE_X >= 48);
         // #500 (D105): Bat 65 left the room, so no enemy stands or patrols on the route between the RedMob's span and the exit; the bat of the climb (#947) flies over it.
-        for (var o : l.objects) if (o instanceof Enemy<?> e && e.getX() > CANOPY + 260 && e.hitboxBounds().y + e.hitboxBounds().height > 304 - HeroBody.H - 48)
+        // The low swarm of #1105 (D303) flies on a stretch of its own, 192 px from the vine and from the root.
+        for (var o : l.objects) if (o instanceof Enemy<?> e && !(e instanceof MosquitoSwarm) && e.getX() > CANOPY + 260 && e.hitboxBounds().y + e.hitboxBounds().height > 304 - HeroBody.H - 48)
             fail("no enemy stands past the RedMob's span: " + e.getClass().getSimpleName() + " at x " + e.getX());
     }
 
@@ -450,7 +463,7 @@ class ForestCanopyTest extends Forest2RouteHero {
 
     // -- forest-canopy: the exploding root (x 2144-2160), then the stone that strikes ahead (x 2304) --
 
-    private static final float CANOPY_STONE_LEFT = CANOPY + 1008, CANOPY_STONE_RIGHT = CANOPY + 1024;
+    private static final float CANOPY_STONE_LEFT = CANOPY + 1392, CANOPY_STONE_RIGHT = CANOPY + 1408;
 
     private Hero canopyHero(boolean coin) {
         ForestCanopyRoute route = new ForestCanopyRoute(coin);
@@ -458,18 +471,18 @@ class ForestCanopyTest extends Forest2RouteHero {
     }
 
     @Sweep
-    @Test void theCanopyRoomIsPassedFromEveryStart() { everyStartWaiting("forest-canopy", level -> canopyHero(false), 9.62f, 10.03f, 360, CANOPY_STONE_RIGHT, 1f); }
+    @Test void theCanopyRoomIsPassedFromEveryStart() { everyStartWaiting("forest-canopy", level -> canopyHero(false), 14.98f, 15.40f, 360, CANOPY_STONE_RIGHT, 1f); }
 
     /** The optional climb to the coin (#947): from every start, and back down and out alive. */
     @Sweep
-    @Test void theCanopysCoinIsReachedFromEveryStart() { everyStartWaiting("forest-canopy", level -> canopyHero(true), 12.40f, 12.82f, WAIT_STARTS, CANOPY_STONE_RIGHT, 1.5f); }
+    @Test void theCanopysCoinIsReachedFromEveryStart() { everyStartWaiting("forest-canopy", level -> canopyHero(true), 17.80f, 18.22f, WAIT_STARTS, CANOPY_STONE_RIGHT, 1.5f); }
 
     /** The same hero without looking: the stone comes down on him, on the floor or in a jump. */
     @Test void anEvenRunThroughTheCanopysEndIsHitByTheStone() {
         Level level = h.room("forest-2", "forest-canopy");
-        for (boolean hops : new boolean[]{false, true}) for (float from = hops ? CANOPY + 874 : CANOPY + 944; from <= CANOPY + 944; from += 10) {
+        for (boolean hops : new boolean[]{false, true}) for (float from = hops ? CANOPY + 1258 : CANOPY + 1328; from <= CANOPY + 1328; from += 10) {
             level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-            place(level, CANOPY + 870, FLOOR);
+            place(level, CANOPY + 1254, FLOOR);
             boolean died = false, hopped = false;
             for (int f = 0; f < 120 && !died && !level.atRoomExit(); f++) {
                 h.held.clear(); h.pressed.clear();
@@ -487,11 +500,32 @@ class ForestCanopyTest extends Forest2RouteHero {
         Level level = h.room("forest-2", "forest-canopy");
         FallingStone stone = find(level, FallingStone.class);
         float shards = stone.shardBounds().x;
-        assertTrue(shards - (CANOPY + 888) >= 3 * HeroBody.W, "standing room between the blast and the shards: " + (shards - (CANOPY + 888)));
-        for (float left = CANOPY + 890; left + HeroBody.W <= shards - 2; left += 10) {
+        assertTrue(shards - (CANOPY + 1272) >= 3 * HeroBody.W, "standing room between the blast and the shards: " + (shards - (CANOPY + 1272)));
+        for (float left = CANOPY + 1274; left + HeroBody.W <= shards - 2; left += 10) {
             level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
             place(level, left, FLOOR);
             for (int f = 0; f < 180; f++) { level.update(STEP); assertFalse(dead(level), "standing at x " + left + ", frame " + f); }
         }
+    }
+
+    /** The low swarm walked into, or the two roots behind it walked through (#1105, D303), the rest of the mastered route as it is, in both settings of
+     * the longer-warnings assist. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        for (float skip : new float[]{ForestCanopyRoute.SWARM, ForestCanopyRoute.ROOTS}) {
+            int[] good = new int[2];
+            for (int i = 0; i < 2; i++) { setLonger(i == 1); good[i] = goodOfSample("forest-canopy", start -> { ForestCanopyRoute route = new ForestCanopyRoute(false, skip); return (level, me) -> route.drive(level, h.held, h.pressed); }); }
+            setLonger(false);
+            System.out.println("LEFT forest-canopy, nothing done about the danger at " + skip + ": " + good[0] + ", " + good[1]);
+            assertArrayEquals(new int[]{0, 0}, good, "nothing done about the danger at " + skip + "; {without, with longer warnings}");
+        }
+    }
+
+    /** What a death at the new dangers costs (#1105, D303): the route that leaves the swarm or the roots out dies there this long after setting off. */
+    @Sweep
+    @Test void aDeathAtTheNewDangersIsPinned() {
+        assertAll(
+            () -> lateDeath("forest-canopy", l -> { ForestCanopyRoute route = new ForestCanopyRoute(false, ForestCanopyRoute.SWARM); return (level, me) -> route.drive(level, h.held, h.pressed); }, 7.03f, 9.12f),
+            () -> lateDeath("forest-canopy", l -> { ForestCanopyRoute route = new ForestCanopyRoute(false, ForestCanopyRoute.ROOTS); return (level, me) -> route.drive(level, h.held, h.pressed); }, 7.97f, 10.58f));
     }
 }
