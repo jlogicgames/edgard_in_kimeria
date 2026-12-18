@@ -22,9 +22,9 @@ final class Forest4ScarDenRoute {
     /** Where he waits for the second owl's eyes to shut: past the cloud and the flyers, short of its sight (#1108). */
     static final float CROSSED = 740;
     /** Timed actions of the escape. */
-    static final int TIMED = 12;
+    static final int TIMED = 16;
     /** The coin route has one more hop. */
-    static final int TIMED_COIN = 13;
+    static final int TIMED_COIN = 17;
 
     private Forest4ScarDenRoute() {}
 
@@ -67,9 +67,22 @@ final class Forest4ScarDenRoute {
         return () -> { float t = b.cycleTime(); return t + 1.2f < b.period() && b.phaseAt(t) == Bramble.Phase.REST && b.phaseAt(t + 1.2f) == Bramble.Phase.REST; };
     }
 
+    /** A wait on what he sees, moved by the hero's imprecision like every other timed step: the condition holds, then {@code shift} more frames (never earlier). */
+    static CaveHero.Custom timedLook(CaveHero hero, BooleanSupplier condition) {
+        int late = Math.max(0, hero.takeShift());
+        int[] seen = {-1};
+        return (me, held, pressed) -> {
+            if (seen[0] < 0) {
+                if (!condition.getAsBoolean()) return false;
+                seen[0] = 0;
+            }
+            return seen[0]++ >= late;
+        };
+    }
+
     static CaveHero out(Level level, int delay, int[] shifts) { return build(level, delay, shifts, false); }
 
-    /** The same, with a visit to the ledge under the second owl on the way: one more hop, in the dark of the second owl's last cycle. */
+    /** The same, with a visit to the coin ledge on the way: one more hop, in the dark of the second owl's last cycle. */
     static CaveHero withTheCoin(Level level, int delay, int[] shifts) { return build(level, delay, shifts, true); }
 
     private static CaveHero build(Level level, int delay, int[] shifts, boolean coin) {
@@ -80,15 +93,15 @@ final class Forest4ScarDenRoute {
             .waitFor(eyesShut(level, 0)).jump(AT[1], STAND[2]).walkTo(STAND[2])
             .waitFor(cloudEnds(level, 1)).walkTo(STAND[3])
             .waitFor(lanceSinks(level, 0)).walkTo(STAND[4])
-            .waitFor(cloudEnds(level, 2)).then((me, held, pressed) -> Flyer.both(Flyer.both(swarmHigh, batHigh), cloudStaysCalm(level, 2)).getAsBoolean()).walkTo(CROSSED).then((me, held, pressed) -> eyesEarly(level, 1).getAsBoolean()).jump(AT[2], STAND[5]).walkTo(STAND[5])
+            .waitFor(cloudEnds(level, 2)).then(timedLook(hero, Flyer.both(Flyer.both(swarmHigh, batHigh), cloudStaysCalm(level, 2)))).walkTo(CROSSED).then(timedLook(hero, eyesEarly(level, 1))).jump(AT[2], STAND[5]).walkTo(STAND[5])
             .waitFor(eyesShut(level, 1));
         if (coin) {
             // up onto the ledge for the coin, along it and off its right end, down to the floor, then the take-off for the second bramble
-            hero.hop(LEDGE).walkTo(LEDGE_END).then((me, held, pressed) -> me.ground()).then((me, held, pressed) -> brambleRests.getAsBoolean()).jump(AT[3], STAND[6]);
-        } else hero.walkTo(AT[3] - 24).then((me, held, pressed) -> brambleRests.getAsBoolean()).jump(AT[3], STAND[6]);
+            hero.hop(LEDGE).walkTo(LEDGE_END).then((me, held, pressed) -> me.ground()).then(timedLook(hero, brambleRests)).jump(AT[3], STAND[6]);
+        } else hero.walkTo(AT[3] - 24).then(timedLook(hero, brambleRests)).jump(AT[3], STAND[6]);
         hero.walkTo(STAND[6])
             .waitFor(cloudEnds(level, 3)).walkTo(STAND[7])
-            .waitFor(lanceSinks(level, 1)).then((me, held, pressed) -> eyesEarly(level, 1).getAsBoolean()).walkTo(OUT).walkTo(1262);
+            .waitFor(lanceSinks(level, 1)).then(timedLook(hero, eyesEarly(level, 1))).walkTo(OUT).walkTo(1262);
         return hero;
     }
 

@@ -29,8 +29,8 @@ class Forest4ScarDenTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String MAP = "forest-4", ROOM = "forest-scar", DEN = "forest-scar-den";
     private static final int[] SEEDS = {77, 4242, 9001, 31337};
-    /** The aim (a hell den, the hardest of the Forest) and D277's band. */
-    private static final double AIM = 5, AIM_TOLERANCE = 3;
+    /** The aim (a hell den, the hardest of the Forest) and its band. D277's band was 5 +- 3; since #1108 it is 8.5 +- 1.5, the author's decision (D300): measured 8.4 %, see DECISIONS.md. */
+    private static final double AIM = 8.5, AIM_TOLERANCE = 1.5;
     private static final int TRIES = 1000;
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
