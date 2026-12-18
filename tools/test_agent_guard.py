@@ -82,13 +82,13 @@ class Repo:
                     check("an agent may always start", out[0] == 0 and "could not" not in out[2], out) \
                         if out[0] or out[2] else None
 
-    def run(self, command=None, events=(), session=None, cwd=None, forget=True):
+    def run(self, command=None, events=(), session=None, cwd=None, forget=True, env=None):
         """`gh pr create` after `events`. Agents in them saw the branch as it is now, unless forget=False."""
         self.n += 1
         if forget:
             shutil.rmtree(os.path.join(self.root, ".git", "claude-agent-runs"), ignore_errors=True)
             self.launches(events)
-        return self.hook(hook_event_name="PreToolUse", tool_name="Bash", tool_input={"command": command},
+        return self.hook(env, hook_event_name="PreToolUse", tool_name="Bash", tool_input={"command": command},
                          cwd=cwd or self.root, session_id=session or f"s{self.n}",
                          transcript_path=self.transcript(events))[:2]
 
@@ -103,6 +103,21 @@ class Repo:
         p = subprocess.run([sys.executable, GUARD], input=json.dumps(payload), capture_output=True, text=True,
                            env={**os.environ, "CLAUDE_PROJECT_DIR": self.root, **(env or {})})
         return p.returncode, p.stderr, p.stdout
+
+
+def fake_gh(open_pull=None, fail=False):
+    """A `gh` that answers `gh pr list` with one open pull request, none, or an error."""
+    folder = tempfile.mkdtemp()
+    with open(os.path.join(folder, "gh"), "w") as f:
+        f.write("#!/bin/sh\n" + ("echo offline >&2; exit 1\n" if fail else
+                f"echo '{json.dumps([{'number': open_pull}] if open_pull else [])}'\n"))
+    os.chmod(os.path.join(folder, "gh"), 0o755)
+    return {"PATH": folder + os.pathsep + os.environ["PATH"]}
+
+
+def edit_call(path, tool="Edit"):
+    return {"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "name": tool, "id": "e1", "input": {"file_path": path, "old_string": "a", "new_string": "b"}}]}}
 
 
 def scenarios():
@@ -425,13 +440,102 @@ def scenarios():
         check(f"rules that are {name} block", rc == 2 and "could not tell" in err, (rc, err))
     put(r.root, ".claude/agent-rules.json", good)
 
+    # a push to an open pull request (2026-12-18)
+    r, OPEN, NONE = Repo(TOOL), fake_gh(7), fake_gh()
+    rc, err = r.run("git push -u origin feature/x", env=NONE)
+    check("a push with no pull request is free", rc == 0, err)
+    rc, err = r.run("git push", env=OPEN)
+    check("a push to an open pull request needs the agents",
+          rc == 2 and "#7" in err and "kimeria-reviewer" in err and "kimeria-docs-keeper" in err, err)
+    rc, err = r.run("git push origin feature/x", BOTH, env=OPEN)
+    check("and passes once they saw it", rc == 0, err)
+    rc, err = r.run("git commit -qm x && git push", env=OPEN)
+    check("a commit in the same command is refused when a pull request is open", rc == 2 and "Run it first" in err, err)
+    rc, err = r.run("git commit -qm x && git push", env=NONE)
+    check("but not when none is", rc == 0, err)
+    for command in ("git push origin --delete feature/x", "git push origin :feature/x", "git log --grep push",
+                    'SKIP_AGENTS="reviewed in the session of its own" git push', "git push origin main"):
+        rc, err = r.run(command, env=OPEN)
+        check(f"{command} is not held", rc == 0, err)
+    rc, err = r.run("git push", env=fake_gh(fail=True))
+    check("a push is not held when GitHub cannot be asked", rc == 0, err)
+    rc, err = r.run("git -C . push", env=OPEN)
+    check("git -C is read", rc == 2, err)
+    for command in ('cd "$WT" && git push', 'git -C "$WT" push'):
+        rc, err = r.run(command, env=OPEN)
+        check(f"{command}: a folder that cannot be read lets a push through", rc == 0, err)
+    rc, err = Repo({"docs/NOTES.md": "x\n"}).run("git push", env=OPEN)
+    check("a documents-only push is free", rc == 0, err)
+
+    # an issue closes after the documents pass
+    keeper = [start("k1", "kimeria-docs-keeper", "Update docs and tick boxes of #995 on main."), result("k1", "done")]
+    rc, err = r.run("gh issue close 995")
+    check("an issue does not close before the documents pass", rc == 2 and "kimeria-docs-keeper" in err and "#995" in err, err)
+    for command in ("gh issue close 995", "gh issue close '#995' --comment 'Done.'",
+                    "gh issue close https://github.com/o/r/issues/995 -r completed"):
+        rc, err = r.run(command, keeper)
+        check(f"{command} passes after the pass", rc == 0, err)
+    rc, err = r.run("gh issue close 9950", keeper)
+    check("a pass for another issue does not count", rc == 2, err)
+    rc, err = r.run("gh issue close 995", [start("k2", "kimeria-docs-keeper", "Tick #9950 and x/995."), result("k2", "ok")])
+    check("nor one whose number only begins the same, or stands in a path", rc == 2, err)
+    rc, err = r.run("gh issue close 995", [start("k3", "kimeria-docs-keeper",
+                                                 "Tick https://github.com/o/r/issues/995 on main."), result("k3", "ok")])
+    check("a brief that names the issue by its address counts", rc == 0, err)
+    rc, err = r.hook(None, hook_event_name="PreToolUse", tool_name="Bash", tool_input={"command": "gh issue close 995"},
+                     agent_id="a9", agent_type="kimeria-docs-keeper", transcript_path=r.transcript([]))[:2]
+    check("the documents pass may close the issue itself", rc == 0, err)
+    rc, err = r.run("gh issue close 995", keeper[:1])
+    check("a running pass is waited for", rc == 2 and "still running" in err, err)
+    rc, err = r.run("gh issue close 995", [start("k1", "kimeria-reviewer", "#995"), result("k1", "ok")])
+    check("another agent does not count", rc == 2, err)
+    for command in ('SKIP_AGENTS="the author closes it unchanged" gh issue close 995', "gh issue view 995",
+                    "gh issue reopen 995"):
+        rc, err = r.run(command)
+        check(f"{command} is not held", rc == 0, err)
+
+    # the end of a turn: finished work is offered a pull request, once
+    def stop(repo, events, env, session="t", **more):
+        return repo.hook(env, hook_event_name="Stop", session_id=session, **more,
+                         transcript_path=repo.transcript(events, "stop"))[:2]
+    mine = [edit_call(os.path.join(r.root, "tools", "A.py"))]
+    rc, err = stop(r, mine, NONE)
+    check("edited work without a pull request is offered one", rc == 2 and "no pull request" in err
+          and "independent review" in err, err)
+    rc, err = stop(r, mine, NONE)
+    check("only once", rc == 0, err)
+    r.commit({"tools/A.py": "a = 2\n"})
+    rc, err = stop(r, mine, NONE)
+    check("and again after a new commit", rc == 2, err)
+    rc, err = stop(r, [edit_call(os.path.join(r.root, "tools", "A.py"), "Read")], NONE, "read-only")
+    check("a file only read is not an edit", rc == 0, err)
+    rc, err = stop(r, mine, NONE, "from-main", cwd=tempfile.gettempdir())
+    check("the branch is the edited file's, not the session's folder", rc == 2 and r.root in err, err)
+    for name, events, env, more in (("an open pull request", mine, OPEN, {}), ("nothing edited here", [], NONE, {}),
+                                    ("an edit elsewhere", [edit_call("/elsewhere/A.py")], NONE, {}),
+                                    ("a stop already held", mine, NONE, {"stop_hook_active": True}),
+                                    ("a subagent", mine, NONE, {"agent_id": "a1"}),
+                                    ("GitHub offline", mine, fake_gh(fail=True), {})):
+        rc, err = stop(r, events, env, "u-" + name, **more)
+        check(f"{name}: the turn ends", rc == 0, err)
+    d = Repo({"docs/NOTES.md": "x\n"})
+    rc, err = stop(d, [edit_call(os.path.join(d.root, "docs", "NOTES.md"))], NONE)
+    check("documents alone are not held", rc == 0, err)
+    u = Repo({"docs/NOTES.md": "x\n"})
+    put(u.root, "tools/C.py", "c = 1\n")
+    rc, err = stop(u, [edit_call(os.path.join(u.root, "tools", "C.py"))], NONE)
+    check("an uncommitted tool counts", rc == 2, err)
+    git(u.root, "checkout", "-q", "main")
+    rc, err = stop(u, [edit_call(os.path.join(u.root, "tools", "C.py"))], NONE, "v")
+    check("main is never held", rc == 0, err)
+
     # the rules themselves
     with open(os.path.join(CLAUDE, "settings.json")) as f:
         hooks = json.load(f)["hooks"]
     wired = {(event, m) for event, groups in hooks.items() for h in groups
              if any("agent_guard.py" in x["command"] for x in h["hooks"]) for m in h.get("matcher", "").split("|")}
     check("settings.json wires every moment", wired == {("PreToolUse", "Bash"), ("PreToolUse", "Agent"), ("PreToolUse", "Task"),
-          ("PreToolUse", "SendMessage"), ("PostToolUse", "Edit"), ("PostToolUse", "Write"), ("PostToolUse", "MultiEdit")}, wired)
+          ("PreToolUse", "SendMessage"), ("PostToolUse", "Edit"), ("PostToolUse", "Write"), ("PostToolUse", "MultiEdit"), ("Stop", "")}, wired)
 
 
 class AgentGuardTest(unittest.TestCase):

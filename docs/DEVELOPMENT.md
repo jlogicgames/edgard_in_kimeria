@@ -615,7 +615,7 @@ exercises rejection and hook exit behavior.
 
 The checked-in `.codex/hooks.json` (Codex) and `.claude/settings.json` (Claude Code) configure synchronous
 PostToolUse/Stop checks, including the style-system dispatcher (below). `.claude/settings.json` also runs the agent and
-finish guards around a pull request (D298, AGENTS.md "The agents run themselves"). Review/trust the Codex hooks through `/hooks`
+finish guards around a pull request (D298: `gh pr create`, a `git push` to a branch with an open PR, `gh issue close`, and a reminder at Stop, once per commit, when the session's edits lie on a branch with no PR; AGENTS.md "The agents run themselves"). Review/trust the Codex hooks through `/hooks`
 before automatic session enforcement; see
 [artwork rules and test limits](ART_DIRECTION.md#gameplay-sprites-and-procedural-art-prohibition-2026-10-22).
 
