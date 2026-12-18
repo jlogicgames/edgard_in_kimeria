@@ -27,7 +27,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * The crowd of {@code forest-midges-den} (#995, D300, D304): sixteen bats, sixteen mosquito swarms and nineteen falling stones over eight wolves. Half the bats and half the swarms
+ * The crowd of {@code forest-midges-den} (#995, D300, D306): sixteen bats, sixteen mosquito swarms and nineteen falling stones over eight wolves. Half the bats and half the swarms
  * threaten the learned way (what kills on them can touch the way or the room a standing hero and his highest jump take up over the places he stands on), the other half only fill the air
  * and never come where his head can be, from any place of the den, running jumps off its ends included ({@link CaveReach}), nor where the page lies. The stones hang in groups with a place
  * to stand between them, wake only a hero who stands where they land, and the learned way leaves with every one of them, with the longer warnings too. Which flyer is which is pinned by

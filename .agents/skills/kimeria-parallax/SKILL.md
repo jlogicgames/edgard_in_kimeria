@@ -31,7 +31,7 @@ equals its horizontal one. World Y grows downward.
 
 - **Rule B:** a foreground piece never covers a trap or its at-rest cue, an enemy with its patrol, leap or silk range, a
   pickup, a D7 warning or the used part of a mechanism, at any camera x of the room, with 16 px around each. It may cover the
-  walk edge and the hero elsewhere; at RoomStart and RoomExit the hero stays visible above the waist. A wolf den's `DenPit` (the pit with 16 px lips down to the room's edge) and `DenReturn` (a 48 px box) are protected too (D304).
+  walk edge and the hero elsewhere; at RoomStart and RoomExit the hero stays visible above the waist. A wolf den's `DenPit` (the pit with 16 px lips down to the room's edge) and `DenReturn` (a 48 px box) are protected too (D306).
 - **Cover time:** the hero is never (near) fully hidden where he stands, nor for more than 0.5 s of walking, on the floor or at
   a jump's apex. Both groups count together.
 - **Colours (D120):** the foreground and the decor tier take a neutral dark palette with real hues (leaf green, bark brown,

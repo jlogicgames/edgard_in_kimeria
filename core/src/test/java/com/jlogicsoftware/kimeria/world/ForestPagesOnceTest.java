@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * Each of the eight lore pages lies in one place only in the whole Forest (#960, D199): the maps {@code forest-0} to {@code forest-4} are read as shipped
  * and every pickup that carries the int property {@code page} is counted by that number. The pages go by the order they are met: 1 and 2 on the
  * ledges, 1 in {@code forest-1-deadfall} and 2 in {@code forest-fissure} (the plan of 2026-12-11), 3 in {@code forest-burrow-cave}, 4 in {@code forest-tumble-cave}, 5 in {@code forest-roots-cave}, 6 in
- * {@code forest-pale-cave}. Pages 7 and 8 (#995, D304) lie in the two wolf dens, one in {@code forest-teeth-den} (in {@code forest-3}) and one in {@code forest-midges-den}
+ * {@code forest-pale-cave}. Pages 7 and 8 (#995, D306) lie in the two wolf dens, one in {@code forest-teeth-den} (in {@code forest-3}) and one in {@code forest-midges-den}
  * (in {@code forest-4}); {@link #DENS} is the list the den builders fill: a den whose map exists must hold its page exactly once, and until it exists its page lies nowhere. The old pages 3 to 6 that lay on ledges moved into the caves with their ledges; page 2, which had lain in {@code forest-1-spider}, is back in the fissure where the plan put it.
  */
 class ForestPagesOnceTest {

@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The learned escape of {@code forest-teeth-den} (#995, D304) played with the ordinary controls, looking at the wolves as a player does: off the landing ledge, to a lookout
+ * The learned escape of {@code forest-teeth-den} (#995, D306) played with the ordinary controls, looking at the wolves as a player does: off the landing ledge, to a lookout
  * short of each wolf's range, where he stands until the wolf has seen him; then to the station 56 px from its range, where the wolf comes to him, the sword out at its wind-up
  * and again as it recovers (as {@code ForestWolfrunTest} does); on to the next wolf, and after the fifth the two platforms (the page lies on the first) and the portal. The hero
  * looks and acts, so the recorded run replays as fixed keys in the sweep. World Y grows downward; every x is room x.

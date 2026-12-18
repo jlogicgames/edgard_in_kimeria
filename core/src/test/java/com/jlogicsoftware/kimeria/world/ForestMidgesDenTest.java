@@ -23,7 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code forest-midges-den}, the wolves' pit of {@code forest-midges} (#995, D304, a hell den: eight wolves under a course of four perches, the page on the second), through the
+ * {@code forest-midges-den}, the wolves' pit of {@code forest-midges} (#995, D306, a hell den: eight wolves under a course of four perches, the page on the second), through the
  * real shipped maps and real Level updates, one frame at a time: the hero falls in from the host room's den pit, as in the game. The share of "imprecise" heroes is a measurement
  * of the map, not a chance: each hero starts 0 to 59 frames late and every timed action is shifted by -12 to +12 frames, from a seeded generator; four seeds of 1000 tries each; the
  * mean must meet the aim of 12 % within D277's band (+-3 points). A missed hop is played on: only OUT counts.

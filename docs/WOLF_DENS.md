@@ -2,9 +2,9 @@
 
 The plan of the two wolf dens of the Forest, one in `forest-3` and one in `forest-4`
 ([#995](https://github.com/jlogicgames/edgard_in_kimeria/issues/995)). **Approved by the author and built on 2026-12-18** (decision
-[D304](DECISIONS.md#d304-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d199-d200-d215-d188-d261)); kept as the record of the plan.
+[D306](DECISIONS.md#d304-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d199-d200-d215-d188-d261)); kept as the record of the plan.
 The text below is the plan as it was approved; "What the build changed" at the end lists where the build differs from it, and the shipped facts are in
-[ROOM_CARDS.md](ROOM_CARDS.md) (the two den cards), [TRAPS.md](TRAPS.md#wolf-den-pit-denpit) (the pit) and D304. It amends [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123),
+[ROOM_CARDS.md](ROOM_CARDS.md) (the two den cards), [TRAPS.md](TRAPS.md#wolf-den-pit-denpit) (the pit) and D306. It amends [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123),
 [D209](DECISIONS.md) (the ceiling) and [D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132) (the pages).
 
 ## What the author decided (2026-12-12 and 2026-12-18)
@@ -114,7 +114,7 @@ their layout line. The pages are names of the tale, not of the order they are fo
 
 ## What is built, in order, after the approval
 
-1. The decision D304 and the cards, with the docs of the issue's last box.
+1. The decision D306 and the cards, with the docs of the issue's last box.
 2. The pit art and its row in `TRAPS.md`; `DenPit` in `Spawner.TYPES` with its load check (a den pit has a den, a landing ledge and an open shaft over it), the `TrapCatalogTest` row.
 3. The two cave rocks typed in `ROOMS` of `tools/cave_rooms.py`, the two den maps and their lines nowhere in a level list (a cave gets none; the `DenPit` names it).
 4. The drop in `KimeriaGame`, `Level` and `SideRoomReturn` (the fall's speed carried over, the retry from the top, the 10 deaths as a property of the den).
@@ -132,7 +132,7 @@ their layout line. The pages are names of the tale, not of the order they are fo
 - **Look:** the pit is "roots and bone" (candidate 1), approved by the author; the den is a burrow of packed earth with its own tiles (gids 141 to 158), not a stone cave.
 - **The healer** tells of the den pits (`HEALER_TALE_DEN`, once on entering `forest-teeth`), without a word on the page: not in the plan.
 - **Pages:** registry entries 11 and 12 (bits 11 and 12), the book has 9 spreads and 18 leaves (`n / 18`), `TaleSpreads.BOOK_ORDER` places them; `ChildMarks.KNIGHT_INSET` 27.
-- **Host rooms:** `forest-teeth`'s last pit is x 1200-1248 and 48 px (was x 1216-1256, 40 px), the floor behind it starts at 1248; everything left of it moved 16 px left (floors x 912-1056, 1096-1128, 1168-1200, the YellowMob at x 1000) and the tree beside the pit (trunk 1256, crown 1184) did not, so it stands on the floor behind the pit; its foreground `rise-fern` is at x 1684; `forest-midges`' pit moved to x 1056-1104, its leg hold to x 1246 and its exit right, with one new swarm over the jaws.
+- **Host rooms:** `forest-teeth`'s last pit is x 1200-1248 and 48 px (was x 1216-1256, 40 px), the floor behind it starts at 1248; the floors just before it moved 16 px left (the floor from x 912 now ends at 1056, then 1096-1128 and 1168-1200; the floors before x 864 did not move; the YellowMob at x 1000) and the tree beside the pit (trunk 1256, crown 1184) did not, so it stands on the floor behind the pit; its foreground `rise-fern` is at x 1684; `forest-midges`' pit moved to x 1056-1104, its leg hold to x 1246 and its exit right, with one new swarm over the jaws.
 - **Playtest fixes, as built:** `forest-teeth-den`'s ledge spans x 16-176 with the return portal on it (x 24-32, y 160-208), no pocket under it; gates `DenLandingReachTest` and `tools/check_tiled_links.py` `den_landing_problems`; rule B of `tools/parallax_mock.py` protects a den's `DenPit` (pit and 16 px lips, down to the room's edge) and `DenReturn` (a 48 px box), so the `rise-reeds` of `forest-midges` moved to x 1680 and 1648; `HEALER_TALE_DEN` in Ukrainian has no em dash (the baked font lacks it) and the Belarusian one says "Эдгардзе".
 - **Measured:** `forest-teeth-den` 13 of 121 starts, 10.7 % (the test pins 11 to 15 of 121 starts, 9.1 to 12.4 %); `forest-midges-den` 12.85 %; both inside D277's band.
 - **Tests that moved only in a count:** `RoomTest`, `CaveSideRoomTest` (14 to 16), `FallingTrapsTest`, `ForestCopseTest` (decoys 5 to 6), `LevelFindsTest`, `StandingPlacesTest`, `RoomCardsTest` (81 to 83); no tolerance changed.

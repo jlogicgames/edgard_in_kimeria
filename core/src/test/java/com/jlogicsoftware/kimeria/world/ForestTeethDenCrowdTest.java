@@ -27,7 +27,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * The crowd of {@code forest-teeth-den} (#995, D300, D304): twelve bats, twelve mosquito swarms and six falling stones over five wolves. Half the bats and half the swarms threaten the learned
+ * The crowd of {@code forest-teeth-den} (#995, D300, D306): twelve bats, twelve mosquito swarms and six falling stones over five wolves. Half the bats and half the swarms threaten the learned
  * way (what kills on them can touch the way or the room a standing hero and his highest jump take up over the places he stands on), the other half only fill the air and never come where
  * his head can be, from any place of the den, running jumps off its ends included ({@link CaveReach}), nor where the page lies. The stones hang in groups with a place to stand between
  * them and wake only a hero who stands where they land; a hero who looks at the wolves leaves with every one of them. Which flyer is which is pinned by its object id in the map. World Y grows downward.

@@ -369,11 +369,13 @@ class GameCheckTest(unittest.TestCase):
     def test_a_dens_pit_with_its_lips_and_its_return_box_are_protected_places(self):
         scene = next(s for s in pm.game_scenes() if s.room == 'forest-midges')
         places = pm.den_places(scene)
-        pit = next(o for o in scene.root.iter('object') if o.get('type') == 'DenPit')
-        px, py, pw, ph = (float(pit.get(k)) for k in ('x', 'y', 'width', 'height'))
+        # Literal numbers of forest-midges' map (DenPit x 1056 y 304 48x64; DenReturn x 1107 y 288): a lip of 16 px and a 48 px box are
+        # pinned here by value, never against the constants under test.
+        self.assertEqual(16, pm.DEN_LIP, 'the lip of a den pit')
         lipped = next(p for p in places if p[0].startswith('DenPit'))
-        self.assertEqual((px - pm.DEN_LIP, py, px + pw + pm.DEN_LIP, py + ph), lipped[1:], 'the pit with a lip on each side')
-        self.assertTrue(any(p[0].startswith('DenReturn') for p in places), 'the return box')
+        self.assertEqual((1040, 304, 1120, 368), lipped[1:], 'the pit with a lip of 16 px on each side, down to the room edge')
+        box = next(p for p in places if p[0].startswith('DenReturn'))
+        self.assertEqual((1107, 296, 1155, 321), box[1:], 'the return box: 48 px wide, the hero above the waist (40 px figure, 15 px waist)')
         names = [p[0] for p in pm.protected(scene)]
         self.assertTrue(any(n.startswith('DenPit') for n in names) and any(n.startswith('DenReturn') for n in names))
 

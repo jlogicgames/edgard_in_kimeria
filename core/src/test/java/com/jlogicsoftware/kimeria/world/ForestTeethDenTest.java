@@ -17,7 +17,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@code forest-teeth-den} (#995, D304, {@code docs/WOLF_DENS.md}): the den under the last pit of {@code forest-teeth}, five wolves in a row on a floor with no way up and out, a climb of two
+ * {@code forest-teeth-den} (#995, D306, {@code docs/WOLF_DENS.md}): the den under the last pit of {@code forest-teeth}, five wolves in a row on a floor with no way up and out, a climb of two
  * platforms to a portal at the far wall, and lore page 7 on the first platform. The hero is dropped in through the pit as in the game (the room is built from the host room, the hero falls
  * until the game takes him in, a death then sets him on the landing ledge). The learned escape is {@link ForestTeethDenRoute}, a hero who reads the wolves; the sweep replays the keys of one such
  * run from 121 start moments, 0 to 12 s in 0.1 s steps, as {@code ForestCopseDenTest} does. World Y grows downward.
