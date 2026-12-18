@@ -701,7 +701,7 @@ as an artifact, pass or fail (the XML holds the class times for the table below)
   base class (the nightly slices take the files that say `@Sweep`); and the literal of a card's `Beat time` is asserted in the class the card names
   (`RoomCardsTest` reads that file).
 - **One test class per room and per cave, named after it** (#977): `forest-hush` has `ForestHushTest`, `forest-tumble-cave` has `ForestTumbleCaveTest`. It holds the room's route, every-start sweep,
-  wrong answers, jumps and entrance, and loads another room only where the test is about the way between them, so the forks, the shards and the nightly slices balance: keep a class under about 60 s of sweeps. What judges a whole level or several
+  wrong answers, jumps and entrance, and plays another room only where the test is about the way between them (the harness still parses every map of the level to build one room, and nothing caches a parsed map: [#1119](https://github.com/jlogicgames/edgard_in_kimeria/issues/1119)), so the forks, the shards and the nightly slices balance: keep a class under about 60 s of sweeps. What judges a whole level or several
   rooms stands apart (`RoomReplayTest`, `ForestPagesOnceTest`, the `Forest<N>FreshTracesTest`, `DenCoinsTest`, `WolfFloorTest`). Older names stay: the tutorial's `LadderLessonTest` and its
   siblings, `ForkRoomTest` and `ForkDenEscapeTest`, and the caves of `forest-4` (`Forest4RootsCaveTest` and five more).
 - **Where the shared helpers live:** `testsupport/RouteHero` is the scripted hero (the steps, `everyStart`, `startZero`, `goodOfSample`, `entrancesAreSafe`), with `Watch` (a clock or a patrol read as a
