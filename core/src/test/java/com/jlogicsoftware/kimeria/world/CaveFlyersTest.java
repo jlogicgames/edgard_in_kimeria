@@ -80,7 +80,7 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         new Cave("forest-4", "forest-pale", "forest-pale-cave", 19, 19, 5, Set.of(12016, 12017, 12631, 12632, 12633, 12634, 12635, 12636, 12637, 12638, 12639, 12640, 12641, 12642, 12643, 12644, 12645, 12646, 12647, 12648), level -> Forest4PaleCaveRoute.out(level, 0, null)::drive,
             List.of(level -> Forest4PaleCaveRoute.withThePage(level, 0, null)::drive)));
     /** The caves whose learned way is not known to leave with the longer warnings on (#1108): it did not leave before their flyers and stones came either. */
-    private static final Set<String> NO_WAY_WITH_LONGER_WARNINGS = Set.of(DEN, "forest-scar-den");
+    private static final Set<String> NO_WAY_WITH_LONGER_WARNINGS = Set.of(DEN);
 
     /**
      * The logs den's learned way is caught by a hedgehog with the longer warnings on, before its flyers came too; these two imprecise tries of
@@ -272,7 +272,7 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         assertEquals(List.of(), problems);
     }
 
-    /** The longer warnings (an assist) move every stone and root of a cave: the learned way must still be one; in the logs den two pinned tries stand for it. Of the verge and scar dens none is known (#1108). */
+    /** The longer warnings (an assist) move every stone and root of a cave: the learned way must still be one; in the logs den two pinned tries stand for it. Of the verge den none is known (#1108). */
     @Test void theLearnedWaysLeaveWithTheLongerWarningsToo() throws Exception {
         var longer = TrapWarnings.class.getDeclaredField("longer");
         longer.setAccessible(true);
