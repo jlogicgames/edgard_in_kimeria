@@ -10,6 +10,7 @@ import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
@@ -61,19 +62,30 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         }, List.of()),
         new Cave("forest-3", "forest-fork", "forest-fork-den", 12, 12, 10, Set.of(3945, 3946, 10437, 10438, 10439, 10440, 10441, 10442, 10443, 10444, 10445, 10446),
             level -> replay(ForkDenRoute.PATIENT), List.of(level -> replay(ForkDenRoute.DETOUR_PATIENT))),
-        new Cave("forest-4", "forest-noose", "forest-noose-den", 14, 14, 5, Set.of(12642, 12643, 12644, 12645, 12646, 12647, 12648, 12649, 12654, 12655, 12656, 12657, 12658, 12659), level -> Forest4NooseDenRoute.out(level, 0, null)::drive,
+        new Cave("forest-4", "forest-noose", "forest-noose-den", 14, 14, 5, Set.of(12632, 12633, 12634, 12635, 12636, 12637, 12638, 12639, 12640, 12641, 12642, 12643, 12644, 12645), level -> Forest4NooseDenRoute.out(level, 0, null)::drive,
             List.of(level -> Forest4NooseDenRoute.withTheCoin(level, 0, null)::drive)),
         new Cave("forest-4", "forest-roots", "forest-roots-cave", 15, 15, 10, Set.of(12635, 12636, 12637, 12638, 12639, 12640, 12641, 12642, 12643, 12644, 12645, 12646, 12647, 12648, 12649, 12650), level -> Forest4RootsCaveRoute.out(level, 0, null)::drive,
             List.of(level -> Forest4RootsCaveRoute.withThePage(level, 0, null)::drive)),
-        new Cave("forest-4", "forest-logs", "forest-logs-den", 16, 16, 5, Set.of(12646, 12647, 12648, 12649, 12650, 12651, 12652, 12653, 12654, 12655, 12656, 12657, 12658, 12659, 12660, 12661), level -> Forest4LogsDenRoute.out(level, 0, null)::drive,
+        new Cave("forest-4", "forest-logs", "forest-logs-den", 16, 16, 5, Set.of(12631, 12632, 12633, 12634, 12635, 12636, 12637, 12638, 12639, 12640, 12641, 12642, 12643, 12644, 12645, 12646), level -> Forest4LogsDenRoute.out(level, 0, null)::drive,
             List.of(level -> Forest4LogsDenRoute.withTheCoin(level, 0, null)::drive)),
-        new Cave("forest-4", "forest-combs", "forest-combs-cave", 17, 17, 5, Set.of(12632, 12633, 12648, 12649, 12650, 12651, 12652, 12653, 12654, 12655, 12656, 12657, 12658, 12661, 12662, 12663, 12664, 12665), level -> Forest4CombsCaveRoute.out(level, 0, null)::drive, List.of()),
-        new Cave("forest-4", "forest-scar", "forest-scar-den", 18, 18, 5, Set.of(12632, 12633, 12634, 12635, 12636, 12637, 12638, 12639, 12640, 12641, 12642, 12643, 12644, 12645, 12646, 12647, 12648, 12667), level -> Forest4ScarDenRoute.out(level, 0, null)::drive,
+        new Cave("forest-4", "forest-combs", "forest-combs-cave", 17, 17, 5, Set.of(12632, 12633, 12634, 12635, 12636, 12637, 12638, 12639, 12640, 12641, 12642, 12643, 12644, 12645, 12646, 12647, 12648, 12649), level -> Forest4CombsCaveRoute.out(level, 0, null)::drive, List.of()),
+        new Cave("forest-4", "forest-scar", "forest-scar-den", 18, 18, 5, Set.of(12632, 12633, 12634, 12635, 12636, 12637, 12638, 12639, 12640, 12641, 12642, 12643, 12644, 12645, 12646, 12647, 12648, 12649), level -> Forest4ScarDenRoute.out(level, 0, null)::drive,
             List.of(level -> Forest4ScarDenRoute.withTheCoin(level, 0, null)::drive)),
-        new Cave("forest-4", "forest-pale", "forest-pale-cave", 19, 19, 5, Set.of(12016, 12017, 12649, 12650, 12651, 12652, 12653, 12654, 12655, 12656, 12657, 12658, 12659, 12660, 12661, 12662, 12663, 12664, 12665, 12666), level -> Forest4PaleCaveRoute.out(level, 0, null)::drive,
+        new Cave("forest-4", "forest-pale", "forest-pale-cave", 19, 19, 5, Set.of(12016, 12017, 12631, 12632, 12633, 12634, 12635, 12636, 12637, 12638, 12639, 12640, 12641, 12642, 12643, 12644, 12645, 12646, 12647, 12648), level -> Forest4PaleCaveRoute.out(level, 0, null)::drive,
             List.of(level -> Forest4PaleCaveRoute.withThePage(level, 0, null)::drive)));
     /** The caves whose learned way is not known to leave with the longer warnings on (#1108): it did not leave before their flyers and stones came either. */
-    private static final Set<String> NO_WAY_WITH_LONGER_WARNINGS = Set.of(DEN, "forest-logs-den", "forest-scar-den");
+    private static final Set<String> NO_WAY_WITH_LONGER_WARNINGS = Set.of(DEN, "forest-scar-den");
+
+    /**
+     * The logs den's learned way is caught by a hedgehog with the longer warnings on, before its flyers came too; these two imprecise tries of
+     * `Forest4LogsDenTest`'s seed 77 (tries 1 and 6) get out with them, the second with the coin. They stand for it there, as `ForkDenRoute.PATIENT` does in the fork den.
+     */
+    private static final int[] LOGS_LONGER = {3, -8, 4, 7, -10, -9, 5, -12, 3, 3, 10, -3, 1, 4, 3, 8, -7, -6, 6, -10, -7, 1, -11, -1, -10, 11, -12, -8, 3, 2, -2, -3, -5,
+        -1, -8, 10, -3, -11, -1, 5, -4, 8, -8, 11, 2, 5, 1, -9, 1, 12, 3, 12, 3, -12, 6, 2, -8, -4, -12, -5};
+    private static final int[] LOGS_LONGER_COIN = {2, 1, 2, 1, 1, 2, -6, -1, 0, -6, 2, 3, 5, -10, -2, 9, 3, 12, 5, 11, -2, -2, 2, 12, 4, -6, -5, 5, -9, 7, 6, -2, -5, 3, -3,
+        10, -5, -5, -8, 10, 1, -11, -5, -5, 4, 0, -7, 11, 9, -3, -5, -11, -2, 4, -12, 3, 9, 2, 7, -8};
+    private static final Map<String, List<Learned>> WAYS_WITH_LONGER_WARNINGS = Map.of("forest-logs-den", List.of(
+        level -> Forest4LogsDenRoute.out(level, 29, LOGS_LONGER)::drive, level -> Forest4LogsDenRoute.withTheCoin(level, 55, LOGS_LONGER_COIN)::drive));
 
     /**
      * The fork den's ways are lists of keys, replayed frame by frame. {@code PATIENT} and {@code DETOUR_PATIENT} were searched against the sweep, they are not ways a
@@ -221,6 +233,15 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         }
     }
 
+    /** A jump stops at the solid over him: in the pale cave the room his way takes up never enters the closed space over the low passage's roof (x 16 to 544, y 48 to 240). */
+    @Test void theWayStopsAtTheRoofOverHim() {
+        Cave pale = CAVES.stream().filter(c -> c.name().equals("forest-pale-cave")).findFirst().orElseThrow();
+        Level level = enter(pale);
+        Rectangle room = level.ground.bounds(), closed = new Rectangle(room.x + 16, room.y + 48, 528, 192);
+        List<Rectangle> way = wayOf(level, pale, pale.learned());
+        assertTrue(way.stream().noneMatch(closed::overlaps), "his way reaches over the low passage's roof");
+    }
+
     /** Wherever he stands in the cave, with any jump: a ledge off the learned way counts as much as one on it (the page lies on one). */
     @Test void theOtherHalfNeverComesWhereTheHeroCanBe() {
         CaveReach.Arc arc = CaveReach.measure(cave("forest-burrow", CAVE), h);
@@ -245,12 +266,22 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         assertEquals(List.of(), problems);
     }
 
-    /** The longer warnings (an assist) move every stone and root of a cave: the learned way must still be one. Of the verge, logs and scar dens none is known (#1108). */
+    /** The longer warnings (an assist) move every stone and root of a cave: the learned way must still be one; in the logs den two pinned tries stand for it. Of the verge and scar dens none is known (#1108). */
     @Test void theLearnedWaysLeaveWithTheLongerWarningsToo() throws Exception {
         var longer = TrapWarnings.class.getDeclaredField("longer");
         longer.setAccessible(true);
         for (Cave cave : CAVES) {
             if (NO_WAY_WITH_LONGER_WARNINGS.contains(cave.name())) continue;
+            List<Learned> ways = WAYS_WITH_LONGER_WARNINGS.get(cave.name());
+            if (ways != null) {
+                for (Learned way : ways) {
+                    Level level = enter(cave);
+                    longer.setBoolean(h.game().trapWarnings(), true);
+                    wayOf(level, cave, way);
+                }
+                longer.setBoolean(h.game().trapWarnings(), false);
+                continue;
+            }
             Level level = enter(cave);
             longer.setBoolean(h.game().trapWarnings(), true);
             wayOf(level, cave, cave.learned());

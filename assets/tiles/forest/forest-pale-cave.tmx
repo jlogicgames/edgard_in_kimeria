@@ -118,8 +118,8 @@
 0,0,0,4564,0,4494,0,0,0,0,4493,0,0,0,0,4563,0,0,0,0,0,0,4490,0,0,0,0,4563,0,0,4491,0,0,0,4491,0,0,4512,0,4568,0,0,4492,4566,0,4490,0,0,0,0,0,0,4568,0,0,0,0,0,0,0,0,4491,0,0,4566,0,4495,4567,0,4490,0,0,4569,4492,0,0,4566,0,4513,0,
 0,0,0,0,0,4565,0,4495,4566,0,0,4345,4346,0,4437,4438,0,4570,4497,0,0,4567,0,4344,0,0,0,0,0,0,4344,0,4568,0,0,4437,4438,0,0,0,4339,4340,4341,4342,5027,5028,0,5032,0,4957,4958,0,0,5030,5031,0,4564,0,0,0,0,4442,4443,4444,4445,4316,4317,4318,4319,0,0,0,0,4568,0,0,0,5032,0,0,
 0,0,0,4492,0,5029,0,0,0,0,4498,4361,4362,0,4453,4454,5032,0,4513,0,0,0,4359,4360,4488,0,4491,0,0,4339,4340,4341,4342,4437,4438,4453,4454,4573,4574,4442,4443,4444,4445,0,5043,5044,4497,5048,4567,4973,4974,0,0,5046,0,0,4344,0,0,4492,0,4458,4459,4460,4461,0,4333,4334,4335,4336,0,4493,0,0,4494,0,0,5048,0,0,
-0,4496,0,5027,5028,5045,0,4567,0,0,4514,0,4378,4490,0,0,5048,4959,4960,0,0,0,4375,4376,4504,0,4961,4962,0,4375,4376,4563,0,4453,4454,4961,4962,4589,4590,4458,4459,4460,4461,0,0,0,4513,0,4563,0,4496,0,0,0,0,4359,4360,0,0,0,4437,4438,4475,4476,4477,0,0,0,4568,0,0,4339,4340,4341,4342,4567,0,0,0,0,
-0,4512,0,5043,5044,0,0,0,0,4437,4438,4570,4442,4443,4444,4445,0,0,4345,4346,4564,5029,4391,4519,4520,0,0,0,4566,4391,0,5032,0,0,4493,0,0,0,0,4474,4475,4476,4477,4566,0,0,4492,0,0,0,4512,0,4565,4490,0,4375,4376,4446,4447,4448,4449,4450,4339,4340,4341,4342,4491,4571,4572,0,4498,0,4345,4346,0,4961,4962,4498,0,0,
+0,4496,0,5027,5028,5045,0,4567,0,0,4514,0,4378,4490,0,0,5048,4959,4960,0,0,0,4375,4376,4504,0,0,0,0,4375,4376,4563,0,4453,4454,4961,4962,4589,4590,4458,4459,4460,4461,0,0,0,4513,0,4563,0,4496,0,0,0,0,4359,4360,0,0,0,4437,4438,4475,4476,4477,0,0,0,4568,0,0,4339,4340,4341,4342,4567,0,0,0,0,
+0,4512,0,5043,5044,0,0,0,0,4437,4438,4570,4442,4443,4444,4445,0,0,4345,4346,4564,5029,4391,4519,4520,0,4961,4962,4566,4391,0,5032,0,0,4493,0,0,0,0,4474,4475,4476,4477,4566,0,0,4492,0,0,0,4512,0,4565,4490,0,4375,4376,4446,4447,4448,4449,4450,4339,4340,4341,4342,4491,4571,4572,0,4498,0,4345,4346,0,4961,4962,4498,0,0,
 0,0,4495,0,0,4564,0,4959,4960,4453,4454,4492,4458,4459,4460,4461,0,4503,4361,4362,4565,5045,0,4535,4536,4537,0,0,0,0,4497,5048,4957,4958,4446,4447,4448,4449,4450,0,4563,0,4497,0,4570,0,0,0,4568,0,0,0,4339,4340,4341,4310,4311,4437,4438,4314,4315,4466,5030,5031,0,0,0,4345,4346,4564,4514,4491,4361,4362,0,0,0,4514,5029,0,
 0,0,4573,4574,5032,0,4496,0,4437,4438,0,0,4474,4475,4476,4477,0,4519,4520,4378,5030,5031,0,4551,0,0,4490,0,4565,0,4513,0,4973,4974,4462,4463,4464,4465,4466,0,4571,4572,4513,5030,5031,0,0,4491,0,0,4339,4340,4341,4342,0,4344,0,4453,4454,0,0,0,5046,0,4568,0,0,4442,4443,4444,4445,0,0,4378,4493,0,0,0,5045,0,
 0,0,4589,4590,5048,0,4512,4563,4453,4454,0,4345,4346,0,0,4573,4574,4535,4536,4537,5046,0,0,0,0,4491,4959,4960,0,4345,4346,0,0,0,0,0,0,0,4439,4440,4441,0,4490,5046,0,0,0,4959,4960,0,0,0,0,0,4359,4360,0,4959,4960,0,4570,0,0,0,4488,0,4339,4458,4459,4460,4461,0,0,0,0,4568,0,0,0,0,
@@ -144,11 +144,11 @@
 4650,4649,4650,4650,4650,4650,4650,4649,4650,4650,4650,4650,4649,4650,4650,4650,4650,4649,4649,4650,4649,4650,4650,4650,4649,4649,4649,4650,4649,4649,4650,4649,4650,4649,4650,4650,4649,4650,4650,4650,4649,4650,4649,4649,4649,4649,4649,4650,4650,4649,4649,4649,4650,4650,4650,4650,4649,4649,4650,4649,4649,4650,4649,4649,4649,4649,4649,4649,4650,4649,4650,4649,4650,4650,4650,4650,4649,4650,4649,4650,
 4649,4650,4650,4649,4650,4649,4650,4650,4649,4650,4650,4649,4650,4649,4649,4649,4649,4649,4650,4650,4649,4650,4649,4650,4649,4650,4650,4650,4650,4649,4649,4650,4650,4649,4649,4650,4650,4649,4650,4650,4649,4650,4649,4650,4650,4649,4650,4650,4649,4650,4649,4649,4650,4650,4649,4650,4650,4649,4650,4649,4650,4650,4650,4649,4650,4650,4650,4650,4650,4649,4649,4650,4649,4649,4649,4650,4650,4650,4650,4650,
 4650,4650,4649,4649,4649,4649,4650,4650,4649,4650,4649,4650,4649,4650,4649,4650,4650,4649,4649,4650,4650,4649,4649,4649,4649,4650,4649,4650,4650,4650,4649,4649,4650,4649,4650,4650,4649,4650,4649,4649,4649,4650,4650,4650,4650,4650,4650,4650,4650,4650,4649,4649,4650,4649,4649,4650,4649,4650,4650,4650,4650,4650,4649,4650,4649,4650,4649,4649,4649,4650,4649,4649,4650,4650,4649,4650,4649,4649,4649,4649,
-4649,4649,4649,4651,4651,4651,4651,4651,4651,4652,4651,4651,4652,4651,4652,4651,4651,4651,4651,4651,4652,4651,4652,4651,4651,4651,4651,4651,4651,4652,4652,4651,4651,4651,4652,4649,4649,4649,4652,4652,4651,4651,4652,4651,4651,4651,4651,4651,4651,4652,4651,4652,4652,4652,4652,4651,4652,4652,4651,4652,4651,4652,4652,4652,4651,4651,4652,4652,4651,4652,4651,4651,4651,4651,4651,4651,4652,4652,4651,4649,
-4649,4650,4655,4658,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4658,4656,4649,4655,0,0,0,0,0,0,0,0,0,0,0,0,4658,4658,4658,4658,4658,4658,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4656,
-4652,4653,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4657,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,4657,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+4649,4649,4649,4649,4649,4649,4649,4649,4649,4650,4649,4649,4650,4649,4650,4649,4649,4649,4649,4649,4650,4649,4650,4649,4649,4649,4649,4649,4649,4650,4650,4649,4649,4649,4650,4649,4649,4649,4652,4652,4651,4651,4652,4651,4651,4651,4651,4651,4651,4652,4651,4652,4652,4652,4652,4651,4652,4652,4651,4652,4651,4652,4652,4652,4651,4651,4652,4652,4651,4652,4651,4651,4651,4651,4651,4651,4652,4652,4651,4649,
+4649,4650,4650,4650,4649,4649,4649,4650,4649,4650,4650,4650,4649,4650,4650,4649,4650,4649,4649,4649,4649,4649,4649,4649,4650,4650,4650,4650,4649,4650,4650,4649,4650,4650,4649,4650,4649,4655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4658,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4656,
+4652,4650,4649,4650,4649,4650,4649,4649,4649,4651,4651,4651,4652,4651,4652,4650,4650,4651,4651,4651,4651,4651,4652,4652,4651,4652,4652,4652,4651,4652,4652,4651,4652,4650,4649,4650,4655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,4654,4649,4650,4651,4651,4649,4652,4655,0,0,0,0,0,0,4656,4655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4656,4652,4655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,4656,4651,4655,0,0,4947,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -293,116 +293,7 @@
     <property name="offPos" type="float" value="2.9375"/>
    </properties>
   </object>
-  <object id="12627" name="Mosquito Swarm" type="MosquitoSwarm" x="218" y="82" width="22" height="18">
-   <properties>
-    <property name="offNeg" type="float" value="1"/>
-    <property name="offPos" type="float" value="4"/>
-   </properties>
-  </object>
-  <object id="12628" name="Mosquito Swarm" type="MosquitoSwarm" x="242" y="116" width="22" height="18">
-   <properties>
-    <property name="offNeg" type="float" value="1.875"/>
-    <property name="offPos" type="float" value="0.625"/>
-   </properties>
-  </object>
-  <object id="12629" name="Mosquito Swarm" type="MosquitoSwarm" x="436" y="98" width="22" height="18">
-   <properties>
-    <property name="offNeg" type="float" value="0.875"/>
-    <property name="offPos" type="float" value="1.875"/>
-   </properties>
-  </object>
-  <object id="12630" name="Mosquito Swarm" type="MosquitoSwarm" x="386" y="80" width="22" height="18">
-   <properties>
-    <property name="offNeg" type="float" value="3.25"/>
-    <property name="offPos" type="float" value="0.25"/>
-   </properties>
-  </object>
-  <object id="12631" name="Mosquito Swarm" type="MosquitoSwarm" x="374" y="122" width="22" height="18">
-   <properties>
-    <property name="offNeg" type="float" value="1.75"/>
-    <property name="offPos" type="float" value="3"/>
-   </properties>
-  </object>
-  <object id="12632" name="Mosquito Swarm" type="MosquitoSwarm" x="466" y="66" width="22" height="18">
-   <properties>
-    <property name="offNeg" type="float" value="1.75"/>
-    <property name="offPos" type="float" value="1.5"/>
-   </properties>
-  </object>
-  <object id="12633" name="Mosquito Swarm" type="MosquitoSwarm" x="162" y="74" width="22" height="18">
-   <properties>
-    <property name="isVertical" type="bool" value="true"/>
-    <property name="offNeg" type="float" value="0.5"/>
-    <property name="offPos" type="float" value="2.5"/>
-   </properties>
-  </object>
-  <object id="12634" name="Mosquito Swarm" type="MosquitoSwarm" x="476" y="122" width="22" height="18">
-   <properties>
-    <property name="offNeg" type="float" value="1.375"/>
-    <property name="offPos" type="float" value="1.125"/>
-   </properties>
-  </object>
-  <object id="12635" name="Mosquito Swarm" type="MosquitoSwarm" x="732" y="66" width="22" height="18">
-   <properties>
-    <property name="offNeg" type="float" value="5.5"/>
-    <property name="offPos" type="float" value="0.25"/>
-   </properties>
-  </object>
-  <object id="12636" name="Bat" type="Bat" x="990" y="68" width="16" height="16">
-   <properties>
-    <property name="offNeg" type="float" value="4"/>
-    <property name="offPos" type="float" value="2.5"/>
-   </properties>
-  </object>
-  <object id="12637" name="Bat" type="Bat" x="128" y="72" width="16" height="16">
-   <properties>
-    <property name="offNeg" type="float" value="2.375"/>
-    <property name="offPos" type="float" value="0.125"/>
-   </properties>
-  </object>
-  <object id="12638" name="Bat" type="Bat" x="352" y="102" width="16" height="16">
-   <properties>
-    <property name="offNeg" type="float" value="1.5"/>
-    <property name="offPos" type="float" value="2.5"/>
-   </properties>
-  </object>
-  <object id="12639" name="Bat" type="Bat" x="694" y="70" width="16" height="16">
-   <properties>
-    <property name="offNeg" type="float" value="2.625"/>
-    <property name="offPos" type="float" value="2.125"/>
-   </properties>
-  </object>
-  <object id="12640" name="Bat" type="Bat" x="1166" y="68" width="16" height="16">
-   <properties>
-    <property name="offNeg" type="float" value="7.875"/>
-    <property name="offPos" type="float" value="0.375"/>
-   </properties>
-  </object>
-  <object id="12641" name="Bat" type="Bat" x="148" y="118" width="16" height="16">
-   <properties>
-    <property name="offNeg" type="float" value="4.25"/>
-    <property name="offPos" type="float" value="1.25"/>
-   </properties>
-  </object>
-  <object id="12642" name="Bat" type="Bat" x="334" y="122" width="16" height="16">
-   <properties>
-    <property name="offNeg" type="float" value="1.625"/>
-    <property name="offPos" type="float" value="1.875"/>
-   </properties>
-  </object>
-  <object id="12643" name="Bat" type="Bat" x="358" y="68" width="16" height="16">
-   <properties>
-    <property name="offNeg" type="float" value="1.25"/>
-    <property name="offPos" type="float" value="3.5"/>
-   </properties>
-  </object>
-  <object id="12644" name="Bat" type="Bat" x="172" y="96" width="16" height="16">
-   <properties>
-    <property name="offNeg" type="float" value="2.875"/>
-    <property name="offPos" type="float" value="0.375"/>
-   </properties>
-  </object>
-  <object id="12645" name="Falling Stone" type="FallingStone" x="578" y="64" width="16" height="16">
+  <object id="12627" name="Falling Stone" type="FallingStone" x="578" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
@@ -410,7 +301,7 @@
     <property name="zoneY" type="float" value="272"/>
    </properties>
   </object>
-  <object id="12646" name="Falling Stone" type="FallingStone" x="932" y="64" width="16" height="16">
+  <object id="12628" name="Falling Stone" type="FallingStone" x="932" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
@@ -418,7 +309,7 @@
     <property name="zoneY" type="float" value="208"/>
    </properties>
   </object>
-  <object id="12647" name="Falling Stone" type="FallingStone" x="1058" y="64" width="16" height="16">
+  <object id="12629" name="Falling Stone" type="FallingStone" x="1058" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
@@ -426,7 +317,7 @@
     <property name="zoneY" type="float" value="144"/>
    </properties>
   </object>
-  <object id="12648" name="Falling Stone" type="FallingStone" x="1136" y="64" width="16" height="16">
+  <object id="12630" name="Falling Stone" type="FallingStone" x="1136" y="64" width="16" height="16">
    <properties>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
@@ -434,130 +325,249 @@
     <property name="zoneY" type="float" value="144"/>
    </properties>
   </object>
-  <object id="12649" name="Mosquito Swarm" type="MosquitoSwarm" x="994" y="84" width="22" height="18">
+  <object id="12631" name="Mosquito Swarm" type="MosquitoSwarm" x="994" y="84" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.25"/>
     <property name="offPos" type="float" value="0.75"/>
    </properties>
   </object>
-  <object id="12650" name="Mosquito Swarm" type="MosquitoSwarm" x="1098" y="94.5" width="22" height="18">
+  <object id="12632" name="Mosquito Swarm" type="MosquitoSwarm" x="1098" y="94.5" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.15625"/>
     <property name="offPos" type="float" value="0.84375"/>
    </properties>
   </object>
-  <object id="12651" name="Mosquito Swarm" type="MosquitoSwarm" x="1164" y="135.5" width="22" height="18">
+  <object id="12633" name="Mosquito Swarm" type="MosquitoSwarm" x="1164" y="135.5" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.46875"/>
     <property name="offPos" type="float" value="0.53125"/>
    </properties>
   </object>
-  <object id="12652" name="Mosquito Swarm" type="MosquitoSwarm" x="1192" y="72" width="22" height="18">
+  <object id="12634" name="Mosquito Swarm" type="MosquitoSwarm" x="1192" y="72" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.25"/>
     <property name="offPos" type="float" value="0.75"/>
    </properties>
   </object>
-  <object id="12653" name="Mosquito Swarm" type="MosquitoSwarm" x="1016" y="101.5" width="22" height="18">
+  <object id="12635" name="Mosquito Swarm" type="MosquitoSwarm" x="1016" y="101.5" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.84375"/>
     <property name="offPos" type="float" value="0.15625"/>
    </properties>
   </object>
-  <object id="12654" name="Mosquito Swarm" type="MosquitoSwarm" x="1184" y="136.5" width="22" height="18">
+  <object id="12636" name="Mosquito Swarm" type="MosquitoSwarm" x="1184" y="136.5" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.78125"/>
     <property name="offPos" type="float" value="0.21875"/>
    </properties>
   </object>
-  <object id="12655" name="Mosquito Swarm" type="MosquitoSwarm" x="984" y="129.5" width="22" height="18">
+  <object id="12637" name="Mosquito Swarm" type="MosquitoSwarm" x="984" y="129.5" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.84375"/>
     <property name="offPos" type="float" value="0.15625"/>
    </properties>
   </object>
-  <object id="12656" name="Mosquito Swarm" type="MosquitoSwarm" x="1096" y="135" width="22" height="18">
+  <object id="12638" name="Mosquito Swarm" type="MosquitoSwarm" x="1096" y="135" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.6875"/>
     <property name="offPos" type="float" value="0.3125"/>
    </properties>
   </object>
-  <object id="12657" name="Mosquito Swarm" type="MosquitoSwarm" x="1022" y="134" width="22" height="18">
+  <object id="12639" name="Mosquito Swarm" type="MosquitoSwarm" x="1022" y="134" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.375"/>
     <property name="offPos" type="float" value="0.625"/>
    </properties>
   </object>
-  <object id="12658" name="Mosquito Swarm" type="MosquitoSwarm" x="1168" y="95.5" width="22" height="18">
+  <object id="12640" name="Mosquito Swarm" type="MosquitoSwarm" x="1168" y="95.5" width="22" height="18">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.21875"/>
     <property name="offPos" type="float" value="0.78125"/>
    </properties>
   </object>
-  <object id="12659" name="Bat" type="Bat" x="928" y="140.5" width="16" height="16">
+  <object id="12641" name="Bat" type="Bat" x="928" y="140.5" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="1.03125"/>
     <property name="offPos" type="float" value="1.96875"/>
    </properties>
   </object>
-  <object id="12660" name="Bat" type="Bat" x="572" y="196.5" width="16" height="16">
+  <object id="12642" name="Bat" type="Bat" x="572" y="196.5" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.53125"/>
     <property name="offPos" type="float" value="0.46875"/>
    </properties>
   </object>
-  <object id="12661" name="Bat" type="Bat" x="1064" y="109" width="16" height="16">
+  <object id="12643" name="Bat" type="Bat" x="1064" y="109" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="1.5625"/>
     <property name="offPos" type="float" value="0.4375"/>
    </properties>
   </object>
-  <object id="12662" name="Bat" type="Bat" x="1152" y="94.5" width="16" height="16">
+  <object id="12644" name="Bat" type="Bat" x="1152" y="94.5" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.40625"/>
     <property name="offPos" type="float" value="0.59375"/>
    </properties>
   </object>
-  <object id="12663" name="Bat" type="Bat" x="1216" y="101.5" width="16" height="16">
+  <object id="12645" name="Bat" type="Bat" x="1216" y="101.5" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.09375"/>
     <property name="offPos" type="float" value="0.90625"/>
    </properties>
   </object>
-  <object id="12664" name="Bat" type="Bat" x="1248" y="78" width="16" height="16">
+  <object id="12646" name="Bat" type="Bat" x="1248" y="78" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.625"/>
     <property name="offPos" type="float" value="0.375"/>
    </properties>
   </object>
-  <object id="12665" name="Bat" type="Bat" x="716" y="281" width="16" height="16">
+  <object id="12647" name="Bat" type="Bat" x="716" y="281" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.5625"/>
     <property name="offPos" type="float" value="0.9375"/>
    </properties>
   </object>
-  <object id="12666" name="Bat" type="Bat" x="948" y="127.5" width="16" height="16">
+  <object id="12648" name="Bat" type="Bat" x="948" y="127.5" width="16" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
     <property name="offNeg" type="float" value="0.21875"/>
     <property name="offPos" type="float" value="0.78125"/>
+   </properties>
+  </object>
+  <object id="12649" name="Bat" type="Bat" x="1088" y="66" width="16" height="16">
+   <properties>
+    <property name="offNeg" type="float" value="1.75"/>
+    <property name="offPos" type="float" value="1.25"/>
+   </properties>
+  </object>
+  <object id="12650" name="Bat" type="Bat" x="362" y="126" width="16" height="16">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.375"/>
+    <property name="offPos" type="float" value="0.375"/>
+   </properties>
+  </object>
+  <object id="12651" name="Bat" type="Bat" x="956" y="70" width="16" height="16">
+   <properties>
+    <property name="offNeg" type="float" value="0.5"/>
+    <property name="offPos" type="float" value="1"/>
+   </properties>
+  </object>
+  <object id="12652" name="Bat" type="Bat" x="180" y="128" width="16" height="16">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.375"/>
+    <property name="offPos" type="float" value="0.25"/>
+   </properties>
+  </object>
+  <object id="12653" name="Bat" type="Bat" x="1140" y="70" width="16" height="16">
+   <properties>
+    <property name="offNeg" type="float" value="0.75"/>
+    <property name="offPos" type="float" value="0.5"/>
+   </properties>
+  </object>
+  <object id="12654" name="Bat" type="Bat" x="348" y="126" width="16" height="16">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.375"/>
+    <property name="offPos" type="float" value="0.375"/>
+   </properties>
+  </object>
+  <object id="12655" name="Bat" type="Bat" x="828" y="66" width="16" height="16">
+   <properties>
+    <property name="offNeg" type="float" value="4.375"/>
+    <property name="offPos" type="float" value="0.875"/>
+   </properties>
+  </object>
+  <object id="12656" name="Bat" type="Bat" x="662" y="66" width="16" height="16">
+   <properties>
+    <property name="offNeg" type="float" value="1.25"/>
+    <property name="offPos" type="float" value="1"/>
+   </properties>
+  </object>
+  <object id="12657" name="Bat" type="Bat" x="164" y="130" width="16" height="16">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.125"/>
+    <property name="offPos" type="float" value="0.125"/>
+   </properties>
+  </object>
+  <object id="12658" name="Mosquito Swarm" type="MosquitoSwarm" x="198" y="120" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0"/>
+    <property name="offPos" type="float" value="0.375"/>
+   </properties>
+  </object>
+  <object id="12659" name="Mosquito Swarm" type="MosquitoSwarm" x="470" y="126" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.125"/>
+    <property name="offPos" type="float" value="0.25"/>
+   </properties>
+  </object>
+  <object id="12660" name="Mosquito Swarm" type="MosquitoSwarm" x="326" y="130" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.5"/>
+    <property name="offPos" type="float" value="0"/>
+   </properties>
+  </object>
+  <object id="12661" name="Mosquito Swarm" type="MosquitoSwarm" x="292" y="126" width="22" height="18">
+   <properties>
+    <property name="offNeg" type="float" value="0.625"/>
+    <property name="offPos" type="float" value="0.625"/>
+   </properties>
+  </object>
+  <object id="12662" name="Mosquito Swarm" type="MosquitoSwarm" x="492" y="126" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.25"/>
+    <property name="offPos" type="float" value="0"/>
+   </properties>
+  </object>
+  <object id="12663" name="Mosquito Swarm" type="MosquitoSwarm" x="444" y="130" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.5"/>
+    <property name="offPos" type="float" value="0"/>
+   </properties>
+  </object>
+  <object id="12664" name="Mosquito Swarm" type="MosquitoSwarm" x="704" y="66" width="22" height="18">
+   <properties>
+    <property name="offNeg" type="float" value="0"/>
+    <property name="offPos" type="float" value="1.25"/>
+   </properties>
+  </object>
+  <object id="12665" name="Mosquito Swarm" type="MosquitoSwarm" x="378" y="126" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0.25"/>
+    <property name="offPos" type="float" value="0.25"/>
+   </properties>
+  </object>
+  <object id="12666" name="Mosquito Swarm" type="MosquitoSwarm" x="404" y="120" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0"/>
+    <property name="offPos" type="float" value="0.375"/>
    </properties>
   </object>
  </objectgroup>
