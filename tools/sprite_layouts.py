@@ -34,6 +34,7 @@ TOUCH_CONTROL_SIZES = {'disc': (64, 64), 'disc-down': (64, 64), 'base': (64, 64)
                        'hand': (32, 32), 'hand-down': (32, 32), 'chevron': (16, 16), 'ring': (64, 64),
                        # Rotate-the-phone prompt (#493, D140): the portrait phone code turns, and the amber curved arrow beside it.
                        'rotate-phone': (64, 64), 'rotate-arrow': (64, 64)}
+DEN_PIT_SIZE = (48, 64)  # the wolf den's pit (#995): art/objects/den-pit.grid, the inside of a 48 px wide, 64 px deep pit
 WORLD_FRAMES = {'torch': (8, 16), 'stone': (8, 8), 'fireball': (16, 16)}
 # The silver thread on death (#341, D81): art/objects/silver-thread.grid -> assets/images/objects/silver-thread.png,
 # the 1x2 strand at (0, 0) and the 5x5 glint at (1, 0); exported exactly by tools/silver_thread_sprites.py.
@@ -41,6 +42,7 @@ SILVER_THREAD_SIZE = (6, 5)
 WORLD_IMAGES = {**WORLD_FRAMES, 'lever': (LEVER_FRAME_SIZE * LEVER_FRAME_COUNT, LEVER_FRAME_SIZE),
                 'ladder': (LADDER_FRAME_SIZE * LADDER_FRAME_COUNT, LADDER_FRAME_SIZE),
                 'wall-gate': WALL_FRAME_SIZE, 'platform': PLATFORM_SIZE,
+                'den-pit': DEN_PIT_SIZE,
                 'page': ITEM_STRIP_SIZE,  # the lore page (#777, D199): art/objects/page.grid, two registered 16x16 frames
                 'GreyOff': ESCALATOR_FRAME_SIZE, 'GreyOn': (ESCALATOR_FRAME_SIZE[0] * ESCALATOR_ON_FRAMES, ESCALATOR_FRAME_SIZE[1]),
                 **{name: ITEM_STRIP_SIZE for name in ITEM_STRIPS}}
@@ -337,5 +339,5 @@ PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'for
 # Depth of field and light, not objects: 8-bit RGBA with partial alpha (the foreground's fringe, the moon's glow,
 # and the cave's shade and light (#873): flat translucent colours for its grain, cracks, stones and far rock, laid over a gradient
 # so that one drawing takes the value of the height it lies at; its pixels stay crisp, nothing is blurred).
-PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'shared-moon': (256, 128), 'forest-cave': (256, 784)}
+PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'shared-moon': (256, 128), 'forest-cave': (256, 784), 'forest-den': (256, 320)}
 PARALLAX_MAX_SIDE = 2048  # a texture the web build can hold

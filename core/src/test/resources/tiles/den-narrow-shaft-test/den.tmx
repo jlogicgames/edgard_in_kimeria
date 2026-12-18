@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map width="40" height="23" tilewidth="16" tileheight="16">
+ <objectgroup name="Rooms">
+  <object id="99" name="den" type="SideRoom" x="0" y="0" width="640" height="368">
+   <properties><property name="returnAfterDeaths" type="int" value="3"/></properties>
+  </object>
+  <object id="100" name="den" type="RoomStart" x="224" y="192"><point/></object>
+  <object id="101" name="den" type="RoomExit" x="544" y="272" width="32" height="48"/>
+  <object id="102" name="den" type="ReturnPortal" x="16" y="272" width="16" height="48"/>
+ </objectgroup>
+ <objectgroup name="Collisions">
+  <object id="40" name="Wall" type="Wall" x="0" y="0" width="16" height="320"/>
+  <object id="41" x="0" y="320" width="640" height="48"/>
+  <object id="42" name="Wall" type="Wall" x="624" y="0" width="16" height="320"/>
+  <object id="43" name="cave-ceiling" x="0" y="0" width="216" height="48"/>
+  <object id="44" name="cave-ceiling" x="256" y="0" width="384" height="48"/>
+  <object id="45" x="176" y="240" width="160" height="32"/>
+ </objectgroup>
+</map>

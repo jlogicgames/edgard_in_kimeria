@@ -58,7 +58,7 @@ class ForestTeethTest extends Forest3RouteHero {
         Predicate<Level> under = l -> !look || bats.get(1).isDefeated() || high.in(.24f, 50, HIGH_TOP, HIGH_LOW) > 245 && high.in(.43f, 50, HIGH_TOP, HIGH_LOW) > 236;
         Hero route = script(leap(TEETH + 110, TEETH + 126), hop(TEETH + 206, TEETH + 264, far), cut ? cutBat(bats.get(0)) : none, walkTo(TEETH + 286), waitFor(l -> !jaws || teeth.get(0).phase() == LegHold.Phase.SHUT),
             hop(TEETH + 388, TEETH + 1000), hop(TEETH + 532, early ? TEETH + 592 : TEETH + 1000), waitFor(l -> !early || teeth.get(1).phase() == LegHold.Phase.SHUT), walkTo(TEETH + 660, l -> stands && !stone.isSpent() && right(l.player.hitboxBounds()) > TEETH + 640 ),
-            hop(TEETH + 756, TEETH + 838), hop(TEETH + 852, TEETH + 1000, under), walkTo(TEETH + 1054), hop(TEETH + 1062, TEETH + 1128), hop(TEETH + 1142, TEETH + 1200), hop(TEETH + 1214, TEETH + 1272), walkTo(TEETH + 1342));
+            hop(TEETH + 756, TEETH + 838), hop(TEETH + 852, TEETH + 1000, under), walkTo(TEETH + 1038), hop(TEETH + 1046, TEETH + 1112), hop(TEETH + 1126, TEETH + 1184), hop(TEETH + 1198, TEETH + 1256), walkTo(TEETH + 1342));
         return (l, me) -> { low.see(bats.get(0).getX()); high.see(bats.get(1).getY()); route.act(l, me); if (right(me) > TEETH + 918) sword.answer(l, me); };
     }
 

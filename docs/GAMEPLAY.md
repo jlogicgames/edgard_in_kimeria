@@ -134,7 +134,7 @@ The rooms of every level, with their traps and monsters, are on their cards ([RO
 `forest-2` has fourteen rooms: the entry course, a wall room with a tree to climb, the fissure room, the scree, the roost, the ditch, the hollow, the weir, the canopy with an optional climb to
 one coin, the sieve, the burrow, the gate (its exit portal is not there until a lever is pulled, #852), the swing and the verge. `forest-3` has sixteen rooms and two side rooms: the nest
 (the magpie), the glade (the wolf), the perch, the burr (the hedgehog), the ridge, the quill, the tumble (the rolling trunk), the copse and the fork (three-screen walks, each with a red decoy
-portal to a side room, `forest-copse-den` and `forest-fork-den`, whose prizes are coins and the Mushroom, #855, #856, D205), the ruts, the cones, the teeth, the chimes, the wolfrun, the thicket and the brow.
+portal to a side room, `forest-copse-den` and `forest-fork-den`, whose prizes are coins and the Mushroom, #855, #856, D205), the ruts, the cones, the teeth (its last pit is a wolf den the hero may fall into, `forest-teeth-den`, D306), the chimes, the wolfrun, the thicket and the brow.
 `forest-4` ends in the authored boss chamber. The boss starts on a throne; sword
 and fireball hits can defeat him. Top contact bounces safely, up to three times in a row: after the third the boss tells
 (it stands still, its core flares white, specks are drawn in) and the fourth stomp is met by a lethal blast round its body

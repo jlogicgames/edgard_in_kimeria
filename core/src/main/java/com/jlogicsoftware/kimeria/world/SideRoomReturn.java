@@ -9,14 +9,14 @@ public final class SideRoomReturn {
     /** Deaths in a row in one stay that open the way back. */
     public static final int DEATHS = 15;
 
-    private int deaths;
+    private int deaths, limit = DEATHS;
     private boolean due, open;
 
     /** Counts one death in the stay; true when this death brings the way back due (or it is already open). */
     public boolean recordDeath() {
         if (open || due) return true;
         deaths++;
-        if (deaths >= DEATHS) due = true;
+        if (deaths >= limit) due = true;
         return due;
     }
 
@@ -35,6 +35,9 @@ public final class SideRoomReturn {
 
     /** The hero left (or a new visit or level begins): the count and the portal start again. */
     public void reset() { deaths = 0; due = open = false; }
+
+    /** How many deaths in a row open this stay's way back: {@link #DEATHS}, or the {@code returnAfterDeaths} of a den (#995). Set as a stay begins, after {@link #reset}. */
+    public void limit(int deaths) { limit = deaths; }
 
     public int deaths() { return deaths; }
 }

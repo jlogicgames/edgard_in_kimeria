@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map width="60" height="23" tilewidth="16" tileheight="16">
+ <!-- Test fixture for the wolf den (#995): a host room "long" whose floor has a 48 px pit at x 480 down to the room's lower edge (y 368), the DenReturn on the floor beyond it,
+      and the cave "den" it leads to. -->
+ <objectgroup name="Rooms">
+  <object id="91" name="long" type="Room" x="0" y="0" width="960" height="368"/>
+  <object id="92" name="long" type="RoomStart" x="64" y="256"><point/></object>
+  <object id="93" name="long" type="RoomExit" x="880" y="256" width="32" height="48"/>
+  <object id="94" name="den" type="DenPit" x="480" y="304" width="48" height="64"/>
+  <object id="95" name="den" type="DenReturn" x="432" y="256"><point/></object>
+ </objectgroup>
+ <objectgroup name="SpawnPoints">
+  <object id="3" name="Player" type="Player" x="64" y="256" width="48" height="48"/>
+ </objectgroup>
+ <objectgroup name="Collisions">
+  <object id="30" name="Wall" type="Wall" x="0" y="0" width="16" height="304"/>
+  <object id="31" x="0" y="304" width="480" height="64"/>
+  <object id="32" x="528" y="304" width="432" height="64"/>
+  <object id="33" name="Wall" type="Wall" x="944" y="0" width="16" height="304"/>
+ </objectgroup>
+</map>

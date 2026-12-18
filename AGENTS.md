@@ -124,8 +124,8 @@ A trap's teaching room in `docs/TRAPS.md` must match the room cards (`TrapTeachi
 
 Every room and every cave is its own Tiled map with coordinates from 0, `assets/tiles/<world>/<room>.tmx`, and a level is a short list of its rooms in play order,
 `assets/tiles/<level>.level` (D286). There is no other way to load a level, in the game, the tests or the tools. To add a room: the card, a map copied from a room of the same kind,
-its line in the list (a cave gets none, the `DecoyPortal` of its room names it). A room never names or reads another room but its cave (`RoomAloneTest` plays each one alone);
-an object is named by its room and its id, never by the id alone. A new object type, monster or trap is one line in `Spawner.TYPES`: its
+its line in the list (a cave gets none: the `DecoyPortal` of its room names it, or its `DenPit`). A room never names or reads another room but its cave (`RoomAloneTest` plays each one alone);
+an object is named by its room and its id, never by the id alone. `DenPit` and `DenReturn` are `Rooms` markers outside `Spawner.TYPES` (they follow the `DecoyPortal` precedent: `RoomLayout` and `RoomChecks` read them), and a den is entered by falling, not by a portal (D306). A new object type, monster or trap is one line in `Spawner.TYPES`: its
 load check and its maker; what stands in the room whatever became of the monster (a bough) is its third, the scenery (D299). The gates then ask for a map its check refuses (`RoomChecksTest`), the row in `docs/TRAPS.md` (`TrapCatalogTest`) and in the element registry
 (`TrapTeachingRoomTest`, `RoomCardsTest`), a trap in `Level.LEAF_AVOIDED` (`LeafRoomsTest`), a monster in `Level.GLINT_PROTECTED` (`WindRoomsTest`). No gate asks for its mirror in `tools/check_tiled_links.py`, a scene in
 `AllocationBudgetTest`, a trap's beats in `TrapCuesTest` or `Restorable` for a state to keep: add them yourself. Rooms and worlds: the recipes in `docs/ROOMS.md`; traps: `kimeria-trap-design`; monsters: `kimeria-combat`.
@@ -175,7 +175,7 @@ Every walkable passage is at least 48 px high, one-way and moving platforms incl
 (`docs/ROOMS.md`, "Walkable passages are at least 48 px"). `check_tiled_links.py` (`check_passages`) fails a lower one. A
 monster that must see a hero on a perch has an 80 px sight band.
 A solid top lies where its earth is drawn (D294): put blocks on the 16 px grid; `CollisionVisibilityTest` fails one drawn more than 2 px lower or any higher, on a stretch of 16 px or more.
-Every open top of earth wears the grass (D295), every one in a cave the lip of bare stone (D296): `python3 tools/parallax_game.py` lays both, `CollisionVisibilityTest` fails a bare one,
+Every open top of earth wears the grass (D295), every one in a cave the lip of bare stone (D296; the two wolf dens wear an earthen lip, gids 141 and 142, which `GroundPicture` accepts only on a map that draws burrow tiles, D306): `python3 tools/parallax_game.py` lays both, `CollisionVisibilityTest` fails a bare one,
 and one drawn where no solid carries the hero (D297), or behind a thing fixed to a block's side (D299, `docs/ROOMS.md`): a pit or hollow is empty in `Background` down to its floor,
 never painted ground, bare earth included; under the open sky only bare earth that touches no block is scenery.
 
@@ -286,6 +286,11 @@ into it, a bare-stone floor, hand-typed rock (`art/parallax/forest/cave.grid`, p
 forest layer, no foreground (D108, D153), no tree or crown (D162), no wind glints (D163), and its floor decor keeps 8 px, not 16,
 from what is read, nothing from walls, the start or spawn spots (D177). D71, D76 and D167 hold. Card: `docs/ART_DIRECTION.md`,
 "Cave side rooms".
+The two wolf dens are burrows, not stone caves (D306): a shaft through the ceiling over the landing ledge, packed earth and `art/parallax/forest/den.grid`, their own earthen lip (see "Wolf dens").
+
+## Wolf dens (D306)
+
+Two dens (`forest-teeth-den`, `forest-midges-den`) are entered by falling through a `DenPit` (a pit 48 px wide on the required floor route, drawn with roots and bones, D71): the hero drops in from the room's top edge with the speed he had, lands on a ledge, and a death puts him back on that ledge by the silver thread, never a second fall. Hell by D277 (about 1 learned escape in 10), 5 and 8 wolves, the return portal after 10 deaths (`returnAfterDeaths` on the `SideRoom`), a page for treasure, no coins. Leaving, and Continue from inside, put him on the floor behind the pit. Gates: `DenDropTest`, `ForestTeethDenTest`, `ForestMidgesDenTest`, `RoomChecks`/`RoomLayout` at load, `BurrowRoomsTest`, `CollisionVisibilityTest`. Plan and what the build changed: `docs/WOLF_DENS.md`; skills `kimeria-trap-design` and `kimeria-room-design`.
 
 ## Parallax layers (D108)
 

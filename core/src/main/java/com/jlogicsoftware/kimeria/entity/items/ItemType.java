@@ -23,7 +23,7 @@ public enum ItemType {
     }
 
     /** The pages of the tale a run can find, ids 1 to {@link #PAGE_COUNT} (the Tiled property {@code page}, D199). */
-    public static final int PAGE_COUNT = 6;
+    public static final int PAGE_COUNT = 8;
 
     /** Name of the sound the pickup plays (a file in assets/audio, listed in {@code Assets.SOUND_EFFECTS}). */
     public String pickupSound() {

@@ -51,7 +51,7 @@ class ForestCopseTest extends Forest3RouteHero {
         Rectangle room = level.ground.bounds();
         assertEquals(COPSE_X, room.x, 0.01f);
         assertEquals(1920, room.width, 0.01f);
-        assertEquals(5, level.roomLayout.decoys.size(), "the copse, the fork (#856), the tumble, the ruts and the thicket (#960) each hold one decoy");
+        assertEquals(6, level.roomLayout.decoys.size(), "the copse, the fork (#856), the tumble, the ruts and the thicket (#960) each hold one decoy, and the teeth its den pit (#995)");
         var decoy = level.roomLayout.decoyNamed("forest-copse-den");
         assertEquals("forest-copse", level.roomLayout.rooms.get(decoy.longRoom()).id(), "the decoy stands in the copse and leads to its den");
         assertEquals("forest-copse-den", level.roomLayout.rooms.get(decoy.sideRoom()).id());

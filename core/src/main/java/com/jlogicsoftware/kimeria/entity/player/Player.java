@@ -1700,7 +1700,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (isReachedCheckpoint) return;
 
         if (level.ground.touchesDeadline(hitboxBoundsInto(bodyScratch))) {
-            die(false);
+            if (!level.fallsIntoDen(bodyScratch)) die(false); // a den's pit is no death (#995): the game takes him in
             return;
         }
 

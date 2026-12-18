@@ -54,7 +54,7 @@ class HealerThreadTest {
 
     /** Every conversation but the first-death line, built before that line has been told (a player who has not died yet): no thread. */
     private static List<HealerDialogue> beforeTheFirstDeath() {
-        return List.of(HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false), HealerDialogue.tutorialEnd(false),
+        return List.of(HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false), HealerDialogue.taleDen(false), HealerDialogue.tutorialEnd(false),
             HealerDialogue.afterVictory(false), HealerDialogue.bossRetry(false),
             new HealerDialogue(false, false, false, false, false, true, false), new HealerDialogue(false, false, false, false, true, false, false));
     }
@@ -66,7 +66,7 @@ class HealerThreadTest {
 
     /** The conversations that show the whole thread from the opening once the first death was told. */
     private static List<HealerDialogue> laterConversations() {
-        return List.of(HealerDialogue.taleFairy(true), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.tutorialEnd(true),
+        return List.of(HealerDialogue.taleFairy(true), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.taleDen(true), HealerDialogue.tutorialEnd(true),
             HealerDialogue.afterVictory(true), HealerDialogue.bossRetry(true),
             new HealerDialogue(false, false, false, false, false, false, true), new HealerDialogue(false, false, false, false, false, true, true),
             new HealerDialogue(true, true, true, true, false, false, true), new HealerDialogue(false, false, false, false, true, false, true));

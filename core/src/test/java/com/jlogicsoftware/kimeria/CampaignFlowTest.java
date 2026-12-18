@@ -371,7 +371,7 @@ class CampaignFlowTest {
     }
 
     @Test void scriptedDialoguesAreSkippablePressByPressWithAtMostTwoPressesPerPage() throws Exception {
-        for (HealerDialogue dialogue : List.of(HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false),
+        for (HealerDialogue dialogue : List.of(HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false), HealerDialogue.taleDen(false),
             HealerDialogue.firstDeath(), HealerDialogue.tutorialEnd(false))) {
             int presses = 0, pages = 1; HealerDialogue.Choice result = null;
             while (result == null && presses < 40) {
@@ -420,7 +420,7 @@ class CampaignFlowTest {
         Level three = (Level) get("level");
         assertEquals("forest-3", three.name); assertEquals("forest-nest", three.currentRoomName()); assertFalse(three.hasBossEncounter()); assertTrue(three.hasNextRoom());
         call("beginLevelPlay");
-        while (three.hasNextRoom()) call("enterNextRoom"); // to forest-brow, whose Checkpoint ends the level
+        while (three.hasNextRoom()) { call("enterNextRoom"); if ("HEALER".equals(state())) finishScripted(); } // to forest-brow, whose Checkpoint ends the level; forest-teeth opens the healer's word of the wolf dens (#995), heard out here
         game.loadNextLevel();
         assertEquals("INTRO", state()); finishStory(); // the owls' spread (D293)
         assertEquals("LOADING", state()); assertEquals(4, get("currentLevelIndex"));

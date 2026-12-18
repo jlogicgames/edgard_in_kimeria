@@ -36,7 +36,7 @@ public class TrapCatalogTest {
      * Catalogue types placed in a map's {@code Rooms} layer, not spawned (D205): the stale-row test cannot ask the spawner for them, so
      * {@link #roomsLayerProblems} asks the shipped maps instead.
      */
-    static final Set<String> ROOMS_LAYER_TYPES = Set.of("DecoyPortal");
+    static final Set<String> ROOMS_LAYER_TYPES = Set.of("DecoyPortal", "DenPit"); // DenPit (#995): its row and card come with the first den map
     static final List<String> NON_TRAP_COLUMNS = List.of("Type", "Category", "Why it is not a trap");
     private static final Pattern PENDING = Pattern.compile("pending #\\d+");
     /** D93: the one consequence statement of a card, and its three allowed forms. */

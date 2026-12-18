@@ -18,7 +18,7 @@ import java.util.Set;
  *
  * <p>The list {@code tiles/<level>.level} has one line per room, {@code room <name>}, and {@code property <name> <value>} lines for the healer
  * ({@link #PROPERTIES}); {@code #} starts a comment. A room is the map {@code tiles/<world>/<name>.tmx} from x 0, the world being the level's name
- * without its number ({@code forest-4} is in {@code forest}). The list names no cave: the room's {@code DecoyPortal} does. {@code backdrop.tmx} of
+ * without its number ({@code forest-4} is in {@code forest}). The list names no cave: the room's {@code DecoyPortal} (or a den's {@code DenPit}, #995) does. {@code backdrop.tmx} of
  * that folder holds the distant layers every room looks at from its {@code backdropx}. Load time only: it allocates.
  */
 public final class LevelPlan {
@@ -64,7 +64,7 @@ public final class LevelPlan {
                 maps.add(room);
                 places.add(where);
                 for (TiledObject portal : room.layer(RoomLayout.MARKERS)) {
-                    if (!RoomLayout.DECOY_PORTAL.equals(portal.type)) continue;
+                    if (!RoomLayout.DECOY_PORTAL.equals(portal.type) && !RoomLayout.DEN_PIT.equals(portal.type)) continue;
                     String portalPlace = where + ", the decoy portal in " + words[NAME_WORD];
                     caves.add(room(assets, folder, portal.name, names, portalPlace));
                     cavePlaces.add(portalPlace);

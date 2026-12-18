@@ -166,7 +166,7 @@ class HealerDialogueViewTest {
 
     /** Every conversation, each built anew: the view walks its lines. */
     private static HealerDialogue[] everyConversation() {
-        return new HealerDialogue[]{HealerDialogue.taleFairy(true), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.tutorialEnd(true),
+        return new HealerDialogue[]{HealerDialogue.taleFairy(true), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.taleDen(true), HealerDialogue.tutorialEnd(true),
             HealerDialogue.firstDeath(), HealerDialogue.bossRetry(true), HealerDialogue.afterVictory(true), new HealerDialogue(false, false, false, false, false, false, false),
             new HealerDialogue(false, false, false, false, false, false, true), new HealerDialogue(false, false, false, false, false, true, true),
             new HealerDialogue(true, true, true, true, false, false, true), new HealerDialogue(false, false, false, false, true, false, true),

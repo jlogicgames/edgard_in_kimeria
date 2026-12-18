@@ -13,7 +13,7 @@ distance from everything the player must read:
 - not over a trunk, a bush or a flower kind (they are drawn in front and would cut it);
 - one empty column from every bare tree of the play layer (TREE_TILES), so no mushroom or stick leans on a tree's foot.
 The pattern's turn runs on from one floor of the room to the next.
-Inside a cave the walk lays CAVE_PATTERN instead, mostly mushrooms, closely: a piece there keeps CAVE_CLEAR px (not CLEAR) from
+Inside a wolf den's burrow it lays BURROW_PATTERN, bones far apart (#995). Inside a cave the walk lays CAVE_PATTERN instead, mostly mushrooms, closely: a piece there keeps CAVE_CLEAR px (not CLEAR) from
 traps, pickups and portals, and nothing from the walls, the start mark or the monsters' spawn spots, which are nothing to read.
 It copies tile ids only; tools/parallax_game.py writes the layer into the maps.
 """
@@ -34,6 +34,9 @@ PATTERN = (('shroom-cluster', 1), ('twig-low', 0), ('shroom-toad', 0), ('twig-cu
 CAVE_PATTERN = (('shroom-cluster', 0), ('shroom-toad', 0), ('shroom-tall', 1), ('shroom-pair-m', 0), ('shroom-toad-m', 1),
                 ('shroom-cluster-m', 0), ('shroom-pair', 0), ('twig-low', 0), ('shroom-tall-m', 0), ('shroom-toad', 1),
                 ('shroom-cluster', 0), ('shroom-pair-m', 1), ('shroom-toad-m', 0), ('twig-low-m', 1))
+# A wolf den's floor of trodden earth (#995, the burrow's pieces in art/parallax/forest/den.grid): bones that lie where they were dropped and, now and
+# then, a skull; few and far apart, on the low floor only (never on a ledge). They are bones, so the traps that stand on the floor are kept as far from them as a stick.
+BURROW_PATTERN = (('bone-a', 3), ('bone-c', 5), ('bone-b', 4), ('skull', 9), ('bone-c', 3), ('bone-a', 6), ('bone-b', 7), ('bone-c', 4), ('skull', 12), ('bone-a', 5))
 MIN_FLOOR_Y = 240     # px: floors above this have the lit sky or the moon behind them, where no dark piece stays in the decor tier
 MUSHROOM_FLOOR_Y = 272   # px: on floors above this (a hill, a bank) the crowns of mid lie behind a mushroom's cap, in its own tone: only sticks stand there
 MAX_FLOOR_Y = 320     # px: floors below this (the trunk's hollows, a trench) have the dark foot of the scenery behind them, where the lit pieces leave the decor tier
@@ -49,7 +52,7 @@ STANDING_DECOR = frozenset(('trunk', 'trunk-knot', 'snag', 'bush', 'flowers', 'f
 
 
 def family(piece):
-    return 'mushroom' if piece.startswith('shroom') else 'stick'
+    return 'mushroom' if piece.startswith('shroom') else 'stick'   # bones too: they are kept from the root traps as a stick is
 
 
 def _box(obj, offset_x, offset_y):
@@ -67,7 +70,7 @@ class Map:
     def __init__(self, text, rows):
         root = ET.fromstring(text)
         self.rows = rows
-        self.solids, self.rooms, self.objects, self.cave, ledges = [], [], [], False, []
+        self.solids, self.rooms, self.objects, self.cave, self.burrow, ledges = [], [], [], False, False, []
         for group in root.findall('objectgroup'):
             offset = float(group.get('offsetx', 0)), float(group.get('offsety', 0))
             for obj in group.findall('object'):
@@ -81,6 +84,7 @@ class Map:
                     self.rooms.append(box)
                     if _props(obj).get('cave') == 'true':
                         self.cave = True
+                        self.burrow = _props(obj).get('burrow') == 'true'
                 if kind == 'Decor':
                     decor = _props(obj).get('kind', '').lower()
                     if decor in STANDING_DECOR:
@@ -146,9 +150,10 @@ def places(text, rows, sizes, refused=frozenset()):
     """[(piece, column, top row)] of the map; `sizes` maps a piece to its (wide, high) in tiles, `refused` holds the places (as returned) where
     a piece may not stand: the walk tries the next one there. Deterministic."""
     area, result, at = Map(text, rows), [], 0
-    pattern = CAVE_PATTERN if area.cave else PATTERN
-    for row, columns in area.floors().items():
-        if not MIN_FLOOR_Y <= row * TILE <= MAX_FLOOR_Y:
+    pattern = BURROW_PATTERN if area.burrow else CAVE_PATTERN if area.cave else PATTERN
+    floors = area.floors()
+    for row, columns in floors.items():
+        if not MIN_FLOOR_Y <= row * TILE <= MAX_FLOOR_Y or area.burrow and row != max(floors):   # a burrow's bones lie on its lowest floor only, never on the landing ledge
             continue
         have, after = set(columns), 0
         if area.cave:

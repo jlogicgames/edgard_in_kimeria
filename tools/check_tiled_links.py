@@ -2355,7 +2355,7 @@ def check_passages(path):
 # DECOY_LETHAL_CLEAR of him; the side room is no wider than its level's caves (D261, side_room_width).
 # Its ReturnPortal (#872), where the way back grows after 15 deaths in a row, lies inside it, clear of the room's start body by DECOY_START_CLEAR (a respawn must not
 # send the hero back at once) and of every lethal object by DECOY_LETHAL_CLEAR.
-DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_WIDTH = 24.0, 96.0, 640.0
+DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_WIDTH, DEN_PIT_WIDTH = 24.0, 96.0, 640.0, 48.0
 SIDE_ROOM_WIDTHS = {'forest-2': 960.0, 'forest-3': 1280.0, 'forest-4': 1280.0}   # D261; every other map: one screen
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
     'Deadfall', 'RollingTrunk', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
@@ -2404,13 +2404,80 @@ def _reach_rect(o, groups):
     return tuple(trunk_sweep(o, groups.get('Collisions', []), groups.get('Rooms', []))) if kind(o) == 'RollingTrunk' else _rect(o)
 
 
+DEN_STEP_UP, DEN_GAP, DEN_DRIFT = 64.0, 48.0, 64.0   # #995: what a jump may ask of a hero in a den (the hero rises 74 px and clears 114), the sideways drift of his fall
+
+
+def den_surfaces(solids, platforms):
+    """[(top y, left x, right x)] of every stretch of a den's floor, ledge and platform tops a hero can stand on: the top of a block less what another block that
+    reaches into his height or covers it blocks. A one-way platform blocks nothing."""
+    found = []
+    for r in solids + platforms:
+        x0, top, x1 = r[0], r[1], r[0] + r[2]
+        free = [[x0, x1]]
+        for b in solids:
+            if b is r or not (b[1] < top and b[1] + b[3] > top - HERO_BODY[3]) and not (b[1] <= top < b[1] + b[3]):
+                continue
+            free = [piece for a in free for piece in (([a[0], min(a[1], b[0])], [max(a[0], b[0] + b[2]), a[1]]) if b[0] < a[1] and b[0] + b[2] > a[0] else (a,))]
+        found += [(top, a, c) for a, c in free if c - a >= HERO_BODY[2]]
+    merged = []
+    for top, a, c in sorted(set(found)):
+        if merged and merged[-1][0] == top and a <= merged[-1][2]:
+            merged[-1] = (top, merged[-1][1], max(c, merged[-1][2]))
+        else:
+            merged.append((top, a, c))
+    return merged
+
+
+def den_landing_problems(groups, exit_):
+    """#995: in a den no place the falling hero can land on is a pocket: from every stretch of floor, ledge or platform under or beside its shaft (the opening in the
+    ceiling blocks, and DEN_DRIFT px each side of it for the way he falls) a chain of jumps (each at most DEN_STEP_UP px up across at most DEN_GAP px of gap, any drop)
+    reaches the stretch the den's RoomExit stands on. A hero who comes to rest on the wrong side of a ledge too high to climb is held there until he dies (a playtest of
+    2026-12-18, forest-teeth-den). `DenLandingReachTest` plays the same on the real maps."""
+    collisions = groups.get('Collisions', [])
+    solids = [_rect(o) for o in collisions if kind(o) not in ('Platform', 'QuickSand')]
+    platforms = [_rect(o) for o in collisions if kind(o) == 'Platform']
+    ceiling = sorted(r for r in solids if r[1] == 0)
+    gaps = [(a[0] + a[2], b[0]) for a, b in zip(ceiling, ceiling[1:]) if b[0] > a[0] + a[2]]
+    if len(gaps) != 1:
+        return []   # the layout check reads the shaft; there is nothing to land through here
+    left, right = gaps[0][0] - DEN_DRIFT, gaps[0][1] + DEN_DRIFT
+    surfaces = den_surfaces(solids, platforms)
+    ex, ey, ew, eh = _rect(exit_)
+    goal = [i for i, (top, a, c) in enumerate(surfaces) if abs(top - (ey + eh)) < FLOOR_COVER_TOLERANCE and a < ex + ew and c > ex]
+    if not goal:
+        return ["its RoomExit stands on no floor or platform a hero can stand on"]
+
+    def moves(i, j):
+        (ta, a0, a1), (tb, b0, b1) = surfaces[i], surfaces[j]
+        gap = max(b0 - a1, a0 - b1, 0.0)
+        if gap > DEN_GAP or ta - tb > DEN_STEP_UP:
+            return False
+        low = min(ta, tb) - DEN_STEP_UP - HERO_BODY[3]
+        span = (min(a1, b1), max(a0, b0)) if gap else None
+        return not (span and any(r[0] < span[1] and r[0] + r[2] > span[0] and r[1] < min(ta, tb) and r[1] + r[3] > low and r[1] < min(ta, tb) - DEN_STEP_UP for r in solids))
+
+    errors = []
+    for i in (i for i, (top, a, c) in enumerate(surfaces) if a < right and c > left):
+        seen, queue = {i}, [i]
+        while queue:
+            k = queue.pop()
+            for j in range(len(surfaces)):
+                if j not in seen and moves(k, j):
+                    seen.add(j)
+                    queue.append(j)
+        if not seen & set(goal):
+            top, a, c = surfaces[i]
+            errors.append(f"a hero who lands on the stretch x {a:g}-{c:g} at y {top:g} cannot get out of it by jumps of {DEN_STEP_UP:g} px or less (a pocket: lower its walls or join it to the ledge)")
+    return errors
+
+
 def check_decoys(maps, width=SIDE_ROOM_WIDTH):
     """Every SideRoom has a RoomStart, a RoomExit, one DecoyPortal, one DecoyStart and one ReturnPortal of its name; the decoy and its start lie in one long room.
     `maps` is the layers of every room's and every cave's map of the level: the decoy lies in one and the rest in another."""
     map_of = {id(m): groups for groups in maps for m in groups.get('Rooms', [])}
     markers = [m for groups in maps for m in groups.get('Rooms', [])]
     sides = [m for m in markers if kind(m) == 'SideRoom']
-    decoy_markers = [m for m in markers if kind(m) in ('DecoyPortal', 'DecoyStart', 'ReturnPortal')]
+    decoy_markers = [m for m in markers if kind(m) in ('DecoyPortal', 'DecoyStart', 'ReturnPortal', 'DenPit', 'DenReturn')]
     if not sides and not decoy_markers:
         return []
     names = [m.get('name') for m in markers if kind(m) in ('Room', 'SideRoom')]
@@ -2427,10 +2494,15 @@ def check_decoys(maps, width=SIDE_ROOM_WIDTH):
             errors.append(f"{where}: needs a name no other room has")
             continue
         sx, sy, sw, sh = _rect(side)
-        mine = {k: [m for m in markers if kind(m) == k and m.get('name') == name] for k in ('RoomStart', 'RoomExit', 'DecoyPortal', 'DecoyStart', 'ReturnPortal')}
+        mine = {k: [m for m in markers if kind(m) == k and m.get('name') == name] for k in ('RoomStart', 'RoomExit', 'DecoyPortal', 'DecoyStart', 'ReturnPortal', 'DenPit', 'DenReturn')}
+        den = bool(mine['DenPit'] or mine['DenReturn'])   # #995: a den's pit and its return point take the place of a decoy portal and its start
+        if den:
+            mine['DecoyPortal'], mine['DecoyStart'] = mine.pop('DenPit'), mine.pop('DenReturn')
+        else:
+            del mine['DenPit'], mine['DenReturn']
         for k, found in mine.items():
             if len(found) != 1:
-                errors.append(f"{where}: expects exactly one {k} of its name, found {len(found)}")
+                errors.append(f"{where}: expects exactly one {'DenPit' if den and k == 'DecoyPortal' else 'DenReturn' if den and k == 'DecoyStart' else k} of its name, found {len(found)}")
         if any(len(found) != 1 for found in mine.values()):
             continue
         if sw > width:
@@ -2470,7 +2542,17 @@ def check_decoys(maps, width=SIDE_ROOM_WIDTH):
             errors.append(f"{where}: its DecoyStart lies outside the long room '{holder[0]}' of its decoy")
             continue
         body = hero_body_at(px, py)
-        if _gap(body, _rect(decoy)) < DECOY_START_CLEAR:
+        if den:
+            if dw != DEN_PIT_WIDTH or dy + dh != holder[1][1] + holder[1][3]:
+                errors.append(f"{where}: its DenPit must be {DEN_PIT_WIDTH:g} px wide and run down to the room's lower edge")
+            if body[0] < dx + dw:
+                errors.append(f"{where}: its DenReturn must lie on the far side of its pit, the hero's body clear of it")
+            landing = hero_body_at(_num(start, 'x'), _num(start, 'y'))
+            errors += [f"{where}: {problem}" for problem in den_landing_problems(map_of[id(side)], exit_)]
+            for o in map_of[id(start)].get('SpawnPoints', []):
+                if kind(o) in LETHAL_KINDS and _gap(landing, _reach_rect(o, map_of[id(start)])) < DECOY_LETHAL_CLEAR:
+                    errors.append(f"{where}: {kind(o)} {describe(o)} lies within {DECOY_LETHAL_CLEAR:g} px of the landing (its RoomStart)")
+        elif _gap(body, _rect(decoy)) < DECOY_START_CLEAR:
             errors.append(f"{where}: the hero at its DecoyStart stands {_gap(body, _rect(decoy)):g} px from the decoy, less than {DECOY_START_CLEAR:g}: it would send him back at once")
         for o in outside.get('SpawnPoints', []):
             if kind(o) in LETHAL_KINDS and _gap(body, _reach_rect(o, outside)) < DECOY_LETHAL_CLEAR:
@@ -2510,8 +2592,8 @@ def check_standing_places(groups):
     floors = [o for o in mine('Collisions') if kind(o) != 'QuickSand']
     solids = [o for o in floors if kind(o) != 'Platform'] + [o for o in mine('SpawnPoints') if kind(o) == 'Actionable' and prop(o, 'type') == 'Wall']
     doors = [o for o in here if kind(o) in ('RoomExit', 'ReturnPortal')]
-    for start in (o for o in here if kind(o) in ('RoomStart', 'DecoyStart')):
-        problem = standing_problem(hero_body_at(_num(start, 'x'), _num(start, 'y')), room, solids, floors, doors + [o for o in here if kind(o) == 'DecoyPortal'])
+    for start in (o for o in here if kind(o) in ('RoomStart', 'DecoyStart', 'DenReturn')):
+        problem = standing_problem(hero_body_at(_num(start, 'x'), _num(start, 'y')), room, solids, floors, doors + [o for o in here if kind(o) in ('DecoyPortal', 'DenPit')])
         if problem:
             errors.append(f"{where}: the hero at {kind(start)} {describe(start)} (x {_num(start, 'x'):g}, y {_num(start, 'y'):g}) {problem} (#1010)")
     for door in doors:

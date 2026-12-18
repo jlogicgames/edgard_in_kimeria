@@ -39,8 +39,8 @@ class ForestMidgesTest extends Forest4RouteHero {
         Predicate<Level> clear = l -> { if (!sweepWatch) return true; for (float t = .6f; t <= 1.0f; t += .05f) if (sweep.in(t, MosquitoSwarm.SPEED, B + 820, B + 836) > B + 838) return false; return true; };
         LegHold jawsAt = find(start, LegHold.class);
         Hero route = script(walkTo(B + 92), hop(B + 92, B + 182), walkTo(B + 262), loops ? hop(B + 262, B + 352, low) : walkTo(B + 330), hop(B + 356, B + 446), loops ? hop(B + 448, B + 538) : walkTo(B + 538),
-            killSnail(snail, B + 770), sweepJump ? hop(B + 806, B + 896, clear) : walkTo(B + 896), walkTo(B + 940), loops ? hop(B + 940, B + 1030) : walkTo(B + 1030), walkTo(B + 1084), hop(B + 1084, B + 1170),
-            walkTo(B + 1204), waitFor(l -> !jaws || jawsAt.phase() == LegHold.Phase.SHUT), walkTo(B + 1285));
+            killSnail(snail, B + 770), sweepJump ? hop(B + 806, B + 896, clear) : walkTo(B + 896), walkTo(B + 940), loops ? hop(B + 940, B + 1030) : walkTo(B + 1030), walkTo(B + 1048), hop(B + 1048, B + 1138),
+            walkTo(B + 1238), waitFor(l -> !jaws || jawsAt.phase() == LegHold.Phase.SHUT), walkTo(B + 1285));
         return (l, me) -> { sink.see(sinking.position.y); sweep.see(sweeping.position.x); route.act(l, me); };
     }
 

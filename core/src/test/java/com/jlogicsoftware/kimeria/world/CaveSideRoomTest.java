@@ -46,7 +46,7 @@ class CaveSideRoomTest {
                 if (layout.isSide(i)) sides++;
             }
         }
-        assertEquals(17, sides, "the guard, hive and tree caves, the copse den, the fork den, the tumble cave, the ruts cave, the thicket cave, the weir den, the burrow cave, the verge den and the six of forest-4 (noose, roots, logs, combs, scar, pale)");
+        assertEquals(19, sides, "the guard, hive and tree caves, the copse den, the fork den, the tumble cave, the ruts cave, the thicket cave, the weir den, the burrow cave, the verge den, the two wolf dens (teeth in forest-3, midges in forest-4, #995) and the six of forest-4 (noose, roots, logs, combs, scar, pale)");
     }
 
     @Test void onlyASideRoomMayBeACave() {

@@ -91,7 +91,6 @@ public final class RoomMap {
 
     /** {@code box} lies inside the room, edges included, unlike {@code Rectangle.contains(Rectangle)}. */
     boolean holds(Rectangle box) {
-        Rectangle b = room.bounds();
-        return box.x >= b.x && box.y >= b.y && box.x + box.width <= b.x + b.width && box.y + box.height <= b.y + b.height;
+        return RoomLayout.within(room.bounds(), box);
     }
 }

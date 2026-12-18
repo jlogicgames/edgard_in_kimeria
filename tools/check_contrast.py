@@ -2316,6 +2316,8 @@ FLOOR_LAYER = 'floor-decor'   # D177: the mushrooms and sticks on the floors, a 
 FLOOR_TSX = 'parallax/forest-floor.tsx'
 FLOOR_SHEET = 'assets/images/parallax/forest-floor.png'
 FLOOR_PREFIX = 'Floor:'
+# The tilesets a floor-decor layer takes its pieces from: the forest's floor, and the wolf dens' burrow, whose floor is bones (#995): (tsx, sheet, tileset key)
+FLOOR_SETS = ((FLOOR_TSX, FLOOR_SHEET, 'forest/floor'), ('parallax/forest-den.tsx', 'assets/images/parallax/forest-den.png', 'forest/den'))
 
 
 def floor_placements(root):
@@ -2323,21 +2325,24 @@ def floor_placements(root):
     layer = next((e for e in root.findall('layer') if e.get('name') == FLOOR_LAYER), None)
     if layer is None:
         return set()
-    tileset = next((e for e in root.findall('tileset') if Path(e.get('source', '')).name == Path(FLOOR_TSX).name), None)   # a room map names it `../parallax/...`
-    if tileset is None:
-        if any(int(v) for v in layer.find('data').text.replace('\n', '').split(',') if v.strip()):
+    gids = [int(v) for v in layer.find('data').text.replace('\n', '').split(',') if v.strip()]
+    named = {Path(e.get('source', '')).name: e for e in root.findall('tileset')}   # a room map names it `../parallax/...`
+    sets = [(named[Path(tsx).name], key) for tsx, _, key in FLOOR_SETS if Path(tsx).name in named]
+    if not sets:
+        if any(gids):
             raise ValueError(f'the map has a {FLOOR_LAYER} layer with tiles but no tileset {FLOOR_TSX}: its pieces cannot be placed')
         return set()
-    spots, _ = sprites.layout('forest/floor')
-    first, columns, width = int(tileset.get('firstgid')), sprites.SHEET_COLUMNS, int(layer.get('width'))
-    cells = {row * columns + column: (piece, column - left, row - top) for piece, (left, top, wide, high) in spots.items()
-             for column in range(left, left + wide) for row in range(top, top + high)}
-    gids = [int(v) for v in layer.find('data').text.replace('\n', '').split(',') if v.strip()]
+    columns, width = sprites.SHEET_COLUMNS, int(layer.get('width'))
     placed = set()
-    for index, gid in enumerate(gids):
-        if gid:
-            piece, dx, dy = cells[gid - first]
-            placed.add((piece, (index % width - dx) * TILE, (index // width - dy) * TILE))
+    for tileset, key in sets:
+        spots, count = sprites.layout(key)
+        first = int(tileset.get('firstgid'))
+        cells = {row * columns + column: (piece, column - left, row - top) for piece, (left, top, wide, high) in spots.items()
+                 for column in range(left, left + wide) for row in range(top, top + high)}
+        for index, gid in enumerate(gids):
+            if gid and first <= gid < first + count:
+                piece, dx, dy = cells[gid - first]
+                placed.add((piece, (index % width - dx) * TILE, (index // width - dy) * TILE))
     return placed
 
 
@@ -2367,9 +2372,11 @@ def floor_out_of_tier(name, root):
 
 
 def floor_images():
-    sheet = Image.open(ROOT / FLOOR_SHEET).convert('RGBA')
-    spots, _ = sprites.layout('forest/floor')
-    return {piece: sheet.crop((x * TILE, y * TILE, (x + w) * TILE, (y + h) * TILE)) for piece, (x, y, w, h) in spots.items()}
+    images = {}
+    for _, path, key in FLOOR_SETS:
+        sheet = Image.open(ROOT / path).convert('RGBA')
+        images.update({piece: sheet.crop((x * TILE, y * TILE, (x + w) * TILE, (y + h) * TILE)) for piece, (x, y, w, h) in sprites.layout(key)[0].items()})
+    return images
 
 
 def check_floor(scenes, roots, pmap=None):

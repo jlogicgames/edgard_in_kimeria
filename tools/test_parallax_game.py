@@ -366,6 +366,46 @@ class GameCheckTest(unittest.TestCase):
         canopy.set('y', '330')
         self.assertFalse(pm.check_layer(scene, broken, pieces, silent))
 
+    def test_a_dens_pit_with_its_lips_and_its_return_box_are_protected_places(self):
+        scene = next(s for s in pm.game_scenes() if s.room == 'forest-midges')
+        places = pm.den_places(scene)
+        # Literal numbers of forest-midges' map (DenPit x 1056 y 304 48x64; DenReturn x 1107 y 288): a lip of 16 px and a 48 px box are
+        # pinned here by value, never against the constants under test.
+        self.assertEqual(16, pm.DEN_LIP, 'the lip of a den pit')
+        lipped = next(p for p in places if p[0].startswith('DenPit'))
+        self.assertEqual((1040, 304, 1120, 368), lipped[1:], 'the pit with a lip of 16 px on each side, down to the room edge')
+        box = next(p for p in places if p[0].startswith('DenReturn'))
+        self.assertEqual((1107, 296, 1155, 321), box[1:], 'the return box: 48 px wide, the hero above the waist (40 px figure, 15 px waist)')
+        names = [p[0] for p in pm.protected(scene)]
+        self.assertTrue(any(n.startswith('DenPit') for n in names) and any(n.startswith('DenReturn') for n in names))
+
+    def test_a_foreground_over_a_dens_pit_or_return_spot_fails_the_check(self):
+        scene = next(s for s in pm.game_scenes() if s.room == 'forest-midges')
+        root, _, pieces = pm.tile_images(scene.mock)
+        groups = pm.room_groups(scene, root)
+        group = next(g for g in groups if g.get('name') == 'foreground-forest-midges')
+        others = [g for g in groups if g is not group]
+        self.assertTrue(pm.check_layer(scene, [group] + others, pieces, silent), 'the shipped room clears its den')
+        dens = [r for r in pm.protected(scene) if r[0].startswith('Den')]   # what the real check protects of the den, and nothing else
+        self.assertEqual({'DenPit', 'DenReturn'}, {r[0].split(' ')[0] for r in dens}, 'protected() holds both places of the den')
+        real = pm.protected
+        try:
+            for key in ('DenPit', 'DenReturn'):
+                pm.protected = lambda scene, unique=False, key=key: [r for r in dens if r[0].startswith(key)]
+                caught = []
+                for reed_x in range(900, 2000, 20):   # the reeds are at factor 1.6: slide them along until one camera puts them over the den
+                    broken = pm.ET.fromstring(pm.ET.tostring(group))
+                    for o in broken.findall('object'):
+                        if o.get('name') in ('rise-reeds', 'rise-reeds-foot'):
+                            o.set('x', str(reed_x - (48 if o.get('name') == 'rise-reeds' else 80)))
+                            o.set('y', '300' if o.get('name') == 'rise-reeds' else '330')
+                    messages = []
+                    if not pm.check_layer(scene, [broken] + others, pieces, lambda *a: messages.append(' '.join(map(str, a)))):
+                        caught += [m for m in messages if ' covers ' in m]
+                self.assertTrue(caught and all(key in m for m in caught), f'a reed over the {key} rectangle is caught by it alone: {caught[:3]}')
+        finally:
+            pm.protected = real
+
     @staticmethod
     def scene_groups(room):
         scene = next(s for s in pm.game_scenes() if s.room == room)

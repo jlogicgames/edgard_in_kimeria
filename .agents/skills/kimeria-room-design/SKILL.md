@@ -75,5 +75,6 @@ Work from the repository root. The substance is in the docs; this skill is the o
   `ROOM_DIFFICULTY=1000 ./gradlew :core:test --tests '*RoomDifficultyTest'`; see `docs/DEVELOPMENT.md`, "How hard a room is, and how long the author takes".
 - Run `./gradlew :core:test --tests '*RoomCardsTest' --tests '*RoomRulesTest'`, then the full `:core:test`, then the room's sweeps (the every-start and wrong-answer tests are `@Sweep`, nightly and not in `:core:test`, D285): `./gradlew :core:sweepTest --tests '*<RoomClass>'`. Fix the card or the room; never
   loosen the gate (AGENTS.md: gate exemptions must be argued).
+- A wolf den (D306) is a cave with its own rules: entered by falling through a `DenPit`, hell by D277 (about 1 escape in 10), a page and no coins, the return portal after its own `returnAfterDeaths`, a burrow look; follow [WOLF_DENS.md](../../../docs/WOLF_DENS.md) and measure the escape as `ForestTeethDenTest` does.
 - For an audit, fill the card's `Status` with the verdict (keep, change, merge, cut) and the reason; a change becomes a
   proposed issue, one per level.

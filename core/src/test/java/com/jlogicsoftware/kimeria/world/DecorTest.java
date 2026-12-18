@@ -779,10 +779,7 @@ class DecorTest {
             // A side room (a decoy's den, D205) is a room too: the same crown rules hold in it (D162).
             for (int decoy = 0; decoy < last.roomLayout.decoys.size(); decoy++) {
                 Level level = harness.roomOf(map, last.roomLayout.decoys.get(decoy).longRoom());
-                Rectangle door = level.roomLayout.decoys.get(decoy).rect();
-                level.player.position.set(door.x + door.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, door.y + door.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
-                level.beginLeaving();
-                level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+                RoomTraces.enterSide(level, harness, level.roomLayout.decoys.get(decoy));   // a den by its pit (#995)
                 assertTrue(level.inSideRoom(), map + ": the decoy leads into a side room");
                 found += crownsChecked(map, level, images);
             }

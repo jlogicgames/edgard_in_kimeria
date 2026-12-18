@@ -34,6 +34,12 @@ public final class GroundPicture {
     private static final int[][] CAPS = {{22, 25}, {26, 28}};
     /** From and to (both in it) of a cave's lip of bare stone, as gids. */
     private static final int[][] LIPS = {{39, 39}, {52, 52}};
+    /**
+     * From and to (both in it) of a wolf den's lip of packed earth, as gids (#995, D209, D296): a den is a burrow, not a stone cave, and wears its own two lip tiles
+     * (the sheet's eighth row, {@code den-lip-a}, {@code den-lip-b}). It carries what the stone lip carries, a lit edge on every open top, and no grass for there is no sky.
+     * Only a cave whose play layer is drawn with the burrow's tiles (gids 141 to 158, laid by the installer for the two dens alone and kept out of every other map by {@code tools/test_cave_rooms.py}) takes it; every other cave still needs the stone lip.
+     */
+    private static final int[][] DEN_LIPS = {{141, 142}};
     private static final int TILE = 16, OPAQUE = 128;
     /** The layers of a room's play tiles are named so; one with an {@code offsetx} lies beside the Background's columns, for solids whose sides do (D297). */
     private static final String PLAY = "play-";
@@ -60,11 +66,17 @@ public final class GroundPicture {
     public GroundPicture(RoomMap room) {
         map = room.map;
         cave = room.room.cave();
-        caps = cave ? LIPS : CAPS;
+        caps = !cave ? CAPS : burrow(map) ? DEN_LIPS : LIPS;
         bounds = room.room.bounds();
         aside = map.sceneryLayers.stream().filter(l -> l.name.startsWith(PLAY) && l.offsetX != 0).toList();
         carriers = room.layer("Collisions");
         for (TiledObject o : room.layer("Collisions")) if (solid(o)) solids.add(o);
+    }
+
+    /** Is the play layer drawn with the burrow tiles of a wolf den, {@link #DEN_LIPS} among them? */
+    private static boolean burrow(TiledMapData map) {
+        for (int[] row : map.backgroundGrid) for (int gid : row) if (in(DEN_LIPS, gid)) return true;
+        return false;
     }
 
     /** A block the tiles draw; a {@code Platform} and the {@code QuickSand} are drawn by their own classes, at their own y. */

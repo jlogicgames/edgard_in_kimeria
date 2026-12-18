@@ -2096,6 +2096,36 @@ class DecoyLinksTest(unittest.TestCase):
         self.assertTrue(any("already holds the decoy" in e for e in errors), errors)
 
 
+class DenLandingTest(unittest.TestCase):
+    """#995: no place a falling hero can land on in a den is a pocket he cannot climb out of (the forest-teeth-den playtest of 2026-12-18)."""
+
+    @staticmethod
+    def groups(ledge_x, ledge_w=128):
+        def block(x, y, w, h, name='', type_=''):
+            return ET.fromstring(f'<object name="{name}" type="{type_}" x="{x}" y="{y}" width="{w}" height="{h}"/>')
+        collisions = [block(0, 0, 80, 48, 'cave-ceiling'), block(128, 0, 1152, 48, 'cave-ceiling'), block(0, 48, 16, 256, 'Wall', 'Wall'),
+                      block(1264, 48, 16, 256, 'Wall', 'Wall'), block(0, 304, 1280, 64), block(ledge_x, 208, ledge_w, 96)]
+        group = ET.Element('objectgroup', {'name': 'Collisions'})
+        group.extend(collisions)
+        return {'Collisions': list(group)}
+
+    EXIT = ET.fromstring('<object type="RoomExit" x="1224" y="256" width="16" height="48"/>')
+
+    def test_a_ledge_beside_a_pocket_96_px_deep_is_refused(self):
+        errors = links.den_landing_problems(self.groups(48), self.EXIT)
+        self.assertEqual(1, len(errors), errors)
+        self.assertIn('x 16-48 at y 304', errors[0])
+
+    def test_a_ledge_that_reaches_the_wall_leaves_no_pocket(self):
+        self.assertEqual([], links.den_landing_problems(self.groups(16, 160), self.EXIT))
+
+    def test_a_step_of_64_px_or_less_leads_out_of_the_pocket(self):
+        groups = self.groups(48)
+        groups['Collisions'].append(ET.fromstring('<object x="16" y="256" width="32" height="48"/>'))
+        # the pocket's own floor is now a step 48 px up, then the ledge 48 px more: each within a jump
+        self.assertEqual([], links.den_landing_problems(groups, self.EXIT))
+
+
 class StandingPlacesTest(unittest.TestCase):
     """#1010: where the game puts the hero he stands in the room, in no solid and no door, on a floor; in a door he can stand. Mirrors StandingPlacesTest.java."""
     BLOCKS = ('<object id="1" type="Wall" x="0" y="0" width="16" height="304"/><object id="2" type="Wall" x="912" y="0" width="16" height="304"/>'

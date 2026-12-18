@@ -14,9 +14,11 @@ of any flier's route there, sloping away from such a spot at SLOPE px per px. Th
 hero walks in front of them.
 """
 import xml.etree.ElementTree as ET
+from typing import NamedTuple
 
 TILE = 16
 PROPERTY = 'cave'          # the SideRoom property, and the property of the five layers
+BURROW_PROPERTY = 'burrow'   # the SideRoom property of a wolf den (#995): its cave is an earthen burrow, not stone (docs/ART_DIRECTION.md, "Den burrows")
 ROWS_ABOVE = 1             # layer rows over the room's top: the camera's top moves 0 to 8 px, plus the shake
 BLEED = 1                  # back-wall columns past each side of the room: the shake
 BODY = 28                  # the hero's body (D166)
@@ -55,6 +57,35 @@ SCATTER_APART = 4                      # tiles within which the same small piece
 HORNS = {'horn-s': (1, 1), 'horn-m': (1, 2), 'horn-l': (2, 3)}   # tiles
 SMALLER = {'horn-l': 'horn-m', 'horn-m': 'horn-s', 'horn-s': None}
 MOUNDS = {'mound-s': (1, 2), 'mound-m': (2, 4), 'mound-l': (3, 5)}
+
+
+class Look(NamedTuple):
+    """The pieces a cave is drawn with: the tileset (art/parallax/forest/<name>.grid) and its tables of what each piece is in tiles, which pool the
+    placed ones are drawn from. The two looks share the placing rules below; only what is stamped differs."""
+    tileset: str
+    faces: dict      # the wall's features, piece -> (wide, high)
+    stones: tuple    # the medium lumps strewn over the wall (a flier's lane is kept clear of them)
+    cracks: tuple    # the medium cracks, roots or seams strewn between them
+    far: dict        # the silhouettes of the far plane
+    veins: tuple     # the small cracks, (piece, rows), one column wide
+    pebbles: tuple   # the small stones
+    horns: dict      # what hangs from the roof, piece -> (wide, high)
+    smaller: dict    # the piece that takes the place of one that does not fit
+    mounds: dict     # what stands on the floor in the back plane
+    grains: int      # the pieces of the fine grain
+
+
+STONE = Look('forest/cave', FACES, STONES, CRACKS, FAR, VEINS, PEBBLES, HORNS, SMALLER, MOUNDS, GRAINS)
+# The burrow of a wolf den (#995, art/parallax/forest/den.grid): packed earth with roots in it, claw scratches near the floor and gnawed bones heaped in
+# the corners. The same slots as the stone cave (a wall, a roof with things hanging from it, a far plane, mounds on the floor) under their own names.
+BURROW = Look('forest/den',
+              {'clod-a': (2, 2), 'clod-b': (3, 2), 'clod-c': (2, 1), 'clod-d': (2, 2), 'rootrun-a': (2, 3), 'rootrun-b': (2, 2), 'rootrun-c': (3, 1),
+               'rootrun-d': (1, 2), 'lump-l': (4, 3), 'claws-a': (2, 2), 'claws-b': (3, 2)},
+              ('clod-a', 'clod-b', 'clod-c', 'clod-d'), ('rootrun-a', 'rootrun-b', 'rootrun-c', 'rootrun-d'),
+              {'rootfall-a': (2, 9), 'rootfall-b': (1, 6), 'rootfall-c': (2, 5), 'rootfall-d': (1, 4)},
+              (('rootlet-a', 1), ('rootlet-b', 1), ('rootlet-c', 2)), tuple((f'grit-{k}', 1) for k in 'abc'),
+              {'root-s': (1, 1), 'root-m': (1, 2), 'root-l': (2, 3)}, {'root-l': 'root-m', 'root-m': 'root-s', 'root-s': None},
+              {'heap-s': (1, 1), 'heap-m': (2, 2), 'heap-l': (3, 2)}, 6)
 # What is typed for each cave room, in room tile columns: the roof's thickness in tiles per column (before the rule cuts it), the
 # horns under it, the mounds on the floor, the depth in px at which the left and right buttress end, and the large and medium
 # features on the wall (piece, column, row): the two rooms arrange them differently.
@@ -155,6 +186,43 @@ ROOMS = {
         'face': (('rock-m4', 30, 10), ('rock-m2', 47, 10), ('rock-m2', 15, 8), ('rock-l2', 42, 9), ('rock-m3', 19, 6), ('seam-a', 11, 12), ('rock-l1', 52, 9), ('rock-m2', 74, 11), ('rock-l2', 65, 9), ('rock-l2', 29, 7), ('fissure-a', 21, 7), ('fissure-a', 1, 8), ('rock-m4', 40, 6), ('rock-l1', 25, 10), ('rock-l2', 3, 6), ('rock-m3', 51, 6), ('seam-a', 40, 12), ('crack-l', 37, 6), ('fissure-b', 10, 7), ('rock-m1', 72, 6), ('seam-c', 21, 12), ('seam-b', 48, 7), ('rock-m4', 75, 8), ('seam-c', 34, 12), ('rock-m1', 23, 9), ('rock-m3', 58, 13), ('rock-l1', 61, 8), ('fissure-b', 56, 6), ('rock-m2', 64, 6), ('seam-a', 44, 6), ('crack-l', 70, 8), ('rock-m1', 58, 7), ('rock-m1', 3, 12), ('rock-l1', 6, 9), ('fissure-b', 34, 6), ('seam-c', 17, 7), ('seam-b', 57, 11), ('rock-m4', 19, 8), ('seam-b', 13, 10), ('rock-m3', 38, 12)),
         'far': (('column', 7, 0), ('column', 19, 0), ('column', 53, 0), ('column', 58, 0), ('drop-a', 48, 3), ('drop-long', 3, 3), ('drop-b', 6, 3), ('drop-long', 16, 3), ('drop-b', 35, 3), ('drop-a', 37, 3), ('drop-b', 40, 3), ('drop-long', 30, 3), ('drop-a', 14, 3), ('spire-b', 14, 15), ('spire-c', 32, 15), ('spire-a', 37, 13), ('spire-b', 75, 15), ('spire-c', 25, 15), ('spire-b', 22, 15), ('spire-b', 29, 15), ('spire-a', 65, 13), ('spire-a', 39, 13), ('spire-c', 1, 15)),
     },
+    # The two wolf dens are burrows (#995, the `burrow` property of their SideRoom, docs/ART_DIRECTION.md "Den burrows"): the same slots, the pieces of
+    # art/parallax/forest/den.grid. The roof is the solid ceiling and, where the reach rule leaves room under it, a few roots hanging from it; the
+    # rest of the roots hang in the far plane and run through the wall. Each den arranges its own: no piece stands in both.
+    'forest-teeth-den': {
+        'roof': (0,) * 80,
+        'horns': ((1, 'root-m'), (3, 'root-m'), (4, 'root-m'), (8, 'root-m'), (10, 'root-m'), (12, 'root-m'), (14, 'root-m'), (16, 'root-s'), (22, 'root-s'), (24, 'root-s'),
+                  (25, 'root-m'), (26, 'root-s'), (36, 'root-s'), (42, 'root-s'), (44, 'root-s'), (46, 'root-s'), (67, 'root-s'), (68, 'root-s')),
+        'mounds': (('heap-m', 1), ('heap-s', 13), ('heap-l', 36), ('heap-s', 52), ('heap-l', 60), ('heap-m', 73), ('heap-l', 76)),   # none over the landing ledge (x 48-176)
+        'sides': (150, 150),
+        'shaft': (5, 8),   # the den's open shaft, x 80-128 (#995): roots frame it
+        'face': (('rootrun-a', 5, 0), ('rootrun-d', 7, 0), ('claws-b', 13, 15), ('claws-a', 19, 15), ('claws-b', 27, 14), ('claws-a', 34, 15), ('claws-b', 41, 15),
+                 ('claws-a', 50, 14), ('claws-b', 57, 15), ('claws-a', 64, 15), ('claws-b', 71, 14), ('claws-a', 76, 15), ('lump-l', 17, 8), ('lump-l', 47, 7),
+                 ('lump-l', 66, 8), ('clod-a', 24, 11), ('clod-b', 31, 6), ('clod-c', 40, 11), ('clod-d', 55, 10), ('clod-a', 61, 6), ('clod-b', 73, 7),
+                 ('clod-d', 12, 6), ('clod-c', 21, 6), ('rootrun-d', 11, 3), ('rootrun-d', 15, 3), ('rootrun-d', 20, 3), ('rootrun-d', 26, 3), ('rootrun-d', 30, 3),
+                 ('rootrun-a', 28, 3), ('rootrun-a', 45, 3), ('rootrun-a', 62, 3), ('rootrun-a', 70, 3), ('rootrun-b', 34, 9), ('rootrun-b', 52, 5),
+                 ('rootrun-c', 22, 15), ('rootrun-c', 59, 12), ('rootrun-d', 38, 3), ('rootrun-d', 54, 3), ('rootrun-d', 66, 3)),
+        'far': (('rootfall-b', 3, 3), ('rootfall-a', 10, 3), ('rootfall-b', 14, 3), ('rootfall-c', 17, 3), ('rootfall-d', 21, 3), ('rootfall-a', 24, 3), ('rootfall-b', 28, 3),
+                ('rootfall-d', 31, 3), ('rootfall-c', 34, 3), ('rootfall-a', 38, 3), ('rootfall-b', 42, 3), ('rootfall-d', 45, 3), ('rootfall-a', 49, 3), ('rootfall-c', 53, 3),
+                ('rootfall-b', 57, 3), ('rootfall-d', 60, 3), ('rootfall-a', 63, 3), ('rootfall-b', 67, 3), ('rootfall-c', 70, 3), ('rootfall-d', 74, 3), ('rootfall-a', 76, 3)),
+    },
+    'forest-midges-den': {
+        'roof': (1,) * 4 + (0,) * 64 + (1,) * 12,
+        'horns': ((1, 'root-l'), (3, 'root-m'), (50, 'root-s'), (51, 'root-s'), (52, 'root-m'), (53, 'root-s'), (54, 'root-s'), (55, 'root-s'), (65, 'root-s'), (66, 'root-m'), (67, 'root-m'),
+                  (68, 'root-l'), (70, 'root-m'), (71, 'root-l'), (73, 'root-m'), (74, 'root-l'), (76, 'root-m'), (77, 'root-l')),
+        'mounds': (('heap-s', 12), ('heap-l', 18), ('heap-m', 31), ('heap-l', 44), ('heap-s', 57), ('heap-m', 62), ('heap-l', 70), ('heap-m', 76)),   # none over the landing ledge (x 0-176)
+        'sides': (150, 150),
+        'shaft': (4, 8),   # the den's open shaft, x 64-128 (#995): roots frame it
+        'face': (('rootrun-b', 4, 0), ('rootrun-a', 6, 0), ('claws-a', 14, 15), ('claws-b', 22, 15), ('claws-a', 30, 14), ('claws-b', 38, 15), ('claws-a', 46, 15),
+                 ('claws-b', 54, 14), ('claws-a', 61, 15), ('claws-b', 69, 15), ('claws-a', 77, 15), ('lump-l', 12, 7), ('lump-l', 41, 9), ('lump-l', 58, 7),
+                 ('lump-l', 72, 10), ('clod-b', 18, 8), ('clod-a', 26, 12), ('clod-d', 34, 7), ('clod-c', 47, 12), ('clod-a', 52, 9), ('clod-d', 65, 11),
+                 ('clod-b', 74, 7), ('rootrun-d', 13, 3), ('rootrun-a', 19, 3), ('rootrun-d', 24, 3), ('rootrun-a', 32, 3), ('rootrun-d', 37, 3), ('rootrun-a', 44, 3),
+                 ('rootrun-d', 49, 3), ('rootrun-a', 56, 3), ('rootrun-d', 63, 3), ('rootrun-b', 29, 10), ('rootrun-b', 60, 12), ('rootrun-c', 9, 13),
+                 ('rootrun-c', 36, 13), ('rootrun-c', 67, 14), ('rootrun-d', 68, 3)),
+        'far': (('rootfall-d', 9, 3), ('rootfall-a', 12, 3), ('rootfall-c', 16, 3), ('rootfall-b', 20, 3), ('rootfall-d', 23, 3), ('rootfall-a', 27, 3), ('rootfall-b', 30, 3),
+                ('rootfall-c', 33, 3), ('rootfall-d', 37, 3), ('rootfall-a', 40, 3), ('rootfall-b', 43, 3), ('rootfall-c', 47, 3), ('rootfall-b', 51, 3), ('rootfall-a', 54, 3),
+                ('rootfall-d', 58, 3), ('rootfall-c', 61, 3), ('rootfall-a', 65, 3), ('rootfall-b', 69, 3), ('rootfall-d', 72, 3), ('rootfall-c', 75, 3)),
+    },
     'forest-noose-den': {
         'roof': (3, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2),
         'horns': ((4, 'horn-s'), (10, 'horn-m'), (14, 'horn-m'), (18, 'horn-l'), (24, 'horn-m'), (31, 'horn-s'), (37, 'horn-l'), (41, 'horn-m'), (45, 'horn-m'), (49, 'horn-m'), (53, 'horn-m'), (58, 'horn-s'), (64, 'horn-s'), (70, 'horn-s'), (74, 'horn-m')),
@@ -235,6 +303,25 @@ def columns(text):
     return frozenset(c for _, x, _, width, _ in caves(text) for c in range(x // TILE, (x + width) // TILE))
 
 
+def burrows(text):
+    """The names of the cave rooms whose `SideRoom` carries `burrow`: the wolf dens (#995), drawn as an earthen burrow."""
+    return frozenset(obj.get('name') for obj in ET.fromstring(text).iter('object')
+                     if obj.get('type') == 'SideRoom' and _props(obj).get(BURROW_PROPERTY) == 'true' and _props(obj).get(PROPERTY) == 'true')
+
+
+def burrow_columns(text):
+    """The play-layer columns of every burrow room (a subset of `columns`)."""
+    return frozenset(c for name, x, _, width, _ in caves(text) if name in burrows(text) for c in range(x // TILE, (x + width) // TILE))
+
+
+def look_of(text):
+    """The `Look` of the caves of a map: one for all of them, since a map holds one room (a stone cave and a burrow never share a map)."""
+    rooms, dens = caves(text), burrows(text)
+    if dens and len(dens) != len(rooms):
+        raise ValueError('a map cannot hold both a stone cave and a burrow: every room is its own map')
+    return BURROW if dens else STONE
+
+
 def ceiling_blocks(text):
     """[(column, columns, rows)] of every solid block named CEILING, in tiles. Each hangs from the top of its map."""
     found = []
@@ -295,7 +382,7 @@ def reach(text, room):
     return [max(low_rock, min(low + SLOPE * max(x0 - px, 0, px - x1) for x0, x1, low in bounds)) for px in range(width)]
 
 
-def _rock_cells(room, limits, hung_from=0):
+def _rock_cells(room, limits, hung_from=0, look=STONE):
     """(cells, horns): the (row, column) room tiles the roof and the buttresses fill, and [(piece, column, row)] of the horns.
     `hung_from` is the depth in px of the solid ceiling: the back roof and the buttresses hang from its underside."""
     name, _, _, width, _ = room
@@ -304,7 +391,8 @@ def _rock_cells(room, limits, hung_from=0):
     low = hung_from // TILE
     roof = [min(cap[c], hung_from + DEEPEST) for c in range(count)]
     depth = [min(low + spec['roof'][c], max(int(roof[c] // TILE), 0)) for c in range(count)]
-    cells = {(r, c) for c in range(count) for r in range(-ROWS_ABOVE, depth[c])}
+    shaft = range(*spec.get('shaft', (0, 0)))   # a den's open shaft (#995): the columns the hero falls through hold no roof, horn or lintel
+    cells = {(r, c) for c in range(count) for r in range(-ROWS_ABOVE, depth[c]) if c not in shaft}
     for left, ends in zip((True, False), spec['sides']):
         for r in range(low, low + ends // TILE + 1):
             middle = (r - low) * TILE + TILE / 2
@@ -319,15 +407,15 @@ def _rock_cells(room, limits, hung_from=0):
     horns, taken = [], set()
     for col, piece in spec['horns']:
         while piece:
-            w, h = HORNS[piece]
+            w, h = look.horns[piece]
             span = range(col, col + w)
             top = depth[col]
-            if col + w <= count and all(depth[c] == top and (top + h) * TILE <= roof[c] for c in span) \
+            if col + w <= count and not any(c in shaft for c in span) and all(depth[c] == top and (top + h) * TILE <= roof[c] for c in span) \
                     and not any((r, c) in cells or (r, c) in taken for c in span for r in range(top, top + h)):
                 horns.append((piece, col, top))
                 taken |= {(r, c) for c in span for r in range(top, top + h)}
                 break
-            piece = SMALLER[piece]
+            piece = look.smaller[piece]
     return cells, horns
 
 
@@ -339,21 +427,21 @@ def _back_wall(layer, first_col, count, room_rows):
             layer.stamp(piece, c, r + ROWS_ABOVE)
 
 
-def grains(count, rows, variant):
+def grains(count, rows, variant, kinds=GRAINS):
     """{(row, column): piece index} of the grain over `count` columns and `rows` rows: by the cell hash, never the piece of the
     cell on its left or above it."""
     found = {}
     for r in range(rows):
         for c in range(count):
-            pick = variant(r, c, GRAINS)
+            pick = variant(r, c, kinds)
             while pick in (found.get((r - 1, c)), found.get((r, c - 1))):
-                pick = (pick + 1) % GRAINS
+                pick = (pick + 1) % kinds
             found[r, c] = pick
     return found
 
 
-def _grain(layer, first_col, count, room_rows, variant):
-    for (r, c), pick in grains(count + 2 * BLEED, room_rows + ROWS_ABOVE, variant).items():
+def _grain(layer, first_col, count, room_rows, variant, kinds=GRAINS):
+    for (r, c), pick in grains(count + 2 * BLEED, room_rows + ROWS_ABOVE, variant, kinds).items():
         layer.stamp(f'grain-{pick:02d}', first_col - BLEED + c, r)
 
 
@@ -363,8 +451,8 @@ def _far(layer, first_col, room):
         layer.stamp(piece, first_col + col, row + ROWS_ABOVE)
 
 
-def _cells(piece, col, row):
-    wide, high = FACES[piece]
+def _cells(piece, col, row, look=STONE):
+    wide, high = look.faces[piece]
     return {(row + j, col + i) for j in range(high) for i in range(wide)}
 
 
@@ -391,22 +479,22 @@ def lanes(text, room):
     return cells
 
 
-def strew(room, count, taken, variant, lane=frozenset()):
+def strew(room, count, taken, variant, lane=frozenset(), look=STONE):
     """[(piece, column, row)] of the medium things of a room `count` columns wide, off the `taken` (row, column) cells: in every
     block the first piece and place that fit, both starting where the cell hash says. No stone over a `lane` cell."""
     seed, placed, used = len(room), [], set(taken)
     for index, top in enumerate(range(STREW_TOP, STREW_BOTTOM, STREW_ROWS)):
         for left in range(1 + index * STREW_COLUMNS // 2 % STREW_COLUMNS, count - 1, STREW_COLUMNS):
-            pool = (STONES, CRACKS)[(left // STREW_COLUMNS + index) % 2]
+            pool = (look.stones, look.cracks)[(left // STREW_COLUMNS + index) % 2]
             start, shift = variant(top + seed, left, len(pool)), variant(left, top + seed, STREW_COLUMNS * STREW_ROWS)
             tries = ((pool[(start + turn) % len(pool)], (shift + step) % (STREW_COLUMNS * STREW_ROWS))
                      for step in range(STREW_COLUMNS * STREW_ROWS) for turn in range(len(pool)))
             for piece, place in tries:
                 col, row = left + place % STREW_COLUMNS, top + place // STREW_COLUMNS
-                wide, high = FACES[piece]
-                cells = _cells(piece, col, row)
+                wide, high = look.faces[piece]
+                cells = _cells(piece, col, row, look)
                 near = any(p == piece and abs(c - col) < STREW_APART[0] and abs(r - row) < STREW_APART[1] for p, c, r in placed)
-                pale = piece in STONES and cells & lane
+                pale = piece in look.stones and cells & lane
                 if col + wide <= count - 1 and row + high <= STREW_BOTTOM and not near and not pale and not cells & used:
                     placed.append((piece, col, row))
                     used |= cells
@@ -414,24 +502,24 @@ def strew(room, count, taken, variant, lane=frozenset()):
     return placed
 
 
-def _face(layer, first_col, room, count, variant, lane):
+def _face(layer, first_col, room, count, variant, lane, look=STONE):
     """The wall's features: the large and medium ones where they are typed for the room, more medium ones strewn around them
     (`strew`), then a small crack or stone in every block between, picked and shifted by the cell hash, never the same piece
     twice within SCATTER_APART tiles."""
     typed_ones = ROOMS[room]['face']
-    taken = set().union(*(_cells(*feature) for feature in typed_ones))
-    medium = strew(room, count, taken, variant, lane)
-    taken = taken.union(*(_cells(*feature) for feature in medium))
-    for piece, col, row in (*typed_ones, *medium, *scatter(room, count, taken, variant)):
+    taken = set().union(*(_cells(*feature, look) for feature in typed_ones))
+    medium = strew(room, count, taken, variant, lane, look)
+    taken = taken.union(*(_cells(*feature, look) for feature in medium))
+    for piece, col, row in (*typed_ones, *medium, *scatter(room, count, taken, variant, look)):
         layer.stamp(piece, first_col + col, row + ROWS_ABOVE)
 
 
-def scatter(room, count, taken, variant):
+def scatter(room, count, taken, variant, look=STONE):
     """[(piece, column, row)] of the small things of a room `count` columns wide, off the `taken` (row, column) cells."""
     seed, placed, used = len(room), [], set(taken)
     for index, top in enumerate(range(SCATTER_TOP, SCATTER_BOTTOM, SCATTER_ROWS)):
         for left in range(1 + index % SCATTER_COLUMNS, count - 1, SCATTER_COLUMNS):
-            pool = (VEINS, PEBBLES)[(left // SCATTER_COLUMNS + index) % 2]
+            pool = (look.veins, look.pebbles)[(left // SCATTER_COLUMNS + index) % 2]
             start = variant(top + seed, left, len(pool))
             for turn in range(len(pool)):
                 piece, high = pool[(start + turn) % len(pool)]
@@ -460,10 +548,10 @@ def floors(text):
             for c in range(room[1] // TILE, (room[1] + room[3]) // TILE)}
 
 
-def _rock(layer, first_col, room, limits, floor, variant, hung_from):
+def _rock(layer, first_col, room, limits, floor, variant, hung_from, look=STONE):
     count, low = room[3] // TILE, hung_from // TILE
-    cells, horns = _rock_cells(room, limits, hung_from)
-    hung = {(row - 1, col + i) for piece, col, row in horns for i in range(HORNS[piece][0])}
+    cells, horns = _rock_cells(room, limits, hung_from, look)
+    hung = {(row - 1, col + i) for piece, col, row in horns for i in range(look.horns[piece][0])}
     for r, c in sorted(cells):
         under = (r + 1, c) not in cells and (r, c) not in hung
         left = c > 0 and (r, c - 1) not in cells
@@ -475,12 +563,12 @@ def _rock(layer, first_col, room, limits, floor, variant, hung_from):
             piece = 'mass-left' if left else 'mass-right' if right else ('mass-a', 'mass-b')[variant(r, c, 2)]
         layer.stamp(piece, first_col + c, r + ROWS_ABOVE)
     for c in range(count):   # over a high ledge the roof thins to a lintel along the top edge, never to nothing
-        if (low, c) not in cells and min(limits[c * TILE:(c + 1) * TILE]) >= hung_from + LINTEL_PX:
+        if (low, c) not in cells and c not in range(*ROOMS[room[0]].get('shaft', (0, 0))) and min(limits[c * TILE:(c + 1) * TILE]) >= hung_from + LINTEL_PX:
             layer.stamp('lintel', first_col + c, low + ROWS_ABOVE)
     for piece, col, row in horns:
         layer.stamp(piece, first_col + col, row + ROWS_ABOVE)
     for piece, col in ROOMS[room[0]]['mounds']:
-        layer.stamp(piece, first_col + col, floor - MOUNDS[piece][1] + ROWS_ABOVE)
+        layer.stamp(piece, first_col + col, floor - look.mounds[piece][1] + ROWS_ABOVE)
 
 
 def layers(text, new_layer, variant):
@@ -489,6 +577,7 @@ def layers(text, new_layer, variant):
     rooms = caves(text)
     if not rooms:
         return None
+    look = look_of(text)
     room_rows = rooms[0][4] // TILE
     wall, grain, far, face, rock = (new_layer(room_rows + ROWS_ABOVE) for _ in range(5))
     for room in rooms:
@@ -499,8 +588,8 @@ def layers(text, new_layer, variant):
             raise ValueError(f'cave room {name}: it must sit at y 0 on the tile grid and its roof row must have one entry per column')
         first_col = x // TILE
         _back_wall(wall, first_col, width // TILE, room_rows)
-        _grain(grain, first_col, width // TILE, room_rows, variant)
+        _grain(grain, first_col, width // TILE, room_rows, variant, look.grains)
         _far(far, first_col, name)
-        _face(face, first_col, name, width // TILE, variant, lanes(text, room))
-        _rock(rock, first_col, room, reach(text, room), floor_row(text, room), variant, ceiling(text, room))
+        _face(face, first_col, name, width // TILE, variant, lanes(text, room), look)
+        _rock(rock, first_col, room, reach(text, room), floor_row(text, room), variant, ceiling(text, room), look)
     return wall.rows, grain.rows, far.rows, face.rows, rock.rows

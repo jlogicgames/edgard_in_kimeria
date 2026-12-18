@@ -198,16 +198,16 @@ class RoomTest {
         assertTrue(spawns.stream().noneMatch(o -> "Boss".equals(o.type)));
     }
     /** The wolf rooms and the new rooms of #954, the boss last (D243), and the two side rooms of the decoys (D205), kept out of the linear list. */
-    @Test void forestThreeRunsFromTheNestToTheBrowWithFiveSideRooms() {
-        RoomLayout layout = layout("forest-3", 16, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow", "forest-tumble-cave", "forest-copse-den", "forest-ruts-cave", "forest-fork-den", "forest-thicket-cave");
+    @Test void forestThreeRunsFromTheNestToTheBrowWithSixSideRooms() {
+        RoomLayout layout = layout("forest-3", 16, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow", "forest-tumble-cave", "forest-copse-den", "forest-ruts-cave", "forest-teeth-den", "forest-fork-den", "forest-thicket-cave"); // forest-teeth-den: a wolf den (#995)
         assertEquals(List.of(), roomsWith("forest-3", "Boss"), "the boss moved to forest-4");
         assertEquals(List.of(15), roomsWith("forest-3", "Checkpoint"), "the brow ends the level");
     }
     /** The new rooms before the boss, the boss last (D243); the healer stands before it. More rooms go in before the boss. */
-    @Test void forestFourRunsFromTheHushToTheBossWithSixCaves() {
-        RoomLayout layout = layout("forest-4", 19, "forest-hush", "forest-eaves", "forest-noose", "forest-pebble", "forest-roots", "forest-gorge", "forest-midges", "forest-warren", "forest-pack", "forest-logs",
+    @Test void forestFourRunsFromTheHushToTheBossWithSevenCaves() {
+        RoomLayout layout = layout("forest-4", 19, /* forest-midges-den is the second wolf den (#995) */ "forest-hush", "forest-eaves", "forest-noose", "forest-pebble", "forest-roots", "forest-gorge", "forest-midges", "forest-warren", "forest-pack", "forest-logs",
             "forest-hook", "forest-combs", "forest-scar", "forest-spines", "forest-wake", "forest-pale", "forest-watch", "forest-flight", "forest-boss",
-            "forest-noose-den", "forest-roots-cave", "forest-logs-den", "forest-combs-cave", "forest-scar-den", "forest-pale-cave");
+            "forest-noose-den", "forest-roots-cave", "forest-midges-den", "forest-logs-den", "forest-combs-cave", "forest-scar-den", "forest-pale-cave");
         assertEquals(List.of(), roomsWith("forest-4", "Checkpoint"), "the boss ends the level");
         assertEquals(List.of(layout.linearCount - 1), roomsWith("forest-4", "Boss"));
     }
@@ -234,6 +234,13 @@ class RoomTest {
         return layout;
     }
     /** #773: the healer's witch and fire pieces open on entering the rooms whose {@code Room} object carries {@code tale}; no other room does. */
+    @Test void onlyTheFirstDenRoomOfForestThreeNamesTheDenTale() {
+        RoomLayout layout = plan("forest-3").layout;
+        for (RoomLayout.Room room : layout.rooms)
+            assertEquals(room.id().equals("forest-teeth") ? RoomLayout.TALE_DEN : "", room.tale(), room.id());
+        assertTrue(layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-teeth") > 0, "never the first room of a level");
+    }
+
     @Test void onlyTheTrapCourseAndTheRouteRoomOfForestOneNameATale() {
         RoomLayout layout = plan("forest-1").layout;
         for (RoomLayout.Room room : layout.rooms) {
@@ -243,7 +250,7 @@ class RoomTest {
         assertEquals(3, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-traps"), "room 4 of 12 (0-based 3)");
         assertEquals(8, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-route"), "room 9 of 12 (0-based 8)");
         for (String level : List.of("forest-0", "forest-2", "forest-3", "forest-4")) for (RoomLayout.Room room : plan(level).layout.rooms)
-            assertEquals("", room.tale(), level + " " + room.id() + ": only forest-1 tells in rooms");
+            assertEquals(level.equals("forest-3") && room.id().equals("forest-teeth") ? RoomLayout.TALE_DEN : "", room.tale(), level + " " + room.id() + ": only forest-1 tells in rooms, but the healer's word of the dens (#995) in forest-teeth");
     }
     @Test void anUnknownTaleNameFailsAtLoad() {
         List<TiledMapData> maps = bombMaps();

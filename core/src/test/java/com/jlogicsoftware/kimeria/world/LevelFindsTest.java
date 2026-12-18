@@ -73,7 +73,7 @@ class LevelFindsTest {
         assertEquals(new LevelFinds(0, 0, 0, 0), tutorial);
         assertFalse(tutorial.any(), "forest-0 has nothing to count, so the salute shows nothing");
         LevelFinds boss = level("forest-4").finds();
-        assertEquals(new LevelFinds(0, 2, 0, 3), boss, "forest-4 holds pages 5 and 6 in its roots and pale caves and three coins in the noose, logs and scar dens (#960, D230); the level has no salute and shows no count");
+        assertEquals(new LevelFinds(0, 3, 0, 3), boss, "forest-4 holds pages 5 and 6 in its roots and pale caves, page 8 in the midges den (#995) and three coins in the noose, logs and scar dens (#960, D230); the level has no salute and shows no count");
         assertTrue(level("forest-4").hasBossEncounter());
     }
 

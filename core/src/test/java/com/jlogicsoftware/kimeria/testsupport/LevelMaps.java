@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
  * something in the level; a check of one room reads {@link LevelPlan#rooms}. {@code Gdx.files} must be set.
  */
 public final class LevelMaps {
-    private static final Pattern LISTED = Pattern.compile("(?m)^room (\\S+)"), DECOY = Pattern.compile("<object [^>]*name=\"([^\"]+)\" type=\"DecoyPortal\"");
+    private static final Pattern LISTED = Pattern.compile("(?m)^room (\\S+)"), DECOY = Pattern.compile("<object [^>]*name=\"([^\"]+)\" type=\"(?:DecoyPortal|DenPit)\"");
 
     private LevelMaps() { }
 

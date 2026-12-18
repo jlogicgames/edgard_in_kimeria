@@ -115,6 +115,7 @@ HIDDEN_FRACTION = 0.85
 HIDDEN_MAX = 0.5
 HERO_LIFTS = (0, 77)                    # his feet on the floor line and at a jump's apex (76.97 px, JumpFrameRateTest)
 MARGIN = 16
+DEN_LIP = 16                            # the lip of a den's pit: the stretch of floor on each side that the hero takes off from and is set back on
 # The giant near leaves (D143, #597) lie in their own nearer group per room, `foreground-near-<room>`, drawn after
 # `foreground-<room>` at NEAR_FACTOR. On top of rule B they have two rules of their own: they never come within MARGIN of an open
 # pit from MARGIN above the floor line down (a pit has no collision, so rule B does not see it), and they never hide too much of a
@@ -994,10 +995,26 @@ def room_groups(scene, root):
             if g.get('name').startswith('foreground') and (not scene.game or prop(g, 'roomx') == scene.origin)]
 
 
+def den_places(scene):
+    """Rects (name, x0, y0, x1, y1) of a wolf den's two places in the host room (#995): its pit with both lips (the pit's marker
+    widened by LIP on each side, from its top down to the room's edge) and the 48 px box of its return point, where the hero is set
+    after the den (above the waist, as at RoomStart). The marker is where the hero falls in and where he is put back, so the foreground
+    must leave both in view, as it leaves the start and the exit."""
+    places = []
+    for kind, props, x, y, w, h, _ in room_objects(scene):
+        if kind == 'DenPit':
+            places.append((f'DenPit (pit and lips) {props.get("name") or ""}'.strip(), x - DEN_LIP, y, x + w + DEN_LIP, y + h))
+        elif kind == 'DenReturn':
+            places.append(('DenReturn (hero above the waist)', x, y + HERO_BOX[1] - HERO_H, x + HERO_BOX[0], y + HERO_BOX[1] - WAIST))
+    return places
+
+
 def protected(scene, unique=False):
     """(name, x0, y0, x1, y1, margin, margin below) of every rect the foreground must leave clear at every camera: the
-    exclusions, and (rule B) the hero above the waist in the RoomStart and RoomExit boxes, his floor the bottom of the box."""
+    exclusions, a den's pit with its lips and its return box (den_places), and (rule B) the hero above the waist in the RoomStart
+    and RoomExit boxes, his floor the bottom of the box."""
     rects = [(name, x0, y0, x1, y1, MARGIN, y1 < scene.floor) for name, x0, y0, x1, y1 in exclusions(scene, unique)]
+    rects += [(name, x0, y0, x1, y1, MARGIN, False) for name, x0, y0, x1, y1 in den_places(scene)]
     for kind, (x, y, w, h) in hero_boxes(scene).items():
         left = x - HERO_W if kind == 'RoomExit' else x   # the hero stands HERO_W left of the exit box when he triggers it
         rects.append((f'{kind} (hero above the waist)', left, y + h - HERO_H, x + w, y + h - WAIST, MARGIN, False))

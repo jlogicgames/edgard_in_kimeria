@@ -9,7 +9,7 @@ from sprite_layouts import (WORLD_FRAMES, WORLD_PALETTE_SIZE, HUD_PALETTE_SIZE,
     WORLD_PALETTE_BITS, HUD_PALETTE_BITS, ALPHA_THRESHOLD, OPAQUE_ALPHA,
     LEVER_FRAME_SIZE, LEVER_FRAME_COUNT, LADDER_FRAME_SIZE, LADDER_FRAME_COUNT,
     WALL_FRAME_SIZE, PLATFORM_SIZE, HUD_ICON_SIZE, ESCALATOR_FRAME_SIZE, ESCALATOR_ON_FRAMES,
-    ITEM_FRAME_SIZE, ITEM_STRIP_SIZE, ITEM_STRIPS, HUD_ICONS, RGB_CHANNELS)
+    ITEM_FRAME_SIZE, ITEM_STRIP_SIZE, ITEM_STRIPS, HUD_ICONS, RGB_CHANNELS, DEN_PIT_SIZE)
 import forest_trap_sprites as grids
 from dialogue_frame_sprites import indexed
 
@@ -67,6 +67,23 @@ def export_page():
     with Image.open(target) as written:
         if written.convert('RGBA').tobytes() != strip.tobytes():
             raise ValueError('page: the export changed pixels')
+    print(target.relative_to(ROOT))
+
+
+def export_den_pit():
+    # The wolf den's pit (#995, D71) is hand-drawn in art/objects/den-pit.grid: one registered 48x64 frame, the inside of the pit.
+    # The moon rim is typed into the grid (bone tops only), so the export is exact: one palette entry per colour.
+    size, colors, frames = grids.parse(ROOT / 'art/objects/den-pit.grid')
+    if size != DEN_PIT_SIZE or tuple(name for name, _ in frames) != ('pit',):
+        raise ValueError('den-pit.grid must hold one registered 48x64 frame: pit')
+    clear = bytes(RGB_CHANNELS + 1)  # one transparent RGBA pixel
+    data = b''.join(bytes(colors[char] + (OPAQUE_ALPHA,)) if colors[char] else clear for row in frames[0][1] for char in row)
+    image = Image.frombytes('RGBA', DEN_PIT_SIZE, data)
+    target = ROOT / 'assets/images/objects/den-pit.png'
+    indexed(image, False).save(target, bits=WORLD_PALETTE_BITS, transparency=0)
+    with Image.open(target) as written:
+        if written.convert('RGBA').tobytes() != image.tobytes():
+            raise ValueError('den-pit: the export changed pixels')
     print(target.relative_to(ROOT))
 
 
@@ -204,6 +221,7 @@ if __name__ == '__main__':
             ROOT / 'assets/images/objects' / f'{name}.png', size, True)
     export_levers()
     export_page()
+    export_den_pit()
     export_escalators()
     export_ladders()
     export_item_strips()

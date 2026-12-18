@@ -410,10 +410,14 @@ class MonsterBodyScenesTest {
             if (!room.cave()) continue;
             Level level = harness.room(room.map(), room.longRoom());
             for (int f = 0; f < 240; f++) level.update(STEP);
-            Rectangle portal = level.roomLayout.decoyNamed(room.side()).rect();
-            level.player.position.set(portal.x + portal.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, portal.y + portal.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
-            level.beginLeaving();
-            level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+            RoomLayout.Decoy decoy = level.roomLayout.decoyNamed(room.side());
+            if (decoy.den()) RoomTraces.enterSide(level, harness, decoy); // a wolf den (#995) is entered by its fall, not through a portal
+            else {
+                Rectangle portal = decoy.rect();
+                level.player.position.set(portal.x + portal.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, portal.y + portal.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+                level.beginLeaving();
+                level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+            }
             assertTrue(level.inSideRoom(), room.name());
             level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
             long hash = 0; int n = 0;
