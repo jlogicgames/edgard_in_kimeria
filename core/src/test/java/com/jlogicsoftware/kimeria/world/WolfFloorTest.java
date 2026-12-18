@@ -27,7 +27,7 @@ class WolfFloorTest extends WolfFloorRuns {
         // Before D166 the case came from x 6220 at 22 frames (0.37 s) into the recovery, with D166 at 72; since D167 (the ledge 64 px
         // up) it comes from x 6250 at 18. The sweep below keeps the early returns (BACKS 18 to 30) under the floor rule. Since
         // D170 his first jump is 6 frames after the commit, not 18: the halved wind-up is over after 15.
-        Script s = new Script("forest-ridge", RIDGE_X + 658, 6, 18);
+        Script s = new Script("forest-ridge", RIDGE_X + 962, 6, 18);
         boolean pounced = false, gaveUp = false;
         int onLedge = 0, falling = 0, landed = 0;
         while (s.frame < SECOND * 20 && !gaveUp) {

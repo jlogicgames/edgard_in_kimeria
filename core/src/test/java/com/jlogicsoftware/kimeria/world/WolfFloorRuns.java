@@ -27,13 +27,13 @@ abstract class WolfFloorRuns {
     /** The wolf sheet's recovery and leap frames. */
     protected static final int SHAKE_FRAME = 14, LEAP_FRAME = 19;
     /** Each room's sweep starts him standing at these body x, left edge: from its perch to past the near end of it. */
-    protected static final float GLADE_FROM = GLADE_X + 536, RIDGE_FROM = RIDGE_X + 590, SPAN = 128, X_STEP = 4;
+    protected static final float GLADE_FROM = GLADE_X + 536, RIDGE_FROM = RIDGE_X + 894, SPAN = 128, X_STEP = 4;
     /**
      * Since D167 (perches 64 px up) the ridge sweep's jumps back from the floor set off only 18 jump bites, wherever the ledge
      * stands, so on the ridge it also starts him on the ledge: once it bays he waits {@code HOP_WAITS} frames, then leaves it to
      * either side, walking or jumping. The glade needs no such start: its branch reaches far enough toward the trunk.
      */
-    protected static final float RIDGE_PERCH_FROM = RIDGE_X + 588, PERCH_SPAN = 48, PERCH_STEP = 8;
+    protected static final float RIDGE_PERCH_FROM = RIDGE_X + 892, PERCH_SPAN = 48, PERCH_STEP = 8;
     protected static final int[] HOP_WAITS = {0, 12, 30};
     /** His first jump, in frames after the commit, inside the 15-frame wind-up (6 and 18 before D170 halved it). */
     protected static final int[] FIRST_JUMPS = {3, 6};

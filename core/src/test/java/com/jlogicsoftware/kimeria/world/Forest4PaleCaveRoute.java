@@ -101,7 +101,7 @@ final class Forest4PaleCaveRoute {
         passRight(hero, level, mid.get(1));
         hero.walkTo(SHAFT2).stand(2).then(climbRight(hero.takeShift(), TOP));
         for (int b = 0; b < 2; b++) hero.walkTo(BAT_STAND[b]).waitFor(batRisingThrough(level, b, BAT_RISEN)).walkTo(BAT_PAST[b]);
-        hero.walkTo(STONE_STAND[0]).waitFor(ForestTumbleCaveRoute.spent(level, 0));
+        hero.walkTo(STONE_STAND[0]).waitFor(ForestTumbleCaveRoute.spent(level, 1227));
         hero.walkTo(1262);
         return hero;
     }

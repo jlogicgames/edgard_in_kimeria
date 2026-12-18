@@ -3,31 +3,32 @@ package com.jlogicsoftware.kimeria.world;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
-import java.util.List;
 import java.util.function.BooleanSupplier;
+
+import static com.jlogicsoftware.kimeria.world.Flyer.batHigh;
+import static com.jlogicsoftware.kimeria.world.Flyer.batLow;
+import static com.jlogicsoftware.kimeria.world.Flyer.both;
+import static com.jlogicsoftware.kimeria.world.Flyer.swarmHigh;
 
 /**
  * The learned way through {@code forest-tumble-cave}, the gap (#960): run the rotten logs without stopping on one (each gives way half a
- * second after it is landed on), stop on the near end of each islet while its stone falls, and go on. Page 4 lies on the high log of the second gap.
+ * second after it is landed on), stop on the near end of each islet while its stone falls, wait there for what flies over the floor (#1103), and go on. Page 4 lies on the high log of the second gap.
  */
 final class ForestTumbleCaveRoute {
-    /** Take-offs, body-centre room x. */
-    static float[] AT = {112, 190, 256, 340, 404, 468, 692, 770, 846};
-    /** Timed actions of the escape: twelve take-offs and five waits. */
-    static final int TIMED = 17;
-    /** The page route has the same timed steps. */
-    static final int TIMED_PAGE = 17;
+    /** Timed actions of the escape: twelve take-offs and nine waits. */
+    static final int TIMED = 21;
 
     private ForestTumbleCaveRoute() {}
 
-    static BooleanSupplier spent(Level level, int index) {
-        List<FallingStone> stones = ForestVergeDenRoute.all(level, FallingStone.class);
-        return () -> stones.get(index).state() == FallingTrap.State.SPENT;
+    /** The stone at room x {@code x} has fallen. */
+    static BooleanSupplier spent(Level level, float x) {
+        FallingStone stone = ForestVergeDenRoute.all(level, FallingStone.class).stream().filter(s -> Math.abs(s.bodyBounds().x - level.ground.bounds().x - x) < 1).findFirst().orElseThrow();
+        return () -> stone.state() == FallingTrap.State.SPENT;
     }
 
-    /** True on the frame the bat is going down through {@code y} (its box top), the moment the hero starts a crossing that meets it low. */
-    static BooleanSupplier batGoingDown(Level level, int index, float y) {
-        Bat bat = ForestVergeDenRoute.all(level, Bat.class).get(index);
+    /** True on the frame the bat at room x {@code x} is going down through {@code y} (its box top), the moment the hero starts a crossing that meets it low. */
+    static BooleanSupplier batGoingDown(Level level, float x, float y) {
+        Bat bat = ForestVergeDenRoute.all(level, Bat.class).stream().filter(b -> Math.abs(b.position.x - level.ground.bounds().x - x) < 1).findFirst().orElseThrow();
         float[] last = {bat.position.y};
         return () -> {
             boolean down = bat.position.y > last[0] && bat.position.y >= y && bat.position.y < y + 6;
@@ -36,47 +37,33 @@ final class ForestTumbleCaveRoute {
         };
     }
 
-    /** Where each bat is waited for, box top going down. */
-    static float[] BAT = {216, 219, 230};
-
-    /** How far left of a log's middle he steers his landing, px: the near half, where the next take-off has room. */
-    static final float LEFT = 7.5f;
-
-    static CaveHero out(Level level, int delay, int[] shifts) {
-        float d = LEFT;
-        CaveHero hero = new CaveHero(level, delay, shifts);
-        hero.walkTo(112).waitFor(batGoingDown(level, 0, BAT[0])).jump(AT[0], 186 - d)
-            .jump(AT[1], 250 - d)
-            .jump(AT[2], 298)
-            .waitFor(spent(level, 0))
-            .waitFor(batGoingDown(level, 1, BAT[1])).jump(AT[3], 408 - d)
-            .jump(AT[4], 472 - d)
-            .jump(AT[5], 532)
-            .walkTo(680).jump(AT[6], 752 - d)
-            .jump(AT[7], 824 - d)
-            .jump(AT[8], 888)
-            .waitFor(spent(level, 1))
-            .walkTo(940).waitFor(batGoingDown(level, 2, BAT[2])).jump(956, 1008 - d).jump(1012 - d, 1080 - d).jump(1084, 1156).walkTo(1262);
-        return hero;
+    /** Over the first two gaps, under the bat and the swarms between them, and up to the third gap, the last bat over it on its way down. */
+    private static CaveHero toTheThirdGap(Level level, int delay, int[] shifts) {
+        return new CaveHero(level, delay, shifts)
+            .walkTo(112).waitFor(batGoingDown(level, 216, 216))
+            .jump(112, 178.5f).jump(190, 242.5f).jump(256, 298).waitFor(spent(level, 312))
+            .waitFor(batLow(level, 440, 248, 160, 90))
+            .jump(340, 400.5f).jump(404, 464.5f).jump(468, 532).walkTo(556).waitFor(both(swarmHigh(level, 570, 238, 260, 62), batHigh(level, 600, 222, 262.5f, 58)))
+            .walkTo(639).waitFor(swarmHigh(level, 656, 238, 260, 50))
+            .jump(692, 744.5f).jump(770, 816.5f).jump(846, 888).waitFor(spent(level, 912))
+            .walkTo(923).waitFor(batGoingDown(level, 1048, 230));
     }
 
-    /** The same to the second islet, then the high log of the second gap for the page, and down over the last log to the floor. */
+    /** From the far floor, where the swarm and the bat before the portal are waited for. */
+    private static CaveHero leave(Level level, CaveHero hero) {
+        return hero
+            .walkTo(1171).waitFor(swarmHigh(level, 1182, 238, 260, 50))
+            .walkTo(1211).waitFor(batHigh(level, 1216, 190, 262.5f, 40))
+            .walkTo(1262);
+    }
+
+    static CaveHero out(Level level, int delay, int[] shifts) {
+        return leave(level, toTheThirdGap(level, delay, shifts).jump(956, 1000.5f).jump(1004.5f, 1072.5f).jump(1084, 1156));
+    }
+
+    /** The same, but over the high log of the last gap for the page. */
     static CaveHero withThePage(Level level, int delay, int[] shifts) {
-        CaveHero hero = new CaveHero(level, delay, shifts);
-        float d = LEFT;
-        hero.walkTo(112).waitFor(batGoingDown(level, 0, BAT[0])).jump(AT[0], 186 - d)
-            .jump(AT[1], 250 - d)
-            .jump(AT[2], 298)
-            .waitFor(spent(level, 0))
-            .waitFor(batGoingDown(level, 1, BAT[1])).jump(AT[3], 408 - d)
-            .jump(AT[4], 472 - d)
-            .jump(AT[5], 532)
-            .walkTo(680).jump(AT[6], 752 - d)
-            .jump(AT[7], 824 - d)
-            .jump(AT[8], 888)
-            .waitFor(spent(level, 1))
-            .walkTo(944).waitFor(batGoingDown(level, 2, BAT[2])).jump(950, 1026).jump(1030, 1076 - d).jump(1080, 1156).walkTo(1262);
-        return hero;
+        return leave(level, toTheThirdGap(level, delay, shifts).jump(950, 1026).jump(1030, 1068.5f).jump(1080, 1156));
     }
 
     static CaveHero walker(Level level) { return new CaveHero(level, 0, null).walkTo(1262); }

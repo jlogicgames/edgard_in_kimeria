@@ -44,9 +44,9 @@ class ForestTumbleCaveTest extends Forest3CaveRoom {
     }
 
     @Sweep
-    @Test void aboutSevenInTenImpreciseTriesLeaveTheTumble() {
+    @Test void aboutHalfOfTheImpreciseTriesLeaveTheTumble() {
         Level level = cave("forest-tumble", TUMBLE);
-        assertShareNear(70, level, ForestTumbleCaveRoute::out, ForestTumbleCaveRoute.TIMED, "tumble");
+        assertShareNear(50, level, ForestTumbleCaveRoute::out, ForestTumbleCaveRoute.TIMED, "tumble");
     }
 
     @Test void thePageOnTheSecondGapsHighLogIsTakenAndKeptWhenCarriedOut() {

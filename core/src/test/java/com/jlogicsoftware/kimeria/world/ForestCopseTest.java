@@ -139,4 +139,18 @@ class ForestCopseTest extends Forest3RouteHero {
     @Test void theCopseKillsAHeroWhoRunsIntoTheShards() { assertEquals(0, goodOfSample("forest-copse", l -> copseHero(l, false))); }
 
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-copse"); }
+
+    /** Each thorn group of #1105 not jumped, the rest of the route as it is, in both settings of the longer-warnings assist (with it the pair behind
+     * the pit comes too late for a hero who lands and walks on: its zone already reaches the pit, D302). */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> passesFrom("forest-copse", "no leap over the first roots", l -> withoutRoots(l, true), 0, 0),
+            () -> passesFrom("forest-copse", "no leap over the roots behind the pit", l -> withoutRoots(l, false), 0, 300));
+    }
+
+    private Hero withoutRoots(Level start, boolean first) {
+        ForestCopseRoute route = new ForestCopseRoute(start, true, true).leavesOutRoots(first);
+        return (l, me) -> route.drive(l, h.held, h.pressed);
+    }
 }

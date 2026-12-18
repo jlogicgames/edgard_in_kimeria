@@ -24,8 +24,8 @@ import java.util.Set;
  * downward; every x is a map x.
  */
 final class ForestCopseRoute {
-    /** The hero's frame x at the take-off over each thorn root (the roots stand at 6990 and 8200, 87 px short of their zones' fronts). Every x below is measured from the room's left edge (#977); the route adds it. */
-    static final float ROOT_A_JUMP = 87f, ROOT_B_JUMP = 1297f;
+    /** The hero's frame x at the take-off over the first three thorn roots and over the two behind the pit. Every x below is measured from the room's left edge (#977); the route adds it. */
+    static final float ROOT_A_JUMP = 122f, ROOT_B_JUMP = 1297f;
     /** The nook under the one-way platform (x 7200-7264): where the body's right edge stops to wait for the first burl. */
     static final float NOOK_WAIT = 432f;
     /** The open-ground waiting place of a hero who does not use the nook: 98 px short of it, inside the flying beetle's hearing and its dive's reach. */
@@ -56,6 +56,9 @@ final class ForestCopseRoute {
     private LegHold legHold;
     private final Rectangle scratch = new Rectangle();
     private boolean rootA, rootB, pit, step, passingSwarm, crossedA, crossedB, jumpedTeeth;
+    /** He does not jump the first thorn roots ({@code first}), or the two behind the pit (never the route). */
+    ForestCopseRoute leavesOutRoots(boolean first) { if (first) rootA = true; else rootB = true; return this; }
+
     private float swarmBefore = Float.NaN;
     private final float nookWait;
     private final boolean shards;

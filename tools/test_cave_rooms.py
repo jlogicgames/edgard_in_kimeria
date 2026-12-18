@@ -96,9 +96,9 @@ class CaveRoomsTest(unittest.TestCase):
             text = tmx.room_file(name).read_text(encoding='utf-8')
             return cave_rooms.reach(text, next(c for c in cave_rooms.caves(text) if c[0] == name))
         copse, fork = reach('forest-copse-den'), reach('forest-fork-den')
-        self.assertEqual(240 - 28 - 77 - 12, min(copse[240:304]), 'the copse platforms')
+        self.assertEqual(240 - 28 - 77 - 12, min(copse[860:920]), 'a copse platform (the one with no flyer over it, #1104)')
         self.assertEqual(48, min(fork[432:496]), "the fork's high ledge: the rock stops at the solid ceiling, where the hero's head does")
-        self.assertEqual(192 - 28 - 77 - 12, min(fork[240:336]), 'a spider platform')
+        self.assertEqual(192 - 28 - 77 - 12, min(fork[330:346]), 'a spider platform (beside its end: flyers pass over it, #1104)')
 
     @on_every_map
     def test_no_roof_side_or_horn_pixel_comes_within_reach(self):

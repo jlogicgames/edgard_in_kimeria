@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="72" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="85" nextobjectid="10437">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="72" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="85" nextobjectid="10443">
  <properties>
   <property name="backdropx" type="int" value="0"/>
   <property name="fireflies" type="int" value="9"/>
@@ -29,9 +29,9 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4223,4224,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4211,4217,0,0,4265,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,4219,4220,0,4216,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4215,0,0,0,0,0,0,0,0,0,0,0,4219,4220,0,0,0,0,0,0,0,0,0,4213,0,0,0,0,0,0,0,4223,4224,4216,0,0,0,
-0,0,0,4259,4260,4261,4214,0,4225,4226,0,0,4218,0,4235,0,4211,4232,0,0,4217,0,0,0,0,4213,0,4213,0,4211,0,0,0,0,4217,4231,4212,0,4214,0,0,0,0,4225,4226,4218,0,4235,0,4211,0,4268,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4232,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4215,0,4211,4217,0,0,4265,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,4216,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4215,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4219,4220,0,0,0,0,0,0,0,0,0,4231,4212,0,0,0,0,0,0,4214,0,4216,0,0,0,
+0,0,0,4225,4226,4218,0,4211,4232,4217,0,0,0,0,0,0,4213,0,0,0,4223,4224,0,0,0,4213,0,4211,4217,4231,0,0,0,0,0,0,4212,0,4214,0,0,0,0,4225,4226,4218,0,4235,0,4211,0,4268,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4232,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -121,6 +121,40 @@
   <object id="7014" name="Crown" type="Decor" x="60" y="16" width="224" height="128">
    <properties>
     <property name="kind" value="crown-broad"/>
+   </properties>
+  </object>
+  <object id="10437" name="Thorn Root" type="ThornRoot" x="186" y="296" width="16" height="24">
+   <properties>
+    <property name="zone" type="float" value="80"/>
+   </properties>
+  </object>
+  <object id="10438" name="Thorn Root" type="ThornRoot" x="202" y="296" width="16" height="24">
+   <properties>
+    <property name="zone" type="float" value="80"/>
+   </properties>
+  </object>
+  <object id="10439" name="Thorn Root" type="ThornRoot" x="218" y="296" width="16" height="24">
+   <properties>
+    <property name="zone" type="float" value="80"/>
+   </properties>
+  </object>
+  <object id="10440" name="Thorn Root" type="ThornRoot" x="526" y="296" width="16" height="24">
+   <properties>
+    <property name="zoneLeft" type="float" value="88"/>
+    <property name="zoneRight" type="float" value="64"/>
+   </properties>
+  </object>
+  <object id="10441" name="Thorn Root" type="ThornRoot" x="542" y="296" width="16" height="24">
+   <properties>
+    <property name="zoneLeft" type="float" value="88"/>
+    <property name="zoneRight" type="float" value="64"/>
+   </properties>
+  </object>
+  <object id="10442" name="Mosquito Swarm" type="MosquitoSwarm" x="112" y="204" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="0"/>
+    <property name="offPos" type="float" value="4.75"/>
    </properties>
   </object>
  </objectgroup>

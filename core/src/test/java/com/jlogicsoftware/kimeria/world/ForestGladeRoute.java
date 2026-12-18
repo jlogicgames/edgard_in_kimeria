@@ -12,11 +12,13 @@ import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
  */
 final class ForestGladeRoute extends WolfPerchRoute {
     /** Hero frame x (the body's left edge is 17 px right of it, D166) of the two ground take-offs: the thorn root, the trunk. Every x below is measured from the room's left edge (#977); the route adds it. */
-    static final float ROOT_JUMP = 294f, TRUNK_JUMP = 392f;
+    static final float ROOT_JUMP = 279f, TRUNK_JUMP = 392f;
     /** Hero frame x of the take-offs of the stretch #975 added at the entrance (D271): the leg-hold (x 3512), the log (x 3664). */
     static final float LEG_JUMP = 33f, LOG_JUMP = 185f;
     /** Where the second thorn root (x 4288-4304) is jumped (hero frame x: the body's right edge is 31 px on, 40 px short of the footprint). */
-    static final float ROOT2_JUMP = 794f;
+    static final float ROOT2_JUMP = 807f;
+    /** Where the body's right edge leaves the floor before the fungus and before the last three roots (#1105). */
+    private static final float FUNGUS_LEAP = 986f, LAST_ROOTS_LEAP = 1262f;
     /** The tops of the trunk and the branch. */
     static final float BRANCH_TOP = 240f;
     private static final float BRANCH_FROM = 464f;
@@ -25,6 +27,7 @@ final class ForestGladeRoute extends WolfPerchRoute {
     private final FallingStone stone;
     private final float left;
     private float root2Jump;
+    private final float[] lastLeaps;
     /** The hurdles at the entrance he leaves out: the leg-hold, the log (never the route). */
     private boolean skipLeg, skipLog;
     private boolean legJumped, logJumped, rootJumped, trunkJumped, root2Jumped;
@@ -38,6 +41,7 @@ final class ForestGladeRoute extends WolfPerchRoute {
         super(level, patient, pause);
         left = level.ground.bounds().x;
         root2Jump = left + ROOT2_JUMP;
+        lastLeaps = new float[]{left + FUNGUS_LEAP, left + LAST_ROOTS_LEAP};
         this.jumpsSecondRoot = jumpsSecondRoot;
         this.waitsForStone = waitsForStone;
         stone = level.objects.stream().filter(FallingStone.class::isInstance).map(FallingStone.class::cast).findFirst().orElseThrow();
@@ -65,6 +69,8 @@ final class ForestGladeRoute extends WolfPerchRoute {
     @Override boolean stands(Level level) {
         return waitsForStone && jumpsSecondRoot && !root2Jumped && !stone.isSpent() && level.player.isOnGround() && level.player.position.x >= root2Jump;
     }
+
+    @Override float[] lastLeaps() { return lastLeaps; }
 
     @Override float perchTop() { return BRANCH_TOP; }
 
