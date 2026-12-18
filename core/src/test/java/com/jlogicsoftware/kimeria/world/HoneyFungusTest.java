@@ -390,8 +390,8 @@ class HoneyFungusTest {
         assertTrue(f.triggerZone().x > CANOPY_MOB_PATROL_RIGHT, "the zone does not reach the RedMob's patrol");
     }
 
-    /** The rooms of {@code forest-3} with one false fungus each since #1105 (D302). */
-    private static final java.util.Set<String> FALSE_ONES = java.util.Set.of("forest-glade", "forest-ridge", "forest-cones", "forest-wolfrun");
+    /** The rooms with one false fungus each since #1105: of {@code forest-3} (D302) and of {@code forest-2} (D303). */
+    private static final java.util.Set<String> FALSE_ONES = java.util.Set.of("forest-glade", "forest-ridge", "forest-cones", "forest-wolfrun", "forest-sieve", "forest-verge");
 
     @Test void forest1ForestEntryAndTheBossRoomAreUntouched() {
         assertEquals(0, count(room("forest-1", 0), FungusTrap.class));

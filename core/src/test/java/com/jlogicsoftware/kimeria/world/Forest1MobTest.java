@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest1MobTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-mob"), ROOM_END = ROOM_X + 1184, START_X = ROOM_X + 32, MOB_X = ROOM_X + 256, REFILL_X = ROOM_X + 1072, EXIT_X = ROOM_X + 1120, FLOOR = 304;
+    static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-mob"), ROOM_END = ROOM_X + 1216, START_X = ROOM_X + 32, MOB_X = ROOM_X + 256, REFILL_X = ROOM_X + 1104, EXIT_X = ROOM_X + 1152, FLOOR = 304;
     /** The hero's centre wakes the mob in x ROOM_X + 208..304 (offNeg/offPos 3 tiles around its x). */
     private static final float WAKE_LEFT = ROOM_X + 208, WAKE_RIGHT = ROOM_X + 304, VIEW_W = 640;
 
@@ -54,7 +54,7 @@ class Forest1MobTest {
      * Take-off x (hero frame position) for the log (room x 208-240), pit one (512-560, #946), pit two (736-800), the ledge (864-912, 32 px) and the
      * stump (1008); the mastered route jumps all five (D105, D271).
      */
-    static final float[] JUMPS = {ROOM_X + 140, ROOM_X + 440, ROOM_X + 684, ROOM_X + 803, ROOM_X + 944};
+    static final float[] JUMPS = {ROOM_X + 140, ROOM_X + 376, ROOM_X + 472, ROOM_X + 716, ROOM_X + 835, ROOM_X + 976};
     private int nextJump;
     private void jumpAt(Level l) {
         if (nextJump < JUMPS.length && l.player.position.x >= JUMPS[nextJump] && l.player.isOnGround()) { held.add(Input.Keys.J); nextJump++; }
@@ -65,7 +65,7 @@ class Forest1MobTest {
         nextJump = 0;
         for (int f = 0; f < 60 * 20; f++) {
             held.clear(); pressed.clear();
-            if (l.player.position.x < stopX) { held.add(Input.Keys.D); if (nextJump < 4) jumpAt(l); }
+            if (l.player.position.x < stopX) { held.add(Input.Keys.D); if (nextJump < 5) jumpAt(l); }
             l.update(STEP);
             if (l.player.isGotHit()) return (f + 1) * STEP;
         }
@@ -79,10 +79,10 @@ class Forest1MobTest {
     @Test void theRetryCostsTheCardStates() {
         assertEquals(2.08f, standAt(ROOM_X + 210), 0.1f, "on the log, inside the whip");
         assertEquals(-1f, standAt(ROOM_X + 225), 0.0f, "on the middle of the log: he comes down on the mob");
-        assertEquals(7.75f, standAt(ROOM_X + 992), 0.1f, "beside the stump when it blows");
+        assertEquals(8.00f, standAt(ROOM_X + 1024), 0.1f, "beside the stump when it blows");
         assertEquals(-1f, standAt(ROOM_X + 180), 0.0f, "short of the log nothing reaches him");
     }
-    /** The card's "same 8.20 s for a hero who never swings": he jumps the log and the stump and is never hit. */
+    /** The card's "same 8.45 s for a hero who never swings": he jumps the log and the stump and is never hit. */
     @Test void aHeroWhoNeverSwingsStillReachesTheExitInTheMasteredTime() {
         Level l = room(0);
         nextJump = 0;
@@ -95,14 +95,14 @@ class Forest1MobTest {
             assertFalse(l.player.isGotHit(), "never hit at " + f * STEP + " s");
         }
         assertTrue(l.atRoomExit());
-        assertEquals(8.20f, f * STEP, 0.1f);
+        assertEquals(8.45f, f * STEP, 0.1f);
         assertTrue(mob(l) == null || mob(l).isDefeated(), "he came down on the mob");
     }
     /**
-     * D271 (#973): the log, pit one, pit two, the 32 px ledge and the exploding stump are the five jumps the room asks for; the exit is
-     * reached without a sixth. The counts come from {@link RouteJumps} watching the same scripted hero as the beat time.
+     * D271 (#973): the log, the two thorn roots (#1105), pit one, pit two, the 32 px ledge and the exploding stump are the six jumps the room asks for; the exit is
+     * reached without a seventh. The counts come from {@link RouteJumps} watching the same scripted hero as the beat time.
      */
-    @Test void theMasteredRouteMakesFiveCountedRequiredJumps() {
+    @Test void theMasteredRouteMakesSixCountedRequiredJumps() {
         Level l = room(0);
         RouteJumps watch = new RouteJumps();
         nextJump = 0;
@@ -117,8 +117,9 @@ class Forest1MobTest {
         assertTrue(l.atRoomExit());
         List<Rectangle> solids = new ArrayList<>(), floorTraps = new ArrayList<>();
         for (var b : l.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
-        floorTraps.add(new Rectangle(ROOM_X + 1008, 288, 16, 16));
-        assertEquals(5, watch.required(solids, floorTraps), "jumps");
+        floorTraps.add(new Rectangle(ROOM_X + 448, 280, 32, 24));   // the two thorn roots (#1105, D303)
+        floorTraps.add(new Rectangle(ROOM_X + 1040, 288, 16, 16));
+        assertEquals(6, watch.required(solids, floorTraps), "jumps");
     }
 
     /** The log is cover only (#375): from any spot on the floor short of it the sword stops short of the mob held at its far face, so the hero must go over it. */
@@ -212,11 +213,11 @@ class Forest1MobTest {
     }
 
     /** A blind runner passed this room too often (#946, {@link BlindRunnerTest}): a scripted hero who looks before he acts still passes it from every start, with and without the longer-warnings assist. */
-    @Nested class EveryStart extends RouteHero {
+    @Nested class EveryStart extends ThornRouteHero {
         EveryStart() { super("forest-1", WAIT_RUN_FRAMES); }
 
         /** The slowest start, pinned within 0.1 s. */
-        private static final float SLOWEST_MOB_S = 8.98f;
+        private static final float SLOWEST_MOB_S = 9.25f;
 
         /** Walks right, jumping once from each of {@code takeOffs} (the body's right edge, rising), and swings at what he meets. */
         private Hero walker(float... takeOffs) {
@@ -232,15 +233,26 @@ class Forest1MobTest {
         // -- forest-1-mob (#973: room x 0 at Forest1MobTest.ROOM_X): the log, pit one (512-560), pit two (736-800), the ledge (864-912), the stump (1008) --
 
         @Sweep
-        @Test void theMobRoomIsPassedFromEveryStart() { everyStartWaiting("forest-1-mob", level -> walker(Forest1MobTest.ROOM_X + 171, Forest1MobTest.ROOM_X + 471, Forest1MobTest.ROOM_X + 715, Forest1MobTest.ROOM_X + 834, Forest1MobTest.ROOM_X + 975), SLOWEST_MOB_S, SLOWEST_MOB_S, 690); }
+        @Test void theMobRoomIsPassedFromEveryStart() { everyStartWaiting("forest-1-mob", level -> walker(Forest1MobTest.ROOM_X + 171, Forest1MobTest.ROOM_X + 407, Forest1MobTest.ROOM_X + 503, Forest1MobTest.ROOM_X + 747, Forest1MobTest.ROOM_X + 866, Forest1MobTest.ROOM_X + 1007), SLOWEST_MOB_S, SLOWEST_MOB_S, 690); }
+
+        /** The route without the leap over the two thorn roots (#1105, D303), every other jump as it is. */
+        private Hero noLeap() { return walker(Forest1MobTest.ROOM_X + 171, Forest1MobTest.ROOM_X + 503, Forest1MobTest.ROOM_X + 747, Forest1MobTest.ROOM_X + 866, Forest1MobTest.ROOM_X + 1007); }
+
+        /** A hero who walks on at the two thorn roots dies there from every sampled start, with and without the longer-warnings assist (#1105, D303). */
+        @Sweep
+        @Test void theRootsLeftOutAreNotWalkedThrough() { passesFrom("forest-1-mob", "no jump over the roots at 448", level -> noLeap(), 0, 0); }
+
+        /** What a death at the roots costs (D105): this long after setting off, at once and at the latest start. */
+        @Sweep
+        @Test void aDeathAtTheRootsIsPinned() { lateDeath("forest-1-mob", level -> noLeap(), 3.05f, 3.55f); }
 
         /** Pit one has a take-off strip (the mob's floor) and a landing strip of flat floor before pit two: both are at least 60 px. */
         @Test void theMobRoomsPitLeavesATakeOffStripOfAtLeastSixtyPixels() {
             float lo = Float.NaN, hi = Float.NaN;
             Level level = h.room("forest-1", "forest-1-mob");
-            for (float x = Forest1MobTest.ROOM_X + 430; x <= Forest1MobTest.ROOM_X + 540; x += 2) {
+            for (float x = Forest1MobTest.ROOM_X + 430; x <= Forest1MobTest.ROOM_X + 572; x += 2) {
                 float takeOff = x;
-                if (run(level, 0, l -> walker(Forest1MobTest.ROOM_X + 171, takeOff, Forest1MobTest.ROOM_X + 715, Forest1MobTest.ROOM_X + 834, Forest1MobTest.ROOM_X + 975)) > 0) { if (Float.isNaN(lo)) lo = x; hi = x; }
+                if (run(level, 0, l -> walker(Forest1MobTest.ROOM_X + 171, Forest1MobTest.ROOM_X + 407, takeOff, Forest1MobTest.ROOM_X + 747, Forest1MobTest.ROOM_X + 866, Forest1MobTest.ROOM_X + 1007)) > 0) { if (Float.isNaN(lo)) lo = x; hi = x; }
             }
             assertTrue(hi - lo >= 60, "the take-off strip of the pit: " + lo + " to " + hi);
         }

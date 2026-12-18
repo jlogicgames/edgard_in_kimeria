@@ -53,8 +53,8 @@ class ForestSwingTest extends Forest2RouteHero {
             return false;
         };
         Predicate<Level> dry = l -> { float c = hive.cycleTime(); return c > .62f && c < 2.3f; };
-        Hero route = script(board, hold, hop(SWING + 440, calm ? SWING + 526 : SWING + 1000), waitFor(l -> !calm || dry.test(l)),
-            hop(SWING + 548, SWING + 660), hop(SWING + 690, SWING + 790), walkTo(SWING + 832)); // the leap off the islet follows the landing at once, held to the far floor (D271, #974)
+        Hero route = script(board, hold, hop(SWING + 440, calm ? SWING + 526 : SWING + 1192), waitFor(l -> !calm || dry.test(l)),
+            hop(SWING + 548, SWING + 660), over(SWING + 712, SWING + 690, SWING + 790, l -> true), overLow(swarm(start, SWING + 872)), walkTo(SWING + 1024)); // the leap off the islet follows the landing at once, held to the far floor (D271, #974)
         return (l, me) -> {
             float d = raft.getX() - last[0]; if (d != 0) last[1] = d; last[0] = raft.getX();
             float a = vine.angle() - swung[0]; if (a != 0) swung[1] = a; swung[0] = vine.angle();
@@ -64,19 +64,36 @@ class ForestSwingTest extends Forest2RouteHero {
 
     @Sweep
     @Test void swingIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(8.00f, everyStart("forest-swing", l -> swingHero(l, true, true), false, 15.70f), PIN_MARGIN), () -> assertEquals(8.00f, everyStart("forest-swing", l -> swingHero(l, true, true), true, 15.70f), PIN_MARGIN));
+        assertAll(() -> assertEquals(9.63f, everyStart("forest-swing", l -> swingHero(l, true, true), false, 19.82f), PIN_MARGIN), () -> assertEquals(9.63f, everyStart("forest-swing", l -> swingHero(l, true, true), true, 19.82f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void swingPassesFromStartZero() {
-        assertAll(() -> assertEquals(14.65f, startZero("forest-swing", l -> swingHero(l, true, true), false), PIN_MARGIN),
-            () -> assertEquals(14.65f, startZero("forest-swing", l -> swingHero(l, true, true), true), PIN_MARGIN));
+        assertAll(() -> assertEquals(18.70f, startZero("forest-swing", l -> swingHero(l, true, true), false), PIN_MARGIN),
+            () -> assertEquals(18.70f, startZero("forest-swing", l -> swingHero(l, true, true), true), PIN_MARGIN));
     }
 
     @Test void theSwingKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-swing", l -> swingHero(l, false, true)), "the platform ridden standing"),
             () -> assertEquals(0, goodOfSample("forest-swing", l -> swingHero(l, true, false)), "a jump through the rain"));
+    }
+
+    /** Each new answer of #1105 (D303) left out, the rest of the route as it is: the leap over the two roots, the jump over the low swarm;
+     *  in both settings of the longer-warnings assist, the swarms flying as shipped. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        assertAll(
+            () -> unanswered("forest-swing", SWING + 712, l -> swingHero(l, true, true), 0, 0),
+            () -> unanswered("forest-swing", SWING + 872, l -> swingHero(l, true, true), 0, 0));
+    }
+
+    /** What a death at the new dangers costs (D105): the route that leaves one of them out dies there this long after setting off. */
+    @Sweep
+    @Test void aDeathAtTheNewDangersIsPinned() {
+        assertAll(
+            () -> lateDeath("forest-swing", SWING + 712, l -> swingHero(l, true, true), 13.87f, 14.90f),
+            () -> lateDeath("forest-swing", SWING + 872, l -> swingHero(l, true, true), 15.27f, 16.30f));
     }
 
     /** The entrance is safe: a hero who stands at the start for 25 s is never hurt. */

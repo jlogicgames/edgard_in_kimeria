@@ -179,18 +179,37 @@ class ForestGateTest extends Forest2RouteHero {
 
     // -- forest-gate: the leg-hold (teeth x 9876-9900), then the stone that strikes ahead (x 10004) --
 
-    private static final float GATE_STONE_RIGHT = GATE + 644;
+    private static final float GATE_STONE_RIGHT = GATE + 1316;
 
-    /** Jumps the thorn root, strikes the RedMob, lets the leg-hold snap empty, stands short of the shards, holds Up by the lever and walks to the portal. */
-    private Hero gateHero(boolean looks) {
+    /** The x (map) where the low swarms of #1105 (D303) begin, the first of the two thorn roots after the RedMob and the first of the two tufts after them. */
+    static final float SWARM_A = 312, SWARM_B = 728, ROOTS = 912, TUFTS = 1040;
+
+    /** Hops the two blocks, jumps the first low swarm, strikes the RedMob, jumps the second low swarm, leaps the roots and the tufts, lets the leg-hold snap empty, stands short of the shards,
+     *  holds Up by the lever and walks to the portal. {@code skip}: the map x of a new danger he does nothing about (NaN: none). */
+    private Hero gateHero(boolean looks) { return gateHero(looks, Float.NaN); }
+
+    private Hero gateHero(boolean looks, float skip) {
         Sword sword = new Sword(true);
-        float[] takeOffs = {GATE + 61, GATE + 136, GATE + 536, GATE + 711}; // the two blocks before the RedMob, the block after the jaws, the terrace at the portal (#974)
+        // the two blocks before the RedMob, the roots and the tufts (#1105, left edge 26 px short of the first of each pair), the block after the jaws, the terrace at the portal (#974)
+        float[] all = {GATE + 61, GATE + 136, GATE + ROOTS - 26 - HeroBody.W, GATE + TUFTS - 26 - HeroBody.W, GATE + 1208, GATE + 1447};
+        com.badlogic.gdx.utils.FloatArray kept = new com.badlogic.gdx.utils.FloatArray();
+        for (int i = 0; i < all.length; i++) if (!(i == 2 && skip == ROOTS || i == 3 && skip == TUFTS)) kept.add(all[i]);
+        float[] takeOffs = kept.toArray();
         int[] next = {0};
+        LowSwarmAnswer[] swarms = {null, null};
         return (level, me) -> {
+            if (swarms[0] == null) { swarms[0] = new LowSwarmAnswer(LowSwarmAnswer.at(level, GATE + SWARM_A)); swarms[1] = new LowSwarmAnswer(LowSwarmAnswer.at(level, GATE + SWARM_B)); }
+            boolean stands = false;
+            for (int i = 0; i < 2; i++) {
+                LowSwarmAnswer.Act act = swarms[i].act(level);
+                if ((i == 0 ? SWARM_A : SWARM_B) == skip) continue;
+                if (act == LowSwarmAnswer.Act.WAIT) stands = true;
+                if (act == LowSwarmAnswer.Act.JUMP) jump();
+            }
             LegHold trap = level.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast).findFirst().orElseThrow();
             float teeth = trap.openBoxInto(new Rectangle()).x;
             boolean waits = right(me) < teeth && right(me) > teeth - 16 && trap.phase() != LegHold.Phase.SHUT;
-            if (!waits && !(looks && ScriptedAnswers.shardsAhead(level))) walk(true);
+            if (!waits && !stands && !(looks && ScriptedAnswers.shardsAhead(level))) walk(true);
             if (next[0] < takeOffs.length && me.x >= takeOffs[next[0]] && level.player.isOnGround()) { jump(); next[0]++; }
             if (level.player.canInteract()) h.held.add(Input.Keys.W);
             sword.answer(level, me);
@@ -198,21 +217,21 @@ class ForestGateTest extends Forest2RouteHero {
     }
 
     @Sweep
-    @Test void theGateRoomIsPassedFromEveryStart() { everyStartWaiting("forest-gate", level -> gateHero(true), 8.40f, 9.23f, WAIT_STARTS, GATE_STONE_RIGHT, 3f); }
+    @Test void theGateRoomIsPassedFromEveryStart() { everyStartWaiting("forest-gate", level -> gateHero(true), 16.27f, 17.10f, WAIT_STARTS, GATE_STONE_RIGHT, 3f); }
 
     @Test void anEvenRunOverTheGatesShutJawsIsHitByTheStone() {
         Level level = h.room("forest-2", "forest-gate");
         for (int delay = 0; delay < WAIT_STARTS; delay += 15) {
             assertEquals(-1, run(level, delay, l -> gateHero(false)), "start " + delay);
             Rectangle me = level.player.hitboxBounds();
-            assertTrue(right(me) > GATE + 628 - 16 && me.x < GATE_STONE_RIGHT + 16 || me.x < GATE + 524, "under the column (or caught before it), start " + delay + ": " + me);
+            assertTrue(right(me) > GATE + 1300 - 16 && me.x < GATE_STONE_RIGHT + 16 || me.x < GATE + 1196, "under the column (or caught before it), start " + delay + ": " + me);
         }
     }
 
     /** He may stop between the snapped jaws and the shards (room for one hero), also on the shut jaws, which never open under a foot; the open jaws kill him. */
     @Test void theGatesSecondStopIsPastTheJaws() {
         Level level = h.room("forest-2", "forest-gate");
-        for (float at : new float[]{GATE + 502, GATE + 510, GATE + 554, GATE + 574}) {
+        for (float at : new float[]{GATE + 1174, GATE + 1182, GATE + 1226, GATE + 1246}) {
             level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
             for (var o : level.objects) if (o instanceof LegHold trap) trap.snapFromAfar();
             for (int f = 0; f < 12; f++) level.update(STEP);
@@ -221,7 +240,7 @@ class ForestGateTest extends Forest2RouteHero {
             for (int f = 0; f < 60 * 5; f++) { level.update(STEP); assertFalse(dead(level), "stopping with the left edge at x " + at + ", frame " + f); stoneFell |= find(level, FallingStone.class).isSpent(); }
             assertTrue(stoneFell, "the stone he waited for has come down, from x " + at);
         }
-        for (float at : new float[]{GATE + 502, GATE + 510}) {
+        for (float at : new float[]{GATE + 1174, GATE + 1182}) {
             level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
             place(level, at, FLOOR);
             level.update(STEP);
@@ -229,6 +248,29 @@ class ForestGateTest extends Forest2RouteHero {
         }
         level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
         FallingStone stone = find(level, FallingStone.class);
-        assertTrue(stone.shardBounds().x - (GATE + 524) >= 2 * HeroBody.W, "room for one between the jaws and the shards");
+        assertTrue(stone.shardBounds().x - (GATE + 1196) >= 2 * HeroBody.W, "room for one between the jaws and the shards");
+    }
+
+    /** Each new answer of #1105 (D303) left out, the rest of the route as it is: the jump over either low swarm, the leap over the roots or the tufts;
+     *  in both settings of the longer-warnings assist, the swarms flying as shipped. */
+    @Sweep
+    @Test void aDangerLeftOutIsNotWalkedThrough() {
+        for (float skip : new float[]{SWARM_A, ROOTS, TUFTS, SWARM_B}) {
+            int[] good = new int[2];
+            for (int i = 0; i < 2; i++) { setLonger(i == 1); good[i] = goodOfSample("forest-gate", l -> gateHero(true, skip)); }
+            setLonger(false);
+            System.out.println("LEFT forest-gate, nothing done about the danger at " + skip + ": " + good[0] + ", " + good[1]);
+            assertArrayEquals(new int[]{0, 0}, good, "nothing done about the danger at " + skip + "; {without, with longer warnings}");
+        }
+    }
+
+    /** What a death at the new dangers costs (D105): the route that leaves out one of them dies there this long after setting off. */
+    @Sweep
+    @Test void aDeathAtTheNewDangersIsPinned() {
+        assertAll(
+            () -> lateDeath("forest-gate", l -> gateHero(true, SWARM_A), 3.05f, 5.12f),
+            () -> lateDeath("forest-gate", l -> gateHero(true, ROOTS), 7.72f, 10.72f),
+            () -> lateDeath("forest-gate", l -> gateHero(true, TUFTS), 8.68f, 11.68f),
+            () -> lateDeath("forest-gate", l -> gateHero(true, SWARM_B), 6.80f, 9.42f));
     }
 }
