@@ -30,17 +30,21 @@ final class ForestHollowRoute {
     static final float ROOTS = ROOM + 416f, KNOT_ROOTS = ROOM + 604f;
     /** The left edges of the two steps after them (#974, D271), 16 px and 32 px high, and of the thorn tuft on step A (the review of #974): he jumps
      * each from its foot. Step A is 176 px wide, wider than a jump carries from its foot, so no jump from the floor reaches step B. */
-    static final float STEP_A = ROOM + 704f, TUFT = ROOM + 784f, STEP_B = ROOM + 880f, ON_A = 288f;
+    static final float STEP_A = ROOM + 1088f, TUFT = ROOM + 1168f, STEP_B = ROOM + 1264f, ON_A = 288f;
     /** The swarm's top from which he jumps it: sinking past the first (it turns at 276), or barely risen past the second. */
     static final float LOW_SINKING = 250f, LOW_RISING = 274f;
 
+    /** The lines of the two low swarms between the rising swarm and the steps (#1105, D303): he answers each head on ({@link LowSwarmAnswer}). */
+    static final float MID_A = ROOM + 752f, MID_B = ROOM + 928f;
+
     private final MosquitoSwarm low, high;
+    private final LowSwarmAnswer[] mids;
     private boolean lowJumped, rootJumped, knotJumped, stepAJumped, tuftJumped, stepBJumped;
     private float lowBefore = Float.NaN, highBefore = Float.NaN;
 
     ForestHollowRoute(Level level) { this(level, Float.NaN); }
 
-    /** The same route, which does not jump the thorn group whose first object stands at {@code skip} (map x; #1105, D303): {@link #ROOTS}, {@link #KNOT_ROOTS} or {@link #TUFT}. */
+    /** The same route, which does not jump the thorn group whose first object stands at {@code skip} (map x; #1105, D303): {@link #ROOTS}, {@link #KNOT_ROOTS} or {@link #TUFT}; with {@link #MID_A} or {@link #MID_B} it walks on through that low swarm. */
     ForestHollowRoute(Level level, float skip) {
         rootJumped = skip == ROOTS;
         knotJumped = skip == KNOT_ROOTS;
@@ -48,10 +52,12 @@ final class ForestHollowRoute {
         MosquitoSwarm first = null, second = null;
         for (var o : level.objects) if (o instanceof MosquitoSwarm s) {
             if (s.isVertical) second = s;
-            else first = s;
+            else if (s.rangeNeg() < MID_A) first = s;
         }
         low = first;
         high = second;
+        mids = new LowSwarmAnswer[]{skip == MID_A ? null : new LowSwarmAnswer(LowSwarmAnswer.at(level, MID_A)),
+            skip == MID_B ? null : new LowSwarmAnswer(LowSwarmAnswer.at(level, MID_B))};
     }
 
     private static boolean alive(MosquitoSwarm s) { return s != null && !s.isRemoved() && !s.isDefeated(); }
@@ -73,11 +79,16 @@ final class ForestHollowRoute {
             if (alive(high) && high.position.y < (sinking ? LOW_SINKING : LOW_RISING)) return; // wait until it is low: the jump goes over root and swarm
             held.add(Input.Keys.J); pressed.add(Input.Keys.J); knotJumped = true;
         }
+        if (knotJumped) for (LowSwarmAnswer a : mids) if (a != null) {
+            LowSwarmAnswer.Act act = a.act(level);
+            if (act == LowSwarmAnswer.Act.WAIT) return;
+            if (act == LowSwarmAnswer.Act.JUMP) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); held.add(Input.Keys.D); return; }
+        }
         held.add(Input.Keys.D);   // he holds right all the way: no jump reaches step B from the floor, and B stands against the wall
         boolean onA = ground && Math.abs(b.y + b.height - ON_A) < 1f && front > STEP_A;
         if (onA) stepAJumped = true;
         if (onA && front > TUFT + 32) tuftJumped = true;   // a jump on to step A that came down past the tuft has cleared it
-        if (knotJumped && ground && !stepAJumped && front >= STEP_A - 6) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); stepAJumped = true; }
+        if (knotJumped && ground && !stepAJumped && front >= STEP_A - 72) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); stepAJumped = true; }
         else if (onA && !tuftJumped && front >= TUFT - 30) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); tuftJumped = true; }
         else if (onA && tuftJumped && !stepBJumped && front >= STEP_B - 1) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); stepBJumped = true; }
         if (!rootJumped && x >= ROOT_JUMP && ground) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); rootJumped = true; }

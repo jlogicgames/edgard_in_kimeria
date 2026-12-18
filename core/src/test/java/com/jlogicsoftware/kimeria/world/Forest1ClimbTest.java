@@ -40,19 +40,22 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1ClimbTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-climb";
-    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-climb"), ROOM_END = ROOM_X + 880, START_X = ROOM_X + 32, FACE_X = ROOM_X + 432, BLOCK_X = ROOM_X + 288, BLOCK_TOP = 192, FLOOR = 304;
-    private static final float VIEW_W = 640, LIFT_X = ROOM_X + 384, LIFT_TOP = 63, LIFT_BOTTOM = 128, EXIT_X = ROOM_X + 832, STONE_X = ROOM_X + 120, SNAIL_X = ROOM_X + 336;
+    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-climb"), ROOM_END = ROOM_X + 1184, START_X = ROOM_X + 32, FACE_X = ROOM_X + 432, BLOCK_X = ROOM_X + 288, BLOCK_TOP = 192, FLOOR = 304;
+    private static final float VIEW_W = 640, LIFT_X = ROOM_X + 384, LIFT_TOP = 63, LIFT_BOTTOM = 128, EXIT_X = ROOM_X + 1136, STONE_X = ROOM_X + 120, SNAIL_X = ROOM_X + 336;
     /**
      * The exit deck (#973, the author's rule that a room grows 2 to 4 s when the added stretch is real work): a solid slab at top y 112 from the lift's right edge to the right wall
      * (x 6656-7104, 16 px thick), two rocks on it (x 6752 and x 6960, 32 px high), a thorn tuft between them (x 6864) and the exit at its far end (x 7072). The scripted hero takes off
      * 30 px before each, by his body's right edge.
      */
-    private static final float DECK_TOP = 112, ROCK_A_X = ROOM_X + 512, TUFT_X = ROOM_X + 624, ROCK_B_X = ROOM_X + 720, ROOM_WALL = ROOM_X + 864;
-    private static final float[] DECK_TAKE_OFFS = {ROCK_A_X - 30, TUFT_X - 30, ROCK_B_X - 30};
+    private static final float DECK_TOP = 112, ROCK_A_X = ROOM_X + 512, TUFT_X = ROOM_X + 624, ROCK_B_X = ROOM_X + 720, ROOM_WALL = ROOM_X + 1168;
+    /** #1105 (D303): two tufts in one leap 112 px after the second rock, and the two roots ordered for {@code forest-1-route} (no fair floor there) in one leap
+     * 112 px after them, the exit 96 px after the roots. */
+    private static final float TUFTS_X = ROOM_X + 864, ROOTS_X = ROOM_X + 1008;
+    private static final float[] DECK_TAKE_OFFS = {ROCK_A_X - 30, TUFT_X - 30, ROCK_B_X - 30, TUFTS_X - 30, ROOTS_X - 30};
     /** Where the scripted hero waits on the block: under the lift, at the block's left end (out of its reach), and in its reach to bait it. */
     private static final float UNDER_LIFT = ROOM_X + 392, LEFT_END = ROOM_X + 289, BAIT_SPOT = ROOM_X + 320;
     /** Pinned (scripted, 60 fps, pause 0 on the step). */
-    static final float BAIT_S = 12.52f, FIREBALL_S = 9.92f, NO_SPIDER_S = 9.92f;
+    static final float BAIT_S = 14.87f, FIREBALL_S = 12.27f, NO_SPIDER_S = 12.27f;
     /**
      * The pause on the step (frames) from which the snail's gob meets him as he lands on the block (D170, D172; accepted by the
      * author on 2026-11-30): 13 of the 31 {@link #PAUSES}. None before it, and none with the assist.
@@ -63,7 +66,7 @@ class Forest1ClimbTest {
     /** The gob's death on landing, in frames from the entrance, at each pause from {@link #FIRST_GOB_PAUSE}, the same for every plan. */
     private static final int[] GOB_ON_LANDING_FRAMES = {239, 239, 242, 246, 251, 254, 259, 262, 266, 271, 274, 278, 283};
     /** The fireball route's frames at each pause before {@link #FIRST_GOB_PAUSE}: since D166 he waits for the same lift. */
-    private static final int FIREBALL_ROUTE_FRAMES = 595;
+    private static final int FIREBALL_ROUTE_FRAMES = 736;
     /**
      * The deaths, in frames from the entrance, at each of {@link #PAUSES}, waiting under the lift or walking to it: the spider's
      * bite before {@link #FIRST_GOB_PAUSE} (294 to 358, and up to 479 walking, before D170), the gob on landing from it.
@@ -75,6 +78,8 @@ class Forest1ClimbTest {
     static final float RETRY_COST_S = 5.33f;
     /** The deck's tuft walked into (#973): the room's dearest death, pause 0. */
     static final float TUFT_DEATH_S = 10.87f;
+    /** Death at the two tufts and at the two roots of #1105 (D303), at once and at the latest of the pauses. */
+    static final float TUFTS_DEATH_S = 12.78f, TUFTS_DEATH_LATEST_S = 12.78f, ROOTS_DEATH_S = 13.93f, ROOTS_DEATH_LATEST_S = 13.93f;
     /** The snail's death (a hero who stands at the block's left end on its line) and the stone's (one who stops under it), pause 0. */
     static final float GOB_DEATH_S = 4.22f, STONE_DEATH_S = 1.47f;
     private static final float TOLERANCE = 6 * STEP;
@@ -123,8 +128,9 @@ class Forest1ClimbTest {
     private RouteJumps watch;
     /** Whether the falling stone left its rest in the last {@link #run}: the mastered route arms it in the air and is clear of its column. */
     private boolean stoneArmed;
-    /** When set, the scripted hero of {@link #run} does not jump the deck's thorn tuft. */
-    private boolean walkIntoTheTuft;
+    /** When set, the scripted hero of {@link #run} does not jump the deck's thorn tuft (1), the two tufts (3) or the two roots (4) of #1105: the index in
+     * {@link #DECK_TAKE_OFFS}. */
+    private int walkInto = -1;
 
     Run run(Plan plan, int pause) {
         Level l = room();
@@ -156,7 +162,7 @@ class Forest1ClimbTest {
             } else if (riding || onDeck) {   // ride up, step right on to the deck and walk along it to the exit, jumping the rocks and the tuft
                 if (onDeck || lift.getY() <= DECK_TOP + 1) {
                     held.add(Input.Keys.D);
-                    if (onDeck && deckJumped < DECK_TAKE_OFFS.length && !(walkIntoTheTuft && deckJumped == 1) && me.x + me.width >= DECK_TAKE_OFFS[deckJumped]) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); deckJumped++; }
+                    if (onDeck && deckJumped < DECK_TAKE_OFFS.length && deckJumped != walkInto && me.x + me.width >= DECK_TAKE_OFFS[deckJumped]) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); deckJumped++; }
                 }
             } else if (!l.player.isOnGround()) {
                 if (me.x < BLOCK_X + 8 || me.x >= LIFT_X + 32) held.add(Input.Keys.D);   // still in the jump onto the block, or in a jump on the deck
@@ -300,11 +306,11 @@ class Forest1ClimbTest {
     }
 
     /**
-     * D271 (#973): the mastered route asks for seven jumps: over the pit on to the ledge under the stone, the step, the block and on to the lift, then on the
-     * exit deck the first rock, the thorn tuft and the second rock. The snail's gob is jumped on flat floor (a hop is not counted). The tuft is the room's one floor
-     * trap; the three jumps of the deck follow each other 80 px apart (a chain of three, which forest-1 does not ask for).
+     * D271 (#973): the mastered route asks for nine jumps: over the pit on to the ledge under the stone, the step, the block and on to the lift, then on the
+     * exit deck the first rock, the thorn tuft, the second rock, and the two tufts and the two roots of #1105 (one leap each). The snail's gob is jumped on flat floor (a hop is not counted). The tuft is the room's one floor
+     * traps; the five jumps of the deck follow each other 80 to 112 px apart (a chain of five, which forest-1 does not ask for).
      */
-    @Test void theMasteredRouteMakesSevenRequiredJumps() {
+    @Test void theMasteredRouteMakesNineRequiredJumps() {
         watch = new RouteJumps();
         Run r = run(Plan.BAIT, 0);
         assertFalse(r.bitten(), r.why());
@@ -315,8 +321,8 @@ class Forest1ClimbTest {
         for (var b : l.ground.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         List<Rectangle> floorTraps = new ArrayList<>();
         for (var o : l.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap t) floorTraps.add(new Rectangle(t.getX(), t.getY(), t.getWidth(), t.getHeight()));
-        assertEquals(1, floorTraps.size(), "the deck's tuft");
-        assertEquals(7, watch.required(solids, floorTraps), "jumps");
+        assertEquals(5, floorTraps.size(), "the deck's tuft, and the two tufts and the two roots of #1105");
+        assertEquals(9, watch.required(solids, floorTraps), "jumps");
         watch = null;
     }
 
@@ -494,12 +500,38 @@ class Forest1ClimbTest {
 
     /** Death by the deck's tuft (#973): the whole room answered, the lift ridden, and the tuft walked into once it has bristled: the room's dearest retry. */
     @Test void walkingIntoTheDecksTuftIsItsDeath() {
-        walkIntoTheTuft = true;
+        walkInto = 1;
         Run r = run(Plan.BAIT, 0);
-        walkIntoTheTuft = false;
+        walkInto = -1;
         System.out.println("climb deck tuft death: " + r);
         assertTrue(r.bitten(), r.why());
         assertEquals(TUFT_DEATH_S, r.seconds(), TOLERANCE, "retry cost of the deck's tuft");
+    }
+
+    /** #1105 (D303): a hero who rides up and walks on at the two tufts, or at the two roots, dies there at every pause, with and without the longer-warnings assist. */
+    @Test void theNewThornsLeftOutAreNotWalkedThrough() {
+        for (int group : new int[]{3, 4})
+            for (boolean longer : new boolean[]{false, true}) {
+                setLonger(longer);
+                walkInto = group;
+                for (int pause : PAUSES) assertTrue(run(Plan.BAIT, pause).bitten(), "group " + group + ", pause " + pause + ", longer warnings " + longer);
+                walkInto = -1;
+            }
+        setLonger(false);
+    }
+
+    /** What a death at the two tufts and at the two roots of #1105 costs (D105): at once and at the latest of the pauses. */
+    @Test void walkingIntoTheNewThornsIsItsDeath() {
+        float[][] pinned = {{TUFTS_DEATH_S, TUFTS_DEATH_LATEST_S}, {ROOTS_DEATH_S, ROOTS_DEATH_LATEST_S}};
+        for (int i = 0; i < 2; i++) {
+            walkInto = 3 + i;
+            float first = run(Plan.BAIT, 0).seconds(), latest = 0;
+            for (int pause : PAUSES) latest = Math.max(latest, run(Plan.BAIT, pause).seconds());
+            walkInto = -1;
+            System.out.printf(java.util.Locale.ROOT, "climb new thorns %d death: %.2f s at once, at most %.2f s%n", i, first, latest);
+            assertEquals(pinned[i][0], first, TOLERANCE, "at once, group " + i);
+            assertEquals(pinned[i][1], latest, TOLERANCE, "at the latest pause, group " + i);
+        }
     }
 
     /** The deck: a solid slab over the block's right face, two rocks, a tuft and the exit at its far end (#973). */
@@ -511,7 +543,10 @@ class Forest1ClimbTest {
             assertTrue(l.ground.collisionBlocks.stream().anyMatch(b -> b.getX() == rx && b.getY() == DECK_TOP - 32 && b.getWidth() == 32 && b.getHeight() == 32), "a 32 px rock at " + rx);
         assertEquals(TUFT_X, ScriptedAnswers.tuft(l).getX(), 0.01f);
         assertEquals(DECK_TOP - 16, ScriptedAnswers.tuft(l).getY(), 0.01f, "on the deck");
-        assertTrue(ROCK_A_X + 32 + 80 <= TUFT_X && TUFT_X + 16 + 80 <= ROCK_B_X && ROCK_B_X + 32 + 80 <= EXIT_X, "80 px of deck between the rocks, the tuft and the exit");
+        assertTrue(ROCK_A_X + 32 + 80 <= TUFT_X && TUFT_X + 16 + 80 <= ROCK_B_X && ROCK_B_X + 32 + 112 <= TUFTS_X && TUFTS_X + 32 + 112 <= ROOTS_X && ROOTS_X + 32 + 96 <= EXIT_X,
+            "80 px of deck between the rocks and the tuft, 112 px before the tufts and the roots of #1105, 96 px before the exit");
+        for (float x : new float[]{TUFTS_X, TUFTS_X + 16, ROOTS_X, ROOTS_X + 16})
+            assertEquals(1, l.objects.stream().filter(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap t && t.getX() == x && t.getY() + t.getHeight() == DECK_TOP).count(), "a thorn on the deck at " + x);
         assertTrue(l.ground.collisionBlocks.stream().noneMatch(b -> b.isWall() && b.getX() > ROOM_X + 16 && b.getX() < ROOM_WALL), "no wall between the lift and the far wall: the deck is a way, never a trap");
     }
 

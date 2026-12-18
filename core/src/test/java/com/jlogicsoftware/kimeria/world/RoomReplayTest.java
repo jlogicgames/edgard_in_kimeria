@@ -183,8 +183,8 @@ class RoomReplayTest {
         float t = measure("forest-hollow", 6, new float[]{});
         assertAll(
             () -> assertEquals(HOLLOW_S, t, PIN_MARGIN, "the card's beat time (D105)"),
-            () -> assertEquals(4, jumpCounts("forest-hollow")[0], "jumps of the mastered route (D271)"),
-            () -> assertEquals(2, jumpCounts("forest-hollow")[1], "the chain of required jumps beside a threat (D271)"));
+            () -> assertEquals(5, jumpCounts("forest-hollow")[0], "jumps of the mastered route (D271)"),
+            () -> assertEquals(3, jumpCounts("forest-hollow")[1], "the chain of required jumps beside a threat (D271)"));
     }
     /** #525 (D158, D165): watch the wolf leap its mounds from the ledge, step off as it bays, dodge and strike it, cross the mounds and both thorns. */
     @Test void forestRidgeRequiredRouteFitsTwentySeconds() {
@@ -248,7 +248,7 @@ class RoomReplayTest {
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
     private static final float GATE_LEGHOLD_ARRIVAL_S = 9.55f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 8.58f, ESCALATORS_S = 8.67f, MOB_S = 8.20f, ENTRY_S = 5.50f, WALLS_S = 6.90f, FISSURE_S = 7.15f, GLADE_S = 13.57f, ROOST_S = 5.45f, HOLLOW_S = 13.52f, RIDGE_S = 16.65f, COPSE_S = 17.25f, GATE_S = 13.25f, CANOPY_S = 11.53f, FORK_S = 16.50f;
+    static final float TRAPS_S = 8.58f, ESCALATORS_S = 8.67f, MOB_S = 8.45f, ENTRY_S = 5.50f, WALLS_S = 6.90f, FISSURE_S = 7.15f, GLADE_S = 13.57f, ROOST_S = 5.45f, HOLLOW_S = 16.70f, RIDGE_S = 16.65f, COPSE_S = 17.25f, GATE_S = 13.25f, CANOPY_S = 11.53f, FORK_S = 16.50f;
     private static final float PIN_MARGIN = 0.1f;
     /** Puts the hero on {@code type}'s item of the room and lets the player's own update touch it, as in play. */
     private void takeByContact(Level level, ItemType type) {

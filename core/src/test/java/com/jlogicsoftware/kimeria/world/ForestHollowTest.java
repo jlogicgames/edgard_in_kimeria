@@ -74,16 +74,25 @@ class ForestHollowTest extends Forest2RouteHero {
     @Test void theRoomHoldsItsTwoSwarmsTheThornAndTheStone() {
         Level level = level();
         List<MosquitoSwarm> swarms = swarms(level);
-        assertEquals(2, swarms.size());
+        assertEquals(4, swarms.size(), "two low swarms after the knot (#1105, D303)");
         assertFalse(swarms.get(0).isVertical);
         assertEquals(new Vector2(ROOM + 192, 282), swarms.get(0).position, "its bottom 4 px over the floor");
         assertEquals(ROOM + 272, swarms.get(0).rangePos(), 0);
         assertTrue(swarms.get(1).isVertical);
         assertEquals(228, swarms.get(1).rangeNeg(), 0, "its bottom 58 px up");
         assertEquals(276, swarms.get(1).rangePos(), 0, "and 10 px up");
+        for (int i = 2; i < 4; i++) {
+            assertFalse(swarms.get(i).isVertical);
+            assertEquals(282, swarms.get(i).position.y, 0, "its bottom 4 px over the floor");
+            assertEquals(48, swarms.get(i).rangePos() - swarms.get(i).rangeNeg(), 0, "a 48 px line: the rising swarm's period, 3.84 s");
+        }
+        assertEquals(ForestHollowRoute.MID_A, swarms.get(2).rangeNeg(), 0);
+        assertEquals(ForestHollowRoute.MID_A + 48, swarms.get(2).position.x, 0, "it sets out from its line's right end");
+        assertEquals(ForestHollowRoute.MID_B, swarms.get(3).rangeNeg(), 0);
+        assertEquals(ForestHollowRoute.MID_B + 16, swarms.get(3).position.x, 0, "it sets out 16 px into its line");
         var roots = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class::isInstance)
             .map(o -> ((com.jlogicsoftware.kimeria.entity.objects.ThornTrap) o).getX()).sorted().toList();
-        assertEquals(List.of(ROOM + 416, ROOM + 432, ROOM + 604, ROOM + 620, ROOM + 784, ROOM + 800), roots, "the second pair of roots stands just before the rising swarm (#947), the tufts on step A (the review of #974; #1105)");
+        assertEquals(List.of(ROOM + 416, ROOM + 432, ROOM + 604, ROOM + 620, ROOM + 1168, ROOM + 1184), roots, "the second pair of roots stands just before the rising swarm (#947), the tufts on step A (the review of #974; #1105)");
         assertEquals(new Vector2(ROOM + 32, 256), level.player.position);
     }
 
@@ -99,8 +108,8 @@ class ForestHollowTest extends Forest2RouteHero {
                 longest = Math.max(longest, seconds);
             }
             System.out.printf(java.util.Locale.ROOT, "HOLLOW route over start delays (assist %b): %.2f to %.2f s%n", longer, shortest, longest);
-            assertEquals(7.12f, shortest, .1f, "the shortest start");
-            assertEquals(13.53f, longest, .1f, "the longest wait");
+            assertEquals(10.10f, shortest, .1f, "the shortest start");
+            assertEquals(16.80f, longest, .1f, "the longest wait");
         }
         setLonger(false);
     }
@@ -197,7 +206,7 @@ class ForestHollowTest extends Forest2RouteHero {
         for (int f = 0; f < 120; f++) frame(level);
         assertFalse(stone.isRemoved());
         assertTrue(stone.available());
-        assertTrue(stone.getX() >= ROOM + 16 && stone.getX() < ROOM + 912, "still in the room");
+        assertTrue(stone.getX() >= ROOM + 16 && stone.getX() < ROOM + 1296, "still in the room");
     }
 
     /** Seconds until a hero who only holds right from the entrance dies; fails if he lives. */
@@ -248,7 +257,7 @@ class ForestHollowTest extends Forest2RouteHero {
                     }
                 }
                 level.update(STEP);
-                if (level.player.position.x >= ForestHollowRoute.STEP_A) break;   // past the swarm: the tuft on step A is not what this measures
+                if (level.player.hitboxBounds().x > SWARM_RIGHT + 16 && level.player.isOnGround()) break;   // past the swarm: the low swarms after it (#1105) and the tuft on step A are not what this measures
                 if (!alive(level)) { died++; soonest = Math.min(soonest, (f + 1 - delay) * STEP); break; }
                 if (level.atRoomExit()) break;
             }
@@ -284,7 +293,7 @@ class ForestHollowTest extends Forest2RouteHero {
     }
 
     @Sweep
-    @Test void theHollowRoomIsPassedFromEveryStart() { everyStartWaiting("forest-hollow", this::hollowHero, 13.57f, 13.57f, WAIT_STARTS, SWARM_RIGHT, 2.9f); }
+    @Test void theHollowRoomIsPassedFromEveryStart() { everyStartWaiting("forest-hollow", this::hollowHero, 16.80f, 16.80f, WAIT_STARTS, SWARM_RIGHT, 5.5f); }
 
     /** The jump over the second root, standing before it, {@code wait} frames in: 'o' he lives to the exit, 'x' he does not; {@code walk}: he runs at the root without a jump. */
     private char overTheSecondRoot(Level level, int wait, boolean walk) {
@@ -317,11 +326,11 @@ class ForestHollowTest extends Forest2RouteHero {
         assertTrue(moments.chars().filter(c -> c == 'x').count() * 4 * STEP >= 1f, "and it is shut while the swarm hangs high: " + moments);
     }
 
-    /** Each thorn group not jumped (#1105, D303), the rest of the route as it is, in both settings of the longer-warnings assist. Leaving out the jump
-     * over the second pair of roots leaves out the jump over the rising swarm too. */
+    /** Each thorn group not jumped, and each of the two low swarms after the knot walked into, kept as shipped (#1105, D303), the rest of the route as it is, in both
+     * settings of the longer-warnings assist. Leaving out the jump over the second pair of roots leaves out the jump over the rising swarm too. */
     @Sweep
     @Test void aDangerLeftOutIsNotWalkedThrough() {
-        for (float skip : new float[]{ForestHollowRoute.ROOTS, ForestHollowRoute.KNOT_ROOTS, ForestHollowRoute.TUFT}) {
+        for (float skip : new float[]{ForestHollowRoute.ROOTS, ForestHollowRoute.KNOT_ROOTS, ForestHollowRoute.MID_A, ForestHollowRoute.MID_B, ForestHollowRoute.TUFT}) {
             int[] good = new int[2];
             for (int i = 0; i < 2; i++) { setLonger(i == 1); good[i] = goodOfSample("forest-hollow", start -> { ForestHollowRoute route = new ForestHollowRoute(start, skip); return (level, me) -> route.drive(level, h.held, h.pressed); }); }
             setLonger(false);
@@ -330,12 +339,14 @@ class ForestHollowTest extends Forest2RouteHero {
         }
     }
 
-    /** What a death at the new thorns costs (D105): the route that leaves out one group dies there this long after setting off, at once and at the latest start. */
+    /** What a death at the new thorns and swarms costs (D105): the route that leaves out one group or swarm dies there this long after setting off, at once and at the latest start. */
     @Sweep
     @Test void aDeathAtTheNewThornsIsPinned() {
         assertAll(
             () -> lateDeath("forest-hollow", l -> { ForestHollowRoute route = new ForestHollowRoute(l, ForestHollowRoute.ROOTS); return (level, me) -> route.drive(level, h.held, h.pressed); }, 6.70f, 7.97f),
             () -> lateDeath("forest-hollow", l -> { ForestHollowRoute route = new ForestHollowRoute(l, ForestHollowRoute.KNOT_ROOTS); return (level, me) -> route.drive(level, h.held, h.pressed); }, 8.15f, 9.42f),
-            () -> lateDeath("forest-hollow", l -> { ForestHollowRoute route = new ForestHollowRoute(l, ForestHollowRoute.TUFT); return (level, me) -> route.drive(level, h.held, h.pressed); }, 12.03f, 13.43f));
+            () -> lateDeath("forest-hollow", l -> { ForestHollowRoute route = new ForestHollowRoute(l, ForestHollowRoute.MID_A); return (level, me) -> route.drive(level, h.held, h.pressed); }, 12.07f, 13.47f),
+            () -> lateDeath("forest-hollow", l -> { ForestHollowRoute route = new ForestHollowRoute(l, ForestHollowRoute.MID_B); return (level, me) -> route.drive(level, h.held, h.pressed); }, 13.58f, 14.98f),
+            () -> lateDeath("forest-hollow", l -> { ForestHollowRoute route = new ForestHollowRoute(l, ForestHollowRoute.TUFT); return (level, me) -> route.drive(level, h.held, h.pressed); }, 15.20f, 16.60f));
     }
 }
