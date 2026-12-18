@@ -30,7 +30,7 @@
 | one-way ledge (upper) | x 416-480 @176 | the second rise; the coin lies on it |
 | `Collectable` (coin) | x 424, y 160 | on the upper ledge |
 | `Snail` | x 456, y 160, faces left | on the upper ledge; sees a hero who steps up to it |
-| `MosquitoSwarm`, threatening | vertical: x 130, y 238 to 286; x 420, y 244 to 286 (under the upper ledge); horizontal: x 134 to 182, y 194 (head height, over the first lane) | |
+| `MosquitoSwarm`, threatening | vertical: x 130, y 238 to 286; x 420, y 244 to 286 (under the upper ledge); horizontal: x 134 to 166, y 194 (head height, over the first lane) | |
 | `Bat`, threatening | vertical: x 168, y 224 to 288; x 540 and x 588, y 220 to 274 | |
 | `MosquitoSwarm`, only in the air | y 150, x 90 to 138; y 70, x 170 to 202 | |
 | `Bat`, only in the air | y 100, x 40 to 104; y 120, x 150 to 198 | |

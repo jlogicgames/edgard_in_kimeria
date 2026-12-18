@@ -240,6 +240,8 @@ class SideRoomReturnTest {
 
     @Test void theGuardCaveOpensItsWayBackAtTheLeft() { denOpensAtTheLeftAndTheHeroWalksIn("forest-1", "forest-1-guard", "forest-1-guard-cave", 16, 24); }
     @Test void theHiveCaveOpensItsWayBackAtTheLeft() { denOpensAtTheLeftAndTheHeroWalksIn("forest-1", "forest-1-hive", "forest-1-hive-cave", 16, 24); }
+    @Test void theTreeCaveOpensItsWayBackAtTheLeft() { denOpensAtTheLeftAndTheHeroWalksIn("forest-1", "forest-1-tree", "forest-1-tree-cave", 16, 24); }
+    @Test void theWeirDenOpensItsWayBackAtTheLeft() { denOpensAtTheLeftAndTheHeroWalksIn("forest-2", "forest-weir", "forest-weir-den", 16, 24); }
 
     @Test void theCopseDenOpensItsWayBackAtTheLeft() { denOpensAtTheLeftAndTheHeroWalksIn("forest-3", "forest-copse", "forest-copse-den", 16, 24); }
 

@@ -282,7 +282,7 @@ class Forest1TreeCaveTest extends ThornRouteHero {
         }
     }
 
-    @Test void thePortalIsOnTheTopLedgeAndTakesHimInOnlyThere() {
+    @Test void thePortalTakesHimInWhenHeStandsOnTheTopLedge() {
         Level level = tree();
         Rectangle portal = level.roomLayout.decoyNamed(CAVE).rect();
         level.resetCurrentRoom(fresh());

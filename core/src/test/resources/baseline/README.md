@@ -35,7 +35,7 @@ number does not.
 
 ## Traces of blind and armed runs (`<level>/traces.txt`)
 
-The `traces.txt` of the levels hold 120 seeded runs in each of the 81 Forest rooms, caves included. A cave is entered as the game enters it: the hero stands in the decoy portal of its long room, `beginLeaving`, `enterNextRoom`. Seeds are keyed by room name, so they do not follow a room to another map.
+The `traces.txt` of the levels hold 120 seeded runs in each of the 84 Forest rooms, caves included. A cave is entered as the game enters it: the hero stands in the decoy portal of its long room, `beginLeaving`, `enterNextRoom`. Seeds are keyed by room name, so they do not follow a room to another map.
 
 - Runs 0 to 99 are **blind**: the hero holds right and jumps at random, as `BlindRunnerTest` does, and dies as the game has it. Their meaning is the one the record had from the start.
 - Runs 100 to 119 are **armed**: the hero cannot be hurt, turns back now and then, swings the sword (K) and shoots (L), his fire refilled every 5 s. A blind hero never attacks, so no monster dies and no body crumbles or burns in a blind run; in the armed ones monsters are killed by the blade, by fire and by a stomp, their bodies are crumbled, burnt and passed, and the hero meets what he cannot outrun.
@@ -58,7 +58,7 @@ Rooms are written as `# <room name>` followed by their 120 runs (run number = li
 | report | `./gradlew :core:roomTraces -Ptraces.report` | never fails on a difference; writes `core/build/reports/room-traces.txt`: per room the runs that differ in end, frame, position and hash. For steps that move rooms to x 0. |
 | update | `./gradlew :core:roomTraces -Ptraces.update` | rewrites the record, on purpose only. |
 
-`RoomTracesTest` also checks, on a sample of rooms in `:core:test`, that the record is the same twice in a row and in reverse order, and that a level built for a run gives the run of a reused one (blind and armed runs). `everyRunOnAFreshLevelEqualsTheRecord` (`@Sweep`, nightly and `:core:check`) does it for all 9,720 runs, one class per level (`Forest0FreshTracesTest` and on; about 2.5 min together).
+`RoomTracesTest` also checks, on a sample of rooms in `:core:test`, that the record is the same twice in a row and in reverse order, and that a level built for a run gives the run of a reused one (blind and armed runs). `everyRunOnAFreshLevelEqualsTheRecord` (`@Sweep`, nightly and `:core:check`) does it for all 10,080 runs, one class per level (`Forest0FreshTracesTest` and on; about 2.5 min together).
 
 The harness shares one `ArtifactInventory` between the levels it builds. `HeadlessLevelHarness.room` and `roomOf` call `artifacts.beginLevel()` before a level is built, as `KimeriaGame.loadLevel` does, so a pickup a run leaves pending is not carried into the next level built for the same map and a record does not depend on which room ran before.
 

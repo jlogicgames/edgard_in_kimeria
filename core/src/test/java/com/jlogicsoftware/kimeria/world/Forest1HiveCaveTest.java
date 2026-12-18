@@ -129,7 +129,7 @@ class Forest1HiveCaveTest extends Forest3CaveRoom {
         }
     }
 
-    @Test void theHivesPortalIsOnTheTopLedgeAndTakesHimInOnlyThere() {
+    @Test void theHivesPortalTakesHimInWhenHeStandsOnTheTopLedge() {
         Level level = hiveRoom();
         Rectangle portal = level.roomLayout.decoyNamed(CAVE).rect();
         level.resetCurrentRoom(fresh());

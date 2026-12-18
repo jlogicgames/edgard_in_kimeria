@@ -96,7 +96,7 @@ class ForestWeirTest extends Forest2CaveRouteHero {
         }
     }
 
-    @Test void theWeirsPortalIsOnTheTopLedgeAndTakesHimInOnlyThere() {
+    @Test void theWeirsPortalTakesHimInWhenHeStandsOnTheTopLedge() {
         Level level = weirWithoutMonsters();
         Rectangle portal = level.roomLayout.decoyNamed("forest-weir-den").rect();
         level.resetCurrentRoom(fresh());

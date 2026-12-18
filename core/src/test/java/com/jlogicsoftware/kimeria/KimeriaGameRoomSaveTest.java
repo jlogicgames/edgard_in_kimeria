@@ -291,7 +291,16 @@ class KimeriaGameRoomSaveTest {
         assertTrue(collectables(ItemType.COIN).isEmpty(), "carried out and secured: not there a second time");
         leaveDen(COPSE_DEN);
         walkTo("forest-fork"); // the second trip adds its own coin to the first
-        forkTrip();
+        enterDen(FORK_DEN);
+        assertEquals(FORK_DEN_COINS, take(ItemType.COIN));
+        die();
+        assertTrue(level().inSideRoom(), "a death in the fork's den starts the den again");
+        assertEquals(COPSE_COINS, game.coinsCollected(), "the fork's coin is rolled back, the copse's kept");
+        assertEquals(COPSE_COINS, level().forestCoinsSecured(), "the first trip's coin stays secured");
+        assertEquals(FORK_DEN_COINS, collectables(ItemType.COIN).size(), "the fork's coin lies where it did");
+        take(ItemType.COIN);
+        leaveDen(FORK_DEN);
+        assertEquals("forest-fork", room());
         quitAndContinue();
         assertEquals(LEVEL_COINS, game.coinsCollected());
         assertEquals(LEVEL_COINS, level().forestCoinsSecured());
@@ -576,6 +585,68 @@ class KimeriaGameRoomSaveTest {
         assertEquals("forest-verge", room(), "the last room of forest-2 that still holds a coin");
         assertEquals(2, game.coinsCollected());
         assertTrue(game.artifacts().hasIngredient(ItemType.BAT) && game.artifacts().hasIngredient(ItemType.MUSHROOM));
+    }
+
+    /**
+     * D304 moved the copse den's coins 37 and 39 and the fork den's coin 63 out of forest-3 (the maps keep 57 and 95, one coin a den). A save made on the old layout names the
+     * moved ones as taken; the coins it holds are a number and stay, and the stale names match no object, so they secure nothing and break nothing.
+     */
+    @Test void aSaveThatHoldsTheMovedCoinsKeepsTheCountAndTheirNamesDoNoHarm() throws Exception {
+        Set<RoomObject> moved = Set.of(new RoomObject(COPSE_DEN, 37), new RoomObject(COPSE_DEN, 39), new RoomObject(FORK_DEN, 63));
+        progress.save(FOREST_3, 0, 0, new RoomSave("forest-3", "forest-fork", 0, 3, RangedStock.CAPACITY, RangedStock.CAPACITY, false, false, moved, Set.of(), List.of()));
+        call("continueGame");
+        play();
+        assertEquals("forest-fork", room());
+        assertEquals(3, game.coinsCollected(), "the three coins the old layout gave him are still in his purse");
+        assertEquals(0, level().forestCoinsSecured(), "the moved names match no coin of the maps: none counts as secured here");
+        forkTrip();
+        assertEquals(4, game.coinsCollected(), "the fork's coin of today is still there to take: the stale name 63 hid nothing");
+        quitAndContinue();
+        assertEquals(4, game.coinsCollected());
+        assertEquals(1, level().forestCoinsSecured(), "only a coin that exists is remembered");
+    }
+
+    /**
+     * The same save one level on, as the run remembers an earlier level ({@code level:room/id}): at the healer of forest-4 the way back reads the stale names of forest-3
+     * as nothing, and what really lies untaken there (the fork's coin, the copse's 57 being taken) decides where it lands (#959, D304).
+     */
+    @Test void theWayBackReadsTheMovedCoinsOfAnOldSaveAsNothingAndStaysSane() throws Exception {
+        Set<String> earlier = Set.of("forest-3:" + RoomSave.RECORDED, "forest-3:" + COPSE_DEN + "/37", "forest-3:" + COPSE_DEN + "/57");
+        progress.save(FOREST_4, 0, 0, RoomSave.levelStart("forest-4", 2, RangedStock.CAPACITY, List.of(), earlier));
+        call("continueGame");
+        play();
+        assertEquals("forest-4", level().name);
+        assertEquals(2, game.coinsCollected(), "the count the save held is kept");
+        gatherToTheHealer(); // no cave of forest-4 is taken: five coins in reach, one short
+        toTheHealer();
+        assertFalse(level().priceMet());
+        choose(HealerDialogue.Choice.RETURN);
+        call("loadLevel");
+        call("beginLevelPlay");
+        assertEquals("forest-3", level().name, "forest-4 cannot make it up: the way back leaves it");
+        assertEquals("forest-fork", room(), "the fork's coin is the one that lies untaken; the stale 37 makes no room of its own");
+        assertEquals(2, game.coinsCollected());
+        assertEquals(1, level().forestCoinsSecured(), "57 is remembered as taken, 37 matches nothing");
+        forkTrip();
+        assertEquals(3, game.coinsCollected());
+        assertEquals(2, level().forestCoinsSecured());
+    }
+
+    /** The old save with the three moved coins, at the healer of forest-4: with its three caves in reach the way back stays in the level, no earlier level is needed. */
+    @Test void theWayBackStaysInForestFourForAnOldSaveThatHeldTheMovedCoins() throws Exception {
+        Set<String> earlier = Set.of("forest-3:" + RoomSave.RECORDED, "forest-3:" + COPSE_DEN + "/37", "forest-3:" + COPSE_DEN + "/39", "forest-3:" + FORK_DEN + "/63");
+        progress.save(FOREST_4, 0, 0, RoomSave.levelStart("forest-4", 3, RangedStock.CAPACITY, List.of(), earlier));
+        call("continueGame");
+        play();
+        assertEquals(3, game.coinsCollected());
+        gatherToTheHealer();
+        toTheHealer();
+        assertFalse(level().priceMet(), "three held, the three caves untaken");
+        choose(HealerDialogue.Choice.RETURN);
+        call("loadLevel");
+        call("beginLevelPlay");
+        assertEquals("forest-4", level().name, "its own caves make up the three missing coins");
+        assertEquals(3, game.coinsCollected());
     }
 
     /** The coin missing at the healer is the copse's alone, with every cave of forest-4 taken: forest-3 makes it up and the price is met there. */

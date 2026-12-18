@@ -179,13 +179,16 @@ How hard: 1 is on the way, 2 needs care, 3 is a high ledge, 4 is a hell den. The
 | `forest-1-guard-cave` | 6 | | | a fireball | cave | 2 |
 | `forest-1-deadfall` (second room) | today | | 1 | | a safe ledge | 1 |
 | `forest-1-tree` | 3 | 1 | | | on the way | 1 |
+| `forest-1-hive-cave` | 1008 | 1 | | | hard cave | 3 |
+| `forest-1-tree-cave` | 1008 | 1 | | | hard cave | 3 |
 | `forest-fissure` | today | | 2 | | a safe ledge | 1 |
 | `forest-canopy` | 3 | 1 | | a fireball | high | 3 |
 | `forest-burrow-cave` | 6 | | 3 | | cave | 2 |
 | `forest-tumble-cave` | 6 | | 4 | | cave | 2 |
 | `forest-verge-den` | 6 | 1 | | | hell den | 4 |
-| `forest-copse-den` | 3, today three | 1 | | (its fireball moves to the room `forest-copse`) | hell den | 4 |
-| `forest-fork-den` | 3, today two | 1 | | | hell den | 4 |
+| `forest-weir-den` | 1008 | 1 | | | hell den | 4 |
+| `forest-copse-den` | 3 | 1 | | (its fireball moves to the room `forest-copse`) | hell den | 4 |
+| `forest-fork-den` | 3 | 1 | | | hell den | 4 |
 | `forest-noose-den` | 6 | 1 | | | hell den | 4 |
 | `forest-roots` | 5 | | | the Mushroom | a ledge | 3 |
 | `forest-roots-cave` | 6 | | 5 | | cave | 2 |
@@ -194,20 +197,20 @@ How hard: 1 is on the way, 2 needs care, 3 is a high ledge, 4 is a hell den. The
 | `forest-scar-den` | 6 | 1 | | | hell den | 4 |
 | `forest-pale-cave` | 6 | | 6 | | cave | 2 |
 
-**Coins: one a cave since 2026-12-18** ([D304](DECISIONS.md#d304-one-coin-a-cave-1008-1000-960-2026-12-18-amends-d230-d278), [#1008](https://github.com/jlogicgames/edgard_in_kimeria/issues/1008)). `forest-copse-den` and `forest-fork-den` keep one coin each, on their second screens (the three coins taken out lie in the three new caves, one each: `forest-1-hive-cave`, `forest-1-tree-cave`, `forest-weir-den`). Until those are built the Forest's maps hold eight coins, and `KimeriaGameRoomSaveTest` (the price plus two) counts them again when they land; the dens' growth was [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000).
+**Coins: one a cave since 2026-12-18** ([D304](DECISIONS.md#d304-one-coin-a-cave-1008-1000-960-2026-12-18-amends-d230-d278), [#1008](https://github.com/jlogicgames/edgard_in_kimeria/issues/1008)). `forest-copse-den` and `forest-fork-den` keep one coin each, on their second screens (the three coins taken out lie in the three new caves, one each: `forest-1-hive-cave`, `forest-1-tree-cave`, `forest-weir-den`, all built). The Forest's maps hold eleven coins again (`forest-1` 3, `forest-2` 3, `forest-3` 2, `forest-4` 3), counted by `KimeriaGameRoomSaveTest` (the price plus five); the dens' growth was [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000).
 
 | Sum | Coins |
 | --- | ---: |
 | On the way and up high | 2 |
 | Caves with a page | 0 |
-| Six hell dens, one each | 6 of 8, 75 % |
-| All, at a price of six | 8, two to spare |
+| Seven hell dens, one each (verge, weir, copse, fork, noose, logs, scar) | 7 of 11, 64 % |
+| All, at a price of six | 11, five to spare |
 
-- **The elixir asks for four of the six dens** with both coins outside, or all six with neither.
+- **The elixir asks for two of the seven dens** with all four coins outside the dens taken (`forest-1-tree`, `forest-1-hive-cave`, `forest-1-tree-cave`, `forest-canopy`), or six of the seven with none of them. The two caves of `forest-1` are hard caves, so the dens hold 64 % of the coins, under the 75 % of the rule above (D304, the author's choice).
 - **No coin in a cave with a page** (the author, 2026-12-11).
 - **One treasure a cave** (the author, 2026-12-11): a page in each of four caves, one coin in each of six hell dens, and nothing in the three empty caves. To keep it, proposed: the Mushroom lies on a ledge of the room
   `forest-roots`, as step 5's drafts have it, and the copse den's fireball in the room `forest-copse`.
-- **The two dens of today keep one coin each** (D304); the three coins that left them lie in three new caves, so the price can be met again when those are built.
+- **The two dens of today keep one coin each** (D304); the three coins that left them lie in three new caves, so the price is met again, with those built.
 - **Pages** go by the order they are met, so the page of `forest-fissure` becomes page 2 and the four caves hold 3 to 6. The book keeps found pages by their number, so an old save keeps its pages.
 
 Where it meets the other steps, for the author:

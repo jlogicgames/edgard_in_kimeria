@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@code forest-weir-den}, a side-room cave (#960, #1008, {@code docs/FOREST_CAVES_DRAFTS.md}), through the real shipped map and real Level updates, one
  * frame at a time: the narrows, the first hell den of the game and the mildest (one coin on a ledge, about one in five imprecise tries gets out:
- * 18.9 to 21.6 % of 2000, 1000 run here, band 16 to 25 %), and the way back from it on to the top ledge over the entrance of {@code forest-weir}.
+ * 18.9 to 21.6 % of 2000, 1000 run here, band 16 to 24 %), and the way back from it on to the top ledge over the entrance of {@code forest-weir}.
  *
  * <p>The share of "imprecise" heroes is a measurement of the map, not a chance: each hero starts 0 to 59 frames late and every
  * timed action (a take-off, a wait that ends on something he sees) is shifted by -12 to +12 frames (-26 to +26 px of running), drawn
