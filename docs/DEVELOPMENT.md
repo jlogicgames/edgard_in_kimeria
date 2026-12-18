@@ -277,7 +277,7 @@ here with its issue; when an issue closes, the same change removes the line here
 - **Batch flushes on the web build** are not measured; the per-level texture atlas work covers them ([#284](https://github.com/jlogicgames/edgard_in_kimeria/issues/284), see "Why a
   custom system and not `ParticleEffect`").
 - **Third-party assets:** no row is open any more (the boss elixir icon was redrawn in #847); the provenance of every asset is in [ASSET_INVENTORY.md](ASSET_INVENTORY.md), and the remaining review is tracked in [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189).
-- **Tablet fragments:** the F3 ripple stays reserved for the tablet-fragment pickup ([#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136), see Deviations).
+- **Tablet fragments:** the F3 ripple's wave is the one picture of taking the forest guardian's piece of the tablet ([#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994), D308, see Deviations); persistent tablet progress stays with [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136) and [#127](https://github.com/jlogicgames/edgard_in_kimeria/issues/127).
 - **`packageDesktop` Gradle deprecation** from `org.beryx.runtime`: no fixed release exists; it blocks the move to Gradle 10 until a
   plugin fix or the `Exec` fallback lands ([#267](https://github.com/jlogicgames/edgard_in_kimeria/issues/267), see "Known JVM / Gradle startup warnings").
 
@@ -285,7 +285,7 @@ here with its issue; when an issue closes, the same change removes the line here
 
 - **A pickup has no screen ripple (#402).** The Flame and Bevy versions distort the scene around a picked-up coin; here a pickup
   plays a spark burst and a faint ring (`effects.PickupSparksFx`, see Particles below) instead, because the lens hid the sparks.
-  `RippleEffect` and its `screen_effects.frag` pass are kept for the room-change ripple ([#553](https://github.com/jlogicgames/edgard_in_kimeria/issues/553)) and the F3 debug hotkey (reserved for the tablet-fragment pickup, [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136): the ripple wave alone, without sparks or a ring): the offscreen buffer is rendered
+  `RippleEffect` and its `screen_effects.frag` pass are kept for the room-change ripple ([#553](https://github.com/jlogicgames/edgard_in_kimeria/issues/553)) and the F3 debug hotkey; the wave is also the whole picture of the hero taking the piece of the tablet in the boss's victory scene ([#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994), D308, [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136): the ripple wave alone, without sparks or a ring, centred on the piece, with the coin ripple's numbers and `Level.activeRipple`): the offscreen buffer is rendered
   only while a ripple or the pause glitch is live or a video mode is on (D214), and a second F3 ripple takes over from the first. The wave phase travels with
   time, as in Rust; Flame freezes it.
 - **`Torch`'s particle system is an allocation-free reimplementation** on the shared

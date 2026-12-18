@@ -34,6 +34,7 @@ TOUCH_CONTROL_SIZES = {'disc': (64, 64), 'disc-down': (64, 64), 'base': (64, 64)
                        'hand': (32, 32), 'hand-down': (32, 32), 'chevron': (16, 16), 'ring': (64, 64),
                        # Rotate-the-phone prompt (#493, D140): the portrait phone code turns, and the amber curved arrow beside it.
                        'rotate-phone': (64, 64), 'rotate-arrow': (64, 64)}
+TABLET_PIECE_SIZE = (16, 16)  # a piece of the healer's tablet (#994): art/objects/tablet-piece.grid, one frame
 DEN_PIT_SIZE = (48, 64)  # the wolf den's pit (#995): art/objects/den-pit.grid, the inside of a 48 px wide, 64 px deep pit
 WORLD_FRAMES = {'torch': (8, 16), 'stone': (8, 8), 'fireball': (16, 16)}
 # The silver thread on death (#341, D81): art/objects/silver-thread.grid -> assets/images/objects/silver-thread.png,
@@ -43,6 +44,7 @@ WORLD_IMAGES = {**WORLD_FRAMES, 'lever': (LEVER_FRAME_SIZE * LEVER_FRAME_COUNT, 
                 'ladder': (LADDER_FRAME_SIZE * LADDER_FRAME_COUNT, LADDER_FRAME_SIZE),
                 'wall-gate': WALL_FRAME_SIZE, 'platform': PLATFORM_SIZE,
                 'den-pit': DEN_PIT_SIZE,
+                'tablet-piece': TABLET_PIECE_SIZE,
                 'page': ITEM_STRIP_SIZE,  # the lore page (#777, D199): art/objects/page.grid, two registered 16x16 frames
                 'GreyOff': ESCALATOR_FRAME_SIZE, 'GreyOn': (ESCALATOR_FRAME_SIZE[0] * ESCALATOR_ON_FRAMES, ESCALATOR_FRAME_SIZE[1]),
                 **{name: ITEM_STRIP_SIZE for name in ITEM_STRIPS}}

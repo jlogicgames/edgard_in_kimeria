@@ -466,7 +466,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         setState(velocity.y > 0 ? State.FALLING : State.IDLE);
     }
 
-    /** Walk towards the portal's centre without overshooting it. Enter only once the hero's feet reach its floor. */
+    /** Walk towards {@code portalX} (the portal's centre, or the piece of the tablet before it, #994) without overshooting it; true once the hero stands there with his feet on the victory floor. */
     public boolean advanceVictoryWalk(float dt, float portalX) {
         float target = portalX - pivotX();
         float x = position.x;
@@ -479,6 +479,12 @@ public class Player extends Actor<Player.State> implements CollideBody {
         setState(velocity.y > 0 ? State.FALLING : arrived ? State.IDLE : State.RUNNING);
         tickAnimation(dt);
         return arrived;
+    }
+
+    /** The hero stands still in the victory scene, as he does when he has taken the tablet's piece (#994). */
+    public void standInVictory(float dt) {
+        setState(velocity.y > 0 ? State.FALLING : State.IDLE);
+        tickAnimation(dt);
     }
 
     public boolean victoryPausePressed() { return pausePressed(); }

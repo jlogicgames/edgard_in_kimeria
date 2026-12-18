@@ -25,6 +25,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
 import com.jlogicsoftware.kimeria.entity.items.Bomb;
+import com.jlogicsoftware.kimeria.entity.objects.TabletPiece;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -304,7 +305,7 @@ class BossCombatTest {
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
-        frames(550);
+        frames(700); // the piece of the tablet adds its scene before the walk to the portal (#994)
         assertEquals(1, completions);
         Player exiting = level.player;
         assertFalse(exiting.canFight());
@@ -1071,9 +1072,9 @@ class BossCombatTest {
         pressed.add(Input.Keys.ESCAPE); frames(1);
         assertEquals(pausedFirefly, timer.getFloat(firefly), "The real pause action still freezes the world");
         assertEquals(30, fireUpdates[0]);
-        frames(40);
-        assertTrue(level.player.getX() > start);
-        assertEquals(70, fireUpdates[0]);
+        frames(100); // the piece fades in for 0.6 s after the guardian is gone (#994), then the hero walks to it
+        assertTrue(level.player.getX() != start);
+        assertEquals(130, fireUpdates[0]);
         assertTrue(bomb.isRemoved(), "Hazards continue updating during the exit");
         assertFalse(level.player.isGotHit(), "Even a live hazard cannot kill the scripted hero");
         assertEquals(0, resets);
@@ -1098,10 +1099,11 @@ class BossCombatTest {
         float x = level.player.getX();
         frames(40);
         assertTrue(level.player.position.y > airborne, "the hero comes down during the boss's death");
-        frames(40);
+        for (int i = 0; i < 300 && !level.tabletPieceTaken(); i++) frames(1);
+        assertTrue(level.tabletPieceTaken(), "the hero walks to the piece of the tablet and takes it (#994)");
         Rectangle body = level.player.hitboxBounds();
         assertEquals(floor, body.y + body.height, .5f, "he walks on the floor");
-        assertTrue(level.player.getX() > x, "the victory walk approaches the portal");
+        assertTrue(level.player.getX() != x, "the victory walk goes to the piece");
         for (int i = 0; i < 500 && !level.victoryExitComplete(); i++) {
             frames(1);
             assertTrue(heroBodyCentre() <= level.portal().centreX(), "the walk must not overshoot the portal");
@@ -1150,7 +1152,9 @@ class BossCombatTest {
         frames(20);
         assertTrue(boss.isRemoved(), "The final death frame must not remain on the map");
         assertFalse(level.objects.contains(boss));
-        assertTrue(level.player.getX() > start, "Removing the boss must not stop the victory walk");
+        assertNotNull(level.tabletPiece(), "the piece appears where the guardian stood (#994)");
+        for (int i = 0; i < 300 && !level.tabletPieceTaken(); i++) frames(1);
+        assertTrue(level.tabletPieceTaken(), "Removing the boss must not stop the victory walk: the hero takes the piece");
         level.player.debugTriggerCheckpoint(); assertEquals(0, completions);
         frames(500);
         assertEquals(1, completions); assertEquals(0, resets);
@@ -1174,12 +1178,13 @@ class BossCombatTest {
         boss.collidedWithActor(true);
         assertTrue(boss.isDefeated());
 
-        for (int i = 0; i < 80 && level.roomRipple().distortion() == null; i++) {
+        for (int i = 0; i < 600 && level.roomRipple().distortion() == null; i++) {
             frames(1);
-            assertTrue(heroBodyCentre() >= portalX, "the walk must not overshoot the portal");
+            if (level.tabletPieceTaken()) assertTrue(heroBodyCentre() <= portalX, "after the piece the walk comes from the piece and must not overshoot the portal");
             assertFalse(level.ground.blocksObject(level.player.hitboxBounds(), false), "stay clear of the right wall");
         }
-        assertFalse(level.player.facingRight);
+        assertTrue(level.tabletPieceTaken(), "the piece was taken on the way (#994)");
+        assertTrue(level.player.facingRight, "he arrives from the piece, on the portal's left");
         assertEquals(portalX, heroBodyCentre(), 0f);
         assertNotNull(level.roomRipple().distortion());
         assertEquals(0, completions);
@@ -1195,6 +1200,80 @@ class BossCombatTest {
         assertVictoryAtPortal();
         assertEquals(1, completions);
         assertEquals(1, Collections.frequency(playedSounds, "disappear"));
+    }
+
+    /**
+     * #994, D308: the guardian's death leaves a piece of the healer's tablet on the floor where it stood; the hero, scripted and still
+     * protected, walks to it and takes it, the {@code RippleEffect} wave runs centred on it with its sound and no spark or ring, and
+     * only then does he walk to the portal and leave. {@code heroOffset} is where he stands at the kill, from the guardian's centre.
+     */
+    private void theHeroTakesThePieceFrom(float heroOffset) {
+        encounter();
+        artifacts.drinkBossElixir("forest-4");
+        boss.collidedWithActor(true);
+        outsideSwing(); vulnerableAgain();
+        boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
+        Rectangle guardian = boss.hitboxBounds();
+        float centre = guardian.x + guardian.width / 2f;
+        Rectangle room = level.ground.bounds();
+        Rectangle body = level.player.hitboxBounds();
+        level.player.position.x += Math.min(centre + heroOffset, room.x + room.width - 40) - (body.x + body.width / 2f);
+        soundsEnabled = true;
+        boss.collidedWithActor(true);
+        assertTrue(boss.isDefeated());
+        assertNull(level.tabletPiece(), "nothing lies there while the guardian is still falling");
+        frames(Math.round(Boss.DEATH_DURATION * 60) + 2);
+        TabletPiece piece = level.tabletPiece();
+        assertNotNull(piece, "the piece appears where the guardian stood");
+        assertEquals(centre, piece.centerX(), 1f, "at its centre");
+        assertEquals(level.portal().centreY() + 24, piece.position.y + piece.size.y, .5f, "on the floor line, not hanging under it (world Y grows down: its bottom edge is the floor)");
+        assertFalse(level.tabletPieceTaken());
+        assertEquals(0, Collections.frequency(playedSounds, Level.PIECE_SOUND));
+        for (int i = 0; i < 400 && !level.tabletPieceTaken(); i++) {
+            frames(1);
+            assertFalse(level.player.isGotHit(), "the scripted hero is protected");
+            if (!level.tabletPieceTaken()) assertNull(level.activeRipple(), "no wave before he takes it");
+        }
+        assertTrue(level.tabletPieceTaken(), "the hero takes the piece by script");
+        assertEquals(piece.centerX(), heroBodyCentre(), 0f, "standing on it");
+        assertTrue(piece.isRemoved(), "the piece is gone");
+        com.jlogicsoftware.kimeria.effects.RippleEffect wave = level.activeRipple();
+        assertNotNull(wave, "its wave runs");
+        assertEquals(piece.centerX(), wave.position.x, 0f, "centred on the piece");
+        assertEquals(piece.centerY(), wave.position.y, 0f);
+        assertEquals(1, Collections.frequency(playedSounds, Level.PIECE_SOUND), "with its sound, once");
+        assertEquals(0, level.pickupSparks().sparks().count() + level.pickupSparks().ringCount(), "and only the wave: no sparks, ring or other particles (#136)");
+        assertEquals(0, completions);
+        frames(Math.round(Level.PIECE_RIPPLE_SECONDS * 60) + 2);
+        assertNull(level.activeRipple(), "the wave ends");
+        frames(700);
+        assertEquals(1, completions, "then he walks to the portal and leaves");
+        assertEquals(1, Collections.frequency(playedSounds, Level.PIECE_SOUND), "the piece is taken once");
+        assertVictoryAtPortal();
+    }
+
+    @Test void theHeroTakesThePieceWhenTheKillIsLandedFromTheLeft() { theHeroTakesThePieceFrom(-120); }
+
+    @Test void theHeroTakesThePieceWhenTheKillIsLandedFromTheRight() { theHeroTakesThePieceFrom(90); }
+
+    /** The pause press during the scene opens the pause and the hero stays where he is (it is read first, as in the rest of the victory). */
+    @Test void thePauseStillHoldsTheHeroWalkingToThePiece() {
+        encounter();
+        artifacts.drinkBossElixir("forest-4");
+        boss.collidedWithActor(true);
+        outsideSwing(); vulnerableAgain();
+        boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
+        Rectangle body = level.player.hitboxBounds();
+        level.player.position.x += level.ground.bounds().x + 120 - (body.x + body.width / 2f); // far from the piece, so he walks a while
+        boss.collidedWithActor(true);
+        for (int i = 0; i < 300 && !(level.tabletPiece() != null && level.tabletPiece().ready()); i++) frames(1);
+        assertTrue(level.tabletPiece().ready());
+        frames(5);
+        assertFalse(level.tabletPieceTaken(), "still walking");
+        float x = level.player.getX();
+        pressed.add(Input.Keys.ESCAPE);
+        frames(1);
+        assertEquals(x, level.player.getX(), 0f, "the pause press is answered first: he does not move in that frame");
     }
 
     private float heroBodyCentre() {

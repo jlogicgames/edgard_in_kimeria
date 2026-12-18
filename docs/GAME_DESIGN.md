@@ -134,7 +134,9 @@ collection. Established facts, appearances and visual references are in
 **The book and its reader ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), 2026-12-09):** whatever tells the tale is told by an open book, and a child is
 reading it. It may open in the middle of a level, never while the player controls the hero. Built by [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) and [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904).
 
-**Open:** fragment locations, their relationship to boss victories, how the
+**Decided for the forest ([#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994), [D308](DECISIONS.md#d308-the-guardian-leaves-a-piece-of-the-healers-tablet-and-the-tale-tells-why-994-2026-12-18-amends-d199-d123), 2026-12-18):** the stage's fragment is the forest guardian's: the healer tells on the way to the boss that the witch broke his tablet in four and hid the pieces, the guardian keeps one, and when the guardian falls a piece appears where it stood and the hero takes it in a scene (no HUD slot, never saved). Lore page 4 tells it plainly.
+
+**Open:** the locations of the other three fragments and their relationship to the other bosses' victories, how the
 assembled tablet is used and L'Kardina's final fate. A proposed ritual or new
 plot must not be presented as an accepted decision.
 
@@ -623,6 +625,7 @@ continuing after closing the application have different recovery boundaries.
 | First death of a New Game run | The healer's line that ties the silver thread, on the dialogue screen (`HEALER_FIRST_DEATH`, D81, D188). A flag is saved when it opens, so Continue never repeats it; New Game clears it; never on a later death, Restart Level or a collection return. A player who has not died by the first pre-boss meeting is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, D188), which sets the same flag. |
 | Fifth death in a room | Once per room or cave (the locations between portals; each counts its own deaths, in memory only: Restart Level and Continue count again, deaths in different rooms never add up): the book opens on the child's drawing of Edgard lying dead and "No! Not like that!", and the page turns back, in place of the thread ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), [D276](DECISIONS.md#d276-the-childs-page-comes-on-the-fifth-death-in-each-room-992-2026-12-12-amends-d217)). The room restores as on any death. |
 | Entering `forest-1-traps` or `forest-1-route` | The healer's one-line piece on the witch's traps or the fire gift, once per New Game, only on the room change (`tale` property, D188); a flag each is saved when it opens, like the first-death flag. |
+| Entering `forest-flight` | The healer's tale of the tablet (`tale=tablet`, D308), once per New Game, only on the room change; a flag (`tablet-tale-told`) is saved when it opens. |
 | Healer's way back, the thread's pull | A collection return or the offer after ten boss deaths leads to the last room, in this level or an earlier one, from which what is lacking can still be gathered, not to the first room; the run remembers the coins it took in each level it left (`RoomSave.earlier`). Once the price and both ingredients are secured, the silver thread pulls the hero to the healer on entering the next main-route room, under the black of the death fade, with no blow ([HEALER.md](HEALER.md#the-way-back-across-levels-and-the-threads-pull-959-d262), D262). |
 | Successful room exit | Secure results; remaining stock becomes the next room's starting stock. Entering a room saves ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). |
 | Level completion | Automatically save the next level's start. |
@@ -654,12 +657,12 @@ Current persistence is documented in
 [D8](DECISIONS.md#d8-main-menu-has-continue-and-new-game) and
 [DEVELOPMENT.md](DEVELOPMENT.md#game-state-progress-and-saves).
 It saves the room last entered with the inventory and, in the boss's room, the elixir (D226). Beside that, it saves the narrative state: whether this
-run's healer has said the first-death line (D81) and the witch and fire pieces (D188), how many deaths the run has had, up to the fifth (D217), and which spreads of the tale the run has been told, lore pages included (the bitmask behind "Tale so far", [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)). The save is written at every room entry ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)).
+run's healer has said the first-death line (D81) and the witch, fire, den and tablet pieces (D188, D306, D308), how many deaths the run has had, up to the fifth (D217), and which spreads of the tale the run has been told, lore pages included (the bitmask behind "Tale so far", [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)). The save is written at every room entry ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)).
 
 **Open for the campaign:** persistent tablet progress and how Continue restores
 resources budgeted across several levels. Whether progress can be reconstructed
 from the reached level or needs a format extension is a separate decision.
-Ingredients, coins and fireballs already survive a quit (D226); tablets do not exist.
+Ingredients, coins and fireballs already survive a quit (D226); the forest's piece of the tablet is shown in the boss's victory scene only and is never saved (D308), so persistent tablet progress waits for [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136) and [#127](https://github.com/jlogicgames/edgard_in_kimeria/issues/127).
 
 ## Later mechanism and enemy ideas (author requests, 2026-11-05)
 

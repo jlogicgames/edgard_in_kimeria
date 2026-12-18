@@ -69,7 +69,7 @@ public final class HealerDialogue {
     private final Kind kind;
 
     /** Which conversation this is; the scripted ones carry no checklist and end in {@link Choice#CONTINUE}, except {@code BOSS_RETRY}, which ends in a choice. */
-    public enum Kind { PRE_BOSS, VICTORY, TALE_FAIRY, TALE_WITCH, TALE_FIRE, TALE_DEN, TUTORIAL_END, FIRST_DEATH, BOSS_RETRY }
+    public enum Kind { PRE_BOSS, VICTORY, TALE_FAIRY, TALE_WITCH, TALE_FIRE, TALE_DEN, TALE_TABLET, TUTORIAL_END, FIRST_DEATH, BOSS_RETRY }
 
     /**
      * @param threadLine the line that ties the silver thread, {@link #NO_THREAD} for a scene told before the first death
@@ -108,6 +108,9 @@ public final class HealerDialogue {
 
     /** The wolf dens' pits, told on entering forest-teeth, the first room of forest-3 with one (#995). It names no page and no treasure: the player is to find out. */
     public static HealerDialogue taleDen(boolean firstDeathTold) { return told(Kind.TALE_DEN, Msg.HEALER_TALE_DEN, firstDeathTold); }
+
+    /** The healer's tablet, told on entering forest-flight, the room before the guardian (#994, D308): the witch broke it in four, the guardian keeps a piece. */
+    public static HealerDialogue taleTablet(boolean firstDeathTold) { return told(Kind.TALE_TABLET, Msg.HEALER_TALE_TABLET, firstDeathTold); }
 
     /** The praise and parting blessing at the end of forest-0 (D41); the thread is drawn only if the first death has been told. */
     public static HealerDialogue tutorialEnd(boolean firstDeathTold) {

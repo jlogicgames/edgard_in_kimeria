@@ -54,7 +54,7 @@ public class Assets implements Disposable {
         "chase_rustle", "chase_rustle_long", "chase_creep", "chase_lash",
         "red_mob_notice", "yellow_mob_notice", "whip_windup", "whip_windup_long",
         "boss_sweep_windup", "boss_sweep_windup_long",
-        "boss_summon_call", "boss_summon_arrive", "page", "decoy_enter", "decoy_return", "portal_open"};
+        "boss_summon_call", "boss_summon_arrive", "page", "decoy_enter", "decoy_return", "portal_open", "tablet_piece"};
 
     /**
      * Creates every sound effect now. A sound made on its first play is decoded then (a hitch on desktop), and on the web it
