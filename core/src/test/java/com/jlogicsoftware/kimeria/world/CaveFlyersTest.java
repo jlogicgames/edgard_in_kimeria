@@ -46,6 +46,12 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
             ForestGuardCaveRoute way = new ForestGuardCaveRoute(level, 0, null, ForestGuardCaveRoute.FIRST_JUMP_AT, ForestGuardCaveRoute.SECOND_JUMP_AT);
             return (held, pressed) -> way.drive(level, held, pressed);
         }, List.of()),
+        new Cave("forest-2", "forest-weir", "forest-weir-den", 7, 7, 5, Set.of(9720, 9721, 9722, 9723, 9730, 9731, 9732, 9733), level -> ForestWeirDenRoute.hero(level, 0, null)::drive,
+            List.of(level -> ForestWeirDenRoute.withTheCoin(level, 0, null)::drive)),
+        new Cave("forest-1", "forest-1-hive", "forest-1-hive-cave", 5, 5, 2, Set.of(7003, 7004, 7006, 7008, 7011, 7012), level -> ForestHiveCaveRoute.out(level, 0, null)::drive,
+            List.of(level -> ForestHiveCaveRoute.withTheCoin(level, 0, null)::drive)),
+        new Cave("forest-1", "forest-1-tree", "forest-1-tree-cave", 1, 1, 2, Set.of(13003, 13019), level -> ForestTreeCaveRoute.out(level, 0, null)::drive,
+            List.of(level -> ForestTreeCaveRoute.withTheCoin(level, 0, null)::drive)),
         new Cave("forest-2", "forest-burrow", CAVE, 7, 7, 6, Set.of(9694, 9695, 9696, 9697, 9698, 9699, 9700, 9701), level -> ForestBurrowCaveRoute.out(level, 0, null)::drive,
             List.of(level -> ForestBurrowCaveRoute.withThePage(level, 0, null)::drive)),
         new Cave("forest-2", "forest-verge", DEN, 8, 8, 6, Set.of(6799, 6800, 6801, 9694, 9695, 9696, 9697, 9698), level -> ForestVergeDenRoute.hero(level, 0, null)::drive,
@@ -60,7 +66,7 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
             ForestCopseDenRoute way = new ForestCopseDenRoute(level, 100, 100);
             return (held, pressed) -> way.drive(level, held, pressed);
         }, List.of()),
-        new Cave("forest-3", "forest-fork", "forest-fork-den", 12, 12, 10, Set.of(3945, 3946, 10437, 10438, 10439, 10440, 10441, 10442, 10443, 10444, 10445, 10446),
+        new Cave("forest-3", "forest-fork", "forest-fork-den", 13, 12, 20, Set.of(3945, 3946, 13014, 10437, 10438, 10439, 10440, 10441, 10442, 10443, 10444, 10445, 10446),
             level -> replay(ForkDenRoute.PATIENT), List.of(level -> replay(ForkDenRoute.DETOUR_PATIENT))),
         new Cave("forest-4", "forest-noose", "forest-noose-den", 14, 14, 5, Set.of(12632, 12633, 12634, 12635, 12636, 12637, 12638, 12639, 12640, 12641, 12642, 12643, 12644, 12645), level -> Forest4NooseDenRoute.out(level, 0, null)::drive,
             List.of(level -> Forest4NooseDenRoute.withTheCoin(level, 0, null)::drive)),

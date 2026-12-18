@@ -611,15 +611,15 @@ class FallingTrapsTest {
         // forest-1-deadfall, forest-1-spider and forest-1-climb (before the rework, none); since #960 a fourth in the side room forest-1-guard-cave.
         String one = LevelMaps.text("forest-1");
         assertEquals(2, one.split("type=\"FallingBranch\"", -1).length - 1, "forest-1: two branches (#500)");
-        assertEquals(5, one.split("type=\"FallingStone\"", -1).length - 1, "forest-1: three stones (#500) and the guard cave's two (#960, #1104)");
+        assertEquals(9, one.split("type=\"FallingStone\"", -1).length - 1, "forest-1: three stones (#500), the guard cave's two (#960, #1104), the hive cave's two and the tree cave's two (#1008)");
         // #261 (D59): forest-2 has no branch; its stones are in forest-canopy, forest-roost (#330) and forest-gate (#947);
         // forest-3 (D243) has one in forest-fork (#856), one in forest-copse, one each in forest-glade, forest-burr, forest-teeth and forest-wolfrun (#954); the rest are in its five cave side rooms (#1104).
         String two = LevelMaps.text("forest-2");
         assertFalse(two.contains("FallingBranch"), "forest-2 has no branch");
-        assertEquals(20, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: eight stones on the route (three, two in scree, one in weir and two in verge, #952) and twelve in its two side rooms (six in the burrow cave, six in the verge den, #960, #1104)");
+        assertEquals(25, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: eight stones on the route (three, two in scree, one in weir and two in verge, #952) and seventeen in its three side rooms (six in the burrow cave, six in the verge den, five in the weir den, #960, #1008, #1104)");
         String three = LevelMaps.text("forest-3");
         assertFalse(three.contains("FallingBranch"), "forest-3 has no branch");
-        assertEquals(66, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: six stones on the route (four from #954) and sixty in its five side rooms: thirty in the copse den, ten in the fork den, eight each in the tumble and thicket caves, four in the ruts cave (#1104)");
+        assertEquals(76, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: six stones on the route (four from #954) and seventy in its five side rooms: thirty in the copse den, twenty in the fork den (ten since #1000, D304), eight each in the tumble and thicket caves, four in the ruts cave (#1104)");
         String text = LevelMaps.text("forest-0");
         assertEquals(1, text.split("type=\"FallingBranch\"", -1).length - 1, "D48: one branch");
         assertEquals(1, text.split("type=\"FallingStone\"", -1).length - 1, "D48: one stone");
@@ -637,7 +637,7 @@ class FallingTrapsTest {
             }
             for (RoomLayout.Decoy decoy : load(map).roomLayout.decoys) stones += checkStonesStartAtTheirLips(map, sideRoom(map, decoy));
         }
-        assertEquals(92, stones, "forest-0 one, forest-1 three on the route and two in its side room (#960, #1104), forest-2 eight (#952) and twelve in its two side rooms (#960, #1104), forest-3 six on the route (#954) and sixty in its five side rooms (#1104)");
+        assertEquals(111, stones, "forest-0 one, forest-1 three on the route and six in its three side rooms (#960, #1008, #1104), forest-2 eight (#952) and seventeen in its three side rooms (#960, #1008, #1104), forest-3 six on the route (#954) and seventy in its five side rooms (#1104, #1000)");
     }
 
     private static int checkStonesStartAtTheirLips(String map, Level l) {

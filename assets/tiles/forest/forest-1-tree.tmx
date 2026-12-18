@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="40" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="66" nextobjectid="6235">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="40" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="66" nextobjectid="6240">
  <properties>
   <property name="backdropx" type="int" value="3360"/>
   <property name="fireflies" type="int" value="9"/>
@@ -156,6 +156,9 @@
     <property name="mirror" type="bool" value="true"/>
    </properties>
   </object>
+  <object id="6235" name="Portal Ledge" type="Platform" x="560" y="240" width="64" height="16"/>
+  <object id="6236" name="Portal Ledge" type="Platform" x="528" y="176" width="96" height="16"/>
+  <object id="6237" name="Portal Ledge" type="Platform" x="496" y="112" width="128" height="16"/>
  </objectgroup>
  <objectgroup id="4" name="Rooms">
   <object id="83" name="forest-1-tree" type="Room" x="0" y="0" width="640" height="368">
@@ -167,6 +170,10 @@
    <point/>
   </object>
   <object id="7" name="forest-1-tree" type="RoomExit" x="360" y="32" width="16" height="32"/>
+  <object id="6238" name="forest-1-tree-cave" type="DecoyPortal" x="584" y="64" width="32" height="48"/>
+  <object id="6239" name="forest-1-tree-cave" type="DecoyStart" x="520" y="64">
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup id="26" name="Hints">
   </objectgroup>
@@ -176,8 +183,8 @@
   </properties>
   <object id="6144" name="near-canopy" gid="3255" x="-88" y="112" width="224" height="112"/>
   <object id="6145" name="near-canopy-top" gid="3256" x="-120" y="8" width="288" height="32"/>
-  <object id="6146" name="near-fern" gid="3257" x="540" y="128" width="224" height="128"/>
-  <object id="6147" name="near-fern-top" gid="3258" x="508" y="8" width="288" height="32"/>
+  <object id="6146" name="near-fern" gid="3257" x="580" y="128" width="224" height="128"/>
+  <object id="6147" name="near-fern-top" gid="3258" x="548" y="8" width="288" height="32"/>
   <object id="6148" name="roots-curtain" gid="3239" x="40" y="288" width="240" height="304"/>
   <object id="6149" name="roots-curtain-top" gid="3251" x="8" y="-8" width="304" height="32"/>
   <object id="6150" name="rise-reeds" gid="3242" x="192" y="354" width="96" height="224"/>

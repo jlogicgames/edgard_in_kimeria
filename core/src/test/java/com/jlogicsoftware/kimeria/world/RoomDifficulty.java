@@ -66,6 +66,9 @@ final class RoomDifficulty {
     private static final Map<String, Cave> CAVES = new LinkedHashMap<>();
     private static void cave(String map, String room, String name, int timed, Out out) { CAVES.put(name, new Cave(map, room, timed, out)); }
     static {
+        cave("forest-2", "forest-weir", "forest-weir-den", ForestWeirDenRoute.TIMED, ForestWeirDenRoute::hero);
+        cave("forest-1", "forest-1-hive", "forest-1-hive-cave", ForestHiveCaveRoute.TIMED, ForestHiveCaveRoute::out);
+        cave("forest-1", "forest-1-tree", "forest-1-tree-cave", ForestTreeCaveRoute.TIMED, ForestTreeCaveRoute::out);
         cave("forest-2", "forest-burrow", "forest-burrow-cave", ForestBurrowCaveRoute.TIMED, ForestBurrowCaveRoute::out);
         cave("forest-2", "forest-verge", "forest-verge-den", ForestVergeDenRoute.TIMED, ForestVergeDenRoute::hero);
         cave("forest-3", "forest-tumble", "forest-tumble-cave", ForestTumbleCaveRoute.TIMED, ForestTumbleCaveRoute::out);

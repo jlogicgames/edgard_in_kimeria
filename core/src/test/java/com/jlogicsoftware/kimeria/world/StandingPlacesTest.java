@@ -184,6 +184,6 @@ class StandingPlacesTest {
                 }
             }
         }
-        assertEquals(14, caves);
+        assertEquals(17, caves);
     }
 }

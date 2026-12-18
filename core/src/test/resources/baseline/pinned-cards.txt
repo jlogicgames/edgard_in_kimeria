@@ -59,6 +59,10 @@ forest-1/forest-1-guard
   Jumps: 4 (`Forest1GuardTest`)
 forest-1/forest-1-guard-cave
   Shape: cave
+forest-1/forest-1-hive-cave
+  Shape: cave
+forest-1/forest-1-tree-cave
+  Shape: cave
 forest-1/forest-1-hive
   Shape: climb, the ladder up to the exit ledge; two pits, an exploding stump and two rocks on the floor before it
   Beats: touch-explosive@304, hanging-hive@520, hanging-hive@812, spider@960

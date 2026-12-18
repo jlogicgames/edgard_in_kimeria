@@ -1,6 +1,9 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Watch;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
@@ -10,9 +13,9 @@ import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@code forest-weir}: a scripted hero who looks before he acts passes it with no charge from every start, with and without the longer-warnings assist, and the wrong answers to its knot die (#952, D220, D271). Scripted measurements, not playtests. World Y grows downward: the floor top is y 304.
+ * {@code forest-weir}: a scripted hero who looks before he acts passes it with no charge from every start, with and without the longer-warnings assist, and the wrong answers to its knot die (#952, D220, D271); and the portal of its den (#1008). Scripted measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
-class ForestWeirTest extends Forest2RouteHero {
+class ForestWeirTest extends Forest2CaveRouteHero {
     @Test void weirAsksForItsJumps() {
         int[] j = jumpsAndChain("forest-weir", l -> weirHero(l, true, true));
         assertEquals(5, j[0], "jumps of the mastered route (D271)");
@@ -74,5 +77,55 @@ class ForestWeirTest extends Forest2RouteHero {
         assertAll(
             () -> lateDeath("forest-weir", WEIR + 104, l -> weirHero(l, true, true), 0.67f, 0.92f),
             () -> lateDeath("forest-weir", WEIR + 840, l -> weirHero(l, true, true), 9.97f, 12.42f));
+    }
+
+    // ---- the portal of forest-weir-den (#1008): three one-way ledges over the entrance, none on the route ----
+
+    private Level weirWithoutMonsters() {
+        Level level = room("forest-weir");
+        level.objects.removeIf(Enemy.class::isInstance);
+        return level;
+    }
+
+    @Test void noRunningJumpFromTheWeirsEntranceFloorEntersItsPortal() {
+        Level level = weirWithoutMonsters();
+        for (float x = WEIR + 24; x <= WEIR + 148; x += 2) {
+            level.resetCurrentRoom(fresh());
+            level.objects.removeIf(Enemy.class::isInstance);
+            assertFalse(entersThePortal(level, WEIR + 24, 304, x, true), "a jump from the start floor at " + x);
+        }
+    }
+
+    @Test void theWeirsPortalIsOnTheTopLedgeAndTakesHimInOnlyThere() {
+        Level level = weirWithoutMonsters();
+        Rectangle portal = level.roomLayout.decoyNamed("forest-weir-den").rect();
+        level.resetCurrentRoom(fresh());
+        level.player.position.set(portal.x + portal.width / 2 - HeroBody.CENTRE, 88 - HeroBody.FEET);   // the control: on the top ledge he is in it
+        boolean in = false;
+        for (int f = 0; f < 10; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); in |= level.atDecoy(); }
+        assertTrue(in, "on the top ledge at " + portal);
+    }
+
+    @Test void theWeirsPortalCanBeClimbedToOnPurpose() {
+        Level level = weirWithoutMonsters();
+        level.resetCurrentRoom(fresh());
+        level.objects.removeIf(Enemy.class::isInstance);
+        assertTrue(climbsIntoThePortal(level, WEIR + 33, 304), "three hops up the stacked ledges from the floor");
+    }
+
+    /** The mastered route never stands on one of the three ledges: from start 0 his feet are on none of their tops, in both settings of the longer-warnings assist. */
+    @Test void theMasteredRouteNeverTouchesTheStack() {
+        int[] onTheStack = {0};
+        for (boolean longer : new boolean[]{false, true}) {
+            startZero("forest-weir", l -> {
+                Hero route = weirHero(l, true, true);
+                return (level, me) -> {
+                    route.act(level, me);
+                    float feet = me.y + me.height;
+                    if (me.x < WEIR + 144 && me.x + me.width > WEIR + 16 && level.player.isOnGround() && (Math.abs(feet - 232) < 1 || Math.abs(feet - 160) < 1 || Math.abs(feet - 88) < 1)) onTheStack[0]++;
+                };
+            }, longer);
+        }
+        assertEquals(0, onTheStack[0], "frames on a ledge of the stack");
     }
 }

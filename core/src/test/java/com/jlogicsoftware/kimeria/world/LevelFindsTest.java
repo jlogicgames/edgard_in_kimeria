@@ -15,9 +15,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The level-end count of what was found (D274, #980) on the real shipped maps: what each level holds, what a walk through its rooms finds, and
- * that the caves (side rooms of the same map, D209) are counted with their level. The totals are read off the maps: forest-1 holds 1 page and 1
- * coin, forest-2 2 pages (the fissure's, and the burrow cave's) and 2 coins (the second in the verge den), forest-0 none, forest-3 5 coins in its two dens
- * and no page. The room save's round trip and the healer's payment are checked on the real game in {@code KimeriaGameRoomSaveTest}.
+ * that the caves (side rooms of the same map, D209) are counted with their level. The totals are read off the maps: forest-1 holds 1 page and 3
+ * coins (the tree room's and one in each of its two caves, D304), forest-2 2 pages (the fissure's, and the burrow cave's) and 3 coins (the canopy's and one in each of
+ * the verge and weir dens), forest-0 none, forest-3 2 coins in its two dens and no page. The room save's round trip and the healer's payment are checked on the real game in {@code KimeriaGameRoomSaveTest}.
  */
 class LevelFindsTest {
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -78,25 +78,25 @@ class LevelFindsTest {
     }
 
     @Test void theTotalsAreWhatTheMapsHold() {
-        assertEquals(new LevelFinds(0, 1, 0, 1), level("forest-1").finds());
-        assertEquals(new LevelFinds(0, 2, 0, 2), level("forest-2").finds());
+        assertEquals(new LevelFinds(0, 1, 0, 3), level("forest-1").finds()); // one coin a cave (D304): the tree room, the hive cave, the tree cave
+        assertEquals(new LevelFinds(0, 2, 0, 3), level("forest-2").finds()); // the canopy, the verge den, the weir den
         assertTrue(level("forest-1").finds().showsPages() && level("forest-1").finds().showsCoins());
     }
 
     @Test void aLevelWalkedAndEmptiedCountsEverything() {
         Level one = level("forest-1");
         walkAndTake(one, true);
-        assertEquals(new LevelFinds(1, 1, 1, 1), one.finds());
+        assertEquals(new LevelFinds(1, 1, 3, 3), one.finds());
     }
 
     @Test void theCavesAreCountedWithTheirLevel() {
         Level without = level("forest-2");
         walkAndTake(without, false);
-        assertEquals(new LevelFinds(1, 2, 1, 2), without.finds(), "the burrow cave's page and the verge den's coin are not on the main way");
+        assertEquals(new LevelFinds(1, 2, 1, 3), without.finds(), "the burrow cave's page and the verge and weir dens' coins are not on the main way");
         h.game().artifacts().clear();
         Level with = level("forest-2");
         walkAndTake(with, true);
-        assertEquals(new LevelFinds(2, 2, 2, 2), with.finds(), "with the side rooms taken the level is whole");
+        assertEquals(new LevelFinds(2, 2, 3, 3), with.finds(), "with the side rooms taken the level is whole");
     }
 
     @Test void whatIsFoundChangesAsThingsAreTaken() {

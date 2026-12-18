@@ -78,6 +78,10 @@ class ForestCopseDenTest {
         assertEquals(6, all(level, com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class).size(), "three thorn roots a screen");
         assertEquals(30, all(level, com.jlogicsoftware.kimeria.entity.objects.FallingStone.class).size(), "thirty falling stones on two screens (#1104)");
         assertTrue(level.roomLayout.rooms.get(level.roomLayout.decoyNamed("forest-copse-den").sideRoom()).exit().x - ROOM_X > 1200);
+        List<com.jlogicsoftware.kimeria.entity.items.Collectable> coins = all(level, com.jlogicsoftware.kimeria.entity.items.Collectable.class).stream()
+            .filter(c -> c.type() == com.jlogicsoftware.kimeria.entity.items.ItemType.COIN).toList();
+        assertEquals(1, coins.size(), "one coin a cave (D304): the den's other two, ids 37 and 39, lie in new caves");
+        assertEquals(1228, coins.get(0).position.x - ROOM_X, 0.01f, "the one coin (id 57) lies at the end of the second screen, on the floor");
     }
 
     /** One run of the learned route keys from {@code delay} frames after the start; the seconds to the portal, or the negative seconds to the hit. */

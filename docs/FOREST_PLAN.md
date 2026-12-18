@@ -142,7 +142,7 @@ where a room's row above names another cave or treasure, the drafts hold.
 
 | What | On the way or high up | In caves |
 | --- | --- | --- |
-| Coins: eleven as built, price six (D283) | `forest-1` 1, `forest-2` 2 (`forest-canopy` and one more), as the map holds them | `forest-3` 5 (copse den 3, fork den 2, the plan's one each is open for the author), `forest-4` 3 (noose, logs and scar dens, one each) |
+| Coins: eleven, price six (D283); D304 moves three of them from `forest-3`'s dens into three new caves | `forest-1` 3 (`forest-1-tree` and the hive and tree caves, one each, D304), `forest-2` 3 (`forest-canopy`, `forest-verge-den` and the new `forest-weir-den`), as the maps hold them | `forest-3` 2 since [D304](DECISIONS.md#d304-one-coin-a-cave-1008-1000-960-2026-12-18-amends-d230-d278) (copse den 1, fork den 1; they held 5, and three coins went to three new caves, one each, [#1008](https://github.com/jlogicgames/edgard_in_kimeria/issues/1008)), `forest-4` 3 (noose, logs and scar dens, one each) |
 | Pages: six | two: page 1 in `forest-1-deadfall`, page 2 in `forest-fissure` | four: pages 3 to 6, in `forest-burrow`, `forest-tumble`, `forest-roots`, `forest-pale` |
 | Ingredients | the Bat on a shelf of `forest-gorge`, the Mushroom on a shelf of `forest-roots` (built, [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)) | |
 

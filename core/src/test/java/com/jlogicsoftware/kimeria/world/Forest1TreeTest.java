@@ -168,8 +168,9 @@ class Forest1TreeTest {
             assertEquals(TOPS[i], f.getY(), 0.01f);
             assertEquals(0, f.crumbleFrame(), "intact at rest: its rot is the at-rest cue (D71)");
         }
-        List<StaticPlatform> sound = level.staticPlatforms();
+        List<StaticPlatform> sound = soundBranches(level);
         assertEquals(TOPS.length + 1, sound.size());
+        assertPortalLedges(level);
         for (int i = 0; i <= TOPS.length; i++) {
             StaticPlatform s = sound.get(i);
             assertEquals(StaticPlatform.Skin.BRANCH, s.skin());
@@ -280,8 +281,31 @@ class Forest1TreeTest {
         int frames = climb(level, soundLine());
         report("sure line (sound tree)", frames);
         assertTrue(frames * STEP <= BUDGET, "sure line " + frames * STEP + " s");
-        assertEquals(TOPS.length + 1, level.staticPlatforms().size());
+        assertEquals(TOPS.length + 1, soundBranches(level).size());
         assertTrue(rotten(level).stream().noneMatch(FallingPlatform::isFalling), "the sound line never touches a rotten branch");
+    }
+
+    /** The branches of the sound tree: the room's static platforms but the cave portal's ledges. */
+    private List<StaticPlatform> soundBranches(Level level) {
+        return level.staticPlatforms().stream().filter(s -> s.skin() == StaticPlatform.Skin.BRANCH).toList();
+    }
+
+    /**
+     * The portal of {@code forest-1-tree-cave} (#1008) stands on three stacked one-way ledges at the right of the room, 64 px apart (D167), clear of both trees and
+     * of every branch of the climb: the climb's routes and times do not touch them.
+     */
+    private void assertPortalLedges(Level level) {
+        List<StaticPlatform> ledges = level.staticPlatforms().stream().filter(s -> s.skin() != StaticPlatform.Skin.BRANCH).toList();
+        float[] left = {560, 528, 496}, top = {240, 176, 112};
+        assertEquals(3, ledges.size(), "three portal ledges");
+        for (int i = 0; i < 3; i++) {
+            StaticPlatform s = ledges.get(i);
+            assertEquals(ROOM_X + left[i], s.getX(), 0.01f, "ledge " + i);
+            assertEquals(top[i], s.getY(), 0.01f, "ledge " + i);
+            assertEquals(ROOM_X + 624, s.getX() + s.getWidth(), 0.01f, "ledge " + i + " ends at the room's right wall");
+            assertTrue(s.getX() >= SOUND_RIGHT_X + BRANCH_W + 48, "clear of the sound tree's right branches");
+        }
+        assertTrue(level.roomLayout.decoyNamed("forest-1-tree-cave") != null, "the cave's portal");
     }
 
     @Test void theFastLineIsFasterThanTheSureLine() {

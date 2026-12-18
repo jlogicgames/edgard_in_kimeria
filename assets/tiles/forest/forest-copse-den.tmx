@@ -241,8 +241,6 @@
 </data>
  </layer>
  <objectgroup id="2" name="SpawnPoints" offsetx="0" offsety="-16">
-  <object id="37" name="Coin" type="Collectable" x="776" y="304" width="16" height="16"/>
-  <object id="39" name="Coin" type="Collectable" x="1104" y="304" width="16" height="16"/>
   <object id="57" name="Coin" type="Collectable" x="1228" y="304" width="16" height="16"/>
   <object id="3029" name="Stone" type="Stone" x="72" y="308" width="12" height="12"/>
   <object id="3030" name="Thorn Root" type="ThornRoot" x="160" y="296" width="16" height="24">
