@@ -126,12 +126,12 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 
 ### `forest-scar-den` (`forest-4`): in the dark; can you stand still where nothing lets you? ![draft](references/soft-caves/draft-scar-den.png)
 
-- **Holds:** a coin, on the ledge under the second owl.
+- **Holds:** a coin, on a ledge in the second owl's sight.
 - **First screen:** owl 320 at y 60; puffballs 170 and 460; brambles 250 and 390; ledge 272-368 @ 224; lance root 530.
 - **Beyond it:** owl 900, its clock half a cycle behind the first; puffballs 740 and 1050; brambles 820 and 980; ledge 860-940 @ 224 with the coin 900; lance root 1130.
 - **Passed by:** move only while the eyes over him are shut, and never end a run beside a puffball or under an arm.
 
-**Built, 2026-12-13** (its card has what changed): 5.4 % of imprecise tries get out (5.4, 6.1, 6.0 and 4.1 % on four seeds of 1000; `Forest4ScarDenTest`), aim 5 %, by a scripted hero. Two owls, four puffballs, four brambles and two lance roots on one 4.0 s clock; the coin lies on the ledge x 868-932 @240 under the second owl; the learned route is 17.3 s. Each owl stands on a ledge of rock (`perch` `rock`; no tree grows in a cave, D209). The portal stands on two stacked ledges over the entrance of `forest-scar`.
+**Built, 2026-12-13** (its card has what changed): 5.4 % of imprecise tries get out (5.4, 6.1, 6.0 and 4.1 % on four seeds of 1000; `Forest4ScarDenTest`), aim 5 %, by a scripted hero. Two owls, four puffballs, four brambles and two lance roots on one 4.0 s clock; the coin lies on the ledge x 868-932 @240 under the second owl; the learned route is 17.3 s. Each owl stands on a ledge of rock (`perch` `rock`; no tree grows in a cave, D209). The portal stands on two stacked ledges over the entrance of `forest-scar`. **Since [#1108](https://github.com/jlogicgames/edgard_in_kimeria/issues/1108) (2026-12-18):** the second owl stands at x 984 on its ledge (it stood at 900), eight flyers moved, and the learned way, 18.9 s now, leaves with the longer warnings too; 8.4 % of imprecise tries get out (mean of four seeds), aim 8.5 % +- 1.5 (the author's decision, D300; D277's was 5 % +- 3). The owl and ledge positions in the draft above are the first draft's.
 
 ## The two hell dens of today
 
