@@ -8377,7 +8377,8 @@ points above are met where the text does not say, and what was added:
 - **German length:** the German `HEALER_INGREDIENTS` was shortened to one page to stay inside the leaf (`HealerDialogueTest`); the other languages are unchanged by it.
 - **Belarusian vocative:** `HEALER_TALE_FIREGIFT`, `HEALER_FIRST_DEATH` and `HEALER_TALE_THREAD_BOSS` now address "Эдгардзе", as the other ten lines and the TEXT_STYLE formula do (no dictionary source was found for it).
 - **Gates:** `RangedStockTest`, `RoomSaveTest`, `RoomTest` (11 coins buy both, 5 and no ingredient only the fireballs, 4 neither), `HealerDialogueTest`, `HealerDialogueViewTest`, `KimeriaGameRoomSaveTest` (quit, Continue, retry, Restart Level), `HudStockTest` (four icons only at capacity four), `TouchPauseButtonTest`, `BossFightRouteTest` (four shots, six landed fireballs still defeat the boss), `LocalizationLayoutTest`, `AllocationBudgetTest.hudWithTheHealersFourthFireball`.
-- **Not checked:** nobody has played it; the running game was not looked at on desktop or web.
+- **Checked:** the healer's pages, the choices, the purchase and the boss HUD with four and three icons were looked at in headless frames of the web build (English, German, Belarusian, desktop and phone landscape); the boss fight with four charges, its feel and the portrait phone were not seen by anyone.
+  - **Update (author, 2026-12-18):** the author will not play it himself, "it is fine for him", and accepts the build as it stands; [#944](https://github.com/jlogicgames/edgard_in_kimeria/issues/944) is closed on that word. Nobody has played the fight; a player who does is welcome to report a fault.
 
 ## D305. One coin a cave ([#1008](https://github.com/jlogicgames/edgard_in_kimeria/issues/1008), [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000), [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), 2026-12-18, amends D230, D278)
 
