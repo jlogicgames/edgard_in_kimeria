@@ -192,7 +192,7 @@ class LayoutErrorTest(Fixture):
         self.error(r'forest-1\.level lists no room', tmx.level, 'forest-1')
 
     def test_a_property_the_game_refuses(self):
-        for line, message in (('coinPrice six', "coinPrice is a number of coins, not 'six'"), ('coinPrice -1', 'is a number of coins'), ('healerBeforeBoss yes', "is true or false, not 'yes'"),
+        for line, message in (('coinPrice six', "coinPrice is a number of coins, not 'six'"), ('coinPrice -1', 'is a number of coins'), ('fireballPrice many', "fireballPrice is a number of coins, not 'many'"), ('healerBeforeBoss yes', "is true or false, not 'yes'"),
                               ('ingredients BAT,MUSHROM', 'ingredients names coin, bat, mushroom, page'), ('coinPrise 6', 'a level has no property coinPrise')):
             with self.subTest(line):
                 self.put('forest-1.level', f'room r-one\nproperty {line}\n')

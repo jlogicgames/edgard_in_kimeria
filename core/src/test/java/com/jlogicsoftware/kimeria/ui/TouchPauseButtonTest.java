@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.GameContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -141,6 +142,6 @@ class TouchPauseButtonTest {
         float left = TouchControls.PAUSE_X - TouchControls.PAUSE_HIT_RADIUS, right = TouchControls.PAUSE_X + TouchControls.PAUSE_HIT_RADIUS;
         assertTrue(TouchControls.PAUSE_Y + TouchControls.PAUSE_RADIUS <= 32, "drawn part ends above the boss label (BossHud LABEL_TOP 32)");
         assertTrue(bottom < 244 - 32 * 1.2f * 0.85f, "above the highest action button");
-        assertTrue(left > 200 && right < 640 - 10 - 3 * 32 - 2 * 4 - 4, "between the coin/artifact HUD and the fireball stock");
+        assertTrue(left > 200 && right < Hud.stockLeft(640 - 10, RangedStock.BONUS_CAPACITY) - 4, "between the coin/artifact HUD and the fireball stock, four icons of it once the healer's fireballs are bought (D304)");
     }
 }

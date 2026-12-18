@@ -57,7 +57,7 @@ a debug APK at `android/build/outputs/apk/debug/android-debug.apk`; see [Android
 Every build handed out is a testers' build for now: `buildDesktop`, `buildWeb` and
 the Android APK show the FPS counter and take the debug keys, as the development
 targets do ([D222](docs/DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)). The FPS counter sits at the far right and the HUD reserves space for
-it; the fireball stock is three fixed 32×32 icons, with spent charges darkened
+it; the fireball stock is three fixed 32×32 icons (a fourth only while the healer's fireball is held, D304), with spent charges darkened
 and no ammunition number. Coin icons use the same slot size.
 `runDev` selects debug mode through DevHost as well as the ordinary launcher's
 configuration. After updating DevHost itself, stop and restart `runDev` once:
@@ -80,7 +80,7 @@ Choose Resume to go on.
 
 Touch devices show on-screen controls. Options sets the language; its Audio screen switches sound effects and music on or
 off, each saved separately; its Video screen offers optional CGA colors, a CRT monitor look and a text filter, all off by default; the Controls screen there shows both hand layouts and holds the Left-handed switch. Empty-handed ranged attacks spend one fireball; object throws spend none.
-Carry at most three charges. Two authored pickups restore one each on contact;
+Carry at most three charges (four from the healer's fireball purchase until the boss falls, D304). Two authored pickups restore one each on contact;
 a full stock leaves the pickup available and displays a local hint.
 See [directional controls](docs/DIRECTIONAL_CONTROLS.md) for both layouts and recovery rules.
 

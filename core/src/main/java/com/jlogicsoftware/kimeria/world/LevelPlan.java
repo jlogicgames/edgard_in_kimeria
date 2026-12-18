@@ -24,7 +24,7 @@ import java.util.Set;
 public final class LevelPlan {
     static final String TILES = "tiles/", MAP = ".tmx", LIST = ".level", BACKDROP = "backdrop";
     /** What a level may set, in its list. */
-    static final Set<String> PROPERTIES = Set.of(LevelFacts.HEALER, LevelFacts.INGREDIENTS, LevelFacts.COIN_PRICE);
+    static final Set<String> PROPERTIES = Set.of(LevelFacts.HEALER, LevelFacts.INGREDIENTS, LevelFacts.COIN_PRICE, LevelFacts.FIREBALL_PRICE);
     private static final int NAME_WORD = 1, VALUE_WORD = 2;
 
     public final Map<String, String> properties;

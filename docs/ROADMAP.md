@@ -332,6 +332,7 @@ for the remaining stages.
   Define where/how each fragment is obtained and how the next objective is understood.
 - [ ] [#137](https://github.com/jlogicgames/edgard_in_kimeria/issues/137) Balance income/prices: insufficient coins for every advantage,
   a noticeable elixir/fireball choice and a required path possible without purchases.
+  Forest built by [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227) (#1118): the eleven coins buy the elixir (6) and a fourth fireball (5); not yet played, the box stays open.
 - [ ] [#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138) Design/add bosses, their stage placement and the final encounter.
   Check elixir and unaided paths; do not extend play through endless retries or
   simply adding identical required hits.

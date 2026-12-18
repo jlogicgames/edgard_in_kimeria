@@ -130,6 +130,10 @@ class LevelPlanTest {
             write("plan-1.level", "room near\nproperty coinPrice " + price + "\n");
             assertEquals("plan-1.level, line 2: coinPrice is a number of coins, not '" + price + "'", refusal());
         }
+        for (String price : List.of("five", "-1", "5 6")) { // the healer's fireballs (D304) are priced like the elixir
+            write("plan-1.level", "room near\nproperty fireballPrice " + price + "\n");
+            assertEquals("plan-1.level, line 2: fireballPrice is a number of coins, not '" + price + "'", refusal());
+        }
         for (String answer : List.of("yes", "True", "ture")) {
             write("plan-1.level", "property healerBeforeBoss " + answer + "\nroom near\n");
             assertEquals("plan-1.level, line 1: healerBeforeBoss is true or false, not '" + answer + "'", refusal());

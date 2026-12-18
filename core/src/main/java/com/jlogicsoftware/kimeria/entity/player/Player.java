@@ -1019,6 +1019,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
         thread.draw(batch, wristScratch.x + dx, wristScratch.y + dy, threadAnchor.x, threadAnchor.y, sag, length, glint, floorY);
     }
     public int ammunition() { return level.rangedStock.count(); }
+    /** How many fireballs the stock holds at most now: three, or four from the healer's purchase until the boss falls (D304). */
+    public int ammunitionCapacity() { return level.rangedStock.capacity(); }
     public float verticalMovement() { return gameplayInput.verticalMovement(); }
 
     private float targetDistance(com.jlogicsoftware.kimeria.entity.Entity target) {

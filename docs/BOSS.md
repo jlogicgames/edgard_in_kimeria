@@ -52,7 +52,7 @@ row 3 and ordinary recovery returns to row 2. The two attack sequences never sha
 | Initial/max energy | 12, with or without elixir |
 | Normal sword damage / hits required | 1 / 12 distinct swings |
 | Consumed elixir sword damage / hits required | 5 / 3 distinct swings (5, 5, then the last 2; #874) |
-| Fireball damage with or without elixir / hits required | 2 / 6 landed fireballs |
+| Fireball damage with or without elixir / hits required | 2 / 6 landed fireballs (four held after the healer's fireballs are bought, D304; three otherwise) |
 | Pursuit speed | 65 px/s; the player runs at 129 px/s (D166) |
 | Size (D174) | 96 × 96 frames; the figure 45 × 77 px with its antlers; the body 24 × 46 |
 | Wake threshold | 160 px horizontal body-centre distance, with vertical body overlap |
@@ -115,7 +115,9 @@ nothing, so its strike counts.
 
 Sword swings and landed fireballs reduce energy. A sword swing can hit this boss once;
 each fireball removes exactly 2 energy, including with the elixir active. Six landed
-fireballs defeat a full-energy boss when ammunition is available. The elixir strengthens
+fireballs defeat a full-energy boss when ammunition is available. A hero who bought the healer's fireballs
+([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)) starts the fight with four charges instead of three (a fourth HUD icon), the same two energy each, and gets
+the four again at every retry; the capacity is three again from the boss's defeat. The elixir strengthens
 physical sword strikes only. Top contact snaps the player's feet onto the boss top and
 bounces at the hero's jump speed, 335.4 px/s (D166), without damaging either actor; the fourth head stomp in a row is answered by a lethal blast instead ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174), [below](#the-head-stomp-blast-d204)). The solid body blocks side and underside passage without contact damage, including while swinging.
 Only the active sweep or counter and the special attacks ([below](#special-attacks-and-poise-625-d157)) kill the hero.

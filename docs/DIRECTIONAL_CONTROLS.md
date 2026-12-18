@@ -196,13 +196,14 @@ environmental puzzles and wider recovery/device acceptance remain separate below
 
 ## Fireball refills (#98)
 
-Author decisions, 2026-10-25: maximum **three held charges**, auto-pickup on body
+Author decisions, 2026-10-25: maximum **three held charges** (four from the healer's fireball purchase until the boss is
+defeated, [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227): `RangedStock.capacity()`, so a refill pickup fills to the capacity of the moment), auto-pickup on body
 contact, +1 per pickup. A full stock leaves the world sprite untouched and shows
 `FIREBALL_STOCK_FULL` above it through the existing `HintTransition` fade/slide,
 including outside the first teaching room. All five catalogs translate the message.
 Leaving contact, spending a charge or losing gameplay control dismisses the hint.
 Holding a stone/torch does not block ammunition collection or use its carryable slot.
-The HUD has three permanent 32×32 icons, 4 px apart; available charges are bright,
+The HUD has three permanent 32×32 icons, 4 px apart (a fourth, to the left of them, only while the capacity is four; `Hud.stockLeft`); available charges are bright,
 spent charges use 25% RGB brightness. There is no ammunition number. The existing
 separate illustrated HUD texture and native 16×16 world sprite are reused.
 
@@ -218,7 +219,7 @@ recipe artifacts. Full-stock contact records nothing. Death restores room-entry 
 and unsecure refills together; securing a room/healer visit retains both the charge
 and consumed identity. Spending a secured charge never respawns its pickup on a
 collection return. Restart Level restores level-entry stock and authored pickup
-opportunities. Stock stays run-only; no new save field or automatic level refill.
+opportunities. The stock stays run-only; there is no automatic level refill. The one persistent addition is the healer's purchase ([D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)): the room save carries a flag of it (the optional 14th field of the `RoomSave` text), so Continue in the boss's room gives the capacity of four and the stock of four back.
 
 Audit against main `ae7318a`: [PR #154](https://github.com/jlogicgames/edgard_in_kimeria/pull/154)
 (closed #95) already implemented single-press fireball spending, empty-stock labels,

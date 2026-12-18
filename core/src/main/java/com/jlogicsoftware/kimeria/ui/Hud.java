@@ -118,6 +118,16 @@ public class Hud {
         return true;
     }
 
+    /** The left edge of a stock of {@code capacity} icons whose right end is {@code rightEdge}; the layout tests read the same sum the HUD draws. */
+    public static float stockLeft(float rightEdge, int capacity) {
+        return rightEdge - capacity * ICON_SIZE - (capacity - 1) * FIREBALL_GAP;
+    }
+
+    /** Where the stock's icons end: the picture's right margin, or, with the FPS counter of {@code fpsWidth} px, left of it. */
+    public static float stockRight(float logicalWidth, float fpsWidth) {
+        return fpsWidth <= 0 ? logicalWidth - ICON_X : logicalWidth - FPS_RIGHT_MARGIN - fpsWidth - FPS_STOCK_GAP;
+    }
+
     public void render(Batch batch, Boss boss, boolean empowered, Player player, String fpsText) {
         batch.draw(coinIcon, ICON_X, ICON_Y, ICON_SIZE, ICON_SIZE);
         float rightEdge = logicalWidth - ICON_X;
@@ -126,13 +136,13 @@ public class Hud {
             if (Float.isNaN(fpsSampleWidth)) { fpsLayout.setText(hintFont, FPS_WIDTH_SAMPLE); fpsSampleWidth = fpsLayout.width; }
             fpsLayout.setText(hintFont, fpsText);
             float fpsWidth = Math.max(fpsSampleWidth, fpsLayout.width);
-            rightEdge = logicalWidth - FPS_RIGHT_MARGIN - fpsWidth - FPS_STOCK_GAP;
+            rightEdge = stockRight(logicalWidth, fpsWidth);
         }
         if (player != null) {
             float previousColor = batch.getPackedColor();
-            float stockX = rightEdge - com.jlogicsoftware.kimeria.RangedStock.CAPACITY * ICON_SIZE
-                - (com.jlogicsoftware.kimeria.RangedStock.CAPACITY - 1) * FIREBALL_GAP;
-            for (int slot = 0; slot < com.jlogicsoftware.kimeria.RangedStock.CAPACITY; slot++) {
+            int capacity = player.ammunitionCapacity(); // four icons from the healer's fireballs until the boss falls (D304), right-aligned like the three
+            float stockX = stockLeft(rightEdge, capacity);
+            for (int slot = 0; slot < capacity; slot++) {
                 float brightness = slot < player.ammunition() ? 1 : EMPTY_FIREBALL_BRIGHTNESS;
                 batch.setColor(brightness, brightness, brightness, 1);
                 batch.draw(fireballIcon, stockX + slot * (ICON_SIZE + FIREBALL_GAP), ICON_Y, ICON_SIZE, ICON_SIZE);

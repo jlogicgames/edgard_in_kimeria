@@ -1246,7 +1246,7 @@ ladder foot; it is not a taught mechanic here. This is a scripted check, not a h
 Current `forest-3.tmx` (now `forest-2.tmx`) SHA-256: `df609760fe2f15f8d34995117c579c99ab19052fee0819b4295a1b3af6827a2a`.
 Map update (#194, 2026-11-04): the file was `forest.tmx` before this rename. Map-level properties
 `fireflies`, `healerBeforeBoss`, `ingredients` and `tutorialRoom` now configure the level
-([D32](DECISIONS.md#d32-forest-level-order-and-identity); since D286 `healerBeforeBoss`, `ingredients` and `coinPrice` are `property` lines of the level's `.level` list and `fireflies` stays a property of each room's map); no geometry changed. Current SHA-256:
+([D32](DECISIONS.md#d32-forest-level-order-and-identity); since D286 `healerBeforeBoss`, `ingredients`, `coinPrice` and (D304) `fireballPrice` are `property` lines of the level's `.level` list and `fireflies` stays a property of each room's map); no geometry changed. Current SHA-256:
 `c973dfe7890fde3dad0afb063b729c59aadf03b12577fc01f9507a813cf5b01d` (earlier hashes in this file name the old `forest.tmx`).
 Hint update (#195, 2026-11-04): `tutorialRoom` was replaced by a `Hints` layer with one `controls` zone over room 0
 ([D33](DECISIONS.md#d33-the-forest-0-tutorial-level-and-map-authored-hints)); geometry unchanged. Current SHA-256: `1beda5c49f3f27d973a6ff918e50d886f36b840f59890dd25e05f10d4550f4fe`.

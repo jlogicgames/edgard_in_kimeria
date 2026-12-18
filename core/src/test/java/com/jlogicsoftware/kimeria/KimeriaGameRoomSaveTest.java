@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * the game away and starts a new one on the same file, as closing the window or the tab does.
  */
 class KimeriaGameRoomSaveTest {
-    private static final int FOREST_1 = 1, FOREST_2 = 2, FOREST_3 = 3, FOREST_4 = 4, PRICE = 6;
+    private static final int FOREST_1 = 1, FOREST_2 = 2, FOREST_3 = 3, FOREST_4 = 4, PRICE = 6, FIREBALL_PRICE = 5;
     /**
      * The coins of the Forest (D305, one coin a cave): forest-1 holds three (the tree's room and its two caves), forest-2 three (the canopy and two dens), forest-3 two (one in the
      * copse's side room, in hand at the fork, and one in the fork's); forest-4, which sells the elixir, holds three in its own caves (D283). Eleven in all, the price six, so the
@@ -476,6 +476,222 @@ class KimeriaGameRoomSaveTest {
         assertEquals(1, collectables(ItemType.MUSHROOM).size(), "Restart Level gives the level back");
     }
 
+    /** D304: five coins and no ingredient buy the fireballs alone; the purchase is kept as the elixir is, and the fourth fireball goes with the boss. */
+    @Test void theHealersFireballsAreKeptAsTheElixirIsAndEndWithTheBoss() throws Exception {
+        startForestFourWithCoins(FIREBALL_PRICE);
+        toTheHealer();
+        assertFalse(level().canBrew(), "no ingredient");
+        choose(HealerDialogue.Choice.FIREBALLS);
+        assertEquals(0, game.coinsCollected());
+        assertEquals(4, stock().count());
+        assertEquals(4, stock().capacity());
+        HealerDialogue again = (HealerDialogue) get("healer");
+        assertFalse(again.paid(), "the meeting goes on, unpaid");
+        assertFalse(again.fireballsOffered(), "bought once");
+        quitAndContinue(); // closed between the payment and the fight: the payment has not happened, as with the elixir
+        assertEquals(FIREBALL_PRICE, game.coinsCollected());
+        assertEquals(3, stock().capacity());
+        assertEquals(3, stock().count());
+        call("enterNextRoom");
+        choose(HealerDialogue.Choice.FIREBALLS);
+        choose(HealerDialogue.Choice.FIGHT);
+        call("enterNextRoom");
+        for (int i = 0; i < 2; i++) { // the fight begun: paid for good
+            quitAndContinue();
+            assertEquals("forest-boss", room());
+            assertEquals(0, game.coinsCollected());
+            assertEquals(4, stock().capacity());
+            assertEquals(4, stock().count());
+            assertFalse(level().canBuyFireballs(), "no second purchase in the fight");
+            stock().spend();
+            stock().spend();
+            die();
+            assertEquals(4, stock().count(), "a retry of the boss gives the four charges again");
+            assertEquals(4, stock().capacity());
+        }
+        level().bossDefeated();
+        assertEquals(3, stock().capacity());
+        assertEquals(3, stock().count(), "the fourth fireball ends with the boss");
+        call("restartLevel");
+        play();
+        assertEquals(FIREBALL_PRICE, game.coinsCollected(), "Restart Level gives the coins back, and with them the purchase");
+        assertEquals(3, stock().capacity());
+        assertEquals(3, stock().count());
+    }
+
+    /** D304: eleven coins buy both, in the order of the hero's choosing; each leaves the other alone, and both are his in the fight. */
+    @Test void theElixirAndTheFireballsAreBothBoughtWithTheForestsElevenCoins() throws Exception {
+        startForestFourWithCoins(PRICE + FIREBALL_PRICE);
+        gatherToTheHealer();
+        toTheHealer();
+        assertTrue(level().canBrew());
+        assertTrue(level().canBuyFireballs());
+        choose(HealerDialogue.Choice.BREW);
+        HealerDialogue paid = (HealerDialogue) get("healer");
+        assertTrue(paid.paid());
+        assertTrue(paid.fireballsOffered(), "five coins are left");
+        assertEquals(FIREBALL_PRICE, game.coinsCollected());
+        choose(HealerDialogue.Choice.FIREBALLS);
+        assertSame(paid, get("healer"), "the paid scene stays: the hand-over does not play again");
+        assertFalse(paid.fireballsOffered());
+        assertEquals(0, game.coinsCollected());
+        assertEquals(4, stock().count());
+        choose(HealerDialogue.Choice.FIREBALLS); // a second purchase does nothing
+        assertEquals(0, game.coinsCollected());
+        choose(HealerDialogue.Choice.FIGHT);
+        call("enterNextRoom");
+        quitAndContinue();
+        assertEquals("forest-boss", room());
+        assertTrue(game.artifacts().bossElixirActive("forest-4"));
+        assertEquals(4, stock().capacity());
+        assertEquals(4, stock().count());
+        level().bossDefeated();
+        assertFalse(game.artifacts().bossElixirActive("forest-4"));
+        assertEquals(3, stock().capacity());
+    }
+
+    /**
+     * D304: a hero who buys the fireballs and is then sent back across levels for the coins the purchase left him short of keeps the fourth fireball in the
+     * earlier level, with the coins held then; Restart Level there does not undo it.
+     */
+    private void boughtThenBackToAnEarlierLevel() throws Exception {
+        toTheHealerShortOfOneCoin(); // forest-4 with all three of its caves taken: nothing lies in it any more, and the copse's coin still lies in forest-3
+        set("coinsCollected", PRICE + FIREBALL_PRICE - 1); // both ingredients and ten coins: he buys the fireballs first and is left one coin short of the elixir's price
+        choose(HealerDialogue.Choice.FIREBALLS);
+        assertEquals(PRICE - 1, game.coinsCollected());
+        assertEquals(4, stock().count());
+        choose(HealerDialogue.Choice.RETURN);
+        call("loadLevel");
+        call("beginLevelPlay");
+        assertEquals("forest-3", level().name, "the fireballs left him one coin short, nothing lies in forest-4 and the copse's coin still lies in forest-3: the way back leaves forest-4");
+    }
+
+    @Test void theFourthFireballGoesBackAcrossLevelsAndRestartLevelKeepsIt() throws Exception {
+        boughtThenBackToAnEarlierLevel();
+        assertTrue(stock().bonus());
+        assertEquals(4, stock().capacity());
+        assertEquals(4, stock().count());
+        assertTrue(stock().levelBonus(), "the earlier level began with it");
+        stock().spend();
+        stock().spend();
+        call("restartLevel");
+        play();
+        assertTrue(stock().bonus(), "the coins it cost are gone for good, so it is not given back");
+        assertEquals(4, stock().count());
+        assertEquals(PRICE - 1, game.coinsCollected(), "the coins held on entering the level, the purchase's five already gone");
+    }
+
+    @Test void theFourthFireballSurvivesWalkingOnToTheNextLevelAndAQuit() throws Exception {
+        boughtThenBackToAnEarlierLevel();
+        while (level().hasNextRoom()) call("enterNextRoom");
+        game.loadNextLevel();
+        call("loadLevel");
+        assertEquals("forest-4", level().name);
+        RoomSave saved = progress.room();
+        assertNotNull(saved, "the save of the level's start with four fireballs reads whole");
+        assertTrue(saved.fireballs() && saved.levelFireballs());
+        assertEquals(4, saved.ammo());
+        quitAndContinue();
+        assertEquals("forest-4", level().name);
+        assertTrue(stock().bonus());
+        assertEquals(4, stock().count());
+        call("restartLevel");
+        play();
+        assertTrue(stock().bonus(), "forest-4 began with it");
+        assertEquals(4, stock().count());
+    }
+
+    @Test void theThreadsPullBackToTheHealerKeepsTheFourthFireballAcrossAQuit() throws Exception {
+        boughtThenBackToAnEarlierLevel();
+        set("coinsCollected", PRICE); // gathered again
+        call("pullToHealer");
+        call("loadLevel");
+        call("beginLevelPlay");
+        assertEquals("forest-4", level().name);
+        assertTrue(stock().bonus());
+        assertEquals(4, stock().count());
+        assertFalse(level().canBuyFireballs(), "no second purchase");
+        quitAndContinue();
+        assertTrue(stock().bonus(), "the save of the room entered carries the purchase");
+        assertEquals(4, stock().count());
+        call("restartLevel");
+        play();
+        assertTrue(stock().bonus());
+        assertEquals(4, stock().count());
+    }
+
+    /** D304: the meeting that goes on after a purchase does not greet the hero a second time. */
+    @Test void aPurchaseInAnUnpaidMeetingGoesOnFromTheLineThatFitsTheCoinsLeft() throws Exception {
+        startForestFourWithCoins(FIREBALL_PRICE);
+        toTheHealer();
+        HealerDialogue first = (HealerDialogue) get("healer");
+        assertEquals("HEALER_GREETING", first.currentLine().name());
+        choose(HealerDialogue.Choice.FIREBALLS);
+        HealerDialogue after = (HealerDialogue) get("healer");
+        assertNotSame(first, after);
+        assertFalse(after.currentLine().name().contains("GREETING"), "no greeting again: " + after.currentLine());
+        assertNotEquals("EDGARD_REPLY", after.currentLine().name());
+        assertNotEquals("HEALER_RETURN_CHECK", after.currentLine().name());
+        assertFalse(after.fireballsOffered());
+        assertFalse(after.tiesThread());
+    }
+
+    /** D304 (the author): after the fireballs the elixir is still a choice, brewed only when chosen, and the fight with the fire alone is open. */
+    @Test void theElixirIsNotBrewedByThePressThatEndsTheMeetingAfterTheFireballs() throws Exception {
+        startForestFourWithCoins(PRICE + FIREBALL_PRICE);
+        gatherToTheHealer();
+        toTheHealer();
+        choose(HealerDialogue.Choice.FIREBALLS);
+        assertEquals(PRICE, game.coinsCollected());
+        HealerDialogue meeting = (HealerDialogue) get("healer");
+        meeting.setInstantText(true);
+        meeting.update(HealerDialogue.OPEN_SECONDS);
+        for (int press = 0; press < 8 && !meeting.choosing(); press++) {
+            HealerDialogue.Choice taken = meeting.advance(com.jlogicsoftware.kimeria.localization.Language.ENGLISH);
+            assertNull(taken, "no press brews it");
+            if (taken != null) choose(taken); // as the game answers a press (interact -> chooseHealer): with the bug the elixir is bought here
+        }
+        assertTrue(meeting.choosing());
+        assertEquals(List.of(HealerDialogue.Choice.BREW, HealerDialogue.Choice.FIGHT), meeting.choices());
+        assertFalse(game.artifacts().bossElixirActive("forest-4"), "not bought until chosen");
+        assertEquals(PRICE, game.coinsCollected());
+        choose(HealerDialogue.Choice.FIGHT); // the fire alone
+        assertFalse(game.artifacts().bossElixirActive("forest-4"));
+        assertEquals(PRICE, game.coinsCollected());
+        assertEquals(4, stock().count());
+    }
+
+    /** D304: the other order: the fireballs first, and the meeting that opens again can still brew with the six coins left. */
+    @Test void theFireballsFirstLeaveTheElixirToBrew() throws Exception {
+        startForestFourWithCoins(PRICE + FIREBALL_PRICE);
+        gatherToTheHealer();
+        toTheHealer();
+        choose(HealerDialogue.Choice.FIREBALLS);
+        assertEquals(PRICE, game.coinsCollected());
+        assertTrue(level().canBrew(), "six coins and both ingredients");
+        HealerDialogue meeting = (HealerDialogue) get("healer");
+        assertFalse(meeting.paid());
+        choose(HealerDialogue.Choice.BREW);
+        assertEquals(0, game.coinsCollected());
+        assertEquals(4, stock().count());
+        assertTrue(game.artifacts().bossElixirActive("forest-4"));
+    }
+
+    /** D304: the way back across the boss's retry offer and the healer's return keep what was bought; only the boss ends it. */
+    @Test void theFourthFireballGoesBackToTheForestWithTheHeroWhoReturnsForTheElixir() throws Exception {
+        startForestFourWithCoins(FIREBALL_PRICE);
+        toTheHealer();
+        choose(HealerDialogue.Choice.FIREBALLS);
+        stock().spend();
+        choose(HealerDialogue.Choice.RETURN);
+        assertTrue(stock().bonus(), "bought, and the boss still stands");
+        assertEquals(3, stock().count());
+        assertEquals(4, stock().capacity());
+        quitAndContinue();
+        assertTrue(stock().bonus(), "a room entered after the purchase saves it");
+        assertEquals(3, stock().count());
+    }
+
     @Test void theBossWithoutTheElixirCanStillSendHimBackAfterAContinue() throws Exception {
         startForestFourWithCoins(PRICE);
         walkTo("forest-roots");
@@ -821,7 +1037,7 @@ class KimeriaGameRoomSaveTest {
     }
 
     /** Coins cross every level of the run, which is right only while every level is the Forest: a second stage must decide what the first one's coins buy. */
-    @Test void everyLevelIsTheForestAndTheForestHoldsTwoCoinsMoreThanThePrice() throws Exception {
+    @Test void everyLevelIsTheForestAndItsElevenCoinsPayForTheElixirAndTheFireballs() throws Exception {
         for (String name : KimeriaGame.levelNames()) assertTrue(name.startsWith("forest-"), name);
         int total = 0;
         for (int index : new int[]{FOREST_1, FOREST_2, FOREST_3, FOREST_4}) {
@@ -831,11 +1047,12 @@ class KimeriaGameRoomSaveTest {
             if (index == FOREST_3) assertEquals(LEVEL_COINS, level().forestCoinTotal());
             if (index == FOREST_4) {
                 assertEquals(PRICE, level().coinPrice());
+                assertEquals(FIREBALL_PRICE, level().fireballPrice(), "the healer sells his fireballs for the coins the elixir leaves (D304)");
                 assertEquals(3, level().forestCoinTotal(), "the healer's level holds three coins in its caves, none of them needed for the price (D283)");
             }
             prefs.clear(); prefs.flush(); boot();
         }
-        assertEquals(PRICE + 2 + 3, total, "the earlier levels hold eight, two may be skipped (D230, D243); forest-4's three caves hold three more beyond the price (D283)");
+        assertEquals(PRICE + FIREBALL_PRICE, total, "the earlier levels hold eight and forest-4's caves three: the elixir's six and the fireballs' five are all of them (D283, D304)");
     }
 
     @Test void anIngredientOfAnEarlierLevelCountsAndSurvivesTheQuit() throws Exception {

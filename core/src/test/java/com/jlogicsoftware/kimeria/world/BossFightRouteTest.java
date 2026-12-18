@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
 import com.jlogicsoftware.kimeria.entity.enemy.BossAttacks;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -53,10 +54,17 @@ class BossFightRouteTest {
 
     private enum Weapon { SWORD, FIREBALL }
 
+    /** Fireballs spent so far, and how many the hero had spent when the stock first ran dry and the script resupplied it (-1: not yet). */
+    private int fired, firedWhenDry = -1;
+
     /** Fights until the boss or the hero falls; returns the seconds it took. */
-    private float fight(Weapon weapon, boolean elixir) {
+    private float fight(Weapon weapon, boolean elixir) { return fight(weapon, elixir, false); }
+
+    /** As above; {@code fourFireballs}: the healer's fireballs are bought (D304) and the stock stands at four. */
+    private float fight(Weapon weapon, boolean elixir, boolean fourFireballs) {
         level = harness.room("forest-4", "forest-boss");
         if (elixir) harness.game().artifacts().drinkBossElixir("forest-4");
+        if (fourFireballs) level.rangedStock.buyBonus();
         boss = level.boss();
         int frame = 0;
         while (!level.player.canFight()) { step(); frame++; }
@@ -76,7 +84,9 @@ class BossFightRouteTest {
     }
 
     private void step() {
+        int held = level.rangedStock.count();
         level.update(STEP);
+        if (level.rangedStock.count() < held) fired += held - level.rangedStock.count();
         harness.pressed.clear();
     }
 
@@ -118,7 +128,10 @@ class BossFightRouteTest {
     }
 
     private void shootAt(float distance, float toward) {
-        if (level.rangedStock.count() == 0) level.rangedStock.restore(level.rangedStock.CAPACITY); // the six-hit path needs a resupply
+        if (level.rangedStock.count() == 0) { // the six-hit path needs a resupply
+            if (firedWhenDry < 0) firedWhenDry = fired;
+            level.rangedStock.restore(RangedStock.CAPACITY);
+        }
         boolean facing = level.player.facingRight == toward > 0;
         if (distance < SHOT_DISTANCE && !boss.isPoised() && !cornered(toward)) { walk(-toward); return; }
         if (!facing) { walk(toward); return; }
@@ -166,6 +179,20 @@ class BossFightRouteTest {
         float seconds = fight(Weapon.FIREBALL, false);
         assertEquals(java.util.Collections.nCopies(6, 2), drops, "six fireballs, no sword");
         assertEquals(FIREBALL_SECONDS, seconds, .1f);
+    }
+
+    /** D304: the fourth fireball is a fireball like the three: the stock of four lasts four shots, each landed one takes 2, and the fight is the same. */
+    @Test void theFourthFireballTakesTwoEnergyLikeTheOthers() {
+        float seconds = fight(Weapon.FIREBALL, false, true);
+        assertEquals(4, firedWhenDry, "four shots before the stock ran dry");
+        assertEquals(java.util.Collections.nCopies(6, 2), drops, "still six fireballs for the whole boss: nothing is stronger");
+        assertEquals(FIREBALL_SECONDS, seconds, .1f);
+    }
+
+    /** D304: and without the purchase the stock runs dry after three, as before. */
+    @Test void withoutThePurchaseTheStockRunsDryAfterThree() {
+        fight(Weapon.FIREBALL, false);
+        assertEquals(3, firedWhenDry);
     }
 
     /** The old answer: walk in and swing on every chance, reading nothing. */

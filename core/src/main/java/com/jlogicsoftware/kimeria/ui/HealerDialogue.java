@@ -12,6 +12,8 @@ import java.util.List;
 public final class HealerDialogue {
     public enum Choice {
         RETURN, BREW, FIGHT, CONTINUE,
+        /** The healer's fireballs (D304): paid for in coins alone, beside the elixir's own choice. */
+        FIREBALLS,
         /** After repeated deaths in the boss fight (#763): back to the forest to gather what is missing; or stay in the fight. */
         GATHER, FIGHT_ON
     }
@@ -28,17 +30,23 @@ public final class HealerDialogue {
     // Constant lists: the view asks for the choices every frame.
     private static final List<Choice> NO_CHOICES = List.of(), FIGHT_ONLY = List.of(Choice.FIGHT),
         RETURN_OR_FIGHT = List.of(Choice.RETURN, Choice.FIGHT),
-        GATHER_OR_FIGHT_ON = List.of(Choice.GATHER, Choice.FIGHT_ON);
+        GATHER_OR_FIGHT_ON = List.of(Choice.GATHER, Choice.FIGHT_ON),
+        BREW_OR_FIREBALLS = List.of(Choice.BREW, Choice.FIREBALLS), BREW_OR_FIGHT = List.of(Choice.BREW, Choice.FIGHT), FIREBALLS_OR_FIGHT = List.of(Choice.FIREBALLS, Choice.FIGHT),
+        RETURN_FIREBALLS_FIGHT = List.of(Choice.RETURN, Choice.FIREBALLS, Choice.FIGHT);
     private final List<Msg> lines;
     private final boolean eligible, paid;
+    /** The healer's fireballs are on offer (D304): the hero can pay and has not bought them. Goes false when he buys them in this very conversation. */
+    private boolean fireballsOffered;
+    /** The meeting went on after the hero bought the fireballs in it: the elixir, if he can still pay for it, is then a choice beside the fight, not automatic (D304). */
+    private boolean resumed;
     /** The index of the line that ties the thread (the first-death line), {@link #NO_THREAD} when none is tied here, or -1: the thread is there from the opening (the first death was told earlier). */
     private final int threadLine;
     /** A {@code threadLine} past every line: the silver thread is not drawn at all (the first death has not been told yet, #773). */
     private static final int NO_THREAD = Integer.MAX_VALUE;
     /** The index of {@link Msg#HEALER_TALE_THREAD_BOSS} in a pre-boss meeting: after the greeting and Edgard's reply. */
     private static final int THREAD_BOSS_LINE = 2;
-    /** The most lines a pre-boss meeting has: greeting, reply, the thread, the ingredient or payment line, the offer. */
-    private static final int LONGEST_MEETING = 5;
+    /** The most lines a pre-boss meeting has: greeting, reply, the thread, the ingredient or payment line, the fireballs, the offer. */
+    private static final int LONGEST_MEETING = 6;
     /** Set by the pre-boss constructor when this meeting carries {@link Msg#HEALER_TALE_THREAD_BOSS}. */
     private final boolean tiesThread;
     /** Back (#797) and a line already read show whole at once: the letters and the line clock stand where a finished line would. */
@@ -133,24 +141,50 @@ public final class HealerDialogue {
      * Edgard's reply ({@link Msg#HEALER_TALE_THREAD_BOSS}, {@link #tiesThread}), and the thread is whole after it (#773, D188).
      */
     public HealerDialogue(boolean bat, boolean mushroom, boolean allCoins, boolean eligible, boolean paid, boolean returning, boolean firstDeathTold) {
+        this(bat, mushroom, allCoins, eligible, paid, returning, firstDeathTold, false);
+    }
+
+    /**
+     * As above, with the healer's fireballs (D304): {@code fireballs} says the hero can pay for them and has not. They are a choice of their own beside the
+     * elixir's, and one new healer line ({@link Msg#HEALER_FIREBALLS}) leads to it: before the choice to go back or fight when the elixir is missing, after the
+     * ready line when it can be brewed (the brewing is then a choice too, no longer automatic), and between the two lines of the paid scene.
+     */
+    public HealerDialogue(boolean bat, boolean mushroom, boolean allCoins, boolean eligible, boolean paid, boolean returning, boolean firstDeathTold, boolean fireballs) {
+        this(bat, mushroom, allCoins, eligible, paid, returning, firstDeathTold, fireballs, false);
+    }
+
+    /**
+     * As above; {@code resumed} is the same meeting going on after the hero bought the fireballs in it (D304): it opens at the line of what the coins left can still
+     * do, with no greeting, no question and no thread again. Paid, the scene is the same as ever.
+     */
+    public HealerDialogue(boolean bat, boolean mushroom, boolean allCoins, boolean eligible, boolean paid, boolean returning, boolean firstDeathTold,
+                          boolean fireballs, boolean resumed) {
         postVictory = false;
+        fireballsOffered = fireballs;
+        this.resumed = resumed;
         kind = Kind.PRE_BOSS;
         this.eligible = eligible;
         this.paid = paid;
         Msg greeting = returning ? Msg.HEALER_RETURN_GREETING : Msg.HEALER_GREETING;
         Msg response = returning ? Msg.HEALER_RETURN_CHECK : Msg.EDGARD_REPLY;
-        tiesThread = !firstDeathTold && !paid && !returning;
+        tiesThread = !firstDeathTold && !paid && !returning && !resumed;
         ArrayList<Msg> told = new ArrayList<>(LONGEST_MEETING);
         if (paid) {
             told.add(Msg.HEALER_PAID);
+            if (fireballs) told.add(Msg.HEALER_FIREBALLS);
             told.add(Msg.HEALER_LOCK);
         } else {
-            told.add(greeting);
-            told.add(response);
+            if (!resumed) {
+                told.add(greeting);
+                told.add(response);
+            }
             if (tiesThread) told.add(Msg.HEALER_TALE_THREAD_BOSS); // the thread draws in on it (THREAD_BOSS_LINE)
-            if (eligible) told.add(Msg.HEALER_READY);
-            else {
+            if (eligible) {
+                told.add(Msg.HEALER_READY);
+                if (fireballs) told.add(Msg.HEALER_FIREBALLS);
+            } else {
                 told.add(!bat || !mushroom ? (allCoins ? Msg.HEALER_INGREDIENTS : Msg.HEALER_BOTH) : !allCoins ? Msg.HEALER_PAYMENT : Msg.HEALER_READY);
+                if (fireballs) told.add(Msg.HEALER_FIREBALLS);
                 told.add(Msg.HEALER_OFFER);
             }
         }
@@ -239,9 +273,23 @@ public final class HealerDialogue {
     public List<Choice> choices() {
         if (kind == Kind.BOSS_RETRY) return GATHER_OR_FIGHT_ON;
         if (scripted()) return NO_CHOICES;
-        if (paid) return FIGHT_ONLY;
-        return eligible ? NO_CHOICES : RETURN_OR_FIGHT;
+        if (paid) return fireballsOffered ? FIREBALLS_OR_FIGHT : FIGHT_ONLY;
+        if (eligible) return fireballsOffered ? BREW_OR_FIREBALLS : resumed ? BREW_OR_FIGHT : NO_CHOICES; // with nothing else to buy the brewing is automatic
+        return fireballsOffered ? RETURN_FIREBALLS_FIGHT : RETURN_OR_FIGHT;
     }
+
+    /**
+     * The hero has just paid for the fireballs in a paid scene (D304): the offer is gone and the choices with it, the scene stays where it is (the hand-over
+     * is not played again), and the choices take no answer for the settling time again, so that the press that bought cannot also start the fight.
+     */
+    public void boughtFireballs() {
+        fireballsOffered = false;
+        selected = 0;
+        if (choosing) settling = CHOICE_SETTLE_SECONDS;
+    }
+
+    /** The fireballs are still on offer in this conversation. */
+    public boolean fireballsOffered() { return fireballsOffered; }
     public void move(int direction) { selected = Math.floorMod(selected + direction, choices().size()); }
     /**
      * Navigation consumes the event; opening choices never also activates one. Nothing is taken while the screen opens
@@ -297,7 +345,7 @@ public final class HealerDialogue {
         else if (line + 1 < lines.size()) lineTime = turnTo(line + 1, 0) ? SETTLED_SECONDS : 0;
         else if (kind == Kind.BOSS_RETRY) offerChoices();
         else if (scripted()) { finished = true; return Choice.CONTINUE; }
-        else if (eligible && !paid) return Choice.BREW;
+        else if (eligible && !paid && !fireballsOffered && !resumed) return Choice.BREW;
         else offerChoices();
         return null;
     }
