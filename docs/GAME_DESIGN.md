@@ -278,7 +278,7 @@ Measure these separately:
 | The longer Forest, built 2026-12-13 (tutorial 6, `forest-1` 12, `forest-2` 14, `forest-3` 16, `forest-4` 18) | 66 and the boss | about 12 min by the plan ([FOREST_PLAN.md](FOREST_PLAN.md), D219) | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 
 The table holds no run with deaths. The author's own run of the whole Forest with its caves took 50:52 on 2026-12-17; the
-amounts the author chose after it are forecast to make it about 81 minutes, an estimate
+amounts the author chose after it were forecast at about 81 minutes; built, the forecast is 72.9 minutes, an estimate
 ([PLAYTEST_9.md](PLAYTEST_9.md#since-the-playtest), [#1013](https://github.com/jlogicgames/edgard_in_kimeria/issues/1013)).
 
 The forest's mastered time is the sum of the routes on the [room cards](ROOM_CARDS.md): scripted, with no deaths,
