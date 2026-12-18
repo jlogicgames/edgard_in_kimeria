@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
+import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
@@ -29,11 +30,12 @@ class ForestWarrenTest extends Forest4RouteHero {
         LegHold hold = find(start, LegHold.class);
         List<Hedgehog> pigs = new ArrayList<>();
         for (var o : start.objects) if (o instanceof Hedgehog g) pigs.add(g);
-        Predicate<Level> shardHalt = l -> shardWait && shards(l, B, B + 1250);
+        MosquitoSwarm low = find(start, MosquitoSwarm.class);
+        Predicate<Level> shardHalt = l -> shardWait && shards(l, B, B + 1450);
         Hero route = script(hop(B + 66, B + 156), hop(B + 166, B + 250), walkTo(B + 272), waitFor(l -> !jaws || hold.phase() == LegHold.Phase.SHUT), walkTo(B + 345),
             strike ? strikeSoft(pigs.get(0), B + 412) : walkTo(B + 520), walkTo(B + 540), hop(B + 544, B + 634), stand ? standAt(B + 632, 420) : (l, me) -> true, hop(B + 636, B + 730), hop(B + 734, B + 806),
-            strike ? strikeSoft(pigs.get(1), B + 862) : walkTo(B + 990), walkTo(B + 1146, shardHalt), waitFor(l -> !shardWait || find(l, FallingStone.class).isSpent()),
-            hop(B + 1148, B + 1238), walkTo(B + 1280));
+            strike ? strikeSoft(pigs.get(1), B + 862) : walkTo(B + 990), walkTo(B + 1030), waitFor(l -> !shardWait || find(l, FallingStone.class).isSpent()), hop(B + 1044, B + 1158), walkTo(B + 1194, shardHalt),
+            hop(B + 1196, B + 1286), overSwarm(low, B + 1298, B + 1448), walkTo(B + 1456));
         return route;
     }
 
@@ -47,15 +49,15 @@ class ForestWarrenTest extends Forest4RouteHero {
 
     @Sweep
     @Test void warrenIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(15.53f, everyStart("forest-warren", l -> warrenHero(l, true, true, true), false, 16.22f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(17.20f, everyStart("forest-warren", l -> warrenHero(l, true, true, true), true, 17.22f, 6, 3), PIN_MARGIN),
-            () -> assertEquals(6, lastFacts[0], "warren: required jumps"),
+        assertAll(() -> assertEquals(17.83f, everyStart("forest-warren", l -> warrenHero(l, true, true, true), false, 18.52f, 7, 3), PIN_MARGIN),
+            () -> assertEquals(19.50f, everyStart("forest-warren", l -> warrenHero(l, true, true, true), true, 19.52f, 7, 3), PIN_MARGIN),
+            () -> assertEquals(7, lastFacts[0], "warren: required jumps"),
             () -> assertEquals(3, lastFacts[1], "warren: jump chain"));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
     @Test void warrenPassesFromStartZero() {
-        assertAll(() -> assertEquals(15.55f, startZero("forest-warren", l -> warrenHero(l, true, true, true), false, 6, 3), PIN_MARGIN),
-            () -> assertEquals(17.22f, startZero("forest-warren", l -> warrenHero(l, true, true, true), true, 6, 3), PIN_MARGIN));
+        assertAll(() -> assertEquals(17.85f, startZero("forest-warren", l -> warrenHero(l, true, true, true), false, 7, 3), PIN_MARGIN),
+            () -> assertEquals(19.52f, startZero("forest-warren", l -> warrenHero(l, true, true, true), true, 7, 3), PIN_MARGIN));
     }
 }

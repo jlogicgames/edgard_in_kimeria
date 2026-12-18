@@ -1,6 +1,6 @@
-forest-noose after its cave: 1 monsters, c4542f8dabf993e1
-forest-roots after its cave: 3 monsters, bda7108a314a4722
-forest-logs after its cave: 0 monsters, 0d4d71a7817d491e
-forest-combs after its cave: 2 monsters, fec4809949664a8e
-forest-scar after its cave: 2 monsters, bdc9c34e9e47e54d
-forest-pale after its cave: 1 monsters, ac659a8cafde2534
+forest-noose after its cave: 1 monsters, 6ba00481cc68dabe
+forest-roots after its cave: 4 monsters, 51a2012e2d276c62
+forest-logs after its cave: 1 monsters, bbd15d54fb1344bc
+forest-combs after its cave: 3 monsters, 6351b080233637a9
+forest-scar after its cave: 3 monsters, f064316a4614c121
+forest-pale after its cave: 2 monsters, 58814e13b02b886c

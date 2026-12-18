@@ -24,7 +24,7 @@ class ForestWatchTest extends Forest4RouteHero {
         Owl a = first, b = second;
         Predicate<Level> halt = still(look, STEP_MARGIN);
         Hero route = script(hop(B + 44, B + 116), waitFor(l -> !look || freeTime(a) >= 2.2f), hop(B + 114, B + 222), hop(B + 216, B + 275), walkTo(B + 628, halt),
-            waitFor(l -> !look || !rest || freeTime(b) >= 2.4f), hop(B + 671, B + 730), hop(B + 734, B + 842), hop(B + 854, B + 926, l -> !look || freeTime(b) >= 1.2f), walkTo(B + 1070, halt));
+            waitFor(l -> !look || !rest || freeTime(b) >= 2.4f), hop(B + 671, B + 730), hop(B + 734, B + 842), hop(B + 854, B + 926, l -> !look || freeTime(b) >= 1.2f), walkTo(B + 940, halt), hop(B + 946, B + 1060, l -> !look || freeTime(b) >= .5f), walkTo(B + 1070, halt));
         return route::act;
     }
 

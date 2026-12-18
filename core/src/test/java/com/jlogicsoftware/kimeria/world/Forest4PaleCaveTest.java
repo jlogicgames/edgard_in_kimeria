@@ -160,19 +160,19 @@ class Forest4PaleCaveTest {
 
     @Test void noRunningJumpFromTheLowFloorBeforeTheLedgeEntersItsPortal() {
         Level level = paleRoom();
-        for (float x = R0 + 520; x <= R0 + 640; x += 2) {
+        for (float x = R0 + 616; x <= R0 + 736; x += 2) {
             level.resetCurrentRoom(fresh());
             clearHazards(level);
-            assertFalse(entersThePortal(level, R0 + 520, 272, x), "a jump from the floor at " + x);
+            assertFalse(entersThePortal(level, R0 + 616, 272, x), "a jump from the floor at " + x);
         }
     }
 
     @Test void noRunningJumpFromTheHighBlockEntersItsPortal() {
         Level level = paleRoom();
-        for (float x = R0 + 650; x <= R0 + 740; x += 2) {
+        for (float x = R0 + 746; x <= R0 + 836; x += 2) {
             level.resetCurrentRoom(fresh());
             clearHazards(level);
-            assertFalse(entersThePortal(level, R0 + 650, 224, x), "a jump from the block at " + x);
+            assertFalse(entersThePortal(level, R0 + 746, 224, x), "a jump from the block at " + x);
         }
     }
 
@@ -180,7 +180,7 @@ class Forest4PaleCaveTest {
         Level level = paleRoom();
         level.resetCurrentRoom(fresh());
         clearHazards(level);
-        assertTrue(climbsIntoThePortal(level, R0 + 690, 224), "two hops up the stacked ledges from the block");
+        assertTrue(climbsIntoThePortal(level, R0 + 786, 224), "two hops up the stacked ledges from the block");
     }
 
     @Test void thePortalIsOnTheHighLedgeAndTakesHimInOnlyThere() {

@@ -38,7 +38,7 @@
 | `Collectable` page 6 | x 700 | dead end |
 | `RoomExit` | x 1248, top storey | |
 | `ReturnPortal` | x 16 | opens after 15 deaths |
-| `DecoyPortal` (in `forest-pale`) | room x 628-660, y 32-80 | on the upper ledge; ledges are `Platform`s |
+| `DecoyPortal` (in `forest-pale`) | room x 724-756, y 32-80 | on the upper ledge; ledges are `Platform`s |
 | `Bat`, threatening (8, and the old ones) | vertical: x 572, y 172 to 188; x 716, y 256 to 280; x 928, y 108 to 156; x 948, y 108 to 124; x 1064, y 68 to 100; x 1152, y 72 to 88; x 1216, y 84 to 100; x 1248, y 52 to 68 | clear of every way that got out before; they take the hero who leaves those ways. |
 | `Bat`, only in the air (9) | vertical: x 164, y 112 to 116; x 180, y 106 to 116; x 348, 362, y 104 to 116; across: y 50, x 642 to 678; y 50, x 758 to 842; y 54, x 948 to 972; y 50, x 1060 to 1108; y 54, x 1128 to 1148 | never where his head can be, from any floor, ledge or platform, with any jump |
 | `MosquitoSwarm`, threatening (10) | vertical: x 984, y 100 to 116; x 994, y 64 to 80; x 1016, y 72 to 88; x 1022, 1164, y 112 to 128; x 1096, 1184, y 108 to 124; x 1098, 1168, y 76 to 92; x 1192, y 52 to 68 | clear of every way that got out before; they take the hero who leaves those ways. the sword does not answer them (D151) |
