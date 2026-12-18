@@ -150,12 +150,12 @@
     <property name="offPos" type="float" value="3.0"/>
    </properties>
   </object>
-  <object id="9700" name="Tree" type="Decor" x="1416" y="32" width="16" height="288">
+  <object id="9700" name="Tree" type="Decor" x="1432" y="32" width="16" height="288">
    <properties>
     <property name="kind" value="trunk"/>
    </properties>
   </object>
-  <object id="9701" name="Crown" type="Decor" x="1344" y="16" width="160" height="144">
+  <object id="9701" name="Crown" type="Decor" x="1360" y="16" width="160" height="144">
    <properties>
     <property name="kind" value="crown-round"/>
    </properties>

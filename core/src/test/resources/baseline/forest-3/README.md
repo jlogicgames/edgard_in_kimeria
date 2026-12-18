@@ -19,3 +19,5 @@ moved by the room's old x and nothing else. The blind-runner report and the pinn
 **Grass on every open top ([#1092](https://github.com/jlogicgames/edgard_in_kimeria/issues/1092), D295, 2026-12-17):** in the digest of 13 rooms the play tiles moved; objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.
 
 **One bare stone in every cave (D296, 2026-12-17):** in the digest of the 4 caves the play tiles moved; objects, sizes and every other layer are equal. Traces, room saves and side trips were not recorded again.
+
+**Crowns 12 px from what they cover ([#1091](https://github.com/jlogicgames/edgard_in_kimeria/issues/1091), D162, 2026-12-18):** in the digest of `forest-wolfrun` the `Decor` crown 10445 became `crown-broad-fine`, not mirrored (x 148); no solid, trap or monster moved. Traces, room saves and side trips were not recorded again.
