@@ -21,7 +21,7 @@ It was the last ordinary room of the Forest until [#954](https://github.com/jlog
 | Beats | bat-enemy@180, proximity-thorn@288, leg-hold@400, proximity-thorn@544, snail@716, clocked-column@928, magpie@980, spider@1080, falling-stone@1216, redmob@1312, flying-beetle@1430 |
 | Beat time | 16.50 (`ForkRoomTest`) |
 | First meeting | none: the room introduces nothing. The decoy is no element of the room and adds no beat (D205) |
-| Optional | the decoy and the side room `forest-fork-den` with two coins (the Mushroom that lay there is in `forest-roots` since D262) |
+| Optional | the decoy and the side room `forest-fork-den` with one coin (two until D305; the Mushroom that lay there is in `forest-roots` since D262) |
 | D26 | the real exit is always reachable and the required route never enters the decoy (`ForkRoomTest`: the hero is never at the decoy on the route, at every start delay); nothing in the room is one-shot except the stone's fall; both pits are 48 px and a magpie throws at a moving hero only; no answer needs ammunition; the decoy is a choice, and a death in the side room never costs the long room |
 | Hints | none (a hint for a decoy would defeat it; D33, no teaching room, D205) |
 | Landmark | the red portal and its halo on its ledge, seen in the same view as the real exit's violet one |

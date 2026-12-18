@@ -21,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The side room's escape (#856, D205, D173): {@code forest-fork-den} is left by one learned route of ordinary controls, never by a rolled chance, and the
- * hero who takes the Mushroom pays for it. The numbers on the den's card come from here.
+ * hero who takes the coin pays for it. The den is two screens wide since #1000: its first screen as it was, its second the same crowd 640 px on, the one coin
+ * (D305) on a ledge over the second screen's second platform. The numbers on the den's card come from here.
  * <p>The sweep is a scripted run of a route by an imprecise hero: he starts {@link #DELAYS} frames late at most (one second at the entrance) and the start of
  * every action he cannot time (the end of a first wait, each jump, each sword press) is moved by a whole number of frames in {@code -JITTER..JITTER}
  * (0.2 s, about a human's reaction), all drawn from {@link #SEED}. A run succeeds at the portal back (with the Mushroom in hand when it is the detour) and fails
@@ -37,6 +38,12 @@ class ForkDenEscapeTest {
      * ceiling (#873) the route is escaped by about 1 run in 10, which the author took with the flat ceiling on 2026-12-07: the copse den's band, 7 % to 13 %.
      */
     private static final double BAND_LOW = 0.07, BAND_HIGH = 0.13;
+    /**
+     * The same route's share with shifts of 3 and of 6 frames, pinned in bands (the room of one screen: 0.28 to 0.39 and 0.09 to 0.16). They moved with the second screen (#1000):
+     * the first screen alone no longer asks for the portal's rectangle at the end of the route, so a hero of small shifts gets through it and the second screen filters; measured 63.50 % and 30.88 %
+     * (D305). The share of the band, with shifts of 12 frames, is the aim and did not move.
+     */
+    private static final double THREE_LOW = 0.58, THREE_HIGH = 0.69, SIX_LOW = 0.27, SIX_HIGH = 0.35;
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
@@ -122,7 +129,7 @@ class ForkDenEscapeTest {
         assertFalse(o.tookMushroom(), "the escape is the floor and needs no Mushroom (the author, 2026-12-05)");
         System.out.printf(Locale.ROOT, "DEN escape route: %d of %d entrance delays work unshifted, the first at %d frames; %.2f s from the first move to the portal%n",
             n, DELAYS, works[0], (o.frames() - works[0]) * STEP);
-        assertTrue((o.frames() - works[0]) * STEP < 6f, "the escape is a few seconds of play, not a time budget (D173)");
+        assertTrue((o.frames() - works[0]) * STEP < 13f, "the escape is some seconds of play, not a time budget (D173); two screens since #1000 (4.6 s on one, the limit was 6 s)");
     }
 
     // ---- the sweeps (the card's figures) ----
@@ -131,7 +138,7 @@ class ForkDenEscapeTest {
     @Test void theLearnedRouteIsEscapedByAboutOneImpreciseRunInTen() {
         Level level = den();
         // the seed-77 share in the band (7 % to 13 %, 2026-12-07) is asserted as `twelve` in theShareOfTheFastestRouteDependsOnTheSizeOfTheShift (same sweep, same band)
-        // the share is a measurement, not a number tuned to one seed: other draws of the same imprecise hero land in the band too (9.35, 8.93 and 8.68 % when measured; the sampling error of 6,000 runs is about 0.4 points)
+        // the share is a measurement, not a number tuned to one seed: other draws of the same imprecise hero land in the band too (10.45, 10.17 and 10.98 % when measured, 10.27 % on seed 77; the sampling error of 6,000 runs is about 0.4 points)
         for (long other : new long[]{4242, 9001, 31337}) {
             double otherShare = sweep(level, ForkDenRoute.ESCAPE, false, JITTER, other) / (double) SAMPLE;
             System.out.printf(Locale.ROOT, "DEN sweep, learned route, seed %d: %.2f %%%n", other, 100 * otherShare);
@@ -141,7 +148,7 @@ class ForkDenEscapeTest {
 
     /**
      * The share is set by the size of the imprecision the model gives the hero, and that size is the model's choice (D205): the same fastest route is
-     * escaped by 29.55 % of the runs shifted by 3 frames, 13.52 % by 6 and 9.75 % by 12 (the {@link #JITTER} the card uses, 0.2 s). The three are pinned in
+     * escaped by 63.50 % of the runs shifted by 3 frames, 30.88 % by 6 and 10.27 % by 12 (the {@link #JITTER} the card uses, 0.2 s; 29.55, 13.52 and 9.75 % on the one screen). The three are pinned in
      * bands, so a change of the model or of the den that moves any of them fails here and reopens the author's call (the share is a measurement, never a
      * constant to re-tune: {@link #JITTER} is not to be moved to make {@link #theLearnedRouteIsEscapedByAboutOneImpreciseRunInTen} pass).
      */
@@ -152,15 +159,15 @@ class ForkDenEscapeTest {
         double twelve = sweep(level, ForkDenRoute.ESCAPE, false, JITTER) / (double) SAMPLE;
         System.out.printf(Locale.ROOT, "DEN sweep, learned route, shifts of 3 / 6 / 12 frames: %.2f %% / %.2f %% / %.2f %%%n", 100 * three, 100 * six, 100 * twelve);
         assertAll(
-            () -> assertTrue(three > 0.28 && three < 0.39, "shifts of 3 frames: measured " + three),
-            () -> assertTrue(six > 0.09 && six < 0.16, "shifts of 6 frames: measured " + six),
+            () -> assertTrue(three > THREE_LOW && three < THREE_HIGH, "shifts of 3 frames: measured " + three),
+            () -> assertTrue(six > SIX_LOW && six < SIX_HIGH, "shifts of 6 frames: measured " + six),
             () -> assertTrue(twelve >= BAND_LOW && twelve <= BAND_HIGH, "the author-accepted band for 'about 1 in 10' (7 % to 13 %, 2026-12-07), shifts of 12 frames: measured " + twelve));
     }
 
     /**
-     * What this shows: a forgiving route out of the den EXISTS (44 segments of waits, jumps and sword, ordinary controls, no pickup and no bypass), so the room is
+     * What this shows: a forgiving route out of the den EXISTS (waits, jumps and sword, ordinary controls, no pickup and no bypass), so the room is
      * learned, not luck (D173). What it does not show: that a human can learn it. {@link ForkDenRoute#PATIENT} was hill-climbed against the sweep of seed
-     * {@link #SEED}, so on that seed it is overfitted by construction; the pin on another seed (4242, 9001, 31337: 99.9 % when measured) is the
+     * {@link #SEED}, so on that seed it is overfitted by construction; the pin on another seed (4242, 9001, 31337: 94.6 to 95.3 % when measured) is the
      * honest one. Either way the room's escape rate for a practised player is unknown and may be far above one in ten; only the fastest learned route is
      * about one in ten (about one in twenty before the den's ceiling: the author's calls, #856 and #873).
      */
@@ -218,12 +225,28 @@ class ForkDenEscapeTest {
         Level level = den();
         int crowd = (int) level.objects.stream().filter(Enemy.class::isInstance).count();
         assertTrue(crowd > 0);
-        Random rnd = new Random(SEED);
+        // the coin lies 200 px from the portal since #1000 and no sampled detour is hit after it, so the hero who has the coin turns back into the second screen's crowd
         boolean found = false;
-        for (int i = 0; i < SAMPLE && !found; i++) {
-            ForkDenRoute hero = new ForkDenRoute(ForkDenRoute.DETOUR, rnd.nextInt(DELAYS), shifts(rnd, ForkDenRoute.DETOUR));
-            Outcome o = run(level, hero, true);
-            if (!(o.died() && o.tookMushroom())) continue;
+        for (int delay = 0; delay < DELAYS && !found; delay++) {
+            level.resetCurrentRoom(fresh());
+            level.roomRipple().clear();
+            Collectable coin = mushroom(level);
+            ForkDenRoute hero = new ForkDenRoute(ForkDenRoute.DETOUR_PATIENT, delay, null);
+            Set<Integer> held = harness.held, pressed = harness.pressed;
+            boolean died = false;
+            ForkDenRoute back = new ForkDenRoute(new int[][]{{400, ForkDenRoute.LEFT}}, 0, null);
+            int takenAt = -1;
+            for (int f = 0; f < hero.frames() + 400 && !died; f++) {
+                held.clear();
+                pressed.clear();
+                if (takenAt < 0) hero.drive(f, held, pressed);
+                else back.drive(f - takenAt, held, pressed);
+                level.update(STEP);
+                if (takenAt < 0 && coin.isCollected()) takenAt = f;
+                died = level.player.isGotHit();
+                if (takenAt < 0 && (died || level.atRoomExit())) break;
+            }
+            if (!(died && takenAt >= 0)) continue;
             found = true;
             int securedBefore = level.forestCoinsSecured();
             assertTrue(level.objects.stream().noneMatch(c -> c instanceof Collectable item && item.type() == ItemType.COIN && item.position.y < 128), "the coin was taken (a taken coin leaves the room's objects), provisionally");
@@ -233,7 +256,7 @@ class ForkDenEscapeTest {
             assertFalse(mushroom(level).isCollected(), "and lies on its ledge again");
             assertEquals(crowd, level.objects.stream().filter(Enemy.class::isInstance).count(), "the whole crowd stands again, calm");
         }
-        assertTrue(found, "some imprecise detour takes the Mushroom and dies after it");
+        assertTrue(found, "some hero takes the coin and dies after it");
     }
 
     @Test void theReturnThroughThePortalKeepsTheMushroom() {

@@ -29,8 +29,15 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class KimeriaGameRoomSaveTest {
     private static final int FOREST_1 = 1, FOREST_2 = 2, FOREST_3 = 3, FOREST_4 = 4, PRICE = 6;
-    /** The coins of forest-3 (#947, D243): three in the copse's side room are in hand at the fork, two more lie in the fork's side room; forest-4, which sells the elixir, holds three in its own caves (D283), and the sixth of the price comes from an earlier level. */
-    private static final int COPSE_COINS = 3, FORK_DEN_COINS = 2, COINS_AT_THE_FORK = COPSE_COINS, LEVEL_COINS = COPSE_COINS + FORK_DEN_COINS;
+    /**
+     * The coins of the Forest (D305, one coin a cave): forest-1 holds three (the tree's room and its two caves), forest-2 three (the canopy and two dens), forest-3 two (one in the
+     * copse's side room, in hand at the fork, and one in the fork's); forest-4, which sells the elixir, holds three in its own caves (D283). Eleven in all, the price six, so the
+     * earlier levels hold eight and forest-3 alone can no longer make up three missing coins.
+     */
+    private static final int COPSE_COINS = 1, FORK_DEN_COINS = 1, COINS_AT_THE_FORK = COPSE_COINS, LEVEL_COINS = COPSE_COINS + FORK_DEN_COINS;
+    /** The coins held on arrival in a test that stands for the earlier levels' purse (an arbitrary amount, kept at the three the tests were written with). */
+    private static final int EARLIER_PURSE = 3;
+    private static final List<String> FOREST_4_DENS = List.of("forest-noose-den", "forest-logs-den", "forest-scar-den");
     /** The object id of the lore page in the burrow cave of forest-2 (the map's second page, the third of the Forest). */
     private static final int BURROW_CAVE_PAGE = 6776;
     private static final String COPSE_DEN = "forest-copse-den", FORK_DEN = "forest-fork-den", NOOSE_DEN = "forest-noose-den";
@@ -258,34 +265,46 @@ class KimeriaGameRoomSaveTest {
         assertTrue(game.artifacts().hasIngredient(ItemType.MUSHROOM) && game.artifacts().hasIngredient(ItemType.BAT));
     }
 
-    /** The side rooms' coins one at a time (#947): each trip secures what it carried out, a death in the den rolls back only that visit's coin, and neither a Continue nor the next visit gives one twice. */
+    /**
+     * The side rooms' coins one at a time (#947): each trip secures what it carried out, a death in the den rolls back only that visit's coin, and neither a Continue nor the next
+     * visit gives one twice. With one coin a cave (D305) the "one at a time" is the copse's coin and then the fork's, in two trips.
+     */
     @Test void theDensCoinsAreTakenOneAtATimeAndNeverTwice() throws Exception {
         startAt(FOREST_3);
         walkTo("forest-copse");
-        copseTrip(1);
-        assertEquals(1, game.coinsCollected());
         enterDen(COPSE_DEN);
-        assertEquals(COPSE_COINS - 1, collectables(ItemType.COIN).size(), "the second visit finds the other two");
+        assertEquals(COPSE_COINS, collectables(ItemType.COIN).size(), "the den holds its coin");
         collectables(ItemType.COIN).get(0).collideWithPlayer();
         die();
         assertTrue(level().inSideRoom(), "a death in the den starts the den again (D3)");
-        assertEquals(1, game.coinsCollected(), "the second coin is rolled back, the first kept");
-        assertEquals(COPSE_COINS - 1, collectables(ItemType.COIN).size());
+        assertEquals(0, game.coinsCollected(), "the coin of a visit that ended in a death is rolled back");
+        assertEquals(COPSE_COINS, collectables(ItemType.COIN).size(), "and lies where it did");
         collectables(ItemType.COIN).get(0).collideWithPlayer();
         quitAndContinue(); // quitting inside the den: the coin in hand there was not carried out
         assertEquals("forest-copse", room());
-        assertEquals(1, game.coinsCollected());
-        copseTrip(1);
-        quitAndContinue();
-        assertEquals(2, game.coinsCollected());
-        assertEquals(2, level().forestCoinsSecured());
-        enterDen(COPSE_DEN);
-        assertEquals(1, collectables(ItemType.COIN).size());
-        take(ItemType.COIN);
-        leaveDen(COPSE_DEN);
+        assertEquals(0, game.coinsCollected());
+        copseTrip(COPSE_COINS);
         quitAndContinue();
         assertEquals(COPSE_COINS, game.coinsCollected());
+        assertEquals(COPSE_COINS, level().forestCoinsSecured());
         enterDen(COPSE_DEN);
+        assertTrue(collectables(ItemType.COIN).isEmpty(), "carried out and secured: not there a second time");
+        leaveDen(COPSE_DEN);
+        walkTo("forest-fork"); // the second trip adds its own coin to the first
+        enterDen(FORK_DEN);
+        assertEquals(FORK_DEN_COINS, take(ItemType.COIN));
+        die();
+        assertTrue(level().inSideRoom(), "a death in the fork's den starts the den again");
+        assertEquals(COPSE_COINS, game.coinsCollected(), "the fork's coin is rolled back, the copse's kept");
+        assertEquals(COPSE_COINS, level().forestCoinsSecured(), "the first trip's coin stays secured");
+        assertEquals(FORK_DEN_COINS, collectables(ItemType.COIN).size(), "the fork's coin lies where it did");
+        take(ItemType.COIN);
+        leaveDen(FORK_DEN);
+        assertEquals("forest-fork", room());
+        quitAndContinue();
+        assertEquals(LEVEL_COINS, game.coinsCollected());
+        assertEquals(LEVEL_COINS, level().forestCoinsSecured());
+        enterDen(FORK_DEN);
         assertTrue(collectables(ItemType.COIN).isEmpty());
     }
 
@@ -311,13 +330,13 @@ class KimeriaGameRoomSaveTest {
     }
 
     @Test void aDeathAfterAContinueIsADeathInThatRoom() throws Exception {
-        progress.save(FOREST_2, 0, 0, RoomSave.levelStart("forest-2", COPSE_COINS, RangedStock.CAPACITY, List.of())); // coins of an earlier level
+        progress.save(FOREST_2, 0, 0, RoomSave.levelStart("forest-2", EARLIER_PURSE, RangedStock.CAPACITY, List.of())); // coins of an earlier level
         call("continueGame");
         play();
         walkTo("forest-canopy");
         quitAndContinue();
         int held = game.coinsCollected();
-        assertEquals(COPSE_COINS, held);
+        assertEquals(EARLIER_PURSE, held);
         assertEquals(1, take(ItemType.COIN));
         assertTrue(stock().spend());
         die();
@@ -481,49 +500,168 @@ class KimeriaGameRoomSaveTest {
     }
 
     /**
-     * A run that holds no coin at the start of forest-3 and takes the fork's two only, then one coin of forest-4's noose den: the copse's three
-     * are left in forest-3, and forest-4's other two caves hold two more, which do not make up the price (3 short, 2 left here): the way back
-     * leaves forest-4 (D283: forest-4 now holds three coins of its own).
+     * Forest-4's caves taken in the room that holds them, the Mushroom and the Bat where they lie, up to the room before the boss: the first {@code caves} of
+     * {@link #FOREST_4_DENS} (a den's room is its name without "-den").
      */
-    private void toTheHealerShortOfThreeCoins() throws Exception {
-        progress.save(FOREST_3, 0, 0, RoomSave.levelStart("forest-3", 0, RangedStock.CAPACITY, List.of()));
+    private void gatherForestFour(int caves) throws Exception {
+        for (;;) {
+            take(ItemType.MUSHROOM);
+            take(ItemType.BAT);
+            for (int i = 0; i < caves; i++) {
+                String den = FOREST_4_DENS.get(i);
+                if (room().equals(den.substring(0, den.length() - "-den".length()))) { enterDen(den); assertEquals(1, take(ItemType.COIN)); leaveDen(den); }
+            }
+            if (level().healerAhead()) return;
+            call("enterNextRoom");
+        }
+    }
+
+    /**
+     * A run that takes one coin from an earlier level into forest-3, the fork's coin there and the first {@code caves} of forest-4's three caves, and stands at the healer
+     * short of coins: forest-3's copse coin (one) is left in forest-3, and with {@code caves} 3 nothing lies in forest-4 any more (one coin missing, the copse's), with 2
+     * the third cave's coin still lies there and does not make up the two missing (D283, D305: forest-3 now holds two coins, forest-4 three, so the missing coin of a run
+     * that took every cave is the one case where forest-3 alone makes it up).
+     */
+    private void toTheHealerShortOfCoins(int caves) throws Exception {
+        progress.save(FOREST_3, 0, 0, RoomSave.levelStart("forest-3", 1, RangedStock.CAPACITY, List.of()));
         call("continueGame");
         play();
         walkTo("forest-fork");
         forkTrip();
-        assertEquals(FORK_DEN_COINS, game.coinsCollected());
+        assertEquals(1 + FORK_DEN_COINS, game.coinsCollected());
         while (level().hasNextRoom()) call("enterNextRoom");
         game.loadNextLevel();
         call("loadLevel");
         assertEquals("forest-4", level().name);
-        walkTo("forest-noose");
-        enterDen(NOOSE_DEN);
-        assertEquals(1, take(ItemType.COIN));
-        leaveDen(NOOSE_DEN);
-        assertEquals(1 + FORK_DEN_COINS, game.coinsCollected());
-        gatherToTheHealer();
+        gatherForestFour(caves);
+        assertEquals(1 + FORK_DEN_COINS + caves, game.coinsCollected());
         toTheHealer();
         assertFalse(level().priceMet());
     }
 
+    private void toTheHealerShortOfOneCoin() throws Exception { toTheHealerShortOfCoins(3); }
+
     @Test void theWayBackCrossesIntoAnEarlierLevelForTheCoinsStillMissing() throws Exception {
-        toTheHealerShortOfThreeCoins();
+        toTheHealerShortOfCoins(2);
         choose(HealerDialogue.Choice.RETURN);
         call("loadLevel");
         call("beginLevelPlay");
-        assertEquals("forest-3", level().name, "forest-4's two coins still lying do not make up the three missing: the way back leaves it");
-        assertEquals("forest-copse", room(), "the last room from which the three missing coins can still be gathered");
-        assertEquals(1 + FORK_DEN_COINS, game.coinsCollected());
-        assertEquals(FORK_DEN_COINS, level().forestCoinsSecured(), "the fork's coins, taken on the first pass, are taken: never twice");
+        assertEquals("forest-3", level().name, "forest-4's one coin still lying does not make up the two missing: the way back leaves it");
+        assertEquals("forest-copse", room(), "the last room from which the missing coins can still be gathered");
+        assertEquals(1 + FORK_DEN_COINS + 2, game.coinsCollected());
+        assertEquals(FORK_DEN_COINS, level().forestCoinsSecured(), "the fork's coin, taken on the first pass, is taken: never twice");
         assertTrue(game.artifacts().hasIngredient(ItemType.BAT) && game.artifacts().hasIngredient(ItemType.MUSHROOM), "the ingredients go with him");
         copseTrip(COPSE_COINS);
-        assertEquals(PRICE, game.coinsCollected());
+        assertEquals(PRICE - 1, game.coinsCollected(), "the copse's coin is not the whole of it: the third cave of forest-4 holds the last");
         walkTo("forest-fork");
         enterDen(FORK_DEN);
         assertTrue(collectables(ItemType.COIN).isEmpty(), "the fork's den holds nothing the second time");
     }
 
-    /** The author's decision of 2026-12-13 (D283, amends D230, D243): the way back leads to the room from which what the elixir still needs can be gathered, forest-4's own caves included. */
+    /**
+     * With forest-3 holding two coins the copse's one no longer covers a shortage of two beyond forest-4's caves (D305): the way back goes on to forest-2, the nearest
+     * earlier level that was walked and still holds coins, and lands in the last room of it that does (its verge, with its den).
+     */
+    @Test void theWayBackReachesForestTwoWhenForestThreeCannotMakeUpTheCoins() throws Exception {
+        startAt(FOREST_2);
+        set("gameStarted", true);
+        while (level().hasNextRoom()) call("enterNextRoom"); // nothing taken in forest-2
+        game.loadNextLevel();
+        call("loadLevel");
+        assertEquals("forest-3", level().name);
+        walkTo("forest-fork");
+        forkTrip();
+        while (level().hasNextRoom()) call("enterNextRoom");
+        game.loadNextLevel();
+        call("loadLevel");
+        assertEquals("forest-4", level().name);
+        gatherForestFour(1);
+        assertEquals(1 + 1, game.coinsCollected(), "the fork's coin and the noose den's: four missing, forest-4's other two caves hold two, forest-3's copse one");
+        toTheHealer();
+        choose(HealerDialogue.Choice.RETURN);
+        call("loadLevel");
+        call("beginLevelPlay");
+        assertEquals("forest-2", level().name);
+        assertEquals("forest-verge", room(), "the last room of forest-2 that still holds a coin");
+        assertEquals(2, game.coinsCollected());
+        assertTrue(game.artifacts().hasIngredient(ItemType.BAT) && game.artifacts().hasIngredient(ItemType.MUSHROOM));
+    }
+
+    /**
+     * D305 moved the copse den's coins 37 and 39 and the fork den's coin 63 out of forest-3 (the maps keep 57 and 95, one coin a den). A save made on the old layout names the
+     * moved ones as taken; the coins it holds are a number and stay, and the stale names match no object, so they secure nothing and break nothing.
+     */
+    @Test void aSaveThatHoldsTheMovedCoinsKeepsTheCountAndTheirNamesDoNoHarm() throws Exception {
+        Set<RoomObject> moved = Set.of(new RoomObject(COPSE_DEN, 37), new RoomObject(COPSE_DEN, 39), new RoomObject(FORK_DEN, 63));
+        progress.save(FOREST_3, 0, 0, new RoomSave("forest-3", "forest-fork", 0, 3, RangedStock.CAPACITY, RangedStock.CAPACITY, false, false, moved, Set.of(), List.of()));
+        call("continueGame");
+        play();
+        assertEquals("forest-fork", room());
+        assertEquals(3, game.coinsCollected(), "the three coins the old layout gave him are still in his purse");
+        assertEquals(0, level().forestCoinsSecured(), "the moved names match no coin of the maps: none counts as secured here");
+        forkTrip();
+        assertEquals(4, game.coinsCollected(), "the fork's coin of today is still there to take: the stale name 63 hid nothing");
+        quitAndContinue();
+        assertEquals(4, game.coinsCollected());
+        assertEquals(1, level().forestCoinsSecured(), "only a coin that exists is remembered");
+    }
+
+    /**
+     * The same save one level on, as the run remembers an earlier level ({@code level:room/id}): at the healer of forest-4 the way back reads the stale names of forest-3
+     * as nothing, and what really lies untaken there (the fork's coin, the copse's 57 being taken) decides where it lands (#959, D305).
+     */
+    @Test void theWayBackReadsTheMovedCoinsOfAnOldSaveAsNothingAndStaysSane() throws Exception {
+        Set<String> earlier = Set.of("forest-3:" + RoomSave.RECORDED, "forest-3:" + COPSE_DEN + "/37", "forest-3:" + COPSE_DEN + "/57");
+        progress.save(FOREST_4, 0, 0, RoomSave.levelStart("forest-4", 2, RangedStock.CAPACITY, List.of(), earlier));
+        call("continueGame");
+        play();
+        assertEquals("forest-4", level().name);
+        assertEquals(2, game.coinsCollected(), "the count the save held is kept");
+        gatherToTheHealer(); // no cave of forest-4 is taken: five coins in reach, one short
+        toTheHealer();
+        assertFalse(level().priceMet());
+        choose(HealerDialogue.Choice.RETURN);
+        call("loadLevel");
+        call("beginLevelPlay");
+        assertEquals("forest-3", level().name, "forest-4 cannot make it up: the way back leaves it");
+        assertEquals("forest-fork", room(), "the fork's coin is the one that lies untaken; the stale 37 makes no room of its own");
+        assertEquals(2, game.coinsCollected());
+        assertEquals(1, level().forestCoinsSecured(), "57 is remembered as taken, 37 matches nothing");
+        forkTrip();
+        assertEquals(3, game.coinsCollected());
+        assertEquals(2, level().forestCoinsSecured());
+    }
+
+    /** The old save with the three moved coins, at the healer of forest-4: with its three caves in reach the way back stays in the level, no earlier level is needed. */
+    @Test void theWayBackStaysInForestFourForAnOldSaveThatHeldTheMovedCoins() throws Exception {
+        Set<String> earlier = Set.of("forest-3:" + RoomSave.RECORDED, "forest-3:" + COPSE_DEN + "/37", "forest-3:" + COPSE_DEN + "/39", "forest-3:" + FORK_DEN + "/63");
+        progress.save(FOREST_4, 0, 0, RoomSave.levelStart("forest-4", 3, RangedStock.CAPACITY, List.of(), earlier));
+        call("continueGame");
+        play();
+        assertEquals(3, game.coinsCollected());
+        gatherToTheHealer();
+        toTheHealer();
+        assertFalse(level().priceMet(), "three held, the three caves untaken");
+        choose(HealerDialogue.Choice.RETURN);
+        call("loadLevel");
+        call("beginLevelPlay");
+        assertEquals("forest-4", level().name, "its own caves make up the three missing coins");
+        assertEquals(3, game.coinsCollected());
+    }
+
+    /** The coin missing at the healer is the copse's alone, with every cave of forest-4 taken: forest-3 makes it up and the price is met there. */
+    @Test void theWayBackLandsInTheLevelThatHoldsTheLastMissingCoin() throws Exception {
+        toTheHealerShortOfOneCoin();
+        choose(HealerDialogue.Choice.RETURN);
+        call("loadLevel");
+        call("beginLevelPlay");
+        assertEquals("forest-3", level().name, "forest-4 holds no coin any more: the way back leaves it");
+        assertEquals("forest-copse", room());
+        assertEquals(PRICE - 1, game.coinsCollected());
+        copseTrip(COPSE_COINS);
+        assertEquals(PRICE, game.coinsCollected());
+    }
+
     @Test void theWayBackStaysInTheHealersLevelWhenItsOwnCavesCanMakeUpTheCoins() throws Exception {
         startForestFourWithCoins(PRICE - 2);
         gatherToTheHealer();
@@ -535,14 +673,14 @@ class KimeriaGameRoomSaveTest {
     }
 
     @Test void theWayBackAcrossLevelsSurvivesAQuit() throws Exception {
-        toTheHealerShortOfThreeCoins();
+        toTheHealerShortOfOneCoin();
         choose(HealerDialogue.Choice.RETURN);
         call("loadLevel");
         call("beginLevelPlay");
         quitAndContinue();
         assertEquals("forest-3", level().name);
         assertEquals("forest-copse", room());
-        assertEquals(1 + FORK_DEN_COINS, game.coinsCollected());
+        assertEquals(PRICE - 1, game.coinsCollected());
         assertEquals(FORK_DEN_COINS, level().forestCoinsSecured());
         assertTrue(progress.room().recorded("forest-3"));
         assertEquals(PRICE, progress.room().healerPrice("forest-4"));
@@ -552,11 +690,11 @@ class KimeriaGameRoomSaveTest {
     }
 
     @Test void theSilverThreadPullsTheHeroToTheHealerWhenEverythingIsGathered() throws Exception {
-        toTheHealerShortOfThreeCoins();
+        toTheHealerShortOfOneCoin();
         choose(HealerDialogue.Choice.RETURN);
         call("loadLevel");
         call("beginLevelPlay");
-        assertFalse(threadDue(), "three coins are still missing");
+        assertFalse(threadDue(), "the copse's coin is still missing");
         copseTrip(COPSE_COINS);
         assertTrue(threadDue());
         call("pullToHealer"); // the black of the pull
@@ -572,7 +710,7 @@ class KimeriaGameRoomSaveTest {
     }
 
     @Test void theSilverThreadsGreetingSurvivesAQuitDuringTheMeeting() throws Exception {
-        toTheHealerShortOfThreeCoins();
+        toTheHealerShortOfOneCoin();
         choose(HealerDialogue.Choice.RETURN);
         call("loadLevel");
         call("beginLevelPlay");
@@ -585,7 +723,7 @@ class KimeriaGameRoomSaveTest {
     }
 
     @Test void theThreadPullsOnEnteringARoomNeverBesideACavesPortal() throws Exception {
-        toTheHealerShortOfThreeCoins();
+        toTheHealerShortOfOneCoin();
         choose(HealerDialogue.Choice.RETURN);
         call("loadLevel");
         call("beginLevelPlay");
@@ -651,32 +789,35 @@ class KimeriaGameRoomSaveTest {
         assertTrue(level().beginPreBossHealerMeeting());
     }
 
+    /** Every coin of forest-1 (three) and forest-2 (three), the main ways and the caves, then forest-3's two: eight, the price six, so two stay (D230, D305). */
     @Test void coinsOfTheWholeForestPayAndTheSurplusStays() throws Exception {
         startAt(FOREST_1);
-        walkTo("forest-1-tree");
-        take(ItemType.COIN);
+        set("gameStarted", true);
+        while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
+        takeEverythingHere();
+        assertEquals(3, game.coinsCollected(), "forest-1's tree room, its hive cave and its tree cave");
         game.loadNextLevel();
         call("loadLevel");
         assertEquals("forest-2", level().name);
-        walkTo("forest-canopy");
-        assertEquals(1, take(ItemType.COIN));
-        call("enterNextRoom");
+        while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
+        takeEverythingHere();
+        assertEquals(3 + 3, game.coinsCollected(), "forest-2's canopy, its verge den and its weir den");
         game.loadNextLevel();
         call("loadLevel");
         assertEquals("forest-3", level().name);
         gatherToTheFork();
         forkTrip();
-        assertEquals(2 + LEVEL_COINS, game.coinsCollected());
+        assertEquals(6 + LEVEL_COINS, game.coinsCollected());
         walkTo("forest-brow");
         game.loadNextLevel(); // forest-3's exit, then forest-4
         call("loadLevel");
         assertEquals("forest-4", level().name);
-        assertEquals(2 + LEVEL_COINS, game.coinsCollected(), "the coins of the whole Forest go with him");
+        assertEquals(6 + LEVEL_COINS, game.coinsCollected(), "the coins of the whole Forest go with him");
         gatherToTheHealer();
         toTheHealer();
         assertTrue(level().canBrew());
         choose(HealerDialogue.Choice.BREW);
-        assertEquals(2 + LEVEL_COINS - PRICE, game.coinsCollected());
+        assertEquals(6 + LEVEL_COINS - PRICE, game.coinsCollected(), "the surplus stays");
     }
 
     /** Coins cross every level of the run, which is right only while every level is the Forest: a second stage must decide what the first one's coins buy. */
@@ -686,6 +827,7 @@ class KimeriaGameRoomSaveTest {
         for (int index : new int[]{FOREST_1, FOREST_2, FOREST_3, FOREST_4}) {
             startAt(index);
             total += level().forestCoinTotal();
+            if (index == FOREST_1 || index == FOREST_2) assertEquals(3, level().forestCoinTotal(), "one coin a main way and two caves (D305)");
             if (index == FOREST_3) assertEquals(LEVEL_COINS, level().forestCoinTotal());
             if (index == FOREST_4) {
                 assertEquals(PRICE, level().coinPrice());
@@ -876,19 +1018,19 @@ class KimeriaGameRoomSaveTest {
         assertEquals(1, level().finds().pagesTotal());
         while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
         takeEverythingHere();
-        assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(1, 1, 1, 1), salute(), "the page found before the Continue is counted once, with the others");
+        assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(1, 1, 3, 3), salute(), "the page found before the Continue is counted once, with the others");
     }
 
     /** A coin picked up in forest-3 and spent at the healer in forest-4 is still a find of forest-3: its count survives the payment, the level change and a Continue (the intent of #980, D262). */
     @Test void aCoinSpentAtTheHealerStillCountsAsFoundWhereItWasPickedUp() throws Exception {
-        progress.save(FOREST_3, 0, 0, RoomSave.levelStart("forest-3", 1, RangedStock.CAPACITY, List.of()));
+        progress.save(FOREST_3, 0, 0, RoomSave.levelStart("forest-3", PRICE - LEVEL_COINS, RangedStock.CAPACITY, List.of()));
         call("continueGame");
         play();
-        assertEquals(1, game.coinsCollected());
+        assertEquals(PRICE - LEVEL_COINS, game.coinsCollected());
         gatherToTheFork();
         forkTrip();
         walkTo("forest-brow");
-        assertEquals(PRICE, game.coinsCollected(), "the one coin brought in and the five of forest-3");
+        assertEquals(PRICE, game.coinsCollected(), "the four coins brought in and the two of forest-3");
         assertEquals(LEVEL_COINS, level().finds().coinsFound());
         game.loadNextLevel();
         call("loadLevel");
@@ -932,6 +1074,6 @@ class KimeriaGameRoomSaveTest {
         assertTrue(game.artifacts().contains("forest-2", new RoomObject("forest-burrow-cave", BURROW_CAVE_PAGE)), "and it is the burrow cave's page that is held");
         while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
         takeEverythingHere();
-        assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(2, 2, 2, 2), salute());
+        assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(2, 2, 3, 3), salute());
     }
 }

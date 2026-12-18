@@ -420,8 +420,9 @@ def missing_checks(request: dict, project: str, transcript: str, session: str) -
          f"say in one plain sentence what is being checked. Each brief must name `{branch}`, before any other branch\n"
          "(a run that does not name it is not counted), the worktree path, the range and the issue.\n"
          "Then fix every MUST FIX they report:", first),
-        ("Offer these to the author in ONE question, in their language and in plain words (what will be\n"
-         "looked at and where, not the agent's name). Run what they accept; a no does not block the PR:", offers),
+        ("Offer these in the ONE question of the `kimeria-finish` skill, in the author's language and in plain words (what\n"
+         "will be looked at and where, not the agent's name). If the author already answered it there, act on that\n"
+         "answer and re-issue the command. Run what they accept; a no does not block the PR:", offers),
         ("After the findings above are settled, start this one the same way. Pass it the reviewers' notes on\n"
          "documents and read its edits:", last),
     ):
@@ -507,7 +508,8 @@ def stop_hint(payload: dict, project: str) -> str | None:
         return None
     return ("Reminder from the agent guard (tools/agent_guard.py), given once for this commit:\n" + "\n".join(told) +
             "\n\nIf the work the author asked for is finished and its gates are green, say in one line that these checks "
-            "start with the pull request, and ask the author in their language whether to open it. Otherwise end the turn "
+            "start with the pull request, and ask the author the one question of the `kimeria-finish` skill in their language "
+            "(commit, open the PR, merge, update main, tick, clean up, archive; one yes covers all). Otherwise end the turn "
             "as you meant to, and say nothing about this reminder.")
 
 

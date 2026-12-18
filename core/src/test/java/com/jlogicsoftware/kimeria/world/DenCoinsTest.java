@@ -20,11 +20,11 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The coins of the two side rooms of forest-3 (#947, #960): three on the second screen of {@code forest-copse-den}, two in {@code forest-fork-den}, each off the way the
+ * The coins of the two side rooms of forest-3 (#947, #960, #1008, D305): one on the second screen of {@code forest-copse-den}, one on the second screen of {@code forest-fork-den}, each off the way the
  * learned escape takes. Every coin has a scripted hero here (ordinary controls, no charge, keys replayed frame by frame as in
  * {@link ForkDenRoute}) who takes it and leaves by the portal alive; how often he does from each of the 121 start moments 0-12 s, 0.1 s
  * apart, is pinned, and so is how much his hand may shake ({@link #everyCoinsWayForgivesAnImpreciseHand}): a coin is a hard detour, not a
- * frame-exact one, for four of the five are needed for the elixir (D227; except the copse den's, which are earned by mastering the den, D278). What a death, a Continue and a second visit do with a coin is in {@code KimeriaGameRoomSaveTest}. Scripted measurements,
+ * frame-exact one, for the elixir needs coins from the dens (D227; except those of the grown dens, which are earned by mastering the den, D278). What a death, a Continue and a second visit do with a coin is in {@code KimeriaGameRoomSaveTest}. Scripted measurements,
  * not playtests. World Y grows downward.
  */
 class DenCoinsTest {
@@ -56,16 +56,13 @@ class DenCoinsTest {
     private static final float COPSE_DEN_X = RoomEdge.x("forest-3", "forest-copse-den"), FORK_DEN_X = RoomEdge.x("forest-3", "forest-fork-den");
 
     /** Where each coin lies in the map, by its object id. */
-    private static final java.util.Map<Integer, Vector2> PLACES = java.util.Map.of(37, new Vector2(COPSE_DEN_X + 776, 288), 39, new Vector2(COPSE_DEN_X + 1104, 288),
-        57, new Vector2(COPSE_DEN_X + 1228, 288), 63, new Vector2(FORK_DEN_X + 344, 288), 95, new Vector2(FORK_DEN_X + 408, 96));
+    private static final java.util.Map<Integer, Vector2> PLACES = java.util.Map.of(
+        57, new Vector2(COPSE_DEN_X + 1228, 288), 95, new Vector2(FORK_DEN_X + 1048, 96));
 
     /** The routes were found by a search against the real level, which is not part of the game. */
     private static final List<Way> WAYS = List.of(
-        new Way(37, COPSE, 12, 0, 10, 0, new int[][]{{3, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {32, R}, {1, R | J}, {129, R}, {1, R | J}, {61, R}, {1, R | J}, {42, R}}),
-        new Way(39, COPSE, 13, 0, 9, 0, new int[][]{{6, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {9, R}, {1, R | J}, {167, R}, {1, R | J}, {53, R}, {1, R | J}, {42, R}}),
         new Way(57, COPSE, 12, 0, 7, 0, new int[][]{{3, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {9, R}, {1, R | J}, {152, R}, {1, R | J}, {81, R}}),
-        new Way(63, FORK, 15, 5, 80, 60, new int[][]{{15, R | J}, {46, R}, {31, R | J}, {44, R}, {55, 0}, {9, J}, {58, R}}),
-        new Way(95, FORK, 57, 43, 80, 60, ForkDenRoute.DETOUR));
+        new Way(95, FORK, 56, 43, 70, 10, ForkDenRoute.DETOUR));
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -122,14 +119,10 @@ class DenCoinsTest {
         return -1;
     }
 
-    @Test void theSideRoomsHoldFiveCoinsEachInItsOwnPlace() {
-        assertEquals(List.of(37, 39, 57), coins(den(COPSE)).stream().map(DenCoinsTest::id).sorted().toList());
-        assertEquals(List.of(63, 95), coins(den(FORK)).stream().map(DenCoinsTest::id).sorted().toList());
-        for (String room : new String[]{COPSE, FORK}) {
-            List<Collectable> all = coins(den(room));
-            for (Collectable a : all) for (Collectable b : all)
-                if (a != b) assertTrue(a.position.dst(b.position) >= 96, "each coin is a detour of its own: " + a.position + " " + b.position);
-        }
+    /** One coin a cave (D305): each den holds exactly one, in its own place. */
+    @Test void eachSideRoomHoldsOneCoinInItsOwnPlace() {
+        assertEquals(List.of(57), coins(den(COPSE)).stream().map(DenCoinsTest::id).sorted().toList());
+        assertEquals(List.of(95), coins(den(FORK)).stream().map(DenCoinsTest::id).sorted().toList());
     }
 
     @Sweep
@@ -297,11 +290,15 @@ class DenCoinsTest {
         }
     }
 
-    /** The fork den has not grown yet (#1000): its two coins are in view from the door. */
-    @Test void theForkDensCoinsAreInViewFromTheDoor() {
+    /** The coin lies on the second screen of the grown fork den (#1000, D305): out of view from the door, over the second screen's second platform. */
+    @Test void theForkDensCoinLiesOnItsSecondScreen() {
         Vector2 view = h.game().logicalResolution();
         Level level = den(FORK);
         Vector2 camera = level.player.roomCameraTarget();
-        for (Collectable c : coins(level)) assertTrue(c.position.x >= camera.x && c.position.x + 16 <= camera.x + view.x, "coin " + id(c) + " at " + c.position);
+        float room = level.ground.bounds().x;
+        for (Collectable c : coins(level)) {
+            assertTrue(c.position.x >= room + 640, "coin " + id(c) + " lies on the second screen: " + c.position);
+            assertTrue(c.position.x + 16 > camera.x + view.x, "coin " + id(c) + " is out of view from the door");
+        }
     }
 }

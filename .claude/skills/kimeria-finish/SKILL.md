@@ -1,6 +1,6 @@
 ---
 name: kimeria-finish
-description: Finishes an Edgard in Kimeria pull request - merge, bring main up to date, remove what the work made (worktrees, branches, processes, scratch files) and archive its finished sessions, with the checks that keep other people's work safe. Use whenever the author asks in any words or language to merge, pull, clean up or archive, when a PR of this session has merged, and before running gh pr merge.
+description: Finishes Edgard in Kimeria work with one question and one yes - commit, open the PR, merge, bring main up to date, remove what the work made (worktrees, branches, processes, scratch files) and archive its finished sessions, with the checks that keep other people's work safe. Use when the work is finished and its gates are green, whenever the author asks in any words or language to commit, open a PR, merge, pull, clean up or archive, when a PR of this session has merged, and before running gh pr merge.
 ---
 
 # kimeria-finish (Claude Code pointer)

@@ -285,8 +285,8 @@ class GuardCaveRoomsTest(CaveRoomsTest):
     test_a_cave_nobody_typed_is_refused = None
     test_the_grid_reader_only_copies_what_is_typed = test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave = None
 
-    def test_forest_1_has_one_cave(self):
-        self.assertEqual(['forest-1-guard-cave'], cave_names(self.LEVEL))
+    def test_forest_1_has_its_caves(self):
+        self.assertEqual(['forest-1-guard-cave', 'forest-1-hive-cave', 'forest-1-tree-cave'], cave_names(self.LEVEL))
 
     @on_every_map
     def test_no_mound_and_no_floor_decor_stands_over_the_pit(self):
@@ -297,15 +297,15 @@ class GuardCaveRoomsTest(CaveRoomsTest):
 
 
 class Forest2CaveRoomsTest(CaveRoomsTest):
-    """forest-burrow-cave and forest-verge-den (#960): every rule above, each cave with a wall of its own."""
+    """forest-weir-den, forest-burrow-cave and forest-verge-den (#960, #1008): every rule above, each cave with a wall of its own."""
     LEVEL = 'forest-2'
     test_both_dens_are_caves = test_the_binding_figures_of_the_card = None   # the forest-3 dens' own figures
     test_what_stands_in_a_cave_never_moves_the_floor_decor_beyond_it = None   # the copse den's stones
     test_a_cave_nobody_typed_is_refused = None
     test_the_grid_reader_only_copies_what_is_typed = test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave = None
 
-    def test_forest_2_has_two_caves(self):
-        self.assertEqual(['forest-burrow-cave', 'forest-verge-den'], cave_names(self.LEVEL))
+    def test_forest_2_has_three_caves(self):
+        self.assertEqual(['forest-burrow-cave', 'forest-verge-den', 'forest-weir-den'], cave_names(self.LEVEL))
 
     def test_no_two_caves_share_a_wall(self):
         """The first 40 columns of the burrow's face and far pieces were once the guard cave's, and the den's the burrow's mirrored."""
