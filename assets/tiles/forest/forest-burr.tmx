@@ -84,7 +84,7 @@
  <objectgroup id="2" name="SpawnPoints" offsetx="0" offsety="-16">
   <object id="7043" name="Hedgehog" type="Hedgehog" x="380" y="304" width="24" height="16">
    <properties>
-    <property name="offNeg" type="float" value="1"/>
+    <property name="offNeg" type="float" value="2"/>
     <property name="offPos" type="float" value="1"/>
    </properties>
   </object>

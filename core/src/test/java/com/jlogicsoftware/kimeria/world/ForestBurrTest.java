@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
+import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 
@@ -46,7 +47,7 @@ class ForestBurrTest extends Forest3RouteHero {
 
     @Sweep
     @Test void burrIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(13.62f, everyStart("forest-burr", l -> burrHero(l, true, true, true, 0), false, 18.08f), PIN_MARGIN), () -> assertEquals(14.87f, everyStart("forest-burr", l -> burrHero(l, true, true, true, 0), true, 19.90f), PIN_MARGIN));
+        assertAll(() -> assertEquals(13.45f, everyStart("forest-burr", l -> burrHero(l, true, true, true, 0), false, 18.62f), PIN_MARGIN), () -> assertEquals(14.70f, everyStart("forest-burr", l -> burrHero(l, true, true, true, 0), true, 19.90f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
@@ -62,6 +63,23 @@ class ForestBurrTest extends Forest3RouteHero {
             () -> assertEquals(0, goodOfSample("forest-burr", l -> burrHero(l, false, true, true, 0)), "the wait for the soft hedgehog in the spores"),
             () -> assertEquals(0, goodOfSample("forest-burr", l -> burrHero(l, true, true, false, 0)), "no stop at the far mouth"),
             () -> { for (int at = 660; at <= 780; at += 20) { float off = at; assertEquals(0, goodOfSample("forest-burr", l -> burrHero(l, true, true, false, off)), "the far mouth jumped at a run from " + off); } });
+    }
+
+    /** #1011: the first hedgehog shuffles a real stretch (48 px, its map range) and pauses at its ends while the hero stands out of its hearing at the entrance. */
+    @Test void theFirstHedgehogWalksWhileTheHeroIsOutOfHearing() {
+        Level level = room("forest-burr");
+        Hedgehog first = all(level, Hedgehog.class).get(0);
+        float min = first.position.x, max = min;
+        boolean paused = false;
+        for (int f = 0; f < 60 * 12; f++) {
+            h.held.clear(); h.pressed.clear();
+            level.update(HeadlessLevelHarness.STEP);
+            min = Math.min(min, first.position.x); max = Math.max(max, first.position.x);
+            paused |= first.state() == Hedgehog.State.PAUSE;
+            assertTrue(Hedgehog.State.SHUFFLE == first.state() || Hedgehog.State.PAUSE == first.state(), () -> "calm while he is out of hearing: " + first.state());
+        }
+        assertEquals(48, max - min, .5f, "it walks the 48 px of its range");
+        assertTrue(paused, "and pauses at an end before it turns");
     }
 
     @Test void theEntrancesAreSafe() { entrancesAreSafe("forest-burr"); }
