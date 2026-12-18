@@ -66,7 +66,7 @@ class FinishGuardTest(unittest.TestCase):
     def test_an_opened_pull_request_asks_the_one_question(self):
         code, said, _ = self.create()
         self.assertEqual(0, code)
-        for part in (URL, 'ONE question', 'merge', 'update main', 'clean up', 'archive', 'kimeria-finish', "without the author's yes"):
+        for part in (URL, 'ONE question', 'already covered the merge', 'merge', 'update main', 'clean up', 'archive', 'kimeria-finish', "without the author's yes"):
             self.assertIn(part, said)
 
     def test_a_pull_request_that_did_not_open_or_is_not_ours_asks_nothing(self):

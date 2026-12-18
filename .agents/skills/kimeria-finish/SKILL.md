@@ -1,13 +1,26 @@
 ---
 name: kimeria-finish
-description: Finishes an Edgard in Kimeria pull request - merge, bring main up to date, remove what the work made (worktrees, branches, processes, scratch files) and archive its finished sessions, with the checks that keep other people's work safe. Use whenever the author asks in any words or language to merge, pull, clean up or archive, when a PR of this session has merged, and before running gh pr merge.
+description: Finishes Edgard in Kimeria work with one question and one yes - commit, open the PR, merge, bring main up to date, remove what the work made (worktrees, branches, processes, scratch files) and archive its finished sessions, with the checks that keep other people's work safe. Use when the work is finished and its gates are green, whenever the author asks in any words or language to commit, open a PR, merge, pull, clean up or archive, when a PR of this session has merged, and before running gh pr merge.
 ---
 
 # Finishing a pull request
 
-Project-owned, a thin procedure (D298). The author should not have to dictate these steps: once a PR is open, ask **one**
-question that names them (merge, update main, tick what the merge proves, clean up, archive), and one yes covers all of them for that PR. If the
-author names only some of the steps, do only those. No yes, no merge.
+Project-owned, a thin procedure (D298). The author should not have to dictate these steps, or be asked twice: when the work
+is finished and its gates are green, ask **one** question that names them all (commit, open the PR, merge, update main, tick
+what the merge proves, clean up, archive), and one yes covers all of them for that work. When the change alters what a
+player sees, the same question offers a look in the running game first (`kimeria-playtester`). That yes is the author's approval
+in the moment for the commit and the push too. If the PR is already open, the question starts at the merge. If the author
+names only some of the steps, do only those. No yes, no commit and no merge.
+
+## 0. Commit and open the PR
+
+Stage your own files by explicit path and check `git diff --cached --name-only`; commit on the work's branch, never on
+`main`, stopping on the first failure (`set -e` or `&&`, PR 242). Run `gh auth switch -u a-merezany`, push, and open the PR
+with `GH_TOKEN` pinned (AGENTS.md, "Git in this repo"). The commit and `gh pr create` go in separate commands. If the agent
+guard holds the PR, start the agents it names, fix their must-fix findings in new commits, and go on: the yes still
+stands, unless a finding changes what the player sees or needs the author's decision, which stops here with a question.
+The report lists every commit made after the yes. Then go on to step 1 without asking again: CI is not waited for, by the
+author's rule; the report says which checks were red or still running at the merge.
 
 ## 1. Merge
 
