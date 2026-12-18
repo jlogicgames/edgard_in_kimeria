@@ -495,13 +495,15 @@ only.
 - [D26](DECISIONS.md#d26-observe-plan-before-committing): mandatory exits, bosses and required
   tablet fragments must stay reachable without a forced Restart Level.
 
+**Built for the forest since [#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994) ([D308](DECISIONS.md#d308-the-guardian-leaves-a-piece-of-the-healers-tablet-and-the-tale-tells-why-994-2026-12-18-amends-d199-d123), 2026-12-18):** the healer tells that the witch broke his tablet in four and hid the pieces, the forest guardian keeps one, and the hero takes it in a scene after the guardian falls; it is no collectible and is not saved. This answers "its relation to the boss" for the forest only.
+
 **Still open** (GAME_DESIGN.md: "fragment locations, their relationship to boss victories,
 how the assembled tablet is used and L'Kardina's final fate"; "persistent tablet progress and
 how Continue restores" it):
 
 1. How the assembled tablet is used.
 2. Whether the final area is gated by it.
-3. Its relation to the boss.
+3. Its relation to the other bosses (the forest's is decided, D308).
 4. Persistence on Continue.
 
 **Not decided by the trap design (D42).** The tablet question lives in

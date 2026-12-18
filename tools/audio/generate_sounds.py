@@ -2674,6 +2674,19 @@ def portal_open() -> list[float]:
     return finish_rms(render_voice(PORTAL_OPEN_VOICE), PORTAL_OPEN_VOICE.rms_db)
 
 
+# ---------------------------------------------------------------- the tablet's piece (#994, D308)
+# tablet_piece: the hero takes the piece of the healer's tablet that lies where the guardian fell, and the screen wave runs from it. A soft,
+# breathy /o/ opening to an /a/, "oo-ah", rising from 200 to 420 Hz while its level swells over 0.35 s and rings out to the end of the
+# wave (0.75 s) with a little shimmer: a thing found and lifted, never a hit and never the coin's quick "hi-hi". In the hero voice set's
+# recipe (render_voice); the author has not heard it yet (#994).
+TABLET_PIECE_VOICE = Voice(8601, 0.90, (200.0, 420.0), FORMANTS_O, FORMANTS_A, -19.0, asp_len=0.050, asp_level=0.30, attack=0.350,
+                           tau=0.600, release=0.200, jitter=0.02, vibrato=(5.0, 0.02), lowpass=3500.0)
+
+
+def tablet_piece() -> list[float]:
+    return finish_rms(render_voice(TABLET_PIECE_VOICE), TABLET_PIECE_VOICE.rms_db)
+
+
 # ---------------------------------------------------------------- the rolling trunk (#951, D221)
 # trunk_rumble: the heavy trunk rolling, a low grumble of dark noise that thumps about eleven times a second and swells in and out
 # over 0.45 s; the game plays it again every 0.35 s while the trunk is rolling in view, so the copies overlap by their fades and
@@ -3046,7 +3059,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "snare_whip.wav": snare_whip, "snare_cut.wav": snare_cut, "snare_fray.wav": snare_fray,
                "chase_rustle.wav": chase_rustle, "chase_rustle_long.wav": chase_rustle_long, "chase_creep.wav": chase_creep, "chase_lash.wav": chase_lash,
                "platform_crack.wav": platform_crack, "page.wav": page,
-               "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open}
+               "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open, "tablet_piece.wav": tablet_piece}
 
 
 def generate(out_dir: Path) -> list[Path]:

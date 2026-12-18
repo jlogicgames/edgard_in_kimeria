@@ -371,7 +371,7 @@ class CampaignFlowTest {
     }
 
     @Test void scriptedDialoguesAreSkippablePressByPressWithAtMostTwoPressesPerPage() throws Exception {
-        for (HealerDialogue dialogue : List.of(HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false), HealerDialogue.taleDen(false),
+        for (HealerDialogue dialogue : List.of(HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false), HealerDialogue.taleDen(false), HealerDialogue.taleTablet(false),
             HealerDialogue.firstDeath(), HealerDialogue.tutorialEnd(false))) {
             int presses = 0, pages = 1; HealerDialogue.Choice result = null;
             while (result == null && presses < 40) {

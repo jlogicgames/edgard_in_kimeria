@@ -176,6 +176,7 @@ public final class SavedProgress {
             preferences.remove(Settings.KEY_WITCH_TALE_TOLD);
             preferences.remove(Settings.KEY_FIRE_TALE_TOLD);
             preferences.remove(Settings.KEY_DEN_TALE_TOLD);
+            preferences.remove(Settings.KEY_TABLET_TALE_TOLD);
             for (ChapterSeam seam : ChapterSeam.ALL) preferences.remove(seam.key);
             preferences.flush();
         }
@@ -220,12 +221,23 @@ public final class SavedProgress {
         return told(Settings.KEY_DEN_TALE_TOLD);
     }
 
+    /**
+     * Whether the tablet's piece (#994, told on entering forest-flight in forest-4) was told in this run; malformed counts as told. An absent
+     * key is a save from before it: told only when the saved run is already past forest-4, so a run still before it hears it.
+     */
+    public boolean tabletTaleTold() {
+        if (preferences != null && !preferences.contains(Settings.KEY_TABLET_TALE_TOLD)) return past(TABLET_TALE_LEVEL);
+        return told(Settings.KEY_TABLET_TALE_TOLD);
+    }
+
     /** Written at once, false when a New Game starts and true when the piece opens, as {@link #setFirstDeathTold}. */
     public void setWitchTaleTold(boolean told) { put(Settings.KEY_WITCH_TALE_TOLD, told); }
 
     public void setFireTaleTold(boolean told) { put(Settings.KEY_FIRE_TALE_TOLD, told); }
 
     public void setDenTaleTold(boolean told) { put(Settings.KEY_DEN_TALE_TOLD, told); }
+
+    public void setTabletTaleTold(boolean told) { put(Settings.KEY_TABLET_TALE_TOLD, told); }
 
     /**
      * Whether the book's spread at {@code seam} (#776, D192, D293) was shown in this run; a malformed value counts as told. An absent
@@ -245,6 +257,8 @@ public final class SavedProgress {
 
     /** The level holding the room that tells the dens' piece. */
     static final String DEN_TALE_LEVEL = "forest-3";
+    /** The level holding the room that tells the tablet's piece. */
+    static final String TABLET_TALE_LEVEL = "forest-4";
 
     private boolean past(String level) {
         List<String> levels = KimeriaGame.levelNames();

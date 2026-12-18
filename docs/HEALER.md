@@ -370,13 +370,13 @@ that text stays frozen on pause, and that Resume preserves the same dialogue sta
 
 ## Post-victory guide scene (#86)
 
-After the forest guardian's death animation and Edgard's complete automatic exit,
+After the forest guardian's death animation, the hero's taking of the tablet's piece and his complete automatic exit,
 `Level.victoryExitComplete()` gates a second meeting with the same healer. Defeat,
 damage, boss retry and ordinary room exits do not open this scene. The same dialogue
 model, portraits, speaker frames, font and reveal/advance input path are reused;
 recipe/payment UI and fight/return choices are absent.
 
-The three lines acknowledge the guardian's defeat and the open path, Edgard notes
+The three lines acknowledge the guardian's defeat and name the piece of the tablet he carries (`HEALER_VICTORY`, one line, [D308](DECISIONS.md#d308-the-guardian-leaves-a-piece-of-the-healers-tablet-and-the-tale-tells-why-994-2026-12-18-amends-d199-d123): "You carry the first piece of my tablet, and the road lies open."), Edgard notes
 that darkness still hangs over the kingdom, and the healer promises to guide him
 as the journey continues. The author approved this meaning on 2026-10-19. Text lives
 in the five `assets/localization/*.json` catalogs, addressed by typed `Msg` keys;
@@ -432,6 +432,7 @@ author with the card; the uk, pl, de and be texts are in the catalogs.
 | 2 | **The witch's traps** (`TALE_WITCH`, `HEALER_TALE_WITCH`) | On the change from `forest-1-escalators` (room 3) into `forest-1-traps` (room 4 of 12), the trap course (Tiled property `tale=witch` on that `Room` object). Three rooms of `forest-1` played, the thorns, the branch and the stump long since met, so the piece lists none of them (#868); told whether or not he has died. | "Edgard, the wicked witch has sown this wood with traps. Keep quick feet. Go on." |
 | 3 | **The fire gift** (`TALE_FIRE`, `HEALER_TALE_FIREGIFT`) | On the change from `forest-1-climb` (room 8) into `forest-1-route` (room 9 of 12; `tale=fire` on that `Room` object): five rooms after the witch, and after the first refill (room 1) and the first ranged monsters (room 6). | "Edgard, the spark that leaps from your hand is my own fire. The sparks you find on the road are the same, but it is not endless.\n\nSpend it as you would your last bread, and bring me the coins you find: before the guardian I will trade them for more of my fire." Since [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227) the second page also hints that coins buy more fire (the fireballs sold before the boss), so that the player has a reason to look for them. |
 | 3b | **The wolf dens' pits** (`TALE_DEN`, `HEALER_TALE_DEN`, [#995](https://github.com/jlogicgames/edgard_in_kimeria/issues/995)) | On the change into `forest-teeth` (forest-3; `tale=den` on that `Room` object), the first room with a den pit; the key is `den-tale-told`, and a save without it counts as told only when the run is already past forest-3. It names no page and no treasure: players find out. | "Edgard, some of the pits in this wood are no graves. Where roots hang down and bones lie pale in the dark, a wolf den waits below. Leap in, if you dare. Go on." |
+| 3c | **The healer's tablet** (`TALE_TABLET`, `HEALER_TALE_TABLET`, [#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994), [D308](DECISIONS.md#d308-the-guardian-leaves-a-piece-of-the-healers-tablet-and-the-tale-tells-why-994-2026-12-18-amends-d199-d123)) | On the change into `forest-flight` (forest-4, the room before the boss; `tale=tablet` on that `Room` object), not at the healer's door, which is that room's exit and carries the elixir offer; the key is `tablet-tale-told`, and a save without it counts as told only when the run is already past forest-4 (the last level, so never). | "Edgard, you do not walk this road for nothing. The witch broke my tablet in four and hid the pieces in Kimeria.\n\nThe guardian ahead keeps one, a part of what lifts the curse. Take it from him. Go on." (two pages; author-approved 2026-12-18, shortened to fit the dialogue page of 8 lines) |
 | 4 | **The thread** (`FIRST_DEATH`, `HEALER_FIRST_DEATH`; or `HEALER_TALE_THREAD_BOSS` in the first pre-boss meeting) | The first death of a New Game run, at the black of the death fade (D81, the order unchanged); for a player who has not died by the boss, the first pre-boss meeting ties it instead (author-approved 2026-12-04), once, whichever comes first. | "I tied a silver thread about your wrist, Edgard, and I hold the other end. The night swallowed you, so I drew it, and you rise again at the path's edge. Go on." (3 lines in all five languages, pinned by `HealerDialogueTest`; was 2) |
 
 One screen before play (nine lines before), then nothing until the witch piece. Removed with the start tale: `HEALER_TALE_ROAD`,
@@ -440,7 +441,7 @@ One screen before play (nine lines before), then nothing until the witch piece. 
 used the thing for many rooms, so they name it as a gift he already knows, not as a warning of what is coming.
 
 **As built:** the Tiled property `tale` on the `Room` object that is entered (the maps of `forest-1`: `witch` on `forest-1-traps`, `fire` on
-`forest-1-route`) names the piece, and it opens only on a room change (`KimeriaGame.enterNextRoom`, under the black or the ripple, as the
+`forest-1-route`, `forest-flight` with `tablet`) names the piece, and it opens only on a room change (`KimeriaGame.enterNextRoom`, under the black or the ripple, as the
 pre-boss meeting does), so none can open during a fall or a swing. `tale` is not an element and needs no registry row
 ([ROOM_CARDS.md](ROOM_CARDS.md)). The fairy piece keeps the slot of the old start tale in `beginLevelPlay`.
 A piece keeps the room fade and resumes it when the piece closes (the room is already built); the pre-boss meeting is unlike it and cancels the fade.

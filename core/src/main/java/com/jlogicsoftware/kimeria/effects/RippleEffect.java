@@ -15,6 +15,8 @@ import com.jlogicsoftware.kimeria.entity.Entity;
  * reference implementations do.
  */
 public class RippleEffect extends Entity {
+    /** The coin ripple's numbers (D123): the F3 debug ripple and the wave of taking the tablet's piece (#994) share them. */
+    public static final float COIN_SECONDS = .75f, COIN_RADIUS = 120f, COIN_STRENGTH = 12f, COIN_FREQUENCY = 60f, COIN_DECAY = 30f;
     private final float duration;
     private final float maxRadius;
     private final float strength;
