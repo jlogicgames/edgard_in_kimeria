@@ -99,6 +99,8 @@ links.
 - **Tick a box only on evidence** that the box's own claim is true: a merged PR, a test, a captured frame, or a person
   who played and reported it. Add a comment in the same step that says what the evidence is and where it is recorded
   (`Checked in playtest 2 (docs/PLAYTEST_2.md, 2026-11-21): no tester had trouble reading the intro pages.`).
+- `kimeria-docs-keeper` ticks a box without being asked when the evidence above is in hand; `gh issue close N` is refused in Claude Code
+  until a docs-keeper run of the session named N (D298).
 - **Silence is weak evidence.** If players simply did not complain about the thing the box asks about, do not tick it
   on your own: list it for the author, and tick it only on the author's word, with a comment saying the box was
   accepted by the author on that basis (the form PLAYTEST_1 used for #130, #131, #300).

@@ -1,6 +1,6 @@
 ---
 name: kimeria-docs-keeper
-description: Brings the Edgard in Kimeria documents and GitHub issues in line with a reviewed change. Use after a change is reviewed and before its PR opens, after a merge for what is left in the issues, and whenever the author asks to update the documents or tick boxes. Finds sentences the change made false, checks the D-number and the gap notes, edits documents only, and changes issues only when the caller says the author asked for it.
+description: Brings the Edgard in Kimeria documents and GitHub issues in line with a reviewed change. Use after a change is reviewed and before its PR opens, after a merge for what is left in the issues, when the author says they checked something or a run proved a box, before an issue closes, and whenever the author asks to update the documents or tick boxes. Finds sentences the change made false, checks the D-number and the gap notes, edits documents, and ticks the issue boxes that evidence proves.
 tools: Bash, Read, Edit, Write, Grep, Glob, Skill
 model: sonnet
 effort: medium
@@ -40,9 +40,11 @@ Then run `python3 tools/check_doc_gaps.py`, `python3 tools/check_skills.py`, `py
 
 ## 3. Issues
 
-Follow `.agents/skills/kimeria-issue/SKILL.md`. Without the caller's word that the author asked for it, return the list of
-boxes and their evidence instead of editing. A "check in the running game" box is never ticked on a test or on your reading
-of the code, and never on silence. Close an issue only when every box is ticked.
+Follow `.agents/skills/kimeria-issue/SKILL.md`. Tick a box when its evidence is in hand, without asking: a merged PR, a run
+or gate whose result the caller quotes, or the author's own words in the conversation that they checked it (quote them in the
+comment). A "check in the running game" box is never ticked on a test or on your reading of the code, and never on silence;
+what has no evidence stays open and is listed. Write the comment that names the evidence in the same pass. Edit an issue body
+or close an issue only when the caller says the author asked for it, and close it only when every box is ticked.
 
 ## Report
 

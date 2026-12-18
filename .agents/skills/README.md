@@ -48,7 +48,7 @@ in `docs/`, and [docs/STYLE_SYSTEM.md](../../docs/STYLE_SYSTEM.md) says how the 
 
 `.claude/agents/<name>.md` are subagents of Claude Code only. They hold a role and an order of work and link the skills here,
 so no rule is written twice. `.claude/agent-rules.json` says which changed files call for which agent, and
-`tools/agent_guard.py` starts or offers them ([AGENTS.md](../../AGENTS.md), "The agents run themselves"). A new agent gets a
+`tools/agent_guard.py` starts or offers them (and holds `gh pr create`, a push to a branch with an open PR and `gh issue close` until they have reported) ([AGENTS.md](../../AGENTS.md), "The agents run themselves"). A new agent gets a
 rule there and a row in that table, or `check_skills.py` fails.
 
 ## Vendored libGDX skills

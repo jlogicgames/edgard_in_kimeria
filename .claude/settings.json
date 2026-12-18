@@ -140,6 +140,16 @@
             "statusMessage": "Checking for a pull request to finish"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/tools/agent_guard.py\" ] || python3 \"$CLAUDE_PROJECT_DIR/tools/agent_guard.py\"",
+            "timeout": 30,
+            "statusMessage": "Checking whether finished work has a pull request"
+          }
+        ]
       }
     ]
   }

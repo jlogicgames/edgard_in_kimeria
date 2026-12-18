@@ -5,7 +5,12 @@ Ported from the Prudent repository (`.claude/hooks/agent_guard.py`), where the s
 mechanical, so this Claude Code hook (`.claude/settings.json`) watches for them:
 
   PreToolUse Bash    `gh pr create` is refused until the agents that the changed files call for
-                     (`.claude/agent-rules.json`) have finished
+                     (`.claude/agent-rules.json`) have finished; so is `git push` to a branch whose pull request is
+                     open, since new commits there reach it without a new `gh pr create` (2026-12-18)
+                     `gh issue close` is refused until `kimeria-docs-keeper` has finished a run that names the issue
+                     in this session: documents and boxes are brought in line before an issue closes
+  Stop               once per branch and commit: the session edited a branch that holds changes an agent must
+                     see and has no pull request, so the author is offered one
   PreToolUse Agent, SendMessage
                      remember what the agent is about to look at (agent_memory.py)
   PostToolUse Edit, Write
@@ -25,7 +30,7 @@ them (30 unless the rule says otherwise), or more than half of the change, are o
 What it does not check: what the report said, or that the documents pass came last. AGENTS.md asks for those.
 
 Escape hatch, for a review made in another session or that the author does not want: SKIP_AGENTS="<reason>" in front of
-`gh`. The reason must be words, and the session has to tell the author it was used.
+`gh` or `git`. The reason must be words, and the session has to tell the author it was used.
 
 Once a PR command is recognised, everything that goes wrong here blocks it and says why: a guard that crashes open is no
 guard. Not covered: a PR opened on the GitHub site, in the author's own terminal or by a script that calls `gh`. A
@@ -41,15 +46,15 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from agent_memory import (GIT_DIFF, CannotTell, Lines, Memory, committed_lines, common_dir,  # noqa: E402
-                          already_told, digest, mark_told, output, remember)
+from agent_memory import (GIT_DIFF, CannotTell, Lines, Memory, already_told, blocks, committed_lines,  # noqa: E402
+                          common_dir, digest, mark_told, output, records, remember, states)
 
 MIN_REASON = 8
 RECHECK_LINES = 30
 RULE_KEYS = {"agent", "mode", "label", "paths", "exclude", "min_deleted", "recheck_lines", "after"}
 RULES = os.path.join(".claude", "agent-rules.json")
 HEREDOC = re.compile(r"(?<!<)<<-?\s*(['\"]?)([A-Za-z_][\w-]*)\1")
-MENTION = re.compile(r"\bpr\s+(?:create|new)\b")
+MENTION = re.compile(r"\bpr\s+(?:create|new)\b|\bpush\b|\bissue\s+close\b")
 # Run earlier in the same command, these change what the PR holds after this hook has looked.
 MOVES_HEAD = {"commit", "switch", "checkout", "merge", "rebase", "cherry-pick", "pull", "revert", "reset", "am"}
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
@@ -240,6 +245,13 @@ def pr_commands(command: str, cwd: str, skip: str = "", moved: str | None = None
         name = os.path.basename(words[0])
         if name == "cd" and len(words) > 1:
             cwd = os.path.normpath(os.path.join(cwd, os.path.expanduser(words[1])))
+        elif name == "git" and git_verb(words) == "push":
+            rest = positional(words[words.index("push") + 1:], {"-o", "--push-option", "--repo", "--receive-pack", "--exec"})
+            delete = {"-d", "--delete", "--tags", "--all", "--mirror", "-n", "--dry-run", "--help", "-h"} & set(words)
+            source = rest[1].lstrip("+").split(":")[-1] if len(rest) > 1 else ""  # the PR's head is the remote side
+            if not delete and not any(w.startswith(":") for w in rest[1:]):
+                found.append({"verb": "push", "cwd": os.path.join(cwd, value_of(words, "-C") or ""), "moved": moved,
+                              "head": None if source in ("", "HEAD") else source, "skip": is_reason(reason)})
         elif name == "git" and git_verb(words) in MOVES_HEAD:
             moved = git_verb(words)
         elif name == "eval":
@@ -253,6 +265,10 @@ def pr_commands(command: str, cwd: str, skip: str = "", moved: str | None = None
             if verb in (["pr", "create"], ["pr", "new"]):
                 found.append({"verb": "create", "cwd": cwd, "head": value_of(words, "-H", "--head"),
                               "moved": moved, "skip": is_reason(reason)})
+            elif verb == ["issue", "close"]:
+                rest = positional(words[1:], FLAGS_WITH_VALUE | {"-c", "--comment", "-r", "--reason"})
+                found.append({"verb": "close", "cwd": cwd, "issue": rest[2].lstrip("#").rsplit("/", 1)[-1]
+                              if len(rest) > 2 else "", "skip": is_reason(reason)})
             elif verb == ["pr", "merge"]:
                 # Here -m and -r choose the method and take no value.
                 rest = positional(words[1:], FLAGS_WITH_VALUE - {"-m", "-r"})
@@ -345,24 +361,42 @@ def marker(prefix: str, branch: str, agent: str) -> str:
 
 
 SKIP_HELP = ('If the author declined, or it was done in another session, put SKIP_AGENTS="<reason in words>"\n'
-             "directly in front of `gh` and tell the author that you did.")
+             "directly in front of `gh` or `git` and tell the author that you did.")
+
+
+def open_pull(branch: str, cwd: str) -> str | None:
+    """The number of the open pull request whose head is `branch`, or None."""
+    found = json.loads(output(["gh", "pr", "list", "--head", branch, "--state", "open", "--json", "number", "--limit", "1"],
+                              cwd) or "[]")
+    return str(found[0]["number"]) if found else None
 
 
 def missing_checks(request: dict, project: str, transcript: str, session: str) -> str | None:
     """What to do before this PR may open, or None when nothing is missing."""
     cwd = request["cwd"]
+    if not os.path.isdir(cwd) and request["verb"] == "push":
+        return None  # `cd "$WT"`: the folder cannot be read, and a push is not held on a guess
     if not os.path.isdir(cwd):
         raise CannotTell(f"There is no folder `{cwd}`. Use a literal path in `cd`, not a variable.")
     rules = rules_for(cwd, project)
     if not rules:
         return None
-    if request["moved"]:
-        raise CannotTell(f"`git {request['moved']}` runs in the same command, before the PR is opened, so this\n"
-                         "hook cannot see what the PR will hold. Run it first, and `gh pr create` on its own.")
     head = (request["head"] or "HEAD").split(":")[-1]
     branch = head if request["head"] else output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd).strip()
-    if branch == "HEAD":
+    if branch == "HEAD" and request["verb"] != "push":
         raise CannotTell("No branch is checked out there.")
+    if request["verb"] == "push":
+        if branch in ("HEAD", "main", "master"):
+            return None
+        try:
+            pull = open_pull(branch, cwd)
+        except (CannotTell, ValueError, KeyError, TypeError):
+            return None  # no pull request can be seen; `gh pr create` still checks
+        if not pull:
+            return None
+    if request["moved"]:
+        raise CannotTell(f"`git {request['moved']}` runs in the same command, before the PR gets it, so this\n"
+                         "hook cannot see what the PR will hold. Run it first, and `gh pr create` or `git push` on its own.")
     engaged = needed([r for r in rules if r["mode"] != "next"], changed_files(head, cwd))
     base = output(["git", "merge-base", "origin/main", head], cwd).strip()
     lines = committed_lines(cwd, base, head)
@@ -378,7 +412,8 @@ def missing_checks(request: dict, project: str, transcript: str, session: str) -
     if not due and not offers:
         return None
 
-    parts = [f"Blocked by the agent guard (tools/agent_guard.py): `{branch}` is missing checks."]
+    what = f"pull request #{pull} is open, and this push adds to it" if request["verb"] == "push" else "a PR is opened"
+    parts = [f"Blocked by the agent guard (tools/agent_guard.py): {what}, and `{branch}` is missing checks."]
     for title, found in (
         ("Still running. Wait for the report; do not start it again:", waiting),
         ("Start these now with the Agent tool, in parallel. Do not ask the author to name or approve them;\n"
@@ -396,6 +431,84 @@ def missing_checks(request: dict, project: str, transcript: str, session: str) -
         mark_told(project, session, marker("offer", branch, r["agent"]))
     parts.append(f"Committing still needs the author's approval. Then re-issue the command. {SKIP_HELP}")
     return "\n\n".join(parts)
+
+
+def docs_keeper_ran(transcript: str, issue: str) -> str:
+    """done, running or "" for this session's `kimeria-docs-keeper` runs whose brief names the issue."""
+    calls = set()
+    for record in records(transcript, ["kimeria-docs-keeper"]):
+        for b in blocks(record):
+            inp = b.get("input") if b.get("type") == "tool_use" else None
+            if isinstance(inp, dict) and inp.get("subagent_type") == "kimeria-docs-keeper" \
+                    and re.search(r"(?:#|issues/|(?<![\w/#]))" + re.escape(issue) + r"(?!\d)", f"{inp.get('prompt')} {inp.get('description')}"):
+                calls.add(str(b.get("id")))
+    found = set(states(transcript, calls).values())
+    return "done" if "done" in found else "running" if "running" in found else ""
+
+
+def before_close(request: dict, transcript: str) -> str | None:
+    """What to do before the issue closes, or None."""
+    issue = request["issue"]
+    if not issue.isdigit():
+        raise CannotTell("Name the issue by its number, as `gh issue close 123`.")
+    state = docs_keeper_ran(transcript, issue)
+    if state == "done":
+        return None
+    if state == "running":
+        return (f"Blocked by the agent guard (tools/agent_guard.py): the documents pass for #{issue} is still running. "
+                "Wait for its report, then close the issue.")
+    return (f"Blocked by the agent guard (tools/agent_guard.py): #{issue} is about to close, and no documents pass for it ran "
+            "in this session.\n\nStart `kimeria-docs-keeper` now with the Agent tool. Do not ask the author to name it; say "
+            "in one plain sentence that the documents and the issue's boxes are being brought in line. Its brief names "
+            f"#{issue}, the branch or `main` it reads, and the evidence this session has (a merge, a green run, the "
+            "author's own words that they checked something). Then close the issue.\n\n" + SKIP_HELP)
+
+
+EDITS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+
+
+def stop_hint(payload: dict, project: str) -> str | None:
+    """Changes an agent must see, edited by this session on a branch with no pull request: told once per branch and commit.
+
+    The branch is the one each edited file lies in, not the session's folder: a session in the main checkout often edits a
+    worktree by absolute paths.
+    """
+    session, edited, tops = payload.get("session_id") or "", {}, {}  # tops: two git calls once per folder
+    for record in records(payload.get("transcript_path") or "", ['"file_path"']):
+        for b in blocks(record):
+            path = (b.get("input") or {}).get("file_path") if b.get("type") == "tool_use" and b.get("name") in EDITS else None
+            folder = os.path.dirname(path) if isinstance(path, str) and os.path.isabs(path) else ""
+            while folder and not os.path.isdir(folder):
+                folder = os.path.dirname(folder) if os.path.dirname(folder) != folder else ""
+            if folder and folder not in tops:
+                try:  # a file of another repository, or of none, is not this guard's business
+                    tops[folder] = os.path.realpath(output(["git", "rev-parse", "--show-toplevel"], folder).strip()) \
+                        if common_dir(folder) == common_dir(project) else None
+                except CannotTell:
+                    tops[folder] = None
+            if folder and tops[folder]:
+                edited.setdefault(tops[folder], set()).add(os.path.relpath(os.path.realpath(path), tops[folder]))
+    told = []
+    for top, files in sorted(edited.items()):
+        branch = output(["git", "rev-parse", "--abbrev-ref", "HEAD"], top).strip()
+        head = output(["git", "rev-parse", "HEAD"], top).strip()
+        rules = [r for r in rules_for(top, project) if r["mode"] == "run"]
+        if branch in ("HEAD", "main", "master") or not rules \
+                or already_told(project, session, marker("stop", f"{branch}@{head}", "pr")):
+            continue
+        # The branch's commits and this session's own edits; others' files in a shared checkout are not counted.
+        engaged = needed(rules, {**dict.fromkeys(files, 0), **changed_files("HEAD", top)})
+        if not engaged or open_pull(branch, top):
+            continue
+        mark_told(project, session, marker("stop", f"{branch}@{head}", "pr"))
+        told.append(f"`{branch}` ({top}) holds changes this session made and has no pull request; its checks: "
+                    + ", ".join(r["label"] for r in engaged) + ".")
+    if not told:
+        return None
+    return ("Reminder from the agent guard (tools/agent_guard.py), given once for this commit:\n" + "\n".join(told) +
+            "\n\nIf the work the author asked for is finished and its gates are green, say in one line that these checks "
+            "start with the pull request, and ask the author in their language whether to open it. Otherwise end the turn "
+            "as you meant to, and say nothing about this reminder.")
 
 
 def next_step(payload: dict, project: str) -> str | None:
@@ -436,6 +549,18 @@ def main() -> int:
     here = payload.get("cwd") or os.getcwd()
     project = os.environ.get("CLAUDE_PROJECT_DIR") or here
 
+    if event == "Stop":
+        if payload.get("agent_id") or payload.get("stop_hook_active"):
+            return 0
+        try:
+            message = stop_hint(payload, project)
+        except Exception:  # only a reminder: a failure must not hold the turn
+            return 0
+        if message:
+            print(message, file=sys.stderr)
+            return 2
+        return 0
+
     if event == "PostToolUse":
         try:
             message = next_step(payload, project)
@@ -460,10 +585,15 @@ def main() -> int:
 
     try:
         for request in pr_commands(command, here):
-            if request["verb"] != "create" or request["skip"]:
+            if request["verb"] not in ("create", "push", "close") or request["skip"]:
                 continue
-            message = missing_checks(request, project, payload.get("transcript_path") or "",
-                                     payload.get("session_id") or "")
+            if request["verb"] == "close" and payload.get("agent_type") == "kimeria-docs-keeper":
+                continue  # the documents pass itself, closing an issue it was told the author wants closed
+            if request["verb"] == "close":
+                message = before_close(request, payload.get("transcript_path") or "")
+            else:
+                message = missing_checks(request, project, payload.get("transcript_path") or "",
+                                         payload.get("session_id") or "")
             if message:
                 print(message, file=sys.stderr)
                 return 2
