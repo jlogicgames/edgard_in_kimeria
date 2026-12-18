@@ -5,6 +5,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
+import com.jlogicsoftware.kimeria.entity.items.Collectable;
+import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
@@ -177,7 +179,7 @@ class ForestTeethDenTest {
             Rectangle body = wolves.get(i).hitboxBounds();
             assertTrue(body.x - level.ground.bounds().x >= ForestTeethDenRoute.LOWS[i], "wolf " + i + " stands in its range");
         }
-        assertEquals(0, level.objects.stream().filter(o -> o.getClass().getSimpleName().equals("Coin")).count(), "no coin: the page is the treasure (D227)");
+        assertEquals(0, level.objects.stream().filter(o -> o instanceof Collectable c && c.type() == ItemType.COIN).count(), "no coin: the page is the treasure (D305, D306)");
     }
 
     /** Page 7 lies on the first platform of the climb, which the escape passes, and is his when he is carried out (D205). */

@@ -2,7 +2,7 @@
 
 The plan of the two wolf dens of the Forest, one in `forest-3` and one in `forest-4`
 ([#995](https://github.com/jlogicgames/edgard_in_kimeria/issues/995)). **Approved by the author and built on 2026-12-18** (decision
-[D306](DECISIONS.md#d304-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d199-d200-d215-d188-d261)); kept as the record of the plan.
+[D306](DECISIONS.md#d306-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d296-d199-d200-d215-d188-d261)); kept as the record of the plan.
 The text below is the plan as it was approved; "What the build changed" at the end lists where the build differs from it, and the shipped facts are in
 [ROOM_CARDS.md](ROOM_CARDS.md) (the two den cards), [TRAPS.md](TRAPS.md#wolf-den-pit-denpit) (the pit) and D306. It amends [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123),
 [D209](DECISIONS.md) (the ceiling) and [D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132) (the pages).
@@ -12,7 +12,7 @@ The text below is the plan as it was approved; "What the build changed" at the e
 - A den is an optional side trip: a pit on the hero's way that can be **jumped over or jumped into**; jumping in drops him into a cave.
 - **Two dens**, one in `forest-3` and one in `forest-4`, each near the middle of its level.
 - A den is crowded and hostile: **several wolves, falling stones, bats and many mosquito swarms.**
-- **Hell difficulty**, as the hell dens of today: the learned escape leaves alive from about 1 start in 10 (D277's band, 9 to 15 %), never luck (D173).
+- **Hell difficulty**, as the hell dens of today: the learned escape leaves alive from about 12 % of the starts (D277's band, 9 to 15 %), never luck (D173).
 - The fall is a **fall, not a teleport**: the hero drops into the den's room from its top edge, with the speed he had in the pit.
 - **Wolves: 5 in the `forest-3` den and 8 in the `forest-4` den**; fewer would not be a den, nor hell.
 - A death in the den puts the hero back **on the landing ledge by the silver thread**, with no second fall; leaving the den puts him **on the floor behind the pit**.
@@ -61,7 +61,7 @@ they already have a side room (a decoy portal, D205); a room has one. The author
 
 ## The crowd (hell den, D260, D277, D300)
 
-The sizes are starting values, set by the sweep; the aim is about 1 start in 10 for the learned escape (band 9 to 15 %), measured as `ForestCopseDenTest` measures
+The sizes are starting values, set by the sweep; the aim is about 12 % for the learned escape (D277's band, 9 to 15 %), measured as `ForestCopseDenTest` measures
 its den, with the imprecise-hand figures reported beside it. The hero has nothing to fight with here that he did not bring.
 
 | | `forest-3` den (`forest-teeth-den`) | `forest-4` den (`forest-midges-den`) |
@@ -135,7 +135,7 @@ their layout line. The pages are names of the tale, not of the order they are fo
 - **Host rooms:** `forest-teeth`'s last pit is x 1200-1248 and 48 px (was x 1216-1256, 40 px), the floor behind it starts at 1248; the floors just before it moved 16 px left (the floor from x 912 now ends at 1056, then 1096-1128 and 1168-1200; the floors before x 864 did not move; the YellowMob at x 1000) and the tree beside the pit (trunk 1256, crown 1184) did not, so it stands on the floor behind the pit; its foreground `rise-fern` is at x 1684; `forest-midges`' pit moved to x 1056-1104, its leg hold to x 1246 and its exit right, with one new swarm over the jaws.
 - **Playtest fixes, as built:** `forest-teeth-den`'s ledge spans x 16-176 with the return portal on it (x 24-32, y 160-208), no pocket under it; gates `DenLandingReachTest` and `tools/check_tiled_links.py` `den_landing_problems`; rule B of `tools/parallax_mock.py` protects a den's `DenPit` (pit and 16 px lips, down to the room's edge) and `DenReturn` (a 48 px box), so the `rise-reeds` of `forest-midges` moved to x 1680 and 1648; `HEALER_TALE_DEN` in Ukrainian has no em dash (the baked font lacks it) and the Belarusian one says "Эдгардзе".
 - **Measured:** `forest-teeth-den` 13 of 121 starts, 10.7 % (the test pins 11 to 15 of 121 starts, 9.1 to 12.4 %); `forest-midges-den` 12.85 %; both inside D277's band.
-- **Tests that moved only in a count:** `RoomTest`, `CaveSideRoomTest` (14 to 16), `FallingTrapsTest`, `ForestCopseTest` (decoys 5 to 6), `LevelFindsTest`, `StandingPlacesTest`, `RoomCardsTest` (81 to 83); no tolerance changed.
+- **Tests that moved only in a count:** `RoomTest`, `CaveSideRoomTest` (17 to 19), `FallingTrapsTest`, `ForestCopseTest` (decoys 5 to 6), `LevelFindsTest`, `StandingPlacesTest`, `RoomCardsTest` (84 to 86); no tolerance changed.
 - **Amends also:** D296 (the den wears an earthen lip, not the bare stone's) and D209's ceiling (the shaft); the burrow is in [ART_DIRECTION.md](ART_DIRECTION.md#den-burrows-995-the-authors-decision-of-2026-12-18).
 - **Continue from inside a den** puts the hero on the floor behind the pit (the D205 `startAtDecoy` rule), harmless.
 - **Review fixes, as built:** `DenPitView` clips each half of the picture to the floor top of its own side (`forest-midges`: 320 left, 336 right); a lethal touch in the same frame beats the drop (no fall follows a hit); the root falls of `den.grid` were retyped at their real size and its `band-*` rows are flat colour; the roots of `den-pit.png` meet the walls at columns 0 and 47; the German `LORE_PAGE_8` stays "kein König, kein Prinz, nur ein Mann mit Schwert und Weg unter den Füßen", because the fuller wording overflowed its page (300 characters) in `LocalizationLayoutTest`.

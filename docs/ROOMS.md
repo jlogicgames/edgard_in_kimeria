@@ -2236,7 +2236,7 @@ A den is a side room entered by a fall, not a portal ([WOLF_DENS.md](WOLF_DENS.m
 3. The den's map is a cave (D209) whose `SideRoom` carries `burrow=true` (the look of "Den burrows" in `ART_DIRECTION.md`) and `returnAfterDeaths=10`: its `RoomStart` stands on a solid ledge at least 64 px wide with a 48 px open shaft straight up to the room's top edge, 96 px or more deep; it has a `ReturnPortal`, an exit portal, the page and no coin. A den gets no line in a level list.
 4. The rock is typed in `ROOMS` of `tools/cave_rooms.py` and takes the `BURROW` look; `tools/floor_decor.py` lays the bones on its lowest floor, never on the landing ledge.
 5. No landing is a pocket: from every stretch under or beside the shaft a chain of jumps reaches the exit's stretch, and the ledge reaches the left wall with the return portal on it (a playtest, 2026-12-18, found a pocket in `forest-teeth-den`); `den_landing_problems` in `tools/check_tiled_links.py` and `DenLandingReachTest` check it.
-6. The hell: the crowd is measured as `ForestTeethDenCrowdTest` and `ForestMidgesDenCrowdTest` measure theirs (about 1 start in 10 for the learned escape, D277's band of 9 to 15 %); `DenDropTest` holds the fall.
+6. The hell: the crowd is measured as `ForestTeethDenCrowdTest` and `ForestMidgesDenCrowdTest` measure theirs (an aim of about 12 % for the learned escape, D277's band of 9 to 15 %); `DenDropTest` holds the fall.
 
 ## forest-fork and forest-fork-den (#856, D205)
 
