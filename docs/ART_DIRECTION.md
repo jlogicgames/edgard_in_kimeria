@@ -968,8 +968,8 @@ holds it ([#1009](https://github.com/jlogicgames/edgard_in_kimeria/issues/1009),
 `forest-1-climb` the root therefore hangs from a **soil overhang**, a solid `Overhang` block at the room top, 3 tiles wide and 2 high (a plain
 collision block, no registry row), whose soil goes on over the top edge in `play-above` like a wall's. The root's crown (`ROOT_CROWN`) starts at the
 overhang's underside, so its three upper roots enter the soil, and the root's object starts at the overhang's foot (`y` 32, an even number of rows
-below it); `hanging_roots` reads the root's `y`, `lay_overhangs` lays the soil above. The look is the author's to approve on a captured frame, and the
-roots of `forest-1-escalators` and `forest-1-lever` still hang from the room top and are judged with it: both wait on [#1009](https://github.com/jlogicgames/edgard_in_kimeria/issues/1009), whose checklist lists this section.
+below it); `hanging_roots` reads the root's `y`, `lay_overhangs` lays the soil above. The author accepted this look without playing the room (2026-12-18: "I will not play it, it is OK for me"), and the
+roots of `forest-1-escalators` and `forest-1-lever` stay as they are, hanging from the room top: the same verdict leaves them unchanged ([#1009](https://github.com/jlogicgames/edgard_in_kimeria/issues/1009)).
 
 ## Environment effects (author checklist, 2026-11-05, [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239))
 
