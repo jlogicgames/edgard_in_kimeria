@@ -175,10 +175,9 @@
     <property name="kind" value="trunk"/>
    </properties>
   </object>
-  <object id="10445" name="Crown" type="Decor" x="180" y="16" width="160" height="144">
+  <object id="10445" name="Crown" type="Decor" x="148" y="16" width="224" height="128">
    <properties>
-    <property name="kind" value="crown-round-fine"/>
-    <property name="mirror" type="bool" value="true"/>
+    <property name="kind" value="crown-broad-fine"/>
    </properties>
   </object>
   <object id="10446" name="Tree" type="Decor" x="1096" y="32" width="16" height="288">

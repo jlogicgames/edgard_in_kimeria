@@ -199,7 +199,6 @@
   <object id="1286" name="Crown" type="Decor" x="648" y="16" width="160" height="144">
    <properties>
     <property name="kind" value="crown-round"/>
-    <property name="mirror" type="bool" value="true"/>
    </properties>
   </object>
   <object id="9694" name="Mosquito Swarm" type="MosquitoSwarm" x="856" y="298" width="22" height="18">

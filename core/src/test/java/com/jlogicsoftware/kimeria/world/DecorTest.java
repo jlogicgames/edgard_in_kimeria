@@ -733,11 +733,22 @@ class DecorTest {
         "crown-round-fine", SpriteSheets.DECOR_CROWN_ROUND_FINE);
     /**
      * D162: no opaque crown pixel within 12 px of a gameplay object where it stands at the start (its travel and fall are measured by hand with the
-     * placement). Held to the full distance in the levels of {@code CROWNS_CLEAR}; in the others older crowns come 0 to 11 px from a wall of their room
-     * and one 10 px from a coin, so there only a leaf over an object fails (#1091).
+     * placement), in every level (#1091), with two exceptions. The first is the wall that closes the room at its left or right edge (a full-height {@code Wall}
+     * from y 0 to the floor line, y 304, {@link #isEdgeWall}): a tree may stand against it, its leaves reaching the room's side (D162); the second is {@code CROWN_SHORT}.
      */
     private static final float CROWN_CLEAR = 12f;
-    private static final java.util.Set<String> CROWNS_CLEAR = java.util.Set.of("forest-4");
+    /**
+     * A crown that stands short of {@code CROWN_CLEAR} on purpose, by room and crown, with the least gap the test accepts (11 px). forest-walls' tree A is the
+     * climbing tree: its four branches grow from the trunk (D122) and the leap from its top over wall 1 is the room's lesson (D193), so the tree cannot move 8 px
+     * without rebuilding the room; every other kind or mirror of the crown comes within 10.8 px of wall 1 or onto the bat, and the leaf is
+     * 11 px from wall 1's top corner, 1 px short (the author accepted it, 2026-12-18, #1091).
+     */
+    private static final Map<String, Float> CROWN_SHORT = Map.of("forest-walls crown-round-fine at x 72.0", 11f);
+
+    /** The wall at the room's left or right edge: 16 px wide, from y 0 to the floor line, flush with the room's side. */
+    private static boolean isEdgeWall(Rectangle r, Rectangle room) {
+        return r.y == 0 && r.y + r.height == 304f && r.width == 16 && (r.x == room.x || r.x + r.width == room.x + room.width);
+    }
     /** The trunk's middle column, from its 16 px object's x (its 23 px bark runs x - 3 to x + 19, D122). */
     private static final float TRUNK_MIDDLE = 8f;
 
@@ -831,7 +842,8 @@ class DecorTest {
                 if (r.y + r.height <= 0) continue; // the room's lid over the picture: every crown hangs from there
                 float gap = leafGap(image, d, r);
                 assertTrue(gap >= 0, label + ": a leaf covers a gameplay object " + r);
-                if (CROWNS_CLEAR.contains(map)) assertTrue(gap >= CROWN_CLEAR, label + ": a leaf " + gap + " px from a gameplay object " + r);
+                float need = CROWN_SHORT.getOrDefault(level.currentRoomName() + " " + d.kind() + " at x " + d.getX(), CROWN_CLEAR);
+                if (!isEdgeWall(r, level.ground.bounds())) assertTrue(gap >= need, label + ": a leaf " + gap + " px from a gameplay object " + r);
             }
         }
         return found;
