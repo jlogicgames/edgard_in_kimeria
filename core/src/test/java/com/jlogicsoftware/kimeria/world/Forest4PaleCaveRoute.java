@@ -29,6 +29,8 @@ final class Forest4PaleCaveRoute {
     static float BAT_RISEN = 130.5f;
     /** Where he stands to wait for each bat (body-centre room x) and where he has passed it. */
     static float[] BAT_STAND = {1020, 1110}, BAT_PAST = {1090, 1180};
+    /** The room x of the two bats of the top storey: they are found by place, as the cave holds more bats (#1103). */
+    static final float[] BAT_AT = {1042, 1132};
     /** Timed actions, in order: the hedgehog, the gob (wait and hop), the climb, two hedgehogs, the climb, the bat twice, the stone. */
     static final int TIMED = 9;
 
@@ -110,11 +112,14 @@ final class Forest4PaleCaveRoute {
     static float[] STONE_STAND = {1111};
 
     private static BooleanSupplier batRisingThrough(Level level, int index, float y) {
-        Bat bat = ForestVergeDenRoute.all(level, Bat.class).get(index);
-        float[] last = {bat.position.y};
+        Bat bat = null;
+        for (Bat b : ForestVergeDenRoute.all(level, Bat.class)) if (Math.abs(b.position.x - level.ground.bounds().x - BAT_AT[index]) < 1) bat = b;
+        if (bat == null) throw new IllegalStateException("no bat at room x " + BAT_AT[index]);
+        Bat watched = bat;
+        float[] last = {watched.position.y};
         return () -> {
-            boolean up = bat.position.y < last[0] && bat.position.y <= y && last[0] > y - 2;
-            last[0] = bat.position.y;
+            boolean up = watched.position.y < last[0] && watched.position.y <= y && last[0] > y - 2;
+            last[0] = watched.position.y;
             return up;
         };
     }
