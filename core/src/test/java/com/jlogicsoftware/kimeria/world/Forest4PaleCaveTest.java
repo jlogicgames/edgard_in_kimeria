@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * The soft side-room cave {@code forest-pale-cave} of {@code forest-4}, the three storeys (#960, {@code docs/FOREST_CAVES_DRAFTS.md}), through the real shipped map and real Level
  * updates, one frame at a time. The share of "imprecise" heroes is a measurement of the map, not a chance: each hero starts 0 to 59
  * frames late and every timed action is shifted by -12 to +12 frames (-26 to +26 px of running), drawn from a seeded generator; four
- * seeds; the share must meet the cave's aim (25 %) within D277's band, the aim +-3 points on the mean of the four seeds (the noise of 1000 tries is about 1.5 points a seed). A missed hop is played on, as a player would: only OUT counts.
+ * seeds; the share must meet the cave's aim (26 %, D300) within D277's band, the aim +-3 points on the mean of the four seeds (the noise of 1000 tries is about 1.5 points a seed). A missed hop is played on, as a player would: only OUT counts.
  */
 class Forest4PaleCaveTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
@@ -255,7 +255,7 @@ class Forest4PaleCaveTest {
     @Sweep
     @Test void aboutAQuarterOfImpreciseTriesLeaveThePaleCave() {
         Level level = cave("forest-pale", PALE);
-        assertShareNear(25, level, Forest4PaleCaveRoute::out, Forest4PaleCaveRoute.TIMED, "pale");
+        assertShareNear(26, level, Forest4PaleCaveRoute::out, Forest4PaleCaveRoute.TIMED, "pale");
     }
 
     @Test void thePageInTheDeadEndIsTakenAndKeptWhenCarriedOut() {

@@ -31,7 +31,7 @@ class Forest4RootsCaveTest {
     /** The room forest-roots starts at this x of the map. */
     private static final float ROOM_X = RoomEdge.x("forest-4", "forest-roots");
     private static final int[] SEEDS = {77, 4242, 9001, 31337};
-    private static final double AIM = 35, AIM_TOLERANCE = 3;
+    private static final double AIM = 33, AIM_TOLERANCE = 3;
     private static final int TRIES = 1000;
     /** The narrowest window, frames, that any wait or jump of the learned route may leave (a person's reaction is about 15 frames, 250 ms). */
     private static final int MIN_WINDOW = 16;
