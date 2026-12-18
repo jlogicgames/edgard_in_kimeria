@@ -734,6 +734,12 @@ public class Level implements WorldObject {
 
     public Level(Assets assets, GameContext game, Player player, String levelName,
                  Supplier<Rectangle> visibleWorldRect, RangedStock rangedStock) {
+        this(assets, game, player, levelName, visibleWorldRect, rangedStock, LevelPlan.load(assets, levelName));
+    }
+
+    /** As above over a plan already loaded: the level reads it and may be given a copy of it to change (#1119). */
+    public Level(Assets assets, GameContext game, Player player, String levelName,
+                 Supplier<Rectangle> visibleWorldRect, RangedStock rangedStock, LevelPlan plan) {
         this.rangedStock = rangedStock;
         roomStartAmmo = rangedStock.count();
         this.assets = assets;
@@ -747,7 +753,7 @@ public class Level implements WorldObject {
         this.visibleWorldRect = visibleWorldRect;
         this.player = player;
         this.name = levelName;
-        plan = LevelPlan.load(assets, levelName);
+        this.plan = plan;
         parallax = new ParallaxRenderer(plan.world);
         roomLayout = plan.layout;
         rooms = plan.rooms;

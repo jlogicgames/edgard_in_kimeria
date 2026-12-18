@@ -147,6 +147,35 @@ public class TiledMapData {
         return null;
     }
 
+    /**
+     * A map that reads as this one and can be changed without changing it (#1119): its grid, its properties and its objects are new, so a test may add or alter an
+     * object in the copy; the tilesets, the scenery layers and the foreground groups, drawn but never edited, are shared. Load time only: it allocates.
+     */
+    public TiledMapData copy() {
+        TiledMapData copy = new TiledMapData();
+        copy.assets = assets;
+        copy.path = path;
+        copy.widthTiles = widthTiles;
+        copy.heightTiles = heightTiles;
+        copy.tileWidth = tileWidth;
+        copy.tileHeight = tileHeight;
+        copy.backgroundGrid = new int[backgroundGrid.length][];
+        for (int r = 0; r < backgroundGrid.length; r++) copy.backgroundGrid[r] = backgroundGrid[r].clone();
+        for (Map.Entry<String, List<TiledObject>> group : objectGroups.entrySet()) {
+            List<TiledObject> objects = new ArrayList<>();
+            for (TiledObject o : group.getValue()) objects.add(o.copy());
+            copy.objectGroups.put(group.getKey(), objects);
+        }
+        copy.properties.putAll(properties);
+        copy.sceneryLayers.addAll(sceneryLayers);
+        copy.foregroundGroups.addAll(foregroundGroups);
+        copy.tilesets.addAll(tilesets);
+        copy.resolved.putAll(resolved);
+        copy.tileRegions = tileRegions;
+        copy.firstGid = firstGid;
+        return copy;
+    }
+
     public static TiledMapData load(String tmxPath, Assets assets) {
         try {
             TiledMapData data = new TiledMapData();
