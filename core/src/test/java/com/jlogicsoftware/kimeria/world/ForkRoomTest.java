@@ -136,7 +136,7 @@ class ForkRoomTest extends Forest3RouteHero {
         enterTheDen(level);
         float roomX = level.ground.bounds().x;
         Collectable denCoin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.COIN && c.position.y < 128).findFirst().orElseThrow();
-        assertEquals(1048f, denCoin.position.x - roomX, 0.01f, "hanging in the air just left of the second screen's detour ledge (x 1072-1136, top y 128), the den's one coin (D304, #1000)");
+        assertEquals(1048f, denCoin.position.x - roomX, 0.01f, "hanging in the air just left of the second screen's detour ledge (x 1072-1136, top y 128), the den's one coin (D305, #1000)");
         assertTrue(denCoin.position.y < 128, "above the ledge");
         Rectangle exit = level.roomLayout.rooms.get(level.roomLayout.decoyNamed("forest-fork-den").sideRoom()).exit();
         assertEquals(1224f, exit.x - roomX, 0.01f, "the portal back is at the far end of the two screens, out of view from the entrance (#1000)");

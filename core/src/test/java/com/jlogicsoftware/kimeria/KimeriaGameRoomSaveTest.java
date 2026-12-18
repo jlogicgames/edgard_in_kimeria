@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class KimeriaGameRoomSaveTest {
     private static final int FOREST_1 = 1, FOREST_2 = 2, FOREST_3 = 3, FOREST_4 = 4, PRICE = 6;
     /**
-     * The coins of the Forest (D304, one coin a cave): forest-1 holds three (the tree's room and its two caves), forest-2 three (the canopy and two dens), forest-3 two (one in the
+     * The coins of the Forest (D305, one coin a cave): forest-1 holds three (the tree's room and its two caves), forest-2 three (the canopy and two dens), forest-3 two (one in the
      * copse's side room, in hand at the fork, and one in the fork's); forest-4, which sells the elixir, holds three in its own caves (D283). Eleven in all, the price six, so the
      * earlier levels hold eight and forest-3 alone can no longer make up three missing coins.
      */
@@ -267,7 +267,7 @@ class KimeriaGameRoomSaveTest {
 
     /**
      * The side rooms' coins one at a time (#947): each trip secures what it carried out, a death in the den rolls back only that visit's coin, and neither a Continue nor the next
-     * visit gives one twice. With one coin a cave (D304) the "one at a time" is the copse's coin and then the fork's, in two trips.
+     * visit gives one twice. With one coin a cave (D305) the "one at a time" is the copse's coin and then the fork's, in two trips.
      */
     @Test void theDensCoinsAreTakenOneAtATimeAndNeverTwice() throws Exception {
         startAt(FOREST_3);
@@ -519,7 +519,7 @@ class KimeriaGameRoomSaveTest {
     /**
      * A run that takes one coin from an earlier level into forest-3, the fork's coin there and the first {@code caves} of forest-4's three caves, and stands at the healer
      * short of coins: forest-3's copse coin (one) is left in forest-3, and with {@code caves} 3 nothing lies in forest-4 any more (one coin missing, the copse's), with 2
-     * the third cave's coin still lies there and does not make up the two missing (D283, D304: forest-3 now holds two coins, forest-4 three, so the missing coin of a run
+     * the third cave's coin still lies there and does not make up the two missing (D283, D305: forest-3 now holds two coins, forest-4 three, so the missing coin of a run
      * that took every cave is the one case where forest-3 alone makes it up).
      */
     private void toTheHealerShortOfCoins(int caves) throws Exception {
@@ -559,7 +559,7 @@ class KimeriaGameRoomSaveTest {
     }
 
     /**
-     * With forest-3 holding two coins the copse's one no longer covers a shortage of two beyond forest-4's caves (D304): the way back goes on to forest-2, the nearest
+     * With forest-3 holding two coins the copse's one no longer covers a shortage of two beyond forest-4's caves (D305): the way back goes on to forest-2, the nearest
      * earlier level that was walked and still holds coins, and lands in the last room of it that does (its verge, with its den).
      */
     @Test void theWayBackReachesForestTwoWhenForestThreeCannotMakeUpTheCoins() throws Exception {
@@ -588,7 +588,7 @@ class KimeriaGameRoomSaveTest {
     }
 
     /**
-     * D304 moved the copse den's coins 37 and 39 and the fork den's coin 63 out of forest-3 (the maps keep 57 and 95, one coin a den). A save made on the old layout names the
+     * D305 moved the copse den's coins 37 and 39 and the fork den's coin 63 out of forest-3 (the maps keep 57 and 95, one coin a den). A save made on the old layout names the
      * moved ones as taken; the coins it holds are a number and stay, and the stale names match no object, so they secure nothing and break nothing.
      */
     @Test void aSaveThatHoldsTheMovedCoinsKeepsTheCountAndTheirNamesDoNoHarm() throws Exception {
@@ -608,7 +608,7 @@ class KimeriaGameRoomSaveTest {
 
     /**
      * The same save one level on, as the run remembers an earlier level ({@code level:room/id}): at the healer of forest-4 the way back reads the stale names of forest-3
-     * as nothing, and what really lies untaken there (the fork's coin, the copse's 57 being taken) decides where it lands (#959, D304).
+     * as nothing, and what really lies untaken there (the fork's coin, the copse's 57 being taken) decides where it lands (#959, D305).
      */
     @Test void theWayBackReadsTheMovedCoinsOfAnOldSaveAsNothingAndStaysSane() throws Exception {
         Set<String> earlier = Set.of("forest-3:" + RoomSave.RECORDED, "forest-3:" + COPSE_DEN + "/37", "forest-3:" + COPSE_DEN + "/57");
@@ -789,7 +789,7 @@ class KimeriaGameRoomSaveTest {
         assertTrue(level().beginPreBossHealerMeeting());
     }
 
-    /** Every coin of forest-1 (three) and forest-2 (three), the main ways and the caves, then forest-3's two: eight, the price six, so two stay (D230, D304). */
+    /** Every coin of forest-1 (three) and forest-2 (three), the main ways and the caves, then forest-3's two: eight, the price six, so two stay (D230, D305). */
     @Test void coinsOfTheWholeForestPayAndTheSurplusStays() throws Exception {
         startAt(FOREST_1);
         set("gameStarted", true);
@@ -827,7 +827,7 @@ class KimeriaGameRoomSaveTest {
         for (int index : new int[]{FOREST_1, FOREST_2, FOREST_3, FOREST_4}) {
             startAt(index);
             total += level().forestCoinTotal();
-            if (index == FOREST_1 || index == FOREST_2) assertEquals(3, level().forestCoinTotal(), "one coin a main way and two caves (D304)");
+            if (index == FOREST_1 || index == FOREST_2) assertEquals(3, level().forestCoinTotal(), "one coin a main way and two caves (D305)");
             if (index == FOREST_3) assertEquals(LEVEL_COINS, level().forestCoinTotal());
             if (index == FOREST_4) {
                 assertEquals(PRICE, level().coinPrice());

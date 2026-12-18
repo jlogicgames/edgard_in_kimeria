@@ -619,7 +619,7 @@ class FallingTrapsTest {
         assertEquals(25, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: eight stones on the route (three, two in scree, one in weir and two in verge, #952) and seventeen in its three side rooms (six in the burrow cave, six in the verge den, five in the weir den, #960, #1008, #1104)");
         String three = LevelMaps.text("forest-3");
         assertFalse(three.contains("FallingBranch"), "forest-3 has no branch");
-        assertEquals(76, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: six stones on the route (four from #954) and seventy in its five side rooms: thirty in the copse den, twenty in the fork den (ten since #1000, D304), eight each in the tumble and thicket caves, four in the ruts cave (#1104)");
+        assertEquals(76, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: six stones on the route (four from #954) and seventy in its five side rooms: thirty in the copse den, twenty in the fork den (ten since #1000, D305), eight each in the tumble and thicket caves, four in the ruts cave (#1104)");
         String text = LevelMaps.text("forest-0");
         assertEquals(1, text.split("type=\"FallingBranch\"", -1).length - 1, "D48: one branch");
         assertEquals(1, text.split("type=\"FallingStone\"", -1).length - 1, "D48: one stone");

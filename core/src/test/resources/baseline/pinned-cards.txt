@@ -116,6 +116,8 @@ forest-2/forest-weir
   Beat time: 8.40 (`ForestWeirTest`)
   Jumps: 4 (`ForestWeirTest`)
   Jump chain: 2 beside redmob (`ForestWeirTest`)
+forest-2/forest-weir-den
+  Shape: cave
 forest-2/forest-canopy
   Shape: shelves
   Beats: redmob@192, false-honey-fungus@392, thorn-vine@570, touch-explosive@848, falling-stone@1008

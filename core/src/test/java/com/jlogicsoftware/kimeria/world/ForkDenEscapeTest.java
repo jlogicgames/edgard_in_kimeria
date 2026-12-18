@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The side room's escape (#856, D205, D173): {@code forest-fork-den} is left by one learned route of ordinary controls, never by a rolled chance, and the
  * hero who takes the coin pays for it. The den is two screens wide since #1000: its first screen as it was, its second the same crowd 640 px on, the one coin
- * (D304) on a ledge over the second screen's second platform. The numbers on the den's card come from here.
+ * (D305) on a ledge over the second screen's second platform. The numbers on the den's card come from here.
  * <p>The sweep is a scripted run of a route by an imprecise hero: he starts {@link #DELAYS} frames late at most (one second at the entrance) and the start of
  * every action he cannot time (the end of a first wait, each jump, each sword press) is moved by a whole number of frames in {@code -JITTER..JITTER}
  * (0.2 s, about a human's reaction), all drawn from {@link #SEED}. A run succeeds at the portal back (with the Mushroom in hand when it is the detour) and fails
@@ -41,7 +41,7 @@ class ForkDenEscapeTest {
     /**
      * The same route's share with shifts of 3 and of 6 frames, pinned in bands (the room of one screen: 0.28 to 0.39 and 0.09 to 0.16). They moved with the second screen (#1000):
      * the first screen alone no longer asks for the portal's rectangle at the end of the route, so a hero of small shifts gets through it and the second screen filters; measured 63.50 % and 30.88 %
-     * (D304). The share of the band, with shifts of 12 frames, is the aim and did not move.
+     * (D305). The share of the band, with shifts of 12 frames, is the aim and did not move.
      */
     private static final double THREE_LOW = 0.58, THREE_HIGH = 0.69, SIX_LOW = 0.27, SIX_HIGH = 0.35;
 

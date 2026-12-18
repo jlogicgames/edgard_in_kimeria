@@ -20,7 +20,7 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The coins of the two side rooms of forest-3 (#947, #960, #1008, D304): one on the second screen of {@code forest-copse-den}, one on the second screen of {@code forest-fork-den}, each off the way the
+ * The coins of the two side rooms of forest-3 (#947, #960, #1008, D305): one on the second screen of {@code forest-copse-den}, one on the second screen of {@code forest-fork-den}, each off the way the
  * learned escape takes. Every coin has a scripted hero here (ordinary controls, no charge, keys replayed frame by frame as in
  * {@link ForkDenRoute}) who takes it and leaves by the portal alive; how often he does from each of the 121 start moments 0-12 s, 0.1 s
  * apart, is pinned, and so is how much his hand may shake ({@link #everyCoinsWayForgivesAnImpreciseHand}): a coin is a hard detour, not a
@@ -119,7 +119,7 @@ class DenCoinsTest {
         return -1;
     }
 
-    /** One coin a cave (D304): each den holds exactly one, in its own place. */
+    /** One coin a cave (D305): each den holds exactly one, in its own place. */
     @Test void eachSideRoomHoldsOneCoinInItsOwnPlace() {
         assertEquals(List.of(57), coins(den(COPSE)).stream().map(DenCoinsTest::id).sorted().toList());
         assertEquals(List.of(95), coins(den(FORK)).stream().map(DenCoinsTest::id).sorted().toList());
@@ -290,7 +290,7 @@ class DenCoinsTest {
         }
     }
 
-    /** The coin lies on the second screen of the grown fork den (#1000, D304): out of view from the door, over the second screen's second platform. */
+    /** The coin lies on the second screen of the grown fork den (#1000, D305): out of view from the door, over the second screen's second platform. */
     @Test void theForkDensCoinLiesOnItsSecondScreen() {
         Vector2 view = h.game().logicalResolution();
         Level level = den(FORK);

@@ -151,7 +151,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | wolf | `Wolf` | jumps a wolf's low lunge, timed on its drawn line; strikes it in its recovery (as it comes only with the longer-warnings assist, where its jump back is blocked, or when it committed within 14 px, D169); goes up out of its reach and watches it bay; or shoots it (D115); it cannot be outrun without the longer-warnings assist. Every wolf also reads a jump, bites in the air and hops back from a swing at its wind-up, and a stomp kills it only while it recovers; bayed, it stands back from a perch and bites a hero coming down off it (D158, D165). A wolf on a route (a polyline) leaps steps and trenches: a **develop** of `wolf`, listed under Develops by `forest-ridge` (#525) | monster |
 | boss | `Boss`, `BossLift` | fights the stage boss; its platforms (`BossLift`, D174) are the boss's own, lifted out of reach and let down by its lift attack | monster |
 | fireball-refill | `FireballRefill` | picks up a ranged-attack charge | pickup |
-| coin | `Collectable:Coin` | collects coins, often off the required route; a cave holds one (D304) | pickup |
+| coin | `Collectable:Coin` | collects coins, often off the required route; a cave holds one (D305) | pickup |
 | ingredient | `Collectable:Bat`, `Collectable:Mushroom` | collects a healer ingredient | pickup |
 | lore-page | `Collectable:Page` | walks a short ledge chain to a rolled page that opens a spread of The tale so far | pickup |
 | branch-climb | `Geometry:branch` (skill) | climbs a tree by jumping up through one-way branches (`Collisions:Platform` with `skin=branch`, D80) | skill |
