@@ -32,7 +32,7 @@
 | `Page` (id 11240) | x 1008, y 160-176 | page 5 |
 | `RoomExit` | x 1248-1264, y 256-304 | |
 | `Bat`, threatening (8) | vertical: x 340, 476, 862, 1000, 1040, 1136, 1170, 1215, y 218 to 288 | clear of every way that got out before; they take the hero who leaves those ways. |
-| `Bat`, only in the air (7) | vertical: x 162, y 134 to 158; x 216, y 172 to 182; x 246, y 142 to 178; x 426, y 154 to 172; x 456, y 124 to 128; across: y 168, x 470 to 546; y 172, x 642 to 694 | never where his head can be, from any floor, ledge or platform, with any jump |
+| `Bat`, only in the air (7) | vertical: x 178, y 138 to 150; x 598, y 160 to 182; x 624, y 160 to 176; across: y 172, x 150 to 214; y 142, x 240 to 260; y 154, x 646 to 666; y 162, x 732 to 748 | never where his head can be, from any floor, ledge or platform, with any jump |
 | `MosquitoSwarm`, threatening (8) | vertical: x 294, 318, 456, 820, 846, 984, 1014, 1185, y 236 to 271 | clear of every way that got out before; they take the hero who leaves those ways. the sword does not answer them (D151) |
-| `MosquitoSwarm`, only in the air (7) | vertical: x 294, y 166 to 170; x 296, y 132 to 144; x 322, y 136 to 164; x 448, y 150 to 160; x 1178, y 140 to 148; x 1188, y 166 to 174; across: y 50, x 978 to 1014 | never where his head can be, from any floor, ledge or platform, with any jump |
+| `MosquitoSwarm`, only in the air (7) | vertical: x 282, y 116 to 122; x 294, y 86 to 92; x 312, y 110 to 116; x 334, y 80 to 116; x 832, y 108 to 112; across: y 68, x 292 to 308; y 50, x 990 to 1018 | never where his head can be, from any floor, ledge or platform, with any jump |
 | `FallingStone` (plain, new: 8) | x 220, 254, 416, 612, 648, 760, 1150, 1230, zone y 272-304 | zone 32 px wide around the column; no two lips touch, at most three in a row |
