@@ -179,7 +179,17 @@ class ForestGateTest extends Forest2RouteHero {
 
     // -- the two blocks before the RedMob (#999): one running jump from the floor never takes both --
 
-    private static final float BLOCK_ONE_LEFT = 80, BLOCK_ONE_TOP = 272, BLOCK_TWO_LEFT = 208, BLOCK_TWO_TOP = 256;
+    private static final float BLOCK_ONE_LEFT = 80, BLOCK_ONE_TOP = 272, BLOCK_TWO_TOP = 256;
+
+    /** The left edge of the second block as the room's map has it (room x): the first solid with its top at y 256 right of the first block. */
+    private float blockTwoLeft() {
+        float left = Float.MAX_VALUE;
+        for (var block : gate().ground.collisionBlocks) {
+            float x = block.position.x - GATE;
+            if (block.position.y == BLOCK_TWO_TOP && x >= BLOCK_ONE_LEFT + 32 && x < left) left = x;
+        }
+        return left;
+    }
 
     /** Where the first landing is, in room coordinates: the body's right edge and feet (the feet at y 304 on the floor, 272 on the first block, 256 on the second). */
     private float[] landing(float takeOffRight, int holdFrames) {
@@ -207,16 +217,16 @@ class ForestGateTest extends Forest2RouteHero {
     /** A hero who holds right and jumps at the foot of the first block (every take-off from the start step to the block's face, the jump key tapped or held) lands on the floor
      *  between the blocks, never on the second and never flush against its face (on the old map, with the second block at x 160, every one stopped flush at x 160 with no run-up): the floor between the blocks is 96 px and the farthest a running jump lands is a right edge at x 183.2, so the two blocks are two jumps (#999). */
     @Test void aRunningJumpOverTheFirstBlockDoesNotLandOnTheSecond() {
-        float farthest = 0;
+        float farthest = 0, blockTwo = blockTwoLeft();
         for (int hold : new int[]{0, 8, 40}) {
             for (float takeOff = 0; takeOff <= BLOCK_ONE_LEFT; takeOff += 1) {
                 float[] at = landing(takeOff, hold);
                 assertNotEquals(BLOCK_TWO_TOP, at[1], 0.5f, "hold " + hold + ", take-off with the right edge at x " + takeOff + ": landed at x " + at[0] + " on the second block");
-                assertTrue(at[0] < BLOCK_TWO_LEFT + 8 || at[1] > BLOCK_TWO_TOP, "hold " + hold + ", take-off " + takeOff + ": landed at x " + at[0] + ", feet " + at[1]);
+                assertTrue(at[0] < blockTwo + 8 || at[1] > BLOCK_TWO_TOP, "hold " + hold + ", take-off " + takeOff + ": landed at x " + at[0] + ", feet " + at[1]);
                 farthest = Math.max(farthest, at[0]);
             }
         }
-        assertTrue(farthest < BLOCK_TWO_LEFT - 8, "the farthest a running jump from the floor lands is a body's right edge at x " + farthest + ", over 8 px short of the second block, with a run-up before it at x " + BLOCK_TWO_LEFT + " (measured 183.2)");
+        assertTrue(farthest < blockTwo - 8, "the farthest a running jump from the floor lands is a body's right edge at x " + farthest + ", over 8 px short of the second block, with a run-up before it at x " + blockTwo + " (measured 183.2)");
     }
 
     // -- forest-gate: the leg-hold (teeth x 9876-9900), then the stone that strikes ahead (x 10004) --
