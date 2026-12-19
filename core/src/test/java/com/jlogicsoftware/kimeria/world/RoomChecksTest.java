@@ -230,4 +230,35 @@ class RoomChecksTest {
         RuntimeException refused = assertThrows(RuntimeException.class, () -> load(map), check);
         assertTrue(String.valueOf(refused.getMessage()).contains(reason), check + ": " + refused);
     }
+
+    private static final String BURROW_CAVE = "tiles/forest/forest-burrow-cave.tmx";
+    private static final String STEP = "<object id=\"9713\" name=\"cave-ceiling\" x=\"480\" y=\"48\" width=\"240\" height=\"80\"/>";
+    private static final String STONE_OVER_B = "<object id=\"9742\" name=\"Falling Stone\" type=\"FallingStone\" x=\"520\" y=\"144\"";
+
+    /** The real forest-2 with the burrow cave's map replaced by {@code cave}, which is laid over the assets and never written to them. */
+    private Level forestTwoWithTheCave(String cave) throws IOException {
+        java.nio.file.Files.createDirectories(directory.resolve("tiles/forest"));
+        java.nio.file.Files.writeString(directory.resolve(BURROW_CAVE), cave);
+        Files real = Gdx.files;
+        Gdx.files = new OverlayFiles(real, directory);
+        try {
+            return new Level(harness.assets(), harness.game(), new Player(harness.assets(), harness.game(), 0, 0), "forest-2", Rectangle::new);
+        } finally {
+            Gdx.files = real;
+        }
+    }
+
+    /**
+     * A tall cave's stone must hang within 8 px of the picture's top for a hero in its zone (#981, D309, {@link FallingTrapLayout#lipInView}). The shipped cave with its step over
+     * ledge B back at y 96, as first drawn, and the stone hung from it, is refused at load for that and nothing else: the same cave unchanged loads.
+     */
+    @Test void aStoneOfTheTallCaveThatHangsOverThePicturesTopFailsTheLoad() throws IOException {
+        String shipped = Gdx.files.internal(BURROW_CAVE).readString("UTF-8");
+        assertTrue(shipped.contains(STEP) && shipped.contains(STONE_OVER_B), "the cave still has the step and the stone this case moves");
+        assertNotNull(forestTwoWithTheCave(shipped), "the shipped cave loads");
+        String first = shipped.replace(STEP, STEP.replace("height=\"80\"", "height=\"48\"")).replace(STONE_OVER_B, STONE_OVER_B.replace("y=\"144\"", "y=\"112\""));
+        RuntimeException refused = assertThrows(RuntimeException.class, () -> forestTwoWithTheCave(first));
+        assertTrue(String.valueOf(refused.getMessage()).contains("over the picture's top"), String.valueOf(refused));
+        assertTrue(String.valueOf(refused.getMessage()).contains("[9742]") || String.valueOf(refused.getMessage()).contains("9742"), String.valueOf(refused));
+    }
 }

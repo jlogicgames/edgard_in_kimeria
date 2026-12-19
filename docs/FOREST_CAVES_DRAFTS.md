@@ -266,3 +266,31 @@ The cards (`docs/rooms/<cave>.md`, with positions and the measured share) were w
 **`forest-fork-den` grown to 1280 px (D261, [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000)):** the first screen unchanged, the second the same crowd 640 px on, the kept coin on a ledge over the second screen's second platform (x 1048 @96, as P4 stands on the first), the aim about 10 % (7 to 13 %, D277). The copse den's first screen already lets 9.9 % through alone; the fork den's first screen let 9.75 % through, so its second screen had to cost no start. **As built (D305):** the second screen is the first screen's crowd 640 px on, minus the horizontal bat and the spider of the middle platform (an exact copy let 4 to 5 % of the imprecise heroes out, under the band); it does not have lower bats or moving beetles. Measured 10.27 to 10.98 % on four seeds.
 
 **Checks the builders ran (names only; results are in D305 and on the cards):** `DenCoinsTest`, `ForkDenEscapeTest`, `ForkDenRoute`, `DenFallingStonesTest`, `CaveFlyersTest`, `RoomCardsTest`, `CaveSideRoomTest`, `BlindRunnerTest`, `RoomRulesTest`, `LevelFindsTest`, `KimeriaGameRoomSaveTest`, `validateParallax`, `validateContrast`, `check_tiled_links.py`, `./gradlew :core:check`. A save that holds a moved coin keeps it (the builder reads how coins are saved first and pins it in `KimeriaGameRoomSaveTest`).
+
+## The first tall cave: `forest-burrow-cave` entered at its top ([#981](https://github.com/jlogicgames/edgard_in_kimeria/issues/981), draft of 2026-12-18)
+
+For the author's approval, then for the build. It carries the first box of #981; the new D-number comes with the build. Every number is a starting value that the build measures and the card then pins.
+
+**What the author decided on 2026-12-11:** no tall forest room; caves grow taller by level in the steps of their width (D261: 368 px in `forest-1`, one and a half screens in `forest-2`, two in `forest-3` and `forest-4`, each an upper limit); a cave may be entered at its bottom (as today) or at its top, on a ledge; its crowd grows with its height; its ceiling may step down, with falling stones hung from the low parts.
+
+**Which cave: `forest-burrow-cave` (`forest-2`, the snails' stair).** It already is a climb (six ledges, the page on the last), so height costs it the least, and its page is a treasure worth a longer way. Its host `forest-burrow` and its portal do not change (one portal for all, D260); only what lies behind the portal does. The other `forest-2` caves, `forest-weir-den` and `forest-verge-den`, are flat dens and stay as built. The caves of `forest-1`, `forest-3` and `forest-4` stay as built too: the height limit is an upper limit, and each later tall cave is a card of its own.
+
+**Size:** 960 x 544 px (34 rows). One and a half screens is 552 px; the 16 px grid takes it down to 544. The camera sees 360 px, so it travels 184 px up and down (a forest room: 8). Floor top y 480; ceiling 48 px thick at the top, as every cave (D209).
+
+**Where the hero enters: at the top.** The portal puts him on a ledge at the top left (`RoomStart` x 32, one-way ledge x 16-80 @ 144, 96 px under the ceiling), never in the air over a pit. The violet return portal (after 15 deaths in a row, D260) stands on the same ledge at x 16-24, as it stands beside the start today; no monster within 96 px of either.
+
+**The route: down the left, along the floor, up the right, drop to the exit.**
+
+1. *Down:* two more one-way ledges, x 128-192 @ 240 and x 240-304 @ 336, then the floor, 144 px lower. He may hop down them or fall past them; the way down is the way in, and the crowd of it is bats and swarms in the gaps, with falling stones hung from the ceiling over the ledges.
+2. *Along the floor:* the snails of today (two on the floor, now between x 520 and 700) and the rock step; this is the cave as it is built, its floor 176 px lower.
+3. *Up:* four ledges of 64 px, 64 px apart in height, x 352-416 @ 416, 508-572 @ 352, 664-728 @ 288, 820-884 @ 224, the third snail on the second of them.
+4. *The treasure:* page 3 on the last ledge (x 852, map y 224, top y 208), as today it is the top of the stair.
+5. *Out:* the exit portal stays on the floor against the right wall (x 928-944, y 432-480), 256 px below the page: he drops from the page ledge to it, and the camera follows him down. D26: nothing one-shot closes the way out.
+
+**The ceiling steps down** over the climb, from y 48 to y 96, x 480-720 (the ceiling is a 48 px block, the step a second block 48 px thick under it). Falling stones hang from the step (D194: the lip's top y 96, the stone drops from there) over the climb's second and third ledges. D167: every ledge under the step stands at least 48 px under it (the nearest, the third, at @ 288, 192 px), so no passage narrows.
+
+**The crowd grows with the height, but the first tall cave is milder than the flat one** (the author, 2026-12-18): the cave today has 7 bats, 7 swarms, 6 stones and 3 snails; the tall one gets about 8 bats, 8 swarms, 7 stones and 3 snails, in the way of the cave today (flyers over the jumps, snails to stop for), and its aim is **about 55 %** of imprecise tries out, against the flat cave's 50 % (D277: met within 2 points, 3 still accepted), measured by the cave's own test, the learned route about 15 to 20 s. A later tall cave may be harder.
+
+**What the code has to do** (the other boxes of #981; the card does not promise them, the build measures them): the camera already follows the hero vertically in every room (D154) and is clamped to the room, so a taller cave should need no new camera, but the build must show it in a test, and that the parallax and the one-screen assumptions of the forest rooms are untouched (a cave has no parallax layer, D209); `check_tiled_links.py` gets a height limit by level beside `side_room_width`; `tools/cave_rooms.py` covers the whole height with rock and the stepped ceiling; `RoomChecks` and the room save are checked for a height other than 368.
+
+**Approved by the author, 2026-12-18:** grow `forest-burrow-cave` itself; the page on top of the climb, with the drop to the exit; the crowd milder than the +50 % first drawn.

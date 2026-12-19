@@ -61,6 +61,19 @@ final class Flyer {
         };
     }
 
+    /**
+     * The flyer is {@code from..to} frames into its round, counted from the top of its range {@code lo..hi} going down at {@code perFrame} px
+     * a frame: how a scripted hero sees a flyer whose range he knows (#981). False while its way is still unknown.
+     */
+    BooleanSupplier phaseIn(float lo, float hi, float perFrame, float from, float to) {
+        return () -> {
+            look();
+            if (way == 0) return false;
+            float leg = (hi - lo) / perFrame, psi = way > 0 ? (y() - lo) / perFrame : leg + (hi - y()) / perFrame;
+            return psi >= from && psi <= to;
+        };
+    }
+
     /** Two looks in one frame see it at one place: its way is the last one seen. */
     private void look() {
         float now = flyer.position.y;

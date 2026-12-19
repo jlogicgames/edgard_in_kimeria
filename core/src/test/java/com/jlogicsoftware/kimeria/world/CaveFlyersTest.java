@@ -52,7 +52,7 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
             List.of(level -> ForestHiveCaveRoute.withTheCoin(level, 0, null)::drive)),
         new Cave("forest-1", "forest-1-tree", "forest-1-tree-cave", 1, 1, 2, Set.of(13003, 13019), level -> ForestTreeCaveRoute.out(level, 0, null)::drive,
             List.of(level -> ForestTreeCaveRoute.withTheCoin(level, 0, null)::drive)),
-        new Cave("forest-2", "forest-burrow", CAVE, 7, 7, 6, Set.of(9694, 9695, 9696, 9697, 9698, 9699, 9700, 9701), level -> ForestBurrowCaveRoute.out(level, 0, null)::drive,
+        new Cave("forest-2", "forest-burrow", CAVE, 8, 8, 7, Set.of(9720, 9721, 9722, 9723, 9724, 9725, 9726, 9727), level -> ForestBurrowCaveRoute.out(level, 0, null)::drive,
             List.of(level -> ForestBurrowCaveRoute.withThePage(level, 0, null)::drive)),
         new Cave("forest-2", "forest-verge", DEN, 8, 8, 6, Set.of(6799, 6800, 6801, 9694, 9695, 9696, 9697, 9698), level -> ForestVergeDenRoute.hero(level, 0, null)::drive,
             List.of(level -> ForestVergeDenRoute.withTheCoin(level, 0, null)::drive)),
@@ -147,7 +147,7 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
     private List<Rectangle> wayOf(Level level, Cave cave, Learned errand) {
         List<Rectangle> way = new ArrayList<>();
         List<Float> stood = new ArrayList<>();
-        float floorY = level.ground.bounds().y + 304;
+        float floorY = floorY(level);
         Driver hero = errand.way(level);
         for (int f = 0; f < LONGEST_ROUTE && !level.atRoomExit(); f++) {
             h.held.clear();
@@ -167,10 +167,16 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         return way;
     }
 
-    /** Over each px column of the floor (y 304) that he walks to from a place the way stands on it, the room his body and a full jump take up, up to the first solid. */
+    /** The top of the floor of a cave: 64 px over its bottom edge, whether it is one screen high (368) or tall (544). */
+    private static float floorY(Level level) {
+        Rectangle room = level.ground.bounds();
+        return room.y + room.height - 64;
+    }
+
+    /** Over each px column of the floor (64 px over the room's bottom, y 304 in a cave of one screen) that he walks to from a place the way stands on it, the room his body and a full jump take up, up to the first solid. */
     private static void floorBands(Level level, List<Float> stood, List<Rectangle> way) {
         Rectangle room = level.ground.bounds();
-        float floorY = room.y + 304;
+        float floorY = floorY(level);
         boolean[] his = new boolean[(int) room.width];
         for (float x : stood) {
             int at = (int) (x - room.x);
