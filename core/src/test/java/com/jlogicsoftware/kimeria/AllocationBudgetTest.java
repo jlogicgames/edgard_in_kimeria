@@ -697,6 +697,52 @@ class AllocationBudgetTest {
     }
 
     /**
+     * The first tall cave (#981, D309): {@code forest-burrow-cave}, 544 px high, with its crowd, through the real {@code Level.update} and {@code Level.render}
+     * while the camera sweeps its whole 184 px, and its back pass (the rock layers over the added rows) drawn at every camera. Nothing per frame changed with the height (the
+     * camera, the layers and the crowd were already allocation free), so this is a cheap scene under the usual ceilings: the layers under {@code PARALLAX_CEILING}, the
+     * room with its crowd under {@link #TALL_CAVE_CEILING} (the harness's own cost, about 430 B a frame, as the other room scenes), and no more than the flat {@code forest-weir-den}
+     * run through the same code, plus {@link #TALL_CAVE_MARGIN}.
+     */
+    @Test void theTallCaveAtEveryCamera() {
+        Level level = sideRoom("forest-2", "forest-burrow-cave");
+        harness.invulnerable = true;
+        Rectangle room = level.ground.bounds();
+        assertEquals(544, room.height, 0f);
+        Rectangle view = new Rectangle(room.x, 0, 640, 360);
+        com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.worldMap());
+        parallax.enter(level.roomMaps().get(level.currentRoomIndex()));
+        batch.record(1 << 16);
+        double layers = AllocationProbe.bytesPerFrame(i -> {
+            view.y = 184 * (1 + (float) Math.sin(i / 40.0)) / 2;
+            parallax.update(STEP);
+            parallax.renderBack(batch, view, 184, null, true);
+        });
+        assertTrue(batch.drawnCount() > 0, "the scenario must actually draw layers");
+        assertWithinBudget("tall cave layers at every camera", PARALLAX_CEILING, layers);
+        double crowd = wholeCave(level, 184), flat = wholeCave(sideRoom("forest-2", "forest-weir-den"), 0);
+        System.out.printf(java.util.Locale.ROOT, "ALLOCATION forest-burrow-cave: layers %.1f B/frame, the room with its crowd %.1f B/frame (the flat forest-weir-den, the same code: %.1f)%n", layers, crowd, flat);
+        assertWithinBudget("the tall cave with its crowd", TALL_CAVE_CEILING, crowd);
+        assertTrue(crowd <= flat + TALL_CAVE_MARGIN, "the tall cave costs " + crowd + " B/frame, the flat den " + flat + ": its height must add nothing");
+    }
+
+    /** What the tall cave's room costs a frame: {@code Level.update} and {@code Level.render} with its crowd, the hero invulnerable, the camera sweeping {@code span} px. The harness's own cost is about 430 B/frame (see {@link #FOREST_1_LEVER_CEILING}). */
+    private double wholeCave(Level level, float span) {
+        Rectangle room = level.ground.bounds();
+        Rectangle whole = new Rectangle(room.x, 0, 640, 360);
+        return AllocationProbe.bytesPerFrame(i -> {
+            if (i % 600 == 0) level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
+            whole.y = span * (1 + (float) Math.sin(i / 40.0)) / 2;
+            level.update(STEP);
+            level.render(batch, whole);
+        });
+    }
+
+    /** The tall cave with its crowd, the camera sweeping its 184 px: the harness's own cost (about 430 B/frame) and the crowd's drawing; measured against the flat cave with the same code, see {@link #theTallCaveAtEveryCamera}. */
+    static final double TALL_CAVE_CEILING = 620;
+    /** What the tall cave may cost over the flat den run through the same code: the two have different crowds, 531.0 against 539.0 measured. */
+    static final double TALL_CAVE_MARGIN = 40;
+
+    /**
      * The wind's own cost (#593, D163) in forest-0's wall room (crown, mid and grove spots, the room's real trap columns and protected
      * boxes): {@code Wind.update}, the layer bases, {@code CrownGlintFx.update}, the parallax back pass with the glints drawn between
      * its layers and the crown glints, every frame, while the camera sweeps the room, over more than two gusts and their calm. Measured

@@ -113,7 +113,7 @@ class CaveSideRoomTest {
             renderer.enter(outside);
             Set<TextureRegion> forest = drawn(renderer, new Rectangle(outside.room.bounds().x, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H), false);
             renderer.enter(cavern);
-            Rectangle view = new Rectangle(room.bounds().x, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
+            Rectangle view = new Rectangle(room.bounds().x, FallingTrapLayout.floorCameraTop(room.bounds(), VIEW_H), VIEW_W, VIEW_H);   // the camera at the cave's floor: a tall cave (#981) draws its mushrooms down there
             Set<TextureRegion> cave = drawn(renderer, view, true);
             for (String name : ROCK_LAYERS) {
                 assertTrue(draws(cave, layer(map, name)), room.id() + " draws " + name);

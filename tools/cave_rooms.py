@@ -28,7 +28,8 @@ STEP_OUT = 28              # a surface's reach, grown on each side
 FLIER_CLEAR = 24           # rock over a flier's route
 SLOPE = 1.1                # px of height the rock may regain per px away from what binds it
 DEEPEST = 104              # the back roof's lowest edge under the ceiling where nothing binds it (a buttress runs lower, to its `sides` depth)
-CEILING = 'cave-ceiling'   # the name of the solid block that lowers a cave's roof (the author, 2026-12-07)
+CEILING = 'cave-ceiling'   # the name of the solid block that lowers a cave's roof (the author, 2026-12-07); a second one may hang under the first, a step (#981)
+ONE_SCREEN_ROWS = 23       # the room tile rows of a cave one screen high (368 px); a taller one (#981) stretches what is typed for them (`extra_rows`)
 FLIERS = frozenset(('Bat', 'FlyingBeetle', 'MosquitoSwarm'))
 PLATFORM = 'Escalator'     # a running platform: a surface the hero jumps off anywhere along its travel
 PLATFORM_UNIT = 32         # px of travel per unit of its offNeg / offPos (Escalator.java; a flier's unit is TILE)
@@ -44,7 +45,7 @@ FACES = {'seam-a': (6, 1), 'seam-b': (5, 2), 'seam-c': (4, 1), 'fissure-a': (2, 
 STONES = tuple(f'rock-m{k}' for k in range(1, 9))
 CRACKS = ('fissure-a', 'crack-m1', 'fissure-b', 'crack-m2', 'seam-c', 'crack-m3')
 STREW_COLUMNS, STREW_ROWS = 4, 4       # one medium thing is tried in every block of this many cells
-STREW_TOP, STREW_BOTTOM = 6, 18        # room tile rows they stand in (under the roof, over the floor)
+STREW_TOP, STREW_BOTTOM = 6, 18        # room tile rows they stand in (under the roof, over the floor); a taller cave's go on by its extra rows (`extra_rows`)
 STREW_APART = (9, 5)                   # columns and rows within which the same medium piece never stands twice
 FAR = {'column': (3, 19), 'drop-long': (3, 9), 'drop-a': (2, 5), 'drop-b': (1, 4), 'spire-a': (2, 6), 'spire-b': (3, 4), 'spire-c': (1, 4)}
 GRAINS = 16                # the pieces of the rock's fine grain, `grain-00` on: one to every wall cell
@@ -52,7 +53,7 @@ GRAINS = 16                # the pieces of the rock's fine grain, `grain-00` on:
 VEINS = (('vein-a', 1), ('vein-b', 1), ('vein-c', 1), ('vein-d', 1), ('vein-e', 1), ('vein-f', 1), ('vein-g', 2), ('vein-h', 2), ('vein-i', 2))
 PEBBLES = tuple((f'pebble-{k}', 1) for k in 'abcdefgh')
 SCATTER_COLUMNS, SCATTER_ROWS = 2, 2   # one small thing is tried in every block of this many cells
-SCATTER_TOP, SCATTER_BOTTOM = 4, 17    # room tile rows the blocks cover (under the roof, over the dark of the floor)
+SCATTER_TOP, SCATTER_BOTTOM = 4, 17    # room tile rows the blocks cover (under the roof, over the dark of the floor); likewise
 SCATTER_APART = 4                      # tiles within which the same small piece never stands twice
 HORNS = {'horn-s': (1, 1), 'horn-m': (1, 2), 'horn-l': (2, 3)}   # tiles
 SMALLER = {'horn-l': 'horn-m', 'horn-m': 'horn-s', 'horn-s': None}
@@ -132,8 +133,13 @@ ROOMS = {
         'horns': ((3, 'horn-m'), (8, 'horn-l'), (14, 'horn-s'), (18, 'horn-l'), (24, 'horn-s'), (29, 'horn-m'), (33, 'horn-l'), (37, 'horn-s'), (43, 'horn-m'), (48, 'horn-l'), (53, 'horn-s'), (57, 'horn-m')),
         'mounds': (('mound-m', 5), ('mound-s', 8), ('mound-s', 26), ('mound-m', 31), ('mound-l', 35), ('mound-m', 44), ('mound-s', 49), ('mound-l', 53)),
         'sides': (150, 150),
-        'face': (('rock-l1', 29, 8), ('rock-l2', 29, 13), ('rock-m1', 12, 7), ('rock-m1', 41, 12), ('rock-m2', 7, 8), ('rock-m3', 20, 7), ('rock-m3', 6, 12), ('rock-m4', 54, 11), ('seam-a', 4, 6), ('seam-b', 39, 6), ('seam-c', 21, 13), ('crack-l', 46, 10), ('fissure-a', 2, 8), ('fissure-b', 37, 10), ('rock-l1', 20, 9), ('rock-l2', 9, 13), ('rock-m1', 46, 6), ('rock-m1', 1, 13), ('rock-m2', 55, 7), ('rock-m3', 17, 6), ('rock-m3', 50, 14), ('rock-m4', 16, 12), ('seam-a', 31, 6), ('seam-b', 23, 6), ('seam-c', 35, 14), ('crack-l', 50, 8), ('fissure-a', 26, 9)),
-        'far': (('column', 5, 0), ('drop-long', 41, 3), ('drop-b', 18, 3), ('drop-a', 28, 3), ('drop-long', 24, 3), ('column', 53, 0), ('drop-b', 40, 3), ('spire-b', 27, 15), ('spire-c', 18, 15), ('spire-a', 30, 13), ('spire-c', 9, 15), ('spire-b', 33, 15), ('spire-a', 23, 13)),
+        'face': (('rock-l1', 29, 8), ('rock-l2', 29, 13), ('rock-m1', 12, 7), ('rock-m1', 41, 12), ('rock-m2', 7, 8), ('rock-m3', 20, 7), ('rock-m3', 6, 12), ('rock-m4', 54, 11), ('seam-a', 4, 6), ('seam-b', 39, 6), ('seam-c', 21, 13), ('crack-l', 46, 10), ('fissure-a', 2, 8), ('fissure-b', 37, 10), ('rock-l1', 20, 9), ('rock-l2', 9, 13), ('rock-m1', 46, 6), ('rock-m1', 1, 13), ('rock-m2', 55, 7), ('rock-m3', 17, 6), ('rock-m3', 50, 14), ('rock-m4', 16, 12), ('seam-a', 31, 6), ('seam-b', 23, 6), ('seam-c', 35, 14), ('crack-l', 50, 8), ('fissure-a', 26, 9),
+                 # 544 px high since #981 (D309): the lower storeys of the wall typed again, the upper ones as they were
+                 ('rock-l1', 11, 20), ('rock-l2', 34, 24), ('rock-l2', 52, 19), ('rock-m1', 4, 21), ('rock-m2', 43, 22), ('rock-m3', 25, 20), ('rock-m4', 57, 24),
+                 ('seam-a', 8, 17), ('seam-b', 48, 17), ('seam-c', 39, 20), ('crack-l', 15, 23), ('crack-l', 28, 22), ('fissure-a', 22, 18), ('fissure-b', 55, 27),
+                 ('fissure-a', 46, 27), ('rock-m1', 31, 27), ('crack-m3', 2, 25), ('crack-m2', 10, 28)),
+        'far': (('column', 5, 0), ('drop-long', 41, 3), ('drop-b', 18, 3), ('drop-a', 28, 3), ('drop-long', 24, 3), ('column', 53, 0), ('drop-b', 40, 3), ('spire-b', 27, 26), ('spire-c', 18, 26), ('spire-a', 30, 24), ('spire-c', 9, 26), ('spire-b', 33, 26), ('spire-a', 23, 24),
+                ('drop-long', 47, 3), ('drop-a', 12, 3), ('spire-a', 49, 24), ('spire-b', 5, 26), ('spire-c', 55, 26)),
     },
     'forest-verge-den': {
         'roof': (3, 3, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3),
@@ -322,22 +328,51 @@ def look_of(text):
     return BURROW if dens else STONE
 
 
-def ceiling_blocks(text):
-    """[(column, columns, rows)] of every solid block named CEILING, in tiles. Each hangs from the top of its map."""
-    found = []
+def _ceiling_stack(text):
+    """[(top row, column, columns, underside row)] of every solid block named CEILING, in tiles. A block hangs from the top of the map, or from the underside of
+    other blocks that cover all its columns (a step of a tall cave's ceiling, #981)."""
+    blocks = []
     for obj in ET.fromstring(text).iter('object'):
         if obj.get('name') == CEILING:
             x, y, width, height = (int(float(obj.get(k))) for k in ('x', 'y', 'width', 'height'))
-            if y or x % TILE or width % TILE or height % TILE:
-                raise ValueError(f'{CEILING} at x {x}: it must hang from y 0 on the tile grid')
-            found.append((x // TILE, width // TILE, height // TILE))
+            if y % TILE or x % TILE or width % TILE or height % TILE:
+                raise ValueError(f'{CEILING} at x {x}: it must lie on the tile grid')
+            blocks.append((y // TILE, x // TILE, width // TILE, height // TILE))
+    bottoms, found = {}, []   # column -> the lowest underside laid so far
+    for top, column, width, height in sorted(blocks):
+        if top and any(bottoms.get(c, 0) != top for c in range(column, column + width)):
+            raise ValueError(f'{CEILING} at x {column * TILE}, y {top * TILE}: it must hang from y 0 or from the underside of other {CEILING} blocks')
+        bottoms.update({c: max(bottoms.get(c, 0), top + height) for c in range(column, column + width)})
+        found.append((top, column, width, top + height))
     return found
 
 
-def ceiling(text, room):
-    """How many px the solid ceiling of `room` comes down from its top, 0 without one."""
+def ceiling_blocks(text):
+    """[(column, columns, rows)] of every solid block named CEILING, in tiles: `rows` is how far its underside lies from the top of the map."""
+    return [(column, columns, rows) for _, column, columns, rows in _ceiling_stack(text)]
+
+
+def ceiling_profile(text, room):
+    """[depth] per room px column: how many px the solid ceiling of `room` comes down from its top there, 0 without one. A column under no block (a den's
+    open shaft) has the depth of the blocks that hang from the top; a step of a tall cave's ceiling (#981) makes it deeper under itself."""
     _, room_x, _, width, _ = room
-    return max((rows * TILE for column, _, rows in ceiling_blocks(text) if room_x <= column * TILE < room_x + width), default=0)
+    stack = _ceiling_stack(text)
+    base = max((rows * TILE for top, column, _, rows in stack if not top and room_x <= column * TILE < room_x + width), default=0)
+    profile = [base] * width
+    for _, column, columns, rows in stack:
+        for px in range(max(column * TILE - room_x, 0), min((column + columns) * TILE - room_x, width)):
+            profile[px] = max(profile[px], rows * TILE)
+    return profile
+
+
+def ceiling(text, room):
+    """How many px the solid ceiling of `room` comes down from its top at the lowest, 0 without one."""
+    return max(ceiling_profile(text, room), default=0)
+
+
+def extra_rows(room):
+    """The room tile rows of `room` over a cave of one screen: what was typed for one screen stretches over them (#981)."""
+    return max(room[4] // TILE - ONE_SCREEN_ROWS, 0)
 
 
 def platform_travel(x, y, width, props):
@@ -378,24 +413,34 @@ def reach(text, room):
                     bounds.append((x, x + w, y - back - FLIER_CLEAR))
                 else:
                     bounds.append((x - back, x + w + ahead, y - FLIER_CLEAR))
-    low_rock = ceiling(text, room)
-    return [max(low_rock, min(low + SLOPE * max(x0 - px, 0, px - x1) for x0, x1, low in bounds)) for px in range(width)]
+    low_rock = ceiling_profile(text, room)
+    return [max(low_rock[px], min(low + SLOPE * max(x0 - px, 0, px - x1) for x0, x1, low in bounds)) for px in range(width)]
+
+
+def _hung(hung_from, count):
+    """The depth in px of the solid ceiling of each of `count` columns: `hung_from` is one depth for all, or the profile per px (`ceiling_profile`)."""
+    if isinstance(hung_from, (list, tuple)):
+        return [hung_from[c * TILE] for c in range(count)]
+    return [hung_from] * count
 
 
 def _rock_cells(room, limits, hung_from=0, look=STONE):
     """(cells, horns): the (row, column) room tiles the roof and the buttresses fill, and [(piece, column, row)] of the horns.
-    `hung_from` is the depth in px of the solid ceiling: the back roof and the buttresses hang from its underside."""
+    `hung_from` is the depth in px of the solid ceiling, or its profile per px: the back roof and the buttresses hang from its underside."""
     name, _, _, width, _ = room
     spec, count = ROOMS[name], width // TILE
     cap = [min(limits[c * TILE:(c + 1) * TILE]) for c in range(count)]
-    low = hung_from // TILE
-    roof = [min(cap[c], hung_from + DEEPEST) for c in range(count)]
-    depth = [min(low + spec['roof'][c], max(int(roof[c] // TILE), 0)) for c in range(count)]
+    hung = _hung(hung_from, count)
+    low = [h // TILE for h in hung]
+    tall = extra_rows(room) > 0
+    roof = [min(cap[c], hung[c] + DEEPEST) for c in range(count)]
+    depth = [min(low[c] + spec['roof'][c], max(int(roof[c] // TILE), 0)) for c in range(count)]
     shaft = range(*spec.get('shaft', (0, 0)))   # a den's open shaft (#995): the columns the hero falls through hold no roof, horn or lintel
     cells = {(r, c) for c in range(count) for r in range(-ROWS_ABOVE, depth[c]) if c not in shaft}
     for left, ends in zip((True, False), spec['sides']):
-        for r in range(low, low + ends // TILE + 1):
-            middle = (r - low) * TILE + TILE / 2
+        wall = low[0 if left else count - 1]   # a buttress hangs from the ceiling at its wall
+        for r in range(wall, wall + ends // TILE + 1):
+            middle = (r - wall) * TILE + TILE / 2
             if middle >= ends:
                 break
             thick = round(SIDE_PX * (1 - middle / ends) ** SIDE_POWER / TILE)
@@ -403,7 +448,8 @@ def _rock_cells(room, limits, hung_from=0, look=STONE):
                 c = k if left else count - 1 - k   # column 0 and count-1 are the game's own rock walls
                 if (r + 1) * TILE <= cap[c]:
                     cells.add((r, c))
-        cells |= {(r, 0 if left else count - 1) for r in range(-ROWS_ABOVE, low + 1)}
+        edge = 0 if left else count - 1
+        cells |= {(r, edge) for r in range(-ROWS_ABOVE, wall + 1) if r < 0 or not tall or (r + 1) * TILE <= cap[edge]}   # a tall cave's wall head stops where the hero's reach (his start ledge, #981) leaves no room
     horns, taken = [], set()
     for col, piece in spec['horns']:
         while piece:
@@ -420,9 +466,12 @@ def _rock_cells(room, limits, hung_from=0, look=STONE):
 
 
 def _back_wall(layer, first_col, count, room_rows):
-    """The gradient: one band per room tile row, the same across the room, so no seam and no step runs along the wall."""
+    """The gradient: one band per room tile row, the same across the room, so no seam and no step runs along the wall. A taller cave (#981) spreads the same
+    bands over its height, so it is light at the top and near black at the floor as a cave of one screen is."""
+    spread = BANDS + max(room_rows - ONE_SCREEN_ROWS, 0)
     for r in range(-ROWS_ABOVE, room_rows):
-        piece = f'band-{max(r, 0):02d}' if r < BANDS else 'band-deep'
+        index = max(r, 0) * BANDS // spread
+        piece = f'band-{index:02d}' if index < BANDS else 'band-deep'
         for c in range(first_col - BLEED, first_col + count + BLEED):
             layer.stamp(piece, c, r + ROWS_ABOVE)
 
@@ -479,11 +528,12 @@ def lanes(text, room):
     return cells
 
 
-def strew(room, count, taken, variant, lane=frozenset(), look=STONE):
+def strew(room, count, taken, variant, lane=frozenset(), look=STONE, extra=0):
     """[(piece, column, row)] of the medium things of a room `count` columns wide, off the `taken` (row, column) cells: in every
-    block the first piece and place that fit, both starting where the cell hash says. No stone over a `lane` cell."""
-    seed, placed, used = len(room), [], set(taken)
-    for index, top in enumerate(range(STREW_TOP, STREW_BOTTOM, STREW_ROWS)):
+    block the first piece and place that fit, both starting where the cell hash says. No stone over a `lane` cell. A room `extra` rows taller than one screen
+    has them `extra` rows farther down."""
+    seed, placed, used, bottom = len(room), [], set(taken), STREW_BOTTOM + extra
+    for index, top in enumerate(range(STREW_TOP, bottom, STREW_ROWS)):
         for left in range(1 + index * STREW_COLUMNS // 2 % STREW_COLUMNS, count - 1, STREW_COLUMNS):
             pool = (look.stones, look.cracks)[(left // STREW_COLUMNS + index) % 2]
             start, shift = variant(top + seed, left, len(pool)), variant(left, top + seed, STREW_COLUMNS * STREW_ROWS)
@@ -495,29 +545,29 @@ def strew(room, count, taken, variant, lane=frozenset(), look=STONE):
                 cells = _cells(piece, col, row, look)
                 near = any(p == piece and abs(c - col) < STREW_APART[0] and abs(r - row) < STREW_APART[1] for p, c, r in placed)
                 pale = piece in look.stones and cells & lane
-                if col + wide <= count - 1 and row + high <= STREW_BOTTOM and not near and not pale and not cells & used:
+                if col + wide <= count - 1 and row + high <= bottom and not near and not pale and not cells & used:
                     placed.append((piece, col, row))
                     used |= cells
                     break
     return placed
 
 
-def _face(layer, first_col, room, count, variant, lane, look=STONE):
+def _face(layer, first_col, room, count, variant, lane, look=STONE, extra=0):
     """The wall's features: the large and medium ones where they are typed for the room, more medium ones strewn around them
     (`strew`), then a small crack or stone in every block between, picked and shifted by the cell hash, never the same piece
     twice within SCATTER_APART tiles."""
     typed_ones = ROOMS[room]['face']
     taken = set().union(*(_cells(*feature, look) for feature in typed_ones))
-    medium = strew(room, count, taken, variant, lane, look)
+    medium = strew(room, count, taken, variant, lane, look, extra)
     taken = taken.union(*(_cells(*feature, look) for feature in medium))
-    for piece, col, row in (*typed_ones, *medium, *scatter(room, count, taken, variant, look)):
+    for piece, col, row in (*typed_ones, *medium, *scatter(room, count, taken, variant, look, extra)):
         layer.stamp(piece, first_col + col, row + ROWS_ABOVE)
 
 
-def scatter(room, count, taken, variant, look=STONE):
-    """[(piece, column, row)] of the small things of a room `count` columns wide, off the `taken` (row, column) cells."""
+def scatter(room, count, taken, variant, look=STONE, extra=0):
+    """[(piece, column, row)] of the small things of a room `count` columns wide, off the `taken` (row, column) cells, `extra` rows farther down in a taller room."""
     seed, placed, used = len(room), [], set(taken)
-    for index, top in enumerate(range(SCATTER_TOP, SCATTER_BOTTOM, SCATTER_ROWS)):
+    for index, top in enumerate(range(SCATTER_TOP, SCATTER_BOTTOM + extra, SCATTER_ROWS)):
         for left in range(1 + index % SCATTER_COLUMNS, count - 1, SCATTER_COLUMNS):
             pool = (look.veins, look.pebbles)[(left // SCATTER_COLUMNS + index) % 2]
             start = variant(top + seed, left, len(pool))
@@ -549,7 +599,8 @@ def floors(text):
 
 
 def _rock(layer, first_col, room, limits, floor, variant, hung_from, look=STONE):
-    count, low = room[3] // TILE, hung_from // TILE
+    count = room[3] // TILE
+    depths = _hung(hung_from, count)
     cells, horns = _rock_cells(room, limits, hung_from, look)
     hung = {(row - 1, col + i) for piece, col, row in horns for i in range(look.horns[piece][0])}
     for r, c in sorted(cells):
@@ -563,7 +614,8 @@ def _rock(layer, first_col, room, limits, floor, variant, hung_from, look=STONE)
             piece = 'mass-left' if left else 'mass-right' if right else ('mass-a', 'mass-b')[variant(r, c, 2)]
         layer.stamp(piece, first_col + c, r + ROWS_ABOVE)
     for c in range(count):   # over a high ledge the roof thins to a lintel along the top edge, never to nothing
-        if (low, c) not in cells and c not in range(*ROOMS[room[0]].get('shaft', (0, 0))) and min(limits[c * TILE:(c + 1) * TILE]) >= hung_from + LINTEL_PX:
+        low = depths[c] // TILE
+        if (low, c) not in cells and c not in range(*ROOMS[room[0]].get('shaft', (0, 0))) and min(limits[c * TILE:(c + 1) * TILE]) >= depths[c] + LINTEL_PX:
             layer.stamp('lintel', first_col + c, low + ROWS_ABOVE)
     for piece, col, row in horns:
         layer.stamp(piece, first_col + col, row + ROWS_ABOVE)
@@ -590,6 +642,6 @@ def layers(text, new_layer, variant):
         _back_wall(wall, first_col, width // TILE, room_rows)
         _grain(grain, first_col, width // TILE, room_rows, variant, look.grains)
         _far(far, first_col, name)
-        _face(face, first_col, name, width // TILE, variant, lanes(text, room), look)
-        _rock(rock, first_col, room, reach(text, room), floor_row(text, room), variant, ceiling(text, room), look)
+        _face(face, first_col, name, width // TILE, variant, lanes(text, room), look, extra_rows(room))
+        _rock(rock, first_col, room, reach(text, room), floor_row(text, room), variant, ceiling_profile(text, room), look)
     return wall.rows, grain.rows, far.rows, face.rows, rock.rows

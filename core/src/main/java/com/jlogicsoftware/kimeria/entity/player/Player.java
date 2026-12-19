@@ -193,7 +193,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private static final float THREAD_SOUND_VOLUME = .7f;
     /** Longest real frame the death timer will count, so a stalled window cannot skip the slow motion. */
     private static final float MAX_REAL_STEP = 0.05f;
-    private static final float UP_FOLLOW = 200f;
+    /** The camera's top lies this far over the focus (px); the focus itself lags a rise by up to {@link #RISE_SLACK} (D154). */
+    public static final float UP_FOLLOW = 200f, RISE_SLACK = VerticalCameraFollow.RISE_SLACK;
     /** Ladder tuning: climb speed, how much of a jump a ladder leaves, and how long a release ignores the ladder. */
     private static final float LADDER_CLIMB_SPEED = 70f;
     private static final float LADDER_JUMP_SPEED_FACTOR = 0.7f;

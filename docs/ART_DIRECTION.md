@@ -706,6 +706,12 @@ bare dark of the rock under it, no mound or floor decor stands over it, and the 
 a jump from anywhere along it clears the rock (`tools/cave_rooms.py`, `platform_travel`). A bat killed over the pit can lie
 on the platform, so the contrast gate measures its body there too (`tools/check_contrast.py`, `platform_travel`). Built frame: [guard cave](references/soft-caves/built-guard-cave.png).
 
+**A tall cave ([#981](https://github.com/jlogicgames/edgard_in_kimeria/issues/981), D309, 2026-12-18).** `forest-burrow-cave` is 544 px high (34 rows) and entered at its top. Every rule above holds over the whole height:
+the walls' face features and the back wall's gradient (stretched over the added rows, `tools/cave_rooms.py`, `extra_rows`) reach the top ledge, the ceiling may be two stacked solid blocks
+(a step 80 px thick, y 48 to 128, `ceiling_profile`; the rock hangs from the step as from the ceiling), the floor lip and the floor decor lie on the floor at y 480 (`tools/floor_decor.py` skips the
+one-screen limits for a tall cave), and a cave of one screen is laid byte for byte as before. The contrast gate reads a tall cave's top row as seen (`seen_top`, as
+`FallingTrapLayout.seenTop`), since the camera follows the hero up and down. Rooms of the forest are untouched.
+
 **Status.** The author approved this card as written on 2026-12-06 (drawn thick walls with no collision change, the bare-stone floor
 lip, no light in the roof, the platforms as built), and both dens are built to it under #873. On 2026-12-07 the author replaced
 the first of these: the ceiling is now solid and 48 px thick (below). The same day, after the approval, the

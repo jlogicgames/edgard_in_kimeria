@@ -1185,6 +1185,32 @@ FAIRY_LEVEL = (2000, 368)                              # the width and height of
 FAIRY_ROOMS = ((0, 640), (656, 736), (1392, 608))      # (start, width) of rooms in it, two of them off the 64 px grid
 
 
+class SeenTopTest(unittest.TestCase):
+    """The highest row the hero can see (FallingTrapLayout.seenTop, #981): the room's top only in a tall cave, the floor camera's top everywhere else."""
+    TALL = 544            # room heights: the tall cave,
+    ONE_SCREEN = 368      # a cave of one screen,
+    SLACK_EDGE = 376      # the highest that is still one screen,
+    OVER_THE_SLACK = 377  # the lowest that is tall
+    FLOOR_CAMERA = {TALL: 184, ONE_SCREEN: 8, SLACK_EDGE: 16}   # the camera's top on the floor of each: its height less the view (360)
+    ANYWHERE = (10, 10)
+
+    @staticmethod
+    def map_of(kind, height, cave):
+        props = '<properties><property name="cave" value="true"/></properties>' if cave else ''
+        return ET.fromstring(f'<map><objectgroup name="Rooms"><object type="{kind}" x="0" y="0" width="960" height="{height}">{props}</object></objectgroup></map>')
+
+    def test_a_tall_cave_is_seen_from_its_top(self):
+        self.assertEqual(0, gate.seen_top(self.map_of('SideRoom', self.TALL, True), *self.ANYWHERE))
+        self.assertEqual(0, gate.seen_top(self.map_of('SideRoom', self.OVER_THE_SLACK, True), *self.ANYWHERE))
+        self.assertEqual(0, gate.lip_top(self.map_of('SideRoom', self.TALL, True), self.ANYWHERE[0], 0))
+
+    def test_a_cave_of_one_screen_and_a_room_that_is_not_a_cave_keep_the_floor_camera(self):
+        for height in (self.ONE_SCREEN, self.SLACK_EDGE):
+            self.assertEqual(self.FLOOR_CAMERA[height], gate.seen_top(self.map_of('SideRoom', height, True), *self.ANYWHERE), height)
+        self.assertEqual(self.FLOOR_CAMERA[self.TALL], gate.seen_top(self.map_of('Room', self.TALL, False), *self.ANYWHERE), 'only a cave is tall')
+        self.assertEqual(self.FLOOR_CAMERA[self.TALL], gate.lip_top(self.map_of('Room', self.TALL, False), self.ANYWHERE[0], 0))
+
+
 class FairyTest(unittest.TestCase):
     """#338 (D82): the fairy has no placement; her frames and glints are swept over every map."""
     def test_the_fairy_constants_are_read_from_the_java(self):

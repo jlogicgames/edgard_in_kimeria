@@ -379,6 +379,46 @@ class FallingTrapLinksTest(unittest.TestCase):
         tall = tall.replace('height="23"', 'height="33"').replace('y="272" width="48" height="48"', 'y="432" width="48" height="48"')
         self.assertTrue(any('above its lip' in e for e in check(tall)), check(tall))
 
+    def test_a_stone_in_a_tall_cave_hangs_within_eight_pixels_of_the_pictures_top_for_a_hero_in_its_zone(self):
+        """#981, D309: the burrow cave is 544 px high and its camera follows the hero, so seen_top is the room's top and the 8 px rule would pass any lip; the rule is
+        that the lip lies within 8 px of the picture's top for a hero on the floor of the zone, the rise slack included. Mutation of the shipped map: its ceiling step
+        over ledge B back at y 96 (the first build) puts the lip of stone 9742 38.96 px (the steady camera with the full rise slack; 30 px with the real camera) over the picture's top, and only that stone is refused; the stones over C stand."""
+        text = (ROOT / 'assets/tiles/forest/forest-burrow-cave.tmx').read_text(encoding='utf-8')
+        self.assertEqual([], [e for e in check(text, 'forest-burrow-cave.tmx') if 'picture' in e])
+        mutated = text.replace('<object id="9713" name="cave-ceiling" x="480" y="48" width="240" height="80"/>', '<object id="9713" name="cave-ceiling" x="480" y="48" width="240" height="48"/>')
+        for stone in ('9742', '9743', '9744'):
+            mutated = re.sub(rf'(<object id="{stone}" [^>]*y=")144"', r'\g<1>112"', mutated)
+        errors = [e for e in check(mutated, 'forest-burrow-cave.tmx') if 'picture' in e]
+        self.assertEqual(1, len(errors), errors)
+        self.assertIn('[9742]', errors[0])
+        self.assertIn("hangs 38.96 px over the picture's top", errors[0])
+
+    def test_the_lip_rule_reads_the_cameras_numbers_from_the_game(self):
+        room = (0.0, 0.0, 960.0, 544.0)
+        self.assertAlmostEqual(304 + 24 * 1.29 - 200, links.tall_camera_top(room, 360.0, 352.0), 2)
+        self.assertEqual(0.0, links.tall_camera_top(room, 360.0, 144.0))
+        self.assertEqual(184.0, links.tall_camera_top(room, 360.0, 480.0))
+        self.assertFalse(links.lip_in_view(room, True, 360.0, 96.0, (496.0, 320.0, 48.0, 32.0)))
+        self.assertTrue(links.lip_in_view(room, True, 360.0, 128.0, (496.0, 320.0, 48.0, 32.0)))
+        self.assertTrue(links.lip_in_view(room, False, 360.0, 0.0, (496.0, 320.0, 48.0, 32.0)), 'a room that is not a cave is never tall')
+
+    def test_the_camera_numbers_are_the_games(self):
+        """The tool reads the follow's slack, the camera's reach and the one-screen slack from the Java sources, so a change there moves the rule here; the numbers of the day are pinned."""
+        self.assertAlmostEqual(24 * 1.29, links.rise_slack(), 4)
+        self.assertEqual(16.0, links.ONE_SCREEN_SLACK)
+        self.assertEqual(200.0, links.java_constant(links.PLAYER_JAVA, 'UP_FOLLOW'))
+        with unittest.mock.patch.object(links, "VERTICAL_CAMERA_FOLLOW_JAVA", ROOT / 'tools' / 'test_check_tiled_links.py'):
+            with self.assertRaises(ValueError):
+                links.rise_slack()
+
+    def test_seen_top_is_the_rooms_top_only_in_a_tall_cave(self):
+        self.assertEqual(0.0, links.seen_top((0.0, 0.0, 960.0, 544.0), True, 360.0))
+        self.assertEqual(184.0, links.floor_camera_top((0.0, 0.0, 960.0, 544.0), 360.0))
+        self.assertEqual(184.0, links.seen_top((0.0, 0.0, 960.0, 544.0), False, 360.0), 'no other room is tall')
+        self.assertEqual(8.0, links.seen_top((0.0, 0.0, 960.0, 368.0), True, 360.0))
+        self.assertEqual(16.0, links.seen_top((0.0, 0.0, 960.0, 376.0), True, 360.0), '376 px is still one screen')
+        self.assertEqual(0.0, links.seen_top((0.0, 0.0, 960.0, 377.0), True, 360.0))
+
     def test_a_stone_still_carrying_lip_top_is_refused(self):
         lip = '<property name="lipTop" value="48"/>'
         self.assertIn('removed (#792)', check(fmap(falling('FallingStone', STONE_ZONE, lip, STONE_BOX)))[0])
@@ -2006,7 +2046,7 @@ class BrambleChaseLinksTest(unittest.TestCase):
         self.assertEqual([], check_fixture('chase-test'))
 
 
-def decoy_level(side_width=640, start='<object name="side" type="DecoyStart" x="400" y="208"><point/></object>',
+def decoy_level(side_width=640, side_height=368, start='<object name="side" type="DecoyStart" x="400" y="208"><point/></object>',
                 back='<object name="side" type="ReturnPortal" x="16" y="272" width="16" height="48"/>', long_extra='', long_spawn='', side_spawn='', more=()):
     """The maps of a long room with a decoy on a ledge, a room after it and the cave (D205), as core/src/test/resources/tiles/decoy-test has them."""
     def room(markers, spawn=''):
@@ -2018,7 +2058,7 @@ def decoy_level(side_width=640, start='<object name="side" type="DecoyStart" x="
                  '<object name="side" type="DecoyPortal" x="480" y="208" width="32" height="48"/>' + start + long_extra, long_spawn),
             room('<object name="after" type="Room" x="0" y="0" width="640" height="368"/>'
                  '<object name="after" type="RoomStart" x="32" y="272"><point/></object>'),
-            room(f'<object name="side" type="SideRoom" x="0" y="0" width="{side_width}" height="368"/>'
+            room(f'<object name="side" type="SideRoom" x="0" y="0" width="{side_width}" height="{side_height}"/>'
                  '<object name="side" type="RoomStart" x="64" y="272"><point/></object>'
                  '<object name="side" type="RoomExit" x="544" y="272" width="32" height="48"/>' + back, side_spawn), *(room(text) for text in more)]
 
@@ -2080,6 +2120,22 @@ class DecoyLinksTest(unittest.TestCase):
         self.assertFalse(any("px at most" in e for e in check_whole(decoy_level(side_width=700), 'forest-2')))
         for stem, width in (('forest-1', 640), ('forest-2', 960), ('forest-3', 1280), ('forest-4', 1280)):
             self.assertEqual(width, links.SIDE_ROOM_WIDTHS.get(stem, links.SIDE_ROOM_WIDTH))
+
+    def test_a_side_room_is_one_screen_high_unless_its_level_has_taller_caves(self):
+        def high(height, name='level-1'):
+            return [e for e in check_whole(decoy_level(side_height=height), name) if 'high at most' in e]
+        self.assertEqual([], high(368), 'one screen passes')
+        self.assertEqual([], high(320), 'a shorter cave passes: the height is an upper limit')
+        self.assertTrue(any('384 px high' in e and '368 px high at most' in e for e in high(384)), high(384))
+        self.assertTrue(high(544), 'a map of another name keeps one screen')
+        self.assertTrue(high(384, 'forest-1'))
+        self.assertEqual([], high(544, 'forest-2'), 'forest-2 allows one and a half screens')
+        self.assertTrue(any('560 px high' in e and '544 px high at most' in e for e in high(560, 'forest-2')), high(560, 'forest-2'))
+        for stem in ('forest-3', 'forest-4'):
+            self.assertEqual([], high(736, stem), stem + ' allows two screens')
+            self.assertTrue(any('752 px high' in e and '736 px high at most' in e for e in high(752, stem)), high(752, stem))
+        for stem, height in (('forest-1', 368), ('forest-2', 544), ('forest-3', 736), ('forest-4', 736), ('level-1', 368)):
+            self.assertEqual(height, links.SIDE_ROOM_HEIGHTS.get(stem, links.SIDE_ROOM_HEIGHT))
 
     def test_a_decoy_outside_every_long_room_fails(self):
         errors = check_whole([text.replace('x="480" y="208" width="32" height="48"', 'x="480" y="500" width="32" height="48"') for text in decoy_level()])
