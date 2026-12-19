@@ -51,7 +51,7 @@ or full-set reward in this MVP.
 
 The save remains a zero-based level index: 0 = `forest-0`, 1 = `forest-1`, 2 = `forest-2`, 3 = `forest-3`.
 A save of another form, or of none (the `level-order` key is missing or is not `Settings.LEVEL_ORDER`), is no save: it is
-dropped, Continue is hidden and the options stay (D286). No coins or artifacts are saved. First-level completion saves 1 once. Final-level completion
+dropped, Continue is hidden and the options stay (D286). Entering a room saves the run with its coins, ingredients and fireballs (D226); completing a level saves the next one. Final-level completion
 writes no index 0: while the ending runs, the previous save remains; finishing/skipping
 it clears that save. Closing the app during the ending therefore lets Continue continue
 at the boss. New Game still clears an existing run before its opening.
