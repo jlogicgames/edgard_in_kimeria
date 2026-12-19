@@ -3,55 +3,63 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
+import com.jlogicsoftware.kimeria.entity.enemy.Snail;
+import java.util.function.BooleanSupplier;
 
 /**
- * The learned way through {@code forest-burrow-cave}, the snails' stair (#960, #1103): hop the three ledges (take-offs at body-centre x 70, 188
- * and 320), each from a place where nothing reaches him and when the flyers over the next one let him, then either drop past the end of the
- * third ledge to the floor behind the first floor snail, hop over the second, the bat and the swarm there and the rock step, wait under the
- * last ledge for the swarm and leave, or go on over the fourth, fifth and sixth ledges for the page and drop to the exit from the last one.
- *
- * <p>Every threatening flyer's round is 232 frames (or half of it), so the cave keeps one beat and a wait is a look at one flyer, not at four.
+ * The learned way through {@code forest-burrow-cave}, the tall cave entered at its top (#981, D309).
  */
 final class ForestBurrowCaveRoute {
-    static final float[] AT = {70, 188, 320, 606, 774};
-    /** Timed actions of the escape: five take-offs and four waits. */
+    static final float[] AT = {62, 150, 270, 606, 800};
     static final int TIMED = 9;
-    /** Where he stands (body centre, room x) on the first, the second and the third ledge and behind the rock step: clear of every flyer. */
-    private static final float ON_FIRST = 122, ON_SECOND = 314, ON_THIRD = 460, BEHIND_THE_STEP = 826;
 
     private ForestBurrowCaveRoute() {}
 
-    /** Floor to the third ledge (the stair); the first hop starts from the entrance. */
-    private static CaveHero stair(Level level, int delay, int[] shifts) {
-        Flyer swarm = Flyer.of(level, MosquitoSwarm.class, 281), bat = Flyer.of(level, Bat.class, 346);
+    private static final float BAT = 50 / 60f, SWARM = 25 / 60f;
+
+    /** From the top ledge down the left side to the floor ledge A, each hop when the flyer over it has gone (the rounds are 154 frames). */
+    private static CaveHero descent(Level level, int delay, int[] shifts) {
+        Flyer swarm = Flyer.of(level, MosquitoSwarm.class, 216), bat = Flyer.of(level, Bat.class, 328);
         return new CaveHero(level, delay, shifts)
-            .walkTo(60).jump(AT[0], 115, 240)
-            .walkTo(ON_FIRST - 2).walkBackTo(ON_FIRST).waitFor(() -> swarm.rising() ? swarm.y() > 116 : swarm.y() >= 142).jump(AT[1], 265, 176)
-            .walkTo(ON_SECOND).waitFor(() -> bat.sinking() && bat.y() >= 132 && bat.y() <= 148).jump(AT[2], 413, 112)
-            .walkTo(ON_THIRD);
+            .jump(AT[0], 138, 240)
+            .walkBackTo(136).waitFor(swarm.phaseIn(182, 214, SWARM, 34, 36)).jump(AT[1], 250, 336)
+            .walkTo(272).waitFor(bat.phaseIn(230, 294, BAT, 20, 22)).jump(AT[2], 360, 416);
     }
 
-    /** Off the third ledge, down behind the floor snail, and to the exit. */
+    /** Off the ledge A, down on the first snail, along the floor over the bat, the swarm and the second snail, then the rock step and the last two. */
     static CaveHero out(Level level, int delay, int[] shifts) {
-        Flyer bat = Flyer.of(level, Bat.class, 604), swarm = Flyer.of(level, MosquitoSwarm.class, 850);
-        return stair(level, delay, shifts)
-            .waitFor(() -> bat.rising() && bat.y() <= 263 && bat.y() >= 240)
-            .walkTo(470).then((hh, held, pressed) -> {
-                if (hh.ground() && hh.stepFrames() > 3) return true;
+        Flyer drop = Flyer.of(level, Bat.class, 440), swarm = Flyer.of(level, MosquitoSwarm.class, 880);
+        return descent(level, delay, shifts)
+            .walkTo(400).waitFor(drop.phaseIn(324, 388, BAT, 77, 79))
+            .walkTo(432).then((hh, held, pressed) -> {
+                if (hh.ground() && hh.stepFrames() > 3 && hh.feet() > 470) return true;
                 held.add(Input.Keys.D);
                 return false;
             })
-            .jump(AT[3], 690).jumpAgainst(AT[4], 825)
-            .walkTo(BEHIND_THE_STEP).waitFor(() -> swarm.y() <= (swarm.rising() ? 262 : 250))
-            .walkTo(930);
+            .walkTo(AT[3]).jump(AT[3], 740)
+            .walkTo(810).waitFor(swarm.phaseIn(416, 448, SWARM, 60, 62)).jumpAgainst(AT[4], 873).walkTo(930);
     }
 
-    /** The stair, then the three far ledges (a sword blow for the snail on the fourth) and the page, down to the exit. */
+    /** The climb, the page and the drop: up over the four ledges (a sword blow for the snail on the second), the page on the last, off its end and out. */
     static CaveHero withThePage(Level level, int delay, int[] shifts) {
-        return stair(level, delay, shifts)
-            .walkTo(464).jump(464, 558, 176).walkTo(558).swing().stand(30)
-            .walkTo(606).jump(608, 719, 240)
-            .walkTo(766).jump(768, 842, 176).walkTo(930);
+        Flyer drop = Flyer.of(level, Bat.class, 440), swarm = Flyer.of(level, MosquitoSwarm.class, 880);
+        return descent(level, delay, shifts)
+            .waitFor(quiet(level, 514)).waitFor(drop.phaseIn(324, 388, BAT, 20, 22)).walkTo(404).jump(404, 495, 352).walkTo(494).swing().stand(30)
+            .walkTo(528).jump(534, 625, 288)
+            .walkTo(660).jump(660, 755, 224)
+            .walkTo(770).waitFor(swarm.phaseIn(416, 448, SWARM, 110, 112)).walkTo(930);
+    }
+
+    /**
+     * The snail on the ledge over the hero's head has no gob in the air and none coming: it is dead, calm, or reloading with most of the reload left. A hero who
+     * looks up at it (one who climbs under its line does) waits for that; the climb takes about a second and its notice and wind-up are longer.
+     */
+    private static BooleanSupplier quiet(Level level, float x) {
+        Snail snail = null;
+        for (var o : level.objects) if (o instanceof Snail s && Math.abs(s.position.x - level.ground.bounds().x - x) < 40 && Math.abs(s.position.y - level.ground.bounds().y - 336) < 40) snail = s;
+        Snail watched = java.util.Objects.requireNonNull(snail, "no snail over the climb at room x " + x);
+        return () -> watched.isDefeated() || !watched.gobActive() && (watched.state() == Snail.State.CRAWL || watched.state() == Snail.State.PAUSE
+            || watched.state() == Snail.State.RELOAD && watched.reloadLeft() >= 1.2f);
     }
 
     /** The floor walker: right all the way. */

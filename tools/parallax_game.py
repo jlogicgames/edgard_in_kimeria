@@ -318,13 +318,18 @@ def stone_floor(rows, columns, floors, drawn, burrow=frozenset()):
         kit = EARTH_KIT if c in burrow else STONE_KIT
         for r in range(floors[c], len(rows)):
             if rows[r][c] and rows[r][c] not in kit.lip:
-                rows[r][c] = pick(r, c, kit.stone, drawn) if r < pm.ROWS - 1 else kit.deep
+                rows[r][c] = pick(r, c, kit.stone, drawn) if r < len(rows) - pm.BLEED_ROWS - 1 else kit.deep
 
 
 def ceiling_cells(text):
-    """{(column, row): depth in rows} of every cell of the solid blocks named `cave_rooms.CEILING`: a cave's low rock."""
-    return {(c, r): rows for column, width, rows in cave_rooms.ceiling_blocks(text)
-            for c in range(column, column + width) for r in range(rows)}
+    """{(column, row): depth in rows} of every cell of the solid blocks named `cave_rooms.CEILING`: a cave's low rock. Under a step of a tall cave's
+    ceiling (#981) the depth is the step's: the column is drawn as one block down to its underside."""
+    cells = {}
+    for column, width, rows in cave_rooms.ceiling_blocks(text):
+        for c in range(column, column + width):
+            for r in range(rows):
+                cells[c, r] = max(cells.get((c, r), 0), rows)
+    return cells
 
 
 def lay_ceiling(rows, cells, drawn, burrow=frozenset()):
@@ -467,8 +472,8 @@ def build_room(text, floor=False, folder=TILES / 'forest'):
         if any(first[label(key)] < other < end for other in first.values()):
             raise ValueError(f'the tileset {label(key)} has outgrown its room between the first gids of the map')
     bled = play_layer(text, background_rows(text)[1], layer_rows(text, 'play-below')[1])
-    rows = bled[:pm.ROWS]
-    drawn = {'Background': rows, 'play-above': lay_overhangs(pm.play_above(rows), rows, hanging_roots(text)), 'play-below': bled[pm.ROWS:]}
+    rows = bled[:len(bled) - pm.BLEED_ROWS]   # the room's rows (23 for every room but a tall cave, #981) and the deep soil under them
+    drawn = {'Background': rows, 'play-above': lay_overhangs(pm.play_above(rows), rows, hanging_roots(text)), 'play-below': bled[len(rows):]}
     look = cave_rooms.look_of(text)
     if cave_rooms.caves(text):
         key = look.tileset

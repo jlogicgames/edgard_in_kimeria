@@ -144,7 +144,11 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertTrue(all(rock[cave_rooms.ROWS_ABOVE - 1][c] for c in range(first, last + 1) if c not in shaft), f'{name}: the roof over its whole width')
             self.assertTrue(all(rock[cave_rooms.ROWS_ABOVE][c] for c in range(first, last + 1) if c not in shaft), f'{name}: and on screen')
             under = cave_rooms.ROWS_ABOVE + CEILING_ROWS   # the reach rule leaves the fork den's right side one row of it
-            self.assertTrue(rock[under][first + 1] and rock[under][last - 1], f'{name}: both buttresses, under the ceiling')
+            limit = cave_rooms.reach(self.TEXT, (name, x, 0, width, 0))
+            for column, side in ((first + 1, 'left'), (last - 1, 'right')):
+                room = (column - first) * pm.TILE   # the tall burrow cave's start ledge stands 96 px under the ceiling: its reach takes the buttress (#981)
+                if min(limit[room:room + pm.TILE]) >= (CEILING_ROWS + 1) * pm.TILE:
+                    self.assertTrue(rock[under][column], f'{name}: the {side} buttress, under the ceiling')
 
     @on_every_map
     def test_the_ceiling_is_solid_over_the_whole_width_and_the_walls_butt_into_it(self):
@@ -165,15 +169,17 @@ class CaveRoomsTest(unittest.TestCase):
                 stands = min(float(o.get('y')) for o in blocks if float(o.get('x')) <= column < float(o.get('x')) + float(o.get('width')) and float(o.get('y')) >= top)   # what the wall stands on: the floor, or the ledge beside it
                 self.assertEqual((CEILING_ROWS * pm.TILE, stands), (top, bottom), f'{name}: from the ceiling to the floor or the ledge it stands on')
                 self.assertEqual(floors[first] * pm.TILE if column == first * pm.TILE and floors[first] * pm.TILE == stands else stands, stands)
-            lowest = CEILING_ROWS - 1
+            profile = cave_rooms.ceiling_profile(self.TEXT, (name, x, 0, width, 0))   # a step of a tall cave's ceiling (#981) comes down further in its columns
             for c in range(first, last + 1):
                 if shaft and first + shaft[0] <= c < first + shaft[1]:
                     self.assertFalse(any(rows[r][c] in self.KIT.ceiling or rows[r][c] in self.KIT.stone for r in range(CEILING_ROWS)), f'{name}: column {c} is the open shaft, the back wall only')
                     continue
-                self.assertTrue(all(rows[r][c] for r in range(CEILING_ROWS)), f'{name}: column {c} of the ceiling')
+                depth = profile[(c - first) * pm.TILE] // pm.TILE
+                self.assertGreaterEqual(depth, CEILING_ROWS, f'{name}: column {c}')
+                self.assertTrue(all(rows[r][c] for r in range(depth)), f'{name}: column {c} of the ceiling')
                 wall = c in (first, last)
-                self.assertIn(rows[lowest][c], self.KIT.stone if wall else self.KIT.ceiling, f'{name}: column {c}')
-                self.assertEqual(wall, bool(rows[CEILING_ROWS][c]), f'{name}: open under the ceiling but for the walls, column {c}')
+                self.assertIn(rows[depth - 1][c], self.KIT.stone if wall else self.KIT.ceiling, f'{name}: column {c}')
+                self.assertEqual(wall, bool(rows[depth][c]), f'{name}: open under the ceiling but for the walls, column {c}')
             self.assertEqual(self.KIT.head, (rows[CEILING_ROWS][first], rows[CEILING_ROWS][last]), f'{name}: each wall has its head')
 
     @on_every_map
@@ -201,12 +207,13 @@ class CaveRoomsTest(unittest.TestCase):
     @on_every_map
     def test_the_floor_of_a_cave_is_bare_stone_all_the_way_down(self):
         rows = game.background_rows(self.TEXT)[1] + self.grid('play-below')
+        room_rows = len(rows) - pm.BLEED_ROWS   # 23, or more in a tall cave (#981)
         floors = cave_rooms.floors(self.TEXT)
         stone = set(game.CAVE_LIP) | set(game.CAVE_STONE) | {game.CAVE_DEEP}
         for c, floor in floors.items():
             if c in self.PIT:
-                self.assertEqual(set(), {rows[r][c] for r in range(floor, pm.ROWS) if rows[r][c]}, f'column {c}: an open pit')
-                self.assertEqual({game.CAVE_DEEP}, {rows[r][c] for r in range(pm.ROWS, len(rows))}, f'column {c}: dark under the room')
+                self.assertEqual(set(), {rows[r][c] for r in range(floor, room_rows) if rows[r][c]}, f'column {c}: an open pit')
+                self.assertEqual({game.CAVE_DEEP}, {rows[r][c] for r in range(room_rows, len(rows))}, f'column {c}: dark under the room')
                 continue
             self.assertIn(rows[floor][c], set(game.CAVE_LIP) | set(game.CAVE_STONE), f'column {c}: the walk edge')
             self.assertEqual(set(), {rows[r][c] for r in range(floor, len(rows))} - stone, f'column {c}')
@@ -244,7 +251,7 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertEqual([], [(piece, row) for piece, _, row in cave_rooms.ROOMS[name]['far']
                                   if row > CEILING_ROWS and piece.startswith(self.HANGING)], f'{name}: what hangs starts behind the ceiling')
             lane = cave_rooms.lanes(self.TEXT, cave)
-            strewn = cave_rooms.strew(name, width // pm.TILE, set(cells), game.variant, lane, look)
+            strewn = cave_rooms.strew(name, width // pm.TILE, set(cells), game.variant, lane, look, cave_rooms.extra_rows(cave))
             more = [cell for feature in strewn for cell in cave_rooms._cells(*feature, look)]
             self.assertEqual(len(set(cells + more)), len(cells + more), f'{name}: no medium thing lies on another')
             self.assertEqual([], [f for f in strewn if f[0] in look.stones and cave_rooms._cells(*f, look) & lane], f'{name}: no stone behind a flier')
@@ -253,7 +260,7 @@ class CaveRoomsTest(unittest.TestCase):
             splits = sum(self.SPLIT(piece) for piece, _, _ in medium)
             self.assertGreaterEqual(stones, self.MEDIUM[0], f'{name}: the medium stones')
             self.assertGreaterEqual(splits, self.MEDIUM[1], f'{name}: and the medium cracks')
-            small = cave_rooms.scatter(name, width // pm.TILE, set(cells + more), game.variant, look)
+            small = cave_rooms.scatter(name, width // pm.TILE, set(cells + more), game.variant, look, cave_rooms.extra_rows(cave))
             tiny_cracks, tiny_stones = (sum(piece in kind for piece, _, _ in small) for kind in (veins, pebbles))
             self.assertGreaterEqual(tiny_cracks, 1.5 * splits, f'{name}: more small cracks than medium ({tiny_cracks} against {splits})')
             self.assertGreaterEqual(tiny_stones, 1.5 * stones, f'{name}: more small stones than medium ({tiny_stones} against {stones})')
@@ -467,6 +474,35 @@ class BurrowRoomsTest(CaveRoomsTest):
         self.assertNotEqual(a['roof'], b['roof'])
 
 
+class TallCaveTest(unittest.TestCase):
+    """The first tall cave (#981, D309): `forest-burrow-cave` is 544 px high and the only cave that is; every other cave is laid as before."""
+
+    def caves_of(self, level):
+        return {cave[0]: cave for path in tmx.level_maps(level) for cave in cave_rooms.caves(path.read_text(encoding='utf-8'))}
+
+    def test_only_the_burrow_cave_is_tall(self):
+        tall = {name for level in ('forest-1', 'forest-2', 'forest-3', 'forest-4') for name, cave in self.caves_of(level).items() if cave_rooms.extra_rows(cave)}
+        self.assertEqual({'forest-burrow-cave'}, tall)
+
+    def test_the_burrow_cave_is_one_and_a_half_screens_high_on_the_grid(self):
+        cave = self.caves_of('forest-2')['forest-burrow-cave']
+        self.assertEqual(544, cave[4])
+        self.assertEqual(11, cave_rooms.extra_rows(cave), 'rows over the 23 of one screen')
+
+    def test_its_ceiling_steps_down_over_the_climb_and_nowhere_else(self):
+        path = next(p for p in tmx.level_maps('forest-2') if p.name == 'forest-burrow-cave.tmx')
+        text = path.read_text(encoding='utf-8')
+        cave = cave_rooms.caves(text)[0]
+        profile = cave_rooms.ceiling_profile(text, cave)
+        self.assertEqual({48, 128}, set(profile))
+        self.assertEqual([480, 720], [profile.index(128), len(profile) - profile[::-1].index(128)], 'the step lies over x 480-720')
+
+    def test_a_cave_of_one_screen_has_no_extra_rows(self):
+        for level in ('forest-1', 'forest-3', 'forest-4'):
+            for name, cave in self.caves_of(level).items():
+                self.assertEqual(0, cave_rooms.extra_rows(cave), name)
+
+
 class OpenPitsTest(unittest.TestCase):
     """Every pit of every cave (D297): the columns with no solid from the floor down, read off the collisions and not typed."""
 
@@ -481,11 +517,11 @@ class OpenPitsTest(unittest.TestCase):
             play, rock, decor = (layer_of(text, name) for name in ('Background', 'cave-rock', 'floor-decor'))
             floor = min(r for r, c in solid if r > CEILING_ROWS and c == 1)
             for c in range(len(play[0])):
-                if any((r, c) in solid for r in range(floor, pm.ROWS)):
+                if any((r, c) in solid for r in range(floor, len(play))):
                     continue
                 pits[path.stem] = pits.get(path.stem, 0) + 1
                 with self.subTest(room=path.stem, column=c):
-                    self.assertEqual([], [r for r in range(floor, pm.ROWS) if play[r][c]], 'ground drawn in the pit')
+                    self.assertEqual([], [r for r in range(floor, len(play)) if play[r][c]], 'ground drawn in the pit')
                     self.assertEqual([], [r for r, row in enumerate(rock) if row[c] and row[c] - first in mounds], 'a mound over the pit')
                     self.assertEqual([], [r for r, row in enumerate(decor) if row[c]], 'floor decor over the pit')
         self.assertEqual(23, pits.get('forest-roots-cave'), 'its three pits, 8 and 8 and 7 whole columns')

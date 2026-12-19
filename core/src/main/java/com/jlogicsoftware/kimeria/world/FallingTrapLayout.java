@@ -5,6 +5,7 @@ import com.jlogicsoftware.kimeria.LoadMargin;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
 import com.jlogicsoftware.kimeria.entity.objects.RhythmProps;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
@@ -36,6 +37,40 @@ final class FallingTrapLayout {
      */
     static float floorCameraTop(Rectangle room, float viewHeight) {
         return room.height <= viewHeight ? room.y + (room.height - viewHeight) / 2f : room.y + room.height - viewHeight;
+    }
+
+    /** A room this much taller than the view or less has one floor camera: every forest room is 8 px taller (D154). */
+    static final float ONE_SCREEN_SLACK = 16f;
+
+    /**
+     * The highest row of {@code room} the hero can see. In a room of one screen it is the floor camera's top: the rows over it are never shown while he
+     * stands on the floor, and what a monster or a stone does up there is out of the picture. In a tall cave (D309, #981: a cave more than
+     * {@link #ONE_SCREEN_SLACK} taller than the view) the camera follows him up and down, so every row can be on screen and the highest is the room's top.
+     * A room that is not a cave is never tall: the forest has no room taller than one screen.
+     */
+    static float seenTop(Rectangle room, boolean cave, float viewHeight) {
+        return tall(room, cave, viewHeight) ? room.y : floorCameraTop(room, viewHeight);
+    }
+
+    /** A tall cave (D309, #981): a cave more than {@link #ONE_SCREEN_SLACK} taller than the view. */
+    static boolean tall(Rectangle room, boolean cave, float viewHeight) { return cave && room.height > viewHeight + ONE_SCREEN_SLACK; }
+
+    /**
+     * In a tall cave a stone's lip lies within {@link #MAX_START_ABOVE_LIP} px of the picture's top for a hero whose feet stand on the floor of its zone (the bottom of the
+     * zone), the rise slack included: a stone is seen at rest before it warns (D71, D194). Any other room has one floor camera and {@code lipTop} was already lowered to it.
+     */
+    static boolean lipInView(Rectangle room, boolean cave, float viewHeight, float lipTop, Rectangle zone) {
+        return !tall(room, cave, viewHeight) || lipTop >= tallCameraTop(room, viewHeight, zone.y + zone.height) - MAX_START_ABOVE_LIP;
+    }
+
+    /**
+     * The camera's top for a hero whose feet stand at {@code feetY} in a tall cave, by the load rule: the steady target, with the full rise slack of the follow added (the
+     * focus lags a rise by up to {@link Player#RISE_SLACK}, so a hero who has just climbed is framed that much lower). It is the steady camera, not the real one, which eases
+     * toward it; what the real camera does on the learned routes is measured by {@code TallCaveCameraTest}, which fails a stone that hangs more than 8 px over the picture.
+     */
+    static float tallCameraTop(Rectangle room, float viewHeight, float feetY) {
+        float heroY = feetY - FallingTrap.HERO_BODY_OFFSET_Y - FallingTrap.HERO_BODY_HEIGHT;
+        return Math.max(room.y, Math.min(room.y + room.height - viewHeight, heroY + Player.RISE_SLACK - Player.UP_FOLLOW));
     }
 
     private FallingTrapLayout() { }
@@ -151,9 +186,12 @@ final class FallingTrapLayout {
             // off-screen band, the lip then drawn at the camera's top edge), from a solid block or from a drawn tile row over it.
             if (body.y != room.y && !underCollision(body.y, body, map) && !underTiles(body.y, body, map.map))
                 throw bad(o, "a stone must start at the room top, directly under a solid block or under a drawn tile row, or it pops into view in mid-air");
-            lipTop = Math.max(body.y, floorCameraTop(room, viewHeight));
+            lipTop = Math.max(body.y, seenTop(room, map.room.cave(), viewHeight));
             if (lipTop - body.y > MAX_START_ABOVE_LIP)
                 throw bad(o, "starts " + (lipTop - body.y) + " px above its lip (y " + lipTop + "): the stone would fall out of view, not from its lip; start it at the lip");
+            if (!lipInView(room, map.room.cave(), viewHeight, lipTop, zone))
+                throw bad(o, "its lip (y " + lipTop + ") hangs " + (tallCameraTop(room, viewHeight, zone.y + zone.height) - lipTop)
+                    + " px over the picture's top for a hero who stands in its zone (more than " + MAX_START_ABOVE_LIP + " px): lower the rock it hangs from");
             if (lipTop + skin.lipReach(ahead) > landing)
                 throw bad(o, "the lip (y " + lipTop + ", " + skin.lipReach(ahead) + " px) reaches below the floor it lands on (y " + landing + ")");
         }

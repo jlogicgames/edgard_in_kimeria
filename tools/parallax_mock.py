@@ -360,14 +360,14 @@ def play_bleed(rows, deep_first, below=None):
     ground's bottom row on the room's last row becomes its buried variant (no nubs, graded into deep-1), since the
     soil goes on under it. A tile of `below`, the deep rows drawn now, stays where it is one of its cell's variants."""
     rows = [list(r) for r in rows]
-    width = len(rows[0])
-    for c, gid in enumerate(rows[ROWS - 1]):
+    width, last = len(rows[0]), len(rows) - 1   # the room's last row: 22 for every room but a tall cave's (#981)
+    for c, gid in enumerate(rows[last]):
         if (gid & GID_MASK) - 1 in BURIED:   # the play tileset's firstgid is 1 in both mocks
-            rows[ROWS - 1][c] = deep_first + BURIED[(gid & GID_MASK) - 1]
+            rows[last][c] = deep_first + BURIED[(gid & GID_MASK) - 1]
     for k in range(BLEED_ROWS):
         row = []
         for c in range(width):
-            solid = rows[ROWS - 1][c] != 0
+            solid = rows[last][c] != 0
             kind = 'deep-3' if not solid or k >= len(GRADED) else GRADED[k]
             variants = DEEP[kind]
             kept = below and below[k][c] - deep_first in variants

@@ -1572,9 +1572,19 @@ def floor_camera_top(root, x, y):
     return ry + (rh - VIEW_HEIGHT) / 2 if rh <= VIEW_HEIGHT else ry + rh - VIEW_HEIGHT
 
 
+ONE_SCREEN_SLACK = 16  # FallingTrapLayout.ONE_SCREEN_SLACK: a room this much taller than the view or less keeps one floor camera
+
+
+def seen_top(root, x, y):
+    """FallingTrapLayout.seenTop for the room holding (x, y): the highest row the hero can see. In a room of one screen it is the floor camera's top; in a
+    taller cave (a tall cave, #981, D309) the camera follows him and every row can be seen, so it is the room's top; no room that is not a cave is tall."""
+    _, ry, _, rh = room_of(root, x, y)
+    return ry if tmx.is_cave(root) and rh > VIEW_HEIGHT + ONE_SCREEN_SLACK else floor_camera_top(root, x, y)
+
+
 def lip_top(root, x, y):
-    """Where FallingTrapLayout puts a stone's lip (#792): the stone's own y, lowered to the camera's top edge when it starts above it."""
-    return max(y, floor_camera_top(root, x, y))
+    """Where FallingTrapLayout puts a stone's lip (#792): the stone's own y, lowered to the highest row the hero can see when it starts above it."""
+    return max(y, seen_top(root, x, y))
 
 
 def terrain_colours():

@@ -284,8 +284,6 @@ class RoomRulesTest {
         try {
             for (String levelName : KimeriaGame.levelNames()) {
                 LevelPlan plan = LevelPlan.load(assets, levelName);
-                float bottom = 0;
-                for (TiledObject o : LevelMaps.objects(plan, "Collisions")) bottom = Math.max(bottom, o.y + o.height);
                 for (RoomMap roomMap : plan.rooms) {
                     RoomLayout.Room room = roomMap.room;
                     String name = roomMap.map.layer("Rooms").isEmpty() ? levelName : room.id();
@@ -298,6 +296,8 @@ class RoomRulesTest {
                             inside.add(o);
                             if ("Platform".equals(o.type) && room.bounds().contains(o.x + 1, o.y + 1)) oneWay++;
                         }
+                    float bottom = 0;   // the room's own bottom: a tall cave of the level (#981) is not the floor of its host
+                    for (TiledObject o : inside) bottom = Math.max(bottom, o.y + o.height);
                     String fault = mapFault(shape(card), ground(inside, room.bounds(), bottom), oneWay);
                     if (fault != null) problems.add(name + ": " + fault + ", D272");
                 }

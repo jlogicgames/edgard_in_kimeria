@@ -286,6 +286,7 @@ into it, a bare-stone floor, hand-typed rock (`art/parallax/forest/cave.grid`, p
 forest layer, no foreground (D108, D153), no tree or crown (D162), no wind glints (D163), and its floor decor keeps 8 px, not 16,
 from what is read, nothing from walls, the start or spawn spots (D177). D71, D76 and D167 hold. Card: `docs/ART_DIRECTION.md`,
 "Cave side rooms".
+A cave may be taller than one screen by its level (D309: 368 px, 544 in `forest-2`, 736 in `forest-3` and `forest-4`, upper limits) and is then entered on a ledge at its top; a stone's lip there lies within 8 px of the camera's top for a hero in its zone (`FallingTrapLayout.lipInView`).
 The two wolf dens are burrows, not stone caves (D306): a shaft through the ceiling over the landing ledge, packed earth and `art/parallax/forest/den.grid`, their own earthen lip (see "Wolf dens").
 
 ## Wolf dens (D306)
