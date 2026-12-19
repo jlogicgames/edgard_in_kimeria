@@ -244,11 +244,11 @@ class RoomReplayTest {
     private static final float[] ENTRY_JUMPS = {ENTRY_ROOM_X + 80, ENTRY_ROOM_X + 225, ENTRY_ROOM_X + 540, ENTRY_ROOM_X + 645}, WALLS_JUMPS = {}, ROOST_JUMPS = {ROOST_ROOM_X + 74};
     /** The gate room's take-offs: the two blocks before the RedMob, the two roots and the two tufts of #1105 (D303, body right edge 26 px short of the
      *  first of each pair), the block after the jaws and the terrace at the portal; its two low swarms are answered by {@link LowSwarmAnswer}. */
-    private static final float[] GATE_JUMPS = {GATE_ROOM_X + 44, GATE_ROOM_X + 119, GATE_ROOM_X + 912 - 26 - HeroBody.RIGHT, GATE_ROOM_X + 1040 - 26 - HeroBody.RIGHT, GATE_ROOM_X + 1191, GATE_ROOM_X + 1430};
+    private static final float[] GATE_JUMPS = {GATE_ROOM_X + 44, GATE_ROOM_X + 167, GATE_ROOM_X + 912 - 26 - HeroBody.RIGHT, GATE_ROOM_X + 1040 - 26 - HeroBody.RIGHT, GATE_ROOM_X + 1191, GATE_ROOM_X + 1430};
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
-    private static final float GATE_LEGHOLD_ARRIVAL_S = 9.55f;
+    private static final float GATE_LEGHOLD_ARRIVAL_S = 9.50f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 8.58f, ESCALATORS_S = 8.67f, MOB_S = 8.45f, ENTRY_S = 5.50f, WALLS_S = 6.90f, FISSURE_S = 7.15f, GLADE_S = 13.57f, ROOST_S = 5.45f, HOLLOW_S = 16.70f, RIDGE_S = 16.65f, COPSE_S = 17.25f, GATE_S = 13.25f, CANOPY_S = 11.53f, FORK_S = 16.50f;
+    static final float TRAPS_S = 8.58f, ESCALATORS_S = 8.67f, MOB_S = 8.45f, ENTRY_S = 5.50f, WALLS_S = 6.90f, FISSURE_S = 7.15f, GLADE_S = 13.57f, ROOST_S = 5.45f, HOLLOW_S = 16.70f, RIDGE_S = 16.65f, COPSE_S = 17.25f, GATE_S = 13.23f, CANOPY_S = 11.53f, FORK_S = 16.50f;
     private static final float PIN_MARGIN = 0.1f;
     /** Puts the hero on {@code type}'s item of the room and lets the player's own update touch it, as in play. */
     private void takeByContact(Level level, ItemType type) {

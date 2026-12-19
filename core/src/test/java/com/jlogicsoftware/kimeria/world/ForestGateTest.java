@@ -177,6 +177,48 @@ class ForestGateTest extends Forest2RouteHero {
         assertTrue(lever.trigger.centerX() < level.portal().centreX() - level.portal().radiusX(), "the lever lies before the exit on the walk");
     }
 
+    // -- the two blocks before the RedMob (#999): one running jump from the floor never takes both --
+
+    private static final float BLOCK_ONE_LEFT = 80, BLOCK_ONE_TOP = 272, BLOCK_TWO_LEFT = 208, BLOCK_TWO_TOP = 256;
+
+    /** Where the first landing is, in room coordinates: the body's right edge and feet (the feet at y 304 on the floor, 272 on the first block, 256 on the second). */
+    private float[] landing(float takeOffRight, int holdFrames) {
+        Level level = gate();
+        level.resetCurrentRoom(freshPlayer());
+        h.held.clear(); h.pressed.clear();
+        boolean jumped = false, airborne = false;
+        for (int f = 0; f < 60 * 6; f++) {
+            Rectangle me = level.player.hitboxBounds();
+            h.held.clear(); h.pressed.clear();
+            walk(true);
+            if (!jumped && level.player.isOnGround() && right(me) - GATE >= takeOffRight) { jump(); jumped = true; airborne = false; holdFrames--; }
+            else if (jumped && !airborne && holdFrames-- > 0) h.held.add(Input.Keys.J);
+            level.update(STEP);
+            if (dead(level)) fail("died before landing, take-off " + takeOffRight);
+            if (jumped && !level.player.isOnGround()) airborne = true;
+            if (jumped && airborne && level.player.isOnGround()) {
+                Rectangle landed = level.player.hitboxBounds();
+                return new float[]{right(landed) - GATE, feet(landed)};
+            }
+        }
+        return fail("never landed, take-off " + takeOffRight);
+    }
+
+    /** A hero who holds right and jumps at the foot of the first block (every take-off from the start step to the block's face, the jump key tapped or held) lands on the floor
+     *  between the blocks, never on the second and never flush against its face (on the old map, with the second block at x 160, every one stopped flush at x 160 with no run-up): the floor between the blocks is 96 px and the farthest a running jump lands is a right edge at x 183.2, so the two blocks are two jumps (#999). */
+    @Test void aRunningJumpOverTheFirstBlockDoesNotLandOnTheSecond() {
+        float farthest = 0;
+        for (int hold : new int[]{0, 8, 40}) {
+            for (float takeOff = 0; takeOff <= BLOCK_ONE_LEFT; takeOff += 1) {
+                float[] at = landing(takeOff, hold);
+                assertNotEquals(BLOCK_TWO_TOP, at[1], 0.5f, "hold " + hold + ", take-off with the right edge at x " + takeOff + ": landed at x " + at[0] + " on the second block");
+                assertTrue(at[0] < BLOCK_TWO_LEFT + 8 || at[1] > BLOCK_TWO_TOP, "hold " + hold + ", take-off " + takeOff + ": landed at x " + at[0] + ", feet " + at[1]);
+                farthest = Math.max(farthest, at[0]);
+            }
+        }
+        assertTrue(farthest < BLOCK_TWO_LEFT - 8, "the farthest a running jump from the floor lands is a body's right edge at x " + farthest + ", over 8 px short of the second block, with a run-up before it at x " + BLOCK_TWO_LEFT + " (measured 183.2)");
+    }
+
     // -- forest-gate: the leg-hold (teeth x 9876-9900), then the stone that strikes ahead (x 10004) --
 
     private static final float GATE_STONE_RIGHT = GATE + 1316;
@@ -191,7 +233,7 @@ class ForestGateTest extends Forest2RouteHero {
     private Hero gateHero(boolean looks, float skip) {
         Sword sword = new Sword(true);
         // the two blocks before the RedMob, the roots and the tufts (#1105, left edge 26 px short of the first of each pair), the block after the jaws, the terrace at the portal (#974)
-        float[] all = {GATE + 61, GATE + 136, GATE + ROOTS - 26 - HeroBody.W, GATE + TUFTS - 26 - HeroBody.W, GATE + 1208, GATE + 1447};
+        float[] all = {GATE + 61, GATE + 184, GATE + ROOTS - 26 - HeroBody.W, GATE + TUFTS - 26 - HeroBody.W, GATE + 1208, GATE + 1447};
         com.badlogic.gdx.utils.FloatArray kept = new com.badlogic.gdx.utils.FloatArray();
         for (int i = 0; i < all.length; i++) if (!(i == 2 && skip == ROOTS || i == 3 && skip == TUFTS)) kept.add(all[i]);
         float[] takeOffs = kept.toArray();
@@ -268,9 +310,9 @@ class ForestGateTest extends Forest2RouteHero {
     @Sweep
     @Test void aDeathAtTheNewDangersIsPinned() {
         assertAll(
-            () -> lateDeath("forest-gate", l -> gateHero(true, SWARM_A), 3.05f, 5.12f),
-            () -> lateDeath("forest-gate", l -> gateHero(true, ROOTS), 7.72f, 10.72f),
-            () -> lateDeath("forest-gate", l -> gateHero(true, TUFTS), 8.68f, 11.68f),
-            () -> lateDeath("forest-gate", l -> gateHero(true, SWARM_B), 6.80f, 9.42f));
+            () -> lateDeath("forest-gate", l -> gateHero(true, SWARM_A), 2.83f, 4.87f),
+            () -> lateDeath("forest-gate", l -> gateHero(true, ROOTS), 7.67f, 10.67f),
+            () -> lateDeath("forest-gate", l -> gateHero(true, TUFTS), 8.63f, 11.63f),
+            () -> lateDeath("forest-gate", l -> gateHero(true, SWARM_B), 6.58f, 9.52f));
     }
 }

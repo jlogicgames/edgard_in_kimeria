@@ -114,24 +114,24 @@ forest-2/forest-burrow: passes 2, deaths 98, stuck 0 (threat objects in the room
   deaths at x 512..543: 10, nearest Snail#6424 Snail
   deaths at x 288..319: 8, nearest Beetle#6423 Ledge Beetle
   deaths at x 640..671: 4, nearest pit
-forest-2/forest-gate: passes 5, deaths 93, stuck 2 (threat objects in the room: 3)
-  deaths at x 480..511: 36, nearest LegHold#3600 Leg-hold
-  deaths at x 320..351: 28, nearest RedMob#3599 RedMob
-  deaths at x 352..383: 20, nearest RedMob#3599 RedMob
-  deaths at x 608..639: 6, nearest LegHold#3600 Leg-hold
-  deaths at x 512..543: 2, nearest LegHold#3600 Leg-hold
-  stuck at x 768..799: 2
+forest-2/forest-gate: passes 0, deaths 100, stuck 0 (threat objects in the room: 9)
+  deaths at x 320..351: 38, nearest MosquitoSwarm#9699 Mosquito Swarm
+  deaths at x 288..319: 35, nearest MosquitoSwarm#9699 Mosquito Swarm
+  deaths at x 352..383: 6, nearest MosquitoSwarm#9699 Mosquito Swarm
+  deaths at x 544..575: 6, nearest RedMob#3599 RedMob
+  deaths at x 736..767: 4, nearest MosquitoSwarm#9694 Mosquito Swarm
 forest-2/forest-swing: passes 0, deaths 100, stuck 0 (threat objects in the room: 3)
   deaths at x 256..287: 53, nearest pit
   deaths at x 352..383: 15, nearest pit
   deaths at x 320..351: 13, nearest pit
   deaths at x 288..319: 10, nearest pit
   deaths at x 384..415: 8, nearest pit
-forest-2/forest-verge: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
-  deaths at x 256..287: 40, nearest LanceRoot#6461 Lance Root
-  deaths at x 192..223: 35, nearest MosquitoSwarm#6459 Mosquito Swarm
-  deaths at x 224..255: 15, nearest MosquitoSwarm#6459 Mosquito Swarm
-  deaths at x 160..191: 10, nearest MosquitoSwarm#6459 Mosquito Swarm
+forest-2/forest-verge: passes 0, deaths 100, stuck 0 (threat objects in the room: 8)
+  deaths at x 96..127: 62, nearest FalseHoneyFungus#9695 False Honey Fungus
+  deaths at x 448..479: 14, nearest MosquitoSwarm#6459 Mosquito Swarm
+  deaths at x 128..159: 10, nearest FalseHoneyFungus#9695 False Honey Fungus
+  deaths at x 480..511: 10, nearest MosquitoSwarm#6459 Mosquito Swarm
+  deaths at x 544..575: 3, nearest LanceRoot#6461 Lance Root
 forest-3/forest-nest: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
   deaths at x 320..351: 76, nearest Magpie#7007 Magpie
   deaths at x 288..319: 24, nearest Magpie#7007 Magpie
