@@ -41,7 +41,7 @@ public class DripStalactite extends Entity implements AimedThrow.Thrower, AimedT
     public static final float RELOAD_SECONDS = 2f;
     /** The drop climbs into the groove, runs along it to over the spot, then falls; seconds from leaving the tip. */
     public static final float CLIMB_SECONDS = .08f, RUN_SECONDS = .35f;
-    /** How far the groove runs either side: no spot falls further ({@link #SIGHT_RANGE} and a runner's lead). */
+    /** How far the groove runs either side: a runner's furthest spot is within it ({@link #SIGHT_RANGE} and his lead). */
     public static final float GROOVE_REACH = 352, GROOVE_INSET = 16, GROOVE_TILE = 16, GROOVE_RISE = 4;
     /** The drop's centre under the ceiling while it runs, and the bead's while it swells. */
     private static final float GROOVE_Y = 5, BEAD_Y = 19;

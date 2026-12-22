@@ -321,7 +321,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Throwe
         if (game.playSounds()) game.playSound(BURST_SOUND);
     }
 
-    /** A weapon reaches the cone: the blade or a stone cuts it, fire steams it away; the weapon flies on (D221). */
+    /** The cone in the air, for the weapons: the blade or a stone cuts it, fire steams it away; the weapon flies on (D221). */
     @Override public AimedThrow thrown() { return cone; }
 
     // ---- death and the body (D101) -------------------------------------------------------------------------------------

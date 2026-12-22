@@ -105,7 +105,7 @@ class RoomChecksTest {
 
     private static Arguments spawn(String check, String reason, String... objects) { return arguments(check, with("SpawnPoints", objects), reason); }
 
-    /** Under a ceiling, its centre 12 px from the lip of a falling stone. */
+    /** Under a ceiling, its centre 16 px from the lip of a falling stone. */
     private static Arguments stalactiteByAStoneLip() {
         String spawns = object(2, "FallingStone", 404, 48, 16, 16, "zoneX", "388", "zoneY", "272", "zoneWidth", "32", "zoneHeight", "32")
             + object(3, "DripStalactite", 388, 48, 16, 24);

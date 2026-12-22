@@ -25,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class DripStalactiteTest {
     private static final float FLOOR = 304, CENTRE = 520, RUN = Player.MOVE_SPEED;
     private static final float[] RATES = {30, 60, 144};
+    /** Frames at 60 fps after the drop leaves the tip on which the swing is pressed, so that the live blade meets it coming down. */
+    private static final int SWING_FRAME = 15;
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
@@ -122,16 +124,14 @@ class DripStalactiteTest {
         for (int f = 0; f < 60 && !drip.drip().active(); f++) frame(level, HeadlessLevelHarness.STEP);
         harness.held.clear();
         float spot = drip.drip().spotX();
-        boolean swung = false;
         for (int f = 0; f < 60 && drip.drip().active(); f++) {
             place(level, spot - 20);
-            if (!swung && drip.drip().y() > FLOOR - 40) { harness.pressed.add(Input.Keys.K); swung = true; }
+            if (f == SWING_FRAME) harness.pressed.add(Input.Keys.K);
             frame(level, HeadlessLevelHarness.STEP);
         }
-        assertTrue(swung, "the drop came down beside him");
         assertFalse(level.player.isGotHit());
-        assertFalse(drip.isBreakable());
-        assertFalse(drip.drip().shadowOn());
+        assertFalse(drip.drip().busy(), "cut: no splash is left");
+        assertTrue(drip.drip().y() < FLOOR - 12, "cut in the air, at " + drip.drip().y());
     }
 
     @Test void aWallBetweenTheTipAndARunnerHidesHim() {
