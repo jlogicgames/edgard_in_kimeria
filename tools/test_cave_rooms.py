@@ -160,7 +160,10 @@ class CaveRoomsTest(unittest.TestCase):
             blocks = [(first, width // pm.TILE, CEILING_ROWS)] if not shaft else [(first, shaft[0], CEILING_ROWS), (first + shaft[1], width // pm.TILE - shaft[1], CEILING_ROWS)]
             for block in blocks:
                 self.assertIn(block, cave_rooms.ceiling_blocks(self.TEXT), name)
-            walls = [o for o in self.ROOT.find("objectgroup[@name='Collisions']") if o.get('type') == 'Wall' and x <= float(o.get('x')) < x + width]
+            inner = [o for o in self.ROOT.find("objectgroup[@name='Collisions']") if o.get('type') == 'Wall' and x <= float(o.get('x')) < x + width]
+            walls = [o for o in inner if float(o.get('x')) in (x, x + width - pm.TILE)]   # the side walls; a partition inside a maze (#1097) is a wall too, but stands where it is drawn
+            hung = {c for o in inner if float(o.get('y')) == CEILING_ROWS * pm.TILE
+                    for c in range(int(float(o.get('x'))) // pm.TILE, (int(float(o.get('x')) + float(o.get('width'))) - 1) // pm.TILE + 1)}
             self.assertEqual(2, len(walls), name)
             blocks = [o for o in self.ROOT.find("objectgroup[@name='Collisions']") if o.get('type') is None and o.get('name') != cave_rooms.CEILING]
             for wall in walls:
@@ -177,7 +180,7 @@ class CaveRoomsTest(unittest.TestCase):
                 depth = profile[(c - first) * pm.TILE] // pm.TILE
                 self.assertGreaterEqual(depth, CEILING_ROWS, f'{name}: column {c}')
                 self.assertTrue(all(rows[r][c] for r in range(depth)), f'{name}: column {c} of the ceiling')
-                wall = c in (first, last)
+                wall = c in (first, last) or c in hung
                 self.assertIn(rows[depth - 1][c], self.KIT.stone if wall else self.KIT.ceiling, f'{name}: column {c}')
                 self.assertEqual(wall, bool(rows[depth][c]), f'{name}: open under the ceiling but for the walls, column {c}')
             self.assertEqual(self.KIT.head, (rows[CEILING_ROWS][first], rows[CEILING_ROWS][last]), f'{name}: each wall has its head')
@@ -210,13 +213,15 @@ class CaveRoomsTest(unittest.TestCase):
         room_rows = len(rows) - pm.BLEED_ROWS   # 23, or more in a tall cave (#981)
         floors = cave_rooms.floors(self.TEXT)
         stone = set(game.CAVE_LIP) | set(game.CAVE_STONE) | {game.CAVE_DEEP}
+        aside = game.aside_cells(self.TEXT)   # a block off the 16 px columns is drawn by a layer of its own beside them (D297, D299)
         for c, floor in floors.items():
             if c in self.PIT:
                 self.assertEqual(set(), {rows[r][c] for r in range(floor, room_rows) if rows[r][c]}, f'column {c}: an open pit')
                 self.assertEqual({game.CAVE_DEEP}, {rows[r][c] for r in range(room_rows, len(rows))}, f'column {c}: dark under the room')
                 continue
-            self.assertIn(rows[floor][c], set(game.CAVE_LIP) | set(game.CAVE_STONE), f'column {c}: the walk edge')
-            self.assertEqual(set(), {rows[r][c] for r in range(floor, len(rows))} - stone, f'column {c}')
+            if (floor, c) not in aside:
+                self.assertIn(rows[floor][c], set(game.CAVE_LIP) | set(game.CAVE_STONE), f'column {c}: the walk edge')
+            self.assertEqual(set(), {rows[r][c] for r in range(floor, len(rows)) if (r, c) not in aside} - stone, f'column {c}')
 
     @on_every_map
     def test_the_shipped_map_is_what_the_installer_builds(self):
@@ -351,6 +356,22 @@ class Forest2CaveRoomsTest(CaveRoomsTest):
             for b in names[i + 1:]:
                 for kind, label in ((0, 'face'), (1, 'far')):
                     self.assertLess(len(walls[a][kind] & walls[b][kind]), 4, f'{a} and {b} share their {label} pieces')
+
+
+class Forest4CaveRoomsTest(CaveRoomsTest):
+    """The six stone caves of forest-4 (#1097): every rule above; its burrow is under BurrowRoomsTest."""
+    LEVEL = 'forest-4'
+    # room x 144-336 and 896-1184; 96-224, 496-624 and 656-768; 224-368
+    PITS = {'forest-noose-den': (*range(9, 21), *range(56, 74)), 'forest-roots-cave': (*range(6, 14), *range(31, 39), *range(41, 48)),
+            'forest-logs-den': range(14, 23)}
+    test_both_dens_are_caves = test_the_binding_figures_of_the_card = None   # the forest-3 dens' own figures
+    test_what_stands_in_a_cave_never_moves_the_floor_decor_beyond_it = None   # the copse den's stones
+    test_a_cave_nobody_typed_is_refused = None
+    test_the_grid_reader_only_copies_what_is_typed = test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave = None
+
+    def test_forest_4_has_its_caves(self):
+        self.assertEqual(['forest-combs-cave', 'forest-logs-den', 'forest-midges-den', 'forest-noose-den', 'forest-pale-cave', 'forest-roots-cave',
+                          'forest-scar-den'], cave_names(self.LEVEL))
 
 
 def terrain_burrow_gids():
