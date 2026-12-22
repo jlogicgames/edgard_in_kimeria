@@ -99,7 +99,7 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 
 **Built, 2026-12-11** (the card has what changed): 12.2 to 13.8 % get out; the leg-holds come in pairs; the portal stands at the end of `forest-verge`; the route is 21.35 s, which the author allows.
 
-**Since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) and [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104) (D300):** 8 bats, 8 swarms and 6 stones; 12.6 to 15.4 % get out. With the longer warnings on no way out is known ([#1108](https://github.com/jlogicgames/edgard_in_kimeria/issues/1108)).
+**Since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) and [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104) (D300):** 8 bats, 8 swarms and 6 stones; 12.6 to 15.4 % get out. With the longer warnings on no way out is known ([#1147](https://github.com/jlogicgames/edgard_in_kimeria/issues/1147)).
 
 - **Holds:** a coin, on the far ledge.
 - **First screen:** leg-holds 150, 290, 500; swarms 225 and 425 (y 200-290, out of step); ledge 320-400 @ 240; lance root 455; leading stone 555.
