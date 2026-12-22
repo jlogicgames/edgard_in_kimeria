@@ -331,7 +331,7 @@ class FirstMeetingPocketTest {
      * above him, and cannot commit, because the ledge cuts the line of its dive (D145, D146, #330).
      */
     @Test void forestRoostTheFlyingBeetle() {
-        Set<String> seen = pocket("forest-2", "forest-roost", "flying-beetle", FlyingBeetle.class, 344, "NOTICE");
+        Set<String> seen = pocket("forest-2", "forest-roost", "flying-beetle", FlyingBeetle.class, 536, "NOTICE");
         for (FlyingBeetle.State never : new FlyingBeetle.State[]{FlyingBeetle.State.WINDUP, FlyingBeetle.State.DIVE})
             assertFalse(seen.contains(never.name()), "the beetle never commits to a hero under the ledge: it showed " + seen);
         assertTrue(seen.contains(FlyingBeetle.State.CHASE.name()), "the pocket shows it coming over the ledge: " + seen);

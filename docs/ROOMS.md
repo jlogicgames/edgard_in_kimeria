@@ -27,7 +27,7 @@ colour and wind of the world are in `<world>/backdrop.tmx`, and a room's map pro
 a map that uses one twice does not load. Tiled counts them per map, so nothing has to be reserved.
 
 `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (832 px),
-`forest-scree` (1056 px), `forest-roost` (736 px), `forest-ditch` (912 px), `forest-hollow` (1312 px), `forest-weir` (1264 px), `forest-canopy` (1568 px, with an
+`forest-scree` (1056 px), `forest-roost` (928 px since #1004, D310), `forest-ditch` (912 px), `forest-hollow` (1312 px), `forest-weir` (1264 px), `forest-canopy` (1568 px, with an
 optional climb to one coin), `forest-sieve` (1312 px), `forest-burrow` (1360 px), `forest-gate` (1536 px, with the lever-gated portal), `forest-swing` (1024 px) and
 `forest-verge` (1312 px), whose `RoomExit` ends the level (the loader puts the level's `Checkpoint` on it, D286). Its caves, kept out of the list, are `forest-weir-den`, `forest-burrow-cave` and `forest-verge-den` (960 px each). `forest-3` has sixteen: `forest-nest` (1152 px), `forest-glade` (1424 px), `forest-perch` (1488 px), `forest-burr` (1064 px), `forest-ridge` (1592 px), `forest-quill` (1520 px), `forest-tumble` (1056 px), `forest-copse` (1920 px), `forest-ruts` (1008 px), `forest-cones` (1376 px), `forest-teeth` (1360 px), `forest-fork` (1792 px), `forest-chimes` (1056 px), `forest-wolfrun` (1200 px), `forest-thicket` (1104 px), `forest-brow` (1088 px), whose `RoomExit` ends the level. Its caves, which the `DecoyPortal` of a room names and the list does not (D205), are `forest-tumble-cave`, `forest-ruts-cave`, `forest-thicket-cave` and `forest-copse-den` (1280 px each) and `forest-fork-den` (1280 px), and the wolf den `forest-teeth-den` (1280 px, D306, entered from the last pit of `forest-teeth`). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
 `forest-2` until D243 (with the x of that level's map); the dated sections below that name them were written then.  `forest-4` has eighteen rooms and then `forest-boss`, the 448 px boss chamber, in play order `forest-hush`, `forest-eaves`, `forest-noose`, `forest-pebble`, `forest-roots`, `forest-gorge`, `forest-midges`, `forest-warren`,
@@ -664,6 +664,9 @@ calm room put nothing at stake; a cave is a side trip under D205 and asks for no
   block on the floor under the arc rises at least 12 px (a log), a column under the arc has no floor (a pit), or a floor trap stands under the arc. A hop on flat floor is not counted.
 - **A chain** is required jumps in a row, each take-off within 32 px of the last landing (no flat floor to stand on between them), with a lethal object
   other than the thing jumped (a swarm, a thorn, a stone, a monster) within 96 px of the whole chain. The card names it (`Jump chain: N beside <id>`).
+  In `forest-2` a jumped thorn root counts as a threat of its own chain (D310, #1004; `JumpRules.FOREST_2`): a proximity thorn must be jumped and strikes a hero who is near it,
+  and no other floor trap changes. `forest-roost`'s chain of 3 (log, log, thorn root) needs it: without it the same route measures a chain of 1 (the two log jumps end about 58 px from the root,
+  which is not a threat then, and the beetle and the stone stand more than 96 px from them).
 - **Measured, not guessed.** The room's own class, which the card names, runs the route and asserts the counts: in a class on `testsupport.RouteHero` `jumpsAndChain(room, hero)` or the last two
   arguments of `everyStart` and `startZero` give them, counted by `JumpRules` with `RouteJumps`;
   `JumpRules` has no rules for `forest-1`, whose classes call `RouteJumps.observe(player)` once per frame and assert `required` and `longestChain`. `RoomRulesTest` reads the card and that source.
@@ -673,7 +676,7 @@ calm room put nothing at stake; a cave is a side trip under D205 and asks for no
   and uneven ground still comes with a trap (D220). A jumping stretch carries threats and is no padding (D218); the room stays under 20 s at its slowest start.
 - **The ratchet.** `RoomRulesTest.JUMP_RATCHET` lists the ordinary rooms that were below the rule when it landed; it may only shrink as
   [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973), [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974) and
-  [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) rework `forest-1`, `forest-2` and `forest-3`, and a room that passes must leave it (the rooms of `forest-1` have left it, #973, and those of `forest-3`, #975; so have those of `forest-2`, #974, but `forest-roost`, [#1004](https://github.com/jlogicgames/edgard_in_kimeria/issues/1004)).
+  [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) rework `forest-1`, `forest-2` and `forest-3`, and a room that passes must leave it (the rooms of `forest-1` have left it, #973, and those of `forest-3`, #975; so have those of `forest-2`, #974 and #1004; the ratchet is empty).
   `forest-4` is built to the rule from its first room ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)).
 
 ## A tread under floor decor is one column wide when a stick on it would read too dark (D177, #975)
@@ -1712,28 +1715,30 @@ pit. Room card: [rooms/forest-glade.md](rooms/forest-glade.md); monster card: [G
 - D26: no lever, support or one-shot state on the route; the wolf gives up after 1.5 s of bay and cannot hold a place; a retry rebuilds
   it calm at its spawn.
 
-## forest-2 roost room (#330, D145, D146)
+## forest-2 roost room (#330, D145, D146, #1004, D310)
 
-`forest-roost`, x 4480-5216 (736 px, 1.15 screens), floor top y 304, side walls at x 4480-4496 and x 5200-5216 (down to the
-floor). It is appended at the map's end (forest-2 grew from 280 to 326 tiles) and listed after `forest-glade` in `Rooms`, so it is
-played between the glade and the canopy. The `Deadline` is unchanged: the room has no pit. Room card:
+`forest-roost`, its own map `assets/tiles/forest/forest-roost.tmx`, x 0-928 (928 px, 1.45 screens; it was 736 px, 1.15 screens, until #1004 added 192 px of start floor), floor top y 304, side walls at
+x 0-16 and x 912-928 (down to the floor). The `Deadline` is unchanged: the room has no pit. Room card:
 [rooms/forest-roost.md](rooms/forest-roost.md); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#flying-beetle-card-built-d145-330).
-Object positions are on the room card.
+Object positions are on the room card; every x below is room x. Before #1004 each of the objects stood 192 px to the left of where it does now.
 
-- **The pocket:** on the floor under the one-way ledge (x 4800-4864, top y 256). The beetle's line crosses the ledge: it flies
-  over it, 48 px above its top, and a one-way platform cuts the line of its dive. A hero's centre at x 4800 to 4848 is never
+- **The pocket:** on the floor under the one-way ledge (x 512-576, top y 240). The beetle's line crosses the ledge: it flies
+  over it, 48 px above its top, and a one-way platform cuts the line of its dive. A hero's centre at x 511 to 558 is never
   committed to; beside the ledge on either side, and on it, he is dived at and can leave the blast's reach (`ForestRoostTest`).
-- **Recipe (the mastered route):** jump the thorn root (take-off at frame x 4550) and walk right to the exit: the beetle commits
-  behind him; since #947 the stone strikes ahead, so he stops short of it, lets it fall and walks on.
-- The stone hangs under a drawn soil overhang (x 5072-5136, y 0-96, solid to y 92 since #947) and starts at its lip, world y 92 (96 until #947; y 108 in the
+- **Recipe (the mastered route, four required jumps):** jump the first log (x 64-96) from the start floor, jump the second (x 192-224) as you land, jump the thorn
+  root (take-off at frame x 266) and walk right: the beetle commits behind him; since #947 the stone strikes ahead, so he stops short of it
+  (its zone is x 692-824), lets it fall, walks on and jumps the third log (x 848-880) before the exit.
+  The three logs are 32 x 16 px blocks on the floor (16 px, so the shape stays `flat`, D272); the first two have 96 px between them (a 128 px pitch), which one jump (114 px) does not cross.
+- The stone hangs under a drawn soil overhang (x 784-848, y 0-96, solid to y 92 since #947) and starts at its lip, world y 92 (96 until #947; y 108 in the
   map, whose `SpawnPoints` layer is drawn 16 px up; D194, #792): on the default line the lip showed only half at the top edge beside
   the HUD's fireball icons, and at y 48 the drifting cloud lay behind its cue once the camera scrolled (D146). The drop is 196 px,
   a flight of about 0.65 s (it was 288 px, 0.80 s from the room top, before D194).
-- Foreground: `tools/parallax_game.py` (`forest-roost` entries); one standing piece of the usual set (`rise-reeds`) is left out
-  and the root curtain stands left of the entrance, because both would cover the beetle or the ledge (rule B). In the middle a
-  `near-fern` hangs at x 336, and a `rise-fern` stands partly out of view at each end (x -210 and 685, D153, #664); no tall stem fits
-  further in.
-- Widening (D146): 6 tile columns copied from the plain floor left of x 4688; every object right of it moved 96 px.
+- Foreground: `tools/parallax_game.py` (`forest-roost` entries); the pieces of the usual set that would cover the beetle or the ledge (rule B) are left out
+  and the root curtain stands left of the entrance. A `near-fern` hangs at x 528 and a `near-sprig` at x 776 and one at x 260, a `rise-reeds` stands at x 235, and a
+  `rise-fern` stands partly out of view at each end (x -244 and 1056, D153, #664); the right one stands at x 1056, not 1004, so that no leaf of it hides the hero at the top of his
+  jump over the third log (a playtest of 2026-12-22 found 53 % of his figure covered there).
+- Widening (D146, then #1004): D146 copied 6 tile columns of plain floor left of the old x 4688 and moved every object right of it 96 px; #1004 copied 12 more columns left of the first
+  old column and moved every object 192 px right.
 - Measured before #947 (current times: the room card; `RoomReplayTest`, `ForestRoostTest`, `FirstMeetingPocketTest`, 2026-11-27, scripted hero, forest-2.tmx SHA-256
   `9b7e0d72f1594f2be8674716820664ffbf555dae81061b22c58b161f54d87191`): the mastered route 6.43 s (three identical attempts, with and
   without the assist, 2.14 s per beat, the same on a collection return); every start delayed 5 frames at a time through 12 s

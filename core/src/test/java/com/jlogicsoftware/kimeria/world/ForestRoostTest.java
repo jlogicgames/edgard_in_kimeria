@@ -27,31 +27,34 @@ import static org.junit.jupiter.api.Assertions.*;
  * next good one, and that wait counts. Scripted measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
 class ForestRoostTest extends Forest2RouteHero {
-    ForestRoostTest() { super(WAIT_RUN_FRAMES); }
+    ForestRoostTest() { super(WAIT_RUN_FRAMES); settlesAfterExit = true; } // the knot-room constructor does not settle: the last log is jumped into the exit and its landing is counted (D271)
 
     /** The room's left edge (#977): every x below is it plus the distance inside the room. */
     private static final float ROOM = RoomEdge.x("forest-2", "forest-roost");
 
     private static final float FLOOR = 304, LEDGE_TOP = 240, HERO_HEIGHT = 48;
 
-    private static final float LEDGE_LEFT = ROOM + 320, LEDGE_WIDTH = 64, LEDGE_HEIGHT = 16;
+    /** The start floor #1004 added (D310): the room is 192 px wider than it was, and everything of the old room lies this far right. */
+    private static final float ADDED = 192;
+
+    private static final float LEDGE_LEFT = ROOM + ADDED + 320, LEDGE_WIDTH = 64, LEDGE_HEIGHT = 16;
 
     /** The hero's centres under the ledge that no dive reaches (measured: 4799 to 4846; the ledge is 16 px higher since D167). */
-    private static final float SAFE_LEFT = ROOM + 320, SAFE_RIGHT = ROOM + 364;
+    private static final float SAFE_LEFT = ROOM + ADDED + 320, SAFE_RIGHT = ROOM + ADDED + 364;
 
     /** A hero leaving a blast's reach runs this far from where he stood. */
     private static final float CLEAR_RUN = 90;
 
     private static final int SECOND = 60;
 
-    /** The take-off for the thorn root (the hero's frame x), as in {@code RoomReplayTest.ROOST_JUMPS}. */
-    private static final float ROOT_JUMP = ROOM + 74;
+    /** The take-offs of the mastered route (the hero's frame x), as in {@code RoomReplayTest.ROOST_JUMPS}: the two logs, the thorn root, the log after the stone. */
+    private static final float[] JUMPS = {ROOM + 10, ROOM + 126, ROOM + 266, ROOM + 801};
 
     /** Where a hero on the mastered pace who stops walking dies: in the beetle's reach, and under the stone. */
-    private static final float STOP_AT_BEETLE = ROOM + 390, STOP_AT_STONE = ROOM + 596;
+    private static final float STOP_AT_BEETLE = ROOM + ADDED + 390, STOP_AT_STONE = ROOM + ADDED + 596;
 
     /** Measured, pinned within 0.1 s: the mastered route and the two deaths (the card's times). */
-    private static final float ROUTE_S = 5.45f, ROUTE_ASSIST_S = 5.87f, BEETLE_DEATH_S = 3.35f, STONE_DEATH_S = 4.62f; // #947: the stone strikes ahead of a runner (5.17 and 5.37 before)
+    private static final float ROUTE_S = 7.13f, ROUTE_ASSIST_S = 7.55f, BEETLE_DEATH_S = 5.02f, STONE_DEATH_S = 6.1f; // #947: the stone strikes ahead of a runner (5.17 and 5.37 before)
 
     /** Past one whole patrol to and fro (224 px at 40 px/s each way, 11.2 s), so a start delayed this long meets every phase. */
     private static final int ALL_PHASES = 12 * SECOND;
@@ -69,12 +72,12 @@ class ForestRoostTest extends Forest2RouteHero {
      */
     private float run(int delay, float stopX) {
         Level level = level();
-        boolean jumped = false;
+        int jumped = 0;
         for (int f = 0; f < SECOND * 20; f++) {
             h.held.clear(); h.pressed.clear();
             float x = level.player.position.x;
             if (f >= delay && !(x >= stopX) && !(Float.isNaN(stopX) && ScriptedAnswers.shardsAhead(level))) h.held.add(Input.Keys.D);
-            if (!jumped && x >= ROOT_JUMP && level.player.isOnGround()) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); jumped = true; }
+            if (jumped < JUMPS.length && x >= JUMPS[jumped] && level.player.isOnGround()) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); jumped++; }
             level.update(STEP);
             if (level.player.isGotHit()) return -(f + 1) * STEP;
             if (level.atRoomExit()) return (f + 1) * STEP;
@@ -92,14 +95,31 @@ class ForestRoostTest extends Forest2RouteHero {
         }
     }
 
-    /** #705: at 129 px/s a hero must still be caught by the root he walks into (the zone grew from 64 to 80 px with his speed). */
+    /** #705: at 129 px/s a hero must still be caught by the root he walks into (the zone grew from 64 to 80 px with his speed); he jumps the two logs before it (#1004) and not the root. */
     @Test void aWalkerWhoDoesNotJumpTheThornRootIsHit() {
         Level level = level();
-        h.held.add(Input.Keys.D);
-        for (int f = 0; f < SECOND * 5 && !level.player.isGotHit(); f++) level.update(STEP);
+        int jumped = 0;
+        for (int f = 0; f < SECOND * 8 && !level.player.isGotHit(); f++) {
+            h.held.clear(); h.pressed.clear();
+            h.held.add(Input.Keys.D);
+            if (jumped < 2 && level.player.position.x >= JUMPS[jumped] && level.player.isOnGround()) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); jumped++; }
+            level.update(STEP);
+        }
         assertTrue(level.player.isGotHit(), "walked through the thorn root to " + level.player.position);
-        assertTrue(level.player.position.x < ROOM + 204, "hit at the root, not later: " + level.player.position);
+        assertTrue(level.player.position.x < ROOM + ADDED + 204, "hit at the root, not later: " + level.player.position);
         h.held.clear();
+    }
+
+    /** #1004 (D310): a hero who walks into the first log stands against it, and the room asks for four jumps, three in a row beside the root (D271, counted by {@code JumpRules}). */
+    @Test void aLogStopsAWalkerAndTheRouteAsksForFourJumpsAndAChainOfThree() {
+        Level level = level();
+        h.held.add(Input.Keys.D);
+        for (int f = 0; f < SECOND * 3; f++) level.update(STEP);
+        assertTrue(level.player.position.x < ROOM + 64, "stands against the first log: " + level.player.position);
+        h.held.clear();
+        int[] jumpsAndChain = jumpsAndChain("forest-roost", l -> roostHero(true));
+        assertEquals(4, jumpsAndChain[0], "jumps");
+        assertEquals(3, jumpsAndChain[1], "chain");
     }
 
     @Test void theBeetleCommitsOnTheMasteredRouteAtEveryPhaseSoItsDiveIsSeen() {
@@ -107,11 +127,11 @@ class ForestRoostTest extends Forest2RouteHero {
             Level level = level();
             FlyingBeetle b = beetle(level);
             Set<FlyingBeetle.State> seen = EnumSet.noneOf(FlyingBeetle.State.class);
-            boolean jumped = false;
+            int jumped = 0;
             for (int f = 0; f < SECOND * 20 && !level.atRoomExit(); f++) {
                 h.held.clear(); h.pressed.clear();
                 if (f >= delay && !ScriptedAnswers.shardsAhead(level)) h.held.add(Input.Keys.D);
-                if (!jumped && level.player.position.x >= ROOT_JUMP && level.player.isOnGround()) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); jumped = true; }
+                if (jumped < JUMPS.length && level.player.position.x >= JUMPS[jumped] && level.player.isOnGround()) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); jumped++; }
                 level.update(STEP);
                 seen.add(b.state());
             }
@@ -167,7 +187,7 @@ class ForestRoostTest extends Forest2RouteHero {
             assertTrue(survivesAt(centre, FLOOR, 0, seen), "safe under the ledge at centre " + centre);
             assertFalse(seen.contains(FlyingBeetle.State.WINDUP), "never committed to at centre " + centre);
         }
-        for (float centre : new float[]{ROOM + 224, ROOM + 256, ROOM + 292, ROOM + 312, ROOM + 376, ROOM + 408})
+        for (float centre : new float[]{ROOM + ADDED + 224, ROOM + ADDED + 256, ROOM + ADDED + 292, ROOM + ADDED + 312, ROOM + ADDED + 376, ROOM + ADDED + 408})
             assertFalse(survivesAt(centre, FLOOR, 0, EnumSet.noneOf(FlyingBeetle.State.class)), "beside the ledge it dives at him, centre " + centre);
     }
 
@@ -180,7 +200,7 @@ class ForestRoostTest extends Forest2RouteHero {
     }
 
     @Test void aBlastBesideTheLedgeCanBeLeft() {
-        for (float centre : new float[]{ROOM + 270, ROOM + 310, ROOM + 400})
+        for (float centre : new float[]{ROOM + ADDED + 270, ROOM + ADDED + 310, ROOM + ADDED + 400})
             for (int way : new int[]{-1, 1})
                 assertTrue(survivesAt(centre, FLOOR, way, EnumSet.noneOf(FlyingBeetle.State.class)), "left from centre " + centre + ", way " + way);
     }
@@ -197,19 +217,19 @@ class ForestRoostTest extends Forest2RouteHero {
 
     // -- forest-roost: the flying beetle, then the stone that strikes ahead (x 5096) --
 
-    private static final float ROOT_TAKE_OFF = ROOM + 91, STONE_LEFT = ROOM + 616, STONE_RIGHT = ROOM + 632;
+    private static final float STONE_LEFT = ROOM + ADDED + 616, STONE_RIGHT = ROOM + ADDED + 632;
 
     /** Jumps the thorn root, runs out of the beetle's blast and stands short of the shards until the stone has landed. */
     private Hero roostHero(boolean looks) {
-        boolean[] jumped = {false};
+        int[] jumped = {0};
         return (level, me) -> {
             if (!looks || !ScriptedAnswers.shardsAhead(level)) walk(true);
-            if (!jumped[0] && me.x >= ROOT_TAKE_OFF && level.player.isOnGround()) { jump(); jumped[0] = true; }
+            if (jumped[0] < JUMPS.length && level.player.position.x >= JUMPS[jumped[0]] && level.player.isOnGround()) { jump(); jumped[0]++; }
         };
     }
 
     @Sweep
-    @Test void theRoostRoomIsPassedFromEveryStart() { everyStartWaiting("forest-roost", level -> roostHero(true), 5.45f, 5.87f, WAIT_STARTS, STONE_RIGHT, 1.5f); }
+    @Test void theRoostRoomIsPassedFromEveryStart() { everyStartWaiting("forest-roost", level -> roostHero(true), 7.13f, 7.55f, WAIT_STARTS, STONE_RIGHT, 1.5f); }
 
     /** The same hero without looking: wherever the beetle is, the stone comes down on him. */
     @Test void anEvenRunThroughTheRoostIsHitByTheStone() {
@@ -258,8 +278,8 @@ class ForestRoostTest extends Forest2RouteHero {
         int behindLedge = 0, inZone = 0, starts = 0;
         for (int delay = 0; delay < WAIT_STARTS; delay += 30) {
             starts++;
-            if (standDies(level, ROOM + 390, delay)) behindLedge++;
-            if (standDies(level, ROOM + 510, delay)) inZone++;
+            if (standDies(level, ROOM + ADDED + 390, delay)) behindLedge++;
+            if (standDies(level, ROOM + ADDED + 510, delay)) inZone++;
         }
         System.out.println("KNOT roost stands: " + behindLedge + " of " + starts + " die behind the ledge, " + inZone + " in the zone");
         assertTrue(behindLedge * 2 > starts, "most stands behind the ledge die: " + behindLedge + " of " + starts);
