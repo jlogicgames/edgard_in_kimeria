@@ -7649,11 +7649,11 @@ points above are met where the text does not say, and what was added:
 - **Approved with the plan:**
   - A **knot** is a spot where floor and air are both dangerous and only a short window lets the hero through. It is counted on the room's card. A knot uses
     only threats already met, so it never stands in a first meeting's pocket (D105).
-  - **Hardest first** is read as: the last knot ends at least 3 s before the exit on the mastered route.
   - The **falling branch** keeps falling behind a walker in `forest-0` and `forest-1`.
   - A stone that strikes ahead **looks different** from one that does not ([TRAPS.md](TRAPS.md#the-stone-that-strikes-ahead)).
 - **With the longer-warnings assist** (D11) a strike ahead lands after a runner has passed. That is the assist doing its work; blind runs are measured without it.
-- **Update (2026-12-22):** built: the stone that strikes ahead (a `FallingStone` with `ahead`, [D229](#d229-the-stone-that-strikes-ahead-and-the-knots-of-todays-rooms-2026-12-11-details-d220-d228), told apart from a plain stone in play by the author on 2026-12-12), knots in the rooms, pinned by their route tests where those were written, and the blind-run gate ([D228](#d228-a-room-must-stop-a-blind-runner-2026-12-11-details-d105)). Still open: no card field or gate counts a room's knots or holds the 3 s finish, and the knot and the two tools are not yet written as standing rules in AGENTS.md, STYLE_SYSTEM.md and the room skill ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)).
+- **Update (2026-12-22):** built: the stone that strikes ahead (a `FallingStone` with `ahead`, [D229](#d229-the-stone-that-strikes-ahead-and-the-knots-of-todays-rooms-2026-12-11-details-d220-d228), told apart from a plain stone in play by the author on 2026-12-12), knots in the rooms, pinned by their route tests where those were written, and the blind-run gate ([D228](#d228-a-room-must-stop-a-blind-runner-2026-12-11-details-d105)). Still open: no card field or gate counts a room's knots, and the knot and the two tools are not yet written as standing rules in AGENTS.md, STYLE_SYSTEM.md and the room skill ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)).
+- **Removed (the author, 2026-12-22):** the approved reading of "hardest first", that the last knot ends at least 3 s before the exit. A knot may end at any distance from the exit.
 
 ## D221. Six new Forest threats (2026-12-11, details D219)
 
