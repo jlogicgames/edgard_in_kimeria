@@ -737,7 +737,7 @@ public class Level implements WorldObject {
         this(assets, game, player, levelName, visibleWorldRect, rangedStock, LevelPlan.load(assets, levelName));
     }
 
-    /** As above over a plan already loaded: the level reads it and may be given a copy of it to change (#1119). */
+    /** As above over a plan already loaded: the level keeps this plan, so pass a copy if the plan is used again (#1119). */
     public Level(Assets assets, GameContext game, Player player, String levelName,
                  Supplier<Rectangle> visibleWorldRect, RangedStock rangedStock, LevelPlan plan) {
         this.rangedStock = rangedStock;
