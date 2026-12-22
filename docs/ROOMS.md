@@ -1723,7 +1723,7 @@ x 0-16 and x 912-928 (down to the floor). The `Deadline` is unchanged: the room 
 Object positions are on the room card; every x below is room x. Before #1004 each of the objects stood 192 px to the left of where it does now.
 
 - **The pocket:** on the floor under the one-way ledge (x 512-576, top y 240). The beetle's line crosses the ledge: it flies
-  over it, 48 px above its top, and a one-way platform cuts the line of its dive. A hero's centre at x 512 to 560 is never
+  over it, 48 px above its top, and a one-way platform cuts the line of its dive. A hero's centre at x 511 to 558 is never
   committed to; beside the ledge on either side, and on it, he is dived at and can leave the blast's reach (`ForestRoostTest`).
 - **Recipe (the mastered route, four required jumps):** jump the first log (x 64-96) from the start floor, jump the second (x 192-224) as you land, jump the thorn
   root (take-off at frame x 266) and walk right: the beetle commits behind him; since #947 the stone strikes ahead, so he stops short of it
