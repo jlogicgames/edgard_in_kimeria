@@ -7,6 +7,8 @@ The room-by-room plan of the longer Forest
 when a room is built and measured. [ROOM_CARDS.md](ROOM_CARDS.md) records
 the shipped rooms and nothing else: a room of this plan gets its card there when its map is built.
 
+**Status (2026-12-22):** every room of the four tables is built. So are nineteen caves: `forest-1` 3 (`forest-1-guard-cave`, `forest-1-hive-cave`, `forest-1-tree-cave`), `forest-2` 3 (`forest-burrow-cave`, `forest-weir-den`, `forest-verge-den`), `forest-3` 6 (`forest-tumble-cave`, `forest-copse-den`, `forest-ruts-cave`, `forest-fork-den`, `forest-thicket-cave`, `forest-teeth-den`) and `forest-4` 7 (the six below and `forest-midges-den`); the two wolf dens are entered by a fall ([D306](DECISIONS.md#d306-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d296-d199-d200-d215-d188-d261)). Caves are 640 px wide in `forest-1`, 960 in `forest-2` and 1280 after (D261). Where the tables' side-room column differs, the [cave drafts](FOREST_CAVES_DRAFTS.md) and the cards hold. The build changed after the author's run of 2026-12-17 is unplayed, and there is no clean timed run ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)).
+
 How to read the tables: rooms stand in play order; **today** is a shipped room (its name stays), **new** is a working name. A **knot** is a spot where floor
 and air are both dangerous and only a short window lets the hero through (D220). **Time** is a clean run, then in brackets the slowest start: an estimate for
 a new room, the measured time for a shipped one before its new knot. **New (D72)** says what the room introduces, develops or combines. The stone that
@@ -22,7 +24,7 @@ strikes ahead is written *leading stone*.
 | `forest-3` | 16 | 12 | 2 | about 3 min 45 s | magpie, hedgehog, trunk, wolf; a soft cave and both hard dens |
 | `forest-4` | 18 and the boss | 18 | 3 | about 4 min 15 s (the cards' routes, 258 s since D301; planned 5 min) | owl, snare, bramble chase; healer and boss; its caves and dens are built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) |
 
-A clean run of all of it was planned at about 12 minutes, three times the first build's; built, the cards of `forest-4` add up to about 4 minutes, not 5. 37 new rooms; new caves: four soft ones and, in `forest-4`, two hard dens. The Forest grows from 29 rooms and the boss to 66 and the boss.
+A clean run of all of it was planned at about 12 minutes, three times the first build's; built, the cards of `forest-4` add up to about 4 minutes, not 5. 37 new rooms; the plan had four new soft caves and, in `forest-4`, two hard dens; what was built is in the status above. The Forest grows from 29 rooms and the boss to 66 and the boss.
 It is the shortest stage: the Swamp, the Steppe and the Fortress have five, six and seven levels (D219).
 
 Built so far (2026-12-13; `forest-3` reworked to the jump and shape rules on 2026-12-12, [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975), the times of its table are the reworked ones): `forest-4` holds all eighteen rooms of its table ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958), measured with a scripted hero) and the healer, the boss and both ingredients
@@ -143,10 +145,10 @@ where a room's row above names another cave or treasure, the drafts hold.
 | What | On the way or high up | In caves |
 | --- | --- | --- |
 | Coins: eleven, price six (D283); D305 moves three of them from `forest-3`'s dens into three new caves | `forest-1` 3 (`forest-1-tree` and the hive and tree caves, one each, D305), `forest-2` 3 (`forest-canopy`, `forest-verge-den` and the new `forest-weir-den`), as the maps hold them | `forest-3` 2 since [D305](DECISIONS.md#d305-one-coin-a-cave-1008-1000-960-2026-12-18-amends-d230-d278) (copse den 1, fork den 1; they held 5, and three coins went to three new caves, one each, [#1008](https://github.com/jlogicgames/edgard_in_kimeria/issues/1008)), `forest-4` 3 (noose, logs and scar dens, one each) |
-| Pages: six | two: page 1 in `forest-1-deadfall`, page 2 in `forest-fissure` | four: pages 3 to 6, in `forest-burrow`, `forest-tumble`, `forest-roots`, `forest-pale` |
+| Pages: eight | two: page 1 in `forest-1-deadfall`, page 2 in `forest-fissure` | six: pages 3 to 6, in `forest-burrow`, `forest-tumble`, `forest-roots`, `forest-pale`; pages 7 and 8 in the wolf dens (`forest-teeth-den`, `forest-midges-den`, D306) |
 | Ingredients | the Bat on a shelf of `forest-gorge`, the Mushroom on a shelf of `forest-roots` (built, [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)) | |
 
-One cave of the fourteen holds a fireball and three hold nothing. The elixir asks for four of the six hell dens at least.
+Of the nineteen caves, nine hold a coin, six a page, one a fireball and three nothing. Four of the coins lie on the way or in the two hard caves of `forest-1`, so the elixir's six ask for two hell dens at least (D305).
 The four pages that leave `forest-1-spider`, `forest-1-hive`, `forest-canopy` and `forest-hollow` free their ledges. The pages keep the order of the tale.
 
 **Why both ingredients lie in `forest-4` (the author, 2026-12-11).** In their rooms of today the Bat would end up in `forest-2` and the Mushroom in `forest-3`,
@@ -186,7 +188,7 @@ Each line: the clash, then what was decided on 2026-12-11, or a recommendation t
 5. **What a soft cave looks like from outside (D71, D205).** Red with a halo meant "hard to leave". **Decided:** every cave has the same red portal (D260; a blue one was
    decided first and dropped). The first one, in `forest-burrow`, then introduces the side-room portal instead of `forest-copse`.
 6. **Caves skip the density and novelty rules because they are late (D205).** `forest-burrow` is room 11 of `forest-2`, hardly late. *Recommendation:* keep the
-   exemption: the cave is optional and its crowd is known monsters. No cave in `forest-1`.
+   exemption: the cave is optional and its crowd is known monsters. No cave in `forest-1`. Built otherwise: `forest-1` has three caves ([D305](DECISIONS.md#d305-one-coin-a-cave-1008-1000-960-2026-12-18-amends-d230-d278)).
 7. **The 15 s split (D105).** `forest-4` rooms replay for 14 to 20 s. Decided by the 20 s (D219); it binds `forest-0` to `forest-2` still.
 8. **Short rooms are not padded (D218).** `forest-entry` and `forest-walls` run 5 to 6.5 s, under the level's 7 to 15; `forest-roost` was one of them until [#1004](https://github.com/jlogicgames/edgard_in_kimeria/issues/1004) gave it 192 px of start floor and three logs for the jump rule (7.1 s, D310), and `forest-gate` was another until [#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105) gave it two swarms and four thorns on new floor (D303).
    *Recommendation:* they get their knot and whatever time it brings; the band is a guide.

@@ -7314,6 +7314,7 @@ points above are met where the text does not say, and what was added:
 
 - **Update ([#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103), 2026-12-17, [D300](#d300-the-caves-of-the-forest-hold-more-bats-swarms-and-stones-1103-1104-2026-12-17-amends-d72-d205-d260-d277)):** a cave may show an element before the levels do, because it is optional; its card names the element under `Introduces`.
 - **Update (2026-12-18, [#995](https://github.com/jlogicgames/edgard_in_kimeria/issues/995), [D306](#d306-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d296-d199-d200-d215-d188-d261)):** the two wolf dens are side rooms entered by a fall, not a portal, from a `DenPit` and not a `DecoyPortal`; their return portal opens after 10 deaths (`returnAfterDeaths`, default 15) and a death sets the hero on the landing ledge. A den is named by its pit, not by a `DecoyPortal`.
+- **Update (2026-12-22, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)):** side rooms are no longer all hard ones, nor one screen wide. There are caves about every second imprecise try gets out of, and easier, beside harder ones and the hell dens ([D219](#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218), [D277](#d277-a-caves-aim-is-a-band-not-a-point-960-1000-2026-12-12-details-d205-d261); the aims, from 5 to 65 %, are in [FOREST_CAVES_DRAFTS.md](FOREST_CAVES_DRAFTS.md)). A cave's width goes by its level ([D261](#d261-a-caves-width-goes-by-its-level-960-2026-12-11-amends-d205)): at most 640 px in `forest-1`, 960 in `forest-2`, 1280 in `forest-3` and `forest-4`; [D283](#d283-forest-4-gets-six-caves-and-each-page-lies-in-one-place-960-2026-12-13-details-d205-d209-d261-d277-d278-amends-d230-and-d243) built the six of `forest-4` at 1280 px. The shares are measured with scripted heroes.
 
 ## D206. A room's exit can be shut until a lever opens it ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852), 2026-12-06, amends D123, D72, D105)
 
@@ -7584,7 +7585,7 @@ points above are met where the text does not say, and what was added:
 
 ## D219. The Forest is five levels that grow longer and harder (2026-12-11, amends D3, D6, D8, D105, D199, D205, D218)
 
-- **Status:** accepted by the author: the list under "Decided" on 2026-12-10 and 2026-12-11, the figures and the plan on 2026-12-11. Nothing is built by this entry.
+- **Status:** accepted by the author: the list under "Decided" on 2026-12-10 and 2026-12-11, the figures and the plan on 2026-12-11. Nothing was built by this entry itself; what has been built since is in the update at its end.
 - **Problem:** a practised player clears the Forest in about 4 minutes plus 10 s of boss, mostly by holding right and jumping now and then. Measured
   with a throwaway headless probe (100 seeded runs a room, right held, random jumps, levers pulled): `forest-1-mob` 68 passes of 100,
   `forest-1-escalators` 55, `forest-roost` 50, `forest-1-deadfall` 24, `forest-1-route` 15, `forest-1-spider` 14, `forest-gate` 9, `forest-glade` 7,
@@ -7630,6 +7631,11 @@ points above are met where the text does not say, and what was added:
   `forest-1` and three in `forest-2`, all on safe ledges. D205: the dens' place, and every side room being a hard one.
 - **Not amended:** one hit kills (D2), traps visible before they fire (D71), something new in every room (D72), the density band (D105), never padding (D218),
   passages of 48 px (D167), side rooms are caves (D209), every mandatory exit reachable without ammunition (D26).
+- **Update (2026-12-22, [#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)): what is built and measured.**
+  - *Built.* The tutorial and four levels of 12, 14, 16 and 18 rooms and the boss (`assets/tiles/*.level`; [#962](https://github.com/jlogicgames/edgard_in_kimeria/pull/962), [#963](https://github.com/jlogicgames/edgard_in_kimeria/pull/963), [#965](https://github.com/jlogicgames/edgard_in_kimeria/pull/965), [#968](https://github.com/jlogicgames/edgard_in_kimeria/pull/968), [#1007](https://github.com/jlogicgames/edgard_in_kimeria/pull/1007)), saving on each room ([D226](#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)), the healer's price in coins of the whole Forest ([D227](#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)), and nineteen caves (3, 3, 6 and 7 from `forest-1` to `forest-4`), two of them the wolf dens ([D306](#d306-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d296-d199-d200-d215-d188-d261)).
+  - *Changed since "Decided".* Every cave has the same portal, not a blue one for the soft caves ([D260](#d260-every-caves-portal-looks-the-same-960-2026-12-11-amends-d205-d219)); eleven coins, price six, one a cave ([D305](#d305-one-coin-a-cave-1008-1000-960-2026-12-18-amends-d230-d278)); eight pages, two on the way, four in caves and two in the wolf dens; the Mushroom lies on a ledge of `forest-roots`, not in its cave; the healer's way back can cross levels ([D262](#d262-the-boss-the-healer-and-both-ingredients-move-to-forest-4-959-2026-12-11-amends-d226-to-d230)); more threats in rooms and caves than the plan ([D300](#d300-the-caves-of-the-forest-hold-more-bats-swarms-and-stones-1103-1104-2026-12-17-amends-d72-d205-d260-d277) to D303).
+  - *Measured.* `BlindRunnerTest` holds the blind-run limits 20, 5, 1 and 0 and its list of rooms over them is empty. Room and level times are scripted routes, in [FOREST_PLAN.md](FOREST_PLAN.md) and the cards. The author played the whole Forest on 2026-12-17 in 50:52 with deaths ([PLAYTEST_9.md](PLAYTEST_9.md)); the rooms and caves changed after that run are unplayed (D301, D307).
+  - *Still open.* A clean timed run and the D220 rules written out ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)); a new player's first times are not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
 
 ## D220. A blind run fails: colliding opposites, striking ahead, and the knot (2026-12-11, details D219)
 
@@ -7647,6 +7653,7 @@ points above are met where the text does not say, and what was added:
   - The **falling branch** keeps falling behind a walker in `forest-0` and `forest-1`.
   - A stone that strikes ahead **looks different** from one that does not ([TRAPS.md](TRAPS.md#the-stone-that-strikes-ahead)).
 - **With the longer-warnings assist** (D11) a strike ahead lands after a runner has passed. That is the assist doing its work; blind runs are measured without it.
+- **Update (2026-12-22):** built: the stone that strikes ahead (a `FallingStone` with `ahead`, [D229](#d229-the-stone-that-strikes-ahead-and-the-knots-of-todays-rooms-2026-12-11-details-d220-d228), told apart from a plain stone in play by the author on 2026-12-12), knots in the rooms, pinned by their route tests where those were written, and the blind-run gate ([D228](#d228-a-room-must-stop-a-blind-runner-2026-12-11-details-d105)). Still open: no card field or gate counts a room's knots or holds the 3 s finish, and the knot and the two tools are not yet written as standing rules in AGENTS.md, STYLE_SYSTEM.md and the room skill ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)).
 
 ## D221. Six new Forest threats (2026-12-11, details D219)
 
@@ -7663,6 +7670,7 @@ points above are met where the text does not say, and what was added:
   - *The sword works while hanging.* Today it swings on the floor only (D10). Without this the snare cannot be cut.
   - *The owl's opening eyes are its whole warning.* D100 asks for a notice, then a wind-up; here the warning runs on a clock before anything can be struck.
   - *The chase always restarts.* D7 keeps a trap's state on a revisit; a wall that stayed where it stopped would bar the room (D26).
+- **Update (2026-12-22):** all six are built and stand in shipped rooms: the magpie ([D240](#d240-the-magpie-as-built-its-cone-stops-at-rock-and-hunts-a-rider-949-2026-12-11-details-d221)), the hedgehog (D241), the rolling trunk (D242, D244), the owl ([D250](#d250-the-owl-as-built-2026-12-11-details-d221)), the snare (D251) and the bramble chase ([D252](#d252-the-bramble-chase-as-built-2026-12-11-details-d221), in `forest-flight`). Still open: the snare's swaying pose and whether a caught player finds the sword ([#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956)); the chase's frame rate is not measured on the web ([#144](https://github.com/jlogicgames/edgard_in_kimeria/issues/144)) or Android ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
 
 ## D222. Every build handed out is a testers' build (2026-12-11, amends D178, D208 and the release contract of #153)
 
