@@ -416,17 +416,19 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
 - **Web.** Each layer texture at most 2048 px wide; NPOT is fine with clamp and Nearest. Soft-alpha art is drawn 1:1 at integer
   offsets with Nearest, never scaled.
 - **Pixel defocus is a new category, argued on its merits.** The foreground carries depth of field and the moon's glow
-  carries light, not objects: no outline, no tier to be loud in, nothing to interact with. They and the cave sheet (below) are the art
+  carries light, not objects: no outline, no tier to be loud in, nothing to interact with. They and the cave wall sheets (below) are the art
   allowed partial alpha, drawn by hand in the grid as flat stepped tones and an ordered-dither fringe (no Gaussian blur: the author found blurred smudges clash with
   the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target). The background strips carry gradients and mist and may use as
   many colours as the dither needs. `tools/sprite_layouts.py` registers the two categories and `check_sprite_art.py` (`validateSpriteArt`)
   checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, stars, clouds: indexed, binary alpha, native
-  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, the moon and `forest-cave`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
+  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, the moon and the cave and den wall sheets `forest-cave*` and `forest-den*`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
   header, not the pixels). A PNG there that is in neither fails.
 - **The cave sheet's shade and light** ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)). The grain, cracks, stones and far rock of a cave side room are translucent
   shade and light, so that one drawing takes the value of whatever gradient band it lies on; opaque colours would need a copy per band or
   show flat square patches. It carries no object either: it is the back wall. Only the typed alpha values 0, 24, 36, 48, 85 and 255 are
-  allowed, pinned by `tools/test_cave_sheet.py`, because the sheet gate does not read the pixels.
+  allowed, pinned by `tools/test_cave_sheet.py`, because the sheet gate does not read the pixels. Since D312 each cave has its own
+  wall sheet (sixteen `forest-cave-<id>` over `forest-cave`, `forest-den-teeth` and `forest-den-midges` over `forest-den`); the
+  same test holds them all to these values.
 - **Open items:** still open is the spirit-light hue of the Steppe and Castle stages (section 3; Steppe [#651](https://github.com/jlogicgames/edgard_in_kimeria/issues/651), Castle [#652](https://github.com/jlogicgames/edgard_in_kimeria/issues/652)). Built: `check_contrast.py` now composites what the game draws behind a sprite (the flat colour, the scenery layers at every steady camera x
   where the placement is on screen, drift phases of the clouds, then the play layer), and over that real background every sprite now passes the
   tiers; the decor rule is now relative to the composited background (D108, author decision 2026-11-20: no absolute ink floor). A monster
@@ -672,7 +674,7 @@ slow motion, and starts again from the beginning on every room entry, death and 
 
 The two wolf dens, `forest-teeth-den` and `forest-midges-den`, are a burrow, not a stone cave: packed earth, the `SideRoom` property `burrow` (read by `cave_rooms.burrows`). Every D209 rule holds (solid ceiling 48 px with the shaft open, no sky, moon, forest layer, foreground, tree, crown or wind glint, floor decor 8 px clear of what is read); only the look differs, and building the burrows changed no other cave by one pixel.
 
-- **Earth.** Walls, ceiling and floor are dark packed earth in the forest ground's palette family, warmer and darker than the grey-blue caves: tiles 141 to 158 of the terrain sheet (`terrain.grid`, `den-*`), the sheet's eighth row; the scenery from `art/parallax/forest/den.grid` (tileset `forest/den`), placed by `tools/cave_rooms.py` with the `BURROW` look, each den with its own typed pieces.
+- **Earth.** Walls, ceiling and floor are dark packed earth in the forest ground's palette family, warm and dark: tiles 141 to 158 of the terrain sheet (`terrain.grid`, `den-*`), the sheet's eighth row; the scenery from `art/parallax/forest/den.grid` (tileset `forest/den`), placed by `tools/cave_rooms.py` with the `BURROW` look, each den with its own typed pieces. Since [D312](DECISIONS.md#d312-every-cave-has-a-back-wall-of-its-own-997-2026-12-22-amends-d209-details-d306) each den's wall has its own grid over it: `den-teeth.grid`, a cool grey-brown with old bones and ribcages set in the earth, strewn in place of most of the roots; `den-midges.grid`, red clay with curtains of roots hanging from the roof, claw scratches strewn over the wall.
 - **Roots and clay.** Roots push through the walls and hang from the ceiling (more than the caves' horns, within the reach rule of 12 px over the apex), clay lumps and small stones, claw scratches low on the walls, far roots behind, hanging from room tile row 2 as the caves' far stalactites do. Where the roof is a lintel, its open ends slant and it slants beside a root too, as in a stone cave ("Cave side rooms", "Roof behind"). Roots frame the shaft; it shows no sky. The shipped `forest-den` sheet did not match `den.grid` for the far root falls until it was rebuilt on 2026-12-22, so they look different from the builds before that. No rock mass stands in the shaft's columns: with no ceiling over it, a buttress there would end in a flat cut.
 - **Floor.** Trodden earth with bones and a skull (`floor-decor`, `BURROW_PATTERN` in `tools/floor_decor.py`) on the lowest floor only, never on the landing ledge; gnawed heaps of bones in the far corners (the back plane). Bones sit in the decor tier (outline at most 0.20, body 0.08 to 0.20, `validateContrast`), so they are dim, not white.
 - **The lip (D296).** Open tops wear an earthen lip with a root fringe (`den-lip-a`, `den-lip-b`, gids 141 and 142), not the stone lip and not grass (no sky).
@@ -726,7 +728,7 @@ the author judged: [copse](references/caves/copse-den-cave-sample.png), [fork](r
 
 | Part | Look | Why it is drawn this way |
 |---|---|---|
-| Back wall | no sky, no stars, no moon, no clouds, no far, grove or mid layer: one wall of dark rock as a smooth gradient, `262d4a` at the top, `1e243c` to `1b2136` between y 128 and 208, `090c15` at the floor, one tile per room row, no step and no shelf (`cave`) | D108's value structure kept: near black at the floor, lighter going up. The floor is dark for the floor decor's body (the decor tier) and the middle light for the bat's dark ink (the active tier): both are measured below |
+| Back wall | no sky, no stars, no moon, no clouds, no far, grove or mid layer: one wall of dark rock as a smooth gradient, `262d4a` at the top, `1e243c` to `1b2136` between y 128 and 208, `090c15` at the floor, one tile per room row, no step and no shelf (`cave`; these values are the shared rock of the guard cave, every other cave retints them, D312) | D108's value structure kept: near black at the floor, lighter going up. The floor is dark for the floor decor's body (the decor tier) and the middle light for the bat's dark ink (the active tier): both are measured below |
 | Wall features | translucent over the gradient, so they take its value. On the wall (`cave-face`): per den about 20 medium stones and 20 medium cracks and seams, two large stones, and between them about 85 small cracks and stones; the large and some medium ones are typed in place per room, the others placed by the installer's cell hash (never the same medium piece within 9 columns and 5 rows, nor the same small one within 4 tiles; no medium stone where a flier's body passes, its pale face would take the flier's edge away). Over the whole wall a fine grain (`cave-grain`). Behind them (`cave-far`): a ragged column from roof to floor, long and short stalactites that start behind the ceiling, at room tile row 2, so no strip of wall shows over them (2026-12-22), and far stalagmites that fade into the dark | the author, 2026-12-07: as full as a forest room, nothing that starts or ends in a straight cut, far more small cracks and stones, then thirty times the fine marks, then three times the medium stones and cracks |
 | Ceiling | **solid** rock 48 px (3 tiles) thick over the whole width of the room, as the floor is: a dark top course, two courses of the floor's bare stone, and a broken underside with a thin rock rim that ends 10 to 15 px down its last tile (`ceil-a..d`). The two end walls start under it, each with a head (`cave-head-r`, `cave-head-l`: its foot turned over), so a wall butts into the ceiling and never crosses it | the author, 2026-12-07: narrow, and the stones closer. The floor's material says "this stops you"; the underside is not a straight line |
 | Roof behind | a mass of darker rock `1a1928` hanging from the ceiling's underside to a lower edge of horns (stalactites, 16 or 32 px wide, 11 to 39 px long) with a thin wet lit edge `3c4570`, in the back plane, not solid. Where the reach rule leaves it only 11 px (`lintel`, over a high ledge), a run of it ends in a slant on each open side, and beside a horn or a root, never in a square edge, and it joins the ceiling over it and the mass beside it with no gap (2026-12-22) | the far side of the same ceiling. It hangs as low as the hero and the crowd allow (the reach rule below) |
@@ -798,12 +800,15 @@ Copse den: bat 0.317, beetle 0.357, falling-stone lip 0.531, fireball charge 0.5
 0.343, stone 0.644, thorn root 0.597. Fork den: bat 0.329, beetle 0.366, falling-stone lip 0.486, mushroom 0.427, flying beetle
 0.327, platform 0.480, spider 0.327, stone 0.644, thorn root 0.597. Floor decor in the dens: outline at most 0.188 (limit 0.20),
 body 0.118 to 0.164 (limit 0.08 to 0.20). A change to the wall's values or to where a stone or a far silhouette lies is measured.
+The per-den figures above were taken on the shared wall the two dens then had; since D312 each draws its own and they were not
+measured again per den. `validateContrast` on the new walls (2026-12-22) passes with no limit changed; it prints one figure per
+sprite over every map, not per cave.
 
 **How it is built.**
 - Art: `art/parallax/forest/cave.grid` (the back wall, the roof and side masses, horns and mounds) and fourteen pieces in
   `art/terrain/forest/terrain.grid` (two lips, two bare rock feet, three floor bodies of stone and the darker one under them, four
   ceiling undersides and two wall heads).
-  **How the cave grid was made** (2026-12-07): the coding agent typed every colour and pixel row by hand, as runs; no script and no
+  **How `cave.grid` was made** (2026-12-07; the grids of the other walls, [D312](DECISIONS.md#d312-every-cave-has-a-back-wall-of-its-own-997-2026-12-22-amends-d209-details-d306), were not all made this way, see there): the coding agent typed every colour and pixel row by hand, as runs; no script and no
   image model made or computed any of it (D21, no exception, D212). The grid reader only copies: `| 3a 2b` is the run shorthand of
   one typed row (`tools/parallax_sprites.py`). The grid is the source; hand-drawn or imagegen art would replace it and nothing else.
 - Placement: `tools/cave_rooms.py` (it copies tile ids, never pixels) lays five scenery layers into the cave's own map, `cave` (the wall), `cave-grain` (the fine grain), `cave-far` (the far silhouettes),
@@ -811,10 +816,17 @@ body 0.118 to 0.164 (limit 0.08 to 0.20). A change to the wall's values or to wh
   platforms and fliers; the roof's thickness, horns, mounds, silhouettes and the large and some medium features are typed there per room, the other medium and the small ones placed by the installer's cell hash. `tools/parallax_game.py` calls it, so a reinstall gives the same map. A new
   cave room without its typed entry fails the installer. The same installer swaps the cave rooms' soil for stone from the floor
   row down (`stone_floor`), and lays the ceiling's tiles over the `cave-ceiling` block (`lay_ceiling`).
-- The cave sheet has flat translucent light and shade over a gradient, so it is listed with the soft sheets of
+- Every cave wall sheet has flat translucent light and shade over a gradient, so it is listed with the soft sheets of
   `tools/sprite_layouts.py` (`PARALLAX_SOFT_SHEETS`): its pixels are crisp, but not a palette on a transparent ground.
 - The mark: the room's `SideRoom` object carries the property `cave` (bool). The installer writes no foreground for it, `Level`
   starts no wind in it, and `ParallaxRenderer` draws the cave's own rock layers and none of the world's distant layers (`forest/backdrop.tmx`).
+- **Every cave has its own wall** ([#997](https://github.com/jlogicgames/edgard_in_kimeria/issues/997), D312): `cave.grid` is the guard cave's and the base of the
+  rest. A `cave-<id>.grid` (a den: `den-<id>.grid` over `den.grid`) starts with `base forest/<name>`, retypes the colours it tints and
+  types its own motif pieces; `flip <name> <of>` copies a piece upside down. `tools/cave_rooms.py` names each room's wall (`WALLS`,
+  `DEN_WALLS`). A motif that grows out of the cave is placed by `ANCHORS`: it hangs from the roof, stands on the floor, runs from one
+  to the other (a column) or crosses the whole wall (the scar's cleft); the others are strewn with the cracks. A new cave needs its own
+  wall: `tools/test_cave_rooms.py` fails two caves with one tileset or one set of back-wall colours. What each cave shows is its card's
+  `Background` row.
 - A cave is a side room: `cave` on any other room marker fails `check_tiled_links.py` and `RoomLayout`, so the main route stays a
   forest. Every side room of the forest is a cave (`CaveSideRoomTest`).
 - The map's fireflies (a map-wide property) are not touched: this card does not decide whether they belong in a cave.

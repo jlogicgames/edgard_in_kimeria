@@ -1,0 +1,161 @@
+# The wall of forest-ruts-cave (#997, its card's Background row): the shared rock of cave.grid retyped in its own palette (hue 130, the value of each step scaled by 0.95) and its own motif pieces below.
+# `base` brings the shared pieces; each `color` retypes one colour of the base with the same alpha; every pixel of a piece is typed. Light from up and right (D117).
+# How these walls were made, and what a script did in some of them (rows padded or realigned, hex values computed): D312 in docs/DECISIONS.md.
+base forest/cave
+color a 3d4642
+color b 3c4541
+color c 3b4440
+color d 3a423e
+color e 39423d
+color f 38413c
+color g 363f3b
+color h 353e3a
+color i 343c38
+color j 333b37
+color k 313935
+color l 303733
+color m 2e3532
+color n 2d3431
+color o 2c3330
+color p 2a302d
+color q 282f2b
+color r 262c29
+color s 232926
+color t 212624
+color u 1e2321
+color v 1d211f
+color w 1a1e1c
+color x 181c1a
+color y 161a18
+color z 141816
+color A 131715
+color B 121614
+color C 111412
+color J b2c6bc24
+color K b2c6bc18
+color M 222624
+color N 171a18
+color O 2e3331
+color E 5d6a64
+color F 4b5650
+color S 0d0f0e
+color T 2a302d
+
+
+# a pair of thick-stemmed toadstools standing on the floor, a few spores over them
+piece ruts-stand 2 3
+| 32.
+| 32.
+| 19. 1K 12.
+| 32.
+| 6. 1K 25.
+| 25. 1K 6.
+| 32.
+| 14. 1K 17.
+| 32.
+| 2. 1K 29.
+| 21. 1K 10.
+| 32.
+| 9. 1K 22.
+| 32.
+| 32.
+| 32.
+| 8. 6N 18.
+| 6. 2N 6M 2O 16.
+| 4. 2N 9M 3O 1F 13.
+| 3. 1N 11M 3O 2F 12.
+| 2. 1N 13M 3O 2F 11.
+| 2. 1N 4M 1O 8M 3O 2F 11.
+| 1. 1N 15M 3O 2F 10.
+| 1. 1N 10M 1O 4M 3O 2F 10.
+| 1. 1N 15M 3O 2F 10.
+| 1. 20N 1F 10.
+| 2. 1S 2N 1S 2N 1S 2N 1S 2N 1S 2N 1S 2N 12.
+| 8. 2N 4M 2O 16.
+| 8. 2N 4M 2O 16.
+| 8. 2N 4M 2O 16.
+| 8. 2N 4M 2O 16.
+| 8. 2N 4M 2O 16.
+| 8. 2N 4M 2O 8. 4N 4.
+| 8. 2N 4M 2O 6. 2N 3M 2O 1F 2.
+| 8. 2N 4M 2O 5. 1N 5M 2O 2F 1.
+| 8. 2N 4M 2O 4. 1N 6M 3O 1F 1.
+| 8. 2N 4M 2O 4. 1N 6M 3O 1F 1.
+| 8. 2N 4M 2O 4. 11N 1F
+| 8. 2N 4M 2O 5. 1S 1N 1S 1N 1S 1N 1S 1N 1S 1N 1.
+| 8. 2N 4M 2O 8. 1N 2M 1O 4.
+| 8. 2N 4M 2O 8. 1N 2M 1O 4.
+| 8. 2N 4M 2O 8. 1N 2M 1O 4.
+| 8. 2N 4M 2O 8. 1N 2M 1O 4.
+| 8. 2N 4M 2O 8. 1N 2M 1O 4.
+| 8. 2N 4M 2O 8. 1N 2M 1O 4.
+| 8. 2N 4M 2O 8. 1N 2M 1O 4.
+| 7. 2N 6M 2O 7. 1N 3M 1O 3.
+| 6. 2N 8M 2O 6. 1N 4M 1O 2.
+
+# three toadstools of different heights in one cluster on the floor
+piece ruts-stand-b 3 4
+| 48.
+| 48.
+| 48.
+| 48.
+| 22. 1K 25.
+| 48.
+| 48.
+| 37. 1K 10.
+| 48.
+| 8. 1K 39.
+| 48.
+| 48.
+| 27. 1K 20.
+| 48.
+| 43. 1K 4.
+| 48.
+| 48.
+| 30. 1K 17.
+| 48.
+| 11. 1K 36.
+| 40. 1K 7.
+| 48.
+| 21. 1K 26.
+| 48.
+| 5. 1K 27. 1K 14.
+| 48.
+| 37. 1K 10.
+| 15. 1K 32.
+| 48.
+| 48.
+| 17. 8N 23.
+| 14. 3N 6M 3O 22.
+| 12. 2N 11M 3O 1F 19.
+| 10. 2N 13M 4O 2F 17.
+| 9. 1N 16M 4O 2F 16.
+| 8. 1N 18M 4O 2F 15.
+| 8. 1N 5M 2O 12M 3O 2F 15.
+| 7. 1N 6M 1O 13M 4O 2F 14.
+| 7. 1N 20M 4O 2F 14.
+| 7. 1N 14M 1O 5M 4O 2F 14.
+| 7. 1N 20M 4O 2F 14.
+| 7. 27N 1F 13.
+| 8. 1S 2N 1S 2N 1S 2N 1S 2N 1S 2N 1S 2N 1S 2N 1S 2N 1S 15.
+| 17. 2N 6M 2O 21.
+| 17. 2N 6M 2O 21.
+| 17. 2N 6M 2O 21.
+| 17. 2N 6M 2O 21.
+| 17. 2N 6M 2O 8. 6N 7.
+| 17. 2N 6M 2O 6. 2N 6M 2O 5.
+| 17. 2N 6M 2O 5. 1N 8M 2O 1F 4.
+| 17. 2N 6M 2O 4. 1N 9M 3O 1F 3.
+| 17. 2N 6M 2O 3. 1N 10M 3O 2F 2.
+| 17. 2N 6M 2O 3. 1N 10M 3O 2F 2.
+| 4. 5N 8. 2N 6M 2O 3. 1N 10M 3O 2F 2.
+| 2. 2N 4M 1O 1F 7. 2N 6M 2O 3. 15N 1F 2.
+| 1. 1N 6M 2O 1F 6. 2N 6M 2O 4. 1S 2N 1S 2N 1S 2N 1S 2N 1S 4.
+| 1. 1N 6M 2O 1F 6. 2N 6M 2O 9. 2N 3M 1O 6.
+| 1. 9N 1F 6. 2N 6M 2O 9. 2N 3M 1O 6.
+| 4. 1N 2M 1O 9. 2N 6M 2O 9. 2N 3M 1O 6.
+| 4. 1N 2M 1O 9. 2N 6M 2O 9. 2N 3M 1O 6.
+| 4. 1N 2M 1O 9. 2N 6M 2O 9. 2N 3M 1O 6.
+| 4. 1N 2M 1O 9. 2N 6M 2O 9. 2N 3M 1O 6.
+| 3. 1N 3M 1O 8. 2N 8M 2O 7. 2N 5M 1O 5.
+| 2. 1N 4M 2O 6. 2N 10M 2O 6. 2N 6M 2O 3.

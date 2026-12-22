@@ -66,6 +66,7 @@ by a two-column table. Keys, in this order:
 | D26 | no | how every mandatory exit stays reachable |
 | Hints | no | hint zones, if any |
 | Landmark | no | the one thing the player will remember the room by (a suggestion from the Primal Planet study, #352) |
+| Background | every side room that is a cave or a burrow | how this cave's wall differs from every other cave's: its tint and its motif, inside the contrast limits (D312); no two caves share one wall |
 | Overload reason | when over a cap | why more than two introductions, or fewer than 1.5 s per beat (D105), and the issue that resolves it |
 | Status | no | the D72 audit verdict and follow-up |
 | Decisions | no | the D-numbers the room implements |
@@ -158,7 +159,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | fireball-refill | `FireballRefill` | picks up a ranged-attack charge | pickup |
 | coin | `Collectable:Coin` | collects coins, often off the required route; a cave holds one (D305) | pickup |
 | ingredient | `Collectable:Bat`, `Collectable:Mushroom` | collects a healer ingredient | pickup |
-| lore-page | `Collectable:Page` | walks a short ledge chain to a rolled page that opens a spread of The tale so far | pickup |
+| lore-page | `Collectable:Page` | takes a rolled page (up a short ledge chain on the way, or inside a cave or den) that opens a spread of The tale so far | pickup |
 | branch-climb | `Geometry:branch` (skill) | climbs a tree by jumping up through one-way branches (`Collisions:Platform` with `skin=branch`, D80) | skill |
 | decoy-portal | `DecoyPortal` | sees a red portal with a red halo beside the room's way on (the room's own exits are violet), and leaves it, or takes it to a side room, not knowing how hard that room is or whether it holds anything (D260); it is a choice, never on the required route, so it adds no beat. Added with [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123); first met in `forest-1-guard` ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) | harmless |
 | den-pit | `DenPit` | sees a pit with roots out of its walls and bones on its floor among the room's bare pits, and either jumps it or falls into it: down into a hell den of wolves, bats, swarms and falling stones, which he leaves by a far portal he must reach, or by a return portal after 10 deaths (D306, [#995](https://github.com/jlogicgames/edgard_in_kimeria/issues/995)). It is a choice, the pit is the room's own pit of the route and the jump over it a plain pit's jump, so it adds no beat; first met in `forest-teeth` | harmless |

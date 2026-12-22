@@ -1,0 +1,124 @@
+# The teeth den, a burrow of bone: cool grey-brown (#997): the burrow of art/parallax/forest/den.grid in its own earth; the pieces below are this den's own.
+# How these walls were made, and what a script did in some of them (rows padded or realigned, hex values computed): D312 in docs/DECISIONS.md.
+base forest/den
+color a 3d3733
+color b 3c3631
+color c 3b3531
+color d 39342f
+color e 38332e
+color f 36312c
+color g 332f2b
+color h 312d29
+color i 2f2b27
+color j 2d2926
+color k 2a2623
+color l 282421
+color m 25211e
+color n 221f1c
+color o 1e1c19
+color p 1b1917
+color q 181614
+color r 161412
+color s 141211
+color M 221e1b
+color N 151311
+color O 302b27
+color E 524940
+color F 3d3731
+color T 3d3731
+color U 61564d
+color V 6f6257
+color W 161412
+color Y 12100e
+color Z 211d1a
+
+# ---- old bones in the packed earth (#997), typed by hand: a shade darker than the floor's bones; H is the earth's shadow under them ----
+color A 403a31
+color C 39342c
+color L 1b1815
+color X 131110
+
+piece bones-a 3 2
+................................................
+................................................
+....AA..........................................
+...CAAA.AA......................................
+...CCAAAAAA.....................................
+....CCCAAAL.....................................
+..HHLCCAACL.....................................
+..HHHLCCAAC........................CC...........
+.....HLLCAAC.......................LL...........
+.......HLCAAC...................................
+........HLCAAC..................................
+.........HLCAAC.................................
+..........HLCAAC................................
+...........HLCAAC........................AAA....
+............HLCAAC......................CAAAL...
+.............HLCAACAA...................CAACL...
+..............HCCAAAAA.................CAAACL...
+..............HCCCAAAAL................CAACL....
+...............LLCCAACL...............CAAACL....
+.................LCCCL....A...A...A...CAACL.....
+..................LLL....CA..CA..CA..CAAACL.....
+....................A....CAL.CAL.CALCAAAACL.....
+...................CACAAAAAAAAAAAAAAAAAACL......
+...................CCAAAAXAAAAAAAAAAAACCL.......
+....................LCCAAAAAAAACCCCCCCCLH.......
+......................LLCCCCCCCLLLLLLLLHH.......
+.........HH..............LLLLLLHHHHHHHH.........
+.......CAAL.....................................
+........LL......................HH..............
+................................................
+................................................
+................................................
+
+# a ribcage and its spine, the lower ends of the ribs lost in the earth
+piece bones-l 4 3
+| 64.
+| 64.
+| 64.
+| 64.
+| 30. 1A 6. 1A 26.
+| 23. 1A 5. 1C 1A 5. 1C 1A 26.
+| 23. 1C 1A 3. 2A 2C 1L 3. 2A 2C 1L 3. 1A 19.
+| 17. 1A 4. 2A 2C 1L 1. 3A 2C 1L 1. 3A 2C 1L 1. 1C 1A 20.
+| 17. 1C 1A 2. 3A 2C 1L 1C 3A 2C 1L 1C 2A 3C 1L 1C 3A 1C 1L 2. 1A 14.
+| 16. 3A 2C 1. 1A 3C 1L 1. 1L 4C 1L 2. 4C 1L 2. 2A 2C 1L 1. 1C 1A 13.
+| 9. 1A 5. 1A 3C 1L 2. 4L 3. 4L 3. 2C 2L 2. 1A 3C 1L 1. 3A 1L 12.
+| 9. 1C 1A 3. 1A 4C 1. 1C 1A 6. 1C 1A 6. 1C 1A 6. 1L 3C 1L 2. 2A 2C 1L 8.
+| 8. 3A 1C 2. 2C 3L 1. 1C 1A 6. 1C 1A 6. 1C 1A 6. 1C 1A 1L 3. 1A 3C 1L 9.
+| 7. 1A 3C 1L 2. 1C 1A 4. 1C 1A 6. 1C 1A 6. 1C 1A 6. 1C 1A 4. 1L 3C 1L 9.
+| 8. 4L 2. 1C 1A 1L 4. 1C 1A 1L 4. 1C 1A 1L 5. 1C 1A 6. 1C 1A 1L 3. 2L 1. 1A 10.
+| 13. 1C 1A 1L 4. 1C 1A 1L 5. 1C 1A 6. 1C 1A 1L 5. 1C 1A 1L 5. 1C 1A 1L 9.
+| 12. 1C 1A 1L 4. 1C 1A 1L 5. 1C 1A 1L 5. 1C 1A 1L 5. 1C 1A 1L 4. 2A 1C 1L 10.
+| 12. 1C 1A 6. 1C 1A 1L 5. 1C 1A 1L 5. 1C 1A 1L 6. 1C 1A 5. 3C 1L 8.
+| 11. 1C 1A 1L 5. 1C 1A 6. 1C 1A 6. 1C 1A 7. 1C 1A 1L 5. 1C 1A 10.
+| 11. 1C 1A 1L 4. 1C 1A 1L 5. 1C 1A 1L 5. 1C 1A 1L 6. 1C 1A 1L 5. 1C 1A 1L 10.
+| 11. 1C 1A 5. 1C 1A 6. 1C 1A 1L 5. 1C 1A 1L 6. 1C 1A 1L 6. 1C 1A 10.
+| 10. 1C 1A 1L 5. 1C 1A 6. 1C 1A 6. 1C 1A 1L 6. 1C 1A 1L 6. 1C 1A 1L 9.
+| 10. 1C 1A 1L 5. 1C 1A 6. 1C 1A 6. 1C 1A 7. 1C 1A 1L 6. 1C 1A 1L 9.
+| 10. 1C 1A 6. 1C 1A 6. 1C 1A 6. 1C 1A 7. 1C 1A 7. 1C 1A 10.
+| 10. 1C 1A 6. 1C 1A 6. 1C 1A 6. 1C 1A 7. 1C 1A 7. 1C 1A 10.
+| 11. 1C 1A 5. 1C 1A 6. 1C 1A 6. 1C 1A 7. 1C 1A 6. 1C 1A 11.
+| 11. 1C 1A 1L 4. 1C 1A 1L 5. 1C 1A 6. 1C 1A 1L 6. 1C 1A 5. 1C 1A 1L 11.
+| 12. 1C 1A 5. 1C 1A 1L 5. 1C 1A 1L 5. 1C 1A 1L 5. 1C 1A 1L 3. 2H 1C 1A 1L 10.
+| 13. 1C 1A 1L 4. 1C 1A 1L 5. 1C 1A 1L 5. 1C 1A 1L 4. 1H 1C 1A 1L 2. 4H 11.
+| 8. 3H 3. 2A 1L 4. 1C 1A 1L 5. 1C 1A 6. 1C 1A 6. 1G 1C 1L 3H 13.
+| 7. 6H 3. 2L 3H 2. 1C 1A 1L 5. 1C 1A 1L 5. 1C 1A 1L 3. 7H 12.
+| 9. 3H 11. 2H 1G 1C 1L 5. 1C 1A 1L 4. 2H 1C 1A 1L 19.
+| 23. 4H 1G 1C 1L 5. 1G 1C 1L 3H 1G 1C 1L 2H 18.
+| 22. 8H 5. 1G 1C 1L 1. 3H 1G 1L 4H 9. 3H 4.
+| 30. 7H 1. 7H 7. 7H 5.
+| 17. 4H 17. 5H 21.
+| 64.
+| 64.
+| 64.
+| 64.
+| 64.
+| 64.
+| 64.
+| 64.
+| 64.
+| 64.
+| 64.
+| 64.
