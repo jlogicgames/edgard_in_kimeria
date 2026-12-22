@@ -2676,11 +2676,11 @@ def portal_open() -> list[float]:
 
 # ---------------------------------------------------------------- the tablet's piece (#994, D308)
 # tablet_piece: the hero takes the piece of the healer's tablet that lies where the guardian fell, and the screen wave runs from it. A soft,
-# breathy /o/ opening to an /a/, "oo-ah", rising from 200 to 420 Hz while its level swells over 0.35 s and rings out to the end of the
-# wave (0.75 s) with a little shimmer: a thing found and lifted, never a hit and never the coin's quick "hi-hi". In the hero voice set's
+# breathy /o/ opening to an /a/, "oo-ah", rising from 200 to 420 Hz while its level swells over 0.6 s and rings out to the end of the
+# wave (2.7 s, #1167) with a little shimmer: a thing found and lifted, never a hit and never the coin's quick "hi-hi". In the hero voice set's
 # recipe (render_voice); the author has not heard it yet (#994).
-TABLET_PIECE_VOICE = Voice(8601, 0.90, (200.0, 420.0), FORMANTS_O, FORMANTS_A, -19.0, asp_len=0.050, asp_level=0.30, attack=0.350,
-                           tau=0.600, release=0.200, jitter=0.02, vibrato=(5.0, 0.02), lowpass=3500.0)
+TABLET_PIECE_VOICE = Voice(8601, 2.70, (200.0, 420.0), FORMANTS_O, FORMANTS_A, -19.0, asp_len=0.050, asp_level=0.30, attack=0.600,
+                           tau=1.600, release=0.500, jitter=0.02, vibrato=(5.0, 0.02), lowpass=3500.0)
 
 
 def tablet_piece() -> list[float]:

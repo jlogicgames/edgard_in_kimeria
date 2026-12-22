@@ -196,10 +196,18 @@ public class Level implements WorldObject {
     private TabletPiece piece;
     private boolean pieceTaken, pieceRippling;
     private final Rectangle pieceScratch = new Rectangle();
-    private float pieceHold;
-    /** The wave of taking the piece: the coin ripple's numbers (D123), the only effect of the pickup (#136). */
-    private final RippleEffect pieceRipple = new RippleEffect(0, 0, PIECE_RIPPLE_SECONDS, RippleEffect.COIN_RADIUS, RippleEffect.COIN_STRENGTH, RippleEffect.COIN_FREQUENCY, RippleEffect.COIN_DECAY);
-    public static final float PIECE_RIPPLE_SECONDS = RippleEffect.COIN_SECONDS, PIECE_HOLD_SECONDS = .9f;
+    private boolean pieceStopped;
+    private float pieceStopX, pieceStand;
+    /**
+     * The wave of taking the piece (#1167): numbers of its own, the only effect of the pickup (#136). Against the coin ripple it lasts 3.6
+     * times as long, reaches 4 times as far and pushes 3.5 times as hard; the ring is 4 times as wide (frequency and decay down), so
+     * that the stronger push does not fold at the ring; it is {@code guarded} against folding at the centre and the edges.
+     */
+    public static final float PIECE_RIPPLE_SECONDS = 2.7f, PIECE_RIPPLE_RADIUS = 480f, PIECE_RIPPLE_STRENGTH = 42f,
+        PIECE_RIPPLE_FREQUENCY = 15f, PIECE_RIPPLE_DECAY = 7.5f;
+    /** The hero stops this far from the piece's centre, stands this long, then steps up to it at this share of his walking pace. */
+    public static final float PIECE_STOP_DISTANCE = 32f, PIECE_STOP_SECONDS = .7f, PIECE_STEP_PACE = .5f;
+    private final RippleEffect pieceRipple = new RippleEffect(0, 0, PIECE_RIPPLE_SECONDS, PIECE_RIPPLE_RADIUS, PIECE_RIPPLE_STRENGTH, PIECE_RIPPLE_FREQUENCY, PIECE_RIPPLE_DECAY).guarded();
     public static final String PIECE_SOUND = "tablet_piece";
     /** Seconds the looping wall rumble still has to run (0 when it is not playing). */
     private float rumbleSeconds;
@@ -631,8 +639,8 @@ public class Level implements WorldObject {
         chase = null;
         victory = completionSent = false;
         piece = null;
-        pieceTaken = pieceRippling = false;
-        pieceHold = 0;
+        pieceTaken = pieceRippling = pieceStopped = false;
+        pieceStand = 0;
         clearCameraEffects();
         fairy.reset(); // the marks belong to the room that was left (D87)
         player = nextPlayer;
@@ -1187,14 +1195,27 @@ public class Level implements WorldObject {
         if (!boss.deathFinished()) return;
         if (piece == null) placePiece();
         if (!pieceTaken) {
-            if (piece.ready() && player.advanceVictoryWalk(dt, piece.centerX())) takePiece();
+            if (piece.ready()) approachPiece(dt);
             return;
         }
-        if ((pieceHold += dt) < PIECE_HOLD_SECONDS) { player.standInVictory(dt); return; }
+        if (pieceRippling) { player.standInVictory(dt); return; } // he waits for the whole wave (#1167)
         if (player.advanceVictoryWalk(dt, portal.centreX())) {
             beginLeaving();
             if (game.playSounds()) game.playSound("disappear");
         }
+    }
+
+    /** Stop short of the piece, stand facing it, then step up and take it (#1167). */
+    private void approachPiece(float dt) {
+        if (!pieceStopped) {
+            if (player.advanceVictoryWalk(dt, pieceStopX)) {
+                pieceStopped = true;
+                player.faceInVictory(piece.centerX());
+            }
+            return;
+        }
+        if ((pieceStand += dt) <= PIECE_STOP_SECONDS) { player.standInVictory(dt); return; }
+        if (player.advanceVictoryWalk(dt * PIECE_STEP_PACE, piece.centerX())) takePiece();
     }
 
     /** The guardian is gone: a piece of the tablet appears on the floor where it stood (#994). */
@@ -1203,6 +1224,18 @@ public class Level implements WorldObject {
         float x = body.x + body.width / 2f;
         piece = new TabletPiece(assets, x, ground.floorBelow(x - TabletPiece.SIZE / 2f, TabletPiece.SIZE, body.y + body.height));
         objects.add(piece);
+        pieceStopX = stopBeside(x);
+        pieceStopped = false;
+        pieceStand = 0;
+    }
+
+    /** Where the hero stops before the piece at {@code x}: on his own side of it, or on the other when that one is past the room's wall. */
+    private float stopBeside(float x) {
+        Rectangle hero = player.hitboxBoundsInto(pieceScratch);
+        float side = hero.x + hero.width / 2f > x ? PIECE_STOP_DISTANCE : -PIECE_STOP_DISTANCE;
+        Rectangle room = ground.bounds();
+        boolean past = x + side < room.x + PIECE_STOP_DISTANCE || x + side > room.x + room.width - PIECE_STOP_DISTANCE;
+        return past ? x - side : x + side;
     }
 
     /** The hero stands on the piece: it is gone and its wave runs over the screen, centred on it, with its sound and nothing else (#994, #136). */

@@ -30,6 +30,7 @@ uniform float uRippleMaxRadius; // in uv units (relative to the view width)
 uniform float uRippleStrength;  // in uv units, already faded by (1 - progress); 0 = off
 uniform float uRippleFrequency;
 uniform float uRippleDecay;
+uniform float uRippleGuard;     // uv units; above 0 the push fades out near the centre and the picture's edges (a strong wave, #1167)
 
 // ---- #905 video modes: uniforms are set on every frame by effects.VideoFilter ----
 uniform vec2  uRes;     // the logical picture, 640 x 360
@@ -100,9 +101,16 @@ vec2 rippleOffset(vec2 uv) {
     float wave = sin(d * uRippleFrequency - uRippleTime * 6.0);
     float env = exp(-abs(d) * uRippleDecay); // strongest at the ring, fades either side
     float disp = uRippleStrength * wave * env;
+    if (uRippleGuard > 0.0) {
+        disp *= clamp(dist / uRippleGuard, 0.0, 1.0); // near the centre a strong push would mirror the picture
+    }
     vec2 dir = dist > 0.0001 ? p / dist : vec2(0.0);
     vec2 offset = dir * disp;
     offset.x /= uRippleAspect; // back into uv space
+    if (uRippleGuard > 0.0) { // no sample leaves the picture, so its edges are never smeared
+        offset.x *= clamp(min(uv.x, 1.0 - uv.x) * uRippleAspect / uRippleGuard, 0.0, 1.0);
+        offset.y *= clamp(min(uv.y, 1.0 - uv.y) / uRippleGuard, 0.0, 1.0);
+    }
     return offset;
 }
 

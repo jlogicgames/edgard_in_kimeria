@@ -56,7 +56,7 @@ The message itself says only that all texts were read; the two boxes of [#144](h
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| F5 | "The effect of picking up the tablet must be much stronger and longer, three or four times. The player should stop before picking it up, then step up to take it, wait while the wave runs, and then go to the exit." | The game moves the hero in this scene (D308). He walks onto the piece without a stop; the wave takes the coin ripple's numbers (0.75 s, radius 120 px, strength 12 px), small for a picture 640 px wide; he stands 0.9 s and leaves. | Decided (author, 2026-12-19): three to four times stronger and longer, in the order stop, step up, take, wait for the wave, leave. The wave stays the only effect (D308). | [#1167](https://github.com/jlogicgames/edgard_in_kimeria/issues/1167) |
+| F5 | "The effect of picking up the tablet must be much stronger and longer, three or four times. The player should stop before picking it up, then step up to take it, wait while the wave runs, and then go to the exit." | The game moves the hero in this scene (D308). He walks onto the piece without a stop; the wave takes the coin ripple's numbers (0.75 s, radius 120 px, strength 12 px), small for a picture 640 px wide; he stands 0.9 s and leaves. | Decided (author, 2026-12-19): three to four times stronger and longer, in the order stop, step up, take, wait for the wave, leave. The wave stays the only effect (D308). Built 2026-12-22 (2.7 s, radius 480, strength 42); not checked in the running game. | [#1167](https://github.com/jlogicgames/edgard_in_kimeria/issues/1167) |
 
 ## Patterns
 
