@@ -189,10 +189,10 @@ public final class TaleReader {
     public int spreadCount() { return TaleSpreads.bookSpreads(); }
     /** True when leaf {@code side} (0 left, 1 right) of {@code spread} carries its text; false when it is a torn-out leaf. */
     public boolean leafHeld(int spread, int side) { return TaleSpreads.leafHeld(mask, TaleSpreads.leafOf(spread, side)); }
-    /** The child's drawing in the margin of leaf {@code side} of {@code spread}: only on a page that has been found, null otherwise. */
+    /** The child's drawing on leaf {@code side} of {@code spread}: only on a leaf that is held (a page found, a chapter told), null otherwise. */
     public ChildMarks.Mark margin(int spread, int side) {
         if (!leafHeld(spread, side)) return null;
-        return ChildMarks.margin(TaleSpreads.pageOf(TaleSpreads.entryOfLeaf(TaleSpreads.leafOf(spread, side))));
+        return ChildMarks.leaf(TaleSpreads.leafOf(spread, side));
     }
     /** The layout of leaf {@code side} of {@code spread}, one page; null for a torn leaf. */
     public IntroPages pages(int spread, int side) { return pages == null ? null : pages[TaleSpreads.leafOf(spread, side)]; }

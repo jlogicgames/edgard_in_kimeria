@@ -282,7 +282,8 @@ BOOK_INK_LINE_SIZE = (8, 1)
 BOOK_INK_FRAME_SIZE = (24, 24)
 # The little reader (#904, D217): the child's red-pencil drawings, art/ui/book/child/<name>.grid -> assets/images/ui/child-<name>.png,
 # copied as typed by tools/child_drawings.py; name -> grid size. `ui.ChildMarks` draws them at whole-number scales.
-CHILD_DRAWINGS = {'sun': (25, 25), 'knight': (29, 36), 'knight-small': (25, 26), 'witch': (25, 30), 'dead': (56, 27)}
+CHILD_DRAWINGS = {'sun': (25, 25), 'knight': (29, 36), 'knight-small': (25, 26), 'witch': (25, 30), 'dead': (56, 27),
+                  'guardian': (37, 40), 'scribbles': (48, 34)}
 # The inside of the back cover: one opaque leaf -> assets/images/ui/book-endpaper.png, drawn over the right leaf. Boxes are
 # (x0, y0, x1, y1) in the leaf, Y down; `ui.Endpaper` writes the card's words at the same places. The card's foot lies under the
 # pocket.

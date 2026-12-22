@@ -91,6 +91,9 @@ public final class IntroScreen {
     private final int endPage;
     /** The last spread's art and words; null in headless tests and for the opening. */
     private Endpaper endpaper;
+    /** The child's drawings of a chapter told on the book, and the book leaf its first page is; null for the ending and headless tests. */
+    private ChildMarks marks;
+    private int firstLeaf;
     /** The press on the last page closed the book: the closed cover is held, then fades out. */
     private boolean closed;
     private float holding;
@@ -175,6 +178,8 @@ public final class IntroScreen {
         IntroScreen story = onBook(String.join("\n\n", leaves), leaves, overlay, assets, screenWidth, instant, null);
         story.numbers = new BitmapFontCache[leaves.length];
         for (int leaf = 0; leaf < leaves.length; leaf++) story.numbers[leaf] = overlay.pageNumberBlock(firstLeaf + leaf, false);
+        story.firstLeaf = firstLeaf;
+        story.marks = new ChildMarks(assets);
         return story;
     }
 
@@ -411,6 +416,7 @@ public final class IntroScreen {
         boolean last = coming ? endPage >= 0 && spread == endPage / LEAVES_PER_SPREAD : endpaperShown();
         if (endpaper != null && last) endpaper.drawInside(batch);
         if (!coming && arms != null && armsShown()) arms.draw(batch, armsFrame(), ARMS_CENTER_X, ARMS_TOP, ARMS_SCALE, armsAlpha());
+        if (!coming) drawMarks(batch);
         if (blocks == null) return;
         int first = leaves && IntroBook.isRight(page) ? page - 1 : page; // the left leaf of the open spread
         if (!coming) for (int i = pages.first(first); i < pages.end(page); i++) overlay.queueBlock(blocks[i], paragraphAlpha(i));
@@ -421,6 +427,19 @@ public final class IntroScreen {
         }
         if (endpaper != null && last && state != State.DONE) endpaper.drawSpread(batch, overlay);
     }
+
+    /** The drawings of the open spread (#1181), each with the words it stands under. */
+    private void drawMarks(Batch batch) {
+        if (marks == null) return;
+        for (int shown = IntroBook.isRight(page) ? page - 1 : page; shown <= page; shown++) {
+            ChildMarks.Mark mark = mark(shown);
+            float alpha = paragraphAlpha(pages.first(shown));
+            if (mark != null && alpha > 0f) marks.draw(batch, mark, alpha);
+        }
+    }
+
+    /** The child's drawing on page {@code index} of this story, or null. */
+    ChildMarks.Mark mark(int index) { return marks == null ? null : ChildMarks.leaf(firstLeaf + index); }
 
     /** The cue sprite, pulsing: the page is complete and waits for the button (no words, so no catalog string). */
     private void drawCue(Batch batch) {

@@ -81,9 +81,11 @@ class ChildPagesTest {
         Overlay overlay = new Overlay(new Assets() {
             @Override public BitmapFont font(int size) { return new MetricsFont(size); }
         }, 640, 360, null);
-        for (int page : new int[]{ChildMarks.WITCH_PAGE, ChildMarks.SUN_PAGE, ChildMarks.KNIGHT_PAGE}) {
-            ChildMarks.Mark mark = ChildMarks.margin(page);
-            float[] number = TaleReaderTest.bounds(overlay.pageNumberBlock(TaleSpreads.leafOfPage(page), false));
+        int forest = TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER);
+        for (int leaf : new int[]{TaleSpreads.leafOfPage(ChildMarks.WITCH_PAGE), TaleSpreads.leafOfPage(ChildMarks.SUN_PAGE),
+            TaleSpreads.leafOfPage(ChildMarks.KNIGHT_PAGE), forest, forest + 1}) {
+            ChildMarks.Mark mark = ChildMarks.leaf(leaf);
+            float[] number = TaleReaderTest.bounds(overlay.pageNumberBlock(leaf, false));
             BufferedImage drawing;
             try (InputStream in = ChildPagesTest.class.getResourceAsStream("/" + mark.drawing.art)) {
                 drawing = ImageIO.read(in);
@@ -98,8 +100,8 @@ class ChildPagesTest {
                     float down = Math.max(number[1] - (top + scale), top - number[3]);
                     nearest = Math.min(nearest, Math.max(across, down));
                 }
-            System.out.printf("PAGE NUMBER and the drawing of lore page %d: %.0f px clear%n", page, nearest);
-            assertTrue(nearest >= NUMBER_CLEARANCE, "page " + page + ": " + nearest + " px");
+            System.out.printf("PAGE NUMBER and the drawing of leaf %d: %.0f px clear%n", leaf, nearest);
+            assertTrue(nearest >= NUMBER_CLEARANCE, "leaf " + leaf + ": " + nearest + " px");
         }
     }
 
@@ -116,6 +118,38 @@ class ChildPagesTest {
                 assertEquals(TaleSpreads.spreadOfPage(ChildMarks.SUN_PAGE), spread);
             }
         assertEquals(1, found, "no drawing on a torn leaf");
+    }
+
+    /** #1181: the guardian under the Forest chapter's first leaf, scribbles under the second, clear of the words in every language. */
+    @Test void theForestChapterCarriesADrawingUnderTheWordsOfBothLeaves() {
+        int first = TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER);
+        ChildMarks.Drawing[] drawings = {ChildMarks.Drawing.GUARDIAN, ChildMarks.Drawing.SCRIBBLES};
+        for (int side = 0; side < drawings.length; side++) {
+            ChildMarks.Mark mark = ChildMarks.leaf(first + side);
+            assertEquals(drawings[side], mark.drawing);
+            float column = IntroBook.columnLeft(first + side);
+            assertTrue(mark.x >= column && mark.x + mark.width <= column + IntroBook.COLUMN_WIDTH, "leaf " + side + " in its column");
+            float drop = side == 0 ? ChildMarks.GUARDIAN_DROP : 0f;
+            assertEquals(IntroPages.PAGE_BOTTOM + drop, mark.top + mark.height, "at the foot of the page");
+            assertTrue(mark.top + mark.height <= IntroBook.LEAF_TOP + IntroBook.LEAF_HEIGHT - LEAF_FOOT_GAP, "on the paper");
+            for (Language language : Language.values()) {
+                String words = TaleSpreads.entryLeaves(TaleSpreads.FOREST_CHAPTER, language)[side];
+                float textBottom = IntroPages.TEXT_TOP + wrapped(story, words, IntroBook.COLUMN_WIDTH).height - story.getDescent();
+                assertTrue(textBottom + WORDS_GAP <= mark.top, language.code() + ": words to " + textBottom + ", drawing from " + mark.top);
+            }
+        }
+    }
+
+    @Test void theForestDrawingsAreNotOnTornLeaves() {
+        for (boolean told : new boolean[]{false, true}) {
+            int mask = TaleSpreads.OPENING_MASK | (told ? TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER) : 0);
+            TaleReader reader = new TaleReader(mask, 0, null, null, false, null, null);
+            int found = 0;
+            for (int spread = 0; spread < reader.spreadCount(); spread++)
+                for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++)
+                    if (reader.margin(spread, side) != null) found++;
+            assertEquals(told ? 2 : 0, found);
+        }
     }
 
     @Test void theChildsWordsStandOnOneLineOfTheLeftLeaf() {

@@ -517,6 +517,8 @@ class TaleReaderTest {
         chapter.update(IntroScreen.FADE_IN_SECONDS);
         assertEquals("13/18@1.0 14/18@1.0", shown(chapter, overlay), "not 1 and 2");
         TaleReader book = reader(TaleSpreads.ALL_MASK, true);
+        assertEquals(ChildMarks.Drawing.GUARDIAN, chapter.mark(0).drawing, "the child drew where the chapter is told too");
+        assertEquals(ChildMarks.Drawing.SCRIBBLES, chapter.mark(1).drawing);
         for (int side = 0; side < 2; side++) {
             assertEquals(written(book.pageNumber(CHAPTER_SPREAD, side)), written(chapter.pageNumber(side)));
             assertArrayEquals(bounds(book.pageNumber(CHAPTER_SPREAD, side)), bounds(chapter.pageNumber(side)), "the same spot");
