@@ -1,6 +1,6 @@
 # Tenth playtest: the author plays the whole Forest on a phone
 
-**Status: open** (played 2026-12-19, recorded 2026-12-22). The author played the Forest from start to victory by touch, in Polish. This document records the feedback, its analysis against the build, the decisions and the GitHub issue that tracks each change. Three issues came out of it, [#1165](https://github.com/jlogicgames/edgard_in_kimeria/issues/1165) to [#1167](https://github.com/jlogicgames/edgard_in_kimeria/issues/1167); the crystal of #1165 is built, looked at by an agent in the web build but not played by a person, the other two are not built ([D311](DECISIONS.md#d311-tenth-playtest-no-birds-in-a-cave-and-a-greater-wave-for-the-tablets-piece-1165-to-1167-2026-12-22)).
+**Status: open** (played 2026-12-19, recorded 2026-12-22). The author played the Forest from start to victory by touch, in Polish. This document records the feedback, its analysis against the build, the decisions and the GitHub issue that tracks each change. Three issues came out of it, [#1165](https://github.com/jlogicgames/edgard_in_kimeria/issues/1165) to [#1167](https://github.com/jlogicgames/edgard_in_kimeria/issues/1167); the crystal of #1165 is built, looked at by an agent in the web build but not played by a person ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)), the other two are not built ([D311](DECISIONS.md#d311-tenth-playtest-no-birds-in-a-cave-and-a-greater-wave-for-the-tablets-piece-1165-to-1167-2026-12-22)).
 
 ## Session
 
