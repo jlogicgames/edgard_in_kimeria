@@ -68,6 +68,9 @@ FOREST_TRAP_SHEETS = {
     'ahead-roots': ((32, 32), ('hung', 'broken')),
     'ahead-stone': ((16, 24), ('falling', 'landed')),
     'ahead-shards': ((32, 8), ('bed',)),
+    # #1165 (D311): the watching crystal of the caves and its splinter.
+    'crystal': ((32, 32), ('dark', 'kindle', 'rise', 'lit', 'shot', 'broken')),
+    'crystal-splinter': ((8, 3), ('splinter', 'glint')),
     'puffball': ((16, 16), ('idle1', 'idle2', 'swell1', 'swell2', 'burst', 'spent')),
     'vine': ((24, 40), ('hang', 'swing-left', 'swing-right')),
     'log': ((32, 16), ('intact', 'crumble1', 'crumble2')),

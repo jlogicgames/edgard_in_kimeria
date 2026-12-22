@@ -5,6 +5,7 @@ import com.jlogicsoftware.kimeria.KimeriaGame;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
+import com.jlogicsoftware.kimeria.entity.objects.Crystal;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
@@ -53,6 +54,7 @@ class TrapCuesTest {
     private static Cue onScreen(Class<?> trap, String callback, String sound) { return new Cue(trap, t -> ((Runnable) read(t, callback)).run(), sound + " 1.0", false); }
     private static Cue trunk(Consumer<RollingTrunk> beat, String sound) { return new Cue(RollingTrunk.class, t -> beat.accept((RollingTrunk) t), sound + " 1.0", false); }
     private static Cue chase(Consumer<BrambleChase.Listener> beat, String heard) { return new Cue(BrambleChase.class, t -> beat.accept((BrambleChase.Listener) read(t, "listener")), heard, true); }
+    private static Cue crystal(Consumer<Crystal.Listener> beat, String sound) { return new Cue(Crystal.class, t -> beat.accept((Crystal.Listener) read(t, "listener")), sound + " 1.0", true); }
     private static RollingTrunk.Listener listener(RollingTrunk trunk) { return (RollingTrunk.Listener) read(trunk, "listener"); }
 
     private static final List<Cue> CUES = List.of(
@@ -69,6 +71,11 @@ class TrapCuesTest {
         chase(l -> l.warned(true), "chase_rustle_long 1.0"),
         chase(l -> l.crept(.35f), "chase_creep 0.35"),
         chase(BrambleChase.Listener::lashed, "chase_lash 1.0"),
+        crystal(l -> l.crystalLighting(false), "crystal_hum"),
+        crystal(l -> l.crystalLighting(true), "crystal_hum_long"),
+        crystal(Crystal.Listener::crystalNoticed, "crystal_chime"),
+        crystal(Crystal.Listener::crystalShot, "crystal_shot"),
+        crystal(Crystal.Listener::crystalBurst, "crystal_burst"),
         onScreen(Puffball.class, "onRelease", "puffball_burst"),
         onScreen(Bramble.class, "onWarning", "bramble_rustle"),
         onScreen(Bramble.class, "onGrow", "bramble_lash"),

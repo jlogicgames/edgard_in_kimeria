@@ -13,6 +13,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Owl;
+import com.jlogicsoftware.kimeria.entity.objects.Crystal;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.enemy.WalkingMob;
@@ -513,10 +514,15 @@ final class RoomChecks {
     /**
      * The owl (D250) fails at load without a {@code trunk} side or with a {@code phase} that is not a number of seconds in its cycle,
      * when its bird, eyes or bough leave the room, when it stands in a solid, when its floor is less than 64 px under it, or when a
-     * spawn or a checkpoint of its room is within its sight and not hidden by a solid.
+     * spawn or a checkpoint of its room is within its sight and not hidden by a solid. It also fails in a cave (D311).
      */
     void owl(TiledObject o) {
-        require(o, Owl.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), o.prop("phase", ""), o.prop("perch", ""), room.cave(), floors, solids, bounds, standing));
+        require(o, Owl.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), o.prop("phase", ""), room.cave(), floors, solids, bounds, standing));
+    }
+
+    /** The crystal (D311) watches as the owl does, but only in a cave, from a ledge of rock. */
+    void crystal(TiledObject o) {
+        require(o, Crystal.problem(o.x, o.y, o.width, o.height, o.prop("phase", ""), room.cave(), floors, solids, bounds, standing));
     }
 
     /**

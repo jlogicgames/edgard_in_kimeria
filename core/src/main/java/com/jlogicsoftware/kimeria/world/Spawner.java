@@ -16,7 +16,9 @@ import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
+import com.jlogicsoftware.kimeria.entity.Watch;
 import com.jlogicsoftware.kimeria.entity.enemy.Owl;
+import com.jlogicsoftware.kimeria.entity.objects.Crystal;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
@@ -138,6 +140,7 @@ final class Spawner {
         type("LegHold", RoomChecks::legHold, Spawner::legHold); // D128
         type("RollingTrunk", RoomChecks::rollingTrunk, Spawner::rollingTrunk); // D221
         type("Snare", RoomChecks::snare, Spawner::snare); // D251
+        type("Crystal", RoomChecks::crystal, Spawner::crystal); // D311
         type("BrambleChase", RoomChecks::chase, Spawner::chase); // D252
     }
 
@@ -348,10 +351,10 @@ final class Spawner {
             : new Wolf(assets, game, o.x, o.y, o.width, o.height, RoomChecks.back(o), RoomChecks.ahead(o)));
     }
 
-    private void owl(TiledObject o) { add(o, new Owl(assets, game, o.x, o.y, o.width, o.height, trunkLeft(o), Owl.parsePhase(o.prop("phase", "")))); }
+    private void owl(TiledObject o) { add(o, new Owl(assets, game, o.x, o.y, o.width, o.height, trunkLeft(o), Watch.parsePhase(o.prop("phase", "")))); }
 
     private void owlBough(TiledObject o) {
-        if (!Owl.PERCH_ROCK.equals(o.prop("perch", ""))) level.objects.add(new OwlBough(assets, o.x, o.y + Owl.FRAME_HEIGHT, Owl.FRAME_WIDTH, trunkLeft(o)));
+        level.objects.add(new OwlBough(assets, o.x, o.y + Owl.FRAME_HEIGHT, Owl.FRAME_WIDTH, trunkLeft(o)));
     }
 
     /** The boss is no monster of the room's memory: its fight starts over on every entry. */
@@ -396,6 +399,12 @@ final class Spawner {
     /** A falling trap sees the hero while he cannot be hurt too. */
     private Rectangle fallingTrapHero() { return level.player.hitboxBoundsInto(trapHeroScratch); }
     private boolean heroGrounded() { return level.player.isOnGround(); }
+
+    private void crystal(TiledObject o) {
+        Crystal crystal = new Crystal(assets, level.player, level.ground, game.trapWarnings(), o.x, o.y, Watch.parsePhase(o.prop("phase", "")));
+        crystal.setListener(cues);
+        add(o, crystal);
+    }
 
     private void thorn(TiledObject o) {
         ThornTrap thorn = ThornTrap.fromMap(assets, game.trapWarnings(), o, this::trapHero, this::kill);

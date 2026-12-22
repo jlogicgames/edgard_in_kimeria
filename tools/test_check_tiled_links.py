@@ -1136,7 +1136,7 @@ class OwlLinksTest(unittest.TestCase):
         self.assertEqual([], self.problems(self.bird(trunk='right', phase='1.6')))
 
     def test_the_cycle_is_read_from_the_java_constants(self):
-        self.assertAlmostEqual(4.0, links.owl_cycle(), places=4)
+        self.assertAlmostEqual(4.0, links.watch_cycle(), places=4)
 
     def test_the_trunk_side_is_required(self):
         self.assertIn('trunk property', self.problems(self.bird(trunk=''))[0])
@@ -1169,20 +1169,19 @@ class OwlLinksTest(unittest.TestCase):
         low = ET.fromstring('<object x="560" y="270" width="16" height="50"/>')
         self.assertIn('sees the return portal', self.problems(self.bird(), [low], standing=[near])[0])
 
-    def test_a_cave_owl_stands_on_a_ledge_of_rock_and_only_in_a_cave(self):
-        def rock(extra, **kw):
-            o = self.bird(**kw)
-            o.find('properties').append(ET.fromstring('<property name="perch" value="rock"/>'))
-            return o
-        ledge = ET.fromstring('<object x="480" y="96" width="64" height="16"/>')
-        self.assertEqual([], links.owl_problems(rock(None), [self.FLOOR, ledge], self.ROOM, [], cave=True))
-        self.assertIn('only in a cave', links.owl_problems(rock(None), [self.FLOOR, ledge], self.ROOM, [])[0])
-        self.assertIn('no ledge', links.owl_problems(rock(None), [self.FLOOR], self.ROOM, [], cave=True)[0])
+    def test_no_owl_lives_in_a_cave(self):
+        self.assertIn('no place in a cave', links.owl_problems(self.bird(), [self.FLOOR], self.ROOM, [], cave=True)[0])
+
+    def test_a_crystal_stands_on_a_ledge_of_rock_and_only_in_a_cave(self):
+        o = self.bird()
+        ledge = ET.fromstring('<object type="Platform" x="480" y="96" width="64" height="16"/>')
+        self.assertEqual([], links.crystal_problems(o, [self.FLOOR, ledge], self.ROOM, [], cave=True))
+        self.assertIn('only in a cave', links.crystal_problems(o, [self.FLOOR, ledge], self.ROOM, [])[0])
+        self.assertIn('no ledge', links.crystal_problems(o, [self.FLOOR], self.ROOM, [], cave=True)[0])
         short = ET.fromstring('<object x="480" y="96" width="24" height="16"/>')
-        self.assertIn('no ledge', links.owl_problems(rock(None), [self.FLOOR, short], self.ROOM, [], cave=True)[0])
-        self.assertEqual([], links.owl_problems(rock(None, x=2), [self.FLOOR, ET.fromstring('<object x="0" y="96" width="64" height="16"/>')],
-                                                self.ROOM, [], cave=True), 'no bough, so no bough to leave the room')
-        self.assertIsNone(links.branch_root(rock(None)), 'a rock owl has no branch root')
+        self.assertIn('no ledge', links.crystal_problems(o, [self.FLOOR, short], self.ROOM, [], cave=True)[0])
+        near = ('return portal', (600.0, 292.0, 14.0, 28.0))
+        self.assertIn('sees the return portal', links.crystal_problems(o, [self.FLOOR, ledge], self.ROOM, [near], cave=True)[0])
 
 
 
@@ -2039,7 +2038,7 @@ class BrambleChaseLinksTest(unittest.TestCase):
         self.fails('side room', self.chase(), room='SideRoom')
 
     def test_the_lists_are_read_from_the_java(self):
-        self.assertEqual({'HangingHive', 'EmberFissure', 'LanceRoot', 'Bramble', 'Puffball', 'ThornVine', 'MosquitoSwarm', 'Bat', 'Owl', 'Escalator', 'BossLift'}, set(links.CHASE_CLOCKED))
+        self.assertEqual({'HangingHive', 'EmberFissure', 'LanceRoot', 'Bramble', 'Puffball', 'ThornVine', 'MosquitoSwarm', 'Bat', 'Owl', 'Crystal', 'Escalator', 'BossLift'}, set(links.CHASE_CLOCKED))
         self.assertEqual(('start',), links.CHASE_PROPERTIES)
 
     def test_the_java_fixtures_pass_the_mirror(self):

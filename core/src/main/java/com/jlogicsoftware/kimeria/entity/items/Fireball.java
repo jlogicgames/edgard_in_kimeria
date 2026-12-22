@@ -9,8 +9,8 @@ import com.jlogicsoftware.kimeria.entity.enemy.Boss;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.Breakable;
 import com.jlogicsoftware.kimeria.entity.enemy.Remains;
+import com.jlogicsoftware.kimeria.entity.objects.FireTarget;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
-import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.world.RoomFx;
 import com.jlogicsoftware.kimeria.world.RoomGround;
@@ -102,9 +102,9 @@ public final class Fireball extends Entity {
                 burst(direction, false, getX());
                 break;
             }
-            // #365 (D90): a fireball that reaches a hanging hive knocks it down and is spent doing so.
-            if (!removed) for (int o = 0; o < ground.objects.size(); o++) if (ground.objects.get(o) instanceof HangingHive hive
-                && hive.bodyInto(trapBox).overlaps(bounds) && hive.knockDown()) {
+            // D90, D311: a fireball that reaches a hanging hive or a whole crystal breaks it and is spent doing so.
+            if (!removed) for (int o = 0; o < ground.objects.size(); o++) if (ground.objects.get(o) instanceof FireTarget target
+                && target.hitByFireball(bounds, trapBox)) {
                 burst(direction, false, getX());
                 break;
             }

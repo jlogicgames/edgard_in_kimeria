@@ -333,6 +333,15 @@ Four voice-synth sounds for the owl, generated 2026-12-11: a night bird's soft h
 
 Its death plays the shared kill sound `bounce`; its body reuses `remains_crumble` and `remains_burn`.
 
+### Watching crystal (#1165, D311)
+
+Five synthesized sounds for the caves' crystal, generated 2026-12-22: struck glass (a few inharmonic partials) and small ticks, never a voice, so nothing is the owl's hoot or creak. Constants: `CRYSTAL_*` in `tools/audio/generate_sounds.py`. Not yet heard by the author ([#1165](https://github.com/jlogicgames/edgard_in_kimeria/issues/1165)).
+
+- `crystal_hum` (0.40 s) and `crystal_hum_long` (0.80 s, the longer-warnings assist), RMS -19.4 dBFS: the warning, a tone climbing 420 to 880 Hz and swelling, its tremble quickening from 8 to 26 Hz. It is heard within 384 px.
+- `crystal_chime` (0.25 s, RMS -20.0 dBFS): one thin ping at 1560 Hz, once, at the first sight.
+- `crystal_shot` (0.35 s, RMS -18.0 dBFS, seed 9103): a hard tick and a glass whistle falling 2600 to 900 Hz; heard hit or miss (D93).
+- `crystal_burst` (0.30 s, RMS -19.0 dBFS, seed 9104): a shower of 14 small high ticks, where the splinter breaks (on rock, on a weapon, at the end of its flight) or a fireball breaks the crystal.
+
 ### Snare (#956, seeds 8601-8603, D251)
 
 Three voice-synth sounds for the snare, generated 2026-12-11: rope, bough and air, never the leg-hold's wooden snap or the root's thrust. Constants: `SNARE_*` in `tools/audio/generate_sounds.py`; previews: `art/audio/previews/snare_*.png`. The author heard them in the run of 2026-12-17 and accepted them ([PLAYTEST_9.md](PLAYTEST_9.md#what-this-playtest-verified), [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956)).

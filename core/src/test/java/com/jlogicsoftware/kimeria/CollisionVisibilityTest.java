@@ -202,7 +202,7 @@ class CollisionVisibilityTest {
                 if (FIXED.contains(o.type)) fixed(room, ground, o, new Rectangle(o.x, o.y, o.width, o.height), "", read, inside);
                 if ("FallingPlatform".equals(o.type) && "branch".equals(o.prop("skin", ""))) fixed(room, ground, o, new Rectangle(o.x, o.y, o.width, o.height), "", read, inside);
                 if ("Magpie".equals(o.type)) bough(room, ground, o, Magpie.FRAME_WIDTH, Magpie.FRAME_HEIGHT, read, inside);
-                if ("Owl".equals(o.type) && !Owl.PERCH_ROCK.equals(o.prop("perch", ""))) bough(room, ground, o, Owl.FRAME_WIDTH, Owl.FRAME_HEIGHT, read, inside);
+                if ("Owl".equals(o.type)) bough(room, ground, o, Owl.FRAME_WIDTH, Owl.FRAME_HEIGHT, read, inside);
                 if (!"Spider".equals(o.type) || o.polyline == null) continue;
                 Spider.Route route = Spider.Route.trace(o.polyline, solids);
                 for (int side = 0; side < 2; side++) if (route.hasThread(side))

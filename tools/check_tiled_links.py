@@ -988,9 +988,12 @@ def magpie_problems(o, collisions, room, standing, cave=False):
     return []
 
 
-# The owl (#955, D250): mirrors Owl.problem. The bird is its own 32x32 frame whatever the object's size; the bough is 48 px wide and
-# starts 16 px before it (trunk=left) or ends 16 px after it (trunk=right).
+# The watchers: the forest's owl (#955, D250, mirrors Owl.problem) and the caves' crystal (#1165, D311, mirrors Crystal.problem), which
+# share their clock, sight and place checks (mirrors Watch). Each is its own 32x32 frame whatever the object's size. The owl's bough is
+# 48 px wide and starts 16 px before it (trunk=left) or ends 16 px after it (trunk=right).
 OWL_JAVA = OBJECTS_JAVA.parent / 'enemy' / 'Owl.java'
+CRYSTAL_JAVA = OBJECTS_JAVA / 'Crystal.java'
+WATCH_JAVA = OBJECTS_JAVA.parent / 'Watch.java'
 OWL_BOUGH_JAVA = OBJECTS_JAVA / 'PerchBough.java'
 TRAP_WARNINGS_JAVA = OBJECTS_JAVA.parent.parent / 'TrapWarnings.java'
 
@@ -999,26 +1002,32 @@ def owl_constant(name):
     return java_constant(OWL_JAVA, name)
 
 
-def owl_cycle():
-    """Owl.CYCLE_SECONDS: shut, the shared default warning and open (where `phase` wraps)."""
-    return owl_constant('SHUT_SECONDS') + java_constant(TRAP_WARNINGS_JAVA, 'DEFAULT_WARNING_SECONDS') + owl_constant('OPEN_SECONDS')
+def watch_constant(name):
+    return java_constant(WATCH_JAVA, name)
 
 
-def owl_phase_ok(text):
-    """Mirror of Owl.parsePhase: empty is 0, else a finite number of seconds from 0 up to (not including) the cycle."""
+def watch_cycle():
+    """Watch.CYCLE_SECONDS: shut, the shared default warning and open (where `phase` wraps)."""
+    return watch_constant('SHUT_SECONDS') + java_constant(TRAP_WARNINGS_JAVA, 'DEFAULT_WARNING_SECONDS') + watch_constant('OPEN_SECONDS')
+
+
+def watch_phase_problems(text):
+    """Mirror of Watch.phaseProblem: empty is 0, else a finite number of seconds from 0 up to (not including) the cycle."""
     if not text:
-        return True
+        return []
     try:
         value = float(text.strip())
     except ValueError:
-        return False
-    return math.isfinite(value) and 0 <= value < owl_cycle()
+        value = math.nan
+    if math.isfinite(value) and 0 <= value < watch_cycle():
+        return []
+    return [f'has a phase property that is not a number of seconds from 0 to under {watch_cycle():g}']
 
 
-def owl_clear(frm, to, solids):
-    """Mirror of Owl.clear: no solid on the line, traced in steps of SIGHT_STEP with a 2 px probe."""
+def watch_clear(frm, to, solids):
+    """Mirror of Watch.clear: no solid on the line, traced in steps of SIGHT_STEP with a 2 px probe."""
     dx, dy = to[0] - frm[0], to[1] - frm[1]
-    steps = max(1, math.ceil(max(abs(dx), abs(dy)) / owl_constant('SIGHT_STEP')))
+    steps = max(1, math.ceil(max(abs(dx), abs(dy)) / watch_constant('SIGHT_STEP')))
     for i in range(1, steps):
         px, py = frm[0] + dx * i / steps, frm[1] + dy * i / steps
         if any(overlaps(sol, [px - 1, py - 1, 2, 2]) for sol in solids):
@@ -1026,58 +1035,76 @@ def owl_clear(frm, to, solids):
     return True
 
 
-def owl_problems(o, collisions, room, standing, cave=False):
-    """Mirror of Owl.problem; `standing` is a list of (name, (x, y, w, h)); `cave` says the room is a cave (perch=rock is allowed only there)."""
-    x, y, w, h = box(o)
-    if not (w > 0 and h > 0):
-        return ['needs positive bounds']
-    trunk = prop(o, 'trunk')
-    if trunk not in ('left', 'right'):
-        return ['needs a trunk property, left or right (the side its bough grows from)']
-    perch = prop(o, 'perch')
-    rock = perch == 'rock'
-    if perch and not rock:
-        return ['has a perch property that is neither empty nor rock']
-    if rock and not cave:
-        return ['perches on rock only in a cave (no tree grows there, so its bough is the ledge; a forest owl needs a trunk)']
-    if not owl_phase_ok(prop(o, 'phase')):
-        return [f'has a phase property that is not a number of seconds from 0 to under {owl_cycle():g}']
-    fw, fh = owl_constant('FRAME_WIDTH'), owl_constant('FRAME_HEIGHT')
-    bw, root = java_constant(OWL_BOUGH_JAVA, 'WIDTH'), java_constant(OWL_BOUGH_JAVA, 'ROOT_TO_BIRD')
-    feet = y + fh
-    bough = x - root if trunk == 'left' else x + fw + root - bw
-    if room and (x < room[0] or x + fw > room[0] + room[2] or (not rock and (bough < room[0] or bough + bw > room[0] + room[2]))
-                 or y < room[1] or feet > room[1] + room[3]):
-        return ['has its bird, eyes or bough leaving the room']
+def watch_place_problems(frame, body_x, body_w, eye, ledge, collisions, standing):
+    """Mirror of Watch.placeProblem; `standing` is a list of (name, (x, y, w, h)); `ledge` says it stands on a ledge of rock."""
+    x, y, fw, fh = frame
     solids = [box(c) for c in collisions if kind(c) not in ('Platform', 'QuickSand')]
     if any(overlaps(s, [x, y, fw, fh]) for s in solids):
         return ['stands inside a solid']
-    body_x, body_w = owl_constant('BODY_X'), owl_constant('BODY_WIDTH')
-    left, right = x + body_x, x + body_x + body_w
+    feet, left, right = y + fh, x + body_x, x + body_x + body_w
     under = [box(c) for c in collisions if kind(c) != 'QuickSand' and box(c)[0] < right and box(c)[0] + box(c)[2] > left
              and box(c)[1] >= feet - 1.0]
-    if rock:  # the ledge: boxes whose top lies on the feet line; together they must carry the whole body
-        ledge = [b for b in under if b[1] <= feet + 1.0]
-        if not ledge or min(b[0] for b in ledge) > left or max(b[0] + b[2] for b in ledge) < right:
+    if ledge:  # boxes whose top lies on the feet line; together they must carry the whole body
+        rock = [b for b in under if b[1] <= feet + 1.0]
+        if not rock or min(b[0] for b in rock) > left or max(b[0] + b[2] for b in rock) < right:
             return ['has no ledge of rock under its feet for its whole body to stand on']
         under = [b for b in under if b[1] > feet + 1.0]
     tops = [b[1] for b in under]
     if not tops:
-        return ['has no floor under its bough for its body to fall on']
-    low = owl_constant('MIN_HEIGHT')
+        return ['has no floor under it, lower than its feet']
+    low = watch_constant('MIN_HEIGHT')
     if min(tops) - feet < low:
         return [f'must sit at least {int(low)} px over its floor, not {int(min(tops) - feet)}']
-    eye = (x + owl_constant('EYE_X'), y + owl_constant('EYE_Y'))
-    reach = owl_constant('SIGHT_RANGE') + owl_constant('SPAWN_CLEARANCE')
-    head, foot = owl_constant('HEAD_INSET'), owl_constant('FEET_INSET')
+    reach = watch_constant('SIGHT_RANGE') + watch_constant('SPAWN_CLEARANCE')
+    head, foot = watch_constant('HEAD_INSET'), watch_constant('FEET_INSET')
     for name, (px, py, pw, ph) in standing:
         if name == 'exit' or abs(px + pw / 2 - eye[0]) > reach:
             continue
         hx = px + pw / 2
-        if (owl_clear(eye, (hx, py + ph / 2), solids) or owl_clear(eye, (hx, py + head), solids)
-                or owl_clear(eye, (hx, py + ph - foot), solids)):
+        if (watch_clear(eye, (hx, py + ph / 2), solids) or watch_clear(eye, (hx, py + head), solids)
+                or watch_clear(eye, (hx, py + ph - foot), solids)):
             return [f'sees the {name} (within {int(reach)} px, in the open)']
     return []
+
+
+def owl_problems(o, collisions, room, standing, cave=False):
+    """Mirror of Owl.problem; `cave` says the room is a cave (no owl lives there, D311)."""
+    x, y, w, h = box(o)
+    if not (w > 0 and h > 0):
+        return ['needs positive bounds']
+    if cave:
+        return ['has no place in a cave (no owl lives there: a Crystal watches in a cave, D311)']
+    trunk = prop(o, 'trunk')
+    if trunk not in ('left', 'right'):
+        return ['needs a trunk property, left or right (the side its bough grows from)']
+    problems = watch_phase_problems(prop(o, 'phase'))
+    if problems:
+        return problems
+    fw, fh = owl_constant('FRAME_WIDTH'), owl_constant('FRAME_HEIGHT')
+    bw, root = java_constant(OWL_BOUGH_JAVA, 'WIDTH'), java_constant(OWL_BOUGH_JAVA, 'ROOT_TO_BIRD')
+    bough = x - root if trunk == 'left' else x + fw + root - bw
+    if room and (x < room[0] or x + fw > room[0] + room[2] or bough < room[0] or bough + bw > room[0] + room[2]
+                 or y < room[1] or y + fh > room[1] + room[3]):
+        return ['has its bird, eyes or bough leaving the room']
+    return watch_place_problems((x, y, fw, fh), owl_constant('BODY_X'), owl_constant('BODY_WIDTH'),
+                                (x + owl_constant('EYE_X'), y + owl_constant('EYE_Y')), False, collisions, standing)
+
+
+def crystal_problems(o, collisions, room, standing, cave=False):
+    """Mirror of Crystal.problem: the watcher of a cave, on a ledge of rock."""
+    x, y, w, h = box(o)
+    if not (w > 0 and h > 0):
+        return ['needs positive bounds']
+    if not cave:
+        return ["watches only in a cave (the forest's watcher is the Owl)"]
+    problems = watch_phase_problems(prop(o, 'phase'))
+    if problems:
+        return problems
+    size = java_constant(CRYSTAL_JAVA, 'SIZE')
+    if room and (x < room[0] or x + size > room[0] + room[2] or y < room[1] or y + size > room[1] + room[3]):
+        return ['leaves the room']
+    return watch_place_problems((x, y, size, size), java_constant(CRYSTAL_JAVA, 'BASE_X'), java_constant(CRYSTAL_JAVA, 'BASE_WIDTH'),
+                                (x + java_constant(CRYSTAL_JAVA, 'HEART_X'), y + java_constant(CRYSTAL_JAVA, 'HEART_Y')), True, collisions, standing)
 
 
 SWARM_JAVA = OBJECTS_JAVA.parent / 'enemy' / 'MosquitoSwarm.java'
@@ -1342,9 +1369,10 @@ def check_map(path):
     for o in (o for o in spawn if kind(o) == 'Magpie'):
         errors.extend(f"Magpie {describe(o)} {e}"
                       for e in magpie_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o), in_cave(root, o)))
-    for o in (o for o in spawn if kind(o) == 'Owl'):
-        errors.extend(f"Owl {describe(o)} {e}"
-                      for e in owl_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o), in_cave(root, o)))
+    for name, problems in (('Owl', owl_problems), ('Crystal', crystal_problems)):
+        for o in (o for o in spawn if kind(o) == name):
+            errors.extend(f"{name} {describe(o)} {e}"
+                          for e in problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o), in_cave(root, o)))
     for trigger in (o for o in spawn if kind(o) == 'Trigger'):
         target = prop(trigger, 'target').strip()
         if target:
@@ -1742,7 +1770,7 @@ MONSTER_REACH = {
 MUSHROOMS = ('HoneyFungus', 'FalseHoneyFungus', 'Puffball')  # what the flowers must not crowd: the mushrooms a player reads
 FLOWERS_LETHAL = THORNS + EXPLOSIVES + (
     'FalseHoneyFungus', 'Puffball', 'Bomb', 'FallingBranch', 'FallingStone', 'ThornVine', 'HangingHive', 'EmberFissure', 'LanceRoot',
-    'LegHold', 'Bramble', 'Deadfall', 'RollingTrunk', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Wolf', 'Boss')
+    'LegHold', 'Bramble', 'Deadfall', 'RollingTrunk', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss')
 PATROL_TILE = 16.0  # Enemy.TILE_SIZE: offNeg and offPos are in tiles
 THORN_DEFAULT_ZONE = 80.0  # ThornTrap.DEFAULT_ZONE
 
@@ -2243,8 +2271,6 @@ def branch_root(o):
         return None
     if t == 'Magpie':  # magpie-bough.grid (48x10, joint row 3): the bough starts 16 px before the bird's 32 px frame (left) or ends 16 px after it, its feet line is the frame's bottom, the top row one above
         return (x - 16, y + 26, 'left') if prop(o, 'trunk') == 'left' else (x + 47, y + 26, 'right')
-    if t == 'Owl' and prop(o, 'perch') == 'rock':  # a cave owl stands on a ledge of rock: no bough, no trunk (Level adds no OwlBough)
-        return None
     if t == 'Owl':  # owl-bough.grid (48x10, joint row 3): the bough starts 16 px before the bird's 32 px frame (left) or ends 16 px after it, its top row is the frame's bottom (y + 32) less the 1 px rise
         return (x - 16, y + 34, 'left') if prop(o, 'trunk') == 'left' else (x + 47, y + 34, 'right')
     return None
@@ -2401,7 +2427,7 @@ SIDE_ROOM_HEIGHT = 368.0   # #981: one screen high; the upper limit, a shorter c
 SIDE_ROOM_HEIGHTS = {'forest-2': 544.0, 'forest-3': 736.0, 'forest-4': 736.0}   # #981: one and a half screens, then two (the 16 px grid); every other map: one screen
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
     'Deadfall', 'RollingTrunk', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
-    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Wolf', 'Boss'))
+    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss'))
 
 
 def _gap(a, b):

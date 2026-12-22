@@ -9,6 +9,7 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
+import com.jlogicsoftware.kimeria.entity.Watch;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.MagpieBough;
@@ -128,8 +129,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     public static final float MIN_HEIGHT = 120, MAX_HEIGHT = 200, TOSS_HEADROOM = 32;
     /** The load check: no spawn or checkpoint of the room within the sight plus this much (px). */
     public static final float SPAWN_CLEARANCE = 32;
-    /** Sight is traced from the beak to the hero in steps this long (px). */
-    private static final float SIGHT_STEP = 4, SIGHT_PROBE = 2, SMOOTH_A = 3, SMOOTH_B = 2;  // smoothstep: u * u * (3 - 2u)
+    private static final float SMOOTH_A = 3, SMOOTH_B = 2;  // smoothstep: u * u * (3 - 2u)
 
     static final String NOTICE_SOUND = "magpie_notice", WINDUP_SOUND = "magpie_windup", WINDUP_LONG_SOUND = "magpie_windup_long",
         THROW_SOUND = "magpie_throw", BURST_SOUND = "magpie_burst";
@@ -312,19 +312,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         float hx = hero.x + hero.width / 2f, hy = hero.y + hero.height / 2f;
         if (Math.abs(hx - centreX()) > SIGHT_RANGE) return false;
         if (hero.y + hero.height < position.y + FRAME_HEIGHT - SIGHT_ABOVE) return false;
-        return clearLine(beakX(), beakY(), hx, hy);
-    }
-
-    /** True when no solid lies on the straight line between the two points, traced in steps of {@link #SIGHT_STEP} (a missing level is a wall). */
-    private boolean clearLine(float fromX, float fromY, float toX, float toY) {
-        if (ground == null) return false;
-        float dx = toX - fromX, dy = toY - fromY;
-        int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / SIGHT_STEP));
-        for (int i = 1; i < steps; i++) {
-            float px = fromX + dx * i / steps, py = fromY + dy * i / steps;
-            if (ground.blocksObject(boxScratch.set(px - SIGHT_PROBE / 2, py - SIGHT_PROBE / 2, SIGHT_PROBE, SIGHT_PROBE), false)) return false;
-        }
-        return true;
+        return Watch.clearLine(ground, boxScratch, beakX(), beakY(), hx, hy);
     }
 
     // ---- the spot ------------------------------------------------------------------------------------------------------

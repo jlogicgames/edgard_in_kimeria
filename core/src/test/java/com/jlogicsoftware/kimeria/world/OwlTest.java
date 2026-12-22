@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
+import com.jlogicsoftware.kimeria.entity.Watch;
 import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
@@ -162,13 +163,13 @@ class OwlTest {
     }
 
     @Test void thePhasePropertyIsReadStrictly() {
-        assertEquals(0, Owl.parsePhase(""), 0);
-        assertEquals(0, Owl.parsePhase(null), 0);
-        assertEquals(0, Owl.parsePhase("0"), 0);
-        assertEquals(3.9f, Owl.parsePhase("3.9"), 0);
-        assertEquals(1.5f, Owl.parsePhase(" 1.5 "), 0);
+        assertEquals(0, Watch.parsePhase(""), 0);
+        assertEquals(0, Watch.parsePhase(null), 0);
+        assertEquals(0, Watch.parsePhase("0"), 0);
+        assertEquals(3.9f, Watch.parsePhase("3.9"), 0);
+        assertEquals(1.5f, Watch.parsePhase(" 1.5 "), 0);
         for (String bad : new String[]{"4.0", "4.01", "-0.1", "soon", "NaN", "Infinity", "-Infinity", "1,5", "1.5s"})
-            assertTrue(Float.isNaN(Owl.parsePhase(bad)), bad);
+            assertTrue(Float.isNaN(Watch.parsePhase(bad)), bad);
     }
 
     // ---- the look ---------------------------------------------------------------------------------------------------------------
@@ -602,7 +603,7 @@ class OwlTest {
     }
 
     private static String problem(float x, float y, String trunk, String phase, List<Rectangle> solids, Map<String, Rectangle> standing) {
-        return Owl.problem(x, y, 32, 32, trunk, phase, floors(), solids, new Rectangle(0, 0, 1024, 368), standing);
+        return Owl.problem(x, y, 32, 32, trunk, phase, false, floors(), solids, new Rectangle(0, 0, 1024, 368), standing);
     }
 
     @Test void theLoadChecksHoldAndNameWhatIsWrong() {
@@ -624,43 +625,26 @@ class OwlTest {
         checkpoint.put("checkpoint [7]", new Rectangle(700, 288, 32, 32));
         assertTrue(problem(496, 64, "left", "", solids, checkpoint).contains("checkpoint"));
         assertNull(problem(496, 64, "left", "", solids, new LinkedHashMap<>(Map.of("exit", new Rectangle(520, 272, 48, 48)))), "an exit in sight is not a spawn");
-        assertTrue(Owl.problem(496, 64, 0, 32, "left", "", floors(), solids, new Rectangle(0, 0, 1024, 368), standing(81)).contains("positive"));
+        assertTrue(Owl.problem(496, 64, 0, 32, "left", "", false, floors(), solids, new Rectangle(0, 0, 1024, 368), standing(81)).contains("positive"));
         List<Rectangle> none = new ArrayList<>();
-        assertTrue(Owl.problem(496, 64, 32, 32, "left", "", none, none, new Rectangle(0, 0, 1024, 368), standing(81)).contains("no floor"));
+        assertTrue(Owl.problem(496, 64, 32, 32, "left", "", false, none, none, new Rectangle(0, 0, 1024, 368), standing(81)).contains("no floor"));
     }
 
-    /** A cave owl (D209: no tree grows there) stands on a ledge of rock whose top lies on its feet line (y 96) under its whole body; only in a cave. */
-    @Test void aCaveOwlPerchesOnALedgeOfRockAndNoWhereElse() {
-        Rectangle room = new Rectangle(0, 0, 1024, 368);
-        List<Rectangle> floors = new ArrayList<>(floors());
-        List<Rectangle> solids = new ArrayList<>(floors());
-        floors.add(new Rectangle(480, 96, 64, 16)); // a one-way ledge: a floor for the body, no solid for the sight
-        assertNull(Owl.problem(496, 64, 32, 32, "right", "", "rock", true, floors, solids, room, standing(81)), "on its ledge in a cave");
-        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", "rock", false, floors, solids, room, standing(81)).contains("only in a cave"), "a forest owl needs a trunk");
-        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", "oak", true, floors, solids, room, standing(81)).contains("perch"), "an unknown perch");
-        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", "rock", true, floors(), floors(), room, standing(81)).contains("no ledge"), "no ledge under it");
-        List<Rectangle> short_ = new ArrayList<>(floors());
-        short_.add(new Rectangle(480, 96, 24, 16));
-        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", "rock", true, short_, floors(), room, standing(81)).contains("no ledge"), "a ledge that leaves half the body in the air");
-        List<Rectangle> high = new ArrayList<>(floors());
-        high.add(new Rectangle(480, 90, 64, 16));
-        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", "rock", true, high, floors(), room, standing(81)).contains("no ledge"), "a ledge above its feet line is not under its feet");
-        assertTrue(Owl.problem(496, 270, 32, 32, "right", "", "rock", true, floors, solids, room, standing(81)).contains("no ledge"), "no ledge at its height");
-        assertNull(Owl.problem(2, 64, 32, 32, "right", "", "rock", true, List.of(new Rectangle(0, 96, 64, 16), floors().get(0)), floors(), room,
-            standing(900)), "no bough to leave the room, so it may stand at the wall");
+    @Test void noOwlLivesInACave() {
+        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", true, floors(), floors(), new Rectangle(0, 0, 1024, 368), standing(81)).contains("no place in a cave"));
     }
 
     @Test void aSpawnInItsRangeIsFineWhenASolidHidesItAndFailsWhenNot() {
         // the entrance 159 px from its eyes, hidden by a wall from y 96 to the floor at x 152..168 (owl-hidden-entrance.tmx)
         Rectangle wall = new Rectangle(152, 96, 16, 224);
         List<Rectangle> solids = new ArrayList<>(floors());
-        assertTrue(Owl.problem(224, 64, 32, 32, "left", "", floors(), solids, new Rectangle(0, 0, 1024, 368), standing(81)).contains("sees the entrance"));
+        assertTrue(Owl.problem(224, 64, 32, 32, "left", "", false, floors(), solids, new Rectangle(0, 0, 1024, 368), standing(81)).contains("sees the entrance"));
         solids.add(wall);
-        assertNull(Owl.problem(224, 64, 32, 32, "left", "", floors(), solids, new Rectangle(0, 0, 1024, 368), standing(81)));
+        assertNull(Owl.problem(224, 64, 32, 32, "left", "", false, floors(), solids, new Rectangle(0, 0, 1024, 368), standing(81)));
         // a wall that hides only the feet leaves his head in sight
         List<Rectangle> low = new ArrayList<>(floors());
         low.add(new Rectangle(152, 270, 16, 50));
-        assertTrue(Owl.problem(224, 64, 32, 32, "left", "", floors(), low, new Rectangle(0, 0, 1024, 368), standing(81)).contains("sees the entrance"));
+        assertTrue(Owl.problem(224, 64, 32, 32, "left", "", false, floors(), low, new Rectangle(0, 0, 1024, 368), standing(81)).contains("sees the entrance"));
     }
 
     @Test void theMapsLoadOrFailWithTheirReason() {
