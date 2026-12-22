@@ -1103,8 +1103,8 @@ they fly in from under the ceiling, pass in front of one-way platforms, hear the
 under him, never lose interest and dive one at a time. Notice, wind-up, dive, burst, body and weapons are this card's.
 The full rules: [BOSS.md](BOSS.md), "Beetle summon".
 
-**Placement (built, [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)).** `forest-roost`, forest-2's fourth room,
-between `forest-glade` and `forest-canopy`, among known beats as the wolf's room was: a thorn root, the beetle, a falling stone.
+**Placement (built, [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)).** `forest-roost`, forest-2's fifth room,
+between `forest-scree` and `forest-ditch`, among known beats as the wolf's room was: a thorn root, the beetle, a falling stone.
 A one-way ledge stands across the beetle's line: it flies over it and sinks behind it (D146). The first meeting's pocket is
 under that ledge: the hero stands there while it hears him, flies up and hangs over him, and cannot commit, because the ledge
 cuts its dive. Beside the ledge and on it he is dived at and can get out of the blast's reach. The author approved the room on
