@@ -23,6 +23,9 @@ Project-owned. Each recipe worked on the date given; when one fails, correct it 
   `page.evaluate`, reload (the game reads them at its start), then Play, Continue.
 - Room: in the served copy put its `room <name>` line first in `assets/tiles/<level>.level` (D286), and start that level. The line at the bottom
   of the HUD names the level and the room: it proves where you are (both recipes 2026-12-17).
+- Cave: a cave cannot be a room line. In the served copy put its host room first in the `.level` file and move the host's `DecoyPortal`
+  onto its `RoomStart` (x = start x - 8, same y); the hero enters the cave at once. To see further along, move the cave's `RoomStart`
+  and empty its `SpawnPoints` (keep the collectables), or the load check rejects the start (2026-12-22).
 - A level that stays on "Loading..." was rejected by a load check: the reason is one line in the browser console.
 
 ## Keys and time

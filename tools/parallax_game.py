@@ -342,7 +342,8 @@ def lay_ceiling(rows, cells, drawn, burrow=frozenset()):
         under_wall = r == depth - 1 and (rows[depth][c] in kit.wall)
         if under_wall:
             rows[depth][c] = kit.head[rows[depth][c] in kit.left]
-        if r == depth - 1 and not under_wall:
+        under_partition = r == depth - 1 and rows[depth][c] in kit.stone   # a partition inside a maze hangs from the ceiling: no broken underside crosses it (#1097)
+        if r == depth - 1 and not under_wall and not under_partition:
             rows[r][c] = pick(r, c, kit.ceiling, drawn)
         else:
             rows[r][c] = pick(r, c, kit.stone, drawn) if r else kit.deep

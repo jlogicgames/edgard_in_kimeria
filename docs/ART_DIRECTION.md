@@ -769,6 +769,15 @@ the ceiling).
 `tools/test_cave_rooms.py` reads the shipped map and fails a roof, side or horn pixel below the rule's limit, and a wall that
 crosses the ceiling.
 
+The caves of all four forest levels are under these checks ([#1097](https://github.com/jlogicgames/edgard_in_kimeria/issues/1097)):
+no typed feature lies on another, on the wall or in the far plane. Where the reach rule leaves no room under the ceiling at all beside
+a wall (`forest-pale-cave`, a bat flush against the right wall), the back-plane rock has no tile over that wall column below the ceiling;
+the wall and its `cave-head` tile stay. A partition inside a maze cave is a wall too: the
+ceiling over it is plain stone, without the broken underside. A cave's walk floor, which the mounds stand on, is the widest top of the
+solids that reach the room's bottom, so the bottom of a pit is not taken for the floor (`forest-logs-den`).
+A block off the 16 px columns is drawn by a `play-*` layer beside them, so its `Background` cell stays empty; what that layer draws is
+bare stone too.
+
 **Exemptions, each argued on what the excluded content carries.** None is for convenience: each names what the rule
 protected and why a cave has no such thing, and each has a gate that fails the other way (a cave with a leaf, or a forest room without
 its own dressing).
