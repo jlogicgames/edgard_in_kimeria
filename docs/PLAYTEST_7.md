@@ -10,7 +10,7 @@
 | Participants | The author. This is the author's own run, kept apart from external rounds (ROADMAP, D33) |
 | Input | A gamepad |
 | Content | Everything to the end: "I finished it completely" |
-| Run time | Not timed on this run; the author's words on it: "the first time was not easy". Timed on a later run (2026-12-13, the desktop build on macOS, played with the keyboard, of `main` after [PR 1007](https://github.com/jlogicgames/edgard_in_kimeria/pull/1007): `forest-0` to `forest-4`, the healer and the boss, without the caves of `forest-4`): 2797 s of build time, about 2200 s (about 36.5 minutes) of play once some 10 minutes of interruptions are taken off, the author's estimate. That is about 3 times the clean run of about 12 minutes (docs/FOREST_PLAN.md) and about 33 s a room over 66 rooms, half the 60 s a room D218 assumes for a new player (F6) |
+| Run time | Not timed on this run; the author's words on it: "the first time was not easy". Timed on a later run (2026-12-13, the desktop build on macOS, played with the keyboard, of `main` after [PR 1007](https://github.com/jlogicgames/edgard_in_kimeria/pull/1007): `forest-0` to `forest-4`, the healer and the boss, without the caves of `forest-4`): 2797 s of build time, about 2200 s (about 36.5 minutes) of play once some 10 minutes of interruptions are taken off, the author's estimate. That is about 3 times the clean run of about 12 minutes (docs/FOREST_PLAN.md) and about 33 s a room over 66 rooms, half the 60 s a room D218 assumes for a new player (F6). The author closed the request for a further timed run on 2026-12-22 |
 | Form | A written message in Russian, translated here (AGENTS.md: docs are English) |
 | Received | 2026-12-11 |
 
@@ -88,4 +88,4 @@ The feedback arrived in Russian; it is translated here. F-numbers follow the ord
 
 ## Maintenance
 
-When an issue above lands, update its row (decision and status) in the same change, and the matching line in [D270](DECISIONS.md#d270-seventh-playtest-the-forest-asks-for-jumps-and-variety-971-to-975-2026-12-11). When the author times the run, fill in "Run time" in the session table ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)).
+When an issue above lands, update its row (decision and status) in the same change, and the matching line in [D270](DECISIONS.md#d270-seventh-playtest-the-forest-asks-for-jumps-and-variety-971-to-975-2026-12-11). "Run time" in the session table is final: no further timed run is asked for (the author, 2026-12-22).
