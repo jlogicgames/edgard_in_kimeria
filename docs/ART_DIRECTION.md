@@ -1875,7 +1875,7 @@ hedgehog and its body are authored sprites; every effect is a particle on `Kimer
 A cave thing, lit from up and right: `trap-dripstone` 16×24 in the cave rock's blue-greys with a bead in the danger family's
 colours (`full`, `swell`, `ripe`, `empty`), its drop `trap-drip` 10×10 (`run`, `fall`), the lit wet groove `trap-drip-groove`
 16×4 tiled under the ceiling and the fading `trap-drip-stain` 24×4. All typed by hand (D21); the growth and the drop wear the
-moon rim as the other traps. Effects: `effects.DripFx`.
+moon rim as the other traps. Effects: `effects.DripFx`. Not yet seen in the running game ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
 
 #### Magpie (#949, D221)
 
