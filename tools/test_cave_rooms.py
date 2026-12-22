@@ -477,6 +477,13 @@ class BurrowRoomsTest(CaveRoomsTest):
         self.assertEqual([], found, f'{name}: with no ceiling over it, rock there ends in a flat cut')
 
     @on_every_map
+    def test_no_rock_mass_has_a_straight_side(self):
+        rock = self.grid('cave-rock')
+        sides = {r0 * SHEET_COLUMNS + c0 for piece, (c0, r0, *_) in BURROW_SPOTS.items() if piece in ('mass-left', 'mass-right')}
+        found = [(r, c) for r, row in enumerate(rock) if r >= cave_rooms.ROWS_ABOVE + CEILING_ROWS for c in range(1, len(row) - 1) if row[c] and row[c] - self.FIRST in sides]
+        self.assertEqual([], found, f'{self.path.stem}: packed earth ends in a slant, never in an upright side')
+
+    @on_every_map
     def test_the_shaft_is_framed_by_roots(self):
         name = self.path.stem
         first, last = cave_rooms.ROOMS[name]['shaft']
