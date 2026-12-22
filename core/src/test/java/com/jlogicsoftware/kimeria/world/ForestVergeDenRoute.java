@@ -1,11 +1,13 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
+import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -22,6 +24,8 @@ final class ForestVergeDenRoute {
     /** Timed actions of the route: the five jumps and the eight waits. */
     static final int TIMED = 13;
 
+    /** Index by rising x of the right hold of the fourth jump's pair (x 684 to 716). */
+    private static final int JUMPED_HOLD = 6;
     /** The top of a bat's box (map y) that a jumping hero passes under, and px it covers in a frame. */
     private static final float BAT_HIGH = 178, BAT_PACE = 50f / 60f;
 
@@ -49,6 +53,21 @@ final class ForestVergeDenRoute {
         return 2.8f - r.jetSeconds() - r.warningSeconds() - r.cycleTime();
     }
 
+    /** Seconds from a calm root to its next thrust, the warning counted, so it is the same look with the longer warnings; -1 while it warns or jets. */
+    static float untilJet(LanceRoot r) {
+        float calm = calmLeft(r);
+        return calm < 0 ? -1 : calm + r.warningSeconds();
+    }
+
+    /** Walks back to the stone's wait; with the longer warnings the jaws he has just jumped have not snapped yet, and he stops short of them until they have. */
+    private static CaveHero.Custom backPast(LegHold jaws) {
+        return (h, held, pressed) -> {
+            if (h.centre() <= 716) return true;
+            if (h.centre() > 732 || jaws.phase() != LegHold.Phase.WARNING) held.add(Input.Keys.A);
+            return false;
+        };
+    }
+
     static CaveHero hero(Level level, int delay, int[] shifts) { return build(level, delay, shifts, false); }
 
     /** The same, with a hop onto the far ledge for the coin while the second stone is drawn. */
@@ -65,12 +84,13 @@ final class ForestVergeDenRoute {
         hero.walkTo(72).waitFor(() -> over(overFirst, 45)).jump(AT[0], 232)
             .waitFor(() -> high(first, 26) && over(overSecond, 45)).jump(AT[1], 345)
             .waitFor(() -> high(second, 46)).walkTo(396).walkTo(440).walkBackTo(402).waitFor(spent.apply(0))
-            .waitFor(() -> high(second, 26) && calmLeft(roots.get(0)) > 0.9f).jump(AT[2], 560)
+            .waitFor(() -> high(second, 26) && untilJet(roots.get(0)) > 1.3f).jump(AT[2], 560)
             .waitFor(() -> high(third, 26) && over(overThird, 70)).jump(AT[3], 738);
-        if (coin) hero.hop(765).walkBackTo(716);
-        else hero.walkTo(758).walkBackTo(716);
+        if (coin) hero.hop(765);
+        else hero.walkTo(758);
+        hero.then(backPast(all(level, LegHold.class).get(JUMPED_HOLD)));
         hero.waitFor(spent.apply(1))
-            .waitFor(() -> high(fourth, 26) && calmLeft(roots.get(1)) > 0.9f && over(overLast, 90)).jump(AT[4], 935);
+            .waitFor(() -> high(fourth, 26) && untilJet(roots.get(1)) > 1.3f && over(overLast, 90)).jump(AT[4], 935);
         return hero.walkTo(930);
     }
 

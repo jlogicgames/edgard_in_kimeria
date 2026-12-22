@@ -28,6 +28,15 @@ final class Forest4LogsDenRoute {
     /** A place on the floor past the last hollow. */
     static float after(int last) { return HOLLOWS[last] + 32 + 16; }
 
+    /** The room x the rolling trunk has reached when the last leap over it back to the safe hollow is taken: with the longer warnings it comes later, and he waits for it. */
+    private static final float LAST_LEAP = 356;
+
+    private static BooleanSupplier near(Level level, int index, float x) {
+        RollingTrunk t = trunk(level, index);
+        float roomX = level.ground.bounds().x;
+        return () -> t.phase() == RollingTrunk.Phase.BROKEN || t.centreX() - roomX <= x;
+    }
+
     private Forest4LogsDenRoute() {}
 
     static RollingTrunk trunk(Level level, int index) { return ForestVergeDenRoute.all(level, RollingTrunk.class).get(index); }
@@ -49,7 +58,10 @@ final class Forest4LogsDenRoute {
     }
 
     /** A jump to the left, after a look at the trunk: runs left until the centre is at {@code at} (moved by the shift), jumps with the left key held and steers left until {@code target}. */
-    static CaveHero jumpLeft(CaveHero hero, float at, float target) {
+    static CaveHero jumpLeft(CaveHero hero, float at, float target) { return jumpLeft(hero, at, target, () -> true); }
+
+    /** As {@link #jumpLeft(CaveHero, float, float)}, and he does not leave the ground before {@code sight} holds. */
+    static CaveHero jumpLeft(CaveHero hero, float at, float target, BooleanSupplier sight) {
         int e = hero.takeShift();
         int sum = 0;
         for (int b = 0; b < BEATS; b++) sum += Math.max(0, hero.takeShift());
@@ -57,6 +69,7 @@ final class Forest4LogsDenRoute {
         int[] state = {0, 0, 0};
         return hero.then((h, held, pressed) -> {
             if (state[0] == 0) {
+                if (!sight.getAsBoolean()) return false;
                 if (state[2] < late) { state[2]++; return false; }
                 if (h.centre() <= at - e * CaveHero.WALK) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); held.add(Input.Keys.A); state[0] = 1; }
                 else held.add(Input.Keys.A);
@@ -125,7 +138,9 @@ final class Forest4LogsDenRoute {
         else for (int i = 0; i < n - 1; i++) hero.jump(stub(i), i == n - 2 ? after(n - 1) : stub(i + 1));
         hero.waitFor(shut(level, 0)).walkTo(454);
         jumpLeft(hero, 444, after(n - 1));
-        for (int i = n - 2; i >= 0; i--) jumpLeft(hero, i == n - 2 ? after(n - 1) : stub(i + 1), stub(i));
+        for (int i = n - 2; i >= 0; i--) {
+            jumpLeft(hero, i == n - 2 ? after(n - 1) : stub(i + 1), stub(i), i == 0 ? near(level, 0, LAST_LEAP) : () -> true);
+        }
         dropInto(hero, HOLLOWS[0] + 16);
         hero.waitFor(broken(level, 0)).hop(stub(0));
         for (int i = 0; i < n - 1; i++) hero.jump(stub(i), i == n - 2 ? after(n - 1) : stub(i + 1));
