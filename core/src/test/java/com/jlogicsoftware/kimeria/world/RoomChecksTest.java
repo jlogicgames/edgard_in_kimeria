@@ -148,6 +148,7 @@ class RoomChecksTest {
             spawn("magpie's perch", "perches on rock only in a cave", object(2, "Magpie", 640, 136, 32, 24, "trunk", "left", "perch", "rock")),
             spawn("wolf", "needs a range of at least", object(2, "Wolf", 640, 296, 48, 24)),
             spawn("owl", "needs a trunk property", object(2, "Owl", 640, 64, 32, 32)),
+            spawn("crystal", "watches only in a cave", object(2, "Crystal", 640, 64, 32, 32)),
             spawnAtTheEnd("boss", "summon place", object(2, "Boss", 480, 288, 48, 32), object(4, "BossLift", 0, 40, 960, 16)),
             // what used to fail only when the room was entered
             spawn("a lever with neither name nor target", "needs a name or a target", object(2, "", "Trigger", 240, 304, 16, 16), object(4, "", "Actionable", 400, 208, 16, 112, "type", "Wall")),

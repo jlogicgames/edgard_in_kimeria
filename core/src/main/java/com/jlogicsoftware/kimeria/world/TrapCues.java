@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
+import com.jlogicsoftware.kimeria.entity.objects.Crystal;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.HangingVine;
@@ -18,7 +19,7 @@ import java.util.List;
  * from the hero is {@link #heard} only on the screen; one his own step sets off right there always sounds ({@link #play}). Traps that do the same in one frame, a comb of
  * lance roots, are heard as one through {@link FrameSounds}: copies of one sound that start together do not tell more, they only add up and are much louder than all else (#1099).
  */
-public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Listener, BrambleChase.Listener {
+public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Listener, BrambleChase.Listener, Crystal.Listener {
     private static final String STONE_IMPACT_SOUND = "stone_impact", BRANCH_IMPACT_SOUND = "branch_impact";
     private static final String DEADFALL_CREAK_SOUND = "deadfall_creak", DEADFALL_KNOCK_SOUND = "deadfall_knock";
     /** The rolling trunk's rumble while it rolls and its crack at the break (#951, D221); its creak is the deadfall's and its stake's snap the platform's. */
@@ -47,6 +48,10 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
     static final String SNARE_WHIP_SOUND = "snare_whip", SNARE_FRAY_SOUND = "snare_fray", SNARE_CUT_SOUND = "snare_cut";
     /** The bramble chase's sounds (#957, D252): the warning's rustle (and the assist's), its creep as it comes, the lash that takes the hero. */
     private static final String CHASE_RUSTLE_SOUND = "chase_rustle", CHASE_RUSTLE_LONG_SOUND = "chase_rustle_long", CHASE_CREEP_SOUND = "chase_creep", CHASE_LASH_SOUND = "chase_lash";
+
+    /** The crystal's sounds (#1165, D311): its light rising (and the assist's), the chime as it first sees him, its shot, the splinter or the crystal breaking. */
+    private static final String CRYSTAL_HUM_SOUND = "crystal_hum", CRYSTAL_HUM_LONG_SOUND = "crystal_hum_long", CRYSTAL_CHIME_SOUND = "crystal_chime",
+        CRYSTAL_SHOT_SOUND = "crystal_shot", CRYSTAL_BURST_SOUND = "crystal_burst";
 
     private final GameContext game;
     private final RoomFx fx;
@@ -78,6 +83,15 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
         play("explosion");
         fx.shakeAfterBlast(hero, ScreenShake.BLAST_AMPLITUDE_PX, ScreenShake.BLAST_SECONDS);
     }
+
+    /** The crystal's light begins to climb (heard by a hero within its hearing, as the owl's lids). */
+    public void crystalLighting(boolean longWarning) { play(longWarning ? CRYSTAL_HUM_LONG_SOUND : CRYSTAL_HUM_SOUND); }
+
+    public void crystalNoticed() { play(CRYSTAL_CHIME_SOUND); }
+
+    public void crystalShot() { play(CRYSTAL_SHOT_SOUND); }
+
+    public void crystalBurst() { play(CRYSTAL_BURST_SOUND); }
 
     /** A falling platform starts to drop (#444): the crack and splinters from the break. */
     public void platformGaveWay(FallingPlatform platform) {

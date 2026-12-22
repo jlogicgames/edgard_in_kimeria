@@ -21,6 +21,9 @@ public final class SpriteSheets {
     public static final Sheet TRAP_BRANCH = new Sheet("images/objects/trap-branch.png", 32, 16);
     public static final Sheet TRAP_STONE = new Sheet("images/objects/trap-stone.png", 16, 16);
     public static final Sheet TRAP_SHADOW = new Sheet("images/objects/trap-shadow.png", 24, 8);
+    // The watching crystal (#1165): dark, kindle, rise, lit, shot, broken; its splinter and its glint.
+    public static final Sheet TRAP_CRYSTAL = new Sheet("images/objects/trap-crystal.png", 32, 32);
+    public static final Sheet TRAP_CRYSTAL_SPLINTER = new Sheet("images/objects/trap-crystal-splinter.png", 8, 3);
     // The falling stone's at-rest cue (#360): loose, broken.
     public static final Sheet TRAP_STONE_LIP = new Sheet("images/objects/trap-stone-lip.png", 24, 8);
     // The stone that strikes ahead (#945): its roots (hung, broken), the stone (falling, landed), the shards where it lands.

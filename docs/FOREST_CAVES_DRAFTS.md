@@ -133,6 +133,8 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 
 **Built, 2026-12-13** (its card has what changed): 5.4 % of imprecise tries get out (5.4, 6.1, 6.0 and 4.1 % on four seeds of 1000; `Forest4ScarDenTest`), aim 5 %, by a scripted hero. Two owls, four puffballs, four brambles and two lance roots on one 4.0 s clock; the coin lies on the ledge x 868-932 @240 under the second owl; the learned route is 17.3 s. Each owl stands on a ledge of rock (`perch` `rock`; no tree grows in a cave, D209). The portal stands on two stacked ledges over the entrance of `forest-scar`. **Since [#1108](https://github.com/jlogicgames/edgard_in_kimeria/issues/1108) (2026-12-18):** the second owl stands at x 984 on its ledge (it stood at 900), eight flyers moved, and the learned way, 18.9 s now, leaves with the longer warnings too; 8.4 % of imprecise tries get out (mean of four seeds), aim 8.5 % +- 1.5 (the author's decision, D300; D277's was 5 % +- 3). The owl and ledge positions in the draft above are the first draft's.
 
+**Since [#1165](https://github.com/jlogicgames/edgard_in_kimeria/issues/1165) (2026-12-22, D311):** two crystals stand where the two owls stood, with the same clocks; no owl is in the den.
+
 ## The two hell dens of today
 
 `forest-copse-den` and `forest-fork-den` move with their rooms to `forest-3` and were planned to grow to 1280 px: today's room is the first screen, the second as crowded again, the coins on

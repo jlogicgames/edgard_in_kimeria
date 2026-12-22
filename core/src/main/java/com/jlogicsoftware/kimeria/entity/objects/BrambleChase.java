@@ -55,7 +55,7 @@ public class BrambleChase extends Entity implements LethalHazard {
     public static final Set<String> PROPERTIES = Set.of("start");
     /** What may not stand in its room: everything on a clock of its own (D26, the hero chooses when the chase starts). Mirrored by CHASE_CLOCKED in tools/check_tiled_links.py. */
     public static final Set<String> CLOCKED_TYPES = Set.of("HangingHive", "EmberFissure", "LanceRoot", "Bramble", "Puffball", "ThornVine", "MosquitoSwarm", "Bat",
-        "Owl", "Escalator", "BossLift");
+        "Owl", "Crystal", "Escalator", "BossLift");
 
     /** The resting canes: one every {@value #LASH_PITCH} px from the ceiling, each on its own share of the cycle: out, held, back, then still. */
     public static final float LASH_TOP = 14f, LASH_PITCH = 44f, LASH_CYCLE = 1.7f, LASH_OUT = 0.12f, LASH_HELD = 0.24f, LASH_BACK = 0.6f;

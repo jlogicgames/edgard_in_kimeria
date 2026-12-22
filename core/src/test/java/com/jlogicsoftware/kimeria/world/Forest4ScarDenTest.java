@@ -180,7 +180,7 @@ class Forest4ScarDenTest {
     @Test void aHeroWhoWalksOnIsCaughtBeforeTheFirstPost() {
         Level level = cave();
         End end = play(level, Forest4ScarDenRoute.walker(level), 60 * 20);
-        assertEquals(End.HIT, end, "the first cloud or the first owl");
+        assertEquals(End.HIT, end, "the first cloud or the first crystal");
         assertTrue(level.player.position.x + HeroBody.CENTRE - level.ground.bounds().x < 420, "caught at " + level.player.position);
     }
 
@@ -189,10 +189,10 @@ class Forest4ScarDenTest {
         CaveHero hero = new CaveHero(level, 0, null);
         for (float x = 100; x < 1250; x += 60) hero.jump(x, x + 50);
         hero.walkTo(1262);
-        assertEquals(End.HIT, play(level, hero, 60 * 40), "a post, a cloud or an owl catches him");
+        assertEquals(End.HIT, play(level, hero, 60 * 40), "a post, a cloud or a crystal catches him");
     }
 
-    @Test void aHeroWhoStandsStillNeverMeetsTheOwlsButNeverLeaves() {
+    @Test void aHeroWhoStandsStillIsNeverShotButNeverLeaves() {
         Level level = cave();
         assertEquals(End.STILL_THERE, play(level, new CaveHero(level, 0, null), 60 * 40), "standing at the start, in no one's sight, nothing touches him");
     }
@@ -211,7 +211,7 @@ class Forest4ScarDenTest {
         assertTrue(Math.abs(mean - AIM) <= AIM_TOLERANCE, "scar den: mean " + mean + " % against the aim " + AIM + " %");
     }
 
-    @Test void theCoinOnTheLedgeUnderTheSecondOwlIsTakenAndKeptWhenCarriedOut() {
+    @Test void theCoinOnTheLedgeUnderTheSecondCrystalIsTakenAndKeptWhenCarriedOut() {
         Level level = cave();
         int before = level.keptPickups().size();
         Collectable coin = theCoin(level);
@@ -252,16 +252,16 @@ class Forest4ScarDenTest {
         assertFalse(theCoin(level).isRemoved(), "lies there again");
     }
 
-    /** D162/D209: no tree grows in a cave, so each owl stands on a ledge of rock (perch=rock, no bough drawn) and the den holds no Decor trunk or snag. */
-    @Test void theOwlsStandOnLedgesOfRockAndNoTreeGrowsInTheDen() {
+    /** D311: no owl lives in a cave, two crystals watch from the ledges of rock; no tree grows there (D162, D209). */
+    @Test void twoCrystalsWatchAndNoOwlOrTreeIsInTheDen() {
         Level level = cave();
-        int owls = 0;
+        int crystals = 0;
         for (var e : level.objects) {
             if (e instanceof com.jlogicsoftware.kimeria.entity.objects.Decor d && level.ground.bounds().contains(d.getX(), d.getY())) assertTrue(false, "a Decor in a cave: " + d);
-            if (e instanceof com.jlogicsoftware.kimeria.entity.objects.OwlBough b && level.ground.bounds().contains(b.getX(), b.getY())) assertTrue(false, "a bough in a cave");
-            if (e instanceof com.jlogicsoftware.kimeria.entity.enemy.Owl) owls++;
+            if (e instanceof com.jlogicsoftware.kimeria.entity.enemy.Owl) assertTrue(false, "an owl in a cave");
+            if (e instanceof com.jlogicsoftware.kimeria.entity.objects.Crystal) crystals++;
         }
-        assertEquals(2, owls);
+        assertEquals(2, crystals);
     }
 
     @Test void theDenHoldsOneCoinAndNothingElseToTake() {

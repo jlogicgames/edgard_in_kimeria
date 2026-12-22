@@ -261,17 +261,13 @@
 </data>
  </layer>
  <objectgroup id="2" name="SpawnPoints" offsetx="0" offsety="-16">
-  <object id="11812" name="Owl" type="Owl" x="344" y="80" width="32" height="32">
+  <object id="11812" name="Crystal" type="Crystal" x="344" y="80" width="32" height="32">
    <properties>
-    <property name="trunk" value="right"/>
-    <property name="perch" value="rock"/>
     <property name="phase" type="float" value="0"/>
    </properties>
   </object>
-  <object id="11814" name="Owl" type="Owl" x="984" y="80" width="32" height="32">
+  <object id="11814" name="Crystal" type="Crystal" x="984" y="80" width="32" height="32">
    <properties>
-    <property name="trunk" value="right"/>
-    <property name="perch" value="rock"/>
     <property name="phase" type="float" value="2.0"/>
    </properties>
   </object>

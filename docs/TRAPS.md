@@ -112,6 +112,7 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 | `DenPit` | position | VISIBLE | none needed: the pit is drawn from the room's first frame with roots out of both walls and bones on its floor, and an ordinary pit is not | none: it never acts, it is a choice (jump it or jump into it) | `forest-teeth` (`forest-3`), the game's first den: its last pit, with the room's other pits bare beside it, no teaching room and no hint text (D306, the author, 2026-12-18; [#995](https://github.com/jlogicgames/edgard_in_kimeria/issues/995)) | D306 |
 | `Snare` | touch | VISIBLE | none needed | none: the bent tree is the warning, and the catch itself harms nobody (D251) | `forest-noose` (`forest-4`, built, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)): the first loop lies on safe floor, nothing lethal within 96 px of the hanging hero, no hint text | D251 |
 | `BrambleChase` | position | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-flight` (`forest-4`, built under #958): the wall is seen heaving from the entrance and nothing happens short of the start line | D252 |
+| `Crystal` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-scar-den` (`forest-4`, a cave): the first crystal is seen lit and dark from the entrance, out of its 256 px | D311 |
 <!-- trap-catalogue:end -->
 
 `FallingPlatform` with `skin=log` (the rotten log, D46; also the look of an object with no `skin`) or `skin=branch` (the rotten tree branch, D80) is the same type
@@ -635,11 +636,37 @@ Built by [#957](https://github.com/jlogicgames/edgard_in_kimeria/issues/957) fro
 | Counter | free (D26): keep ahead. A hero at an even run is never caught. Sword, stomp, fireball and thrown things do nothing to it and pass through. **The stop budget** of a 1700 px room (front at 56, `start` 220, exit at 1640): **4.6 s** of standing still in all by the end of the room, but only **2.05 s** right after the line; jumps and climbs that slow him come out of it. With the assist 0.4 s more |
 | Reset | **every** room rebuild puts it behind its line: a retry, an entry, a revisit, the way back for a collection, Continue and Restart Level (the exception to D7's kept state, D221). In the hero's death beat it stands |
 | Taught in | `forest-flight` (`forest-4`, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)). It is the last room before the healer and the boss, and the wall's only room; the first meeting is the start line itself, short of which nothing happens (`FirstMeetingPocketTest.forest4FlightTheBrambleChase`) |
-| What must not stand in it | anything on a clock (`BrambleChase.CLOCKED_TYPES`: the hive, the fissure, the lance root, the bramble, the puffball, the vine, the swarm, the bat, the owl, every `Escalator` and `BossLift`): the hero chooses when the chase starts, so on some starts the clock would leave no way through (D26). Traps that answer the hero's place are its partners: the stone that strikes ahead, the rolling trunk, a hedgehog in a tunnel |
+| What must not stand in it | anything on a clock (`BrambleChase.CLOCKED_TYPES`: the hive, the fissure, the lance root, the bramble, the puffball, the vine, the swarm, the bat, the owl, the crystal, every `Escalator` and `BossLift`): the hero chooses when the chase starts, so on some starts the clock would leave no way through (D26). Traps that answer the hero's place are its partners: the stone that strikes ahead, the rolling trunk, a hedgehog in a tunnel |
 | Load checks | `BrambleChase.startOf` (the property `start`, and no other) and `problem` (the room's whole left end, at least 48 px wide; `start` 96 px or more past the front and before the exit, which must exist; the entrance past the 48 px of torn earth and before `start`; flat floor under the torn earth; the only one in its room; nothing on a clock; no side room), `RoomChecks.chase` at load; mirrored in `tools/check_tiled_links.py` (`chase_problems`) |
 | Tests | `BrambleChaseTest` (30 s short of the line; the canes' reach; both warnings; the speed; nothing stops it; kills in the air; an even run; the stop budget; the resets; the load rules), `AllocationBudgetTest.brambleChase`, `TrapCatalogTest`, `TrapTeachingRoomTest`, `ForestFlightTest.flightIsPassedFromEveryStart`, `BrambleChaseLinksTest` |
 | Art and sound | `trap-chase-cane` 48x24 x 10, `trap-chase-inner` 48x24 x 5, `trap-chase-earth` 48x10 ([ART_DIRECTION.md](ART_DIRECTION.md), "Bramble chase"); `chase_rustle`, `chase_rustle_long` ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)). Consequence (D93): `chase_creep`, all the way it comes, whether it takes him or not, with earth and leaves thrown from its front; where it catches the hero it stands still, with `chase_lash` |
 | Decision | D252 (details D221) |
+
+### Watching crystal (`Crystal`)
+
+Takes the owl's place in a cave (D311; approved by the author and built, 2026-12-22,
+[#1165](https://github.com/jlogicgames/edgard_in_kimeria/issues/1165)). It asks the owl's question, **can you stand still when you are told
+to?**, with the owl's numbers, so the cave keeps its rhythm, its learned way and its aim. Its clock, sight and place checks are
+`entity/Watch.java`, shared with the owl. The shot spends the light: after it the crystal is dark, and its clock starts again when the
+splinter is gone.
+
+| Field | Value |
+| --- | --- |
+| Family | rhythm |
+| Visibility (D71) | VISIBLE |
+| At rest | a cluster of three long pointed shards, 32×32, growing from the ledge of rock where the owl stood, dark crimson with one ember point in its heart that never goes out. No other thing in a cave is a tall faceted shape |
+| Reads from | ~320 px; the lit cluster is the brightest thing in the cave |
+| Trigger | the owl's: a clock that starts with the room, dark 2.4 s, lighting up, lit 1.2 s, `phase` for the second one. While lit: a hero within 256 px, in a clear line from the heart, moving of his own |
+| Telegraph (D7) | the light climbs the shards from the root to the tips, with a rising glassy tone; when it goes dark it drains back to the heart. The first time he comes within 256 px one glint runs to the side he is on, with one thin chime; the glint stays on that side only while the crystal sees him, as the owl keeps its head turned |
+| Warning | `TrapWarnings.DEFAULT_WARNING_SECONDS`: 0.4 s / 0.8 s |
+| Lethal part | one splinter, about 8×3, ember with a short trail. It leaves the longest shard, follows him and arrives in 0.35 s. Solid rock shatters it; a one-way ledge does not. Touching the crystal is harmless |
+| Counter | **freeze** before it is lit; stand behind solid rock; pass while it is dark. A sword already swinging breaks the splinter. No answer needs ammunition (D26). Paid: a fireball breaks the crystal for the rest of the attempt (in `forest-scar-den` no ordinary shot is high enough to reach one, by the geometry: shards at y 67-96, a ball thrown from a jump off the coin ledge at about y 144) |
+| Reset | the room rebuild: whole again, its clock from the start |
+| Taught in | `forest-scar-den`, where the owls were met: the first crystal is seen lit and dark from the entrance, out of its 256 px |
+| Load checks | `Crystal.problem` (`RoomChecks.crystal`), mirrored by `crystal_problems` in `check_tiled_links.py`: in a cave only, on a ledge of rock, `phase` read strictly, inside the room, and the watcher's checks of height and unseen spawn places (`Watch.placeProblem`), shared with `Owl` (D292) |
+| Tests | `CrystalTest`, `Forest4ScarDenTest`, `CaveFlyersTest`, `TrapCuesTest`, `AllocationBudgetTest.crystalThroughTheRealLevel` |
+| Art and sound | `art/objects/forest-traps/crystal.grid` (dark, kindle, rise, lit, shot, broken) and `crystal-splinter.grid` (splinter, glint), sheets `trap-crystal` and `trap-crystal-splinter`; active tier (D76), outline 0.291 at worst in `forest-scar-den`. Sounds of its own: `crystal_hum` / `crystal_hum_long`, `crystal_chime`, `crystal_burst`; Consequence (D93): `crystal_shot`, heard hit or miss; on a hit or on rock the splinter bursts into ember chips |
+| Decision | D311 |
 
 ## Proposed traps (D71, not built)
 

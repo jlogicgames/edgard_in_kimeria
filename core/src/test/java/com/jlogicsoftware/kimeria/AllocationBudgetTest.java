@@ -2065,6 +2065,36 @@ class AllocationBudgetTest {
         assertWithinBudget("owl clock, look, dive, return, death and body", OWL_CEILING, bytes);
     }
 
+    /**
+     * The crystal (#1165) in the owl's test room: its clock, sight and glint, a shot at a hero in the air, the splinter in flight, its
+     * burst, and every second crystal broken by a ball. {@code update} and {@code render} every frame.
+     */
+    @Test void crystalThroughTheRealLevel() {
+        Level level = harness.roomOf("owl-test", 0);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        int cycles = (AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES) / OWL_CYCLE_FRAMES + 1;
+        com.jlogicsoftware.kimeria.entity.objects.Crystal[] crystals = new com.jlogicsoftware.kimeria.entity.objects.Crystal[cycles];
+        for (int k = 0; k < cycles; k++)
+            crystals[k] = new com.jlogicsoftware.kimeria.entity.objects.Crystal(harness.assets(), level.player, level.ground, harness.game().trapWarnings(), OWL_X, OWL_Y, 0);
+        harness.invulnerable = true;
+        boolean[] seen = new boolean[2];
+        com.badlogic.gdx.math.Rectangle ball = new com.badlogic.gdx.math.Rectangle(), scratch = new com.badlogic.gdx.math.Rectangle();
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int k = i / OWL_CYCLE_FRAMES, f = i % OWL_CYCLE_FRAMES;
+            var c = crystals[k];
+            if (f == 0) { level.player.position.set(OWL_HERO_X - HeroBody.CENTRE, OWL_FLOOR - 48); level.player.velocity().setZero(); }
+            level.player.setOnGround(!(f > 150 && f < 215 && (f / 8) % 2 == 0));
+            if (f == OWL_KILL_FRAME + 60 && k % 2 == 1) c.hitByFireball(ball.set(c.heartX(), c.heartY(), 8, 8), scratch);
+            c.update(STEP);
+            c.render(batch);
+            if (c.isShooting()) seen[0] = true;
+            if (c.isBroken()) seen[1] = true;
+        });
+        assertTrue(seen[0], "a shot must fly");
+        assertTrue(seen[1], "a crystal must break");
+        assertWithinBudget("crystal clock, sight, shot, burst and break", OWL_CEILING, bytes);
+    }
+
     /** Measured 0.0 B/frame in 3 runs (2026-12-16, #977). The look-up runs at a body's landing and at every push, so nothing in it may allocate. */
     static final double FLOOR_LOOK_UP_CEILING = 4;
 
