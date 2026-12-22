@@ -58,7 +58,7 @@ BOUNDS = {"jump.wav": (0.12, 0.20), "hit.wav": (0.22, 0.34), "bounce.wav": (0.17
           "chase_rustle.wav": (0.35, 0.45), "chase_rustle_long.wav": (0.75, 0.85), "chase_creep.wav": (0.26, 0.34), "chase_lash.wav": (0.26, 0.34),
           "platform_crack.wav": (0.34, 0.42), "page.wav": (0.22, 0.30),
           "decoy_enter.wav": (0.46, 0.56), "decoy_return.wav": (0.26, 0.34),
-          "portal_open.wav": (0.96, 1.04), "tablet_piece.wav": (0.86, 0.94)}
+          "portal_open.wav": (0.96, 1.04), "tablet_piece.wav": (2.66, 2.74)}
 # Voice-synth effects (#313): target RMS in dBFS. Converted sounds must stay balanced against the jump (-17.0 dBFS);
 # a sound joins this table when its replacement is generated. Whispered dust_puff is level-set by peak and is excluded.
 VOICE_RMS_DB = {"jump.wav": -17.0, "hit.wav": -16.5, "bounce.wav": -17.5, "collect.wav": -19.0, "disappear.wav": -18.0,

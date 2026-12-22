@@ -624,15 +624,19 @@ Boss death immediately stops control and damaging interactions. At the end of th
 death animation, remove the boss from the room objects and stop drawing it. Keep only its
 completion state so the hero begins and finishes the protected victory scene. The camera stays fixed.
 The hero comes down to the exit floor through any one-way platform. Terrain, traps, input, contact and falling cannot
-block or kill this scripted scene. It has five beats (the tablet's piece, [D308](DECISIONS.md#d308-the-guardian-leaves-a-piece-of-the-healers-tablet-and-the-tale-tells-why-994-2026-12-18-amends-d199-d123)):
+block or kill this scripted scene. It has seven beats (the tablet's piece, [#1167](https://github.com/jlogicgames/edgard_in_kimeria/issues/1167), [D308](DECISIONS.md#d308-the-guardian-leaves-a-piece-of-the-healers-tablet-and-the-tale-tells-why-994-2026-12-18-amends-d199-d123)):
 
 | Beat | What happens | Time |
 | --- | --- | --- |
 | 1. The fall | the guardian's death animation, as before | 0.8 s |
 | 2. The piece | a `TabletPiece` (16x16, one frame, [ART_DIRECTION.md](ART_DIRECTION.md#the-tablet-piece-994)) fades in on the floor under the place where the guardian stood | 0.6 s |
-| 3. The walk | the hero, from either side and from any place the kill was landed, walks to the piece and stops on it | the walk's own length |
-| 4. The taking | the piece is gone; only the `RippleEffect` wave runs, centred on it (the coin ripple's numbers 120 / 12 / 60 / 30), with `tablet_piece.wav` ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)); no sparks, no ring, no other particle (#136) | wave 0.75 s |
-| 5. The hold and the leave | the hero stands 0.9 s, then walks to the centre of the amber portal; there the standard leave ripple and level-exit sound play | 0.9 s, then the walk |
+| 3. The walk | the hero, from either side and from any place the kill was landed, walks to a stop 32 px short of the piece's centre, on his own side of it (over the place where it appears he steps back; a side past the room's wall gives way to the other) | the walk's own length |
+| 4. The stop | he stands facing the piece | 0.7 s |
+| 5. The step | he steps up onto the piece at half his walking pace and takes it: the piece is gone | 0.5 s |
+| 6. The wave | only the `RippleEffect` wave runs, centred on the piece, with numbers of its own (below) and `tablet_piece.wav` ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)); he stands until it has ended; no sparks, no ring, no other particle (#136) | 2.7 s |
+| 7. The leave | he walks to the centre of the amber portal; there the standard leave ripple and level-exit sound play | the walk |
+
+The wave of the piece against the coin ripple (`Level.PIECE_RIPPLE_*`; `RippleEffect.COIN_*` and the F3 ripple keep theirs): 2.7 s against 0.75 s, radius 480 against 120, strength 42 against 12, frequency 15 against 60, decay 7.5 against 30. The ring is widened with the push (frequency and decay a quarter) so that the ring does not fold the picture; and the wave is guarded: within three strengths of its centre and of the picture's edges the push fades out, so nothing is mirrored or smeared there. The shader counts the radius in picture heights, so 480 reaches about 270 px on the 640x360 picture.
 
 The piece is a thing of this scene only: no HUD slot, no pickup flight, never saved and never rolled back ([D132](DECISIONS.md), [D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205) unchanged).
 The scene is in the world, not in the book (D217 is untouched: the hero has no control, but it is a beat of the fight, not a story page). Pause works throughout.
@@ -643,11 +647,10 @@ dialogue (`HEALER_VICTORY`, which names the piece) and saves the next level as e
 a map containing a boss,
 including before entering its chamber. The separate F4 developer level-skip remains a
 deliberate debug tool.
-Tests: `BossCombatTest` (the scene from the left, the right and mid-air), `KimeriaGameDeathTimingTest`, `AllocationBudgetTest`. The times above are those of the build, scripted; nobody has watched the scene in the running game: the author will not play it and accepts it as built (2026-12-18, D308), which is acceptance, not a played run.
+Tests: `BossCombatTest` (the scene from the left, the right, over the piece, by a wall and mid-air), `KimeriaGameDeathTimingTest`, `AllocationBudgetTest`. The times above are those of the build, scripted. The author saw the first version in play (playtest 10, F5: the wave too weak and too short); nobody has watched this one in the running game ([#1167](https://github.com/jlogicgames/edgard_in_kimeria/issues/1167)).
 
-**Update (2026-12-22):** the author saw the scene on 2026-12-19 (web build on an iPhone): the wave is to be three to four times stronger
-and longer, with a stop before the piece ([#1167](https://github.com/jlogicgames/edgard_in_kimeria/issues/1167), [PLAYTEST_10.md](PLAYTEST_10.md) F5). Not built; the beats above are the build.
-The sound was not mentioned.
+**Update (2026-12-22):** the author saw the first version on 2026-12-19 (web build on an iPhone) and asked for a wave three to four times
+stronger and longer, with a stop before the piece ([PLAYTEST_10.md](PLAYTEST_10.md) F5); the beats above are that change. The sound was not mentioned.
 
 ## Issue #160 validation (2026-10-24)
 

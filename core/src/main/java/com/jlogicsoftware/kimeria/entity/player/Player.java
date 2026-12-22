@@ -488,6 +488,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
         tickAnimation(dt);
     }
 
+    /** Turns him to look at {@code x}, standing before the tablet's piece (#1167). */
+    public void faceInVictory(float x) { facingRight = x > position.x + pivotX(); }
+
     public boolean victoryPausePressed() { return pausePressed(); }
 
     public boolean isGotHit() {

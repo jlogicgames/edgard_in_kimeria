@@ -286,7 +286,7 @@ class AllocationBudgetTest {
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-11-22, #553, D123; 3.2 to 3.5 while each change still created its own {@code RippleEffect}, which {@code RoomRippleFx} now reuses): the ripple of a room change, a leave and an enter every 60 frames, its rings, motes and screen ripple, update and render every frame. */
     static final double ROOM_CHANGE_CEILING = 8;
     /** The tablet piece scene (#994): its repeat in frames, and where the hero starts it, px left of the piece. */
-    static final int PIECE_SCENE_FRAMES = 240, PIECE_SCENE_RUN_UP = 80;
+    static final int PIECE_SCENE_FRAMES = 270, PIECE_SCENE_RUN_UP = 40;
     private static final int PORTAL_ROOM = 6;
     /** The lever-gated portal's cycle (#852, D206): dormant, opened, growing for a second, full size, then placed dormant again. Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-06, ThreadMXBean, the same 8 B ceiling as the portal), with a peak of 184 motes (of 256) and 27 lights: the grow rescales the live orbits in place ({@code KimeriaParticleSystem.scaleOrbits}) and spawns at the current size, nothing is built. */
     static final double GATE_PORTAL_CEILING = 8;
@@ -2929,7 +2929,7 @@ class AllocationBudgetTest {
         assertTrue(boss.deathFinished());
         Gdx.input = new MockInput(); // The harness proxy allocates an argument array on each pause poll.
         for (int i = 0; i < 600 && !level.tabletPieceTaken(); i++) level.update(STEP); // the piece of the tablet comes first (#994): its scene is measured below
-        for (int i = 0; i < Math.round(Level.PIECE_HOLD_SECONDS / STEP) + 2; i++) level.update(STEP);
+        for (int i = 0; i < Math.round(Level.PIECE_RIPPLE_SECONDS / STEP) + 2; i++) level.update(STEP);
         assertTrue(level.tabletPieceTaken());
 
         Rectangle view = new Rectangle(level.ground.bounds());
@@ -2954,7 +2954,7 @@ class AllocationBudgetTest {
     /**
      * The victory scene's piece of the tablet (#994, D308): it fades in where the guardian stood, the hero walks to it, takes it (the
      * {@code RippleEffect} wave, its sound) and holds. The scene repeats every {@link #PIECE_SCENE_FRAMES} frames, its state set back by
-     * reflection and the portal's leave cut short; the {@code TabletPiece} made each time is an event cost and is counted. Measured on 2026-12-18: 0.8 B/frame (the walk and leave after it, 1.0), ceiling {@link #ROOM_CHANGE_CEILING}.
+     * reflection and the portal's leave cut short; the {@code TabletPiece} made each time is an event cost and is counted. Measured on 2026-12-22 with the stop and the 2.7 s wave (#1167), a 270-frame cycle: 0.7 to 1.8 B/frame in 3 runs (the walk and leave after it, 0.0 to 1.1), ceiling {@link #ROOM_CHANGE_CEILING}.
      */
     @Test void bossVictoryTabletPieceScene() throws Exception {
         Level level = bossRoom();
@@ -2969,7 +2969,6 @@ class AllocationBudgetTest {
         Gdx.input = new MockInput(); // The harness proxy allocates an argument array on each pause poll.
         var piece = Level.class.getDeclaredField("piece"); piece.setAccessible(true);
         var taken = Level.class.getDeclaredField("pieceTaken"); taken.setAccessible(true);
-        var hold = Level.class.getDeclaredField("pieceHold"); hold.setAccessible(true);
         var rippling = Level.class.getDeclaredField("pieceRippling"); rippling.setAccessible(true);
         float pieceX = level.tabletPiece().centerX();
         Rectangle view = new Rectangle(level.ground.bounds());
@@ -2978,7 +2977,7 @@ class AllocationBudgetTest {
             if (i % PIECE_SCENE_FRAMES == 0) {
                 try {
                     level.objects.remove(level.tabletPiece());
-                    piece.set(level, null); taken.setBoolean(level, false); hold.setFloat(level, 0f); rippling.setBoolean(level, false);
+                    piece.set(level, null); taken.setBoolean(level, false); rippling.setBoolean(level, false);
                 } catch (IllegalAccessException e) { throw new AssertionError(e); }
                 level.cancelLeaving();
                 Rectangle hero = level.player.hitboxBounds();

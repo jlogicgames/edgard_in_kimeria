@@ -259,6 +259,23 @@ class VideoRenderTest {
         assertModes(SCENE, false, false);
     }
 
+    /** #1167: the game hands the tablet piece's wave, guarded, to the scene pass with the modes off and on. */
+    @Test void theWaveOfTheTabletPieceReachesTheSceneShader() throws Exception {
+        play();
+        ((Level) get("level")).queueSpawn(new RippleEffect(320, 180, Level.PIECE_RIPPLE_SECONDS, Level.PIECE_RIPPLE_RADIUS,
+            Level.PIECE_RIPPLE_STRENGTH, Level.PIECE_RIPPLE_FREQUENCY, Level.PIECE_RIPPLE_DECAY).guarded());
+        game.render();
+        for (boolean modes : new boolean[]{false, true}) {
+            if (modes) VideoFilter.set(VideoPalette.CGA_1, true, VideoText.OFF);
+            int scene = gl.draws(SCENE);
+            game.render();
+            assertTrue(gl.draws(SCENE) > scene, "the wave's frame is drawn by the scene pass");
+            assertTrue(gl.uniform(SCENE, "uRippleStrength") > 0f);
+            assertEquals(Level.PIECE_RIPPLE_RADIUS / 640f, gl.uniform(SCENE, "uRippleMaxRadius"), 1e-5f);
+            assertTrue(gl.uniform(SCENE, "uRippleGuard") > 0f);
+        }
+    }
+
     @Test void aRejectedSceneShaderCostsTheEffectAndNotTheGame() throws Exception {
         gl.reject = SCENE;
         play();
