@@ -135,6 +135,28 @@ class CrystalTest {
         assertFalse(struckWalking(1f));
     }
 
+    @Test void aRetryGivesAWholeCrystalWithItsClockFromTheStart() {
+        Level den = harness.room("forest-4", "forest-scar");
+        Rectangle way = den.roomLayout.decoyNamed("forest-scar-den").rect();
+        den.player.position.set(way.x + way.width / 2 - HeroBody.CENTRE, way.y);
+        den.beginLeaving();
+        den.enterNextRoom(new com.jlogicsoftware.kimeria.entity.player.Player(harness.assets(), harness.game(), 0, 0));
+        assertTrue(den.inSideRoom());
+        Crystal first = firstCrystal(den);
+        assertTrue(first.shatter());
+        den.resetCurrentRoom(den.player);
+        Crystal again = firstCrystal(den);
+        assertNotSame(first, again);
+        assertFalse(again.isBroken());
+        assertEquals(Watch.Part.SHUT, again.watch().part());
+        assertEquals(0, again.watch().clock(), STEP);
+    }
+
+    private static Crystal firstCrystal(Level room) {
+        for (var e : room.objects) if (e instanceof Crystal c) return c;
+        throw new AssertionError("no crystal in the room");
+    }
+
     @Test void theLoadChecksHold() {
         Rectangle room = new Rectangle(0, 0, 1024, 368);
         Map<String, Rectangle> standing = new LinkedHashMap<>(Map.of("entrance", new Rectangle(81, 292, 14, 28)));
