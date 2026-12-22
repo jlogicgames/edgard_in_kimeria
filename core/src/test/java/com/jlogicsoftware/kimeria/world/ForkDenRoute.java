@@ -100,26 +100,31 @@ public final class ForkDenRoute {
 
     /**
      * A hero who stands {@code delay} frames at the entrance and then plays {@code route}, with the start of each action (see {@link #actions}) moved by
-     * {@code shifts[k]} frames: the segment before it grows, the one after it shrinks (neither below one frame).
+     * {@code shifts[k]} frames, early or late (#1103). The route is a list of boundaries in time (the start of each segment); an action's boundary moves by its shift and
+     * every other boundary stays, then the boundaries are put in order with every segment at least one frame long: a press moved past the end of its own segment (a
+     * one-frame press, or a short one moved late) is played where it was moved and pushes the boundaries after it on, a press moved early past the segment before it stops one frame
+     * after that segment's start. Before, such a shift was dropped whole and the press stayed where it was, which flattered the sweeps of every route with a short press.
+     * A route that begins with a wait has its end as its first action: a shift of it moves the whole route after the wait, as it always did.
      */
     public ForkDenRoute(int[][] route, int delay, int[] shifts) {
-        int[] d = new int[route.length];
-        int total = delay;
-        for (int i = 0; i < d.length; i++) d[i] = route[i][0];
+        int n = route.length;
+        int[] start = new int[n + 1];
+        for (int i = 0; i < n; i++) start[i + 1] = start[i] + route[i][0];
         List<Integer> acts = actions(route);
+        int[] moved = start.clone();
         for (int k = 0; k < acts.size() && shifts != null; k++) {
-            int i = acts.get(k), e = shifts[k];
-            if (i == 0) { d[0] = Math.max(1, d[0] + e); continue; }
-            if (d[i] - e < 1 || d[i - 1] + e < 1) continue;
-            d[i - 1] += e;
-            d[i] -= e;
+            int i = acts.get(k);
+            if (i > 0) { moved[i] += shifts[k]; continue; }
+            // the first wait has no press to move: it grows or shrinks (never below one frame), and the whole route after it moves with its end
+            int by = Math.max(shifts[k], 1 - route[0][0]);
+            for (int j = 1; j <= n; j++) moved[j] += by;
         }
-        for (int v : d) total += v;
+        for (int i = 1; i <= n; i++) moved[i] = Math.max(moved[i], moved[i - 1] + 1);
+        int total = delay + moved[n];
         keys = new int[total];
         fresh = new boolean[total];
-        int f = delay;
-        for (int i = 0; i < d.length; i++) {
-            for (int k = 0; k < d[i]; k++, f++) { keys[f] = route[i][1]; fresh[f] = k == 0; }
+        for (int i = 0; i < n; i++) {
+            for (int f = delay + moved[i]; f < delay + moved[i + 1]; f++) { keys[f] = route[i][1]; fresh[f] = f == delay + moved[i]; }
         }
     }
 

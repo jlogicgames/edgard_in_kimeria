@@ -27,7 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>A flyer threatens when what kills on it can touch the learned way: the hero's body in any frame of the learned run, or the room a standing hero and his
  * highest jump take up over any place he stands on in that run or over the floor he walks to from there, up to the first solid over him. A harmless one never comes where his head can be at all, from any floor,
  * ledge or platform of the cave, running jumps off their ends included ({@link CaveReach}), nor on the ways that fetch the page or the coin, whenever it is met;
- * a bounce off a monster, which throws him higher, is not counted.
+ * {@link #theOtherHalfNeverComesWhereTheHeroCanBe} also keeps it out of the bounce of a stomp on a threatening bat, which throws him as high as a jump from its top:
+ * his whole body, along the whole arc and from the bat's edges ({@link CaveReach#stompThrowsOver}). A second stomp in one flight, and a stomp on a monster of
+ * another kind, are not followed.
  * Which flyer is which is pinned by its object id in the map. World Y grows downward.
  */
 class CaveFlyersTest extends Forest2CaveRouteHero {
@@ -126,6 +128,24 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         for (int i = 0; i < ROUND; i++) {
             level.update(STEP);
             for (int k = 0; k < flyers.size(); k++) out.get(k).merge(flyers.get(k).hurtBounds());
+        }
+        return out;
+    }
+
+    /** The body box (what a stomp lands on, not what kills) of every threatening bat, in room px, every second frame of a whole round, the hero standing at the entrance. */
+    private List<Rectangle> batBodies(Level level, Cave cave) {
+        List<Enemy<?>> flyers = flyers(level);
+        List<Integer> ids = ids(level, cave);
+        Rectangle room = level.ground.bounds();
+        List<Rectangle> out = new ArrayList<>();
+        h.held.clear();
+        h.pressed.clear();
+        for (int i = 0; i <= ROUND; i++) {
+            if (i > 0) level.update(STEP);
+            if (i % 2 == 0) for (int k = 0; k < flyers.size(); k++) if (flyers.get(k) instanceof Bat && cave.threats().contains(ids.get(k))) {
+                Rectangle body = flyers.get(k).hitboxBounds();
+                out.add(new Rectangle(body.x - room.x, body.y - room.y, body.width, body.height));
+            }
         }
         return out;
     }
@@ -254,9 +274,9 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         assertTrue(way.stream().noneMatch(closed::overlaps), "his way reaches over the low passage's roof");
     }
 
-    /** Wherever he stands in the cave, with any jump: a ledge off the learned way counts as much as one on it (the page lies on one). */
+    /** Wherever he stands in the cave, with any jump or thrown by a stomp: a ledge off the learned way counts as much as one on it (the page lies on one). */
     @Test void theOtherHalfNeverComesWhereTheHeroCanBe() {
-        CaveReach.Arc arc = CaveReach.measure(cave("forest-burrow", CAVE), h);
+        CaveReach.Arc arc = CaveReach.measureOpen(cave("forest-burrow", CAVE), h);
         float high = 0;
         for (float over : arc.over()) high = Math.max(high, over);
         assertEquals(JUMP, high, 1, "the measured jump is a full one");
@@ -268,10 +288,14 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
             float roomX = level.ground.bounds().x, roomY = level.ground.bounds().y;
             for (Learned errand : cave.errands()) errands.addAll(wayOf(enter(cave), cave, errand));
             CaveReach hero = CaveReach.of(enter(cave), h, arc);
+            List<Rectangle> stomps = batBodies(enter(cave), cave);
             for (int k = 0; k < ids.size(); k++) if (!cave.threats().contains(ids.get(k))) {
                 Rectangle kills = reaches.get(k), here = new Rectangle(kills.x - roomX, kills.y - roomY, kills.width, kills.height);
                 if (hero.touches(here)) problems.add(cave.name() + ": flyer " + ids.get(k) + " kills down to y " + (here.y + here.height) + " over x " + here.x + " to " + (here.x + here.width)
                     + ", his head comes up to " + hero.head(here.x, here.x + here.width));
+                Rectangle stomped = hero.stompThrowsOver(here, stomps, arc);
+                if (stomped != null) problems.add(cave.name() + ": flyer " + ids.get(k) + " kills over x " + here.x + " to " + (here.x + here.width) + ", y " + here.y + " to " + (here.y + here.height)
+                    + ", where a stomp on the bat at x " + stomped.x + ", y " + stomped.y + " can throw him");
                 if (errands.stream().anyMatch(kills::overlaps)) problems.add(cave.name() + ": flyer " + ids.get(k) + " is in the way of the page or the coin");
             }
         }

@@ -205,54 +205,54 @@ level forest-2 forest-verge size=82x23 sha256=e06d485982598e9802ff53eb213b9a4827
   foreground-near-forest-verge roomx=0.0 n=2 sha256=a27b25c59427db595e99a966b50df67b937839d61d6edbef1f1a44625621f7ff
   room forest-verge Room x=0.0 y=0.0 w=1312.0 h=368.0 objects=29:b1842c643b44776f28e11a9b0d2fc237199a851a9637ff25ebd21bbe1e7c632c tilecells=3936:76a6c5250b8e2f454d0174bc17f8168c40d36f8447b8d48f82a0b73cb34400fd layers: play=135751a9254c floor-decor=d2e78f5aff0c play-above=4b85365486c6 play-below=725a3cf512ec
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
-level forest-2 forest-weir-den size=60x23 sha256=83f841cca948d3705bd91bc72e7100db38e09e9520ca57a7bd70ae392c1c7f92
+level forest-2 forest-weir-den size=60x23 sha256=45dec04d0208874b49195e7212df363b2d7a00b04861e5db8029120371d3ea74
   properties n=1 sha256=393f14aebd79d20f44dcc8945d285e48c0334b18a58d99fa236f4e906114e48b
   objectgroup Collisions n=5 sha256=a096b880efafb76d8104dc89714fc7c46ecc5205d069756fd72798a0ccd656d6
   objectgroup Hints n=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   objectgroup Rooms n=4 sha256=d8a2e927b31c36887a5fc2fa3b8a13df6906bee209267e232a12edec12a10c49
-  objectgroup SpawnPoints n=27 sha256=321a275bc6237e4ffcd41e7b7702da10f908d350180dae278b543a4d4d68bbe8
+  objectgroup SpawnPoints n=27 sha256=08ef02de0307e62a00387e3c11200494317f6e677d8dc00a17ac31b09c5b642d
   tilelayer play size=60x23 tile=16x16 filled=452 sha256=10bb5b8e88694ff79050a91026180d33e87cc3ba1d7b8c8e30c5bd52a96cba3a
   tilelayer cave size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=1440 sha256=5126099a7af8fbd9b6c6f5e97f7ef11b0a6cff36430ccd863e1592d65a0a6494
   tilelayer cave-grain size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=1440 sha256=7318ee1e76825d165f27fb40bad843fc0b67c365063d5328869590779f4021fc
   tilelayer cave-far size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=184 sha256=562e3cc3481a2d830a53ae16789f93ae3b029af7d605a2e169ecdccba3edc658
-  tilelayer cave-face size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=419 sha256=75896a4c4471044a14995667e5a2eb8584f3e6d2f0883721db88ba995be375de
-  tilelayer cave-rock size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=361 sha256=6c02571b30e8b008cbc383e2547b9315926f6bd419d5db1b797ad56f508327a9
+  tilelayer cave-face size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=415 sha256=29e0729f7c87c672f595dd0d847913072624976196f1abce86919f25a8d3d062
+  tilelayer cave-rock size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=396 sha256=88774469a8e0dfd979ea5ccec2eacc34897b20ca2c53db2df2e6e80fab1a5698
   tilelayer floor-decor size=60x23 offset=0.0,0.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=28 sha256=28a13928bb062ee74f4d540b3162f455f3555abdb29b0ecb88a08303f6000c6b
   tilelayer play-above size=60x1 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=60 sha256=ed385b1674ce7d4543c34658e5d4b74f84bbdff96a3d45649e30763e8bea040e
   tilelayer play-below size=60x1 offset=0.0,368.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=60 sha256=1650b3aee5f3a91c268c9009e8908f916cb67900d0deb52d584299e5d3243e33
-  room forest-weir-den SideRoom x=0.0 y=0.0 w=960.0 h=368.0 objects=36:d8386022148bcd9a73f7781b80b3eb376e5594cdb614df39bc86a6857b47349d tilecells=10080:fa1fcebf9126e720cdfc40a8fec17d0ff2f59ed4d59afa55637d943723ed06f6 layers: play=a7bb1f370dc9 cave=e9ad7aa00923 cave-grain=d358399d4cd7 cave-far=a8329fe3b554 cave-face=71df70bb4c53 cave-rock=62565eda0320 floor-decor=492d4d9ee454 play-above=86a06f71ac2a play-below=86a06f71ac2a
+  room forest-weir-den SideRoom x=0.0 y=0.0 w=960.0 h=368.0 objects=36:854857d8da901ca61a49bee6f212dd672bd68f08d3598c949d687fad3777c689 tilecells=10080:89ea2dfc504f6266745fa5ab22b46b3bb707bf351ec6cd6a86cccc102dc46343 layers: play=a7bb1f370dc9 cave=e9ad7aa00923 cave-grain=d358399d4cd7 cave-far=a8329fe3b554 cave-face=6c32cc13eaec cave-rock=3052112021f1 floor-decor=492d4d9ee454 play-above=86a06f71ac2a play-below=86a06f71ac2a
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:87b132e0fbff958ae13828282eb3dd68e1ebce17532542ead407259179769661 layers: play=e3b0c44298fc cave=e3b0c44298fc cave-grain=e3b0c44298fc cave-far=e3b0c44298fc cave-face=e3b0c44298fc cave-rock=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
-level forest-2 forest-burrow-cave size=60x34 sha256=47864cf868c49694eaaf7ac85e2e752a214a47e3e3f2a9eac05869dc4364630e
+level forest-2 forest-burrow-cave size=60x34 sha256=73da2485662dd123f6228d540c683d41ca9142c7c2308b3cdd7cd2117694db3b
   properties n=1 sha256=393f14aebd79d20f44dcc8945d285e48c0334b18a58d99fa236f4e906114e48b
   objectgroup Collisions n=13 sha256=fc7f8bef345c8d2fdaac56569c09498b4b825d103157c550c6f57d8a68d89caf
   objectgroup Hints n=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   objectgroup Rooms n=4 sha256=0a238252f79a7707ea7d0515e1477c0c27f9ac7846fffde855c83b4e69259215
-  objectgroup SpawnPoints n=27 sha256=7f06e96d1be32c5b2645a02d356f7f34d6ea40fafc83bdcc6a29611f5b4203a0
+  objectgroup SpawnPoints n=27 sha256=45b74305be62683100feed3306231e47857a3e80929789ecb7a2330cf5dfc3fd
   tilelayer play size=60x34 tile=16x16 filled=551 sha256=558b3b73d0e8d564a5aea73941392a0cd5466689eefcc9b743c3f7b4e0bd2e8a
   tilelayer cave size=60x35 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=2100 sha256=cc3ac407f107b680efd5c25c0e3fbd2f87b6a065c44d28c75bb5ec8b6f77b796
   tilelayer cave-grain size=60x35 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=2100 sha256=5cb5623f34f9ca1d4dc7cb22418ab549c8ed56569594cb7b38f120a8dea1c99e
   tilelayer cave-far size=60x35 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=240 sha256=2b89b7aff56849a50fbf9fbccfc5bdecef9d1459915b568706ec50197d7ffc6d
-  tilelayer cave-face size=60x35 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=769 sha256=1ba5fafa96885844c0c34dfe5901c49f4a5bb5fb7db50fd92b4c9656c0b57fcf
-  tilelayer cave-rock size=60x35 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=406 sha256=1d66b414c53925f1b3a1afc2cd2b6698620aabb4bcf861cde5c4ca5328d74be0
+  tilelayer cave-face size=60x35 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=767 sha256=b6d13b24af6af9bef86d8d6f97dcbd8f28e35f4fcd9f758a4b1fd98432f27c7c
+  tilelayer cave-rock size=60x35 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=405 sha256=b50b88c59fd97dd318d4a9c296201cb0449d2065b1731868c62a76c9b8a7c3e7
   tilelayer floor-decor size=60x34 offset=0.0,0.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=43 sha256=4c8344db633467024d31a918f263d11ca60ef82bfb96e2f4246cedaa8534cf56
   tilelayer play-above size=60x1 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=60 sha256=ed385b1674ce7d4543c34658e5d4b74f84bbdff96a3d45649e30763e8bea040e
   tilelayer play-below size=60x1 offset=0.0,544.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=60 sha256=dbdf9baeac906527f6289365714a85df96388ffa92f5eb552831afbcae957f43
-  room forest-burrow-cave SideRoom x=0.0 y=0.0 w=960.0 h=544.0 objects=44:18892b838f2afa7064885a8ff44cf1a52ac191db2394b7360bfa6af871e31f54 tilecells=14700:52bee4515a86f978c017fcbc92bac6c54563811eacfe7a1526edb6e5bacdff6e layers: play=67966b4695e9 cave=2c4cd992319f cave-grain=9e5e122e6184 cave-far=c69ba5af81f7 cave-face=773ea011b789 cave-rock=dd153233ebd9 floor-decor=8d6439b8116e play-above=86a06f71ac2a play-below=86a06f71ac2a
+  room forest-burrow-cave SideRoom x=0.0 y=0.0 w=960.0 h=544.0 objects=44:25e49b47b7b54ed39ec372457a7b056ed663b0aab7a6ceac8a857b3673ffb1c6 tilecells=14700:46c30850e6ea7aec97652519d18db84c3967e36e7efcf833385643b1717ae809 layers: play=67966b4695e9 cave=2c4cd992319f cave-grain=9e5e122e6184 cave-far=c69ba5af81f7 cave-face=2138ffbc3679 cave-rock=7ac31b339432 floor-decor=8d6439b8116e play-above=86a06f71ac2a play-below=86a06f71ac2a
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:87b132e0fbff958ae13828282eb3dd68e1ebce17532542ead407259179769661 layers: play=e3b0c44298fc cave=e3b0c44298fc cave-grain=e3b0c44298fc cave-far=e3b0c44298fc cave-face=e3b0c44298fc cave-rock=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
-level forest-2 forest-verge-den size=60x23 sha256=4c3d0463f8c80595aa9ade4d44165d674d5fbb3d1378b0ef1edcc8c8b967045d
+level forest-2 forest-verge-den size=60x23 sha256=538258c44ca4e10ba1c89479f7f72d26a022f6036b9d14671d4a119301f6f102
   properties n=1 sha256=393f14aebd79d20f44dcc8945d285e48c0334b18a58d99fa236f4e906114e48b
   objectgroup Collisions n=6 sha256=0ec9a5fb8a3b76347d8d45ddfd9f7d9b7e96eb5d1ddd2d8bf26a9dff90cfbd1e
   objectgroup Hints n=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   objectgroup Rooms n=4 sha256=d8c493acda60ef85c3fb683966687856ca46f0564a0a994d44d006e88e562cd0
-  objectgroup SpawnPoints n=34 sha256=1e12ef48aee678f3e99b4e181228290407a8ee4b7b61301c77294590f204c303
+  objectgroup SpawnPoints n=34 sha256=3f6b8b1ecb4e053c9e7122754a18d8dcfd2e8a8a2cf1305e3b10a0a0af746373
   tilelayer play size=60x23 tile=16x16 filled=452 sha256=10bb5b8e88694ff79050a91026180d33e87cc3ba1d7b8c8e30c5bd52a96cba3a
   tilelayer cave size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=1440 sha256=5126099a7af8fbd9b6c6f5e97f7ef11b0a6cff36430ccd863e1592d65a0a6494
   tilelayer cave-grain size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=1440 sha256=7318ee1e76825d165f27fb40bad843fc0b67c365063d5328869590779f4021fc
   tilelayer cave-far size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=184 sha256=7ec57bdc14ffff78da9fbab2d076dcb07b29e845c593ae68da9d53f0f3a40c01
   tilelayer cave-face size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=410 sha256=7918280b5759ed018b796a6eb080c7024a9c9388d342b736974563c5a8d509e4
-  tilelayer cave-rock size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=342 sha256=95514a3e9bae9d868b830bb08c507b100e6f01ebfce8165a46f722d03618edca
+  tilelayer cave-rock size=60x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=363 sha256=78025630d1ab893b485eaf3f04a5110335500a9a07c9963892589d605f4b2a6c
   tilelayer floor-decor size=60x23 offset=0.0,0.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=13 sha256=592e677cbfc307d5bb14d68959a23cd982a3f738d3672d893190db6a19506e70
   tilelayer play-above size=60x1 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=60 sha256=ed385b1674ce7d4543c34658e5d4b74f84bbdff96a3d45649e30763e8bea040e
   tilelayer play-below size=60x1 offset=0.0,368.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=60 sha256=1650b3aee5f3a91c268c9009e8908f916cb67900d0deb52d584299e5d3243e33
-  room forest-verge-den SideRoom x=0.0 y=0.0 w=960.0 h=368.0 objects=44:05932cd0e830d8cc03a197946320286a819515ba5353c201e905d44a82cbd589 tilecells=10080:1b57e47e97a98bcdabf451b29a8e38878ede71a3615214b6b6193b2d7d5182ad layers: play=a7bb1f370dc9 cave=e9ad7aa00923 cave-grain=d358399d4cd7 cave-far=13ceefcd321f cave-face=1e6006aa178a cave-rock=0390200e9152 floor-decor=16d2d655e016 play-above=86a06f71ac2a play-below=86a06f71ac2a
+  room forest-verge-den SideRoom x=0.0 y=0.0 w=960.0 h=368.0 objects=44:5ded97e110d7889618f5872c7100f9f72e164cd2b98d555f6e504d1af1b29ee5 tilecells=10080:574b375eaef682fd000cec9836390f48303a8793e01e0b5613ffd8c6c7f1201b layers: play=a7bb1f370dc9 cave=e9ad7aa00923 cave-grain=d358399d4cd7 cave-far=13ceefcd321f cave-face=1e6006aa178a cave-rock=9d15e9036ac3 floor-decor=16d2d655e016 play-above=86a06f71ac2a play-below=86a06f71ac2a
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:87b132e0fbff958ae13828282eb3dd68e1ebce17532542ead407259179769661 layers: play=e3b0c44298fc cave=e3b0c44298fc cave-grain=e3b0c44298fc cave-far=e3b0c44298fc cave-face=e3b0c44298fc cave-rock=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
