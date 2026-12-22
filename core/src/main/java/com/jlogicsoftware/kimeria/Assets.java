@@ -44,6 +44,7 @@ public class Assets implements Disposable {
         "remains_crumble", "remains_burn", "spider_notice", "spider_windup", "spider_windup_long", "spider_leap", "spider_bite",
         "spider_drop", "spider_reel", "spider_snap", "snail_notice", "snail_windup", "snail_windup_long", "snail_spit", "snail_splat",
         "hedgehog_notice", "hedgehog_roll", "hedgehog_roll_long", "hedgehog_clink",
+        "drip_swell", "drip_swell_long", "drip_run", "drip_splash",
         "magpie_notice", "magpie_windup", "magpie_windup_long", "magpie_throw", "magpie_burst",
         "whip_crack", "boss_sweep", "boss_sweep_counter", "boss_call", "boss_lift_call", "boss_blow_charge", "boss_blow_charge_long", "boss_blow", "boss_stomp_blast", "spore_puff", "puffball_burst", "wolf_notice", "wolf_windup", "wolf_windup_long", "wolf_lunge",
         "wolf_bite", "wolf_bay", "wolf_run", "wolf_read", "wolf_pounce", "wolf_flinch", "wolf_leap", "handover", "elixir", "flying_beetle_notice", "flying_beetle_windup",

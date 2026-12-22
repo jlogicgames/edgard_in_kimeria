@@ -117,7 +117,7 @@ class EffectSpawnRecordingTest {
             SpiderFx.SPIDER_CHIPS, WolfFx.WOLF_CHIPS};
         String[] tableNames = {"beetle", "hedgehog", "magpie", "owl", "snail", "spider", "wolf"};
         beetle(); boss(); hedgehog(); magpie(); owl(); snail(); spider(); wolf(); remains(tables, tableNames); fireball();
-        environment(); puffball(); pickup(); spore(); softGlow(); leaf();
+        environment(); puffball(); pickup(); spore(); softGlow(); leaf(); drip();
     }
 
     private void beetle() {
@@ -170,6 +170,16 @@ class EffectSpawnRecordingTest {
         add(all, r, "cut(100,150)", f -> f.cut(100, 150));
         add(all, r, "steam(100,150)", f -> f.steam(100, 150));
         add(all, r, "poof(100,150)", f -> f.poof(100, 150));
+        inARow(r, all, 0);
+    }
+
+    private void drip() {
+        Rig<DripFx> r = pools("DripFx", () -> new DripFx(SEED), f -> new KimeriaParticleSystem[] {f.soft(), f.hard()}, new String[] {"soft", "hard"},
+            (f, dt) -> f.update(dt), null);
+        List<Consumer<DripFx>> all = new ArrayList<>();
+        add(all, r, "splash(100,200)", f -> f.splash(100, 200));
+        add(all, r, "cut(100,150)", f -> f.cut(100, 150));
+        add(all, r, "steam(100,150)", f -> f.steam(100, 150));
         inARow(r, all, 0);
     }
 

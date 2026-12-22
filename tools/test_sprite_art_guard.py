@@ -263,7 +263,7 @@ class SpriteArtGuardTest(unittest.TestCase):
 
     def test_the_shipped_two_pool_registry_is_true(self):
         self.assertEqual([], guard.two_pool_registry_issues(guard.ROOT))
-        self.assertEqual(10, len(guard.TWO_POOL_SUBCLASSES))
+        self.assertEqual(11, len(guard.TWO_POOL_SUBCLASSES))
 
     def test_a_stale_or_unargued_two_pool_entry_fails(self):
         with tempfile.TemporaryDirectory() as directory:

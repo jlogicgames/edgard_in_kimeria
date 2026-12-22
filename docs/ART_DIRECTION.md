@@ -1870,6 +1870,13 @@ hedgehog and its body are authored sprites; every effect is a particle on `Kimer
 - **Cost:** `HedgehogFx` pools of 40 and 80 from measured peaks of 30 and 57 (`HedgehogFxTest`); 0.1 B/frame through the real level
   (`AllocationBudgetTest.hedgehogThroughTheRealLevel`).
 
+#### Dripping stalactite (#1166, D313)
+
+A cave thing, lit from up and right: `trap-dripstone` 16×24 in the cave rock's blue-greys with a bead in the danger family's
+colours (`full`, `swell`, `ripe`, `empty`), its drop `trap-drip` 10×10 (`run`, `fall`), the lit wet groove `trap-drip-groove`
+16×4 tiled under the ceiling and the fading `trap-drip-stain` 24×4. All typed by hand (D21); the growth and the drop wear the
+moon rim as the other traps. Effects: `effects.DripFx`.
+
 #### Magpie (#949, D221)
 
 A black-and-white bird in the night palette: back and wings dark blue-violet (`2a2250`, sheen `40377c`), belly and shoulder patch
@@ -1883,7 +1890,6 @@ A black-and-white bird in the night palette: back and wings dark blue-violet (`2
 - **Bough** `assets/images/objects/trap-magpie-bough.png`, 48x10, `art/objects/forest-traps/magpie-bough.grid`: a bark bough whose
   root is a dark bark collar (keys `1246`, kept out of the rim) over a trunk (D122), mirrored for a trunk on the right. It is its own
   entity (`MagpieBough`) and stays when the bird is gone.
-- **Rock shelf (D209):** no tree grows in a cave, so a cave magpie carries `perch=rock` and the same entity draws `assets/images/objects/trap-magpie-rock.png`, 48x10, `art/objects/forest-traps/magpie-rock.grid`: a grey-blue stone shelf, flat on top, whose root collar (keys `1246`, kept out of the rim) lies over a far column of the cave's rock (`far` in `tools/cave_rooms.py`), never a Decor trunk (`check_branch_roots` skips it).
 - **Body (D101):** `assets/images/objects/monster-magpie-body.png`, the `dead` frame (lying with its wings open) in the live palette,
   ink and moon rim (D117).
 - **Effects** `effects.MagpieFx` (soft 72, hard 128): sparks shed along the cone, scales and dust at the burst, steam and scales
@@ -2520,7 +2526,7 @@ by `validateSpriteArt`). Frame order is the order in the table.
 | `trap-rolling-trunk` | 48×48 | turn1, turn2, turn3, turn4 | rolling trunk (#951, D221): a thick cut log seen end on, its face offset up and right with the bark body as a crescent at the lower left so it reads as a heavy log, not a wheel; eccentric rings, notched bark rim, four cracks that turn 22.5° a frame while the light and the contour stay put; the moon rim on the up and side contour (`RIM_SHEETS`). Active tier (`check_contrast.py`, `RollingTrunk`) |
 | `trap-rolling-trunk-stake` | 8×24 | whole, strain, snapped | the stake that holds the resting trunk: whole, bent in the second half of the warning, snapped as it rolls; drawn for a trunk on its right and flipped in code for the other side (its rim light flips with it) |
 | `trap-rolling-trunk-lip` | 8×4 | left, right | the worn lips of the hollow a rolling trunk rolls over (#951, D221): drawn by the trunk itself, found at load, 1 px under the floor line over each top corner of a hollow, six columns over the floor and two over the hollow; the pale top row rounded off in the floor tiles' own colours (cream `e1cfa5`, moss `8e8a50`, earth), no rim |
-| `trap-shadow` | 24×8 | small, medium, large | near-black ground shadow (growing warning; the magpie's cone uses it too, D245); the renderer may tint or scale |
+| `trap-shadow` | 24×8 | small, medium, large | near-black ground shadow (growing warning; the magpie's cone and the stalactite's drop use it too, D245, D313); the renderer may tint or scale |
 | `trap-puffball` | 16×16 | idle1, idle2, swell1, swell2, burst, spent | spore puffball (#558, D125): a crimson, pear-shaped spore sac of the danger family (`2a0612`, `4a0c22`, `86101f`, rose `b85a80`, `c87896`) with a chimney mouth and veins in the lethal lime (`5fa02a`, `a6e04a`, `e6f26a`); two breaths, two swell steps, the torn `burst`, the empty `spent`; its spores are particles (`effects.PuffballFx`), not a sprite; 10 colours, 11 with the rim |
 | `trap-vine` | 24×40 | hang, swing-left, swing-right | anchored top centre; pendulum by swing frames or rotation; the left contour pixel of the stem and knot is the dim olive `4a4a18` in every row, not ink (a lit edge, #594; `swing-right` mirrors it, the game draws only `hang`), outline 0.350 at worst (was 0.300) |
 | `trap-log` | 32×16 | intact, crumble1, crumble2 | rotten log bridge, same footprint as `platform.png` |

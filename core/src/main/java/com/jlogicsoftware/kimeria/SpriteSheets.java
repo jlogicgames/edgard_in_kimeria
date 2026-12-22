@@ -122,8 +122,6 @@ public final class SpriteSheets {
     public static final Sheet MONSTER_MAGPIE_BODY = new Sheet("images/objects/monster-magpie-body.png", 32, 24);
     /** The bough a magpie sits on (D221, D122): one 48x10 frame, its root on a trunk (art/objects/forest-traps/magpie-bough.grid). */
     public static final Sheet TRAP_MAGPIE_BOUGH = new Sheet("images/objects/trap-magpie-bough.png", 48, 10);
-    /** The stone shelf of a magpie in a cave (D209: no tree grows there), its root over a far column. */
-    public static final Sheet TRAP_MAGPIE_ROCK = new Sheet("images/objects/trap-magpie-rock.png", 48, 10);
     // The forest owl (#955, D250): ten 32x32 frames (the clock's three, the same three with the head turned to the hero, two dive frames, the
     // fall and the dead one), one strip; tools/sprite_layouts.py MONSTER_SHEETS, art/objects/monster/owl.grid.
     public static final Sheet MONSTER_OWL = new Sheet("images/objects/monster-owl.png", 32, 32);
@@ -152,6 +150,12 @@ public final class SpriteSheets {
     public static final Sheet MONSTER_SPIDER_BODY = new Sheet("images/objects/monster-spider-body.png", 32, 16);
     /** D103 (#483): the spider on a wall, three 16x32 frames (wall1, wall2, walltap), head up, the wall on the right (spider-wall.grid). */
     public static final Sheet MONSTER_SPIDER_WALL = new Sheet("images/objects/monster-spider-wall.png", 16, 32);
+
+    // #1166 (D313): the dripping stalactite; art/objects/forest-traps/dripstone.grid, drip*.grid.
+    public static final Sheet TRAP_DRIPSTONE = new Sheet("images/objects/trap-dripstone.png", 16, 24);
+    public static final Sheet TRAP_DRIP = new Sheet("images/objects/trap-drip.png", 10, 10);
+    public static final Sheet TRAP_DRIP_GROOVE = new Sheet("images/objects/trap-drip-groove.png", 16, 4);
+    public static final Sheet TRAP_DRIP_STAIN = new Sheet("images/objects/trap-drip-stain.png", 24, 4);
 
     private SpriteSheets() { }
 

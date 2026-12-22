@@ -228,7 +228,5 @@ answers falling restored IDLE: 64.0,32.0,32.0,16.0 quick false platform true wal
 answers block: 8.0,16.0,32.0,48.0 quick false platform false wall false active true escalator false
 bough OwlBough trunkLeft true at 84.0,199.0 size 48.0x10.0 right true: [images/objects/trap-owl-bough.png@0.0,0.0 42a80000 43470000 42400000 41200000 colour feffffff] 00000000473abc66
 bough MagpieBough trunkLeft true at 84.0,199.0 size 48.0x10.0 right true: [images/objects/trap-magpie-bough.png@0.0,0.0 42a80000 43470000 42400000 41200000 colour feffffff] 000000001c46b8d7
-bough MagpieBough trunkLeft true at 84.0,199.0 size 48.0x10.0 right true: [images/objects/trap-magpie-rock.png@0.0,0.0 42a80000 43470000 42400000 41200000 colour feffffff] 00000000635d501f
 bough OwlBough trunkLeft false at 92.0,199.0 size 48.0x10.0 right false: [images/objects/trap-owl-bough.png@0.0,0.0 430c0000 43470000 c2400000 41200000 colour feffffff] 000000001f329cf8
 bough MagpieBough trunkLeft false at 92.0,199.0 size 48.0x10.0 right false: [images/objects/trap-magpie-bough.png@0.0,0.0 430c0000 43470000 c2400000 41200000 colour feffffff] fffffffff43e9969
-bough MagpieBough trunkLeft false at 92.0,199.0 size 48.0x10.0 right false: [images/objects/trap-magpie-rock.png@0.0,0.0 430c0000 43470000 c2400000 41200000 colour feffffff] 000000003b5530b1

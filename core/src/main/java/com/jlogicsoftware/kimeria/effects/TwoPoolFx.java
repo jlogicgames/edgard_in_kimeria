@@ -28,8 +28,11 @@ public abstract class TwoPoolFx {
     record Dust(int count, float halfWidth, float low, float high, float riseMin, float riseMax, float lifeMin, float lifeMax, float sizeMin,
                 float sizeMax) {}
 
+    /** Pieces thrown from a point: {@code count} of them in turn from {@code colours}, {@code distMin} to {@code distMax} px away. */
+    record Pieces(int count, float distMin, float distMax, float lifeMin, float lifeMax, float sizeMin, float sizeMax, float[][] colours) {}
+
     /** The life of a puff, one puff in {@code POOF_GREY_EVERY} grey and the rest pale (the poof reads lighter than the fireball's ring behind it). */
-    private static final float POOF_LIFE_MIN = .4f, POOF_LIFE_MAX = .55f, POOF_ANGLE_JITTER = 15, CIRCLE = 360;
+    private static final float POOF_LIFE_MIN = .4f, POOF_LIFE_MAX = .55f, POOF_ANGLE_JITTER = 15, CIRCLE = 360, QUARTER_TURN = 90;
     private static final int POOF_GREY_EVERY = 3;
     /** A puff of steam rising where fire took something: {@code PALE} and {@code GREY} in turn. */
     private static final float STEAM_RISE_MIN = 6, STEAM_RISE_MAX = 12, STEAM_DRIFT = 4, STEAM_LIFE_MIN = .3f, STEAM_LIFE_MAX = .45f;
@@ -70,6 +73,31 @@ public abstract class TwoPoolFx {
             float[] c = f.colours[i % f.colours.length];
             hard.spawn(KimeriaParticleSystem.KIND_GRIT, x, centreY, x + range(random, -f.drift, f.drift), endY, f.life, f.size, c[RED], c[GREEN], c[BLUE]);
         }
+    }
+
+    /** Pieces thrown up and out off a floor, within {@code spreadDegrees} of straight up, from ({@code x}, {@code y}). */
+    void fan(Pieces p, float spreadDegrees, float x, float y) {
+        RandomXS128 random = hard.random();
+        for (int i = 0; i < p.count; i++) {
+            float angle = QUARTER_TURN + range(random, -spreadDegrees, spreadDegrees), dist = range(random, p.distMin, p.distMax);
+            // World Y grows downward: a piece thrown up has a negative sine here, so the angle is mirrored about the floor line.
+            piece(p, i, x, y, x + MathUtils.cosDeg(angle) * dist, y - MathUtils.sinDeg(angle) * dist, random);
+        }
+    }
+
+    /** Pieces flying apart every way from ({@code x}, {@code y}). */
+    void apart(Pieces p, float x, float y) {
+        RandomXS128 random = hard.random();
+        for (int i = 0; i < p.count; i++) {
+            float angle = random.nextFloat() * CIRCLE, dist = range(random, p.distMin, p.distMax);
+            piece(p, i, x, y, x + MathUtils.cosDeg(angle) * dist, y + MathUtils.sinDeg(angle) * dist, random);
+        }
+    }
+
+    private void piece(Pieces p, int i, float x, float y, float endX, float endY, RandomXS128 random) {
+        float[] c = p.colours[i % p.colours.length];
+        hard.spawn(KimeriaParticleSystem.KIND_GRIT, x, y, endX, endY, range(random, p.lifeMin, p.lifeMax), range(random, p.sizeMin, p.sizeMax),
+            c[RED], c[GREEN], c[BLUE]);
     }
 
     /** A puff of floor dust round {@code centreX} on {@code floorY}. */

@@ -105,6 +105,15 @@ class RoomChecksTest {
 
     private static Arguments spawn(String check, String reason, String... objects) { return arguments(check, with("SpawnPoints", objects), reason); }
 
+    /** Under a ceiling, its centre 16 px from the lip of a falling stone. */
+    private static Arguments stalactiteByAStoneLip() {
+        String spawns = object(2, "FallingStone", 404, 48, 16, 16, "zoneX", "388", "zoneY", "272", "zoneWidth", "32", "zoneHeight", "32")
+            + object(3, "DripStalactite", 388, 48, 16, 24);
+        String map = with("SpawnPoints", spawns).get("tested").replace("<objectgroup name=\"Collisions\">",
+            "<objectgroup name=\"Collisions\">" + object(12, "", "", 0, 0, 960, 48));
+        return arguments("stalactite by a stone lip", Map.of("tested", map), "px of the stone lip");
+    }
+
     /** The same with the tested room the last of the level: its exit, at 480 here, is the checkpoint. */
     private static Arguments spawnAtTheEnd(String check, String reason, String... objects) {
         String map = with("SpawnPoints", objects).get("tested").replace(EXIT, object(106, "tested", "RoomExit", 480, 272, 32, 48));
@@ -145,7 +154,9 @@ class RoomChecksTest {
             spawn("snail", "must crawl on floor without gaps", object(2, "Snail", 240, 200, 24, 16)),
             spawn("hedgehog", "must shuffle on floor without gaps", object(2, "Hedgehog", 240, 200, 24, 16)),
             spawn("magpie", "needs a trunk property", object(2, "Magpie", 640, 136, 32, 24)),
-            spawn("magpie's perch", "perches on rock only in a cave", object(2, "Magpie", 640, 136, 32, 24, "trunk", "left", "perch", "rock")),
+            spawn("magpie's perch", "has a perch property", object(2, "Magpie", 640, 136, 32, 24, "trunk", "left", "perch", "rock")),
+            spawn("stalactite", "needs a flat solid ceiling", object(2, "DripStalactite", 640, 48, 16, 24)),
+            stalactiteByAStoneLip(),
             spawn("wolf", "needs a range of at least", object(2, "Wolf", 640, 296, 48, 24)),
             spawn("owl", "needs a trunk property", object(2, "Owl", 640, 64, 32, 32)),
             spawn("crystal", "watches only in a cave", object(2, "Crystal", 640, 64, 32, 32)),

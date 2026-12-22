@@ -331,7 +331,12 @@ SPRITES = {
     'Magpie:cone': ('active', 'objects/monster-magpie.png', (384, 0, 10, 10), 2, 'top', FULL),
     'Magpie:body': ('active', 'objects/monster-magpie-body.png', (0, 0, 32, 24), 1, 'floor', FULL),  # D101, by BODY_SWEEP; D117
     'MagpieBough': ('active', 'objects/trap-magpie-bough.png', (0, 0, 48, 10), 1, 'top', FULL),  # the bough Level adds beside each magpie
-    'MagpieRock': ('active', 'objects/trap-magpie-rock.png', (0, 0, 48, 10), 1, 'top', FULL),  # the stone shelf of a magpie with `perch=rock` (a cave, D209)
+    # #1166 (D313): the dripping stalactite (drip_parts): its four frames where it hangs, its groove over its span and its drop along
+    # the groove and on the first floor under every column it can fall in.
+    'DripStalactite': ('active', 'objects/trap-dripstone.png', (0, 0, 16, 24), 4, 'top', FULL),
+    'DripStalactite:drop': ('active', 'objects/trap-drip.png', (0, 0, 10, 10), 2, 'top', FULL),
+    'DripStalactite:stain': ('active', 'objects/trap-drip-stain.png', (0, 0, 24, 4), 1, 'top', FULL),
+    'DripStalactite:groove': ('active', 'objects/trap-drip-groove.png', (0, 0, 16, 4), 1, 'top', FULL),
     # D250: the owl is measured where it perches (owl_parts): its ten frames at the object's corner and its bough. Its dive and its
     # lying body are not measured yet (the dive is a flight over the hero's line, the body lies where it is killed).
     'Owl': ('active', 'objects/monster-owl.png', (0, 0, 32, 32), 10, 'top', FULL),
@@ -823,6 +828,8 @@ def snail_parts(root, x, y, w, h, props):
 
 
 DEADFALL_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/DeadfallTrap.java'
+DRIP_JAVA = ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/DripStalactite.java'
+AIMED_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/AimedThrow.java'
 MAGPIE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/Magpie.java'
 MAGPIE_BOUGH_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/PerchBough.java'  # both boughs' shared constants
 OWL_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/Owl.java'
@@ -845,6 +852,28 @@ def owl_parts(x, y, props):
     yield 'OwlBough', left, y + fh - b('RISE'), b('WIDTH'), b('HEIGHT')
 
 
+def drip_parts(root, x, y):
+    """(key, left, top, w, h) for a dripping stalactite (DripStalactite): the growth, the groove across its span and, every
+    MAGPIE_COLUMN_STEP across the groove's reach, the drop in the groove and where it lands on the first floor under that column."""
+    n = lambda name: java_number(DRIP_JAVA, name)
+    width, height, drop = n('WIDTH'), n('HEIGHT'), java_number(AIMED_JAVA, 'DRAW')
+    tile, rise = n('GROOVE_TILE'), n('GROOVE_RISE')
+    _, _, (_, _, stain_w, stain_h), *_ = SPRITES['DripStalactite:stain']
+    yield 'DripStalactite', x, y, width, height
+    centre, reach, boxes = x + width / 2, n('GROOVE_REACH'), landings(root)
+    left = max(TILE, centre - reach)
+    right = min(float(root.get('width')) * TILE - TILE, centre + reach)
+    column = left
+    while column + drop < right:
+        yield 'DripStalactite:groove', column, y, tile, rise
+        yield 'DripStalactite:drop', column, y, drop, drop
+        floors = [by for bx, by, bw, bh in boxes if bx <= column + drop / 2 < bx + bw and by > y + height]
+        if floors:
+            yield 'DripStalactite:drop', column, min(floors) - drop, drop, drop
+            yield 'DripStalactite:stain', column, min(floors) - stain_h, stain_w, stain_h
+        column += MAGPIE_COLUMN_STEP
+
+
 def magpie_parts(root, x, y, props):
     """(key, left, top, w, h) for the magpie at its perch (the 32x24 frame at the object's corner, whatever its Tiled size), its bough
     (MagpieBough: ROOT_TO_BIRD from the bird, a RISE above its feet line), and, every MAGPIE_COLUMN_STEP across its sight
@@ -854,8 +883,8 @@ def magpie_parts(root, x, y, props):
     fw, fh = n('FRAME_WIDTH'), n('FRAME_HEIGHT')
     yield 'Magpie', x, y, fw, fh
     left = x - b('ROOT_TO_BIRD') if props.get('trunk') == 'left' else x + fw + b('ROOT_TO_BIRD') - b('WIDTH')
-    yield 'MagpieRock' if props.get('perch') == 'rock' else 'MagpieBough', left, y + fh - b('RISE'), b('WIDTH'), b('HEIGHT')
-    feet, cone = y + fh, n('CONE_DRAW')
+    yield 'MagpieBough', left, y + fh - b('RISE'), b('WIDTH'), b('HEIGHT')
+    feet, cone = y + fh, java_number(AIMED_JAVA, 'DRAW')
     boxes = landings(root)
     centre = x + n('BODY_X') + n('BODY_WIDTH') / 2
     reach = int(n('SIGHT_RANGE'))
@@ -1383,6 +1412,10 @@ def placements(errors, roots=None, flyers=True):
                     continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Owl':
                     for key, left, top, w, h in owl_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, props):
+                        yield name, key, left, top, w, h
+                    continue
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'DripStalactite':
+                    for key, left, top, w, h in drip_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y):
                         yield name, key, left, top, w, h
                     continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Magpie':

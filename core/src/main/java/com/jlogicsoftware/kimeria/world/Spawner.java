@@ -38,6 +38,7 @@ import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
+import com.jlogicsoftware.kimeria.entity.objects.DripStalactite;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
@@ -142,6 +143,7 @@ final class Spawner {
         type("Snare", RoomChecks::snare, Spawner::snare); // D251
         type("Crystal", RoomChecks::crystal, Spawner::crystal); // D311
         type("BrambleChase", RoomChecks::chase, Spawner::chase); // D252
+        type("DripStalactite", RoomChecks::dripStalactite, Spawner::dripStalactite); // D313
     }
 
     private static void type(String name, BiConsumer<RoomChecks, TiledObject> check, BiConsumer<Spawner, TiledObject> maker) { type(name, check, maker, ALONE); }
@@ -343,8 +345,10 @@ final class Spawner {
     private void magpie(TiledObject o) { add(o, new Magpie(assets, game, o.x, o.y, o.width, o.height, trunkLeft(o))); }
 
     private void magpieBough(TiledObject o) {
-        level.objects.add(new MagpieBough(assets, o.x, o.y + Magpie.FRAME_HEIGHT, Magpie.FRAME_WIDTH, trunkLeft(o), Magpie.PERCH_ROCK.equals(o.prop("perch", ""))));
+        level.objects.add(new MagpieBough(assets, o.x, o.y + Magpie.FRAME_HEIGHT, Magpie.FRAME_WIDTH, trunkLeft(o)));
     }
+
+    private void dripStalactite(TiledObject o) { add(o, new DripStalactite(assets, game, o.x, o.y, level.ground, () -> level.player, cues)); }
 
     private void wolf(TiledObject o) {
         add(o, o.polyline != null ? new Wolf(assets, game, Wolf.Route.trace(o.polyline))

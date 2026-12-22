@@ -1,6 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
-import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.objects.DripStalactite;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -48,10 +48,10 @@ final class Forest4NooseDenRoute {
             at = logs.get(i)[0] + OFF[i];
         }
         hero.jump(at, EXIT_JUMP);
-        Magpie last = null;
-        for (var o : level.objects) if (o instanceof Magpie m && (last == null || m.position.x > last.position.x)) last = m;
-        Magpie lastMagpie = last;
-        hero.waitFor(() -> lastMagpie.state() != Magpie.State.WINDUP && !lastMagpie.coneActive() && !lastMagpie.burstActive());
+        DripStalactite last = null;
+        for (var o : level.objects) if (o instanceof DripStalactite m && (last == null || m.position.x > last.position.x)) last = m;
+        DripStalactite lastDrip = last;
+        hero.waitFor(() -> !lastDrip.swelling() && !lastDrip.drip().busy());
         return hero.walkTo(1262);
     }
 
