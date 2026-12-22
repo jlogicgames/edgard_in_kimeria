@@ -469,6 +469,14 @@ class BurrowRoomsTest(CaveRoomsTest):
             self.assertIsNone(layer.get('parallaxx'), f'{layer.get("name")}: a burrow layer moves with the camera')
 
     @on_every_map
+    def test_no_rock_mass_stands_under_the_open_shaft(self):
+        name, rock = self.path.stem, self.grid('cave-rock')
+        mass = {r0 * SHEET_COLUMNS + c0 for piece, (c0, r0, *_) in BURROW_SPOTS.items() if piece.startswith(('mass-', 'lintel'))}
+        first, last = cave_rooms.ROOMS[name]['shaft']
+        found = [(r, c) for r, row in enumerate(rock) for c in range(first, last) if row[c] and row[c] - self.FIRST in mass]
+        self.assertEqual([], found, f'{name}: with no ceiling over it, rock there ends in a flat cut')
+
+    @on_every_map
     def test_the_shaft_is_framed_by_roots(self):
         name = self.path.stem
         first, last = cave_rooms.ROOMS[name]['shaft']

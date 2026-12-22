@@ -446,7 +446,7 @@ def _rock_cells(room, limits, hung_from=0, look=STONE):
             thick = round(SIDE_PX * (1 - middle / ends) ** SIDE_POWER / TILE)
             for k in range(1, thick + 1):
                 c = k if left else count - 1 - k   # column 0 and count-1 are the game's own rock walls
-                if (r + 1) * TILE <= cap[c]:
+                if (r + 1) * TILE <= cap[c] and c not in shaft:   # no ceiling over a den's shaft: a buttress there would end in a flat cut
                     cells.add((r, c))
         edge = 0 if left else count - 1
         cells |= {(r, edge) for r in range(-ROWS_ABOVE, wall + 1) if r < 0 or (r + 1) * TILE <= cap[edge] or (not tall and cap[edge] > hung[edge])}   # no wall head where the reach rule leaves a tall cave's start ledge (#981) too little room, or a flier beside the wall none at all (#1097)
