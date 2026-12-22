@@ -770,8 +770,9 @@ the ceiling).
 crosses the ceiling.
 
 The caves of all four forest levels are under these checks ([#1097](https://github.com/jlogicgames/edgard_in_kimeria/issues/1097)):
-no typed feature lies on another, on the wall or in the far plane. A wall's head is left out where the reach rule leaves no room
-under the ceiling at all (`forest-pale-cave`, a bat 2 px from the right wall). A partition inside a maze cave is a wall too: the
+no typed feature lies on another, on the wall or in the far plane. Where the reach rule leaves no room under the ceiling at all beside
+a wall (`forest-pale-cave`, a bat flush against the right wall), the back-plane rock has no tile over that wall column below the ceiling;
+the wall and its `cave-head` tile stay. A partition inside a maze cave is a wall too: the
 ceiling over it is plain stone, without the broken underside. A cave's walk floor, which the mounds stand on, is the widest top of the
 solids that reach the room's bottom, so the bottom of a pit is not taken for the floor (`forest-logs-den`).
 A block off the 16 px columns is drawn by a `play-*` layer beside them, so its `Background` cell stays empty; what that layer draws is
