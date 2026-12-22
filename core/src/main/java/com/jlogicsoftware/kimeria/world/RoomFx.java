@@ -36,6 +36,8 @@ public final class RoomFx {
     private final RandomXS128 seeds = new RandomXS128(TimeUtils.nanoTime());
     /** The shake, the dust, the chips and the grit. {@link Level} runs it itself: first in the frame, and a death clears it alone. */
     public final EnvironmentFx environment;
+    /** What the traps and the swarms have sounded in this frame: a sound is heard once however many start together (#1099, #1103). */
+    public final FrameSounds sounds = new FrameSounds();
     public final KimeriaBloodSystem blood = new KimeriaBloodSystem(BLOOD_CAPACITY, seeds.nextLong());
     public final FireballFx fireball = new FireballFx(seeds.nextLong());
     public final BossFx boss = new BossFx(seeds.nextLong());

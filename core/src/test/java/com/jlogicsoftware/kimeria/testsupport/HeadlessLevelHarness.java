@@ -16,10 +16,12 @@ import com.jlogicsoftware.kimeria.ArtifactInventory;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
+import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.VisualFx;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.LevelPlan;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
@@ -27,7 +29,10 @@ import com.jlogicsoftware.kimeria.ui.TouchGlyph;
 
 import java.lang.reflect.Proxy;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The headless libGDX environment the room-level tests share: a stubbed GL (real PNG decoding, no GPU upload),
@@ -212,6 +217,31 @@ public final class HeadlessLevelHarness {
         return new Carryable(assets, level.ground, level.player, level::throwHitsLever, id, kind, x, y);
     }
 
+    /**
+     * The parsed plans of the levels, one per JVM (#1119): a room test builds its level again and again. A level gets a copy of the maps, which a test may
+     * change (`LevelPlanReuseTest`). The plan keeps the stub regions of the harness that parsed it; every harness cuts them the same way.
+     */
+    private static final Map<String, LevelPlan> PLANS = new ConcurrentHashMap<>();
+    private static final AtomicInteger PARSES = new AtomicInteger();
+
+    /** How many levels the harnesses of this JVM have parsed, shared or not; `LevelPlanReuseTest` reads it. */
+    public static int parses() { return PARSES.get(); }
+
+    private Level newLevel(String name, java.util.function.Supplier<Rectangle> view, LevelPlan own) {
+        return new Level(assets, game, new Player(assets, game, 0, 0), name, view, new RangedStock(), own != null ? own : plan(name));
+    }
+
+    /** Shared only over the files {@link #setUp} installs: a test that lays its own over them parses them every time. */
+    private LevelPlan plan(String name) {
+        if (Gdx.files.getClass() != FixtureFiles.class) return parse(name);
+        return PLANS.computeIfAbsent(name, this::parse).copy();
+    }
+
+    private LevelPlan parse(String name) {
+        PARSES.incrementAndGet();
+        return LevelPlan.load(assets, name);
+    }
+
     public Level roomOf(String name, int index) { return roomOf(name, index, () -> emptyView); }
     /** The view the plain {@code roomOf} gives the level: empty, one shared instance (a supplier that made a rect per call would itself allocate per frame under the fairy guide, D87). */
     private final Rectangle emptyView = new Rectangle();
@@ -226,9 +256,12 @@ public final class HeadlessLevelHarness {
     public Level given;
 
     /** As {@link #room(String, String)} with the camera's visible world rect the level reads. */
-    public Level room(String map, String room, java.util.function.Supplier<Rectangle> view) {
+    public Level room(String map, String room, java.util.function.Supplier<Rectangle> view) { return roomOver(null, map, room, view); }
+
+    /** As {@link #room(String, String, java.util.function.Supplier)} over {@code plan} (null: the harness's own parse of the level, shared by the JVM). */
+    public Level roomOver(LevelPlan plan, String map, String room, java.util.function.Supplier<Rectangle> view) {
         artifacts.beginLevel(); // as KimeriaGame.loadLevel: a pickup an earlier level left pending is not carried into this one
-        Level level = new Level(assets, game, new Player(assets, game, 0, 0), map, view);
+        Level level = newLevel(map, view, plan);
         while (!room.equals(level.currentRoomName())) {
             if (!level.hasNextRoom()) throw new AssertionError(map + " has no room named " + room);
             level.enterNextRoom(new Player(assets, game, 0, 0));
@@ -240,7 +273,7 @@ public final class HeadlessLevelHarness {
     /** As {@link #roomOf(String, int)} with the camera's visible world rect the level (and the fairy guide, D87) reads. */
     public Level roomOf(String name, int index, java.util.function.Supplier<Rectangle> view) {
         artifacts.beginLevel(); // as KimeriaGame.loadLevel: a pickup an earlier level left pending is not carried into this one
-        Level level = new Level(assets, game, new Player(assets, game, 0, 0), name, view);
+        Level level = newLevel(name, view, null);
         for (int i = 0; i < index; i++) level.enterNextRoom(new Player(assets, game, 0, 0));
         level.roomRipple().clear(); // as in room(): the entrance ripple (#553) is not part of the room under test
         return level;
