@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.entity.objects;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
@@ -36,6 +37,8 @@ public class Snare extends Entity {
     /** The hero's feet hang this far over the floor (his hit box spans floor - 92 to floor - 64). */
     public static final float HANG_FEET = 64f;
     public static final float LIFT_SECONDS = 0.2f, HANG_SECONDS = 3f, FRAY_SECONDS = 0.5f;
+    /** The hanging hero swings this far to each side, one full swing in this long. A picture only: his box stays under the loop. */
+    public static final float SWAY_PX = 2f, SWAY_SECONDS = 1.4f;
     /** Free height over the loop (solid blocks; a one-way platform is none), checked at load. */
     public static final float HEADROOM = 96f;
     public static final float SIZE_TOLERANCE = 0.5f;
@@ -130,6 +133,15 @@ public class Snare extends Entity {
     public float hangX() { return position.x + WIDTH / TWO; }
     /** Seconds since the catch (0 until then); the hold's clock, advanced by {@link #update}. */
     public float heldSeconds() { return heldClock; }
+    /**
+     * How far the hanging picture is drawn to the side now, whole px: a pendulum that starts when the lift ends, first away from the
+     * tree's root. 0 outside a hold.
+     */
+    public float swayX() {
+        if (phase != Phase.HELD || heldClock <= LIFT_SECONDS) return 0f;
+        float swing = MathUtils.round(SWAY_PX * MathUtils.sin(MathUtils.PI2 * (heldClock - LIFT_SECONDS) / SWAY_SECONDS));
+        return bendLeft ? swing : -swing;
+    }
     /** True in the cord's last {@value #FRAY_SECONDS} s of a hold. */
     public boolean fraying() { return phase == Phase.HELD && heldClock >= HANG_SECONDS - FRAY_SECONDS; }
 
@@ -212,14 +224,18 @@ public class Snare extends Entity {
     }
 
     /**
-     * Drawn by {@code Player} over the hanging hero, in front of his head (behind it the rope seemed not to reach the ring): the cord from the tree's tip down to the ring
-     * ({@code ringTopY}, the ring's top), fraying in its last half second.
+     * Drawn by {@code Player} before the hanging hero, so it runs up behind his head: the cord from
+     * the tree's tip at {@code tipX} down to the ring ({@code ringTopY}, the ring's top), fraying in its last half second. Its lower end
+     * follows the swing ({@link #swayX()}), in whole-pixel steps.
      */
-    public void renderCord(Batch batch, float centreX, float ringTopY) {
-        float top = tipY() + 1f, length = ringTopY - top;
+    public void renderCord(Batch batch, float tipX, float ringTopY) {
+        float top = tipY() + 1f, length = ringTopY - top, left = tipX - CORD_WIDTH / TWO, sway = swayX();
         if (length <= 0f) return;
-        batch.draw(cord, centreX - CORD_WIDTH / TWO, top, CORD_WIDTH, length);
-        if (fraying()) for (float y = top + FRAY_STEP; y < ringTopY - 1f; y += FRAY_STEP) batch.draw(fibre, centreX - CORD_WIDTH / TWO, y, CORD_WIDTH, 1f);
+        if (sway == 0f) batch.draw(cord, left, top, CORD_WIDTH, length);
+        else for (float y = top; y < ringTopY; y += 1f)
+            batch.draw(cord, left + MathUtils.round(sway * (y - top) / length), y, CORD_WIDTH, Math.min(1f, ringTopY - y));
+        if (fraying()) for (float y = top + FRAY_STEP; y < ringTopY - 1f; y += FRAY_STEP)
+            batch.draw(fibre, left + MathUtils.round(sway * (y - top) / length), y, CORD_WIDTH, 1f);
     }
 
     /** Drawn by {@code Player} over the hanging hero: the ring round his chest, its top {@code ringTopY}. */

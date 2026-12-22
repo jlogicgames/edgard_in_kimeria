@@ -6,6 +6,8 @@ import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.SpriteSheets;
+import com.jlogicsoftware.kimeria.testsupport.DrawLog;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import org.junit.jupiter.api.AfterEach;
@@ -91,6 +93,64 @@ class SnareTest {
         h.held.add(Input.Keys.A); frames(level, 3);
         assertFalse(level.player.facingRight, "he can turn");
         h.held.clear();
+    }
+
+    @Test void theHangingPictureSwaysToBothSidesAndHisBoxStaysStill() {
+        Level level = room("snare-test");
+        Snare snare = snare(level, 0);
+        Carryable stone = null;
+        for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof Carryable c) stone = c;
+        // He picks the stone up and walks into the loop with it in his hand.
+        level.player.position.set(108 - HeroBody.RIGHT, 272);
+        level.player.velocity().setZero();
+        level.player.facingRight = true;
+        frame(level); h.held.add(Input.Keys.W); frame(level); h.held.clear(); frame(level);
+        for (int f = 0; !level.player.isSnared() && f < 600; f++) { h.held.clear(); h.held.add(Input.Keys.D); frame(level); }
+        h.held.clear();
+        assertTrue(level.player.isSnared());
+        assertEquals(stone, level.player.carriedObject());
+
+        DrawLog log = new DrawLog();
+        String stoneSheet = ((HeadlessLevelHarness.CellRegion) SpriteSheets.STONE.frame(h.assets())).path;
+        float heroFromRest = Float.NaN, stoneFromBox = Float.NaN, ringFromRest = Float.NaN;
+        float least = 0f, most = 0f, first = 0f;
+        for (int i = Math.round((Snare.LIFT_SECONDS + Snare.SWAY_SECONDS) / STEP); i > 0; i--) {
+            frame(level);
+            float restX = level.player.position.x, stoneX = stone.position.x, sway = snare.swayX();
+            log.clear();
+            level.player.render(log);
+            assertEquals(restX, level.player.position.x, 0f, "drawing leaves his box where it was");
+            assertEquals(stoneX, stone.position.x, 0f, "and the thing in his hand");
+            float[] hero = log.drawsOf("hero").get(0), ring = log.drawsOf("trap-snare-ring").get(0), held = log.drawsOf(stoneSheet).get(0);
+            if (snare.heldSeconds() <= Snare.LIFT_SECONDS) continue;
+            if (first == 0f) first = sway;
+            least = Math.min(least, sway);
+            most = Math.max(most, sway);
+            if (Float.isNaN(heroFromRest)) {
+                heroFromRest = hero[0] - level.player.frameX() - sway;
+                ringFromRest = ring[0] - snare.hangX() - sway;
+                stoneFromBox = held[0] - stone.position.x - sway;
+            }
+            assertEquals(level.player.frameX() + sway + heroFromRest, hero[0], .001f, "the hero is drawn swung");
+            assertEquals(snare.hangX() + sway + ringFromRest, ring[0], .001f, "the ring swings with him");
+            assertEquals(stone.position.x + sway + stoneFromBox, held[0], .001f, "and the stone in his hand");
+        }
+        assertEquals(0f, heroFromRest, .001f);
+        assertEquals(-Snare.SWAY_PX, least, 0f);
+        assertEquals(Snare.SWAY_PX, most, 0f);
+        assertTrue(first > 0f, "a tree on the left: he swings away from its root first");
+        swing(level);
+        frames(level, Player.ATTACK_WINDUP_SECONDS + STEP);
+        assertEquals(0f, snare.swayX(), 0f, "a cut snare does not sway");
+    }
+
+    @Test void theRightBendSwaysTheOtherWayFirst() {
+        Level level = room("snare-test");
+        place(level, 428);
+        frames(level, 4);
+        Snare snare = snare(level, 1);
+        for (int i = 0; i < 60 && snare.swayX() == 0f; i++) frame(level);
+        assertTrue(snare.swayX() < 0f);
     }
 
     @Test void aSwingCutsTheCordWhenTheBladeGoesLiveAndHeFallsWithControlBack() {
