@@ -138,6 +138,22 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertGreater(seen, 0, name)
 
     @on_every_map
+    def test_a_lintel_has_no_square_end_and_no_gap(self):
+        rock, spots = self.grid('cave-rock'), BURROW_SPOTS if self.LOOK is cave_rooms.BURROW else SPOTS
+        ids = {name: spots[name][1] * SHEET_COLUMNS + spots[name][0] for name in spots if name.startswith(('lintel', 'mass-'))}
+        for name, x, _, width, _ in self.CAVES:
+            first, last = x // pm.TILE, (x + width) // pm.TILE - 1
+            names = {(r, c): next((n for n, i in ids.items() if row[c] and row[c] - self.FIRST == i), None)
+                     for r, row in enumerate(rock) for c in range(first, last + 1)}
+            for (r, c), piece in names.items():
+                if not piece or not piece.startswith('lintel'):
+                    continue
+                left, right = c > first and not names[r, c - 1], c < last and not names[r, c + 1]
+                end = 'lintel-both' if left and right else 'lintel-left' if left else 'lintel-right' if right else 'lintel'
+                self.assertEqual(end, piece, f'{name}: row {r} column {c}')
+                self.assertFalse((names[r - 1, c] or '').startswith('mass-under'), f'{name}: row {r} column {c}: the wall shows over the lintel')
+
+    @on_every_map
     def test_every_side_of_a_cave_has_rock(self):
         rock = self.grid('cave-rock')
         for name, x, _, width, _ in self.CAVES:
@@ -260,7 +276,7 @@ class CaveRoomsTest(unittest.TestCase):
                       for j in range(look.far[piece][1]) for i in range(look.far[piece][0])]
             self.assertEqual(len(set(behind)), len(behind), f'{name}: no far silhouette lies on another')
             self.assertEqual([], [(piece, row) for piece, _, row in cave_rooms.ROOMS[name]['far']
-                                  if row > CEILING_ROWS and piece.startswith(self.HANGING)], f'{name}: what hangs starts behind the ceiling')
+                                  if row >= CEILING_ROWS and piece.startswith(self.HANGING)], f'{name}: what hangs starts behind the ceiling, no strip of wall over it')
             lane = cave_rooms.lanes(self.TEXT, cave)
             strewn = cave_rooms.strew(name, width // pm.TILE, set(cells), game.variant, lane, look, cave_rooms.extra_rows(cave))
             more = [cell for feature in strewn for cell in cave_rooms._cells(*feature, look)]

@@ -101,4 +101,7 @@
  <tile id="754"><properties><property name="piece" value="crack-m1 1x2"/></properties></tile>
  <tile id="755"><properties><property name="piece" value="crack-m2 2x2"/></properties></tile>
  <tile id="757"><properties><property name="piece" value="crack-m3 1x2"/></properties></tile>
+ <tile id="758"><properties><property name="piece" value="lintel-left 1x1"/></properties></tile>
+ <tile id="759"><properties><property name="piece" value="lintel-right 1x1"/></properties></tile>
+ <tile id="760"><properties><property name="piece" value="lintel-both 1x1"/></properties></tile>
 </tileset>
