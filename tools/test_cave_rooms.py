@@ -16,7 +16,7 @@ import tmx
 
 def cave_first_gid(root):
     """The first gid of the tileset a cave map's rock is drawn from: the stone cave's, or the wolf dens' burrow."""
-    return next(int(t.get('firstgid')) for t in root.findall('tileset') if t.get('source').endswith(('forest-cave.tsx', 'forest-den.tsx')))
+    return next(int(t.get('firstgid')) for t in root.findall('tileset') if t.get('source').rsplit('/', 1)[-1].startswith(('forest-cave', 'forest-den')))
 
 
 def on_every_map(test):
@@ -24,7 +24,7 @@ def on_every_map(test):
     @functools.wraps(test)
     def run(self):
         paths = [path for level in self.LEVELS or (self.LEVEL,) for path in tmx.level_maps(level)
-                 if cave_rooms.caves(path.read_text(encoding='utf-8')) and cave_rooms.look_of(path.read_text(encoding='utf-8')) is self.LOOK]
+                 if cave_rooms.caves(path.read_text(encoding='utf-8')) and cave_rooms.family(cave_rooms.look_of(path.read_text(encoding='utf-8'))) is self.LOOK]
         self.assertTrue(paths, f'{self.LEVELS or self.LEVEL} has no cave')
         for self.path in paths:
             self.TEXT = self.path.read_text(encoding='utf-8')
@@ -265,10 +265,10 @@ class CaveRoomsTest(unittest.TestCase):
 
     @on_every_map
     def test_the_wall_is_full_of_small_things_and_no_two_alike_stand_together(self):
-        look = self.LOOK
-        veins, pebbles = ({piece for piece, _ in pool} for pool in (look.veins, look.pebbles))
         for cave in self.CAVES:
             name, width = cave[0], cave[3]
+            look = cave_rooms.stone_look(name) if self.LOOK is cave_rooms.STONE else self.LOOK   # a cave with a wall of its own has its own pieces (#997)
+            veins, pebbles = ({piece for piece, _ in pool} for pool in (look.veins, look.pebbles))
             typed = cave_rooms.ROOMS[name]['face']
             cells = [cell for feature in typed for cell in cave_rooms._cells(*feature, look)]
             self.assertEqual(len(set(cells)), len(cells), f'{name}: no typed feature lies on another')
@@ -503,7 +503,7 @@ class BurrowRoomsTest(CaveRoomsTest):
     @on_every_map
     def test_a_burrow_floor_carries_bones_and_a_skull_on_the_low_floor_only(self):
         decor, name = self.grid('floor-decor'), self.path.stem
-        first = next(int(t.get('firstgid')) for t in self.ROOT.findall('tileset') if t.get('source').endswith('forest-den.tsx'))
+        first = next(int(t.get('firstgid')) for t in self.ROOT.findall('tileset') if t.get('source').rsplit('/', 1)[-1].startswith('forest-den'))
         pieces = {(r0 + j) * SHEET_COLUMNS + c0 + i: piece for piece, (c0, r0, w, h) in BURROW_SPOTS.items() if piece in self.BONES for j in range(h) for i in range(w)}
         floor = max(cave_rooms.floors(self.TEXT).values())
         found = {}
@@ -624,6 +624,60 @@ class PlatformReachTest(unittest.TestCase):
         for kind in sorted(cave_rooms.CARRIERS):
             with self.assertRaises(ValueError):
                 self.reach({'x': 192, 'y': 168}, kind)
+
+
+
+class EveryCaveHasItsOwnWallTest(unittest.TestCase):
+    """#997: no two caves share one back wall, and a new cave comes with its own look."""
+    ROOMS = [path for path in tmx.map_files() if cave_rooms.caves(path.read_text(encoding='utf-8'))]   # stone caves and burrows
+
+    def test_no_two_caves_draw_their_wall_from_one_tileset(self):
+        sources = {}
+        for path in self.ROOMS:
+            source = next(t.get('source') for t in ET.fromstring(path.read_text(encoding='utf-8')).findall('tileset') if t.get('source').rsplit('/', 1)[-1].startswith(('forest-cave', 'forest-den')))
+            sources.setdefault(source, []).append(path.stem)
+        shared = {source: rooms for source, rooms in sources.items() if len(rooms) > 1}
+        self.assertEqual({}, shared, 'two caves draw one wall')
+
+    def test_every_cave_but_the_guards_has_a_look_of_its_own_and_its_map_uses_it(self):
+        for path in self.ROOMS:
+            name = path.stem
+            look = cave_rooms.look_of(path.read_text(encoding='utf-8'))
+            if name == 'forest-1-guard-cave':
+                self.assertEqual('forest/cave', look.tileset, 'the guard cave keeps the shared rock as the reference')
+                continue
+            self.assertNotIn(look.tileset, ('forest/cave', 'forest/den'), f'{name} has no wall of its own: type it in cave_rooms.WALLS or DEN_WALLS')
+            self.assertIn(f"parallax/{look.tileset.replace('/', '-')}.tsx", path.read_text(encoding='utf-8'), f'{name}: its map must use its tileset')
+
+    def test_no_two_caves_have_the_same_back_wall_colours(self):
+        walls = {}
+        for path in self.ROOMS:
+            look = cave_rooms.look_of(path.read_text(encoding='utf-8'))
+            _, colors, _ = sprites.parse(sprites.DIR / f"{look.tileset.split('/')[1]}.grid")
+            walls.setdefault(tuple(colors[c] for c in 'aijnqs'), []).append(path.stem)
+        self.assertEqual([], [rooms for rooms in walls.values() if len(rooms) > 1])
+
+
+class AnchoredMotifTest(unittest.TestCase):
+    def test_a_trunk_and_a_cleft_stand_on_the_floor(self):
+        # #997: whatever the roof's depth, the foot ends on the floor row and every part joins the one above
+        for room, wall in (('forest-copse-den', 'copse'), ('forest-scar-den', 'scar')):
+            look = cave_rooms.stone_look(room)
+            for floor in (17, 18, 19, 20):
+                placed = cave_rooms.anchored(room, 80, set(), floor, look)
+                feet = [(c, r) for name, c, r in placed if name == f'{wall}-foot']
+                self.assertTrue(feet)
+                self.assertTrue(all(r + look.faces[f'{wall}-foot'][1] == floor for _, r in feet))
+                rows = [r for name, _, r in placed[:placed.index((f'{wall}-foot', *feet[0])) + 1]]
+                heights = [look.faces[name][1] for name, _, _ in placed[:len(rows)]]
+                self.assertEqual([r + h for r, h in zip(rows, heights)][:-1], rows[1:])
+
+
+class FlippedPieceTest(unittest.TestCase):
+    def test_a_flipped_piece_is_its_source_upside_down(self):
+        rows = ['a' * 16] + ['.' * 16] * 15
+        _, _, pieces = sprites.parse_text('\n'.join(['tile 16', 'color a 000000', 'piece up 1 1', *rows, 'flip down up']), 'x')
+        self.assertEqual(rows[::-1], pieces[1][4])
 
 
 if __name__ == '__main__':

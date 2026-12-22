@@ -2327,7 +2327,8 @@ FLOOR_TSX = 'parallax/forest-floor.tsx'
 FLOOR_SHEET = 'assets/images/parallax/forest-floor.png'
 FLOOR_PREFIX = 'Floor:'
 # The tilesets a floor-decor layer takes its pieces from: the forest's floor, and the wolf dens' burrow, whose floor is bones (#995): (tsx, sheet, tileset key)
-FLOOR_SETS = ((FLOOR_TSX, FLOOR_SHEET, 'forest/floor'), ('parallax/forest-den.tsx', 'assets/images/parallax/forest-den.png', 'forest/den'))
+FLOOR_SETS = ((FLOOR_TSX, FLOOR_SHEET, 'forest/floor'), ('parallax/forest-den.tsx', 'assets/images/parallax/forest-den.png', 'forest/den'),
+              *((f'parallax/forest-den-{den}.tsx', f'assets/images/parallax/forest-den-{den}.png', f'forest/den-{den}') for den in ('teeth', 'midges')))
 
 
 def floor_placements(root):

@@ -11,7 +11,8 @@ leaves' blur of D143 was dropped, #970).
 
 Grid format: `tile N`, `color <char> <RRGGBB[AA]>` lines (`.` is transparent; AA is a straight alpha), then for each piece
 `piece <name> <wtiles> <htiles>` followed by htiles*N rows of wtiles*N characters. A piece may type `leaves <x> <y> <w> <h>`
-boxes (piece pixels) for the wind's glints (#593, tools/wind_spots.py); they are not drawn.
+boxes (piece pixels) for the wind's glints (#593, tools/wind_spots.py); they are not drawn. `flip <name> <of>` makes a piece the
+upside-down copy of one typed above it.
 
 Outputs (next to the grid): `out/<set>-<name>.png` and `<set>-<name>.tsx`. A tileset with only opaque colours is an exact
 indexed PNG (transparent index 0 when needed); one with partial alpha is RGBA. The installed sheets are registered in
@@ -25,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PARALLAX = ROOT / 'art/parallax'
 DIR = PARALLAX / 'forest'
 TILESETS = ('forest/sky', 'forest/far', 'forest/grove', 'forest/mid', 'forest/fg', 'shared/stars',
-            'shared/moon', 'shared/clouds', 'forest/floor', 'forest/cave', 'forest/den')   # appended last: an earlier tileset keeps its gids
+            'shared/moon', 'shared/clouds', 'forest/floor', 'forest/cave', 'forest/den', 'forest/cave-hive', 'forest/den-teeth', 'forest/den-midges',
+            'forest/cave-tree', 'forest/cave-combs', 'forest/cave-pale', 'forest/cave-roots', 'forest/cave-ruts', 'forest/cave-thicket', 'forest/cave-tumble', 'forest/cave-burrow', 'forest/cave-copse', 'forest/cave-fork', 'forest/cave-logs', 'forest/cave-noose', 'forest/cave-scar', 'forest/cave-verge', 'forest/cave-weir')   # appended last: an earlier tileset keeps its gids
 SHEET_COLUMNS = 16
 COLLECTIONS = ('forest/fg',)   # tilesets exported as a Tiled collection of images over ONE packed sheet (a sub-rectangle per piece), placed as tile objects
 COLLECTION_COLUMNS = 56        # tiles across the packed sheet of a collection: its pieces are wider than SHEET_COLUMNS
@@ -41,16 +43,34 @@ PIECE_OPTIONS = 3
 PIECE_ROWS = 4
 LEAVES = 'leaves'    # a line that types where a piece's leaves are (tools/wind_spots.py)
 RUNS = '|'           # a typed row as runs, `| 3a 2b`: the same pixels, nothing is added
+BASE = 'base'        # `base <set>/<name>`: this grid is that grid with its own lines after it (#997): a cave's own palette and pieces over the shared rock
+FLIP = 'flip'
 
 
 def parse(path):
-    return parse_text(path.read_text(encoding='utf-8'), path.name)
+    return parse_text(expand(path.read_text(encoding='utf-8')), path.name)
+
+
+def expand(text):
+    """The grid with each `base <set>/<name>` line replaced by that grid's own text (#997). A later `color` line retypes a colour of the base, so a cave's own
+    palette recolours the shared rock, and a later `piece` of a name the base has replaces it in place, so the sheet keeps the base's layout; every pixel is
+    still typed, in the base or in the cave's own pieces."""
+    lines = []
+    for raw in text.splitlines():
+        word, *args = raw.split() or ['']
+        if word == BASE:
+            folder, _, name = split(args[0])
+            lines.append(expand((folder / f'{name}.grid').read_text(encoding='utf-8')))
+        else:
+            lines.append(raw)
+    return '\n'.join(lines)
 
 
 def parse_text(text, label):
     colors = {'.': None}
     tile = None
     pieces = []  # [name, wtiles, htiles, options, rows]
+    current = None   # the piece whose rows are being read
     for number, raw in enumerate(text.splitlines(), 1):
         line = raw.rstrip()
         if not line or line.startswith('#'):
@@ -62,10 +82,28 @@ def parse_text(text, label):
             colors[args[0]] = tuple(bytes.fromhex(args[1])) + (() if len(args[1]) == HEX_RGBA else (OPAQUE,))
         elif word == LEAVES:
             continue  # the wind's leaf boxes (#593), read by tools/wind_spots.py; they change no pixel
+        elif word == FLIP:   # an upside-down copy of a piece typed above: what grows from the floor hangs from the roof (#997)
+            name, of = args
+            source = next((p for p in pieces if p[PIECE_NAME] == of), None)
+            if source is None:
+                raise ValueError(f'{label}:{number}: {FLIP} of an unknown piece {of}')
+            made = [name, source[PIECE_W], source[PIECE_H], [], source[PIECE_ROWS][::-1]]
+            named = [i for i, p in enumerate(pieces) if p[PIECE_NAME] == name]
+            if named:
+                pieces[named[0]] = made
+            else:
+                pieces.append(made)
+            current = None
         elif word == 'piece':
-            pieces.append([args[PIECE_NAME], int(args[PIECE_W]), int(args[PIECE_H]), args[PIECE_OPTIONS:], []])
-        elif pieces and tile and len(typed(line)) == pieces[-1][PIECE_W] * tile:
-            pieces[-1][PIECE_ROWS].append(typed(line))
+            made = [args[PIECE_NAME], int(args[PIECE_W]), int(args[PIECE_H]), args[PIECE_OPTIONS:], []]
+            named = [i for i, p in enumerate(pieces) if p[PIECE_NAME] == made[PIECE_NAME]]
+            if named:
+                pieces[named[0]] = made   # a later piece of the same name replaces it where it stood (#997)
+            else:
+                pieces.append(made)
+            current = made
+        elif current and tile and len(typed(line)) == current[PIECE_W] * tile:
+            current[PIECE_ROWS].append(typed(line))
         else:
             raise ValueError(f'{label}:{number}: unexpected line (row width must be wtiles*{tile})')
     for name, w, h, _, rows in pieces:
@@ -135,7 +173,7 @@ def layout(key):
     """{piece: (col, row, wtiles, htiles)} and the tile count of the tileset, for building maps. A collection has one tile
     per piece: its spot is (index, 0, w, h) and the gid of the piece is firstgid + index."""
     folder, _, name = split(key)
-    spots, count = layout_of(key, (folder / f'{name}.grid').read_text(encoding='utf-8'))
+    spots, count = layout_of(key, expand((folder / f'{name}.grid').read_text(encoding='utf-8')))
     return dict(spots), count
 
 

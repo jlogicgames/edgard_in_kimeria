@@ -1,0 +1,212 @@
+# The wall of forest-scar-den (#997, its card's Background row): the shared rock of cave.grid retyped in its own palette (hue 225, the value of each step scaled by 0.6) and its own motif pieces below.
+# `base` brings the shared pieces; each `color` retypes one colour of the base with the same alpha; every pixel of a piece is typed. Light from up and right (D117).
+# How these walls were made, and what a script did in some of them (rows padded or realigned, hex values computed): D312 in docs/DECISIONS.md.
+base forest/cave
+color a 2f323a
+color b 2e3139
+color c 2e3038
+color d 2c2f37
+color e 2c2e36
+color f 2b2e35
+color g 2a2c33
+color h 292b33
+color i 282a31
+color j 272930
+color k 26282f
+color l 25272d
+color m 23252c
+color n 23252b
+color o 22242a
+color p 202228
+color q 1f2126
+color r 1d1f24
+color s 1b1d22
+color t 191b1f
+color u 17191d
+color v 16171b
+color w 141519
+color x 121317
+color y 111215
+color z 101114
+color A 0f1013
+color B 0e0f12
+color C 0d0e10
+color J 8c92a224
+color K 8c92a218
+color M 1b1c1f
+color N 111215
+color O 24262a
+color E 484c57
+color F 3a3d46
+color S 0a0a0c
+color T 202228
+
+
+# the head of the great cleft: a hairline at the upper right that opens downward to the left, two rows to each pixel
+piece scar-top 3 3
+| 32. 1N 15.
+| 32. 1N 15.
+| 31. 1N 16.
+| 31. 1N 16.
+| 29. 1N 1F 17.
+| 29. 1N 1F 17.
+| 28. 1N 1F 18.
+| 28. 1N 1F 18.
+| 27. 1M 1N 1F 18.
+| 27. 1M 1N 1F 18.
+| 26. 1M 1N 1F 19.
+| 26. 1M 1N 1F 19.
+| 24. 1N 2S 1F 20.
+| 24. 1N 2S 1F 20.
+| 23. 1N 2S 1F 21.
+| 23. 1N 2S 1F 21.
+| 22. 1N 2S 1O 1F 21.
+| 22. 1N 2S 1O 1F 21.
+| 21. 1N 2S 1O 1F 22.
+| 21. 1N 2S 1O 1F 22.
+| 19. 1N 3S 1O 1F 23.
+| 19. 1N 3S 1O 1F 23.
+| 18. 1M 1N 3S 1O 1F 23.
+| 18. 1M 1N 3S 1O 1F 23.
+| 17. 1M 1N 3S 1O 1F 24.
+| 17. 1M 1N 3S 1O 1F 24.
+| 15. 1M 1N 4S 1O 1F 25.
+| 15. 1M 1N 4S 1O 1F 25.
+| 14. 1M 1N 5S 1O 1F 25.
+| 14. 1M 1N 5S 1O 1F 25.
+| 13. 1M 1N 5S 1O 1F 26.
+| 13. 1M 1N 5S 1O 1F 26.
+| 11. 1M 2N 5S 1O 1F 27.
+| 11. 1M 2N 5S 1O 1F 27.
+| 10. 1M 2N 5S 1N 1O 1F 27.
+| 10. 1M 2N 5S 1N 1O 1F 27.
+| 9. 1M 2N 5S 1N 1O 1F 28.
+| 9. 1M 2N 5S 1N 1O 1F 28.
+| 7. 1M 2N 5S 1N 1O 2F 29.
+| 7. 1M 2N 5S 1N 1O 2F 29.
+| 6. 1M 2N 6S 1N 1O 2F 29.
+| 6. 1M 2N 6S 1N 1O 2F 29.
+| 5. 1M 2N 6S 1N 1O 2F 30.
+| 5. 1M 2N 6S 1N 1O 2F 30.
+| 3. 1M 2N 7S 1N 1O 2F 31.
+| 3. 1M 2N 7S 1N 1O 2F 31.
+| 2. 1M 2N 8S 1N 1O 2F 31.
+| 2. 1M 2N 8S 1N 1O 2F 31.
+
+# the body of the cleft: two rows to each pixel leftward, edges chipped, a few side cracks
+piece scar-seg 3 4
+| 33. 1M 2N 8S 1N 1O 2F
+| 33. 1M 2N 8S 1N 1O 2F
+| 32. 1M 2N 8S 1N 1O 2F 1.
+| 32. 1M 2N 8S 1N 1O 2F 1.
+| 31. 1M 2N 8S 1N 1O 2F 2.
+| 30. 1M 3N 8S 1N 1O 2F 2.
+| 30. 1M 2N 8S 1N 1O 2F 3.
+| 30. 1M 2N 9S 1N 1O 1F 3.
+| 29. 1M 2N 9S 1N 1O 1F 4.
+| 29. 1M 2N 9S 1N 1O 2F 3.
+| 28. 1M 2N 9S 1N 1O 2F 4.
+| 28. 1M 2N 8S 1N 1O 2F 5.
+| 27. 1M 2N 8S 1N 1O 2F 6.
+| 27. 1M 2N 8S 1N 1O 2F 3. 1N 1F 1.
+| 26. 1M 2N 8S 1N 1O 2F 3. 1N 1F 2.
+| 26. 1M 2N 8S 1N 1O 2F 2. 1N 1F 3.
+| 25. 1M 2N 8S 1N 1O 2F 1. 2N 1F 4.
+| 25. 1M 2N 8S 1N 1O 2F 2N 1F 5.
+| 24. 1M 2N 9S 1N 1O 1N 1F 8.
+| 24. 1M 2N 9S 1N 1O 2F 8.
+| 23. 1M 2N 8S 1N 1O 2F 10.
+| 23. 1M 2N 7S 1N 1O 2F 11.
+| 23. 1M 2N 7S 1N 1O 2F 11.
+| 22. 1M 2N 8S 1N 1O 2F 11.
+| 21. 1M 2N 8S 1N 1O 2F 12.
+| 20. 1M 2N 9S 1N 1O 2F 12.
+| 20. 1M 2N 9S 1N 1O 2F 12.
+| 19. 1M 2N 10S 1N 1O 2F 12.
+| 19. 1M 2N 9S 1N 1O 2F 13.
+| 19. 1M 2N 8S 1N 1O 2F 14.
+| 18. 1M 2N 8S 1N 1O 2F 15.
+| 18. 1M 2N 8S 1N 1O 2F 15.
+| 17. 1M 2N 8S 1N 1O 2F 16.
+| 17. 1M 2N 8S 1N 1O 2F 16.
+| 16. 1M 2N 9S 1N 1O 1F 17.
+| 15. 1M 2N 10S 1N 1O 1F 17.
+| 12. 1N 2. 1M 2N 9S 1N 1O 2F 17.
+| 13. 1N 1M 2N 9S 1N 1O 2F 18.
+| 11. 1F 2N 1M 2N 9S 1N 1O 2F 18.
+| 9. 1F 2N 2. 1M 2N 8S 1N 1O 2F 19.
+| 7. 1F 2N 4. 1M 2N 8S 1N 1O 2F 19.
+| 6. 1F 1N 5. 1M 2N 8S 1N 1O 2F 20.
+| 5. 1F 1N 5. 1M 2N 8S 1N 1O 2F 21.
+| 5. 1N 6. 1M 2N 8S 1N 1O 2F 21.
+| 11. 1M 2N 8S 1N 1O 2F 22.
+| 10. 1M 2N 9S 1N 1O 2F 22.
+| 10. 1M 2N 8S 1N 1O 2F 23.
+| 9. 1M 2N 9S 1N 1O 2F 23.
+| 9. 1M 2N 8S 1N 1O 2F 24.
+| 9. 1M 2N 7S 1N 1O 2F 25.
+| 8. 1M 2N 8S 1N 1O 2F 25.
+| 8. 1M 2N 8S 1N 1O 2F 25.
+| 7. 1M 2N 8S 1N 1O 2F 26.
+| 6. 1M 2N 9S 1N 1O 2F 26.
+| 6. 1M 2N 8S 1N 1O 2F 27.
+| 6. 1M 2N 8S 1N 1O 2F 27.
+| 5. 1M 2N 8S 1N 1O 2F 28.
+| 5. 1M 2N 8S 1N 1O 2F 28.
+| 4. 1M 2N 8S 1N 1O 2F 29.
+| 4. 1M 2N 8S 1N 1O 2F 29.
+| 3. 1M 2N 8S 1N 1O 2F 30.
+| 3. 1M 2N 8S 1N 1O 2F 30.
+| 2. 1M 2N 8S 1N 1O 2F 31.
+| 2. 1M 2N 8S 1N 1O 2F 31.
+
+# the foot: the cleft closes to a hairline, two rows to each pixel
+piece scar-foot 3 3
+| 33. 1M 2N 8S 1N 1O 2F
+| 33. 1M 2N 8S 1N 1O 2F
+| 32. 1M 2N 7S 1N 1O 2F 2.
+| 32. 1M 2N 7S 1N 1O 2F 2.
+| 32. 1M 2N 6S 1N 1O 2F 3.
+| 32. 1M 2N 6S 1N 1O 2F 3.
+| 31. 1M 2N 6S 1N 1O 2F 4.
+| 31. 1M 2N 6S 1N 1O 2F 4.
+| 30. 1M 2N 5S 1N 1O 2F 6.
+| 30. 1M 2N 5S 1N 1O 2F 6.
+| 30. 1M 2N 5S 1N 1O 1F 7.
+| 30. 1M 2N 5S 1N 1O 1F 7.
+| 29. 1M 2N 5S 1N 1O 1F 8.
+| 29. 1M 2N 5S 1N 1O 1F 8.
+| 28. 1M 2N 5S 1O 1F 10.
+| 28. 1M 2N 5S 1O 1F 10.
+| 28. 1M 1N 5S 1O 1F 11.
+| 28. 1M 1N 5S 1O 1F 11.
+| 27. 1M 1N 5S 1O 1F 12.
+| 27. 1M 1N 5S 1O 1F 12.
+| 26. 1M 1N 4S 1O 1F 14.
+| 26. 1M 1N 4S 1O 1F 14.
+| 26. 1M 1N 3S 1O 1F 15.
+| 26. 1M 1N 3S 1O 1F 15.
+| 25. 1M 1N 3S 1O 1F 16.
+| 25. 1M 1N 3S 1O 1F 16.
+| 24. 1N 3S 1O 1F 18.
+| 24. 1N 3S 1O 1F 18.
+| 24. 1N 2S 1O 1F 19.
+| 24. 1N 2S 1O 1F 19.
+| 23. 1N 2S 1O 1F 20.
+| 23. 1N 2S 1O 1F 20.
+| 22. 1N 2S 1F 22.
+| 22. 1N 2S 1F 22.
+| 21. 1N 2S 1F 23.
+| 21. 1N 2S 1F 23.
+| 21. 1M 1N 1F 24.
+| 21. 1M 1N 1F 24.
+| 20. 1M 1N 1F 25.
+| 20. 1M 1N 1F 25.
+| 19. 1N 1F 27.
+| 19. 1N 1F 27.
+| 19. 1N 1F 27.
+| 19. 1N 1F 27.
+| 18. 1N 29.
+| 18. 1N 29.
+| 17. 1N 30.
+| 17. 1N 30.

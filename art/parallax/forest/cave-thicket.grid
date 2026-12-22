@@ -1,0 +1,179 @@
+# The wall of forest-thicket-cave (#997, its card's Background row): the shared rock of cave.grid retyped in its own palette (hue 170, the value of each step scaled by 0.95) and its own motif pieces below.
+# `base` brings the shared pieces; each `color` retypes one colour of the base with the same alpha; every pixel of a piece is typed. Light from up and right (D117).
+# How these walls were made, and what a script did in some of them (rows padded or realigned, hex values computed): D312 in docs/DECISIONS.md.
+base forest/cave
+color a 20443b
+color b 1f433a
+color c 1f4239
+color d 1e4038
+color e 1d3f37
+color f 1d3f36
+color g 1c3d35
+color h 1b3c34
+color i 1b3a32
+color j 1a3931
+color k 193730
+color l 18352e
+color m 17342c
+color n 17332c
+color o 16322b
+color p 162f29
+color q 152d27
+color r 132a25
+color s 122822
+color t 122520
+color u 10221d
+color v 0f201c
+color w 0d1d19
+color x 0d1b17
+color y 0b1915
+color z 0a1714
+color A 091613
+color B 081512
+color C 071310
+color J 74bfad24
+color K 74bfad18
+color M 162521
+color N 0d1916
+color O 1d322d
+color E 32675a
+color F 2b5349
+color S 060f0c
+color T 162f29
+# the lit tips of the thorns and the leaves (#997): brighter than the rock, far dimmer than a monster
+color G 44806c
+
+
+# thorn canes rising from the floor: three arching brambles one inside another, thorns on both sides, lit up and right (rows of 48)
+piece thicket-stand 3 8
+| 48.
+| 48.
+| 48.
+| 48.
+| 48.
+| 22. 1E 25.
+| 21. 1F 1E 8. 1E 16.
+| 17. 1E 2. 3F 6. 1F 1E 17.
+| 16. 1F 1E 1. 10F 1. 3F 15.
+| 16. 3F 10M 3F 16.
+| 14. 3N 14M 3F 14.
+| 13. 1N 3M 14N 3M 1F 13.
+| 12. 1N 3M 1F 14. 1N 3M 1F 12.
+| 11. 1N 2M 1F 18. 1N 2M 1F 11.
+| 10. 1N 2M 1F 19. 1N 2M 1F 1. 1F 2G 7.
+| 10. 1N 2M 1F 19. 1N 2M 1F 3F 8.
+| 5. 2G 1F 1. 1N 2M 1F 21. 1N 2M 1F 2F 8.
+| 6. 1G 2F 1N 2M 1F 18. 2G 1. 1N 2M 1F 10.
+| 6. 2F 1N 2M 1F 20. 1G 2F 1N 2M 1F 9.
+| 8. 1N 2M 1F 22. 1M 1N 2M 1F 9.
+| 8. 1N 2M 1F 1. 1F 2G 19. 1N 2M 1F 9.
+| 8. 1N 2M 1F 3F 20. 1N 2M 1F 9.
+| 7. 1N 2M 1F 2F 23. 1N 2M 1F 8.
+| 7. 1N 2M 1F 25. 1N 2M 1F 8.
+| 7. 1N 2M 1F 25. 1N 2M 1F 1. 1F 2G 4.
+| 6. 1N 2M 1F 27. 1N 2M 1F 3F 4.
+| 6. 1N 2M 1F 27. 1N 2M 1F 2F 5.
+| 1. 2G 1F 2. 1N 2M 1F 27. 1N 2M 1F 7.
+| 3. 1G 2F 1N 2M 1F 27. 1N 2M 1F 7.
+| 4. 1M 1N 2M 1F 25. 2G 1F 1. 1N 2M 1F 6.
+| 5. 1N 2M 1F 26. 1G 2F 1N 2M 1F 6.
+| 5. 1N 2M 1F 28. 2F 1N 2M 1F 5.
+| 5. 1N 2M 1F 1. 1F 2G 25. 1N 2M 1F 6.
+| 5. 1N 2M 1F 3F 26. 1N 2M 1F 6.
+| 5. 1N 2M 1F 2F 27. 1N 2M 1F 6.
+| 5. 1N 2M 1F 29. 1N 2M 1F 1. 1F 2G 2.
+| 5. 1N 2M 1F 29. 1N 2M 1F 3F 3.
+| 5. 1N 2M 1F 30. 1N 2M 1F 2F 3.
+| 5. 1N 2M 1F 30. 1N 2M 1F 5.
+| 1. 2G 1F 1. 1N 2M 1F 30. 1N 2M 1F 5.
+| 3. 1G 2F 1N 2M 1F 27. 2G 1. 1N 2M 1F 4.
+| 4. 2F 1N 2M 1F 27. 1G 2F 1N 2M 1F 4.
+| 6. 1N 2M 1F 28. 2F 1N 2M 1F 4.
+| 6. 1N 2M 1F 29. 1N 2M 1F 5.
+| 6. 1N 2M 1F 1. 1F 2G 25. 1N 2M 1F 5.
+| 6. 1N 2M 1F 3F 26. 1N 2M 1F 5.
+| 7. 1N 2M 1F 1M 27. 1N 2M 1F 1. 1F 2G 1.
+| 7. 1N 2M 1F 28. 1N 2M 1F 3F 2.
+| 7. 1N 2M 1F 28. 1N 2M 1F 2F 3.
+| 9. 1N 2M 1F 26. 1N 2M 1F 5.
+| 8. 2F 2G 1F 27. 1N 2M 1F 4.
+| 6. 3F 2G 11. 7F 11. 1N 2M 1F 4.
+| 8. 1M 3F 8. 3F 7M 3F 7. 1N 2M 1F 4.
+| 19. 3N 9M 3F 6. 1N 2M 1F 4.
+| 18. 1N 3M 8N 3M 1F 6. 1N 2M 1F 4.
+| 18. 1N 2M 1F 8. 1N 2M 1F 6. 1N 2M 1F 4.
+| 17. 1N 2M 1F 1. 1F 2G 6. 1N 2M 1F 1. 1F 2G 1. 1N 2M 1F 4.
+| 17. 1N 2M 1F 3F 7. 1N 2M 1F 3F 2. 1N 2M 1F 4.
+| 16. 1N 2M 1F 2F 9. 1N 2M 1F 2F 3. 1N 2M 1F 4.
+| 16. 1N 2M 1F 11. 1N 2M 1F 5. 1N 2M 1F 4.
+| 11. 2G 1F 1. 1N 2M 1F 12. 1N 2M 1F 6. 1N 2M 1F 3.
+| 13. 1G 2F 1N 2M 1F 11. 1N 2M 1F 5. 1N 2M 1F 1. 1F 2G
+| 14. 2F 1N 2M 1F 11. 1N 2M 1F 5. 1N 2M 1F 3F 1.
+| 15. 1N 2M 1F 12. 1N 2M 1F 5. 1N 2M 1F 2F 2.
+| 15. 1N 2M 1F 9. 2G 1. 1N 2M 1F 5. 1N 2M 1F 4.
+| 13. 1N 2M 1F 12. 1G 2F 1N 2M 1F 5. 1N 2M 1F 3.
+| 13. 1N 2M 1F 13. 1M 1N 2M 1F 6. 1N 2M 1F 3.
+| 13. 1N 2M 1F 1. 1F 2G 11. 1N 2M 1F 5. 1N 2M 1F 3.
+| 13. 1N 2M 1F 3F 12. 1N 2M 1F 5. 1N 2M 1F 3.
+| 13. 1N 2M 1F 2F 13. 1N 2M 1F 5. 1N 2M 1F 3.
+| 13. 1N 2M 1F 15. 1N 2M 1F 5. 1N 2M 1F 3.
+| 11. 1N 2M 1F 18. 1N 2M 1F 4. 1N 2M 1F 3.
+| 11. 1N 2M 1F 18. 1N 2M 1F 1. 1F 2G 1N 2M 1F 3.
+| 6. 2G 1F 2. 1N 2M 1F 18. 1N 2M 1F 3F 1. 1N 2M 1F 3.
+| 8. 1G 2F 1N 2M 1F 18. 1N 2M 1F 2F 2. 1N 2M 1F 3.
+| 9. 2F 1N 2M 1F 18. 1N 2M 1F 1. 1F 2G 1N 2M 1F 3.
+| 11. 1N 2M 1F 18. 1N 2M 1F 2. 1G 2F 1N 2M 1F 2.
+| 11. 1N 2M 1F 17. 1N 2M 1F 4. 1M 1N 2M 1F 3.
+| 9. 1N 2M 1F 19. 1N 2M 1F 4. 1N 2M 1F 1. 1F 2G
+| 9. 1N 2M 1F 1. 1F 2G 15. 1N 2M 1F 4. 1N 2M 1F 3F 1.
+| 9. 1N 2M 1F 3F 16. 1N 2M 1F 4. 1N 2M 1F 2F 2.
+| 9. 1N 2M 1F 2F 15. 2G 1N 2M 1F 4. 1N 2M 1F 4.
+| 9. 1N 2M 1F 15. 2G 1. 2M 1F 6. 1N 2M 1F 4.
+| 9. 1N 2M 1F 17. 3F 7. 1N 2M 1F 4.
+| 9. 1N 2M 1F 13. 6F 8. 1N 2M 1F 4.
+| 7. 1N 2M 1F 13. 3F 6M 3F 4. 1N 2M 1F 4.
+| 7. 1N 2M 1F 12. 1N 3M 4N 3M 1F 5. 1N 2M 1F 4.
+| 1. 1F 2G 1F 2. 1N 2M 1F 11. 1N 2M 1F 6. 1N 2M 1F 4. 1N 2M 1F 4.
+| 4. 1G 2F 1N 2M 1F 11. 1N 2M 1F 6. 1N 2M 1F 1. 1F 2G 1N 2M 1F 4.
+| 5. 2F 1N 2M 1F 11. 1N 2M 1F 6. 1N 2M 1F 3F 1. 1N 2M 1F 4.
+| 6. 1N 2M 1F 11. 1N 2M 1F 8. 1N 2M 1F 2F 1. 1N 2M 1F 4.
+| 6. 1N 2M 1F 9. 2G 1N 2M 1F 8. 1N 2M 1F 3. 1N 2M 1F 4.
+| 6. 1N 2M 1F 1. 1F 2G 7. 1N 2M 1F 8. 1N 2M 1F 3. 1N 2M 1F 4.
+| 6. 1N 2M 1F 3F 8. 1N 2M 1F 8. 1N 2M 1F 3. 1N 2M 1F 4.
+| 6. 1N 2M 1F 2F 8. 1N 2M 1F 9. 1N 2M 1F 3. 1N 2M 1F 4.
+| 6. 1N 2M 1F 8. 2G 1N 2M 1F 9. 1N 2M 1F 2. 1N 2M 1F 5.
+| 6. 1N 2M 1F 7. 1G 2F 1N 2M 1F 9. 1N 2M 1F 2. 1N 2M 1F 5.
+| 6. 1N 2M 1F 9. 1M 1N 2M 1F 9. 1N 2M 1F 2. 1N 2M 1F 5.
+| 1. 2G 1F 2. 1N 2M 1F 10. 1N 2M 1F 8. 1N 2M 1F 3. 1N 2M 1F 5.
+| 3. 1G 2F 1N 2M 1F 10. 1N 2M 1F 8. 1N 2M 1F 3. 1N 2M 1F 5.
+| 4. 2F 1N 2M 1F 9. 1N 2M 1F 9. 1N 2M 1F 3. 1N 2M 1F 5.
+| 6. 1N 2M 1F 9. 1N 2M 1F 9. 1N 2M 1F 3. 1N 2M 1F 5.
+| 6. 1N 2M 1F 9. 1N 2M 1F 1. 1F 2G 12. 1N 2M 1F 5.
+| 6. 1N 2M 1F 9. 1N 2M 1F 3F 13. 1N 2M 1F 5.
+| 6. 1N 2M 1F 9. 1N 2M 1F 2F 14. 1N 2M 1F 5.
+| 5. 1N 2M 1F 10. 1N 2M 1F 15. 1N 2M 1F 1. 1F 2G 2.
+| 5. 1N 2M 1F 10. 1N 2M 1F 15. 1N 2M 1F 3F 3.
+| 5. 1N 2M 1F 10. 1N 2M 1F 15. 1N 2M 1F 2F 4.
+| 5. 1N 2M 1F 9. 1N 2M 1F 16. 1N 2M 1F 6.
+| 5. 1N 2M 1F 9. 1N 2M 1F 16. 1N 2M 1F 6.
+| 5. 1N 2M 1F 6. 2G 1. 1N 2M 1F 16. 1N 2M 1F 6.
+| 5. 1N 2M 1F 6. 1G 2F 1N 2M 1F 16. 1N 2M 1F 6.
+| 1. 2G 1F 1. 1N 2M 1F 9. 1N 2M 1F 13. 2G 1. 1N 2M 1F 6.
+| 3. 2F 1N 2M 1F 9. 1N 2M 1F 13. 1G 2F 1N 2M 1F 6.
+| 4. 1M 1N 2M 1F 9. 1N 2M 1F 14. 1M 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 15. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 1. 1F 2G 11. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 3F 12. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 2F 13. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 15. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 15. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 15. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 15. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 15. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 15. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 15. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 15. 1N 2M 1F 7.
+| 6. 1N 2M 1F 8. 1N 2M 1F 15. 1N 2M 1F 7.
+
+# the floor canes, upside down: they hang from the roof
+flip thicket-hang thicket-stand

@@ -5,6 +5,7 @@
 | Level | forest-4, side room of `forest-scar` (1280 px, x 0-1280; not in the linear list, D205, D261) |
 | Role | challenge |
 | Shape | cave |
+| Background | its own wall ([ART_DIRECTION.md](../ART_DIRECTION.md#cave-side-rooms-873-playtest-5-f6-the-authors-decision-of-2026-12-06), D312): near graphite, the darkest; one long diagonal cleft from the roof to the floor and no other motif |
 | Purpose | The hell den: in the dark, can you stand still where nothing lets you? Two owls (they dive at a hero who moves while their eyes are open), puffballs, brambles and lance roots, all on a 4.0 s clock. He moves only while an owl's eyes are shut and stands still in pockets between the hazards. |
 | Introduces | - |
 | Develops | - |

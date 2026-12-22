@@ -341,5 +341,5 @@ PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'for
 # Depth of field and light, not objects: 8-bit RGBA with partial alpha (the foreground's fringe, the moon's glow,
 # and the cave's shade and light (#873): flat translucent colours for its grain, cracks, stones and far rock, laid over a gradient
 # so that one drawing takes the value of the height it lies at; its pixels stay crisp, nothing is blurred).
-PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'shared-moon': (256, 128), 'forest-cave': (256, 784), 'forest-den': (256, 320)}
+PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'shared-moon': (256, 128), 'forest-cave': (256, 784), 'forest-cave-hive': (256, 832), 'forest-cave-burrow': (256, 800), 'forest-cave-combs': (256, 800), 'forest-cave-copse': (256, 848), 'forest-cave-fork': (256, 800), 'forest-cave-logs': (256, 800), 'forest-cave-noose': (256, 864), 'forest-cave-pale': (256, 800), 'forest-cave-roots': (256, 800), 'forest-cave-ruts': (256, 816), 'forest-cave-scar': (256, 864), 'forest-cave-thicket': (256, 880), 'forest-cave-tree': (256, 864), 'forest-cave-tumble': (256, 800), 'forest-cave-verge': (256, 800), 'forest-cave-weir': (256, 896), 'forest-den': (256, 320), 'forest-den-midges': (256, 512), 'forest-den-teeth': (256, 368)}
 PARALLAX_MAX_SIDE = 2048  # a texture the web build can hold

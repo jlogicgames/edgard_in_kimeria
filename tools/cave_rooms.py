@@ -158,11 +158,15 @@ ROOMS = {
         'far': (('column', 8, 0), ('drop-long', 3, 2), ('drop-b', 37, 2), ('drop-a', 39, 2), ('drop-long', 48, 2), ('column', 17, 0), ('drop-b', 1, 2), ('spire-b', 35, 15), ('spire-c', 22, 15), ('spire-a', 20, 13), ('spire-c', 48, 15), ('spire-b', 45, 15), ('spire-a', 13, 13)),
     },
     'forest-1-hive-cave': {
+        # the wall of its own (#997, tools/parallax_sprites.py `base`): the amber-brown palette and the honeycomb pieces of art/parallax/forest/cave-hive.grid
+        'tileset': 'forest/cave-hive',
+        'faces': {'comb-a': (2, 2), 'comb-b': (3, 2), 'comb-l': (4, 3)},
+        'cracks': ('comb-a', 'comb-l', 'comb-b', 'crack-m1', 'comb-b', 'comb-a'),
         'roof': (3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 3),
         'horns': ((2, 'horn-s'), (7, 'horn-m'), (13, 'horn-l'), (19, 'horn-s'), (23, 'horn-m'), (28, 'horn-l'), (33, 'horn-s'), (37, 'horn-m')),
         'mounds': (('mound-s', 4), ('mound-m', 12), ('mound-s', 20), ('mound-l', 24), ('mound-m', 31), ('mound-s', 37)),
         'sides': (150, 150),
-        'face': (('rock-l2', 4, 8), ('rock-m2', 14, 7), ('seam-b', 9, 7), ('fissure-b', 21, 9), ('rock-m1', 25, 8), ('seam-a', 29, 7),
+        'face': (('comb-l', 33, 14), ('comb-l', 30, 9), ('rock-m1', 27, 10), ('rock-l2', 4, 8), ('rock-m2', 14, 7), ('seam-b', 9, 7), ('fissure-b', 21, 9), ('rock-m1', 25, 8), ('seam-a', 29, 7),
                  ('crack-l', 34, 9), ('rock-m3', 18, 7), ('rock-l1', 26, 13), ('rock-m4', 11, 12), ('fissure-a', 6, 12),
                  ('rock-m1', 30, 12), ('seam-c', 20, 13), ('rock-m3', 2, 13)),
         'far': (('column', 10, 0), ('drop-long', 5, 2), ('drop-b', 16, 2), ('drop-long', 25, 2), ('drop-a', 32, 2),
@@ -321,11 +325,119 @@ def burrow_columns(text):
 
 
 def look_of(text):
-    """The `Look` of the caves of a map: one for all of them, since a map holds one room (a stone cave and a burrow never share a map)."""
+    """The `Look` of the caves of a map: one for all of them, since a map holds one room (a stone cave and a burrow never share a map). A stone cave
+    whose entry in ROOMS types a `tileset` has a wall of its own (#997): that tileset, and the `faces` and `cracks` its own pieces add to the shared ones."""
     rooms, dens = caves(text), burrows(text)
     if dens and len(dens) != len(rooms):
         raise ValueError('a map cannot hold both a stone cave and a burrow: every room is its own map')
-    return BURROW if dens else STONE
+    if dens:
+        return den_look(rooms[0][0])
+    return stone_look(rooms[0][0] if rooms else None)
+
+
+# The caves with a wall of their own besides the hive's (#997): room -> id. Each has art/parallax/forest/cave-<id>.grid (its palette over the shared rock and its two
+# typed motif pieces). A wall not in ANCHORED_FACES types `<id>-a`, 2 x 2 tiles, and `<id>-l`, 4 x 3, strewn in place of the shared cracks. The guard cave keeps
+# the shared rock.
+WALLS = {'forest-1-tree-cave': 'tree', 'forest-combs-cave': 'combs', 'forest-pale-cave': 'pale', 'forest-roots-cave': 'roots', 'forest-ruts-cave': 'ruts',
+         'forest-thicket-cave': 'thicket', 'forest-tumble-cave': 'tumble', 'forest-burrow-cave': 'burrow', 'forest-copse-den': 'copse', 'forest-fork-den': 'fork',
+         'forest-logs-den': 'logs', 'forest-noose-den': 'noose', 'forest-scar-den': 'scar', 'forest-verge-den': 'verge', 'forest-weir-den': 'weir'}
+
+
+# The two wolf dens' own earth (#997): room -> (id, the faces its pieces add, the medium things strewn in place of the burrow's roots). Each has
+# art/parallax/forest/<id>.grid: its palette over the shared burrow and its typed pieces.
+DEN_WALLS = {
+    'forest-teeth-den': ('den-teeth', {'bones-a': (3, 2), 'bones-l': (4, 3)}, ('bones-a', 'bones-l', 'bones-a', 'rootrun-c', 'bones-a', 'bones-l')),
+    'forest-midges-den': ('den-midges', {'curtain': (3, 8), 'curtain-b': (2, 6)}, ('claws-a', 'claws-b', 'claws-a', 'claws-b', 'rootrun-d', 'claws-a')),
+}
+
+
+def den_look(name):
+    """The look of the burrow `name`: the shared earth, or its own (#997)."""
+    if name not in DEN_WALLS:
+        return BURROW
+    wall, faces, cracks = DEN_WALLS[name]
+    return BURROW._replace(tileset=f'forest/{wall}', faces={**BURROW.faces, **faces}, cracks=cracks)
+
+
+# Motifs that grow out of the cave (#997): anchored to the roof or the floor, never strewn mid-wall. The pieces of each wall in
+# `ANCHORED_FACES` are typed in its grid; `ANCHORS` types where they stand: (kind, piece, column). 'hang' starts behind the roof's
+# lowest row, 'stand' ends on the floor, 'trunk' runs from the roof to the floor (piece-top, piece-mid, piece-foot), 'cleft' is one
+# diagonal crack from the roof down to the floor (piece-top, then piece-seg stepping CLEFT_STEP columns left, then piece-foot).
+ANCHORED_FACES = {
+    'tree': {'tree-hang': (3, 7), 'tree-hang-b': (2, 5)},
+    'weir': {'weir-run': (2, 9), 'weir-run-b': (2, 6)},
+    'noose': {'noose-hang': (2, 7), 'noose-hang-b': (2, 5)},
+    'thicket': {'thicket-stand': (3, 8), 'thicket-hang': (3, 8)},
+    'copse': {'copse-top': (3, 3), 'copse-mid': (3, 2), 'copse-foot': (3, 3)},
+    'scar': {'scar-top': (3, 3), 'scar-seg': (3, 4), 'scar-foot': (3, 3)},
+    'ruts': {'ruts-stand': (2, 3), 'ruts-stand-b': (3, 4)},
+}
+CLEFT_STEP = 2
+ANCHORS = {
+    'forest-1-tree-cave': (('hang', 'tree-hang', 5), ('hang', 'tree-hang-b', 12), ('hang', 'tree-hang', 21), ('hang', 'tree-hang-b', 29), ('hang', 'tree-hang', 34)),
+    'forest-weir-den': (('hang', 'weir-run', 4), ('hang', 'weir-run-b', 9), ('hang', 'weir-run-b', 18), ('hang', 'weir-run', 26), ('hang', 'weir-run-b', 33),
+                        ('hang', 'weir-run', 41), ('hang', 'weir-run-b', 47), ('hang', 'weir-run', 54)),
+    'forest-noose-den': (('hang', 'noose-hang', 5), ('hang', 'noose-hang-b', 13), ('hang', 'noose-hang-b', 22), ('hang', 'noose-hang', 31), ('hang', 'noose-hang-b', 40),
+                         ('hang', 'noose-hang', 49), ('hang', 'noose-hang-b', 57), ('hang', 'noose-hang', 67), ('hang', 'noose-hang-b', 74)),
+    'forest-thicket-cave': (('stand', 'thicket-stand', 4), ('hang', 'thicket-hang', 11), ('stand', 'thicket-stand', 19), ('hang', 'thicket-hang', 28),
+                            ('stand', 'thicket-stand', 37), ('hang', 'thicket-hang', 45), ('stand', 'thicket-stand', 54), ('hang', 'thicket-hang', 62),
+                            ('stand', 'thicket-stand', 71)),
+    'forest-copse-den': (('trunk', 'copse', 6), ('trunk', 'copse', 19), ('trunk', 'copse', 34), ('trunk', 'copse', 45), ('trunk', 'copse', 62), ('trunk', 'copse', 73)),
+    'forest-scar-den': (('cleft', 'scar', 48),),
+    'forest-ruts-cave': (('stand', 'ruts-stand-b', 9), ('stand', 'ruts-stand', 17), ('stand', 'ruts-stand', 28), ('stand', 'ruts-stand-b', 35),
+                         ('stand', 'ruts-stand', 49), ('stand', 'ruts-stand-b', 59), ('stand', 'ruts-stand', 71)),
+    'forest-midges-den': (('hang', 'curtain', 11), ('hang', 'curtain-b', 20), ('hang', 'curtain', 31), ('hang', 'curtain-b', 43), ('hang', 'curtain', 52),
+                          ('hang', 'curtain-b', 63), ('hang', 'curtain', 72)),
+}
+
+
+def anchored(room, count, cells, floor, look):
+    """[(piece, column, row)] of the anchored motifs of `room`: `cells` are the rock's, their lowest row in a column is the roof's edge."""
+    def roof(col, wide):
+        return max(0, min(max((r for r, c in cells if c == col + i and r < floor // 2), default=0) for i in range(wide)))
+
+    placed = []
+    for kind, name, col in ANCHORS.get(room, ()):
+        if kind == 'hang':
+            placed.append((name, col, roof(col, look.faces[name][0])))
+        elif kind == 'stand':
+            placed.append((name, col, floor - look.faces[name][1]))
+        else:
+            top, foot = f'{name}-top', f'{name}-foot'
+            body = f'{name}-mid' if kind == 'trunk' else f'{name}-seg'
+            step = 0 if kind == 'trunk' else CLEFT_STEP
+            top_h, body_h = look.faces[top][1], look.faces[body][1]
+            end = floor - look.faces[foot][1]
+            # counted up from the floor, so the foot stands on it: what is over the roof's edge lies behind the rock
+            count_body = max(0, -(-(end - top_h - roof(col, look.faces[top][0])) // body_h))
+            row = end - top_h - count_body * body_h
+            placed.append((top, col, row))
+            for k in range(1, count_body + 1):
+                placed.append((body, col - k * step, row + top_h + (k - 1) * body_h))
+            placed.append((foot, col - (count_body + 1) * step, end))
+    for name, col, row in placed:
+        if col < 1 or col + look.faces[name][0] > count - 1:
+            raise ValueError(f'cave room {room}: the anchored {name} at column {col} leaves the room')
+    return placed
+
+
+def stone_look(name):
+    """The look of the stone cave room `name`: the shared rock, or its own wall when its entry in ROOMS types a `tileset` (#997)."""
+    own = ROOMS.get(name, {})
+    if name in WALLS:
+        wall = WALLS[name]
+        small, large = f'{wall}-a', f'{wall}-l'
+        own = {'tileset': f'forest/cave-{wall}', 'faces': {small: (2, 2), large: (4, 3)}, 'cracks': (small, large, small, 'crack-m1', small, large)}
+        if wall in ANCHORED_FACES:   # its motifs are anchored: only plain cracks are strewn
+            own = {'tileset': f'forest/cave-{wall}', 'faces': ANCHORED_FACES[wall], 'cracks': ('crack-m1', 'crack-m2', 'crack-m3')}
+    if 'tileset' not in own:
+        return STONE
+    return STONE._replace(tileset=own['tileset'], faces={**STONE.faces, **own.get('faces', {})}, cracks=own.get('cracks', STONE.cracks))
+
+
+def family(look):
+    """The look a look is one of: BURROW, or STONE for the shared rock and every cave with a wall of its own (#997)."""
+    return BURROW if look.tileset.startswith(BURROW.tileset) else STONE
 
 
 def _ceiling_stack(text):
@@ -552,15 +664,16 @@ def strew(room, count, taken, variant, lane=frozenset(), look=STONE, extra=0):
     return placed
 
 
-def _face(layer, first_col, room, count, variant, lane, look=STONE, extra=0):
+def _face(layer, first_col, room, count, variant, lane, look=STONE, extra=0, grown=()):
     """The wall's features: the large and medium ones where they are typed for the room, more medium ones strewn around them
     (`strew`), then a small crack or stone in every block between, picked and shifted by the cell hash, never the same piece
     twice within SCATTER_APART tiles."""
     typed_ones = ROOMS[room]['face']
-    taken = set().union(*(_cells(*feature, look) for feature in typed_ones))
+    taken = set().union(*(_cells(*feature, look) for feature in (*typed_ones, *grown)))
+    typed_ones = [f for f in typed_ones if not any(_cells(*f, look) & _cells(*g, look) for g in grown)]   # a motif wins over a stone
     medium = strew(room, count, taken, variant, lane, look, extra)
     taken = taken.union(*(_cells(*feature, look) for feature in medium))
-    for piece, col, row in (*typed_ones, *medium, *scatter(room, count, taken, variant, look, extra)):
+    for piece, col, row in (*typed_ones, *grown, *medium, *scatter(room, count, taken, variant, look, extra)):
         layer.stamp(piece, first_col + col, row + ROWS_ABOVE)
 
 
@@ -657,6 +770,8 @@ def layers(text, new_layer, variant):
         _back_wall(wall, first_col, width // TILE, room_rows)
         _grain(grain, first_col, width // TILE, room_rows, variant, look.grains)
         _far(far, first_col, name)
-        _face(face, first_col, name, width // TILE, variant, lanes(text, room), look, extra_rows(room))
-        _rock(rock, first_col, room, reach(text, room), floor_row(text, room), variant, ceiling_profile(text, room), look)
+        limits, floor, hung = reach(text, room), floor_row(text, room), ceiling_profile(text, room)
+        grown = anchored(name, width // TILE, _rock_cells(room, limits, hung, look)[0], floor, look)
+        _face(face, first_col, name, width // TILE, variant, lanes(text, room), look, extra_rows(room), grown)
+        _rock(rock, first_col, room, limits, floor, variant, hung, look)
     return wall.rows, grain.rows, far.rows, face.rows, rock.rows

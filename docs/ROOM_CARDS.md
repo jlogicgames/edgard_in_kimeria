@@ -66,6 +66,7 @@ by a two-column table. Keys, in this order:
 | D26 | no | how every mandatory exit stays reachable |
 | Hints | no | hint zones, if any |
 | Landmark | no | the one thing the player will remember the room by (a suggestion from the Primal Planet study, #352) |
+| Background | every side room that is a cave or a burrow | how this cave's wall differs from every other cave's: its tint and its motif, inside the contrast limits (D312); no two caves share one wall |
 | Overload reason | when over a cap | why more than two introductions, or fewer than 1.5 s per beat (D105), and the issue that resolves it |
 | Status | no | the D72 audit verdict and follow-up |
 | Decisions | no | the D-numbers the room implements |
