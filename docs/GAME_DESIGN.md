@@ -285,7 +285,8 @@ The table holds no run with deaths. The author's own run of the whole Forest wit
 amounts the author chose after it were forecast at about 81 minutes; built, the forecast is 72.9 minutes, an estimate
 ([PLAYTEST_9.md](PLAYTEST_9.md#since-the-playtest), [#1013](https://github.com/jlogicgames/edgard_in_kimeria/issues/1013)).
 The author's run of 2026-12-19, by touch on a phone with several caves skipped, took 1:15:26 and does not confirm that
-forecast ([PLAYTEST_10.md](PLAYTEST_10.md)).
+forecast ([PLAYTEST_10.md](PLAYTEST_10.md)). The run of 2026-12-22 on a macOS desktop took 1:34:50, with three caves not passed and
+one missed, and the author is content with that length ([PLAYTEST_11.md](PLAYTEST_11.md)); deaths were not counted.
 
 The forest's mastered time is the sum of the routes on the [room cards](ROOM_CARDS.md): scripted, with no deaths,
 story scenes, transitions, optional pickups or side rooms; the boss is counted without the elixir (29.32 s).
