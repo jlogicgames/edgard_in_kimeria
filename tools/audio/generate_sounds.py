@@ -3014,6 +3014,82 @@ def chase_lash() -> list[float]:
     return finish_rms(out, CHASE_LASH_RMS_DB, CHASE_LASH_PEAK_DB)
 
 
+# ---------------------------------------------------------------- the watching crystal (#1165, D311)
+# Glass, never a bird: a few inharmonic partials, never a voice, so nothing here is the owl's hoot or creak. Seeds 9101 to 9104.
+CRYSTAL_PARTIALS = ((1.0, 1.0), (2.76, 0.45), (5.40, 0.2))   # (ratio to the base pitch, level): a struck rod of glass
+# Hum (crystal_hum, crystal_hum_long): the warning. The tone climbs and swells as the light climbs, trembling faster.
+CRYSTAL_HUM_PITCH = (420.0, 880.0)
+CRYSTAL_HUM_TREMOLO = (8.0, 26.0)     # Hz, from start to end
+CRYSTAL_HUM_TREMOLO_DEPTH = 0.6
+CRYSTAL_HUM_RMS_DB = -19.4
+# Chime (crystal_chime): it has seen him, one thin high ping.
+CRYSTAL_CHIME_PITCH, CRYSTAL_CHIME_DURATION, CRYSTAL_CHIME_TAU = 1560.0, 0.25, 0.08
+CRYSTAL_CHIME_RMS_DB = -20.0
+# Shot (crystal_shot): a hard tick and a falling whistle of glass for the flight.
+CRYSTAL_SHOT_SEED = 9103
+CRYSTAL_SHOT_PITCH, CRYSTAL_SHOT_DURATION, CRYSTAL_SHOT_TAU = (2600.0, 900.0), 0.35, 0.12
+CRYSTAL_SHOT_TICK_LEN, CRYSTAL_SHOT_TICK_BAND, CRYSTAL_SHOT_TICK_GAIN = 0.015, (3200.0, 1800.0), 1.2
+CRYSTAL_SHOT_RMS_DB = -18.0
+# Burst (crystal_burst): the splinter on rock or a blade, or the crystal breaking: a shower of small high ticks.
+CRYSTAL_BURST_SEED = 9104
+CRYSTAL_BURST_DURATION, CRYSTAL_BURST_TICKS = 0.30, 14
+CRYSTAL_BURST_TICK_BAND, CRYSTAL_BURST_TICK_LEN = (3600.0, 1400.0), 0.014
+CRYSTAL_BURST_RMS_DB = -19.0
+
+
+def _glass(n: int, pitch, level) -> list[float]:
+    """The crystal's partials at `pitch(t)` Hz, under `level(t)`; t is the position 0..1."""
+    out = [0.0] * n
+    phase = 0.0
+    for i in range(n):
+        t = i / max(n - 1, 1)
+        phase += 2.0 * math.pi * pitch(t) / SAMPLE_RATE
+        out[i] = level(t) * sum(g * math.sin(phase * ratio) for ratio, g in CRYSTAL_PARTIALS)
+    return out
+
+
+def _crystal_hum(seconds: float) -> list[float]:
+    lo, hi = CRYSTAL_HUM_PITCH
+    slow, fast = CRYSTAL_HUM_TREMOLO
+    def level(t):
+        beats = seconds * (slow * t + (fast - slow) * t * t / 2.0)
+        return (0.25 + 0.75 * t) * (1.0 - CRYSTAL_HUM_TREMOLO_DEPTH * (0.5 + 0.5 * math.cos(2.0 * math.pi * beats)))
+    return finish_rms(_glass(n_samples(seconds), lambda t: lo + (hi - lo) * t, level), CRYSTAL_HUM_RMS_DB)
+
+
+def crystal_hum() -> list[float]:
+    return _crystal_hum(0.4)
+
+
+def crystal_hum_long() -> list[float]:
+    return _crystal_hum(0.8)
+
+
+def crystal_chime() -> list[float]:
+    n = n_samples(CRYSTAL_CHIME_DURATION)
+    out = _glass(n, lambda t: CRYSTAL_CHIME_PITCH, lambda t: math.exp(-t * CRYSTAL_CHIME_DURATION / CRYSTAL_CHIME_TAU))
+    return finish_rms(out, CRYSTAL_CHIME_RMS_DB)
+
+
+def crystal_shot() -> list[float]:
+    rng = random.Random(CRYSTAL_SHOT_SEED)
+    hi, lo = CRYSTAL_SHOT_PITCH
+    out = _glass(n_samples(CRYSTAL_SHOT_DURATION), lambda t: hi + (lo - hi) * t,
+                 lambda t: math.exp(-t * CRYSTAL_SHOT_DURATION / CRYSTAL_SHOT_TAU))
+    _add_tick(rng, out, 0, n_samples(CRYSTAL_SHOT_TICK_LEN), CRYSTAL_SHOT_TICK_BAND, CRYSTAL_SHOT_TICK_GAIN)
+    return finish_rms(out, CRYSTAL_SHOT_RMS_DB)
+
+
+def crystal_burst() -> list[float]:
+    rng = random.Random(CRYSTAL_BURST_SEED)
+    out = [0.0] * n_samples(CRYSTAL_BURST_DURATION)
+    for k in range(CRYSTAL_BURST_TICKS):
+        at = 0.0 if k == 0 else rng.uniform(0.0, CRYSTAL_BURST_DURATION - 2 * CRYSTAL_BURST_TICK_LEN)
+        level = 1.0 - at / CRYSTAL_BURST_DURATION
+        _add_tick(rng, out, n_samples(at), n_samples(CRYSTAL_BURST_TICK_LEN), CRYSTAL_BURST_TICK_BAND, level)
+    return finish_rms(out, CRYSTAL_BURST_RMS_DB)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -3056,6 +3132,8 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "flying_beetle_windup_long.wav": flying_beetle_windup_long, "flying_beetle_dive.wav": flying_beetle_dive,
                "mosquito_scatter.wav": mosquito_scatter, "mosquito_die.wav": mosquito_die,
                "owl_notice.wav": owl_notice, "owl_lids.wav": owl_lids, "owl_lids_long.wav": owl_lids_long, "owl_dive.wav": owl_dive,
+               "crystal_hum.wav": crystal_hum, "crystal_hum_long.wav": crystal_hum_long, "crystal_chime.wav": crystal_chime,
+               "crystal_shot.wav": crystal_shot, "crystal_burst.wav": crystal_burst,
                "snare_whip.wav": snare_whip, "snare_cut.wav": snare_cut, "snare_fray.wav": snare_fray,
                "chase_rustle.wav": chase_rustle, "chase_rustle_long.wav": chase_rustle_long, "chase_creep.wav": chase_creep, "chase_lash.wav": chase_lash,
                "platform_crack.wav": platform_crack, "page.wav": page,

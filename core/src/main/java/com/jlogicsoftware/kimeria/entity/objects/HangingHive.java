@@ -28,7 +28,7 @@ import java.util.Set;
  * restarts at the authored phase with the hive hanging. A release that would have begun before the room started is
  * counted from the room's start, so no stinger is ever already in the air when the hero arrives.
  */
-public class HangingHive extends Entity implements LethalHazard {
+public class HangingHive extends Entity implements LethalHazard, FireTarget {
     public static final float DEFAULT_PERIOD_SECONDS = 4f, DEFAULT_CURTAIN_SECONDS = 1f;
     /** At the lowest point of the band the hero always gets this long of calm per cycle, with the assist on. */
     public static final float MIN_CALM_SECONDS = 0.8f;
@@ -203,6 +203,9 @@ public class HangingHive extends Entity implements LethalHazard {
         onKnockDown.run();
         return true;
     }
+
+    @Override
+    public boolean hitByFireball(Rectangle ball, Rectangle scratch) { return bodyInto(scratch).overlaps(ball) && knockDown(); }
 
     /** The lethal band now (or an empty rectangle when there is none), written into {@code out}. */
     public Rectangle bandInto(Rectangle out) {

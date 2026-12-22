@@ -50,6 +50,7 @@ public class Assets implements Disposable {
         "flying_beetle_windup_long", "flying_beetle_dive", "mosquito_scatter", "mosquito_die", "platform_crack",
         "trunk_rumble", "trunk_break",
         "owl_notice", "owl_lids", "owl_lids_long", "owl_dive",
+        "crystal_hum", "crystal_hum_long", "crystal_chime", "crystal_shot", "crystal_burst",
         "snare_whip", "snare_cut", "snare_fray",
         "chase_rustle", "chase_rustle_long", "chase_creep", "chase_lash",
         "red_mob_notice", "yellow_mob_notice", "whip_windup", "whip_windup_long",

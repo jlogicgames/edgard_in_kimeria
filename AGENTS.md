@@ -220,7 +220,7 @@ wind-up takes its length from `TrapWarnings`. A monster that only walks or flies
 looks random is a fixed rhythm per monster, never rolled (D173, the mob card).
 New monsters are met in play: no teaching room, no hint text; their first room is a dense room with a pocket around the monster's whole reach (D105). Design the
 monster's card in `docs/GAME_DESIGN.md` ("Forest monster ideas") first; the beetle, the spider (D102) and the snail (D106) are
-the templates (`Beetle`, `BeetleFx`; `Spider`, `SpiderFx`; `Snail`, `SnailFx`). A monster and a thrown thing never take the `Level` (#977): they ask `RoomGround` (what is solid, the room's edges, its objects) and show through `RoomFx` (effects, shake, the camera's view). A monster gets both by `setRoom`, the fireball by its constructor, a carried stone or torch only the ground; a trap takes callbacks. `LevelUsersTest` holds the list of files that may name `Level`, which only shrinks. A monster's effect class extends `TwoPoolFx` (the two pools, the ring of a poof, the chips, the dust, the steam) and hands it its own numbers; every call of it has scenes in `EffectSpawnRecordingTest` (`kimeria-particles`). A ranged monster owns its projectile, one per
+the templates (`Beetle`, `BeetleFx`; `Spider`, `SpiderFx`; `Snail`, `SnailFx`). A monster and a thrown thing never take the `Level` (#977): they ask `RoomGround` (what is solid, the room's edges, its objects) and show through `RoomFx` (effects, shake, the camera's view). A monster gets both by `setRoom`, the fireball by its constructor, a carried stone or torch only the ground; a trap takes callbacks (but `Crystal` takes `Player` and `RoomGround`, D311). `LevelUsersTest` holds the list of files that may name `Level`, which only shrinks. A monster's effect class extends `TwoPoolFx` (the two pools, the ring of a poof, the chips, the dust, the steam) and hands it its own numbers; every call of it has scenes in `EffectSpawnRecordingTest` (`kimeria-particles`). A ranged monster owns its projectile, one per
 monster with no allocation, and every weapon breaks it and flies on (`Breakable`, the snail's gob). A monster that leaves its floor (the spider's walls and silk thread, D103) moves
 on a route checked at load and strikes only along a line its wind-up has drawn; never from a wall. The mosquito swarm
 (D151) is the exception the sword cannot kill: it flies like the bat at half its speed and never reacts to the hero (no notice, no wind-up),
@@ -330,7 +330,7 @@ boughs) lays its root at least 3 px over the bark of a `Decor` trunk or snag on 
 (`check_branch_roots`) fails a map where one floats. A branch that stays shows a bark collar at the joint, never a moon-rimmed cut end;
 a trunk stays decor (bark palette, not solid, drawn behind the play tiles). Placing or moving a branch means placing its tree: see
 `docs/ART_DIRECTION.md`, "A branch always grows from a trunk (D122)".
-A cave has no tree (D209): an owl or a magpie there perches on rock (`perch=rock`, a ledge or a shelf over a far column), allowed in a cave only (`Owl.problem`, `Magpie.perchProblem`).
+A cave has no tree (D209): a magpie there perches on rock (`perch=rock`, a shelf over a far column), allowed in a cave only (`Magpie.perchProblem`); no owl stands in a cave, a `Crystal` watches there (D311, `Owl.problem`).
 
 ## Trees and crowns (D162)
 

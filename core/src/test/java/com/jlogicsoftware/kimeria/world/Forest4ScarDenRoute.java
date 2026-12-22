@@ -1,25 +1,26 @@
 package com.jlogicsoftware.kimeria.world;
 
-import com.jlogicsoftware.kimeria.entity.enemy.Owl;
+import com.jlogicsoftware.kimeria.entity.Watch;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
+import com.jlogicsoftware.kimeria.entity.objects.Crystal;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import java.util.function.BooleanSupplier;
 
 /**
- * The learned way through {@code forest-scar-den}, in the dark (#960): two owls, each watching about 510 px of the floor, their eyes shut
- * for 2.4 s and the lids lifting for 0.4 s before 1.2 s open, and between them puffballs, brambles and lance roots. He moves only while an
- * owl's eyes are shut or lifting; where the eyes will open he must already stand still, on a place the clouds, the arms and the jets leave alone.
+ * The learned way through {@code forest-scar-den}, in the dark (#960): two crystals, each watching about 510 px of the floor, dark
+ * for 2.4 s and lighting up for 0.4 s before 1.2 s lit, and between them puffballs, brambles and lance roots. He moves only while a
+ * crystal is dark or lighting up; where it will light he must already stand still, on a place the clouds, the arms and the jets leave alone.
  */
 final class Forest4ScarDenRoute {
-    /** Where he waits (body-centre room x): before the first puffball, under the first owl, between a bramble's post and a puffball, before a lance root. */
+    /** Where he waits (body-centre room x): before the first puffball, under the first crystal, between a bramble's post and a puffball, before a lance root. */
     static float[] STAND = {150, 330, 490, 548, 674, 868, 1074, 1128};
     /** Take-offs over the four brambles. */
     static float[] AT = {210, 396, 756, 972};
-    /** The hero walks on to here after the second zone, past the eyes. */
+    /** The hero walks on to here after the second zone, past the light. */
     static float OUT = 1200;
-    /** Where he waits for the second owl's eyes to shut: past the cloud and the flyers, short of its sight (#1108). */
+    /** Where he waits for the second crystal to go dark: past the cloud and the flyers, short of its sight (#1108). */
     static final float CROSSED = 740;
     /** Timed actions of the escape. */
     static final int TIMED = 16;
@@ -43,16 +44,16 @@ final class Forest4ScarDenRoute {
         return () -> r.currentPhase() == EmberFissure.Phase.CALM && r.cycleTime() < JUST;
     }
 
-    /** True while the owl's eyes have only just shut. */
+    /** True while the crystal's light has only just gone out. */
     static BooleanSupplier eyesShut(Level level, int index) {
-        Owl o = ForestVergeDenRoute.all(level, Owl.class).get(index);
-        return () -> o.state() == Owl.State.SHUT && o.stateClock() < JUST;
+        Watch w = ForestVergeDenRoute.all(level, Crystal.class).get(index).watch();
+        return () -> w.part() == Watch.Part.SHUT && w.clock() < JUST;
     }
 
-    /** True in the first 1.2 s of the owl's shut eyes: time enough left to cross under them. */
+    /** True in the first 1.2 s of the crystal's dark: time enough left to cross under them. */
     static BooleanSupplier eyesEarly(Level level, int index) {
-        Owl o = ForestVergeDenRoute.all(level, Owl.class).get(index);
-        return () -> o.state() == Owl.State.SHUT && o.stateClock() < 1.2f;
+        Watch w = ForestVergeDenRoute.all(level, Crystal.class).get(index).watch();
+        return () -> w.part() == Watch.Part.SHUT && w.clock() < 1.2f;
     }
 
     /** True while the puffball's cloud stays away long enough for him to cross under it: calm now, and the next swell is a second off. */
@@ -61,7 +62,7 @@ final class Forest4ScarDenRoute {
         return () -> p.currentPhase() == Puffball.Phase.CALM && p.cycleTime() + 1f + p.swellSeconds() <= p.period() - p.cloudSeconds();
     }
 
-    /** True while the bramble lies at rest and keeps to it for the take-off and the jump over it (the longer warnings move the owl's cycle against its clock, #1108). */
+    /** True while the bramble lies at rest and keeps to it for the take-off and the jump over it (the longer warnings move the crystal's cycle against its clock, #1108). */
     static BooleanSupplier brambleRests(Level level, int index) {
         Bramble b = ForestVergeDenRoute.all(level, Bramble.class).get(index);
         return () -> { float t = b.cycleTime(); return t + 1.2f < b.period() && b.phaseAt(t) == Bramble.Phase.REST && b.phaseAt(t + 1.2f) == Bramble.Phase.REST; };
@@ -82,7 +83,7 @@ final class Forest4ScarDenRoute {
 
     static CaveHero out(Level level, int delay, int[] shifts) { return build(level, delay, shifts, false); }
 
-    /** The same, with a visit to the coin ledge on the way: one more hop, in the dark of the second owl's last cycle. */
+    /** The same, with a visit to the coin ledge on the way: one more hop, in the dark of the second crystal's last cycle. */
     static CaveHero withTheCoin(Level level, int delay, int[] shifts) { return build(level, delay, shifts, true); }
 
     private static CaveHero build(Level level, int delay, int[] shifts, boolean coin) {

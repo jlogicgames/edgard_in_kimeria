@@ -1917,6 +1917,16 @@ A grey-violet night owl in the forest palette: back and wings dark blue-violet (
 - **Body (D101):** `assets/images/objects/monster-owl-body.png`, the `dead` frame (lying, one wing spread, eyes shut), live palette, ink and moon rim (D117); its silhouette differs from every live frame by at least a quarter (`RemainsTest`).
 - **Effects** `effects.OwlFx` (soft 72, hard 160; measured peaks 48 and 96 in `OwlFxTest`): feathers shed along the dive, a ring of feathers at the leap, a poof and feathers at its death; all on `KimeriaParticleSystem`.
 
+#### Watching crystal (#1165, D311)
+
+The caves' watcher, where no owl lives: three long pointed shards growing from a ledge of rock, in the danger family (dark crimson `2a0612` to `9c2050`, pale rose `b85a80`, `c87896`, ember `ff6b57`), light from up and right. An ember point in its heart never goes out.
+
+- **Sheets** (hand-typed grids in `art/objects/forest-traps/`): `assets/images/objects/trap-crystal.png`, six 32x32 cells from `crystal.grid` (`dark`, `kindle`, `rise`, `lit`, `shot`, `broken`), and `trap-crystal-splinter.png`, two 8x3 cells from `crystal-splinter.grid` (`splinter`, turned along its flight, and `glint`).
+- **Light:** it climbs from the root (`kindle`, `rise`) through the warning and drains back the same way in 0.2 s when the clock turns it dark.
+- **Contrast** (D76, active tier): outline 0.280 at worst in `forest-scar-den` against the floor of 0.28, so there is no margin for a lighter cave wall (`check_contrast.py`).
+- **Effects:** ember and rose chips on `KimeriaParticleSystem` where the splinter or the crystal breaks.
+- **Previews:** `docs/references/forest-traps/crystal-preview.png`, `crystal-splinter-preview.png`. Not looked at in the running game ([#1165](https://github.com/jlogicgames/edgard_in_kimeria/issues/1165)).
+
 **Forest wolf, built (#331, #398, [D115](DECISIONS.md#d115-the-forest-wolf-it-sees-far-outruns-the-hero-and-lunges-along-a-line-jump-it-then-strike-331-240-398); the art approved by the author 2026-11-21, with the author's edits to `dead` and `bay`).** The body is an authored sprite; every
 effect is a particle on `KimeriaParticleSystem` (`effects.WolfFx`, one per `Level`; the body's crumble and burn in `effects.RemainsFx`).
 Concept sheet: `docs/references/forest-traps/monster-wolf-concept.png` (every frame and the body at 4× over forest-2's blue night forest,

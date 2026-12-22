@@ -336,6 +336,8 @@ SPRITES = {
     # lying body are not measured yet (the dive is a flight over the hero's line, the body lies where it is killed).
     'Owl': ('active', 'objects/monster-owl.png', (0, 0, 32, 32), 10, 'top', FULL),
     'OwlBough': ('active', 'objects/trap-owl-bough.png', (0, 0, 48, 10), 1, 'top', FULL),
+    # #1165 (D311): the watching crystal, every frame where it stands (dark to broken); its splinter is a flight, as the owl's dive.
+    'Crystal': ('active', 'objects/trap-crystal.png', (0, 0, 32, 32), 6, 'floor', FULL),
     # #331 (D115): every frame of the wolf, and its body (D101); measured over its range in forest-glade (#331): live frames
     # outline 0.411 to 0.542; its body, active since D117, 0.460 at worst (2026-11-27, #594).
     'Wolf': ('active', 'objects/monster-wolf.png', (0, 0, 48, 24), 20, 'floor', FULL),
@@ -839,8 +841,6 @@ def owl_parts(x, y, props):
     fw, fh = java_number(OWL_JAVA, 'FRAME_WIDTH'), java_number(OWL_JAVA, 'FRAME_HEIGHT')
     b = lambda name: java_number(OWL_BOUGH_JAVA, name)
     yield 'Owl', x, y, fw, fh
-    if props.get('perch') == 'rock':  # a cave owl stands on a ledge of rock and has no bough (Level adds no OwlBough)
-        return
     left = x - b('ROOT_TO_BIRD') if props.get('trunk') == 'left' else x + fw + b('ROOT_TO_BIRD') - b('WIDTH')
     yield 'OwlBough', left, y + fh - b('RISE'), b('WIDTH'), b('HEIGHT')
 
