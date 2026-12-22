@@ -248,7 +248,7 @@ ROOMS = {
     'forest-logs-den': {
         'roof': (2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2, 3, 3, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 3, 2, 2, 2, 2, 2, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2),
         'horns': ((3, 'horn-s'), (10, 'horn-l'), (16, 'horn-m'), (20, 'horn-l'), (23, 'horn-m'), (27, 'horn-l'), (44, 'horn-l'), (49, 'horn-m'), (52, 'horn-l'), (57, 'horn-m'), (58, 'horn-s'), (60, 'horn-l'), (72, 'horn-l'), (73, 'horn-l'), (74, 'horn-m')),
-        'mounds': (('mound-s', 4), ('mound-m', 40), ('mound-l', 75)),
+        'mounds': (('mound-s', 4), ('mound-m', 46), ('mound-l', 75)),
         'sides': (150, 150),
         'face': (('rock-l2', 74, 12), ('rock-m4', 62, 8), ('seam-c', 64, 7), ('seam-c', 36, 10), ('seam-a', 29, 11), ('rock-m3', 3, 12), ('rock-l2', 65, 13), ('seam-b', 52, 10), ('seam-a', 60, 10), ('seam-c', 57, 8), ('rock-l2', 12, 10), ('seam-b', 47, 6), ('crack-l', 23, 8), ('rock-m3', 21, 9), ('rock-m2', 59, 6), ('rock-l1', 61, 12), ('rock-m4', 3, 13), ('fissure-a', 66, 9), ('rock-m4', 57, 11), ('rock-m3', 44, 10), ('seam-c', 18, 10), ('seam-c', 41, 6), ('rock-m3', 17, 11), ('rock-m2', 57, 9), ('rock-l1', 8, 10), ('rock-l1', 39, 13), ('rock-m4', 38, 11), ('crack-l', 74, 6), ('rock-l1', 57, 13), ('fissure-a', 50, 8), ('rock-m4', 13, 13), ('rock-m4', 8, 6), ('rock-l2', 36, 6), ('rock-m1', 26, 10), ('crack-l', 68, 7), ('rock-l2', 3, 7), ('rock-l1', 52, 7), ('rock-l1', 70, 12), ('seam-c', 26, 9), ('rock-m2', 71, 7), ('fissure-b', 1, 11)),
         'far': (('column', 65, 0), ('column', 69, 0), ('column', 3, 0), ('column', 56, 0), ('drop-a', 26, 3), ('drop-b', 42, 3), ('drop-long', 60, 3), ('drop-a', 47, 3), ('drop-b', 29, 3), ('drop-a', 1, 3), ('drop-long', 73, 3), ('drop-b', 28, 3), ('drop-long', 15, 3), ('drop-long', 43, 3), ('drop-b', 63, 3), ('spire-a', 31, 13), ('spire-a', 61, 13), ('spire-a', 12, 13), ('spire-a', 26, 13), ('spire-c', 8, 15), ('spire-c', 59, 15), ('spire-c', 20, 15), ('spire-c', 54, 15), ('spire-a', 10, 13), ('spire-a', 75, 13), ('spire-b', 51, 15)),
@@ -432,9 +432,9 @@ def _rock_cells(room, limits, hung_from=0, look=STONE):
     cap = [min(limits[c * TILE:(c + 1) * TILE]) for c in range(count)]
     hung = _hung(hung_from, count)
     low = [h // TILE for h in hung]
+    tall = extra_rows(room) > 0
     roof = [min(cap[c], hung[c] + DEEPEST) for c in range(count)]
     depth = [min(low[c] + spec['roof'][c], max(int(roof[c] // TILE), 0)) for c in range(count)]
-    tall = extra_rows(room) > 0
     shaft = range(*spec.get('shaft', (0, 0)))   # a den's open shaft (#995): the columns the hero falls through hold no roof, horn or lintel
     cells = {(r, c) for c in range(count) for r in range(-ROWS_ABOVE, depth[c]) if c not in shaft}
     for left, ends in zip((True, False), spec['sides']):

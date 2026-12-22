@@ -91,6 +91,8 @@ class CaveRoomsTest(unittest.TestCase):
     # the columns of a cave with no floor, from its left edge: the tumble cave's gaps (room x 128-288, 352-512, 704-880 and 960-1136)
     PITS = {'forest-tumble-cave': (*range(8, 18), *range(22, 32), *range(44, 55), *range(60, 71))}
 
+    PARTITIONS = {'forest-pale-cave': 4}   # the walls inside a maze cave, beside its two side walls
+
     def grid(self, name):
         return layer_of(self.TEXT, name)
 
@@ -165,6 +167,7 @@ class CaveRoomsTest(unittest.TestCase):
             hung = {c for o in inner if float(o.get('y')) == CEILING_ROWS * pm.TILE
                     for c in range(int(float(o.get('x'))) // pm.TILE, (int(float(o.get('x')) + float(o.get('width'))) - 1) // pm.TILE + 1)}
             self.assertEqual(2, len(walls), name)
+            self.assertEqual(self.PARTITIONS.get(name, 0), len(inner) - len(walls), f'{name}: the partitions')
             blocks = [o for o in self.ROOT.find("objectgroup[@name='Collisions']") if o.get('type') is None and o.get('name') != cave_rooms.CEILING]
             for wall in walls:
                 top, bottom = float(wall.get('y')), float(wall.get('y')) + float(wall.get('height'))
@@ -222,6 +225,9 @@ class CaveRoomsTest(unittest.TestCase):
             if (floor, c) not in aside:
                 self.assertIn(rows[floor][c], set(game.CAVE_LIP) | set(game.CAVE_STONE), f'column {c}: the walk edge')
             self.assertEqual(set(), {rows[r][c] for r in range(floor, len(rows)) if (r, c) not in aside} - stone, f'column {c}')
+        beside = {int(v) for layer in self.ROOT.findall('layer') if layer.get('name').startswith('play-') and layer.get('offsetx')
+                  for v in layer.find('data').text.replace('\n', '').split(',') if v}
+        self.assertEqual(set(), beside - stone - {0}, 'what a layer beside the columns draws is bare stone too')
 
     @on_every_map
     def test_the_shipped_map_is_what_the_installer_builds(self):
