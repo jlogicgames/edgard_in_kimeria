@@ -193,7 +193,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private static final float THREAD_SOUND_VOLUME = .7f;
     /** Longest real frame the death timer will count, so a stalled window cannot skip the slow motion. */
     private static final float MAX_REAL_STEP = 0.05f;
-    private static final float UP_FOLLOW = 200f;
+    /** The camera's top lies this far over the focus (px); the focus itself lags a rise by up to {@link #RISE_SLACK} (D154). */
+    public static final float UP_FOLLOW = 200f, RISE_SLACK = VerticalCameraFollow.RISE_SLACK;
     /** Ladder tuning: climb speed, how much of a jump a ladder leaves, and how long a release ignores the ladder. */
     private static final float LADDER_CLIMB_SPEED = 70f;
     private static final float LADDER_JUMP_SPEED_FACTOR = 0.7f;
@@ -466,7 +467,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         setState(velocity.y > 0 ? State.FALLING : State.IDLE);
     }
 
-    /** Walk towards the portal's centre without overshooting it. Enter only once the hero's feet reach its floor. */
+    /** Walk towards {@code portalX} (the portal's centre, or the piece of the tablet before it, #994) without overshooting it; true once the hero stands there with his feet on the victory floor. */
     public boolean advanceVictoryWalk(float dt, float portalX) {
         float target = portalX - pivotX();
         float x = position.x;
@@ -479,6 +480,12 @@ public class Player extends Actor<Player.State> implements CollideBody {
         setState(velocity.y > 0 ? State.FALLING : arrived ? State.IDLE : State.RUNNING);
         tickAnimation(dt);
         return arrived;
+    }
+
+    /** The hero stands still in the victory scene, as he does when he has taken the tablet's piece (#994). */
+    public void standInVictory(float dt) {
+        setState(velocity.y > 0 ? State.FALLING : State.IDLE);
+        tickAnimation(dt);
     }
 
     public boolean victoryPausePressed() { return pausePressed(); }

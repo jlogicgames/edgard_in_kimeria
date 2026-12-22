@@ -1,0 +1,30 @@
+# A piece of the healer's broken tablet (#994), world sprite 16x16, one frame: a slab of pale grey stone with a jagged
+# broken edge on the left and below, three amber rune strokes cut into its face. It lies on the boss room's floor where the
+# guardian stood and takes the hero's eye by being the one pale, cut thing in the room (D71). Light from the moon, up and to
+# the right: the top edges are the moon-pale rim, hand-typed (D176: top edges only), and the right side is the lit one; the shade
+# is low and left. There is no near-black outer contour: the sides and the underside read as blue-grey shade. It rests on
+# row 15, the floor line: the lowest painted row is 15 (`TabletPiece` draws the frame from floor - 16 to the floor).
+size 16 16
+color H f4f1e4
+color P d6d6cc
+color M b4b8c2
+color S 8c93a8
+color D 646b84
+color A e49620
+frame piece
+................
+................
+................
+................
+.........HHHH...
+.......HHPPPPH..
+.....HHPPPPPPPM.
+....HPPPPAPPPPM.
+...SPPPMPAAPPPM.
+...DSPPMPAPAPPM.
+...DSSMPPPPPPMS.
+...DDSSAPPPMMSD.
+....DSSSMPMMSD..
+.....DDSSSMSDD..
+......DDDSSDD...
+.......DDDDD....

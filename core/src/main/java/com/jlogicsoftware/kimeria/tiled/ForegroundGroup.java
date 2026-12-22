@@ -20,4 +20,23 @@ public final class ForegroundGroup {
     public String[] names = new String[0];
     public float[] x = new float[0], y = new float[0], width = new float[0], height = new float[0];
     public boolean[] flipX = new boolean[0], flipY = new boolean[0];
+
+    /** A group of the same values, its own arrays; the regions are shared (#1119). */
+    ForegroundGroup copy() {
+        ForegroundGroup copy = new ForegroundGroup();
+        copy.name = name;
+        copy.roomX = roomX;
+        copy.factorX = factorX;
+        copy.factorY = factorY;
+        copy.count = count;
+        copy.regions = regions.clone();
+        copy.names = names.clone();
+        copy.x = x.clone();
+        copy.y = y.clone();
+        copy.width = width.clone();
+        copy.height = height.clone();
+        copy.flipX = flipX.clone();
+        copy.flipY = flipY.clone();
+        return copy;
+    }
 }

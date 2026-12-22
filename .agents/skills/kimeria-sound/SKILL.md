@@ -30,7 +30,7 @@ restate it here. Work from the repository root; links resolve relative to this f
 4. **Wire it.** Add the name to `Assets.SOUND_EFFECTS` (`SoundPreloadTest` fails otherwise) and play it through
    `KimeriaGame.playSound(...)` behind `playSounds()`. A trap's sound goes through `world/TrapCues.java`: `heard(extent, sound)` for one that
    runs on a clock or acts far from the hero, `play(sound)` for one his own step sets off, with a row in `TrapCuesTest`. Traps that act in one frame
-   sound one name once (D299), so a comb on one clock is as loud as one root: never space their phases for the sound. No allocation in the per-frame caller (AGENTS.md).
+   sound one name once (D299), so a comb on one clock is as loud as one root: never space their phases for the sound. A monster's sound that several of its kind can start in one frame (the mosquito swarm, #1103) goes through `fx.sounds.play(game, name)` (`world/FrameSounds`, the same once-a-frame rule) instead of `game.playSound`. No allocation in the per-frame caller (AGENTS.md).
 5. **Audition.** The author listens; the agent cannot. Offer the default plus at most one alternative (kept outside
    `assets/`), say what to hear and where in the game, and delete the loser after the choice.
 6. **Record.** The sound's section in SOUND_DIRECTION.md (seed, constants, verdict), the preview PNG, and anything not

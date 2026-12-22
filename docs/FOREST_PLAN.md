@@ -67,9 +67,9 @@ blind runner (every room at most 11 passes of 100).
 | 9 | `forest-canopy` (today, earlier) | challenge | RedMob, false fungus, vine, swarm, thorn roots, root, stone | a leading stone beside the exploding root | platforms over a drop, a hurdle block at the start | 11.5 s (15.0) | introduces the vine, the false fungus | page 5 leaves; one coin high over the vine (D230) |
 | 10 | `forest-sieve` (new) | combination | thorn roots, two swarms, beetle, false fungus | **pit, stake and swarm** in one jump | a 48 px start terrace that steps down to the first pit, two pits with a stake past the lip | 10.5 s (17.5) | combines proximity thorn + swarm over a pit | |
 | 11 | `forest-burrow` (new) | variation | deadfall, beetle, snail, YellowMob, thorn roots, swarm | a jump over the trip vine comes down on the beetle, running on meets the log | a bank of 32 px, a pit, two steps with a YellowMob on the first | 14.9 s (17.6) | introduces the side-room portal | **soft cave**: page 3 |
-| 12 | `forest-gate` (today) | variation | RedMob, leg-hold, two swarms, thorn roots and tufts | a leading stone over the snapped leg-hold | a 16 px start step, blocks, a 48 px terrace | 13.3 s (16.3) | introduces the lever portal | |
+| 12 | `forest-gate` (today) | variation | RedMob, leg-hold, two swarms, thorn roots and tufts | a leading stone over the snapped leg-hold | a 16 px start step, blocks, a 48 px terrace | 13.2 s (16.3) | introduces the lever portal | |
 | 13 | `forest-swing` (new) | combination | vine, hive, running platform, thorn roots, swarm | a platform that carries him under the vine, to an islet under the hive | a 48 px start terrace that steps down to where the platform is boarded, a wide pit | 9.6 s (19.8) | combines vine + running platform | |
-| 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm, false fungus, thorn tuft | the root's clock, a leading stone at its foot, a swarm behind | two pits, a step, two steps in the entrance | 14.0 s (17.5) | combines lance root + leading stone | |
+| 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm, false fungus, thorn tuft | the root's clock, a leading stone at its foot, a swarm behind | two pits, a step, two steps in the entrance | 12.8 s (16.4) | combines lance root + leading stone | |
 
 ## forest-3: 16 rooms, two knots each
 

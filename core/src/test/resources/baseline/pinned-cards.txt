@@ -140,9 +140,9 @@ forest-2/forest-burrow-cave
   Shape: cave
 forest-2/forest-gate
   Shape: ledges, a 16 px start step, the blocks and the 48 px terrace; the ground ends 32 px above where it began (D272)
-  Beats: redmob@336, leg-hold@496, falling-stone@628, lever@672
-  Beat time: 7.40 (`RoomReplayTest`)
-  Jumps: 4 (`RoomReplayTest`)
+  Beats: mosquito-swarm@312, redmob@528, mosquito-swarm@728, proximity-thorn@912, proximity-thorn@1040, leg-hold@1168, falling-stone@1300, lever@1408
+  Beat time: 13.23 (`RoomReplayTest`)
+  Jumps: 6 (`RoomReplayTest`)
   Jump chain: 2 beside redmob (`RoomReplayTest`)
 forest-2/forest-swing
   Shape: descent, a 48 px start terrace that steps down in three 16 px steps to the first threat (D272, D220)
@@ -152,10 +152,10 @@ forest-2/forest-swing
   Jump chain: 2 beside hanging-hive (`ForestSwingTest`)
 forest-2/forest-verge
   Shape: bumps, the entrance mound steps down again in 16 px, six steps in the ground (D272)
-  Beats: mosquito-swarm@172, falling-stone@276, clocked-column@296, yellowmob@600, falling-stone@786
-  Beat time: 10.67 (`ForestVergeTest`)
-  Jumps: 4 (`ForestVergeTest`)
-  Jump chain: 2 beside mosquito-swarm (`ForestVergeTest`)
+  Beats: false-honey-fungus@128, mosquito-swarm@460, falling-stone@564, clocked-column@584, yellowmob@792, proximity-thorn@960, falling-stone@1170
+  Beat time: 12.80 (`ForestVergeTest`)
+  Jumps: 6 (`ForestVergeTest`)
+  Jump chain: 3 beside mosquito-swarm (`ForestVergeTest`)
 forest-3/forest-verge-den
   Shape: cave
 forest-3/forest-nest

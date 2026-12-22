@@ -56,7 +56,7 @@ multi-frame sheet are different measurements.
   `fff4aa`, 0.4 to 0.6 s, flying 10 to 26 px from the item's centre) and a faint quick ring behind them (the existing
   `shockwave.frag` through `RingPool`, 16 px radius, 2 px wide, 0.2 s, colour intensity 1.7, 1.3, 0.4: dim on purpose, the sparks are
   the main read). Drawn after the hero, because the item is at his hand when he takes it. It goes with the `collect` sound and the cue
-  above; there is no screen ripple on a pickup (the lens hid the burst); `RippleEffect` is used only by the F3 debug hotkey and is reserved for picking up a tablet fragment, tracked by [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136): that pickup plays only the ripple wave, without sparks or a ring. No sprite,
+  above; there is no screen ripple on a pickup (the lens hid the burst); `RippleEffect` is used by the F3 debug hotkey, the room change and the piece of the healer's tablet that the hero takes after the boss ([#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994), D308, [the card](#the-tablet-piece-994); the fragment pickup of [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136) is that scene): that pickup plays only the ripple wave, without sparks or a ring. No sprite,
   shader edit, shake or flash.
   **Pickup flight (D132, #557):** after the burst the item's own sprite pops 6 px and flies (`effects.FlightFx`, 0.40 s, ease-in, an arc 24 px up, 20 to 10 px, fading over the last 35%, a warm spark trail) to its HUD slot, landing with a four-spark twinkle; cosmetic only. A lore page does not fly: it has no HUD slot ([D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199)).
 - **HUD:** separate 128×128 indexed PNGs, up to 256 entries including transparency,
@@ -678,6 +678,10 @@ The two wolf dens, `forest-teeth-den` and `forest-midges-den`, are a burrow, not
 - **The lip (D296).** Open tops wear an earthen lip with a root fringe (`den-lip-a`, `den-lip-b`, gids 141 and 142), not the stone lip and not grass (no sky).
 - **Gate.** `GroundPicture` takes the den lip as the cap of a cave whose play layer is drawn with the burrow tiles; a stone cave still needs the stone lip, the open sky the grass (`CollisionVisibilityTest`). Python: `BurrowRoomsTest` in `tools/test_cave_rooms.py`.
 
+### The tablet piece ([#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994), D308)
+
+A world sprite of 16 x 16 px, one frame, hand-typed in `art/objects/tablet-piece.grid` and exported by `export_tablet_piece()` in `tools/export_object_sprites.py` to `assets/images/objects/tablet-piece.png` (exact export, binary alpha). A slab of **pale grey stone** with a jagged broken edge on the left and below and **three amber rune strokes** on its face. It is the one pale, cut thing on the boss room's floor, so it reads at once (D71). Lit from the moon, up and to the right: the moon-pale rim is typed on the top edges only (D176), the right side is lit, the shade is low and left in blue-grey; no near-black contour. It rests on the floor row (its lowest painted row is 15, `TabletPiece` draws it from floor - 16 to the floor) and fades in over 0.6 s. It exists only in the boss's victory scene ([BOSS.md](BOSS.md)); it has no HUD icon and no flight (D132). Original art (D21). **Accepted by the author unplayed (2026-12-18, [#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994), D308):** he will not play it and accepts the piece as built; nobody has seen it in the running game.
+
 ### Cave side rooms ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873), playtest 5 F6, the author's decision of 2026-12-06)
 
 **Wolf dens are burrows (D306).** `forest-teeth-den` and `forest-midges-den` keep every rule of this section and look like a burrow of packed earth, not a stone cave: see "Den burrows" above.
@@ -701,6 +705,12 @@ it, as they butt into the floor; and about three times more medium stones and cr
 bare dark of the rock under it, no mound or floor decor stands over it, and the stone lip ends square at its sides. The hanging rock reads the platform's whole travel, so
 a jump from anywhere along it clears the rock (`tools/cave_rooms.py`, `platform_travel`). A bat killed over the pit can lie
 on the platform, so the contrast gate measures its body there too (`tools/check_contrast.py`, `platform_travel`). Built frame: [guard cave](references/soft-caves/built-guard-cave.png).
+
+**A tall cave ([#981](https://github.com/jlogicgames/edgard_in_kimeria/issues/981), D309, 2026-12-18).** `forest-burrow-cave` is 544 px high (34 rows) and entered at its top. Every rule above holds over the whole height:
+the walls' face features and the back wall's gradient (stretched over the added rows, `tools/cave_rooms.py`, `extra_rows`) reach the top ledge, the ceiling may be two stacked solid blocks
+(a step 80 px thick, y 48 to 128, `ceiling_profile`; the rock hangs from the step as from the ceiling), the floor lip and the floor decor lie on the floor at y 480 (`tools/floor_decor.py` skips the
+one-screen limits for a tall cave), and a cave of one screen is laid byte for byte as before. The contrast gate reads a tall cave's top row as seen (`seen_top`, as
+`FallingTrapLayout.seenTop`), since the camera follows the hero up and down. Rooms of the forest are untouched.
 
 **Status.** The author approved this card as written on 2026-12-06 (drawn thick walls with no collision change, the bare-stone floor
 lip, no light in the roof, the platforms as built), and both dens are built to it under #873. On 2026-12-07 the author replaced
@@ -727,7 +737,7 @@ the author judged: [copse](references/caves/copse-den-cave-sample.png), [fork](r
 | Depth | back-plane stalagmite mounds standing on the floor, 25 to 80 px tall, darker than the wall behind them, with a thin lit right edge (light from up and right, D117); behind them the far column and stalactites of `cave-far` | planes without a layer's parallax: the rooms are one screen wide, the camera never moves sideways in them |
 | Light | none drawn. Sprites keep their rim lit from up and right (D168, D176: a sprite convention of the world's light, not a visible moon) | a drawn light shaft would put a bright shape behind the crowd, against D76. The author's choice, 2026-12-06 |
 | Decor | the floor decor of D177, thick with mushrooms (`CAVE_PATTERN` in `tools/floor_decor.py`: 12 mushrooms in the copse den, 9 in the fork den, a low twig now and then). In a cave a piece keeps 8 px (16 in the forest) from traps, pickups and portals, and nothing from the walls, the start mark or the monsters' spawn spots | the author, 2026-12-07: the bare floor read as empty. The pieces are drawn behind every object and trap, in the decor tier, so none covers anything; `validateContrast` measures every one |
-| Falling stones | the forest's own trap as it is (D45, D194: `trap-stone-lip`, its grit, the ground shadow), hung from the underside of the solid ceiling (y 48), where the lip is drawn against the dark rock behind: forty over the copse den's two screens, twenty in the fork den's two screens (four until D300; the author's addition, 2026-12-06), the two far ones of each den with a trigger 136 px ahead of the column (the author, 2026-12-07, [TRAPS.md](TRAPS.md#falling-stone-fallingstone)). No new art | the lip's outline measures 0.49 to 0.53 there (the active tier's floor is 0.28), so the rock behind it does not hide it (D71) |
+| Falling stones | the forest's own trap as it is (D45, D194: `trap-stone-lip`, its grit, the ground shadow), hung from the underside of the solid ceiling (y 48), where the lip is drawn against the dark rock behind: thirty over the copse den's two screens, twenty in the fork den's two screens (four until D300; the author's addition, 2026-12-06), the two far ones of each den with a trigger 136 px ahead of the column (the author, 2026-12-07, [TRAPS.md](TRAPS.md#falling-stone-fallingstone)). No new art | the lip's outline measures 0.49 to 0.53 there (the active tier's floor is 0.28), so the rock behind it does not hide it (D71) |
 | Gone | the tree (trunk and crown), the foreground and near-foreground groups, the wind's glints, the giant leaves | the argument is in the table below |
 
 **What is solid, and what only looks thick: the numbers.** The dens are 640 px wide and the camera is 640 px wide, so the view
@@ -968,8 +978,8 @@ holds it ([#1009](https://github.com/jlogicgames/edgard_in_kimeria/issues/1009),
 `forest-1-climb` the root therefore hangs from a **soil overhang**, a solid `Overhang` block at the room top, 3 tiles wide and 2 high (a plain
 collision block, no registry row), whose soil goes on over the top edge in `play-above` like a wall's. The root's crown (`ROOT_CROWN`) starts at the
 overhang's underside, so its three upper roots enter the soil, and the root's object starts at the overhang's foot (`y` 32, an even number of rows
-below it); `hanging_roots` reads the root's `y`, `lay_overhangs` lays the soil above. The look is the author's to approve on a captured frame, and the
-roots of `forest-1-escalators` and `forest-1-lever` still hang from the room top and are judged with it: both wait on [#1009](https://github.com/jlogicgames/edgard_in_kimeria/issues/1009), whose checklist lists this section.
+below it); `hanging_roots` reads the root's `y`, `lay_overhangs` lays the soil above. The author accepted this look without playing the room (2026-12-18: "I will not play it, it is OK for me"), and the
+roots of `forest-1-escalators` and `forest-1-lever` stay as they are, hanging from the room top: the same verdict leaves them unchanged ([#1009](https://github.com/jlogicgames/edgard_in_kimeria/issues/1009)).
 
 ## Environment effects (author checklist, 2026-11-05, [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239))
 

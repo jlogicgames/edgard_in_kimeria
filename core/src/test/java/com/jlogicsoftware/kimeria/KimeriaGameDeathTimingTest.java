@@ -232,7 +232,7 @@ class KimeriaGameDeathTimingTest {
         build(HZ); start(BOSS_LEVEL, true);
         assertFalse(progress.firstDeathTold(), "New Game clears it");
         Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
-        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        enterUntilHealer(enter);
         assertNotNull(healer(), "the pre-boss healer meeting opened");
         assertEquals(HealerDialogue.Kind.PRE_BOSS, healer().kind());
         assertTrue(healer().tiesThread(), "a player who has not died hears the thread line in the first meeting");
@@ -246,7 +246,7 @@ class KimeriaGameDeathTimingTest {
         frames(Math.round(SETTLE_SECONDS / step));
         assertNull(healer(), "a collection return opens no first-death line");
         assertNull(dieAndRebuild(true), "nor does a later death: the thread is already tied");
-        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        enterUntilHealer(enter);
         assertNotNull(healer(), "the return meeting");
         assertFalse(healer().tiesThread(), "a return meeting has no thread line");
     }
@@ -254,7 +254,7 @@ class KimeriaGameDeathTimingTest {
     @Test void aPlayerWhoDiedEarlierHearsNoThreadLineInTheFirstBossMeeting() throws Exception {
         build(HZ); start(BOSS_LEVEL, false); // told already
         Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
-        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        enterUntilHealer(enter);
         assertNotNull(healer());
         assertFalse(healer().tiesThread());
         assertNotEquals(Msg.HEALER_TALE_THREAD_BOSS, healer().currentLine());
@@ -473,6 +473,14 @@ class KimeriaGameDeathTimingTest {
 
     private static final String TRAPS = "forest-1-traps", ROUTE = "forest-1-route", ESCALATORS = "forest-1-escalators";
 
+    /** Enters rooms until a healer scene is open; the tablet's piece of the room before the guardian (#994) is closed and the walk goes on to the meeting. */
+    private void enterUntilHealer(Method enter) throws Exception {
+        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) {
+            enter.invoke(game);
+            if (healer() != null && healer().kind() == HealerDialogue.Kind.TALE_TABLET) answerHealer();
+        }
+    }
+
     private void enterRoom() throws Exception {
         Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
         enter.invoke(game);
@@ -566,6 +574,19 @@ class KimeriaGameDeathTimingTest {
         assertEquals(java.util.List.of("TALE_DEN@forest-teeth"), walkTo("forest-teeth"));
     }
 
+    /** #994: the tablet's piece opens once on entering forest-flight, the room before the guardian, after a New Game, is saved at once, and Continue never repeats it. */
+    @Test void theTabletPieceOpensOnEnteringForestFlightOnceAndSavedAtOnce() throws Exception {
+        int forestFour = KimeriaGame.levelNames().indexOf("forest-4");
+        build(HZ); start(forestFour, true);
+        assertFalse(progress.tabletTaleTold(), "New Game clears it");
+        assertEquals(java.util.List.of("TALE_TABLET@forest-flight"), walkTo("forest-flight"), "the one piece of forest-4's walk to the guardian's door");
+        assertTrue(progress.tabletTaleTold(), "written when the piece opens");
+        build(HZ); start(forestFour, false);
+        assertEquals(java.util.List.of(), walkTo("forest-flight"), "Continue never repeats it");
+        build(HZ); start(forestFour, true); // New Game: a new run
+        assertEquals(java.util.List.of("TALE_TABLET@forest-flight"), walkTo("forest-flight"));
+    }
+
     @Test void aNewGameAfterAContinueTellsBothAgain() throws Exception {
         build(HZ); start(true);
         walkTo(ROUTE);
@@ -647,7 +668,7 @@ class KimeriaGameDeathTimingTest {
     private void enterTheFight() throws Exception {
         build(HZ); start(BOSS_LEVEL, false);
         Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
-        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        enterUntilHealer(enter);
         assertEquals(HealerDialogue.Kind.PRE_BOSS, healer().kind());
         choose(HealerDialogue.Choice.FIGHT); // the fight is committed
         for (int f = 0; f < MAX_SECONDS * HZ && level().boss() == null; f++) frame();
@@ -732,7 +753,7 @@ class KimeriaGameDeathTimingTest {
         frames(HZ);
         // The usual pre-boss meeting is ahead again, and a hero who fights without the elixir starts the count again from 10.
         Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
-        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        enterUntilHealer(enter);
         assertEquals(HealerDialogue.Kind.PRE_BOSS, healer().kind(), "the fight lock is lifted: the healer is met again");
         choose(HealerDialogue.Choice.FIGHT);
         for (int f = 0; f < MAX_SECONDS * HZ && level().boss() == null; f++) frame();
@@ -780,7 +801,7 @@ class KimeriaGameDeathTimingTest {
         assertFalse(((RoomFade) get("deathFade")).dark());
         frames(HZ);
         Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
-        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        enterUntilHealer(enter);
         assertEquals(HealerDialogue.Kind.PRE_BOSS, healer().kind(), "the fight lock is lifted: the healer is met again");
     }
 
@@ -788,7 +809,7 @@ class KimeriaGameDeathTimingTest {
         build(HZ); start(BOSS_LEVEL, false);
         set("coinsCollected", 7); set("roomStartCoins", 7); // secured loot before the boss
         Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
-        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        enterUntilHealer(enter);
         assertEquals(HealerDialogue.Kind.PRE_BOSS, healer().kind());
         choose(HealerDialogue.Choice.FIGHT);
         for (int f = 0; f < MAX_SECONDS * HZ && level().boss() == null; f++) frame();

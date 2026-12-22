@@ -313,6 +313,27 @@ class SavedProgressTest {
         assertTrue(new SavedProgress(preferences(), 3).fireTaleTold(), "cleared: absent counts as told until a New Game writes false");
     }
 
+    /** #994: the tablet's piece has its own key, is cleared by New Game, and a save from before it counts as told only once the run is past forest-4, the last level: so never by the level alone. */
+    @Test
+    void theTabletTaleIsToldOnlyByAWrittenKeyOrARunPastForestFour() {
+        for (int saved = 0; saved < 5; saved++) {
+            preferences().clear();
+            new SavedProgress(preferences(), 5).save(saved);
+            assertFalse(new SavedProgress(preferences(), 5).tabletTaleTold(), "saved " + saved + ": a run still at or before forest-4 hears it");
+        }
+        preferences().clear();
+        SavedProgress before = new SavedProgress(preferences(), 3);
+        assertTrue(before.tabletTaleTold(), "no save at all: nothing to tell");
+        before.setTabletTaleTold(false);
+        assertFalse(new SavedProgress(preferences(), 3).tabletTaleTold(), "written at once");
+        assertTrue(new SavedProgress(preferences(), 3).denTaleTold(), "each piece has its own key");
+        new SavedProgress(preferences(), 3).setTabletTaleTold(true);
+        assertTrue(new SavedProgress(preferences(), 3).tabletTaleTold());
+        before.setTabletTaleTold(false);
+        before.clear();
+        assertFalse(preferences().contains(Settings.KEY_TABLET_TALE_TOLD));
+    }
+
     /** #995: the dens' piece has its own key, is cleared by New Game, and a save from before it counts as told only once the run is past forest-3. */
     @Test
     void theDenTaleIsToldOnlyByAWrittenKeyOrARunPastForestThree() {

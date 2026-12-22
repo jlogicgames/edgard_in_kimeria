@@ -183,7 +183,7 @@ final class Spawner {
     }
 
     /** The level's next frame begins. */
-    void nextFrame() { cues.nextFrame(); }
+    void nextFrame() { level.fx.sounds.nextFrame(); }
 
     /** The one way into the room for an object of the map: it plays, and one with a state is found as it was left. */
     private void add(TiledObject o, WorldObject object) {

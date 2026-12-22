@@ -34,13 +34,27 @@ public final class LevelPlan {
     /** The rooms of {@link #layout}, each with its own objects, under the same indices. */
     public final List<RoomMap> rooms;
 
+    private final List<TiledMapData> route, caves;
+    private final List<String> places;
+
     private LevelPlan(Map<String, String> properties, TiledMapData world, List<TiledMapData> route, List<TiledMapData> caves, List<String> places) {
         this.properties = properties;
         this.world = world;
+        this.route = route;
+        this.caves = caves;
+        this.places = places;
         layout = new RoomLayout(route, caves, places);
         List<RoomMap> all = new ArrayList<>();
         for (int i = 0; i < layout.rooms.size(); i++) all.add(new RoomMap(layout, i, i < route.size() ? route.get(i) : caves.get(i - route.size())));
         rooms = List.copyOf(all);
+    }
+
+    /** The same plan over copies of its maps (#1119): a test that builds a level of one plan again and again parses it once and gives each level maps it may change. Load time only: it allocates. */
+    public LevelPlan copy() {
+        List<TiledMapData> route = new ArrayList<>(), caves = new ArrayList<>();
+        for (TiledMapData map : this.route) route.add(map.copy());
+        for (TiledMapData map : this.caves) caves.add(map.copy());
+        return new LevelPlan(properties, world.copy(), route, caves, places);
     }
 
     public static LevelPlan load(Assets assets, String level) {

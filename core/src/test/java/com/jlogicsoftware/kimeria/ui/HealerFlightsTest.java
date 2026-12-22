@@ -151,7 +151,7 @@ class HealerFlightsTest {
     @Test void theFairyAppearsOnTheFairyPieceAndNowhereElse() {
         assertTrue(HealerDialogueView.fairyLine(HealerDialogue.taleFairy(false)));
         assertTrue(HealerDialogueView.fairyLine(HealerDialogue.taleFairy(true)));
-        for (HealerDialogue other : new HealerDialogue[]{HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.taleDen(true), HealerDialogue.firstDeath(),
+        for (HealerDialogue other : new HealerDialogue[]{HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.taleDen(true), HealerDialogue.taleTablet(true), HealerDialogue.firstDeath(),
             HealerDialogue.tutorialEnd(true), new HealerDialogue(false, false, false, false, false, false, true)})
             assertFalse(HealerDialogueView.fairyLine(other), "only the fairy piece (#773): " + other.kind());
     }

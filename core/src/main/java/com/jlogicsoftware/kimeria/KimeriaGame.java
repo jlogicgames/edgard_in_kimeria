@@ -219,7 +219,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * ({@link SavedProgress#setWitchTaleTold}), because Continue lands in forest-1; New Game clears them and a save without
      * the keys counts as told. Never on a death rebuild, a collection return, Restart Level or a re-entry once told.
      */
-    private boolean witchTaleTold = true, fireTaleTold = true, denTaleTold = true;
+    private boolean witchTaleTold = true, fireTaleTold = true, denTaleTold = true, tabletTaleTold = true;
     /**
      * The book's chapter spreads at the seams of {@link ChapterSeam} (#776, D192, D293), by its ordinal: once per New Game run, saved the
      * moment one opens ({@link SavedProgress#setChapterTold}) so Continue never repeats it.
@@ -986,6 +986,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             savedProgress.setWitchTaleTold(false);
             savedProgress.setFireTaleTold(false);
             savedProgress.setDenTaleTold(false);
+            savedProgress.setTabletTaleTold(false);
             for (ChapterSeam seam : ChapterSeam.ALL) savedProgress.setChapterTold(seam, false);
         }
         firstDeathTold = savedProgress != null ? savedProgress.firstDeathTold() : !data.newRun();
@@ -993,6 +994,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         fireTaleTold = savedProgress != null ? savedProgress.fireTaleTold() : !data.newRun();
         denTaleTold = savedProgress != null ? savedProgress.denTaleTold() : !data.newRun();
         if (savedProgress != null && savedProgress.exists()) savedProgress.setDenTaleTold(denTaleTold); // an older save is read once and kept (#959)
+        tabletTaleTold = savedProgress != null ? savedProgress.tabletTaleTold() : !data.newRun();
+        if (savedProgress != null && savedProgress.exists()) savedProgress.setTabletTaleTold(tabletTaleTold); // as the dens' piece (#994)
         for (ChapterSeam seam : ChapterSeam.ALL) {
             boolean told = savedProgress != null ? savedProgress.chapterTold(seam) : !data.newRun();
             chapterTold[seam.ordinal()] = told;
@@ -1228,6 +1231,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             denTaleTold = true;
             if (savedProgress != null) savedProgress.setDenTaleTold(true);
             openScriptedHealer(HealerDialogue.taleDen(firstDeathTold));
+        } else if (RoomLayout.TALE_TABLET.equals(tale) && !tabletTaleTold) {
+            tabletTaleTold = true;
+            if (savedProgress != null) savedProgress.setTabletTaleTold(true);
+            openScriptedHealer(HealerDialogue.taleTablet(firstDeathTold));
         }
     }
 
@@ -1397,7 +1404,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 if (healer == null) return;
                 switch (healer.kind()) {
                     case VICTORY, TUTORIAL_END -> completeLevel();
-                    case TALE_FAIRY, TALE_WITCH, TALE_FIRE, TALE_DEN, FIRST_DEATH -> {
+                    case TALE_FAIRY, TALE_WITCH, TALE_FIRE, TALE_DEN, TALE_TABLET, FIRST_DEATH -> {
                         // The healer's gift arrives at his shoulder with a twinkle once, as the fairy piece closes (D82);
                         // closing any other piece leaves her as she is.
                         if (healer.kind() == HealerDialogue.Kind.TALE_FAIRY) level.fairy().arrive();
@@ -1956,7 +1963,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F3)) {
             float cx = player.centerX(), cy = player.centerY();
             level.queueSpawn(new ShockwaveEffect(cx, cy, 0.6f, 64f, 8f));
-            level.queueSpawn(new RippleEffect(cx, cy, 0.75f, 120f, 12f, 60f, 30f));
+            level.queueSpawn(new RippleEffect(cx, cy, RippleEffect.COIN_SECONDS, RippleEffect.COIN_RADIUS, RippleEffect.COIN_STRENGTH, RippleEffect.COIN_FREQUENCY, RippleEffect.COIN_DECAY));
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.F4)) {
             loadNextLevel();

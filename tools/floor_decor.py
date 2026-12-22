@@ -40,6 +40,7 @@ BURROW_PATTERN = (('bone-a', 3), ('bone-c', 5), ('bone-b', 4), ('skull', 9), ('b
 MIN_FLOOR_Y = 240     # px: floors above this have the lit sky or the moon behind them, where no dark piece stays in the decor tier
 MUSHROOM_FLOOR_Y = 272   # px: on floors above this (a hill, a bank) the crowns of mid lie behind a mushroom's cap, in its own tone: only sticks stand there
 MAX_FLOOR_Y = 320     # px: floors below this (the trunk's hollows, a trench) have the dark foot of the scenery behind them, where the lit pieces leave the decor tier
+ONE_SCREEN = 376      # px: the view (360) and FallingTrapLayout.ONE_SCREEN_SLACK (16): a cave this high or less keeps the two limits above; a taller one (#981) has floors from its top to its bottom, and no sky or foot of the forest behind them
 TRIES = 4             # pattern entries tried at one column before it is left empty
 FALLING = frozenset(('FallingStone', 'FallingBranch', 'HangingHive', 'Deadfall', 'FallingPlatform'))
 UNREAD = frozenset(('Decor', 'HangingVine', 'Room', 'SideRoom', 'Hint'))     # spawn objects the clearance ignores
@@ -70,7 +71,7 @@ class Map:
     def __init__(self, text, rows):
         root = ET.fromstring(text)
         self.rows = rows
-        self.solids, self.rooms, self.objects, self.cave, self.burrow, ledges = [], [], [], False, False, []
+        self.solids, self.rooms, self.objects, self.cave, self.burrow, self.tall, ledges = [], [], [], False, False, False, []
         for group in root.findall('objectgroup'):
             offset = float(group.get('offsetx', 0)), float(group.get('offsety', 0))
             for obj in group.findall('object'):
@@ -84,6 +85,7 @@ class Map:
                     self.rooms.append(box)
                     if _props(obj).get('cave') == 'true':
                         self.cave = True
+                        self.tall = box[3] > ONE_SCREEN
                         self.burrow = _props(obj).get('burrow') == 'true'
                 if kind == 'Decor':
                     decor = _props(obj).get('kind', '').lower()
@@ -153,7 +155,7 @@ def places(text, rows, sizes, refused=frozenset()):
     pattern = BURROW_PATTERN if area.burrow else CAVE_PATTERN if area.cave else PATTERN
     floors = area.floors()
     for row, columns in floors.items():
-        if not MIN_FLOOR_Y <= row * TILE <= MAX_FLOOR_Y or area.burrow and row != max(floors):   # a burrow's bones lie on its lowest floor only, never on the landing ledge
+        if not (area.tall or MIN_FLOOR_Y <= row * TILE <= MAX_FLOOR_Y) or area.burrow and row != max(floors):   # a burrow's bones lie on its lowest floor only, never on the landing ledge
             continue
         have, after = set(columns), 0
         if area.cave:
@@ -164,7 +166,7 @@ def places(text, rows, sizes, refused=frozenset()):
             for skip in range(TRIES):
                 piece, gap = pattern[(at + skip) % len(pattern)]
                 wide, high = sizes[piece]
-                if family(piece) == 'mushroom' and row * TILE < MUSHROOM_FLOOR_Y:
+                if family(piece) == 'mushroom' and row * TILE < MUSHROOM_FLOOR_Y and not area.tall:
                     continue
                 if all(c in have for c in range(column, column + wide)) and area.free(piece, column, row, wide, high) \
                         and (piece, column, row - high) not in refused and not _overlaps(result, sizes, column, row - high, wide, high):

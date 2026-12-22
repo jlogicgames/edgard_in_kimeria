@@ -72,9 +72,10 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `decoy_enter.wav` | synth, voice: a low falling "oo-uh", rough at the end (#854, seed 8201) | 0.50 s | -9.8 / -18.0 | the hero steps into a decoy portal, with the red leave ripple (`Level.beginLeaving`, D205) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
 | `decoy_return.wav` | synth, voice: a short rising "oh-ee" (#854, seed 8301) | 0.30 s | -11.6 / -18.5 | the hero steps into the side room's own portal back (`Level.beginLeaving`, D205) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
 | `portal_open.wav` | synth, voice: a rising breathy "oo" to "ah" swell (#852, seed 8401) | 1.00 s | -12.7 / -19.0 | the lever of a gated exit is pulled, once, as the portal starts to grow (`Level.openGatedExit`, D206) | first version, not yet heard by the author ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852)); listen with `afplay assets/audio/portal_open.wav` |
+| `tablet_piece.wav` | synth, voice: a soft rising "oo-ah", 200 to 420 Hz (#994, seed 8601) | 0.90 s | -12.6 / -19.0 | the hero takes the piece of the tablet in the boss's victory scene (`Level.takePiece`, D308), once, with the screen wave | first version, accepted by the author unheard (2026-12-18, [#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994)): he will not play it; nobody has heard it in the game |
 | `page.wav` | synth, noise: crinkle grains and dry ticks, no voice (#777) | 0.26 s | -10.1 / -24.0 | the hero picks up a lore page (`Collectable`, D199), once | first version, not yet heard by the author ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) |
-| `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing (`MosquitoSwarm.hitBySword`) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
-| `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
+| `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing and once per frame however many swarms it strikes (`MosquitoSwarm.hitBySword`, `FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
+| `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch; swarms killed in one frame sound once (`FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
 
 Not effects and out of scope: `intro.wav` (the author's hand-made music, 16 s), `exit_fanfare.wav` (project-original music, 3 s, synthesized by `generate_music.py`, see "Exit fanfare") and `main_menu.mp3` (written by the author, see [ASSET_INVENTORY.md](ASSET_INVENTORY.md)).
@@ -551,6 +552,14 @@ One voice-synth sound in the hero set's recipe (`render_voice`, level by RMS): t
 - `portal_open` (1.00 s, RMS -19.0 dBFS, peak -12.7 dBFS): a breathy /oo/ opening to /ah/ while the pitch rises from 140 to 380 Hz, an 0.8 s attack so it swells with the growing oval (the grow is 1.0 s), a 3.5 kHz low-pass and a little vibrato; softer than the decoy's entry and nothing like a hit.
 - Where it plays: once, at the first pull of a gated exit's lever, behind `playSounds()`; a second pull is silent.
 - Not verified by ear ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852), the running-game box): the numbers check format, level and clicks, not the sound; the author listens (`afplay assets/audio/portal_open.wav`).
+
+### The tablet's piece (#994, seed 8601, D308)
+
+One voice-synth sound in the hero set's recipe (`render_voice`, level by RMS): a thing found and lifted, never a hit and never the coin's quick "hi-hi". Constant `TABLET_PIECE_VOICE` in `tools/audio/generate_sounds.py`; the sounds that existed before stay byte-identical.
+
+- `tablet_piece` (0.90 s, RMS -19.0 dBFS, peak -12.6 dBFS): a soft, breathy /o/ opening to an /a/ ("oo-ah") while the pitch rises from 200 to 420 Hz, a 0.35 s attack so it swells, then rings out past the screen wave (0.75 s) with a little shimmer, a 3.5 kHz low-pass.
+- Where it plays: once, the frame the hero stands on the piece and the wave starts, behind `playSounds()`. The wave is the only picture of the pickup: no sparks, no ring.
+- Not verified by ear ([#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994)): the numbers check format, level and clicks, not the sound. The author accepts it as built without playing (2026-12-18, D308): acceptance, not a heard result (`afplay assets/audio/tablet_piece.wav` plays it).
 
 ### Monster bodies (D101, seeds 6807-6808)
 

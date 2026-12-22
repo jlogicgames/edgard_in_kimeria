@@ -25,6 +25,7 @@ import com.jlogicsoftware.kimeria.effects.Firefly;
 import com.jlogicsoftware.kimeria.effects.CrownGlintFx;
 import com.jlogicsoftware.kimeria.effects.LeafFx;
 import com.jlogicsoftware.kimeria.effects.RippleEffect;
+import com.jlogicsoftware.kimeria.entity.objects.TabletPiece;
 import com.jlogicsoftware.kimeria.effects.VisualFx;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Entity;
@@ -191,6 +192,15 @@ public class Level implements WorldObject {
         if (boss != null) boss.updatePresentation(realDt);
     }
     private boolean victory, completionSent;
+    /** The victory scene's piece of the tablet (#994, D308): null until the guardian is gone, then lying where it stood until the hero takes it. */
+    private TabletPiece piece;
+    private boolean pieceTaken, pieceRippling;
+    private final Rectangle pieceScratch = new Rectangle();
+    private float pieceHold;
+    /** The wave of taking the piece: the coin ripple's numbers (D123), the only effect of the pickup (#136). */
+    private final RippleEffect pieceRipple = new RippleEffect(0, 0, PIECE_RIPPLE_SECONDS, RippleEffect.COIN_RADIUS, RippleEffect.COIN_STRENGTH, RippleEffect.COIN_FREQUENCY, RippleEffect.COIN_DECAY);
+    public static final float PIECE_RIPPLE_SECONDS = RippleEffect.COIN_SECONDS, PIECE_HOLD_SECONDS = .9f;
+    public static final String PIECE_SOUND = "tablet_piece";
     /** Seconds the looping wall rumble still has to run (0 when it is not playing). */
     private float rumbleSeconds;
     private boolean rumbling;
@@ -620,6 +630,9 @@ public class Level implements WorldObject {
         boss = null;
         chase = null;
         victory = completionSent = false;
+        piece = null;
+        pieceTaken = pieceRippling = false;
+        pieceHold = 0;
         clearCameraEffects();
         fairy.reset(); // the marks belong to the room that was left (D87)
         player = nextPlayer;
@@ -721,6 +734,12 @@ public class Level implements WorldObject {
 
     public Level(Assets assets, GameContext game, Player player, String levelName,
                  Supplier<Rectangle> visibleWorldRect, RangedStock rangedStock) {
+        this(assets, game, player, levelName, visibleWorldRect, rangedStock, LevelPlan.load(assets, levelName));
+    }
+
+    /** As above over a plan already loaded: the level keeps this plan, so pass a copy if the plan is used again (#1119). */
+    public Level(Assets assets, GameContext game, Player player, String levelName,
+                 Supplier<Rectangle> visibleWorldRect, RangedStock rangedStock, LevelPlan plan) {
         this.rangedStock = rangedStock;
         roomStartAmmo = rangedStock.count();
         this.assets = assets;
@@ -734,7 +753,7 @@ public class Level implements WorldObject {
         this.visibleWorldRect = visibleWorldRect;
         this.player = player;
         this.name = levelName;
-        plan = LevelPlan.load(assets, levelName);
+        this.plan = plan;
         parallax = new ParallaxRenderer(plan.world);
         roomLayout = plan.layout;
         rooms = plan.rooms;
@@ -1119,6 +1138,7 @@ public class Level implements WorldObject {
      * one is drawn at a time, so a second coin collected mid-ripple takes over from the first.
      */
     public RippleEffect activeRipple() {
+        if (pieceRippling && !pieceRipple.isRemoved()) return pieceRipple;
         RippleEffect change = roomRipple.distortion();
         if (change != null) return change;
         for (int i = objects.size() - 1; i >= 0; i--) {
@@ -1164,11 +1184,39 @@ public class Level implements WorldObject {
             return;
         }
         player.settleVictory(dt);
-        if (boss.deathFinished() && player.advanceVictoryWalk(dt, portal.centreX())) {
+        if (!boss.deathFinished()) return;
+        if (piece == null) placePiece();
+        if (!pieceTaken) {
+            if (piece.ready() && player.advanceVictoryWalk(dt, piece.centerX())) takePiece();
+            return;
+        }
+        if ((pieceHold += dt) < PIECE_HOLD_SECONDS) { player.standInVictory(dt); return; }
+        if (player.advanceVictoryWalk(dt, portal.centreX())) {
             beginLeaving();
             if (game.playSounds()) game.playSound("disappear");
         }
     }
+
+    /** The guardian is gone: a piece of the tablet appears on the floor where it stood (#994). */
+    private void placePiece() {
+        Rectangle body = boss.hitboxBoundsInto(pieceScratch);
+        float x = body.x + body.width / 2f;
+        piece = new TabletPiece(assets, x, ground.floorBelow(x - TabletPiece.SIZE / 2f, TabletPiece.SIZE, body.y + body.height));
+        objects.add(piece);
+    }
+
+    /** The hero stands on the piece: it is gone and its wave runs over the screen, centred on it, with its sound and nothing else (#994, #136). */
+    private void takePiece() {
+        pieceTaken = true;
+        piece.removeFromParent();
+        pieceRipple.restart(piece.centerX(), piece.centerY());
+        pieceRippling = true;
+        if (game.playSounds()) game.playSound(PIECE_SOUND);
+    }
+
+    /** The piece of the tablet in the victory scene, for tests: null before the guardian is gone, and its place after it is taken. */
+    public TabletPiece tabletPiece() { return piece; }
+    public boolean tabletPieceTaken() { return pieceTaken; }
 
     /**
      * A fireball cast this frame flies its first step now, on the frame it was cast (#503), as the sword resolves on its own
@@ -1213,6 +1261,7 @@ public class Level implements WorldObject {
         if (returnClock >= 0 && returnClock < PortalFx.GROW_SECONDS) returnClock += dt;
         returnPortal.update(dt);
         roomRipple.update(dt);
+        if (pieceRippling) { pieceRipple.update(dt); pieceRippling = !pieceRipple.isRemoved(); }
         if (VisualFx.enabled) leafFx.update(dt);
         if (windy) updateWind(dt);
         for (int i = 0; i < ground.escalators.size(); i++) ground.escalators.get(i).update(dt);

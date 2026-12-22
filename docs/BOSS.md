@@ -213,7 +213,7 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 ### Unchanged
 
 Energy 12, the elixir path (3 swings since #874, 2 before), the fireball damage (2 energy), the stomp bounce (D4; three in a row, then the head-stomp blast, D204), the harmless solid body, the
-orange counter, the death reset and the victory walk.
+orange counter, the death reset and the victory walk (which now takes the tablet's piece first, D308).
 
 ### Code, tests and measured times
 
@@ -485,7 +485,7 @@ the same rumble and grit.
 - **Effects:** `ScreenShake.LEVER_AMPLITUDE_PX` for each move (off with the option, D62); `EnvironmentFx.ceilingGrit`
   extended to one wide burst over the arena, x 112-528 (today it runs one narrow burst at a time).
 - **Reset:** the hero's death puts the platforms back at rest at once with the room reset; a pause, a death or a room change
-  stops the looping rumble. At the boss's defeat raised platforms come down with the normal descent; the victory walk
+  stops the looping rumble. At the boss's defeat raised platforms come down with the normal descent; the victory scene
   already drops through one-way platforms.
 - **Map:** the four `Platform` objects (ids 100-103) become moving one-way platforms (the `Escalator` lift, vertical, driven
   by the boss instead of a lever) drawn as objects; their picture is removed from the `Background` layer. Gates:
@@ -622,16 +622,28 @@ The removed `bossEnergyMultiplier` must not be restored or combined with this mu
 
 Boss death immediately stops control and damaging interactions. At the end of the 0.8 s
 death animation, remove the boss from the room objects and stop drawing it. Keep only its
-completion state so the hero begins and finishes the protected victory walk. The camera stays fixed.
-The hero comes down to the exit floor through any one-way platform, then reaches the centre of the
-amber portal from either side. Terrain, traps, input, contact and falling cannot block or kill this
-scripted walk. On reaching the portal floor and centre, the hero stops and the standard leave ripple
+completion state so the hero begins and finishes the protected victory scene. The camera stays fixed.
+The hero comes down to the exit floor through any one-way platform. Terrain, traps, input, contact and falling cannot
+block or kill this scripted scene. It has five beats (the tablet's piece, [D308](DECISIONS.md#d308-the-guardian-leaves-a-piece-of-the-healers-tablet-and-the-tale-tells-why-994-2026-12-18-amends-d199-d123)):
+
+| Beat | What happens | Time |
+| --- | --- | --- |
+| 1. The fall | the guardian's death animation, as before | 0.8 s |
+| 2. The piece | a `TabletPiece` (16x16, one frame, [ART_DIRECTION.md](ART_DIRECTION.md#the-tablet-piece-994)) fades in on the floor under the place where the guardian stood | 0.6 s |
+| 3. The walk | the hero, from either side and from any place the kill was landed, walks to the piece and stops on it | the walk's own length |
+| 4. The taking | the piece is gone; only the `RippleEffect` wave runs, centred on it (the coin ripple's numbers 120 / 12 / 60 / 30), with `tablet_piece.wav` ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)); no sparks, no ring, no other particle (#136) | wave 0.75 s |
+| 5. The hold and the leave | the hero stands 0.9 s, then walks to the centre of the amber portal; there the standard leave ripple and level-exit sound play | 0.9 s, then the walk |
+
+The piece is a thing of this scene only: no HUD slot, no pickup flight, never saved and never rolled back ([D132](DECISIONS.md), [D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205) unchanged).
+The scene is in the world, not in the book (D217 is untouched: the hero has no control, but it is a beat of the fight, not a story page). Pause works throughout.
+On reaching the portal floor and centre, the hero stops and the standard leave ripple
 and level-exit sound play. The hero vanishes halfway through the 0.20 s ripple hold. After the hold,
 completion is latched before calling the existing `loadNextLevel`, which opens the post-boss healer
-dialogue and saves the next level as every completion does ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). Checkpoint contact and F5 are blocked throughout
+dialogue (`HEALER_VICTORY`, which names the piece) and saves the next level as every completion does ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). Checkpoint contact and F5 are blocked throughout
 a map containing a boss,
 including before entering its chamber. The separate F4 developer level-skip remains a
 deliberate debug tool.
+Tests: `BossCombatTest` (the scene from the left, the right and mid-air), `KimeriaGameDeathTimingTest`, `AllocationBudgetTest`. The times above are those of the build, scripted; nobody has watched the scene in the running game: the author will not play it and accepts it as built (2026-12-18, D308), which is acceptance, not a played run.
 
 ## Issue #160 validation (2026-10-24)
 
@@ -691,7 +703,7 @@ The automated and limited browser checks above retain their recorded scope.
 ## Visible health and hit feedback
 
 The active boss room shows a fixed HUD bar with twelve image segments, including while the
-boss sits on the throne and during the protected victory walk. It disappears with the room
+boss sits on the throne and during the protected victory scene. It disappears with the room
 or level. The label is localized in all five supported languages; a green potion and `x5` (`x10` before #874) indicate the
 consumed elixir and remain on boss retry. No automatic artifact bonus is implied.
 

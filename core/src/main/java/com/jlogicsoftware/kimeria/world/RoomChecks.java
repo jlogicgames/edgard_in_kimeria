@@ -409,7 +409,8 @@ final class RoomChecks {
     static float back(TiledObject o) { return o.propFloat("offNeg", 0); }
     static float ahead(TiledObject o) { return o.propFloat("offPos", 0); }
 
-    private float cameraTop() { return FallingTrapLayout.floorCameraTop(bounds, viewHeight); }
+    /** The highest row the hero can see in this room (a monster's route and a boss's summon places must lie below it). */
+    private float cameraTop() { return FallingTrapLayout.seenTop(bounds, room.cave(), viewHeight); }
 
     /**
      * Where the boss may strike with its special attacks (#625, D157): the protected spans are the hero's spawn frame at the entrance and the place of the

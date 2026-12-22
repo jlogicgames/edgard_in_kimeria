@@ -285,6 +285,8 @@ class AllocationBudgetTest {
     static final double PORTAL_CEILING = 8;
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-11-22, #553, D123; 3.2 to 3.5 while each change still created its own {@code RippleEffect}, which {@code RoomRippleFx} now reuses): the ripple of a room change, a leave and an enter every 60 frames, its rings, motes and screen ripple, update and render every frame. */
     static final double ROOM_CHANGE_CEILING = 8;
+    /** The tablet piece scene (#994): its repeat in frames, and where the hero starts it, px left of the piece. */
+    static final int PIECE_SCENE_FRAMES = 240, PIECE_SCENE_RUN_UP = 80;
     private static final int PORTAL_ROOM = 6;
     /** The lever-gated portal's cycle (#852, D206): dormant, opened, growing for a second, full size, then placed dormant again. Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-06, ThreadMXBean, the same 8 B ceiling as the portal), with a peak of 184 motes (of 256) and 27 lights: the grow rescales the live orbits in place ({@code KimeriaParticleSystem.scaleOrbits}) and spawns at the current size, nothing is built. */
     static final double GATE_PORTAL_CEILING = 8;
@@ -693,6 +695,52 @@ class AllocationBudgetTest {
         assertTrue(batch.drawnCount() > 0, "the scenario must actually draw layers");
         assertWithinBudget("cave side room layers", PARALLAX_CEILING, bytes);
     }
+
+    /**
+     * The first tall cave (#981, D309): {@code forest-burrow-cave}, 544 px high, with its crowd, through the real {@code Level.update} and {@code Level.render}
+     * while the camera sweeps its whole 184 px, and its back pass (the rock layers over the added rows) drawn at every camera. Nothing per frame changed with the height (the
+     * camera, the layers and the crowd were already allocation free), so this is a cheap scene under the usual ceilings: the layers under {@code PARALLAX_CEILING}, the
+     * room with its crowd under {@link #TALL_CAVE_CEILING} (the harness's own cost, about 430 B a frame, as the other room scenes), and no more than the flat {@code forest-weir-den}
+     * run through the same code, plus {@link #TALL_CAVE_MARGIN}.
+     */
+    @Test void theTallCaveAtEveryCamera() {
+        Level level = sideRoom("forest-2", "forest-burrow-cave");
+        harness.invulnerable = true;
+        Rectangle room = level.ground.bounds();
+        assertEquals(544, room.height, 0f);
+        Rectangle view = new Rectangle(room.x, 0, 640, 360);
+        com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.worldMap());
+        parallax.enter(level.roomMaps().get(level.currentRoomIndex()));
+        batch.record(1 << 16);
+        double layers = AllocationProbe.bytesPerFrame(i -> {
+            view.y = 184 * (1 + (float) Math.sin(i / 40.0)) / 2;
+            parallax.update(STEP);
+            parallax.renderBack(batch, view, 184, null, true);
+        });
+        assertTrue(batch.drawnCount() > 0, "the scenario must actually draw layers");
+        assertWithinBudget("tall cave layers at every camera", PARALLAX_CEILING, layers);
+        double crowd = wholeCave(level, 184), flat = wholeCave(sideRoom("forest-2", "forest-weir-den"), 0);
+        System.out.printf(java.util.Locale.ROOT, "ALLOCATION forest-burrow-cave: layers %.1f B/frame, the room with its crowd %.1f B/frame (the flat forest-weir-den, the same code: %.1f)%n", layers, crowd, flat);
+        assertWithinBudget("the tall cave with its crowd", TALL_CAVE_CEILING, crowd);
+        assertTrue(crowd <= flat + TALL_CAVE_MARGIN, "the tall cave costs " + crowd + " B/frame, the flat den " + flat + ": its height must add nothing");
+    }
+
+    /** What the tall cave's room costs a frame: {@code Level.update} and {@code Level.render} with its crowd, the hero invulnerable, the camera sweeping {@code span} px. The harness's own cost is about 430 B/frame (see {@link #FOREST_1_LEVER_CEILING}). */
+    private double wholeCave(Level level, float span) {
+        Rectangle room = level.ground.bounds();
+        Rectangle whole = new Rectangle(room.x, 0, 640, 360);
+        return AllocationProbe.bytesPerFrame(i -> {
+            if (i % 600 == 0) level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
+            whole.y = span * (1 + (float) Math.sin(i / 40.0)) / 2;
+            level.update(STEP);
+            level.render(batch, whole);
+        });
+    }
+
+    /** The tall cave with its crowd, the camera sweeping its 184 px: the harness's own cost (about 430 B/frame) and the crowd's drawing; measured against the flat cave with the same code, see {@link #theTallCaveAtEveryCamera}. */
+    static final double TALL_CAVE_CEILING = 620;
+    /** What the tall cave may cost over the flat den run through the same code: the two have different crowds, 531.0 against 539.0 measured. */
+    static final double TALL_CAVE_MARGIN = 40;
 
     /**
      * The wind's own cost (#593, D163) in forest-0's wall room (crown, mid and grove spots, the room's real trap columns and protected
@@ -2850,6 +2898,9 @@ class AllocationBudgetTest {
         for (int i = 0; i < 50; i++) level.update(STEP);
         assertTrue(boss.deathFinished());
         Gdx.input = new MockInput(); // The harness proxy allocates an argument array on each pause poll.
+        for (int i = 0; i < 600 && !level.tabletPieceTaken(); i++) level.update(STEP); // the piece of the tablet comes first (#994): its scene is measured below
+        for (int i = 0; i < Math.round(Level.PIECE_HOLD_SECONDS / STEP) + 2; i++) level.update(STEP);
+        assertTrue(level.tabletPieceTaken());
 
         Rectangle view = new Rectangle(level.ground.bounds());
         Rectangle body = level.player.hitboxBounds();
@@ -2868,6 +2919,49 @@ class AllocationBudgetTest {
         assertTrue(observed[0] && observed[1], "the measured path starts the ripple and hides the hero");
         assertFalse(level.victoryExitComplete());
         assertWithinBudget("boss victory walk and leave", ROOM_CHANGE_CEILING, bytes);
+    }
+
+    /**
+     * The victory scene's piece of the tablet (#994, D308): it fades in where the guardian stood, the hero walks to it, takes it (the
+     * {@code RippleEffect} wave, its sound) and holds. The scene repeats every {@link #PIECE_SCENE_FRAMES} frames, its state set back by
+     * reflection and the portal's leave cut short; the {@code TabletPiece} made each time is an event cost and is counted. Measured on 2026-12-18: 0.8 B/frame (the walk and leave after it, 1.0), ceiling {@link #ROOM_CHANGE_CEILING}.
+     */
+    @Test void bossVictoryTabletPieceScene() throws Exception {
+        Level level = bossRoom();
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        Boss boss = level.boss();
+        var energy = Boss.class.getDeclaredField("energy");
+        energy.setAccessible(true);
+        energy.setInt(boss, 2);
+        boss.hitByFireball();
+        for (int i = 0; i < 50; i++) level.update(STEP);
+        assertNotNull(level.tabletPiece(), "the piece lies where the guardian stood");
+        Gdx.input = new MockInput(); // The harness proxy allocates an argument array on each pause poll.
+        var piece = Level.class.getDeclaredField("piece"); piece.setAccessible(true);
+        var taken = Level.class.getDeclaredField("pieceTaken"); taken.setAccessible(true);
+        var hold = Level.class.getDeclaredField("pieceHold"); hold.setAccessible(true);
+        var rippling = Level.class.getDeclaredField("pieceRippling"); rippling.setAccessible(true);
+        float pieceX = level.tabletPiece().centerX();
+        Rectangle view = new Rectangle(level.ground.bounds());
+        boolean[] observed = new boolean[2];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (i % PIECE_SCENE_FRAMES == 0) {
+                try {
+                    level.objects.remove(level.tabletPiece());
+                    piece.set(level, null); taken.setBoolean(level, false); hold.setFloat(level, 0f); rippling.setBoolean(level, false);
+                } catch (IllegalAccessException e) { throw new AssertionError(e); }
+                level.cancelLeaving();
+                Rectangle hero = level.player.hitboxBounds();
+                level.player.position.x += pieceX - PIECE_SCENE_RUN_UP - (hero.x + hero.width / 2f);
+            }
+            if (i % 10 == 0) level.cancelLeaving(); // the walk to the portal after the scene is not measured here
+            level.update(STEP);
+            level.render(batch, view);
+            observed[0] |= level.activeRipple() != null;
+            observed[1] |= level.tabletPieceTaken();
+        });
+        assertTrue(observed[0] && observed[1], "the measured path takes the piece and plays its wave");
+        assertWithinBudget("boss victory tablet piece scene", ROOM_CHANGE_CEILING, bytes);
     }
 
     /** The leaves of a Forest room (#473) through the real {@code Level}: the room's ten leaves come from its map, so the scenario is the game's own. */

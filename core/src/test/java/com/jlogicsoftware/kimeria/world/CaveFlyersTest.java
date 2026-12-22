@@ -27,7 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>A flyer threatens when what kills on it can touch the learned way: the hero's body in any frame of the learned run, or the room a standing hero and his
  * highest jump take up over any place he stands on in that run or over the floor he walks to from there, up to the first solid over him. A harmless one never comes where his head can be at all, from any floor,
  * ledge or platform of the cave, running jumps off their ends included ({@link CaveReach}), nor on the ways that fetch the page or the coin, whenever it is met;
- * a bounce off a monster, which throws him higher, is not counted.
+ * {@link #theOtherHalfNeverComesWhereTheHeroCanBe} also keeps it out of the bounce of a stomp on a threatening bat, which throws him as high as a jump from its top:
+ * his whole body, along the whole arc and from the bat's edges ({@link CaveReach#stompThrowsOver}). A second stomp in one flight, and a stomp on a monster of
+ * another kind, are not followed.
  * Which flyer is which is pinned by its object id in the map. World Y grows downward.
  */
 class CaveFlyersTest extends Forest2CaveRouteHero {
@@ -52,7 +54,7 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
             List.of(level -> ForestHiveCaveRoute.withTheCoin(level, 0, null)::drive)),
         new Cave("forest-1", "forest-1-tree", "forest-1-tree-cave", 1, 1, 2, Set.of(13003, 13019), level -> ForestTreeCaveRoute.out(level, 0, null)::drive,
             List.of(level -> ForestTreeCaveRoute.withTheCoin(level, 0, null)::drive)),
-        new Cave("forest-2", "forest-burrow", CAVE, 7, 7, 6, Set.of(9694, 9695, 9696, 9697, 9698, 9699, 9700, 9701), level -> ForestBurrowCaveRoute.out(level, 0, null)::drive,
+        new Cave("forest-2", "forest-burrow", CAVE, 8, 8, 7, Set.of(9720, 9721, 9722, 9723, 9724, 9725, 9726, 9727), level -> ForestBurrowCaveRoute.out(level, 0, null)::drive,
             List.of(level -> ForestBurrowCaveRoute.withThePage(level, 0, null)::drive)),
         new Cave("forest-2", "forest-verge", DEN, 8, 8, 6, Set.of(6799, 6800, 6801, 9694, 9695, 9696, 9697, 9698), level -> ForestVergeDenRoute.hero(level, 0, null)::drive,
             List.of(level -> ForestVergeDenRoute.withTheCoin(level, 0, null)::drive)),
@@ -79,8 +81,8 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
             List.of(level -> Forest4ScarDenRoute.withTheCoin(level, 0, null)::drive)),
         new Cave("forest-4", "forest-pale", "forest-pale-cave", 19, 19, 5, Set.of(12016, 12017, 12631, 12632, 12633, 12634, 12635, 12636, 12637, 12638, 12639, 12640, 12641, 12642, 12643, 12644, 12645, 12646, 12647, 12648), level -> Forest4PaleCaveRoute.out(level, 0, null)::drive,
             List.of(level -> Forest4PaleCaveRoute.withThePage(level, 0, null)::drive)));
-    /** The caves whose learned way is not known to leave with the longer warnings on (#1108): it did not leave before their flyers and stones came either. */
-    private static final Set<String> NO_WAY_WITH_LONGER_WARNINGS = Set.of(DEN, "forest-scar-den");
+    /** The caves whose learned way is not known to leave with the longer warnings on (#1147): it did not leave before their flyers and stones came either. */
+    private static final Set<String> NO_WAY_WITH_LONGER_WARNINGS = Set.of(DEN);
 
     /**
      * The logs den's learned way is caught by a hedgehog with the longer warnings on, before its flyers came too; these two imprecise tries of
@@ -130,6 +132,24 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         return out;
     }
 
+    /** The body box (what a stomp lands on, not what kills) of every threatening bat, in room px, every second frame of a whole round, the hero standing at the entrance. */
+    private List<Rectangle> batBodies(Level level, Cave cave) {
+        List<Enemy<?>> flyers = flyers(level);
+        List<Integer> ids = ids(level, cave);
+        Rectangle room = level.ground.bounds();
+        List<Rectangle> out = new ArrayList<>();
+        h.held.clear();
+        h.pressed.clear();
+        for (int i = 0; i <= ROUND; i++) {
+            if (i > 0) level.update(STEP);
+            if (i % 2 == 0) for (int k = 0; k < flyers.size(); k++) if (flyers.get(k) instanceof Bat && cave.threats().contains(ids.get(k))) {
+                Rectangle body = flyers.get(k).hitboxBounds();
+                out.add(new Rectangle(body.x - room.x, body.y - room.y, body.width, body.height));
+            }
+        }
+        return out;
+    }
+
     /** The object ids of the flyers, in the order of {@link #flyers}: each starts where its object stands in the map. */
     private List<Integer> ids(Level level, Cave cave) {
         var objects = TiledMapData.load("tiles/forest/" + cave.name() + ".tmx", h.assets()).layer("SpawnPoints");
@@ -147,7 +167,7 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
     private List<Rectangle> wayOf(Level level, Cave cave, Learned errand) {
         List<Rectangle> way = new ArrayList<>();
         List<Float> stood = new ArrayList<>();
-        float floorY = level.ground.bounds().y + 304;
+        float floorY = floorY(level);
         Driver hero = errand.way(level);
         for (int f = 0; f < LONGEST_ROUTE && !level.atRoomExit(); f++) {
             h.held.clear();
@@ -167,10 +187,16 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         return way;
     }
 
-    /** Over each px column of the floor (y 304) that he walks to from a place the way stands on it, the room his body and a full jump take up, up to the first solid. */
+    /** The top of the floor of a cave: 64 px over its bottom edge, whether it is one screen high (368) or tall (544). */
+    private static float floorY(Level level) {
+        Rectangle room = level.ground.bounds();
+        return room.y + room.height - 64;
+    }
+
+    /** Over each px column of the floor (64 px over the room's bottom, y 304 in a cave of one screen) that he walks to from a place the way stands on it, the room his body and a full jump take up, up to the first solid. */
     private static void floorBands(Level level, List<Float> stood, List<Rectangle> way) {
         Rectangle room = level.ground.bounds();
-        float floorY = room.y + 304;
+        float floorY = floorY(level);
         boolean[] his = new boolean[(int) room.width];
         for (float x : stood) {
             int at = (int) (x - room.x);
@@ -248,9 +274,9 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
         assertTrue(way.stream().noneMatch(closed::overlaps), "his way reaches over the low passage's roof");
     }
 
-    /** Wherever he stands in the cave, with any jump: a ledge off the learned way counts as much as one on it (the page lies on one). */
+    /** Wherever he stands in the cave, with any jump or thrown by a stomp: a ledge off the learned way counts as much as one on it (the page lies on one). */
     @Test void theOtherHalfNeverComesWhereTheHeroCanBe() {
-        CaveReach.Arc arc = CaveReach.measure(cave("forest-burrow", CAVE), h);
+        CaveReach.Arc arc = CaveReach.measureOpen(cave("forest-burrow", CAVE), h);
         float high = 0;
         for (float over : arc.over()) high = Math.max(high, over);
         assertEquals(JUMP, high, 1, "the measured jump is a full one");
@@ -262,17 +288,21 @@ class CaveFlyersTest extends Forest2CaveRouteHero {
             float roomX = level.ground.bounds().x, roomY = level.ground.bounds().y;
             for (Learned errand : cave.errands()) errands.addAll(wayOf(enter(cave), cave, errand));
             CaveReach hero = CaveReach.of(enter(cave), h, arc);
+            List<Rectangle> stomps = batBodies(enter(cave), cave);
             for (int k = 0; k < ids.size(); k++) if (!cave.threats().contains(ids.get(k))) {
                 Rectangle kills = reaches.get(k), here = new Rectangle(kills.x - roomX, kills.y - roomY, kills.width, kills.height);
                 if (hero.touches(here)) problems.add(cave.name() + ": flyer " + ids.get(k) + " kills down to y " + (here.y + here.height) + " over x " + here.x + " to " + (here.x + here.width)
                     + ", his head comes up to " + hero.head(here.x, here.x + here.width));
+                Rectangle stomped = hero.stompThrowsOver(here, stomps, arc);
+                if (stomped != null) problems.add(cave.name() + ": flyer " + ids.get(k) + " kills over x " + here.x + " to " + (here.x + here.width) + ", y " + here.y + " to " + (here.y + here.height)
+                    + ", where a stomp on the bat at x " + stomped.x + ", y " + stomped.y + " can throw him");
                 if (errands.stream().anyMatch(kills::overlaps)) problems.add(cave.name() + ": flyer " + ids.get(k) + " is in the way of the page or the coin");
             }
         }
         assertEquals(List.of(), problems);
     }
 
-    /** The longer warnings (an assist) move every stone and root of a cave: the learned way must still be one; in the logs den two pinned tries stand for it. Of the verge and scar dens none is known (#1108). */
+    /** The longer warnings (an assist) move every stone and root of a cave: the learned way must still be one; in the logs den two pinned tries stand for it. Of the verge den none is known (#1147). */
     @Test void theLearnedWaysLeaveWithTheLongerWarningsToo() throws Exception {
         var longer = TrapWarnings.class.getDeclaredField("longer");
         longer.setAccessible(true);

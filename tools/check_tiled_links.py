@@ -1132,7 +1132,7 @@ def swarm_open_long_enough(start, end, highest, lowest):
     return (start <= highest and end >= lowest) or 2 * (end - start) / SWARM_SPEED >= SWARM_MIN_OPEN
 
 
-def swarm_problems(o, collisions, spawn, room, standing, view):
+def swarm_problems(o, collisions, spawn, room, standing, view, cave=False):
     """Mirror of MosquitoSwarm.problem (D151). `room` is the (x, y, w, h) of the owning room."""
     x, y, w, h = box(o)
     if w <= 0 or h <= 0:
@@ -1151,7 +1151,7 @@ def swarm_problems(o, collisions, spawn, room, standing, view):
     sweep = (left, highest, right - left, lowest + height - highest)
     if room and (left < room[0] or right > room[0] + room[2] or highest < room[1] or lowest + height > room[1] + room[3]):
         return ['has its sweep leaving the room']
-    if room and highest < floor_camera_top(room, view):
+    if room and highest < seen_top(room, cave, view):
         return ["flies above the camera's view of its room"]
     blockers = swarm_blockers(spawn, collisions, room)
     if any(overlaps(sweep, b) for b in blockers):
@@ -1333,7 +1333,7 @@ def check_map(path):
             errors.append(f"{describe(o)}: MosquitoSwarm is in the Collisions layer; monsters must be in SpawnPoints")
     for o in (o for o in spawn if kind(o) == 'MosquitoSwarm'):
         errors.extend(f"MosquitoSwarm {describe(o)} {e}" for e in
-                      swarm_problems(o, collisions, spawn, thorn_room(root, o), standing_places(root, spawn, o), view_height()))
+                      swarm_problems(o, collisions, spawn, thorn_room(root, o), standing_places(root, spawn, o), view_height(), in_cave(root, o)))
     for o in (o for o in spawn if kind(o) in ('RedMob', 'YellowMob')):
         errors.extend(f"{kind(o)} {describe(o)} {e}" for e in walking_mob_problems(o, collisions))
     for o in (o for o in spawn if kind(o) == 'Hedgehog'):
@@ -1497,9 +1497,46 @@ def floor_camera_top(room, view):
     return room[1] + (room[3] - view) / 2 if room[3] <= view else room[1] + room[3] - view
 
 
-def stone_lip_top(body, room):
+FALLING_TRAP_LAYOUT_JAVA = OBJECTS_JAVA.parent.parent / 'world' / 'FallingTrapLayout.java'
+VERTICAL_CAMERA_FOLLOW_JAVA = OBJECTS_JAVA.parent / 'player' / 'VerticalCameraFollow.java'
+ONE_SCREEN_SLACK = java_constant(FALLING_TRAP_LAYOUT_JAVA, 'ONE_SCREEN_SLACK')   # a cave this much taller than the view or less keeps one floor camera
+
+
+def seen_top(room, cave, view):
+    """FallingTrapLayout.seenTop: the highest row the picture can show; a tall cave (#981) is followed up and down, so its top row; any other room, its floor camera."""
+    return room[1] if cave and room[3] > view + ONE_SCREEN_SLACK else floor_camera_top(room, view)
+
+
+def tall_cave(room, cave, view):
+    """FallingTrapLayout.tall: a cave more than ONE_SCREEN_SLACK taller than the view (#981)."""
+    return bool(cave) and room[3] > view + ONE_SCREEN_SLACK
+
+
+def rise_slack():
+    """VerticalCameraFollow.RISE_SLACK, declared as `<factor>f * Player.PROPORTION`: the factor read from the source, so the tool cannot drift from it."""
+    found = re.search(r'\bRISE_SLACK\s*=\s*([0-9.]+)f\s*\*\s*Player\.PROPORTION\s*;', VERTICAL_CAMERA_FOLLOW_JAVA.read_text(encoding='utf-8'))
+    if found is None:
+        raise ValueError('VerticalCameraFollow.java no longer declares RISE_SLACK as a factor of Player.PROPORTION')
+    return float(found.group(1)) * java_constant(PLAYER_JAVA, 'PROPORTION')
+
+
+def tall_camera_top(room, view, feet):
+    """FallingTrapLayout.tallCameraTop: the lowest the camera's top can lie (the largest y) while the hero's feet stand at `feet` in a tall cave: the steady target
+    (Player.UP_FOLLOW over the focus), with the follow's rise slack (VerticalCameraFollow.RISE_SLACK = 24 x Player.PROPORTION) added."""
+    hero_y = feet - HERO_BODY[1] - HERO_BODY[3]
+    slack = rise_slack()
+    return max(room[1], min(room[1] + room[3] - view, hero_y + slack - java_constant(PLAYER_JAVA, 'UP_FOLLOW')))
+
+
+def lip_in_view(room, cave, view, lip, zone):
+    """FallingTrapLayout.lipInView: in a tall cave the lip lies within MAX_START_ABOVE_LIP px of the picture's top for a hero standing on the floor of the zone (its
+    bottom), the rise slack included. Any other room has one floor camera, which stone_lip_top already lowers the lip to."""
+    return not tall_cave(room, cave, view) or lip >= tall_camera_top(room, view, zone[1] + zone[3]) - MAX_START_ABOVE_LIP
+
+
+def stone_lip_top(body, room, cave=False):
     """FallingTrapLayout: the lip's top is the stone's y, lowered to the camera's top edge when it starts in the off-screen band."""
-    return max(body[1], floor_camera_top(room, view_height()))
+    return max(body[1], seen_top(room, cave, view_height()))
 
 
 def falling_stone_skins():
@@ -2091,15 +2128,18 @@ def check_falling_traps(root, groups):
         if _overlap(hero, zone) and _x_overlap(hero, body):
             errors.append(f"{label}: the room entrance starts the hero inside the zone and the lethal column")
         if stone:
+            cave = in_cave(root, o)
             # The stone leaves from where its trap is drawn (#792): its y is the lip's top (FallingTrapLayout.validate).
             under = any(_num(c, 'y') + _num(c, 'height') == body[1] and _x_overlap(_rect(c), body) and kind(c) != 'Platform'
                         for c in same_room)
             if body[1] != room[1] and not under and not under_tiles(body[1], body, root):
                 errors.append(f"{label}: a stone must start at the room top, directly under a solid block or under a drawn tile row, or it pops into view in mid-air")
-            elif stone_lip_top(body, room) - body[1] > MAX_START_ABOVE_LIP:
-                errors.append(f"{label}: starts {stone_lip_top(body, room) - body[1]:g} px above its lip (y {stone_lip_top(body, room):g}): the stone would fall out of view, not from its lip; start it at the lip")
-            elif stone_lip_top(body, room) + stone_lip_height(ahead) > landing:
-                errors.append(f"{label}: the lip (y {stone_lip_top(body, room):g}) reaches below the floor it lands on (y {landing:g})")
+            elif stone_lip_top(body, room, cave) - body[1] > MAX_START_ABOVE_LIP:
+                errors.append(f"{label}: starts {stone_lip_top(body, room, cave) - body[1]:g} px above its lip (y {stone_lip_top(body, room, cave):g}): the stone would fall out of view, not from its lip; start it at the lip")
+            elif not lip_in_view(room, cave, view_height(), stone_lip_top(body, room, cave), zone):
+                errors.append(f"{label}: its lip (y {stone_lip_top(body, room, cave):g}) hangs {tall_camera_top(room, view_height(), zone[1] + zone[3]) - stone_lip_top(body, room, cave):g} px over the picture's top for a hero who stands in its zone (more than {MAX_START_ABOVE_LIP:g} px): lower the rock it hangs from")
+            elif stone_lip_top(body, room, cave) + stone_lip_height(ahead) > landing:
+                errors.append(f"{label}: the lip (y {stone_lip_top(body, room, cave):g}) reaches below the floor it lands on (y {landing:g})")
     return errors
 
 
@@ -2352,11 +2392,13 @@ def check_passages(path):
 
 # The decoy portal (D205, #854): mirrors RoomLayout (the markers and their names) and adds what only a map can show. The hero stands at DecoyStart on return
 # and on Continue, so his body there is clear of the decoy by DECOY_START_CLEAR (or the decoy would send him back at once), and no lethal object stands within
-# DECOY_LETHAL_CLEAR of him; the side room is no wider than its level's caves (D261, side_room_width).
+# DECOY_LETHAL_CLEAR of him; the side room is no wider and no taller than its level's caves (D261, #981).
 # Its ReturnPortal (#872), where the way back grows after 15 deaths in a row, lies inside it, clear of the room's start body by DECOY_START_CLEAR (a respawn must not
 # send the hero back at once) and of every lethal object by DECOY_LETHAL_CLEAR.
 DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_WIDTH, DEN_PIT_WIDTH = 24.0, 96.0, 640.0, 48.0
 SIDE_ROOM_WIDTHS = {'forest-2': 960.0, 'forest-3': 1280.0, 'forest-4': 1280.0}   # D261; every other map: one screen
+SIDE_ROOM_HEIGHT = 368.0   # #981: one screen high; the upper limit, a shorter cave passes
+SIDE_ROOM_HEIGHTS = {'forest-2': 544.0, 'forest-3': 736.0, 'forest-4': 736.0}   # #981: one and a half screens, then two (the 16 px grid); every other map: one screen
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
     'Deadfall', 'RollingTrunk', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
     'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Wolf', 'Boss'))
@@ -2471,7 +2513,7 @@ def den_landing_problems(groups, exit_):
     return errors
 
 
-def check_decoys(maps, width=SIDE_ROOM_WIDTH):
+def check_decoys(maps, width=SIDE_ROOM_WIDTH, height=SIDE_ROOM_HEIGHT):
     """Every SideRoom has a RoomStart, a RoomExit, one DecoyPortal, one DecoyStart and one ReturnPortal of its name; the decoy and its start lie in one long room.
     `maps` is the layers of every room's and every cave's map of the level: the decoy lies in one and the rest in another."""
     map_of = {id(m): groups for groups in maps for m in groups.get('Rooms', [])}
@@ -2507,6 +2549,8 @@ def check_decoys(maps, width=SIDE_ROOM_WIDTH):
             continue
         if sw > width:
             errors.append(f"{where}: is {sw:g} px wide, its level's caves are {width:g} px at most (D261)")
+        if sh > height:
+            errors.append(f"{where}: is {sh:g} px high, its level's caves are {height:g} px high at most (#981)")
         start, exit_, decoy, decoy_start, back = (mine[k][0] for k in ('RoomStart', 'RoomExit', 'DecoyPortal', 'DecoyStart', 'ReturnPortal'))
         if not (sx <= _num(start, 'x') <= sx + sw and sy <= _num(start, 'y') <= sy + sh):
             errors.append(f"{where}: its RoomStart lies outside it")
@@ -2624,7 +2668,7 @@ def level_problems(name, maps):
     """`check_level` on the layers of the level's maps in play order; a cave may be passed by, so it is read after the rooms."""
     caves = [m for m in maps if any(kind(r) == 'SideRoom' for r in m.get('Rooms', []))]
     maps = [m for m in maps if m not in caves] + caves
-    return check_decoys(maps, SIDE_ROOM_WIDTHS.get(name, SIDE_ROOM_WIDTH)) + flower_order_problems(maps) + still_count_problems(maps)
+    return check_decoys(maps, SIDE_ROOM_WIDTHS.get(name, SIDE_ROOM_WIDTH), SIDE_ROOM_HEIGHTS.get(name, SIDE_ROOM_HEIGHT)) + flower_order_problems(maps) + still_count_problems(maps)
 
 
 def layout_errors():
