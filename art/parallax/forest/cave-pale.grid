@@ -1,0 +1,129 @@
+# The wall of forest-pale-cave (#997, its card's Background row): the shared rock of cave.grid retyped in its own palette (hue 225, the value of each step scaled by 1.15) and its own motif pieces below.
+# `base` brings the shared pieces; each `color` retypes one colour of the base with the same alpha; every pixel of a piece is typed. Light from up and right (D117).
+# How these walls were made, and what a script did in some of them (rows padded or realigned, hex values computed): D312 in docs/DECISIONS.md.
+base forest/cave
+color a 454955
+color b 444854
+color c 434753
+color d 414550
+color e 40444f
+color f 40434e
+color g 3e414c
+color h 3d404b
+color i 3b3e48
+color j 3a3d47
+color k 383b45
+color l 363943
+color m 343740
+color n 33363f
+color o 32353e
+color p 30323b
+color q 2e3038
+color r 2b2d35
+color s 282a31
+color t 26282e
+color u 23252b
+color v 212328
+color w 1e1f25
+color x 1b1d21
+color y 191a1f
+color z 17181d
+color A 16171c
+color B 15161a
+color C 131418
+color J ced7ef24
+color K ced7ef18
+color M 27292e
+color N 1a1b1f
+color O 35373e
+color E 6a7081
+color F 565b68
+color S 0e0f12
+color T 30323b
+
+
+# a ribcage seen from the front: a spine of vertebrae with four pairs of curved ribs, the outer pairs shorter
+piece pale-a 2 2
+| 14. 4F 14.
+| 14. 1N 2J 1F 14.
+| 9. 5F 1N 2J 1F 5F 9.
+| 7. 2F 5J 4N 5J 2F 7.
+| 6. 1F 2J 5N 4F 5N 2J 1F 6.
+| 5. 1F 2J 1N 5. 1N 2J 1F 5. 1N 2J 1F 5.
+| 5. 1F 1J 1N 6. 1N 2J 1F 6. 1N 1J 1F 5.
+| 5. 1F 1N 7. 4N 7. 1N 1F 5.
+| 14. 4F 14.
+| 7. 7F 1N 2J 1F 7F 7.
+| 5. 2F 7J 1N 2J 1F 7J 2F 5.
+| 4. 1F 2J 7N 4N 7N 2J 1F 4.
+| 3. 1F 2J 1N 7. 4F 7. 1N 2J 1F 3.
+| 3. 1F 1J 1N 8. 1N 2J 1F 8. 1N 1J 1F 3.
+| 3. 1F 1N 9. 1N 2J 1F 9. 1N 1F 3.
+| 14. 4N 14.
+| 7. 7F 4F 7F 7.
+| 5. 2F 7J 1N 2J 1F 7J 2F 5.
+| 4. 1F 2J 7N 1N 2J 1F 7N 2J 1F 4.
+| 3. 1F 2J 1N 7. 4N 7. 1N 2J 1F 3.
+| 3. 1F 1J 1N 8. 4F 8. 1N 1J 1F 3.
+| 3. 1F 1N 9. 1N 2J 1F 9. 1N 1F 3.
+| 14. 1N 2J 1F 14.
+| 9. 5F 4N 5F 9.
+| 7. 2F 5J 4F 5J 2F 7.
+| 6. 1F 2J 5N 1N 2J 1F 5N 2J 1F 6.
+| 5. 1F 2J 1N 5. 1N 2J 1F 5. 1N 2J 1F 5.
+| 5. 1F 1J 1N 6. 4N 6. 1N 1J 1F 5.
+| 5. 1F 1N 7. 4F 7. 1N 1F 5.
+| 14. 1N 2J 1F 14.
+| 14. 1N 2J 1F 14.
+| 15. 2N 15.
+
+# a skeleton in the wall: a long spine with five parallel curved ribs, and a branching chalk vein thinning on the right
+piece pale-l 4 3
+| 64.
+| 64.
+| 64.
+| 15. 2F 7. 2F 7. 2F 7. 2F 7. 2F 11.
+| 14. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 10.
+| 4. 5F 3. 8F 1. 8F 1. 8F 1. 8F 1. 8F 1. 5F 2.
+| 4. 1N 3J 1F 3K 1N 6J 1F 1K 1N 6J 1F 1K 1N 6J 1F 1K 1N 6J 1F 1K 1N 6J 1F 1K 1N 3J 1F 2.
+| 4. 1N 3J 1F 3K 1N 6J 1F 1K 1N 6J 1F 1K 1N 6J 1F 1K 1N 6J 1F 1K 1N 6J 1F 1K 1N 3J 1F 2.
+| 4. 5N 3. 8J 1. 8J 1. 8J 1. 8J 1. 8J 1. 5N 2.
+| 12. 8N 1. 8N 1. 8N 1. 8N 1. 8N 8.
+| 14. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 10.
+| 13. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 11.
+| 12. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 10. 2J
+| 12. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 10. 2J
+| 11. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 10. 2J 1.
+| 11. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 10. 2J 1.
+| 10. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 10. 2J 2.
+| 10. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 9. 2J 3.
+| 9. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 10. 2J 3.
+| 9. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 9. 2J 4.
+| 9. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 9. 3J 3.
+| 8. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 10. 2J 1. 1J 2.
+| 8. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 11. 2J 1. 1J 1.
+| 8. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 10. 2J 2. 1J 1.
+| 8. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 9. 2J 4. 1K
+| 8. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 9. 2J 5.
+| 8. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 8. 2J 6.
+| 8. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 1J 1F 9. 2J 6.
+| 9. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 1F 8. 2J 7.
+| 9. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 9. 3J 7.
+| 9. 1N 1J 1F 6. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 9. 2J 1. 1J 6.
+| 10. 1N 1F 7. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 7. 2J 2. 1J 6.
+| 10. 9. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 7. 2J 3. 1J 5.
+| 11. 9. 1N 2J 1F 5. 1N 2J 1F 5. 1N 2J 1F 5. 5. 2J 5. 1J 4.
+| 12. 9. 1N 2J 1F 5. 1N 2J 1F 5. 1N 1J 1F 6. 4. 2J 5. 1J 4.
+| 13. 9. 1N 2J 1F 5. 1N 2J 1F 5. 1N 1F 7. 2. 2J 7. 1J 3.
+| 14. 9. 1N 2J 1F 5. 1N 2J 1F 5. 9. 2J 8. 1K 3.
+| 15. 9. 1N 2J 1F 5. 1N 2J 1F 5. 8. 2J 9. 1K 2.
+| 16. 9. 1N 1J 1F 6. 1N 1J 1F 6. 6. 2J 11. 1K 1.
+| 17. 9. 1N 1F 7. 1N 1F 7. 4. 3J 13.
+| 48. 1J 1. 1J 13.
+| 22. 2J 23. 1J 3. 1J 12.
+| 19. 3J 24. 1J 4. 1J 12.
+| 16. 3J 5. 2J 20. 1J 5. 1J 11.
+| 12. 4J 10. 2K 17. 1J 7. 1K 10.
+| 10. 2K 32. 1K 8. 1K 10.
+| 8. 2K 33. 1K 10. 1K 9.
+| 64.

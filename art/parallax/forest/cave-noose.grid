@@ -1,0 +1,241 @@
+# The wall of forest-noose-den (#997, its card's Background row): the shared rock of cave.grid retyped in its own palette (hue 232, the value of each step scaled by 0.8) and its own motif pieces below.
+# `base` brings the shared pieces; each `color` retypes one colour of the base with the same alpha; every pixel of a piece is typed. Light from up and right (D117).
+# How these walls were made, and what a script did in some of them (rows padded or realigned, hex values computed): D312 in docs/DECISIONS.md.
+base forest/cave
+color a 272046
+color b 261f45
+color c 261f44
+color d 251f42
+color e 241e41
+color f 231e40
+color g 221d3e
+color h 221c3d
+color i 211b3b
+color j 201a3a
+color k 1f1938
+color l 1e1937
+color m 1d1835
+color n 1c1834
+color o 1b1733
+color p 1a1630
+color q 19152e
+color r 17132b
+color s 161328
+color t 151226
+color u 131023
+color v 120f21
+color w 100e1e
+color x 0f0d1b
+color y 0d0b19
+color z 0c0a17
+color A 0b0917
+color B 0a0816
+color C 090714
+color J 8477c424
+color K 8477c418
+color M 191626
+color N 0f0d19
+color O 221e33
+color E 3c3469
+color F 332c55
+color S 07060f
+color T 1a1630
+
+
+# a twisted root cord out of the roof, straight down to a knot and a closed noose loop
+piece noose-hang 2 7
+| 9. 1N 6M 6O 1F 9.
+| 10. 1N 5M 5O 1F 10.
+| 11. 1N 4M 4O 1F 11.
+| 11. 1N 4M 4O 1F 11.
+| 12. 1N 3M 3O 1F 12.
+| 12. 1N 3M 3O 1F 12.
+| 13. 2N 2M 1O 1F 13.
+| 13. 1N 1M 1N 1M 1O 1F 13.
+| 13. 1N 2M 1N 1O 1F 13.
+| 13. 1N 2M 1O 1N 1F 13.
+| 13. 2N 2M 1O 1F 13.
+| 13. 1N 1M 1N 1M 1O 1F 13.
+| 13. 1N 2M 1N 1O 1F 13.
+| 13. 1N 2M 1O 1N 1F 13.
+| 13. 2N 2M 1O 1F 13.
+| 13. 1N 1M 1N 1M 1O 1F 13.
+| 13. 1N 2M 1N 1O 1F 13.
+| 13. 1N 2M 1O 1N 1F 13.
+| 13. 2N 2M 1O 1F 13.
+| 13. 1N 1M 1N 1M 1O 1F 13.
+| 13. 1N 2M 1N 1O 1F 13.
+| 13. 1N 2M 1O 1N 1F 13.
+| 13. 2N 2M 1O 1F 13.
+| 13. 1N 1M 1N 1M 1O 1F 13.
+| 13. 1N 2M 1N 1O 1F 13.
+| 13. 1N 2M 1O 1N 1F 13.
+| 14. 2N 2M 1O 1F 12.
+| 14. 1N 1M 1N 1M 1O 1F 12.
+| 14. 1N 2M 1N 1O 1F 12.
+| 14. 1N 2M 1O 1N 1F 12.
+| 14. 2N 2M 1O 1F 12.
+| 14. 1N 1M 1N 1M 1O 1F 12.
+| 14. 1N 2M 1N 1O 1F 12.
+| 14. 1N 2M 1O 1N 1F 12.
+| 13. 2N 2M 1O 1F 13.
+| 13. 1N 1M 1N 1M 1O 1F 13.
+| 13. 1N 2M 1N 1O 1F 13.
+| 13. 1N 2M 1O 1N 1F 13.
+| 13. 2N 2M 1O 1F 13.
+| 13. 1N 1M 1N 1M 1O 1F 13.
+| 13. 1N 2M 1N 1O 1F 13.
+| 13. 1N 2M 1O 1N 1F 13.
+| 13. 2N 2M 1O 1F 13.
+| 13. 1N 1M 1N 1M 1O 1F 13.
+| 13. 1N 2M 1N 1O 1F 13.
+| 13. 1N 2M 1O 1N 1F 13.
+| 12. 2N 2M 1O 1F 14.
+| 12. 1N 1M 1N 1M 1O 1F 14.
+| 12. 1N 2M 1N 1O 1F 14.
+| 12. 1N 2M 1O 1N 1F 14.
+| 12. 2N 2M 1O 1F 14.
+| 12. 1N 1M 1N 1M 1O 1F 14.
+| 12. 1N 2M 1N 1O 1F 14.
+| 12. 1N 2M 1O 1N 1F 14.
+| 13. 2N 2M 1O 1F 13.
+| 13. 1N 1M 1N 1M 1O 1F 13.
+| 13. 1N 2M 1N 1O 1F 13.
+| 13. 1N 2M 1O 1N 1F 13.
+| 13. 2N 2M 1O 1F 13.
+| 13. 1N 1M 1N 1M 1O 1F 13.
+| 13. 1N 2M 1N 1O 1F 13.
+| 13. 1N 2M 1O 1N 1F 13.
+| 12. 1N 3M 3O 1F 12.
+| 11. 1N 4M 4O 1F 11.
+| 11. 10N 11.
+| 11. 1N 3M 5O 1F 11.
+| 11. 1N 4M 4O 1F 11.
+| 11. 10N 11.
+| 11. 1N 3M 5O 1F 11.
+| 11. 1N 4M 4O 1F 11.
+| 11. 10N 11.
+| 11. 1N 3M 5O 1F 11.
+| 11. 1N 4M 4O 1F 11.
+| 11. 10N 11.
+| 11. 1N 3M 5O 1F 11.
+| 11. 1N 4M 4O 1F 11.
+| 10. 1N 4M 5O 1F 11.
+| 9. 1N 4M 7O 1F 10.
+| 8. 1N 3M 1O 6. 1N 2M 1O 1F 8.
+| 7. 1N 3M 1O 8. 1N 2M 1O 1F 7.
+| 6. 1N 2M 1O 11. 1N 1M 1O 1F 7.
+| 6. 1N 2M 1O 12. 1N 1M 1O 1F 6.
+| 5. 1N 2M 1O 13. 1N 1M 1O 1F 6.
+| 5. 1N 2M 1O 14. 1N 1M 1O 1F 5.
+| 5. 1N 2M 1O 14. 1N 1M 1O 1F 5.
+| 5. 1N 2M 1O 14. 1N 1M 1O 1F 5.
+| 5. 1N 2M 1O 14. 1N 1M 1O 1F 5.
+| 5. 1N 2M 1O 14. 1N 1M 1O 1F 5.
+| 5. 1N 2M 1O 14. 1N 1M 1O 1F 5.
+| 5. 1N 2M 1O 14. 1N 1M 1O 1F 5.
+| 5. 1N 2M 1O 14. 1N 1M 1O 1F 5.
+| 5. 1N 2M 1O 14. 1N 1M 1O 1F 5.
+| 6. 1N 2M 1O 12. 1N 1M 1O 1F 6.
+| 6. 1N 2M 1O 12. 1N 1M 1O 1F 6.
+| 7. 1N 2M 1O 10. 1N 1M 1O 1F 7.
+| 8. 1N 2M 1O 8. 1N 1M 1O 1F 8.
+| 8. 1N 3M 1O 6. 1N 2M 1O 1F 8.
+| 9. 1N 3M 2O 2. 1N 2M 1O 1F 10.
+| 10. 1N 4M 5O 1F 11.
+| 11. 1N 4M 3O 1F 12.
+| 13. 1N 2M 1O 1F 14.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+
+# a shorter cord with a smaller loop
+piece noose-hang-b 2 5
+| 10. 1N 5M 5O 1F 10.
+| 11. 1N 4M 4O 1F 11.
+| 12. 1N 3M 3O 1F 12.
+| 12. 1N 3M 3O 1F 12.
+| 13. 2N 1M 1O 1F 14.
+| 13. 1N 1M 1N 1O 1F 14.
+| 13. 1N 2M 1N 1F 14.
+| 13. 1N 2M 1O 1F 14.
+| 13. 2N 1M 1O 1F 14.
+| 13. 1N 1M 1N 1O 1F 14.
+| 13. 1N 2M 1N 1F 14.
+| 13. 1N 2M 1O 1F 14.
+| 14. 2N 1M 1O 1F 13.
+| 14. 1N 1M 1N 1O 1F 13.
+| 14. 1N 2M 1N 1F 13.
+| 14. 1N 2M 1O 1F 13.
+| 14. 2N 1M 1O 1F 13.
+| 14. 1N 1M 1N 1O 1F 13.
+| 14. 1N 2M 1N 1F 13.
+| 14. 1N 2M 1O 1F 13.
+| 14. 2N 1M 1O 1F 13.
+| 14. 1N 1M 1N 1O 1F 13.
+| 14. 1N 2M 1N 1F 13.
+| 14. 1N 2M 1O 1F 13.
+| 13. 2N 1M 1O 1F 14.
+| 13. 1N 1M 1N 1O 1F 14.
+| 13. 1N 2M 1N 1F 14.
+| 13. 1N 2M 1O 1F 14.
+| 13. 2N 1M 1O 1F 14.
+| 13. 1N 1M 1N 1O 1F 14.
+| 13. 1N 2M 1N 1F 14.
+| 13. 1N 2M 1O 1F 14.
+| 13. 2N 1M 1O 1F 14.
+| 13. 1N 1M 1N 1O 1F 14.
+| 12. 1N 3M 2O 1F 13.
+| 12. 8N 12.
+| 12. 1N 2M 4O 1F 12.
+| 12. 1N 3M 3O 1F 12.
+| 12. 8N 12.
+| 12. 1N 2M 4O 1F 12.
+| 12. 1N 3M 3O 1F 12.
+| 12. 8N 12.
+| 12. 1N 2M 4O 1F 12.
+| 12. 1N 3M 3O 1F 12.
+| 11. 1N 3M 5O 1F 11.
+| 10. 1N 3M 1O 3. 1N 2M 1O 1F 9.
+| 9. 1N 2M 1O 7. 1N 1M 1O 1F 8.
+| 8. 1N 2M 1O 9. 1N 1M 1O 1F 7.
+| 8. 1N 1M 1O 10. 1N 1M 1O 1F 7.
+| 7. 1N 2M 1O 11. 1N 1M 1F 7.
+| 7. 1N 2M 1O 11. 1N 1M 1O 1F 6.
+| 7. 1N 2M 1O 11. 1N 1M 1O 1F 6.
+| 7. 1N 2M 1O 11. 1N 1M 1O 1F 6.
+| 7. 1N 2M 1O 11. 1N 1M 1O 1F 6.
+| 7. 1N 2M 1O 11. 1N 1M 1O 1F 6.
+| 7. 1N 2M 1O 11. 1N 1M 1O 1F 6.
+| 8. 1N 2M 1O 9. 1N 1M 1O 1F 7.
+| 8. 1N 2M 1O 9. 1N 1M 1O 1F 7.
+| 9. 1N 2M 1O 7. 1N 1M 1O 1F 8.
+| 10. 1N 3M 1O 3. 1N 2M 1O 1F 9.
+| 11. 1N 3M 5O 1F 11.
+| 13. 1N 2M 2O 1F 13.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.

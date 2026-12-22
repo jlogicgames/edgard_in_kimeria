@@ -291,7 +291,9 @@ pause menu are not the book, and neither is the loading between levels (fog and 
 ## Side rooms are caves (D209)
 
 Every side room is a cave: `cave` on its `SideRoom` (no other room), a solid `cave-ceiling` block 48 px thick with the walls butting
-into it, a bare-stone floor, hand-typed rock (`art/parallax/forest/cave.grid`, placed by `tools/cave_rooms.py`). It has no sky or
+into it, a bare-stone floor, hand-typed rock (`art/parallax/forest/cave.grid`, placed by `tools/cave_rooms.py`). Every cave but
+`forest-1-guard-cave` has a back wall of its own, tint and motif (`cave-<id>.grid`, `den-<id>.grid` over it, D312); `tools/test_cave_rooms.py`
+fails a new cave without one. It has no sky or
 forest layer, no foreground (D108, D153), no tree or crown (D162), no wind glints (D163), and its floor decor keeps 8 px, not 16,
 from what is read, nothing from walls, the start or spawn spots (D177). D71, D76 and D167 hold. Card: `docs/ART_DIRECTION.md`,
 "Cave side rooms".

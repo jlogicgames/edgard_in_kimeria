@@ -1,0 +1,294 @@
+# The wall of forest-weir-den (#997, its card's Background row): the shared rock of cave.grid retyped in its own palette (hue 188, the value of each step scaled by 0.95) and its own motif pieces below.
+# `base` brings the shared pieces; each `color` retypes one colour of the base with the same alpha; every pixel of a piece is typed. Light from up and right (D117).
+# How these walls were made, and what a script did in some of them (rows padded or realigned, hex values computed): D312 in docs/DECISIONS.md.
+base forest/cave
+color a 243e46
+color b 233d45
+color c 233d44
+color d 233b42
+color e 223a42
+color f 223941
+color g 21383f
+color h 20373e
+color i 1f353c
+color j 1e343b
+color k 1d3239
+color l 1c3137
+color m 1b2f35
+color n 1b2e34
+color o 1a2d33
+color p 192b30
+color q 18292f
+color r 16272c
+color s 152429
+color t 142226
+color u 121f23
+color v 111e21
+color w 0f1b1e
+color x 0e181c
+color y 0c171a
+color z 0c1518
+color A 0b1417
+color B 0a1316
+color C 091114
+color J 80b5c624
+color K 80b5c618
+color M 182326
+color N 0e171a
+color O 202f33
+color E 395f6a
+color F 314d56
+color S 070d0f
+color T 192b30
+
+
+# the water of the seep (#997): a strong wash and two opaque streak colours
+color Q 80b5c655
+color W 538494
+color Z 79a8b6
+
+# water running down the wall from a wet mouth at the roof: a ribbon with broken streaks that splits and rejoins, a wet dark margin, fat drops below
+piece weir-run 2 9
+| 5. 2H 1I 1Q 3J 1W 5J 1W 4J 1Q 1I 2H 5.
+| 5. 2H 1I 1Q 3J 1W 5J 1W 4J 1Q 1I 2H 5.
+| 6. 2H 1I 1Q 3J 1W 4J 1W 3J 1Q 1I 2H 6.
+| 6. 2H 1I 1Q 3J 1W 4J 1W 3J 1Q 1I 2H 6.
+| 7. 2H 1I 1Q 2J 1W 4J 1W 3J 1Q 1I 2H 6.
+| 7. 2H 1I 1Q 2J 1W 4J 1W 2J 1Q 1I 2H 7.
+| 8. 2H 1I 1Q 2J 1W 3J 1W 3J 1Q 1I 2H 6.
+| 8. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 7.
+| 8. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 7.
+| 9. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 6.
+| 9. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 6.
+| 9. 2H 1I 1Q 2J 1Z 3J 1W 2J 1Q 1I 2H 6.
+| 10. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 5.
+| 10. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 5.
+| 10. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 5.
+| 10. 2H 1I 1Q 6J 2Q 1J 1Q 1I 2H 5.
+| 11. 2H 1I 1Q 6J 2Q 1J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 5J 1J 1Q 1Z 1J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 2J 1W 4J 1J 1Q 1Q 1I 2H 4.
+| 10. 2H 1I 1Q 2J 1W 4J 2Q 1J 1Q 1I 2H 4.
+| 10. 2H 1I 1Q 2J 1W 4J 2Q 1J 1Q 1I 2H 4.
+| 9. 2H 1I 1Q 2J 1W 4J 2Q 1J 1Q 1I 2H 5.
+| 9. 2H 1I 1Q 2J 1W 3J 1J 2Q 1J 1Q 1I 2H 5.
+| 8. 2H 1I 1Q 2J 1W 3J 2Q 2J 1Q 1I 2H 6.
+| 8. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 7.
+| 7. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 8.
+| 7. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 8.
+| 6. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 9.
+| 6. 2H 1I 1Q 2J 1Z 3J 1W 2J 1Q 1I 2H 9.
+| 5. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 10.
+| 5. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 10.
+| 5. 2H 1I 1Q 2J 1W 4J 1W 1J 1Q 1I 2H 10.
+| 4. 2H 1I 1Q 2J 1W 4J 1W 1J 1Q 1I 2H 11.
+| 4. 2H 1I 1Q 2J 1W 4J 1W 1J 1Q 1I 2H 11.
+| 4. 2H 1I 1Q 2J 1W 5J 2Q 1Q 1I 2H 10.
+| 4. 2H 1I 1Q 2J 1W 5J 2Q 1Q 1I 2H 10.
+| 3. 2H 1I 1Q 2J 1W 5J 1J 1W 1J 1Q 1I 2H 10.
+| 3. 2H 1I 1Q 2J 1W 5J 1J 1W 1J 1Q 1I 2H 10.
+| 3. 2H 1I 1Q 5J 1J 1Q 2J 1W 1J 1Q 1I 2H 10.
+| 3. 2H 1I 1Q 5J 1J 1Q 2J 1Z 1J 1Q 1I 2H 10.
+| 3. 2H 1I 1Q 5J 1J 1Q 2J 1W 1J 1Q 1I 2H 10.
+| 3. 2H 1I 1Q 5J 1J 1Q 2J 1W 1J 1Q 1I 2H 10.
+| 3. 2H 1I 1Q 2J 1W 5J 1J 1W 1J 1Q 1I 2H 10.
+| 4. 2H 1I 1Q 2J 1W 5J 2Q 1J 1Q 1I 2H 9.
+| 4. 2H 1I 1Q 2J 1W 4J 2Q 1J 1Q 1I 2H 10.
+| 4. 2H 1I 1Q 2J 1W 4J 2Q 1J 1Q 1I 2H 10.
+| 5. 2H 1I 1Q 2J 1W 4J 1W 1J 1Q 1I 2H 10.
+| 5. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 10.
+| 6. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 9.
+| 6. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 9.
+| 7. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 8.
+| 7. 2H 1I 1Q 2J 1Z 3J 1W 2J 1Q 1I 2H 8.
+| 8. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 7.
+| 8. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 7.
+| 8. 2H 1I 1Q 6J 2Q 1J 1Q 1I 2H 7.
+| 9. 2H 1I 1Q 6J 2Q 1J 1Q 1I 2H 6.
+| 9. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 6.
+| 9. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 6.
+| 9. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 6.
+| 10. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 5.
+| 10. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 5.
+| 10. 2H 1I 1Q 2J 1W 4J 2Q 1J 1Q 1I 2H 4.
+| 10. 2H 1I 1Q 2J 1W 4J 2Q 1J 1Q 1I 2H 4.
+| 10. 2H 1I 1Q 2J 1W 4J 2Q 1J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 2J 1W 4J 2Q 1J 1Q 1I 2H 3.
+| 11. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 2J 1Z 3J 1W 2J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 2J 1W 4J 1W 1J 1Q 1I 2H 4.
+| 11. 2H 1I 1Q 2J 1W 4J 1W 1J 1Q 1I 2H 4.
+| 10. 2H 1I 1Q 2J 1W 4J 1W 1J 1Q 1I 2H 5.
+| 10. 2H 1I 1Q 2J 1W 4J 1W 1J 1Q 1I 2H 5.
+| 10. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 5.
+| 9. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 6.
+| 9. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 6.
+| 9. 2H 1I 1Q 5J 1J 1Q 1W 1J 1Q 1I 2H 6.
+| 8. 2H 1I 1Q 6J 2Q 1J 1Q 1I 2H 7.
+| 8. 2H 1I 1Q 6J 2Q 1J 1Q 1I 2H 7.
+| 8. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 7.
+| 7. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 8.
+| 7. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 8.
+| 7. 2H 1I 1Q 2J 1W 3J 1W 2J 1Q 1I 2H 8.
+| 7. 2H 1I 1Q 2J 1Z 3J 1W 2J 1Q 1I 2H 8.
+| 6. 2H 1I 1Q 2J 1W 4J 1W 2J 1Q 1I 2H 8.
+| 6. 2H 1I 1Q 2J 1W 4J 1W 2J 1Q 1I 2H 8.
+| 6. 2H 1I 1Q 2J 1W 4J 1W 2J 1Q 1I 2H 8.
+| 6. 2H 1I 1Q 2J 1W 4J 1W 2J 1Q 1I 2H 8.
+| 7. 2H 1I 1Q 2J 1W 3J 2Q 1J 1Q 1I 2H 8.
+| 7. 2H 1I 1Q 2J 1W 3J 2Q 1J 1Q 1I 2H 8.
+| 7. 2H 1I 1Q 5J 1Q 1W 1J 1Q 1I 2H 9.
+| 8. 2H 1I 1Q 5J 1Q 1W 1J 1Q 1I 2H 8.
+| 8. 2H 1I 1Q 5J 1Q 1W 1J 1Q 1I 2H 8.
+| 8. 2H 1I 1Q 5J 1Q 1W 1J 1Q 1I 2H 8.
+| 9. 2H 1I 1Q 2J 1W 3J 1J 1Q 1I 2H 8.
+| 9. 2H 1I 1Q 2J 1W 3J 1J 1Q 1I 2H 8.
+| 9. 2H 1I 1Q 2J 1W 3J 1J 1Q 1I 2H 8.
+| 10. 2H 1I 1Q 2J 1W 2J 1J 1Q 1I 2H 8.
+| 10. 2H 1I 1Q 2J 1Z 2J 1J 1Q 1I 2H 8.
+| 10. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 9.
+| 10. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 9.
+| 11. 2H 1I 1Q 1J 1W 2J 1Q 1I 2H 9.
+| 11. 2H 1I 1Q 1J 1W 2J 1Q 1I 2H 9.
+| 11. 2H 1I 1Q 1J 1W 2J 1Q 1I 2H 9.
+| 12. 1H 1I 1Q 1J 1W 2J 1Q 1I 1H 10.
+| 12. 1H 1I 1Q 1J 1W 2J 1Q 1I 1H 10.
+| 12. 1H 1I 1Q 1W 2J 1Q 1I 1H 11.
+| 12. 1H 1I 1Q 1W 1J 2Q 1I 1H 11.
+| 13. 1H 1Q 2W 1Q 1I 1H 12.
+| 14. 1Q 1W 1Q 1J 14.
+| 14. 1J 2Q 1J 14.
+| 15. 2Q 15.
+| 15. 1J 16.
+| 32.
+| 32.
+| 13. 1J 18.
+| 13. 1Q 18.
+| 12. 1J 1Q 18.
+| 12. 1Q 1W 1J 17.
+| 11. 1J 2Q 1W 1Q 16.
+| 11. 1Q 2J 1Z 1Q 16.
+| 11. 1Q 3J 1Q 16.
+| 12. 1Q 2J 1Q 16.
+| 13. 2Q 17.
+| 32.
+| 32.
+| 32.
+| 17. 1J 14.
+| 17. 1Q 14.
+| 16. 1J 1Q 14.
+| 16. 1Q 1Z 1J 13.
+| 15. 1J 1Q 1J 1W 1J 12.
+| 16. 1Q 1J 1Q 13.
+| 17. 1J 14.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+
+# a thinner seep: one narrow wandering streak with two drops below it
+piece weir-run-b 2 6
+| 6. 3H 2I 2Q 5J 1W 3J 2Q 2I 3H 3.
+| 7. 3H 2I 1Q 2W 3J 1W 2J 1Q 2I 3H 5.
+| 8. 2H 2I 1Q 1W 3J 1Z 1W 1J 1Q 2I 2H 7.
+| 9. 2H 1I 1Q 1J 1W 3J 1W 1J 1Q 1I 2H 8.
+| 10. 2H 1I 1Q 1J 1W 2J 1W 1Q 1I 2H 9.
+| 11. 2H 1I 1Q 1J 1W 2J 1Q 1I 2H 9.
+| 11. 2H 1I 1Q 1J 1W 2J 1Q 1I 2H 9.
+| 11. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 8.
+| 11. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 8.
+| 12. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 7.
+| 12. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 7.
+| 12. 2H 1I 1Q 5J 1Q 1I 2H 7.
+| 12. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 7.
+| 13. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 6.
+| 13. 2H 1I 1Q 3J 1Z 1J 1Q 1I 2H 6.
+| 13. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 6.
+| 13. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 6.
+| 12. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 7.
+| 12. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 7.
+| 11. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 8.
+| 11. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 8.
+| 10. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 9.
+| 10. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 9.
+| 10. 2H 1I 1Q 5J 1Q 1I 2H 9.
+| 10. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 9.
+| 11. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 8.
+| 11. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 8.
+| 11. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 8.
+| 11. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 8.
+| 11. 2H 1I 1Q 1J 1Z 3J 1Q 1I 2H 8.
+| 11. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 8.
+| 12. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 7.
+| 12. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 7.
+| 12. 2H 1I 1Q 5J 1Q 1I 2H 7.
+| 12. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 7.
+| 12. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 7.
+| 11. 2H 1I 1Q 3J 1W 1J 1Q 1I 2H 8.
+| 11. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 8.
+| 11. 2H 1I 1Q 1J 1W 3J 1Q 1I 2H 8.
+| 12. 1H 1I 1Q 1J 1W 2J 1Q 1I 1H 10.
+| 12. 1H 1I 1Q 1J 1W 2J 1Q 1I 1H 10.
+| 13. 1H 1I 1Q 1W 2J 1Q 1I 1H 10.
+| 13. 1H 1I 1Q 1W 1J 2Q 1I 1H 10.
+| 14. 1H 1Q 2W 1Q 1I 1H 11.
+| 15. 1Q 1W 1Q 1J 13.
+| 15. 1J 2Q 1J 13.
+| 16. 2Q 14.
+| 16. 1J 15.
+| 32.
+| 32.
+| 16. 1J 15.
+| 16. 1Q 15.
+| 15. 1J 1Q 15.
+| 15. 1Q 1W 1J 14.
+| 14. 1J 2Q 1W 1Q 13.
+| 14. 1Q 2J 1Z 1Q 13.
+| 14. 1Q 3J 1Q 13.
+| 15. 1Q 2J 1Q 13.
+| 16. 2Q 14.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 16. 1J 15.
+| 16. 1Q 15.
+| 15. 1J 1Q 15.
+| 15. 1Q 1Z 1J 14.
+| 14. 1J 1Q 1J 1W 1J 13.
+| 15. 1Q 1J 1Q 14.
+| 16. 1J 15.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.
+| 32.

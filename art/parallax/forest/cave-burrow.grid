@@ -1,0 +1,130 @@
+# The wall of forest-burrow-cave (#997, its card's Background row): the shared rock of cave.grid retyped in its own palette (hue 215, the value of each step scaled by 1.0) and its own motif pieces below.
+# `base` brings the shared pieces; each `color` retypes one colour of the base with the same alpha; every pixel of a piece is typed. Light from up and right (D117).
+# How these walls were made, and what a script did in some of them (rows padded or realigned, hex values computed): D312 in docs/DECISIONS.md.
+base forest/cave
+color a 38404a
+color b 373f49
+color c 373e48
+color d 353c46
+color e 343b45
+color f 343a44
+color g 323942
+color h 313841
+color i 30363f
+color j 2f353e
+color k 2d333c
+color l 2c323a
+color m 2a3038
+color n 2a2f37
+color o 292e36
+color p 272c33
+color q 252a31
+color r 23272e
+color s 21252b
+color t 1f2328
+color u 1c2025
+color v 1b1e23
+color w 181b20
+color x 16191d
+color y 14171b
+color z 131519
+color A 121418
+color B 111317
+color C 0f1215
+color J abbbd024
+color K abbbd018
+color M 212428
+color N 15181b
+color O 2c3036
+color E 566170
+color F 474f5a
+color S 0c0d10
+color T 272c33
+
+
+# three broad strata steps rising to the right, each tread lit, each riser shaded
+piece burrow-a 2 2
+................................
+................................
+................................
+................................
+................................
+................................
+......................FFFFFFFFFF
+......................NHHHHHHHHH
+......................NHHHHHHHHH
+......................NHHHHHHHHH
+......................NIIIIIIIII
+......................NIIIIIIIII
+......................NIIIIIIIII
+......................NHHHHHHHHH
+...........FFFFFFFFFFFNHHHHHHHHH
+...........NHHHHHHHHHHNHHHHHHHHH
+...........NIIIIIIIIIINIIIIIIIII
+...........NIIIIIIIIIINIIIIIIIII
+...........NIIIIIIIIIINIIIIIIIII
+...........NHHHHHHHHHHNHHHHHHHHH
+...........NHHHHHHHHHHNHHHHHHHHH
+...........NHHHHHHHHHHNHHHHHHHHH
+FFFFFFFFFFFNIIIIIIIIIINIIIIIIIII
+NIIIIIIIIIINIIIIIIIIIINIIIIIIIII
+NIIIIIIIIIINIIIIIIIIIINIIIIIIIII
+NHHHHHHHHHHNHHHHHHHHHHNHHHHHHHHH
+NHHHHHHHHHHNHHHHHHHHHHNHHHHHHHHH
+NHHHHHHHHHHNHHHHHHHHHHNHHHHHHHHH
+NIIIIIIIIIINIIIIIIIIIINIIIIIIIII
+NIIIIIIIIIINIIIIIIIIIINIIIIIIIII
+NIIIIIIIIIINIIIIIIIIIINIIIIIIIII
+................................
+
+# four wider steps rising to the right, bands of two close values
+piece burrow-l 4 3
+................................................................
+................................................................
+................................................................
+................................................................
+................................................................
+................................................................
+................................................FFFFFFFFFFFFFFFF
+................................................NHHHHHHHHHHHHHHH
+................................................NHHHHHHHHHHHHHHH
+................................................NHHHHHHHHHHHHHHH
+................................................NHHHHHHHHHHHHHHH
+................................................NIIIIIIIIIIIIIII
+................................................NIIIIIIIIIIIIIII
+................................................NIIIIIIIIIIIIIII
+................................FFFFFFFFFFFFFFFFNIIIIIIIIIIIIIII
+................................NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+................................NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+................................NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+................................NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+................................NIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+................................NIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+................................NIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+................FFFFFFFFFFFFFFFFNIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+................NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+................NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+................NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+................NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+................NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+................NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+................NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+FFFFFFFFFFFFFFFFNIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+NHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHHNHHHHHHHHHHHHHHH
+NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+NIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIIINIIIIIIIIIIIIIII
+................................................................
+

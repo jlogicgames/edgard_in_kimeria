@@ -482,7 +482,7 @@ def build_room(text, floor=False, folder=TILES / 'forest'):
         drawn.update(zip(CAVE_LAYERS, cave_rooms.layers(text, lambda height: pm.Layer(info, len(rows[0]), height), variant)))
     for name, grid in drawn.items():
         text = with_layer(text, name, grid)
-    return lay_floor(text, rows, 'forest/den' if look is cave_rooms.BURROW else 'forest/floor', first, folder) if floor else text
+    return lay_floor(text, rows, look.tileset if cave_rooms.family(look) is cave_rooms.BURROW else 'forest/floor', first, folder) if floor else text
 
 
 def with_layer(text, name, grid):
