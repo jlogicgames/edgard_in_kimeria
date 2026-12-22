@@ -740,7 +740,8 @@ What the numbers are:
 - The share ranks rooms well and is not exact to the point; a scripted hero measures timing, not finding out what to do. `forest-canopy` is measured from the 34 of 60 starts that its
   undisturbed route passes. `forest-fork-den` and `forest-copse-den` have no share here; in the forecast the fork den's stuck tries count as deaths.
 - 7.8 of the forecast's minutes (tutorial, boss, room changes, texts) are assumed, not measured; the forecast was 50.8 minutes before the roots, thorns, fungi and swarms of #1105 and 72.9 on `main` 54872cfb with them. Against the author's run of 2026-12-13 the forecast is about 17 % too high, so compare
-  two builds with it rather than trust one sum.
+  two builds with it rather than trust one sum. The author's 1:15:26 of 2026-12-19 is not such a run: by touch, with several caves skipped
+  ([PLAYTEST_10.md](PLAYTEST_10.md)).
 - Both tests fail when the maps hold a cave that `RoomDifficulty` has no route for, and they name a room whose process died.
 
 ## Particles and the allocation guard

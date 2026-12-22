@@ -645,6 +645,10 @@ including before entering its chamber. The separate F4 developer level-skip rema
 deliberate debug tool.
 Tests: `BossCombatTest` (the scene from the left, the right and mid-air), `KimeriaGameDeathTimingTest`, `AllocationBudgetTest`. The times above are those of the build, scripted; nobody has watched the scene in the running game: the author will not play it and accepts it as built (2026-12-18, D308), which is acceptance, not a played run.
 
+**Update (2026-12-22):** the author saw the scene on 2026-12-19 (web build on an iPhone): the wave is to be three to four times stronger
+and longer, with a stop before the piece ([#1167](https://github.com/jlogicgames/edgard_in_kimeria/issues/1167), [PLAYTEST_10.md](PLAYTEST_10.md) F5). Not built; the beats above are the build.
+The sound was not mentioned.
+
 ## Issue #160 validation (2026-10-24)
 
 All **207 core tests** passed. Focused combat, directional-input, boss-feedback and artifact

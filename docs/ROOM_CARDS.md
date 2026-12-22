@@ -9,6 +9,11 @@ pocket, not in a room of its own. How to write a card and when:
 [ROOMS.md, "Every room gives something new (D72)"](ROOMS.md#every-room-gives-something-new-d72) and its section
 "Density and first meetings (D105)". The skill `kimeria-room-design` (`.agents/skills/`) walks through it.
 
+**Played by a person (2026-12-22).** On 2026-12-19 the author played the Forest from start to victory by touch
+([PLAYTEST_10.md](PLAYTEST_10.md)). So "not played" on the card of a room on the required route says how it stood when the
+card was written. No time or death was recorded by room, so the card's figures remain scripted, and which ordinary caves
+were entered is not recorded.
+
 `RoomCardsTest` (`:core:test`) reads this file, every card in `docs/rooms/` and the maps. It fails when a shipped room has no
 card, a card names no room, a card stands in two places or outside `docs/rooms/` (a file that is not `<room>.md` with `# <room>` as its first line, a card heading in this file, a second card in a file), a room is missing from the index below, a required field is empty, an element id is unknown, a Tiled type in a map is missing from the registry, the
 room where an element is first met does not list it under **Introduces**, a card introduces something already met,
