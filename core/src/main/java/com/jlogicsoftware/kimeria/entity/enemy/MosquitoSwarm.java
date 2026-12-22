@@ -224,7 +224,13 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
         float amount = away == blow ? scatterAmount() : 0;
         blow = away;
         scatterClock = amount * SCATTER_OUT;
-        if (game.playSounds()) game.playSound(SCATTER_SOUND);
+        sound(SCATTER_SOUND);
+    }
+
+    /** One name sounds once in a frame, however many swarms are struck or killed in it (#1103); out of a room it plays as it is. */
+    private void sound(String name) {
+        if (fx != null) fx.sounds.play(game, name);
+        else if (game.playSounds()) game.playSound(name);
     }
 
     @Override public boolean stopsSword() { return false; }
@@ -243,7 +249,7 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
         pendingRemoval = true;
         burnt = fire;
         deadClock = 0;
-        if (game.playSounds()) game.playSound(DIE_SOUND);
+        sound(DIE_SOUND);
     }
 
     /** How far mosquito {@code i} falls: its own drop, cut at the surface under it. */

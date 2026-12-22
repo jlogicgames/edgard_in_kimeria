@@ -302,6 +302,47 @@ class MosquitoSwarmTest {
         assertEquals(List.of("mosquito_scatter", "mosquito_scatter"), harness.sounds);
     }
 
+    /** Another swarm of the room, standing where the first one does. */
+    private MosquitoSwarm secondSwarm(Level level) {
+        MosquitoSwarm other = new MosquitoSwarm(harness.assets(), harness.game(), SPAWN_X, SPAWN_Y, false, 0, 0);
+        other.setPlayer(level.player);
+        other.setRoom(level.ground, level.fx);
+        level.objects.add(other);
+        return other;
+    }
+
+    /** #1103: two copies of one whine that start together are louder than one (the roots of #1099): two swarms scattered by one swing are heard once, and by the next swing again. */
+    @Test void twoSwarmsScatteredByOneSwingAreHeardOnceAndByTheNextSwingAgain() {
+        Level level = level("mosquito-still");
+        MosquitoSwarm other = secondSwarm(level);
+        MosquitoSwarm first = swingAt(level, true);
+        frame(level);   // the blown-out cloud begins to stretch the frame after the blow
+        assertTrue(first.scatterAmount() > 0 && other.scatterAmount() > 0, "both were struck by the one swing");
+        assertEquals(List.of("mosquito_scatter"), harness.sounds, "two swarms, one whine");
+        assertEquals(List.of("mosquito_scatter 1.0"), harness.loudness, "at the volume of one");
+        settle(level, 60);
+        tap(level, Input.Keys.K);
+        settle(level, WINDUP_FRAMES);
+        assertEquals(List.of("mosquito_scatter", "mosquito_scatter"), harness.sounds, "the next swing sounds again");
+    }
+
+    /** #1103: two swarms killed in one frame die with one sound; one killed in the next frame sounds again. */
+    @Test void twoSwarmsKilledInOneFrameAreHeardOnceAndOneKilledInTheNextFrameAgain() {
+        Level level = level("mosquito-still");
+        MosquitoSwarm a = swarm(level), b = secondSwarm(level), c = secondSwarm(level);
+        frame(level);
+        harness.sounds.clear();
+        harness.loudness.clear();
+        a.collidedWithActor(true);
+        b.hitByFire();
+        assertTrue(a.isDefeated() && b.isDefeated());
+        assertEquals(List.of("mosquito_die"), harness.sounds, "two swarms, one whine");
+        assertEquals(List.of("mosquito_die 1.0"), harness.loudness, "at the volume of one");
+        frame(level);
+        c.collidedWithActor(true);
+        assertEquals(List.of("mosquito_die", "mosquito_die"), harness.sounds, "the next frame sounds again");
+    }
+
     @Test void theBladeGoesOnThroughItToWhatIsBehind() {
         Level level = level("mosquito-still");
         // A bat just behind the swarm, listed after it, inside the same swing's box.
