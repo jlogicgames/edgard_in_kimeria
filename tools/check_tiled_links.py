@@ -946,12 +946,11 @@ def magpie_constant(name):
 
 
 def magpie_problems(o, collisions, room, standing, cave=False):
-    """Mirror of Magpie.perchProblem and Magpie.problem; `standing` is a list of (name, (x, y, w, h)); `cave` says the room is a cave (perch=rock is allowed only there)."""
-    perch = prop(o, 'perch')
-    if perch and perch != 'rock':
-        return ['has a perch property that is neither empty nor rock']
-    if perch == 'rock' and not cave:
-        return ['perches on rock only in a cave (no tree grows there; a forest magpie needs its bough on a trunk)']
+    """Mirror of Magpie.perchProblem and Magpie.problem; `standing` is a list of (name, (x, y, w, h)); `cave` says the room is a cave (no magpie lives there, D311)."""
+    if cave:
+        return ['does not live in a cave (D311); a cave has the dripping stalactite']
+    if prop(o, 'perch'):
+        return ['has a perch property (it sits on a bough on a trunk only)']
     x, y, w, h = box(o)
     if not (w > 0 and h > 0):
         return ['needs positive bounds']
@@ -986,6 +985,43 @@ def magpie_problems(o, collisions, room, standing, cave=False):
         if name != 'exit' and abs(px + pw / 2 - centre) <= reach and py + ph >= feet - magpie_constant('SIGHT_ABOVE'):
             return [f'sees the {name} (within {int(reach)} px)']
     return []
+
+
+# The dripping stalactite (#1166, D313): mirrors DripStalactite.problem and the lip clearance of RoomChecks.dripStalactite.
+DRIP_JAVA = OBJECTS_JAVA / 'DripStalactite.java'
+AIMED_JAVA = OBJECTS_JAVA / 'AimedThrow.java'
+DRIP_LIP_CLEARANCE = 24.0
+
+
+def drip_problems(o, collisions, room, standing, stones=()):
+    n = lambda name: java_constant(DRIP_JAVA, name)
+    x, y, w, h = box(o)
+    width, height = n('WIDTH'), n('HEIGHT')
+    if (w, h) != (width, height):
+        return [f'must be {int(width)}x{int(height)}']
+    inset, reach = n('GROOVE_INSET'), n('GROOVE_REACH')
+    left, top, rw, rh = room if room else (x - reach, y, 2 * reach + width, height)
+    start, end = max(left + inset, x + width / 2 - reach), min(left + rw - inset, x + width / 2 + reach)
+    if x < start or x + width > end or y + height > top + rh:
+        return ['leaves its room']
+    solids = [box(c) for c in collisions if kind(c) not in ('Platform', 'QuickSand')]
+    covered, grown = start, True
+    while grown and covered < end:
+        grown = False
+        for sx, sy, sw, sh in solids:
+            if abs(sy + sh - y) < .5 and sx <= covered < sx + sw:
+                covered, grown = sx + sw, True
+    if covered < end:
+        return [f'needs a flat solid ceiling over its whole groove, x {int(start)} to {int(end)}']
+    strip = [start, y, end - start, java_constant(AIMED_JAVA, 'DRAW')]
+    if any(overlaps(s, strip) or overlaps(s, [x, y, width, height]) for s in solids):
+        return ['has a solid in its growth or its groove']
+    sight = n('SIGHT_RANGE') + n('SPAWN_CLEARANCE')
+    for name, (px, py, pw, ph) in standing:
+        if name != 'exit' and abs(px + pw / 2 - (x + width / 2)) <= sight:
+            return [f'sees the {name} (within {int(sight)} px)']
+    return [f'stands within {int(DRIP_LIP_CLEARANCE)} px of the stone lip {describe(s)}' for s in stones
+            if abs(box(s)[0] + box(s)[2] / 2 - (x + width / 2)) < DRIP_LIP_CLEARANCE]
 
 
 # The watchers: the forest's owl (#955, D250, mirrors Owl.problem) and the caves' crystal (#1165, D311, mirrors Crystal.problem), which
@@ -1369,6 +1405,10 @@ def check_map(path):
     for o in (o for o in spawn if kind(o) == 'Magpie'):
         errors.extend(f"Magpie {describe(o)} {e}"
                       for e in magpie_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o), in_cave(root, o)))
+    for o in (o for o in spawn if kind(o) == 'DripStalactite'):
+        errors.extend(f"DripStalactite {describe(o)} {e}" for e in
+                      drip_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o),
+                                    [t for t in spawn if kind(t) == 'FallingStone' and thorn_room(root, t) == thorn_room(root, o)]))
     for name, problems in (('Owl', owl_problems), ('Crystal', crystal_problems)):
         for o in (o for o in spawn if kind(o) == name):
             errors.extend(f"{name} {describe(o)} {e}"
@@ -1770,7 +1810,7 @@ MONSTER_REACH = {
 MUSHROOMS = ('HoneyFungus', 'FalseHoneyFungus', 'Puffball')  # what the flowers must not crowd: the mushrooms a player reads
 FLOWERS_LETHAL = THORNS + EXPLOSIVES + (
     'FalseHoneyFungus', 'Puffball', 'Bomb', 'FallingBranch', 'FallingStone', 'ThornVine', 'HangingHive', 'EmberFissure', 'LanceRoot',
-    'LegHold', 'Bramble', 'Deadfall', 'RollingTrunk', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss')
+    'LegHold', 'Bramble', 'Deadfall', 'RollingTrunk', 'DripStalactite', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss')
 PATROL_TILE = 16.0  # Enemy.TILE_SIZE: offNeg and offPos are in tiles
 THORN_DEFAULT_ZONE = 80.0  # ThornTrap.DEFAULT_ZONE
 
@@ -1796,6 +1836,9 @@ def lethal_area(o):
         area = _union(area, (x, y - off_neg, w, h + off_neg + off_pos))
     elif off_neg or off_pos:
         area = _union(area, (x - off_neg, y, w + off_neg + off_pos, h))
+    if kind(o) == 'DripStalactite':  # its drop can fall anywhere it sees a runner, down to the floor
+        reach = java_constant(DRIP_JAVA, 'GROOVE_REACH')
+        area = (x + w / 2 - reach, y, 2 * reach, HANGING_DEPTH)
     if kind(o) == 'MosquitoSwarm':  # the cloud stretches SCATTER_REACH px on either side after a sword swing (MosquitoSwarm.problem's sweep)
         area = _union(area, (area[0] - SWARM_REACH, area[1], area[2] + 2 * SWARM_REACH, area[3]))
     if kind(o) == 'FalseHoneyFungus':
@@ -2267,8 +2310,6 @@ def branch_root(o):
         return (x + 31, y + 6, 'right') if mirror else (x, y + 6, 'left')
     if t == 'Deadfall':  # deadfall-bough.grid: the collar at column 111 (0 for swing=right), rows 1-10
         return (x, y + 6, 'left') if prop(o, 'swing') == 'right' else (x + 111, y + 6, 'right')
-    if t == 'Magpie' and prop(o, 'perch') == 'rock':  # D209: a cave has no tree; the shelf grows from a far column of the rock (tools/cave_rooms.py), no Decor trunk
-        return None
     if t == 'Magpie':  # magpie-bough.grid (48x10, joint row 3): the bough starts 16 px before the bird's 32 px frame (left) or ends 16 px after it, its feet line is the frame's bottom, the top row one above
         return (x - 16, y + 26, 'left') if prop(o, 'trunk') == 'left' else (x + 47, y + 26, 'right')
     if t == 'Owl':  # owl-bough.grid (48x10, joint row 3): the bough starts 16 px before the bird's 32 px frame (left) or ends 16 px after it, its top row is the frame's bottom (y + 32) less the 1 px rise
@@ -2426,7 +2467,7 @@ SIDE_ROOM_WIDTHS = {'forest-2': 960.0, 'forest-3': 1280.0, 'forest-4': 1280.0}  
 SIDE_ROOM_HEIGHT = 368.0   # #981: one screen high; the upper limit, a shorter cave passes
 SIDE_ROOM_HEIGHTS = {'forest-2': 544.0, 'forest-3': 736.0, 'forest-4': 736.0}   # #981: one and a half screens, then two (the 16 px grid); every other map: one screen
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
-    'Deadfall', 'RollingTrunk', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
+    'Deadfall', 'RollingTrunk', 'DripStalactite', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
     'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss'))
 
 

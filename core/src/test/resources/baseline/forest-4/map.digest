@@ -276,12 +276,12 @@ level forest-4 forest-boss size=40x23 sha256=1c1be98d6f74cf48cab9f040254620373da
   foreground-near-forest-boss roomx=96.0 n=5 sha256=a597562190840123f696b8e52c3304d46b8084fd43dec0d873c84eb41421e1d3
   room forest-boss Room x=96.0 y=0.0 w=448.0 h=368.0 objects=20:21f437f6f033e0fe4dc767c926b129ce6d55cd49048172916583871acadd13bf tilecells=1344:f64eca06d8d20cd07f32bdb72209d65d79dc5340c56fa71e051b42bf7c16a114 layers: play=ff0fadf8158c floor-decor=a521b607f7da play-above=28e527ba9f05 play-below=c32aca9ef387
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=576:9993616fea4dd854e8cf8cb27403ed0f91982e840eebc0a9ac1d828bdee6cc31 layers: play=946c19a76144 floor-decor=946c19a76144 play-above=4143077f3005 play-below=039af56f78e3
-level forest-4 forest-noose-den size=80x23 sha256=1081afc9a330ffd7739e23e53ba21d15eef97e988838e0c1eb5ab3a074255a94
+level forest-4 forest-noose-den size=80x23 sha256=d7cff1b2e17b4ca90023e44c7f87bc8f51251272ae146f2e009d73a390322ed3
   properties n=1 sha256=1c420eecf623cea60886bace905202543594b002f03a54c4ec1786ccd42bd94d
   objectgroup Collisions n=6 sha256=68111c654c11f2fd72c652abb1bc2ac08a04f2562dc9019b364e4a27a943c113
   objectgroup Hints n=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   objectgroup Rooms n=4 sha256=c63ba088b91f97bdf93ea24c59cd65c34583a8f1cc882aeac68c9506f3d9effe
-  objectgroup SpawnPoints n=47 sha256=27f180bce25e376e4a5afed212e09fa9eed1c35a5f55f1c479341d4fbec0dcd8
+  objectgroup SpawnPoints n=47 sha256=b58eb13458d3945837e75270874c29258f858d807cd0e44fe41ea7e781ed5cb7
   tilelayer play size=80x23 tile=16x16 filled=472 sha256=09b9eaae41fb25adf84be4cde961da46289cb76875c2d49d52df46eb3c02d6d0
   tilelayer cave size=80x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=1920 sha256=8e4aa5f04450f1457fe5169ffeb919be22679828d2821c180267ac2b3dae6d64
   tilelayer cave-grain size=80x24 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=1920 sha256=8c3437285e575de94e7baab367e81288ac9711d92c84ac5236211e8f62dcce87
@@ -291,7 +291,7 @@ level forest-4 forest-noose-den size=80x23 sha256=1081afc9a330ffd7739e23e53ba21d
   tilelayer floor-decor size=80x23 offset=0.0,0.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=15 sha256=a449a5d8b89c651fdc0a8cf4414661dd9809b0f7e92c768b28ed47a39139b184
   tilelayer play-above size=80x1 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=80 sha256=66b767fa6fe22cc725632859558a567acfdb03a6fc5a0980fb0a82cd959cc25a
   tilelayer play-below size=80x1 offset=0.0,368.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=80 sha256=999ffb9dc8aaf89394bcd858cd855122c180896b12d58c3d8e1330f5cd86a750
-  room forest-noose-den SideRoom x=0.0 y=0.0 w=1280.0 h=368.0 objects=57:88049027665f4c69174713faea1d65086fc739a91351dd7b49040d82e26e4228 tilecells=13440:a1c0f443602b71323ae50522548b405b16e5f366ec38d6796416e7363fb66c60 layers: play=0d3f11094df3 cave=6a75d2b15d0c cave-grain=c71c7a404aa3 cave-far=f5cc53160670 cave-face=eaf7fe1a60fd cave-rock=d958f0325531 floor-decor=c556866a3420 play-above=cd0d309485f0 play-below=cd0d309485f0
+  room forest-noose-den SideRoom x=0.0 y=0.0 w=1280.0 h=368.0 objects=57:4883b4d8b51edbfea9e483483b626390812dc928da98d58ef7c98e076c686cb3 tilecells=13440:a1c0f443602b71323ae50522548b405b16e5f366ec38d6796416e7363fb66c60 layers: play=0d3f11094df3 cave=6a75d2b15d0c cave-grain=c71c7a404aa3 cave-far=f5cc53160670 cave-face=eaf7fe1a60fd cave-rock=d958f0325531 floor-decor=c556866a3420 play-above=cd0d309485f0 play-below=cd0d309485f0
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:87b132e0fbff958ae13828282eb3dd68e1ebce17532542ead407259179769661 layers: play=e3b0c44298fc cave=e3b0c44298fc cave-grain=e3b0c44298fc cave-far=e3b0c44298fc cave-face=e3b0c44298fc cave-rock=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
 level forest-4 forest-roots-cave size=80x23 sha256=5cdd9d54ff8727f11075e1dac858c7ed544f56ca1880997dfd7d114b7323875e
   properties n=1 sha256=1c420eecf623cea60886bace905202543594b002f03a54c4ec1786ccd42bd94d

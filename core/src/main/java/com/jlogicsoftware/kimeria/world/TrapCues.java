@@ -6,6 +6,7 @@ import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
 import com.jlogicsoftware.kimeria.entity.objects.Crystal;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
+import com.jlogicsoftware.kimeria.entity.objects.DripStalactite;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.HangingVine;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
@@ -19,7 +20,7 @@ import java.util.List;
  * from the hero is {@link #heard} only on the screen; one his own step sets off right there always sounds ({@link #play}). Traps that do the same in one frame, a comb of
  * lance roots, are heard as one through {@link FrameSounds}: copies of one sound that start together do not tell more, they only add up and are much louder than all else (#1099).
  */
-public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Listener, BrambleChase.Listener, Crystal.Listener {
+public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Listener, BrambleChase.Listener, Crystal.Listener, DripStalactite.Listener {
     private static final String STONE_IMPACT_SOUND = "stone_impact", BRANCH_IMPACT_SOUND = "branch_impact";
     private static final String DEADFALL_CREAK_SOUND = "deadfall_creak", DEADFALL_KNOCK_SOUND = "deadfall_knock";
     /** The rolling trunk's rumble while it rolls and its crack at the break (#951, D221); its creak is the deadfall's and its stake's snap the platform's. */
@@ -52,6 +53,8 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
     /** The crystal's sounds (#1165, D311): its light rising (and the assist's), the chime as it first sees him, its shot, the splinter or the crystal breaking. */
     private static final String CRYSTAL_HUM_SOUND = "crystal_hum", CRYSTAL_HUM_LONG_SOUND = "crystal_hum_long", CRYSTAL_CHIME_SOUND = "crystal_chime",
         CRYSTAL_SHOT_SOUND = "crystal_shot", CRYSTAL_BURST_SOUND = "crystal_burst";
+    /** The dripping stalactite's sounds (#1166, D313): the bead swelling (and the assist's), the trickle along the groove, the hissing splash. */
+    private static final String DRIP_SWELL_SOUND = "drip_swell", DRIP_SWELL_LONG_SOUND = "drip_swell_long", DRIP_RUN_SOUND = "drip_run", DRIP_SPLASH_SOUND = "drip_splash";
 
     private final GameContext game;
     private final RoomFx fx;
@@ -132,4 +135,16 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
     @Override public void warned(boolean assisted) { play(assisted ? CHASE_RUSTLE_LONG_SOUND : CHASE_RUSTLE_SOUND); }
     @Override public void crept(float volume) { if (game.playSounds()) game.playSound(CHASE_CREEP_SOUND, volume); }
     @Override public void lashed() { play(CHASE_LASH_SOUND); }
+
+    @Override public void swelling(boolean assisted) { play(assisted ? DRIP_SWELL_LONG_SOUND : DRIP_SWELL_SOUND); }
+    @Override public void running() { play(DRIP_RUN_SOUND); }
+    @Override public void splashed(float x, float y) {
+        fx.drip.splash(x, y);
+        play(DRIP_SPLASH_SOUND);
+    }
+    @Override public void cut(float x, float y, boolean fire) {
+        if (fire) fx.drip.steam(x, y);
+        else fx.drip.cut(x, y);
+        play(DRIP_SPLASH_SOUND);
+    }
 }

@@ -2,7 +2,6 @@ package com.jlogicsoftware.kimeria.entity.enemy;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
@@ -10,11 +9,10 @@ import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.Watch;
-import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+import com.jlogicsoftware.kimeria.entity.objects.AimedThrow;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.MagpieBough;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.physics.ProjectileStep;
 
 import java.util.List;
 import java.util.Map;
@@ -50,7 +48,7 @@ import java.util.Map;
  * torch; a stone flies through it (D119). Its effects are {@link com.jlogicsoftware.kimeria.effects.MagpieFx}; its sprites are one
  * strip ({@link SpriteSheets#MONSTER_MAGPIE}). World Y grows downward: the floor line is the body's bottom edge, a smaller Y is higher.
  */
-public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
+public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Thrower, AimedThrow.Shot {
     /** {@code PLAY}: tosses its cone; {@code AIM}: aware, ready (it plays with the cone while the hero stands still); {@code DEAD}: the body. */
     public enum State { PLAY, NOTICE, AIM, WINDUP, THROW, RELOAD, DEAD, BURN }
 
@@ -93,33 +91,17 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
      * in about 0.1 s; its x goes from the beak to the spot by {@link #X_ARRIVE_SECONDS} (a smooth step), so it falls straight over
      * the spot's column for the rest. It lands {@link #FLIGHT_SECONDS} after the throw.
      */
-    public static final float FLIGHT_SECONDS = .6f, TOSS_SECONDS = .2f, TOSS_RISE = 22, X_ARRIVE_SECONDS = .45f;
+    public static final float FLIGHT_SECONDS = AimedThrow.FLIGHT_SECONDS, TOSS_SECONDS = .2f, TOSS_RISE = 22, X_ARRIVE_SECONDS = .45f;
     /** The lethal core, inside the drawn cone (D10); the drawn cone is a 10x10 cell centred on it. */
-    public static final float CONE_CORE = 8, CONE_DRAW = 10, CONE_WOBBLE_SECONDS = .1f;
+    public static final float CONE_CORE = AimedThrow.CORE, CONE_DRAW = AimedThrow.DRAW, CONE_WOBBLE_SECONDS = .1f;
     /** A weapon breaks what it visibly touches: the drawn cone, 10x10. */
-    public static final float CONE_BREAK = 10;
+    public static final float CONE_BREAK = AimedThrow.BREAK;
     /** The cone sheds a spark every this many px it flies. */
     private static final float SPARK_SPACING = 10;
-    /** The burst at the landing: lethal for this long, this wide either side of the spot and this high over its surface. */
-    public static final float BURST_SECONDS = .12f, BURST_HALF_WIDTH = 9, BURST_HEIGHT = 14;
-    /**
-     * The spot's lead: px added to the hero's predicted centre, along his travel (negative: short of it). Tuned (MagpieTest,
-     * {@code anEvenRunnerIsHitWhateverHeDoes}: 2352 runs, both ways, 30/60/144 fps, a jump at every sixtieth of a second): every run
-     * is hit with a lead from -9 to +3 and some miss at -12 and +6; -3 is the middle of that range.
-     */
-    public static final float SPOT_LEAD = -3;
-    /** The spot stays this far inside the room's sides; at a pit's lip it stands this far onto the floor; a pit's edge is searched this far. */
-    public static final float SPOT_MARGIN = 16, LIP_INSET = 6, LIP_SEARCH = 192, LIP_STEP = 2;
-    /**
-     * The surface under the spot is looked for from this far above the hero's feet: the height of a jump (the player's apex is 74
-     * px), so that a runner who jumps onto a step is thrown at where he will stand on it, not on the floor below it.
-     */
-    private static final float JUMP_REACH = 77;
-    /** The cone's flight is checked for solids in steps this long (px). */
-    private static final float SOLID_STEP = 2;
-    /** The shadow on the floor at the spot is the falling stone's own (D245): this big at its full growth, its bottom edge on the surface line. */
-    public static final float SHADOW_WIDTH = SpriteSheets.TRAP_SHADOW.width(), SHADOW_HEIGHT = SpriteSheets.TRAP_SHADOW.height();
-    private static final float SHADOW_PROBE = .5f;
+    public static final float BURST_SECONDS = AimedThrow.BURST_SECONDS, BURST_HALF_WIDTH = AimedThrow.BURST_HALF_WIDTH, BURST_HEIGHT = AimedThrow.BURST_HEIGHT;
+    public static final float SPOT_LEAD = AimedThrow.SPOT_LEAD, SPOT_MARGIN = AimedThrow.SPOT_MARGIN, LIP_INSET = AimedThrow.LIP_INSET,
+        LIP_SEARCH = AimedThrow.LIP_SEARCH, LIP_STEP = AimedThrow.LIP_STEP;
+    public static final float SHADOW_WIDTH = AimedThrow.SHADOW_WIDTH, SHADOW_HEIGHT = AimedThrow.SHADOW_HEIGHT;
 
     /** The pivot, in the 32x24 frame facing right: the middle of the bottom of the lying body. */
     private static final float PIVOT_X = BODY_X + BODY_WIDTH / 2f;
@@ -137,23 +119,14 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
 
     private static final Hitbox STANDING_HITBOX = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT), LYING_HITBOX = Hitbox.rect(LYING_X, LYING_Y, LYING_WIDTH, LYING_HEIGHT);
 
-    private final TextureRegion[] coneFrames, shadowFrames;
+    private final TextureRegion[] coneFrames;
     private final boolean trunkLeft;
-    private final float[] pathScratch = new float[SIDES];
-    private final Rectangle boxScratch = new Rectangle(), coneScratch = new Rectangle();
+    private final Rectangle boxScratch = new Rectangle();
+    /** The cone and its shadow, one per magpie (D221). */
+    private final AimedThrow cone;
     private float landClock;
     private boolean gone, landed;
-    private float playClock, lostClock, reloadLeft;
-
-    // The spot, fixed at the commit, and the shadow that grows there (D71: seen in time to stop; it is the warning).
-    private boolean shadowOn;
-    private float spotX, spotY, shadowClock, shadowTotal;
-    /** The stretch of floor the grown shadow may cover, cut where the floor under the spot ends. */
-    private float shadowFrom, shadowTo;
-
-    // The cone, one per magpie (D221): plain fields, no allocation.
-    private boolean coneActive, hitPending;
-    private float coneX, coneY, coneClock, startX, startY, sparkDue, burstLeft;
+    private float playClock, lostClock, reloadLeft, sparkDue;
     private boolean sparkTip;
 
     public Magpie(Assets assets, GameContext game, float x, float y, float w, float h, boolean trunkLeft) {
@@ -162,7 +135,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         this.trunkLeft = trunkLeft;
         hitbox = STANDING_HITBOX;
         coneFrames = SpriteSheets.MONSTER_MAGPIE.cells(assets, CONE_CELL, CONE_FRAMES, (int) CONE_DRAW);
-        shadowFrames = SpriteSheets.TRAP_SHADOW.row(assets, FallingStone.SHADOW_FRAMES);
+        cone = new AimedThrow(this, SpriteSheets.TRAP_SHADOW.row(assets, FallingStone.SHADOW_FRAMES));
         facingRight = trunkLeft;
         current = State.PLAY;
     }
@@ -172,20 +145,20 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     public float warningRemaining() { return warningLeft(current == State.WINDUP); }
     /** Seconds of reload left (0 when it is ready to throw again). */
     public float reloadLeft() { return reloadLeft; }
-    public boolean coneActive() { return coneActive; }
+    public boolean coneActive() { return cone.active(); }
     /** The cone's core centre (valid while {@link #coneActive()}). */
-    public float coneX() { return coneX; }
-    public float coneY() { return coneY; }
+    public float coneX() { return cone.x(); }
+    public float coneY() { return cone.y(); }
     /** True from the commit until the cone lands or is broken: the shadow shows on the floor. */
-    public boolean shadowOn() { return shadowOn; }
+    public boolean shadowOn() { return cone.shadowOn(); }
     /** Where the cone will land: the spot's x and the surface's y (valid while {@link #shadowOn()}). */
-    public float spotX() { return spotX; }
-    public float spotY() { return spotY; }
+    public float spotX() { return cone.spotX(); }
+    public float spotY() { return cone.spotY(); }
     /** The stretch of floor the shadow may cover, at most {@link #SHADOW_WIDTH} px about the spot (valid while {@link #shadowOn()}). */
-    public float shadowFrom() { return shadowFrom; }
-    public float shadowTo() { return shadowTo; }
+    public float shadowFrom() { return cone.shadowFrom(); }
+    public float shadowTo() { return cone.shadowTo(); }
     /** True while the landing's burst is lethal. */
-    public boolean burstActive() { return burstLeft > 0; }
+    public boolean burstActive() { return cone.burstActive(); }
 
     /** Where the cone is born: its beak, mirrored about the body's centre when it faces left. */
     public float beakX() { return facingRight ? position.x + BEAK_X : position.x + SIDES * pivotX() - BEAK_X; }
@@ -198,18 +171,19 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         position.set(spawnX, spawnY);
         velocity.setZero();
         facingRight = trunkLeft;
-        coneActive = hitPending = gone = shadowOn = landed = false;
+        cone.clear();
+        gone = landed = false;
         hitbox = STANDING_HITBOX;
-        burstLeft = reloadLeft = 0;
+        reloadLeft = 0;
         enter(State.PLAY);
     }
 
     @Override
     public void update(float dt) {
         if (!game.isGameStarted() || isRemoved()) return;
-        updateCone(dt);
+        cone.update(dt, ground, player);
         if (isRemoved()) return;
-        if (gone) { if (!coneActive && !hitPending && burstLeft <= 0) removeFromParent(); return; }
+        if (gone) { if (!cone.busy()) removeFromParent(); return; }
         updateBodyOrEnemy(dt);
     }
 
@@ -281,10 +255,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         enter(State.WINDUP);
         turnToHero();
         startWarning(TrapWarnings.DEFAULT_WARNING_SECONDS, WINDUP_SOUND, WINDUP_LONG_SOUND);
-        chooseSpot();
-        shadowOn = true;
-        shadowClock = 0;
-        shadowTotal = warningTotal + FLIGHT_SECONDS;
+        cone.aim(ground, player, beakY() - TOSS_RISE - CONE_CORE / 2f, warningTotal);
     }
 
     private void windup(float dt) {
@@ -293,11 +264,8 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
 
     /** The act (D93): the cone leaves the beak, and the reload starts. */
     private void throwCone() {
-        coneActive = true;
-        hitPending = false;
-        startX = coneX = beakX();
-        startY = coneY = beakY();
-        coneClock = sparkDue = 0;
+        cone.launch(beakX(), beakY());
+        sparkDue = 0;
         sparkTip = false;
         reloadLeft = RELOAD_SECONDS;
         enter(State.THROW);
@@ -315,92 +283,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         return Watch.clearLine(ground, boxScratch, beakX(), beakY(), hx, hy);
     }
 
-    // ---- the spot ------------------------------------------------------------------------------------------------------
-
-    /**
-     * Fixes where the cone lands: where the hero will be {@code DEFAULT_WARNING_SECONDS + FLIGHT_SECONDS} from now at his speed (the
-     * base warning, whatever the assist), a little short of it ({@link #SPOT_LEAD}), inside the room. {@code spotY} is the first
-     * standing surface below a jump's height over his feet there ({@link #JUMP_REACH}) that the cone can fall onto: never inside a
-     * solid or under a roof. A hero carried by a horizontal escalator is thrown at on its platform, where it will be then (his speed
-     * already holds the platform's); anywhere else that has no surface, the nearest column that has one.
-     */
-    private void chooseSpot() {
-        Rectangle hero = player.hitboxBoundsInto(heroScratch);
-        float feet = hero.y + hero.height, vx = player.velocity.x, dir = Math.signum(vx), centre = hero.x + hero.width / 2f;
-        Rectangle room = ground != null ? ground.bounds() : null;
-        float x = centre + vx * (TrapWarnings.DEFAULT_WARNING_SECONDS + FLIGHT_SECONDS) + dir * SPOT_LEAD;
-        if (room == null) { spotX = x; spotY = feet; shadowFrom = x - SHADOW_WIDTH / 2f; shadowTo = x + SHADOW_WIDTH / 2f; return; }
-        float low = room.x + SPOT_MARGIN, high = room.x + room.width - SPOT_MARGIN;
-        x = MathUtils.clamp(x, low, high);
-        Escalator ride = player.currentEscalator();
-        if (ride != null && !ride.isVertical) {
-            float shift = ride.riderVelocityX() * (TrapWarnings.DEFAULT_WARNING_SECONDS + FLIGHT_SECONDS);   // simply: it is not followed round its stop
-            if (x >= ride.getX() + shift && x <= ride.getX() + ride.getWidth() + shift) {
-                spotX = x;
-                spotY = ride.getY();
-                shadowFrom = Math.max(x - SHADOW_WIDTH / 2f, ride.getX() + shift);
-                shadowTo = Math.min(x + SHADOW_WIDTH / 2f, ride.getX() + ride.getWidth() + shift);
-                return;
-            }
-        }
-        float surface = surfaceAt(x, feet);
-        if (Float.isNaN(surface)) {
-            // Over a pit, inside a wall, under a roof: the nearest column that has a surface, on the hero's side first, a few px onto it.
-            float towardHero = dir == 0 ? -1 : -dir;
-            boolean found = false;
-            for (float d = LIP_STEP; d <= LIP_SEARCH && !found; d += LIP_STEP) {
-                for (int side = 0; side < SIDES && !found; side++) {
-                    float way = side == 0 ? towardHero : -towardHero, edge = x + way * d;
-                    if (edge < low || edge > high || Float.isNaN(surfaceAt(edge, feet))) continue;
-                    float inside = MathUtils.clamp(edge + way * LIP_INSET, low, high), s2 = surfaceAt(inside, feet);
-                    if (Float.isNaN(s2)) continue;
-                    x = inside;
-                    surface = s2;
-                    found = true;
-                }
-            }
-            if (!found) { x = MathUtils.clamp(centre, low, high); surface = feet; }
-        }
-        spotX = x;
-        spotY = surface;
-        fitShadow();
-    }
-
-    /** The shadow lies on the floor only: from the spot outwards as far as that floor goes, at most its full width. The spot does not move. */
-    private void fitShadow() {
-        shadowFrom = shadowTo = spotX;
-        if (!shadowFloorAt(spotX)) { shadowFrom -= SHADOW_WIDTH / 2f; shadowTo += SHADOW_WIDTH / 2f; return; }   // no floor anywhere: the whole warning is drawn
-        for (int i = 0; i < SHADOW_WIDTH / 2f && shadowFloorAt(shadowFrom - 1); i++) shadowFrom--;
-        for (int i = 0; i < SHADOW_WIDTH / 2f && shadowFloorAt(shadowTo + 1); i++) shadowTo++;
-    }
-
-    /** True when the spot's floor goes on in column {@code x}: a standing surface at its height, with nothing solid on it. */
-    private boolean shadowFloorAt(float x) {
-        return !Float.isNaN(ground.surfaceUnder(x, spotY - SHADOW_PROBE, spotY + SHADOW_PROBE))
-            && !ground.blocksObject(boxScratch.set(x - SHADOW_PROBE / 2, spotY - SHADOW_HEIGHT, SHADOW_PROBE, SHADOW_HEIGHT - 1), false);
-    }
-
-    /**
-     * The surface the cone can land on in column {@code x}: the first standing surface from {@link #JUMP_REACH} px over
-     * {@code heroFeet} down, with the column from the cone's apex to it free of solids; NaN when there is none.
-     */
-    private float surfaceAt(float x, float heroFeet) {
-        Rectangle room = ground.bounds();
-        float surface = ground.surfaceUnder(x, heroFeet - JUMP_REACH, room.y + room.height), apex = beakY() - TOSS_RISE - CONE_CORE / 2f;
-        if (Float.isNaN(surface) || surface - CONE_DRAW <= apex) return Float.NaN;
-        if (ground.blocksObject(boxScratch.set(x - CONE_CORE / 2f, apex, CONE_CORE, surface - 1 - apex), false)) return Float.NaN;
-        return surface;
-    }
-
-    // ---- the cone ------------------------------------------------------------------------------------------------------
-
-    /** The cone's place {@code t} seconds after the throw (see {@link #FLIGHT_SECONDS}), written into {@link #coneX} and {@link #coneY}. */
-    private void coneAt(float t) {
-        conePath(startX, startY, spotX, spotY, t, pathScratch);
-        coneX = pathScratch[0];
-        coneY = pathScratch[1];
-    }
-
     /** The cone's place {@code t} seconds after a throw from ({@code startX}, {@code startY}) to a spot on {@code spotSurface}: its core centre, into {@code out} (x, y). */
     public static void conePath(float startX, float startY, float spotX, float spotSurface, float t, float[] out) {
         float landY = spotSurface - CONE_DRAW / 2f, apex = startY - TOSS_RISE;
@@ -415,98 +297,32 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         }
     }
 
-    /** The cone in flight: a pending hit lands first (the hit of last frame; a blade since would have cut it), then it moves. */
-    private void updateCone(float dt) {
-        if (hitPending) {
-            hitPending = false;
-            if (coneActive || burstLeft > 0) {
-                if (heroPresent()) player.collidedWithActor(false);
-                if (coneActive) endCone();
-            }
-        }
-        if (shadowOn) shadowClock += dt;
-        if (burstLeft > 0) {
-            burstLeft = Math.max(0, burstLeft - dt);
-            if (burstLeft > 0 && heroPresent() && !player.isGotHit() && heroInBurst()) hitPending = true;
-        }
-        if (!coneActive || ground == null) return;
-        int steps = ProjectileStep.count(dt);
-        float step = ProjectileStep.frameSeconds(dt) / steps;
-        for (int i = 0; i < steps && coneActive; i++) {
-            float fromX = coneX, fromY = coneY;
-            coneClock += step;
-            boolean landing = coneClock >= FLIGHT_SECONDS;
-            if (landing) coneClock = FLIGHT_SECONDS;
-            coneAt(coneClock);
-            boolean stopped = stoppedBySolid(fromX, fromY);
-            sparkDue += (float) Math.hypot(coneX - fromX, coneY - fromY);
-            for (; sparkDue >= SPARK_SPACING; sparkDue -= SPARK_SPACING) { sparkTip = !sparkTip; fx.magpie.spark(coneX, coneY, sparkTip); }
-            float half = CONE_CORE / 2f, left = Math.min(fromX, coneX) - half, top = Math.min(fromY, coneY) - half;
-            Rectangle swept = coneScratch.set(left, top, Math.abs(coneX - fromX) + CONE_CORE, Math.abs(coneY - fromY) + CONE_CORE);
-            if (heroPresent() && !player.isGotHit() && swept.overlaps(player.hitboxBoundsInto(heroScratch))) { hitPending = true; return; }
-            if (stopped) { endCone(); return; }
-            if (landing) { land(); return; }
-        }
+    @Override
+    public void path(float fromX, float fromY, float spotX, float surface, float t, float[] out) { conePath(fromX, fromY, spotX, surface, t, out); }
+
+    @Override
+    public void flew(float fromX, float fromY, float x, float y) {
+        sparkDue += (float) Math.hypot(x - fromX, y - fromY);
+        for (; sparkDue >= SPARK_SPACING; sparkDue -= SPARK_SPACING) { sparkTip = !sparkTip; fx.magpie.spark(x, y, sparkTip); }
     }
 
-    /**
-     * The cone flew from ({@code fromX}, {@code fromY}) to its new place: along that way, in steps of {@link #SOLID_STEP}, the first
-     * solid (a wall, a slab, a lift; not a one-way platform) stops it on the last free place. True when it was stopped.
-     */
-    private boolean stoppedBySolid(float fromX, float fromY) {
-        float dx = coneX - fromX, dy = coneY - fromY, half = CONE_CORE / 2f, lastX = fromX, lastY = fromY;
-        int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / SOLID_STEP));
-        for (int i = 1; i <= steps; i++) {
-            float px = fromX + dx * i / steps, py = fromY + dy * i / steps;
-            if (ground.blocksObject(boxScratch.set(px - half, py - half, CONE_CORE, CONE_CORE), false)) {
-                coneX = lastX;
-                coneY = lastY;
-                return true;
-            }
-            lastX = px;
-            lastY = py;
-        }
-        return false;
-    }
-
-    /** The cone reaches its spot: the burst, hit or miss (D93), lethal for {@link #BURST_SECONDS}. */
-    private void land() {
-        coneActive = false;
-        shadowOn = false;
-        burstLeft = BURST_SECONDS;
-        if (fx != null) fx.magpie.burst(spotX, spotY);
-        if (game.playSounds()) game.playSound(BURST_SOUND);
-        if (heroPresent() && !player.isGotHit() && heroInBurst()) hitPending = true;
-    }
-
-    private boolean heroInBurst() {
-        return coneScratch.set(spotX - BURST_HALF_WIDTH, spotY - BURST_HEIGHT, SIDES * BURST_HALF_WIDTH, BURST_HEIGHT).overlaps(player.hitboxBoundsInto(heroScratch));
-    }
-
-    /** The cone ends where it is, on the hero (D93): its burst there, and its sound. */
-    private void endCone() {
-        coneActive = false;
-        shadowOn = false;
-        if (fx != null) fx.magpie.burst(coneX, coneY);
+    @Override
+    public void burst(float x, float y) {
+        if (fx != null) fx.magpie.burst(x, y);
         if (game.playSounds()) game.playSound(BURST_SOUND);
     }
 
-    @Override public boolean isBreakable() { return coneActive; }
-
-    @Override public Rectangle breakableInto(Rectangle out) {
-        return out.set(coneX - CONE_BREAK / 2f, coneY - CONE_BREAK / 2f, CONE_BREAK, CONE_BREAK);
-    }
-
-    /** A weapon reaches the cone: the blade or a stone cuts it, fire steams it away; the weapon flies on (D221). */
-    @Override public void breakApart(boolean fire) {
-        if (!coneActive) return;
-        coneActive = hitPending = shadowOn = false;
+    @Override
+    public void broken(float x, float y, boolean fire) {
         if (ground != null) {
-            if (fire) fx.magpie.steam(coneX, coneY);
-            else fx.magpie.cut(coneX, coneY);
+            if (fire) fx.magpie.steam(x, y);
+            else fx.magpie.cut(x, y);
         }
         if (game.playSounds()) game.playSound(BURST_SOUND);
     }
+
+    /** The cone in the air, for the weapons: the blade or a stone cuts it, fire steams it away; the weapon flies on (D221). */
+    @Override public AimedThrow thrown() { return cone; }
 
     // ---- death and the body (D101) -------------------------------------------------------------------------------------
 
@@ -527,14 +343,14 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     /** The body is gone: at once, or, while its cone still flies, once the cone has ended (the cone flies on, D221). */
     @Override
     protected void finish() {
-        if (coneActive || hitPending || burstLeft > 0) gone = true;
+        if (cone.busy()) gone = true;
         else removeFromParent();
     }
 
     /** Killed: it falls from its bough and lies with its wings open (D101). Killed winding up, it throws nothing; a cone in flight flies on. */
     @Override
     protected void setDefeated() {
-        if (current == State.WINDUP) shadowOn = false;
+        if (current == State.WINDUP) cone.dropShadow();
         super.setDefeated();
         landed = false;
         setOnGround(false);
@@ -569,7 +385,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
 
     @Override
     public void render(Batch batch) {
-        if (shadowOn) renderShadow(batch);
+        cone.renderShadow(batch);
         if (!gone) {
             if (current == State.DEAD || current == State.BURN) renderBody(batch, frames[frameIndex()]);
             else {
@@ -578,9 +394,9 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
                 if (playConeUp()) renderPlayCone(batch);
             }
         }
-        if (coneActive) {
-            TextureRegion cone = coneFrames[((int) (coneClock / CONE_WOBBLE_SECONDS)) % CONE_FRAMES];
-            batch.draw(cone, coneX - CONE_DRAW / 2f, coneY - CONE_DRAW / 2f, CONE_DRAW, CONE_DRAW);
+        if (cone.active()) {
+            TextureRegion frame = coneFrames[((int) (cone.clock() / CONE_WOBBLE_SECONDS)) % CONE_FRAMES];
+            batch.draw(frame, cone.x() - CONE_DRAW / 2f, cone.y() - CONE_DRAW / 2f, CONE_DRAW, CONE_DRAW);
         }
     }
 
@@ -590,21 +406,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         float x = beakX(), y = beakY() - PLAY_LIFT * ARC * u * (1 - u);
         TextureRegion cone = coneFrames[((int) (playClock / CONE_WOBBLE_SECONDS)) % CONE_FRAMES];
         batch.draw(cone, x - CONE_DRAW / 2f, y - CONE_DRAW / 2f, CONE_DRAW, CONE_DRAW);
-    }
-
-    /**
-     * The falling stone's dark shadow (D245) on the floor at the spot: it grows as the stone's does, over the wind-up and the flight, and is
-     * seen until the cone lands; the part of it past the floor's edge is left out.
-     */
-    private void renderShadow(Batch batch) {
-        float progress = Math.min(1f, shadowClock / shadowTotal), full = SHADOW_WIDTH * FallingStone.shadowScale(progress);
-        TextureRegion frame = shadowFrames[FallingStone.shadowFrame(progress)];
-        float left = spotX - full / 2f, from = Math.max(left, shadowFrom), width = Math.min(left + full, shadowTo) - from;
-        if (left >= shadowFrom && left + full <= shadowTo) batch.draw(frame, left, spotY - SHADOW_HEIGHT, full, SHADOW_HEIGHT);
-        else if (width > 0) {
-            float texel = (frame.getU2() - frame.getU()) / full, u = frame.getU() + (from - left) * texel;
-            batch.draw(frame.getTexture(), from, spotY - SHADOW_HEIGHT, width, SHADOW_HEIGHT, u, frame.getV2(), u + width * texel, frame.getV());
-        }
     }
 
     @Override
@@ -621,14 +422,10 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
      * hero is never seen the moment he appears. {@code floors}: every collision box a body can land on; {@code solids}: those that
      * stop a body or a line (not one-way platforms). Null when the magpie is fine, else what is wrong.
      */
-    /** The one perch other than a bough on a trunk: a shelf of rock, in a cave only (D209: no tree grows there). */
-    public static final String PERCH_ROCK = "rock";
-
-    /** Null when the magpie's {@code perch} is allowed here: empty (a bough on a trunk), or {@link #PERCH_ROCK} in a cave. */
+    /** Null when a magpie may live here: not in a cave (D311), and with no {@code perch} property (it sits on a bough only). */
     public static String perchProblem(String perch, boolean cave) {
-        if (perch.isEmpty()) return null;
-        if (!PERCH_ROCK.equals(perch)) return "has a perch property that is neither empty nor " + PERCH_ROCK;
-        return cave ? null : "perches on rock only in a cave (no tree grows there; a forest magpie needs its bough on a trunk)";
+        if (cave) return "does not live in a cave (D311); a cave has the dripping stalactite";
+        return perch.isEmpty() ? null : "has a perch property (it sits on a bough on a trunk only)";
     }
 
     public static String problem(float x, float y, float w, float h, String trunk, List<Rectangle> floors, List<Rectangle> solids,

@@ -330,7 +330,8 @@ boughs) lays its root at least 3 px over the bark of a `Decor` trunk or snag on 
 (`check_branch_roots`) fails a map where one floats. A branch that stays shows a bark collar at the joint, never a moon-rimmed cut end;
 a trunk stays decor (bark palette, not solid, drawn behind the play tiles). Placing or moving a branch means placing its tree: see
 `docs/ART_DIRECTION.md`, "A branch always grows from a trunk (D122)".
-A cave has no tree (D209): a magpie there perches on rock (`perch=rock`, a shelf over a far column), allowed in a cave only (`Magpie.perchProblem`); no owl stands in a cave, a `Crystal` watches there (D311, `Owl.problem`).
+A cave has no tree (D209), and no bird of the forest lives in one (D311): no magpie (`Magpie.perchProblem`; its question there is the
+dripping stalactite's, D313) and no owl (`Owl.problem`; a `Crystal` watches there). A magpie has no `perch` property any more.
 
 ## Trees and crowns (D162)
 

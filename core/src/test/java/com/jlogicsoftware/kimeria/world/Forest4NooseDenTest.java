@@ -21,12 +21,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code forest-noose-den} (a hell den, one coin; the draft's question: the wolf below or the magpie above) and its portal in {@code forest-noose}, through the real shipped map and real Level
+ * {@code forest-noose-den} (a hell den, one coin; the draft's question: the wolf below or the drip above) and its portal in {@code forest-noose}, through the real shipped map and real Level
  * updates, one frame at a time. The share of "imprecise" heroes is a measurement of the map, not a chance: each hero starts 0 to 59 frames late and every timed action is shifted
  * by -12 to +12 frames, from a seeded generator; four seeds of 1000 tries each; the mean must meet the aim of 8 % within D277's band (+-3 points). A missed hop is played on: only OUT counts.
  */
 class Forest4NooseDenTest {
-    private static final float NOOSE_DEN_X = RoomEdge.x("forest-4", "forest-noose-den");
+
     private static final float NOOSE_X = RoomEdge.x("forest-4", "forest-noose");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String DEN = "forest-noose-den";
@@ -261,28 +261,17 @@ class Forest4NooseDenTest {
         standClear(again, ROOM);
     }
 
-    // ---- no tree grows in a cave (D209, D162, D122): the magpies sit on stone shelves rooted in far columns ----
+    // ---- no tree and no magpie in a cave (D209, D311, D313): two dripping stalactites hang over the arches ----
 
-    @Test void theDenHoldsNoTreeAndItsMagpiesSitOnRockShelvesRootedInFarColumns() {
+    @Test void theDenHoldsNoTreeNoMagpieAndTwoDrippingStalactites() {
         LevelPlan plan = LevelPlan.load(h.assets(), "forest-4");
         RoomMap den = plan.rooms.get(plan.layout.decoyNamed("forest-noose-den").sideRoom());
-        int magpies = 0;
+        int drips = 0;
         for (var o : den.layer("SpawnPoints")) {
-            assertFalse("Decor".equals(o.type), "no tree, snag or trunk in the den: object " + o.id);
-            if (!"Magpie".equals(o.type)) continue;
-            magpies++;
-            assertEquals("rock", o.prop("perch", ""), "magpie " + o.id + " sits on a stone shelf");
-            assertEquals("left", o.prop("trunk", ""), "magpie " + o.id + ": the shelf's root side");
+            assertFalse("Decor".equals(o.type) || "Magpie".equals(o.type), "no tree and no bird in the den: object " + o.id);
+            if ("DripStalactite".equals(o.type)) drips++;
         }
-        assertEquals(2, magpies, "the den's two magpies");
-        // The shelf's root (16 px left of the bird) lies over a tile of the far layer, a column of the cave's rock, on the shelf's rows.
-        var far = den.map.sceneryLayers.stream().filter(l -> "cave-far".equals(l.name)).findFirst().orElseThrow();
-        for (float birdX : new float[] {NOOSE_DEN_X + 512, NOOSE_DEN_X + 1220}) {
-            int col = (int) ((birdX - 16) / 16);
-            int shelfTop = 119; // the bird's feet line less the bough's rise; the layer is shifted up 16 px (offsety)
-            int row = (shelfTop + 16) / 16;
-            assertTrue(far.gids[row * far.columns + col] != 0 && far.gids[(row + 1) * far.columns + col] != 0, "a far column under the shelf's root at x " + (birdX - 16));
-        }
+        assertEquals(2, drips, "the den's two stalactites");
     }
 
     /** From beside the portal (D205): standing there takes him nowhere. The way back lands him on the room's own ledge, so he is not walked on. */

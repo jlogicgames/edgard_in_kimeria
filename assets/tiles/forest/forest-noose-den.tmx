@@ -288,24 +288,14 @@
     <property name="offPos" type="float" value="16"/>
    </properties>
   </object>
-  <object id="11025" name="Magpie" type="Magpie" x="512" y="96" width="32" height="24">
-   <properties>
-    <property name="trunk" value="left"/>
-    <property name="perch" value="rock"/>
-   </properties>
-  </object>
+  <object id="11025" name="Dripping Stalactite" type="DripStalactite" x="420" y="64" width="16" height="24"/>
   <object id="11027" name="Thorn Root" type="ThornRoot" x="808" y="296" width="16" height="24">
    <properties>
     <property name="zoneLeft" type="float" value="64"/>
     <property name="zoneRight" type="float" value="64"/>
    </properties>
   </object>
-  <object id="11028" name="Magpie" type="Magpie" x="1220" y="96" width="32" height="24">
-   <properties>
-    <property name="trunk" value="left"/>
-    <property name="perch" value="rock"/>
-   </properties>
-  </object>
+  <object id="11028" name="Dripping Stalactite" type="DripStalactite" x="944" y="64" width="16" height="24"/>
   <object id="11030" name="Hedgehog" type="Hedgehog" x="1200" y="304" width="24" height="16">
    <properties>
     <property name="offNeg" type="float" value="0"/>
