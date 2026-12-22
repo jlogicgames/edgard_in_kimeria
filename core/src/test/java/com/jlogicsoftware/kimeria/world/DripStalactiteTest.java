@@ -6,6 +6,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 
 import com.jlogicsoftware.kimeria.entity.objects.DripStalactite;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.DrawLog;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
@@ -132,6 +133,44 @@ class DripStalactiteTest {
         assertFalse(level.player.isGotHit());
         assertFalse(drip.drip().busy(), "cut: no splash is left");
         assertTrue(drip.drip().y() < FLOOR - 12, "cut in the air, at " + drip.drip().y());
+    }
+
+    /** The stain's draws of one render. */
+    private static List<float[]> stains(DripStalactite drip) {
+        DrawLog log = new DrawLog();
+        drip.render(log);
+        return log.drawsOf("trap-drip-stain");
+    }
+
+    @Test void aDropStainsTheFloorItLandsOnAndOnlyWhileThatFloorStands() {
+        Level level = level();
+        DripStalactite drip = drip(level);
+        place(level, 330);
+        harness.held.add(Input.Keys.D);
+        for (int f = 0; f < 60 && !drip.drip().active(); f++) frame(level, HeadlessLevelHarness.STEP);
+        harness.held.clear();
+        assertTrue(stains(drip).isEmpty(), "nothing before it lands");
+        for (int f = 0; f < 60 && drip.drip().active(); f++) frame(level, HeadlessLevelHarness.STEP);
+        assertEquals(1, stains(drip).size());
+        level.ground.collisionBlocks.clear();
+        assertTrue(stains(drip).isEmpty(), "the floor is gone");
+    }
+
+    @Test void aDropThatEndsOnTheHeroInTheAirStainsNothing() {
+        Level level = level();
+        DripStalactite drip = drip(level);
+        place(level, 330);
+        harness.held.add(Input.Keys.D);
+        for (int f = 0; f < 60 && !drip.drip().active(); f++) frame(level, HeadlessLevelHarness.STEP);
+        harness.held.clear();
+        float spot = drip.drip().spotX();
+        for (int f = 0; f < 60 && drip.drip().active(); f++) {
+            level.player.position.set(spot - HeroBody.CENTRE, FLOOR - 60 - HeroBody.FEET);
+            level.player.velocity().setZero();
+            frame(level, HeadlessLevelHarness.STEP);
+        }
+        assertTrue(level.player.isGotHit());
+        assertTrue(stains(drip).isEmpty());
     }
 
     @Test void aWallBetweenTheTipAndARunnerHidesHim() {

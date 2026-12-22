@@ -364,6 +364,7 @@ HOT_METHODS = {
     ('entity/objects/AimedThrow.java', 'end'): 'called from AimedThrow.update when the thing ends on the hero or a solid',
     ('entity/objects/AimedThrow.java', 'breakApart'): 'called from the weapon loops through the owner when a weapon reaches the thing',
     ('entity/objects/AimedThrow.java', 'renderShadow'): 'called every frame the shadow shows',
+    ('entity/objects/AimedThrow.java', 'floorStrip'): 'called every frame the shadow or the stain shows',
     ('entity/objects/DripStalactite.java', 'release'): 'called from DripStalactite.update when the warning ends',
     ('entity/objects/DripStalactite.java', 'sees'): 'called from DripStalactite.update every frame it is ready',
     ('entity/objects/DripStalactite.java', 'path'): 'called from AimedThrow.update every substep of a flying drop',

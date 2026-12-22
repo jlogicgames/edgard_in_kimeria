@@ -691,7 +691,7 @@ It takes the magpie's place in a cave (D311): the same question ("can you stop?"
 | Taught in | `forest-noose-den`, where its two stalactites take the two magpies' place, at x 420 and 944 (the magpies sat at 512 and 1220; moved to keep the den's share and its learned way, D313) |
 | Load checks | `DripStalactite.problem` (a 16×24 object, a flat solid ceiling over the whole groove, nothing solid in the growth or the groove, no spawn or checkpoint within 256 px) and no falling stone's lip within 24 px (`RoomChecks.dripStalactite`); mirrored in `tools/check_tiled_links.py` (`drip_problems`) |
 | Tests | `DripStalactiteTest` (an even runner is hit at 30, 60 and 144 fps, jumping or not; a 0.3 s stop is missed; the assist; a broken drop; the load rules), `Forest4NooseDenTest`, `AllocationBudgetTest.drippingStalactite` |
-| Art and sound | `trap-dripstone` 16×24 (`full`, `swell`, `ripe`, `empty`), `trap-drip` 10×10, `trap-drip-groove` 16×4, `trap-drip-stain` 24×4 (fades in 1 s, harmless), grids under `art/objects/forest-traps/`; `drip_swell`, `drip_swell_long`, `drip_run`. Consequence (D93): `drip_splash` |
+| Art and sound | `trap-dripstone` 16×24 (`full`, `swell`, `ripe`, `empty`), `trap-drip` 10×10, `trap-drip-groove` 16×4, `trap-drip-stain` 24×4 (fades in 1 s, harmless, cut to the floor it lies on and gone when that floor goes), grids under `art/objects/forest-traps/`; `drip_swell`, `drip_swell_long`, `drip_run`. Consequence (D93): `drip_splash` |
 | Decision | D311, D313 |
 
 ## Proposed traps (D71, not built)

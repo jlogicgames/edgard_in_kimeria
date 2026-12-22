@@ -292,11 +292,16 @@ public final class AimedThrow {
         if (!shadowOn) return;
         float progress = Math.min(1f, shadowClock / shadowTotal), full = SHADOW_WIDTH * FallingStone.shadowScale(progress);
         TextureRegion frame = shadowFrames[FallingStone.shadowFrame(progress)];
-        float left = spotX - full / 2f, from = Math.max(left, shadowFrom), width = Math.min(left + full, shadowTo) - from;
-        if (left >= shadowFrom && left + full <= shadowTo) batch.draw(frame, left, spotY - SHADOW_HEIGHT, full, SHADOW_HEIGHT);
+        floorStrip(batch, frame, spotX - full / 2f, full, spotY - SHADOW_HEIGHT, SHADOW_HEIGHT, shadowFrom, shadowTo);
+    }
+
+    /** A flat picture from {@code left}, {@code full} wide, cut to what lies between {@code from} and {@code to}: nothing on a floor hangs past it. */
+    static void floorStrip(Batch batch, TextureRegion frame, float left, float full, float top, float height, float from, float to) {
+        float start = Math.max(left, from), width = Math.min(left + full, to) - start;
+        if (left >= from && left + full <= to) batch.draw(frame, left, top, full, height);
         else if (width > 0) {
-            float texel = (frame.getU2() - frame.getU()) / full, u = frame.getU() + (from - left) * texel;
-            batch.draw(frame.getTexture(), from, spotY - SHADOW_HEIGHT, width, SHADOW_HEIGHT, u, frame.getV2(), u + width * texel, frame.getV());
+            float texel = (frame.getU2() - frame.getU()) / full, u = frame.getU() + (start - left) * texel;
+            batch.draw(frame.getTexture(), start, top, width, height, u, frame.getV2(), u + width * texel, frame.getV());
         }
     }
 }

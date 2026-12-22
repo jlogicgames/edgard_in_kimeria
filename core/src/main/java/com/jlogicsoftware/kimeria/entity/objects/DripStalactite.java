@@ -164,11 +164,12 @@ public class DripStalactite extends Entity implements AimedThrow.Thrower, AimedT
     public void render(Batch batch) {
         for (float x = grooveFrom; x + GROOVE_TILE <= grooveTo; x += GROOVE_TILE) batch.draw(groove, x, position.y, GROOVE_TILE, GROOVE_RISE);
         batch.draw(growth[frame()], position.x, position.y, WIDTH, HEIGHT);
-        if (stainLeft > 0) {
+        // gone with its floor: a rotten log that drops, a lift that leaves
+        if (stainLeft > 0 && !Float.isNaN(ground.surfaceUnder(stainX, stainY - CEILING_SLACK, stainY + CEILING_SLACK))) {
             Color was = batch.getColor();
             float r = was.r, g = was.g, b = was.b, a = was.a, w = stain.getRegionWidth(), h = stain.getRegionHeight();
             batch.setColor(r, g, b, a * stainLeft / STAIN_SECONDS);
-            batch.draw(stain, stainX - w / 2f, stainY - h, w, h);
+            AimedThrow.floorStrip(batch, stain, stainX - w / 2f, w, stainY - h, h, shot.shadowFrom(), shot.shadowTo());
             batch.setColor(r, g, b, a);
         }
         shot.renderShadow(batch);
