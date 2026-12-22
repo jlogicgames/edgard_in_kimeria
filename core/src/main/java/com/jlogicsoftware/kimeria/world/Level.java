@@ -212,7 +212,7 @@ public class Level implements WorldObject {
     /** Objects whose column or cloud must stay clear of falling leaves (#473): the traps. Package-private: {@code LeafRoomsTest} checks it covers every trap of the catalogue (docs/TRAPS.md). */
     static final java.util.Set<String> LEAF_AVOIDED = java.util.Set.of("FallingBranch", "FallingStone", "Deadfall",
         "HangingHive", "ThornVine", "Bramble", "EmberFissure", "LanceRoot", "LegHold", "ThornRoot", "ThornTuft", "ExplosiveStump", "ExplosiveRoot",
-        "FalseHoneyFungus", "HoneyFungus", "FallingPlatform", "Puffball", "Bomb", "RollingTrunk", "Snare", "BrambleChase", "Crystal");
+        "FalseHoneyFungus", "HoneyFungus", "FallingPlatform", "Puffball", "Bomb", "RollingTrunk", "Snare", "BrambleChase", "Crystal", "DripStalactite");
     private static final float LEAF_AVOID_MARGIN_PX = 24;
     private void startLeaves() {
         RoomLayout.Room room = room().room;

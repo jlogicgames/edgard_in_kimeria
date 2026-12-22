@@ -628,7 +628,7 @@ class RoomReplayTest {
         var map = lastLevel.map();
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), traps = new java.util.ArrayList<>(), threats = new java.util.ArrayList<>();
         Set<String> trapTypes = Set.of("LegHold", "ThornRoot", "ThornTuft", "LanceRoot", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus", "Puffball", "Snare");
-        Set<String> threatTypes = Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie");
+        Set<String> threatTypes = Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie", "DripStalactite");
         for (var o : map.layer("Collisions")) if (!"Wall".equals(o.type)) solids.add(new Rectangle(o.x, o.y, o.width, o.height));
         for (var o : map.layer("SpawnPoints")) {
             if (trapTypes.contains(o.type)) traps.add(new Rectangle(o.x, o.y, o.width, o.height));

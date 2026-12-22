@@ -588,7 +588,7 @@ class ClassificationTest(unittest.TestCase):
         self.assertIn(('Magpie', MAGPIE_X, MAGPIE_Y, n('FRAME_WIDTH'), n('FRAME_HEIGHT')), found, 'the bird at its perch, whatever the Tiled size')
         self.assertIn(('MagpieBough', MAGPIE_X - bough('ROOT_TO_BIRD'), MAGPIE_Y + n('FRAME_HEIGHT') - bough('RISE'), bough('WIDTH'), bough('HEIGHT')),
                       found, 'the bough grows from the trunk side, its top row a RISE over the bird feet')
-        cone = n('CONE_DRAW')
+        cone = gate.java_number(gate.AIMED_JAVA, 'DRAW')
         cones = [(x, y) for key, x, y, _, _ in found if key == 'Magpie:cone']
         self.assertTrue(all(y in (MAGPIE_FLOOR - cone, MAGPIE_SLAB_Y - cone) for _, y in cones), 'each cone lands on the first floor under its column')
         self.assertIn(MAGPIE_SLAB_Y - cone, [y for _, y in cones], 'the high slab in its sight is a floor too')

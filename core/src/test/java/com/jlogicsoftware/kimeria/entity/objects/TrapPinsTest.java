@@ -212,7 +212,7 @@ class TrapPinsTest {
         DrawLog log = new DrawLog();
         for (boolean left : new boolean[]{true, false}) {
             List<com.jlogicsoftware.kimeria.entity.Entity> boughs = List.of(new OwlBough(harness.assets(), 100, 200, 24, left),
-                new MagpieBough(harness.assets(), 100, 200, 24, left), new MagpieBough(harness.assets(), 100, 200, 24, left, true));
+                new MagpieBough(harness.assets(), 100, 200, 24, left));
             for (var b : boughs) {
                 log.reset();
                 b.update(STEP);

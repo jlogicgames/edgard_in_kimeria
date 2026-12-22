@@ -115,6 +115,8 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 
 **Built, 2026-12-13** (its card has what changed): 8.3 % of imprecise tries get out (7.9, 7.9, 9.3 and 8.0 % on four seeds of 1000; `Forest4NooseDenTest` holds the mean within 3 points of the aim 8 %, D277), by a scripted hero. The logs stand 40 px higher at a pitch of about 139 px (the draft's 64 let 60 to 70 % through), a pit lies under each arch, one thorn root, the wolf ranges 346-602, the magpies perch on stone shelves rooted in far columns of the rock (no tree grows in a cave, `perch=rock`). The coin lies on the middle log of the second arch; the portal stands on three stacked ledges over the entrance of `forest-noose` ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)).
 
+**Since 2026-12-22 ([#1166](https://github.com/jlogicgames/edgard_in_kimeria/issues/1166), [D313](DECISIONS.md#d313-the-dripping-stalactite-a-running-drop-in-the-magpies-place-1166-2026-12-22)):** the magpies and their shelves are gone; two dripping stalactites hang at x 420 and 944, and 9.25 % get out.
+
 ### `forest-logs-den` (`forest-4`): the hollows; which one is safe? ![draft](references/soft-caves/draft-logs-den.png)
 
 - **Holds:** a coin, in a hollow where a hedgehog lives.

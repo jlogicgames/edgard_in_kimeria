@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.TimeUtils;
 import com.jlogicsoftware.kimeria.effects.BeetleFx;
 import com.jlogicsoftware.kimeria.effects.BossFx;
+import com.jlogicsoftware.kimeria.effects.DripFx;
 import com.jlogicsoftware.kimeria.effects.EnvironmentFx;
 import com.jlogicsoftware.kimeria.effects.FireballFx;
 import com.jlogicsoftware.kimeria.effects.HedgehogFx;
@@ -50,8 +51,9 @@ public final class RoomFx {
     public final OwlFx owl = new OwlFx(seeds.nextLong());
     /** Every monster body's crumble and burn (D101). */
     public final RemainsFx remains = new RemainsFx(seeds.nextLong());
+    public final DripFx drip = new DripFx(seeds.nextLong());
     /** Those over the blood, the first drawn lowest. */
-    private final TwoPoolFx[] drawn = {fireball, boss, beetle, spider, snail, hedgehog, magpie, wolf, owl, remains};
+    private final TwoPoolFx[] drawn = {fireball, boss, beetle, spider, snail, hedgehog, magpie, wolf, owl, remains, drip};
     private final Supplier<Rectangle> view;
 
     /** @param view the camera's visible world rect now, null before there is one */

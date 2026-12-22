@@ -113,6 +113,7 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 | `Snare` | touch | VISIBLE | none needed | none: the bent tree is the warning, and the catch itself harms nobody (D251) | `forest-noose` (`forest-4`, built, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)): the first loop lies on safe floor, nothing lethal within 96 px of the hanging hero, no hint text | D251 |
 | `BrambleChase` | position | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-flight` (`forest-4`, built under #958): the wall is seen heaving from the entrance and nothing happens short of the start line | D252 |
 | `Crystal` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-scar-den` (`forest-4`, a cave): the first crystal is seen lit and dark from the entrance, out of its 256 px | D311 |
+| `DripStalactite` | position | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-noose-den` | D311, D313 |
 <!-- trap-catalogue:end -->
 
 `FallingPlatform` with `skin=log` (the rotten log, D46; also the look of an object with no `skin`) or `skin=branch` (the rotten tree branch, D80) is the same type
@@ -667,6 +668,31 @@ splinter is gone.
 | Tests | `CrystalTest`, `Forest4ScarDenTest`, `CaveFlyersTest`, `TrapCuesTest`, `AllocationBudgetTest.crystalThroughTheRealLevel` |
 | Art and sound | `art/objects/forest-traps/crystal.grid` (dark, kindle, rise, lit, shot, broken) and `crystal-splinter.grid` (splinter, glint), sheets `trap-crystal` and `trap-crystal-splinter`; active tier (D76), outline 0.291 at worst in `forest-scar-den`. Sounds of its own: `crystal_hum` / `crystal_hum_long`, `crystal_chime`, `crystal_burst`; Consequence (D93): `crystal_shot`, heard hit or miss; on a hit or on rock the splinter bursts into ember chips |
 | Decision | D311 |
+
+### Dripping stalactite (`DripStalactite`)
+
+It takes the magpie's place in a cave (D311): the same question ("can you stop?"), with the running drop the author chose
+(D313, [#1166](https://github.com/jlogicgames/edgard_in_kimeria/issues/1166)).
+
+| Field | Value |
+| --- | --- |
+| Family | position |
+| Visibility (D71) | VISIBLE |
+| At rest | a wet 16×24 stalactite under the ceiling with a caustic bead at its tip, and a wet groove that runs from its root both ways along the ceiling. Told apart from the cave's still horns (back plane, D209) by the bead, in the danger family's colours, and the lit groove |
+| Reads from | ~320 px: the bead and the groove |
+| Trigger | the hero's centre within 224 px along x of the growth, nothing solid between the tip and him, moving faster than 40 px/s. A standing hero is never dripped on. No notice: the swelling is the warning |
+| Aim | the magpie's, shared (`AimedThrow`, D292): his centre plus his speed × 1.0 s (base warning + 0.6 s), 3 px short, on the first surface under that column; fixed at the commit. The groove runs 352 px either way, or to 16 px from the wall |
+| Telegraph (D7) | the bead swells at the tip while a shadow grows on the floor at the spot; then the drop climbs into the groove (0.08 s), runs to over the shadow (until 0.35 s) and falls (until 0.6 s) |
+| Warning | `TrapWarnings.DEFAULT_WARNING_SECONDS`: 0.4 s / 0.8 s. With the longer warnings it lands behind a runner (D220) |
+| Lethal part | the drop's 8 px core while it flies, then the splash at the spot for 0.12 s, 18×14 px |
+| Counter | stop for about 0.3 s, or turn back. A drop can also be broken by the sword, a thrown stone, a fireball or a torch. The stalactite itself cannot be broken. Nothing needs ammunition (D26) |
+| Reload | a new drop gathers for 2.0 s from the moment the last left the tip, not scaled by the assist |
+| Reset | room rebuild: a full bead, no drop, no shadow, no stain |
+| Taught in | `forest-noose-den`, where its two stalactites take the two magpies' place, at x 420 and 944 (the magpies sat at 512 and 1220; moved to keep the den's share and its learned way, D313) |
+| Load checks | `DripStalactite.problem` (a 16×24 object, a flat solid ceiling over the whole groove, nothing solid in the growth or the groove, no spawn or checkpoint within 256 px) and no falling stone's lip within 24 px (`RoomChecks.dripStalactite`); mirrored in `tools/check_tiled_links.py` (`drip_problems`) |
+| Tests | `DripStalactiteTest` (an even runner is hit at 30, 60 and 144 fps, jumping or not; a 0.3 s stop is missed; the assist; a broken drop; the load rules), `Forest4NooseDenTest`, `AllocationBudgetTest.drippingStalactite` |
+| Art and sound | `trap-dripstone` 16×24 (`full`, `swell`, `ripe`, `empty`), `trap-drip` 10×10, `trap-drip-groove` 16×4, `trap-drip-stain` 24×4 (fades in 1 s, harmless), grids under `art/objects/forest-traps/`; `drip_swell`, `drip_swell_long`, `drip_run`. Consequence (D93): `drip_splash` |
+| Decision | D311, D313 |
 
 ## Proposed traps (D71, not built)
 

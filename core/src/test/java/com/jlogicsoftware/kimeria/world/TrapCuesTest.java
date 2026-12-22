@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
 import com.jlogicsoftware.kimeria.entity.objects.Crystal;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
+import com.jlogicsoftware.kimeria.entity.objects.DripStalactite;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.objects.FallingBranch;
@@ -55,6 +56,7 @@ class TrapCuesTest {
     private static Cue trunk(Consumer<RollingTrunk> beat, String sound) { return new Cue(RollingTrunk.class, t -> beat.accept((RollingTrunk) t), sound + " 1.0", false); }
     private static Cue chase(Consumer<BrambleChase.Listener> beat, String heard) { return new Cue(BrambleChase.class, t -> beat.accept((BrambleChase.Listener) read(t, "listener")), heard, true); }
     private static Cue crystal(Consumer<Crystal.Listener> beat, String sound) { return new Cue(Crystal.class, t -> beat.accept((Crystal.Listener) read(t, "listener")), sound + " 1.0", true); }
+    private static Cue drip(Consumer<DripStalactite.Listener> beat, String sound) { return new Cue(DripStalactite.class, t -> beat.accept((DripStalactite.Listener) read(t, "listener")), sound + " 1.0", true); }
     private static RollingTrunk.Listener listener(RollingTrunk trunk) { return (RollingTrunk.Listener) read(trunk, "listener"); }
 
     private static final List<Cue> CUES = List.of(
@@ -92,7 +94,13 @@ class TrapCuesTest {
         trunk(t -> listener(t).warned(t), "deadfall_creak"),
         trunk(t -> listener(t).released(t), "platform_crack"),
         trunk(t -> listener(t).rumbled(t), "trunk_rumble"),
-        trunk(t -> listener(t).broke(t), "trunk_break"));
+        trunk(t -> listener(t).broke(t), "trunk_break"),
+        drip(l -> l.swelling(false), "drip_swell"),
+        drip(l -> l.swelling(true), "drip_swell_long"),
+        drip(DripStalactite.Listener::running, "drip_run"),
+        drip(l -> l.splashed(100, 200), "drip_splash"),
+        drip(l -> l.cut(100, 200, false), "drip_splash"),
+        drip(l -> l.cut(100, 200, true), "drip_splash"));
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
     private final Rectangle view = new Rectangle();

@@ -1038,14 +1038,6 @@ class BranchRootLinksTest(unittest.TestCase):
         self.assertEqual([], self.roots(self.trunk(170) + magpie('right')))  # root x 177, over the bark (167 to 189)
         self.assertIn('on its right', self.roots(self.trunk(100) + magpie('right'))[0])
 
-    def test_a_cave_magpie_on_a_rock_shelf_needs_no_trunk(self):
-        # D209: a cave has no tree. perch=rock draws a stone shelf (rooted in a far column of the rock), so no Decor trunk is asked for.
-        rock = ('<object id="23" name="Magpie" type="Magpie" x="130" y="100" width="32" height="24"><properties>'
-                '<property name="trunk" value="left"/><property name="perch" value="rock"/></properties></object>')
-        plain = rock.replace('<property name="perch" value="rock"/>', '')
-        self.assertEqual([], self.roots('', rock))
-        self.assertIn('lies 0 px', self.roots('', plain)[0])  # without perch=rock the bough still wants its trunk
-
     def test_an_owl_bough_grows_from_the_trunk_on_its_side(self):
         # #955 (D250): the bird's 32x32 frame at x 130, y 100; its bough starts 16 px before it (left) or ends 16 px after it (right)
         def owl(side):
@@ -1098,14 +1090,21 @@ class MagpieLinksTest(unittest.TestCase):
         roof = ET.fromstring('<object x="500" y="96" width="64" height="24"/>')
         self.assertIn('in the way of its toss', self.problems(self.bird(), [roof])[0])
 
-    def test_a_magpie_perches_on_rock_only_in_a_cave_and_only_that_perch(self):
+    def test_no_magpie_lives_in_a_cave_and_none_has_a_perch_property(self):
+        self.assertIn('does not live in a cave', links.magpie_problems(self.bird(), [self.FLOOR], self.ROOM, [], cave=True)[0])
         rock = self.bird()
         ET.SubElement(rock.find('properties'), 'property', name='perch', value='rock')
-        self.assertIn('only in a cave', links.magpie_problems(rock, [self.FLOOR], self.ROOM, [])[0])
-        self.assertEqual([], links.magpie_problems(rock, [self.FLOOR], self.ROOM, [], cave=True))
-        typo = self.bird()
-        ET.SubElement(typo.find('properties'), 'property', name='perch', value='Rock')
-        self.assertIn('neither empty nor rock', links.magpie_problems(typo, [self.FLOOR], self.ROOM, [], cave=True)[0])
+        self.assertIn('perch property', links.magpie_problems(rock, [self.FLOOR], self.ROOM, [])[0])
+
+    def test_a_dripping_stalactite_wants_a_ceiling_and_keeps_clear_of_a_stone_lip(self):
+        drip = ET.fromstring('<object id="30" type="DripStalactite" x="512" y="48" width="16" height="24"/>')
+        roof = ET.fromstring('<object x="0" y="0" width="1024" height="48"/>')
+        room = (0.0, 0.0, 1024.0, 368.0)
+        self.assertEqual([], links.drip_problems(drip, [self.FLOOR, roof], room, []))
+        self.assertIn('ceiling', links.drip_problems(drip, [self.FLOOR], room, [])[0])
+        self.assertIn('sees the entrance', links.drip_problems(drip, [roof], room, [('entrance', (400.0, 272.0, 14.0, 28.0))])[0])
+        stone = ET.fromstring('<object id="31" type="FallingStone" x="520" y="48" width="16" height="16"/>')
+        self.assertIn('stone lip', links.drip_problems(drip, [roof], room, [], [stone])[0])
 
     def test_a_standing_place_in_its_sight_fails_but_the_exit_does_not(self):
         near = ('return portal', (600.0, 292.0, 16.0, 28.0))

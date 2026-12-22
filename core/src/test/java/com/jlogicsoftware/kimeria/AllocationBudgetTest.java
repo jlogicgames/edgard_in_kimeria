@@ -2209,6 +2209,34 @@ class AllocationBudgetTest {
     private static final int CHASE_CYCLE_FRAMES = 420, CHASE_LINE_FRAME = 60;
 
     /**
+     * The dripping stalactite (#1166, D313) through the real level: a hero held running under it, so that it swells, drips and
+     * gathers again for the whole run, every second drop cut in the air. {@code update}, {@code render} and {@code Level.fx.drip}.
+     */
+    @Test void drippingStalactite() {
+        Level level = harness.roomOf("drip-test", 0);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);   // the hero finishes appearing
+        com.jlogicsoftware.kimeria.entity.objects.DripStalactite drip = null;
+        for (int i = 0; i < level.objects.size(); i++)
+            if (level.objects.get(i) instanceof com.jlogicsoftware.kimeria.entity.objects.DripStalactite d) drip = d;
+        var stalactite = drip;
+        var batch = new com.jlogicsoftware.kimeria.testsupport.NoopBatch();
+        int[] drops = new int[1];
+        boolean[] was = new boolean[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            level.player.position.set(400, 276 - 20);
+            level.player.velocity().set(129, 0);
+            stalactite.update(STEP);
+            level.fx.drip.update(STEP);
+            if (stalactite.drip().active() && !was[0] && ++drops[0] % 2 == 0) stalactite.breakApart(drops[0] % 4 == 0);
+            was[0] = stalactite.drip().active();
+            stalactite.render(batch);
+        });
+        assertTrue(drops[0] >= 4, "drops " + drops[0]);
+        assertTrue(bytes <= 8, "dripping stalactite: " + bytes + " B/frame");
+        System.out.println("ALLOC drippingStalactite " + bytes);
+    }
+
+    /**
      * Bramble chases in turn (#957, D252), built before the probe: each rests with its canes going out and back, warns when the hero passes the line,
      * and comes across a 640 px view, its thicket filling the screen behind it. {@code update}, {@code lethalTo}, {@code render} and {@code renderWall} every frame.
      */

@@ -306,6 +306,15 @@ and one bite (D93). Climbing is silent, like the skitter.
 - `spider_snap` (0.12 s, RMS -24.0 dBFS): a small pluck, a 2.3 kHz tone dying over 50 ms over a 4 ms noise transient, after 3 ms
   of silence (no click); it plays with the kill sound only when a spider dies on its thread.
 
+### Dripping stalactite (#1166, seeds 7501-7505, D313)
+
+Four voice-synth sounds, generated 2026-12-22: wet and mineral, never the magpie's rattle. Constants: `DRIP_*` in
+`tools/audio/generate_sounds.py`.
+
+- `drip_swell` (0.40 s) and `drip_swell_long` (0.80 s, the longer-warnings assist): a rising low gurgle with plinks that quicken.
+- `drip_run` (0.34 s): a trickle of small ticks falling in pitch, the drop in its groove.
+- `drip_splash` (0.34 s): wherever a drop ends, hit or miss (D93): a wet slap and a short hiss.
+
 ### Forest magpie (#949, seeds 7401-7410, D221)
 
 Five voice-synth sounds for the magpie, generated 2026-12-11. They are dry and harsh, a bird's rattle, so they never sound

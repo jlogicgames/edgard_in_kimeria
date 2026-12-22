@@ -109,12 +109,10 @@ class MagpieTest {
 
     // ---- the perch, the sight, the notice -------------------------------------------------------------------------------
 
-    @Test void aMagpiePerchesOnRockOnlyInACaveAndOnlyThatPerch() {
+    @Test void noMagpieLivesInACaveAndNoneHasAPerchProperty() {
         assertNull(Magpie.perchProblem("", false));
-        assertNull(Magpie.perchProblem("", true));
-        assertNull(Magpie.perchProblem(Magpie.PERCH_ROCK, true));
-        assertTrue(Magpie.perchProblem(Magpie.PERCH_ROCK, false).contains("only in a cave"));
-        assertTrue(Magpie.perchProblem("Rock", true).contains("neither empty nor"));
+        assertTrue(Magpie.perchProblem("", true).contains("does not live in a cave"));
+        assertTrue(Magpie.perchProblem("rock", false).contains("perch property"));
     }
 
     @Test void itPlaysWithItsConeOnItsBoughSilentlyAndNeverLeavesIt() {

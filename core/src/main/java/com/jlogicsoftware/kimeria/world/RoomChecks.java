@@ -25,6 +25,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.Decor;
+import com.jlogicsoftware.kimeria.entity.objects.DripStalactite;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
@@ -75,6 +76,8 @@ final class RoomChecks {
 
     final RoomMap map;
     private final RoomLayout.Room room;
+    /** Centre to centre: a stone's 24 px lip and the 16 px stalactite do not touch. */
+    private static final float DRIP_LIP_CLEARANCE = 24;
     private final Rectangle bounds;
     private final Assets assets;
     private final TrapWarnings warnings;
@@ -498,6 +501,14 @@ final class RoomChecks {
     void magpie(TiledObject o) {
         require(o, Magpie.perchProblem(o.prop("perch", ""), room.cave()));
         require(o, Magpie.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), floors, solids, bounds, standing));
+    }
+
+    /** The dripping stalactite (D313): {@link DripStalactite#problem}, and no falling stone's lip against the growth. */
+    void dripStalactite(TiledObject o) {
+        require(o, DripStalactite.problem(o.x, o.y, o.width, o.height, solids, bounds, standing));
+        for (TiledObject s : spawns)
+            if ("FallingStone".equals(s.type) && Math.abs(s.x + s.width / 2f - (o.x + o.width / 2f)) < DRIP_LIP_CLEARANCE)
+                require(o, "stands within " + (int) DRIP_LIP_CLEARANCE + " px of the stone lip " + s.describe());
     }
 
     /**

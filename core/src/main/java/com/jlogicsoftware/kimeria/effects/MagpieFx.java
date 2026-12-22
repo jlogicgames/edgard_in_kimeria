@@ -1,6 +1,5 @@
 package com.jlogicsoftware.kimeria.effects;
 
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
 
 /**
@@ -42,11 +41,13 @@ public final class MagpieFx extends TwoPoolFx {
     private static final float BURST_SPREAD_DEGREES = 70, BURST_DIST_MIN = 6, BURST_DIST_MAX = 16, BURST_LIFE_MIN = .2f, BURST_LIFE_MAX = .32f;
     private static final float BURST_SIZE_MIN = 1, BURST_SIZE_MAX = 2.5f, BURST_DUST_RISE_MIN = 3, BURST_DUST_RISE_MAX = 8, BURST_DUST_SPREAD = 10;
     private static final float BURST_DUST_LIFE_MIN = .25f, BURST_DUST_LIFE_MAX = .4f, BURST_DUST_SIZE_MIN = 3, BURST_DUST_SIZE_MAX = 6;
-    private static final float QUARTER_TURN = 90, FLOOR_INSET = 1;
+    private static final float FLOOR_INSET = 1;
+    private static final Pieces SCALES = new Pieces(BURST_SCALES, BURST_DIST_MIN, BURST_DIST_MAX, BURST_LIFE_MIN, BURST_LIFE_MAX, BURST_SIZE_MIN, BURST_SIZE_MAX, CONE_CHIPS);
 
     // A weapon cuts the cone in the air: a few scales fly apart where it was.
     private static final int CUT_PIECES = 6;
-    private static final float CUT_DIST_MIN = 3, CUT_DIST_MAX = 9, CUT_LIFE_MIN = .2f, CUT_LIFE_MAX = .3f, CIRCLE = 360;
+    private static final float CUT_DIST_MIN = 3, CUT_DIST_MAX = 9, CUT_LIFE_MIN = .2f, CUT_LIFE_MAX = .3f;
+    private static final Pieces CUT = new Pieces(CUT_PIECES, CUT_DIST_MIN, CUT_DIST_MAX, CUT_LIFE_MIN, CUT_LIFE_MAX, BURST_SIZE_MIN, BURST_SIZE_MAX, CONE_CHIPS);
 
     // Fire takes the cone: a puff of steam rising, then the pieces of a cut.
     private static final int STEAM = 4;
@@ -70,14 +71,7 @@ public final class MagpieFx extends TwoPoolFx {
      * puff of dust.
      */
     public void burst(float x, float floorY) {
-        RandomXS128 random = hard.random();
-        for (int i = 0; i < BURST_SCALES; i++) {
-            float angle = QUARTER_TURN + range(random, -BURST_SPREAD_DEGREES, BURST_SPREAD_DEGREES), dist = range(random, BURST_DIST_MIN, BURST_DIST_MAX);
-            float[] c = CONE_CHIPS[i % CONE_CHIPS.length];
-            // World Y grows downward: a scale thrown up has a negative sine here, so the angle is mirrored about the floor line.
-            hard.spawn(KimeriaParticleSystem.KIND_GRIT, x, floorY - FLOOR_INSET, x + MathUtils.cosDeg(angle) * dist, floorY - FLOOR_INSET - MathUtils.sinDeg(angle) * dist,
-                range(random, BURST_LIFE_MIN, BURST_LIFE_MAX), range(random, BURST_SIZE_MIN, BURST_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
-        }
+        fan(SCALES, BURST_SPREAD_DEGREES, x, floorY - FLOOR_INSET);
         RandomXS128 dustRandom = soft.random();
         for (int i = 0; i < BURST_DUST; i++) {
             float dx = range(dustRandom, -BURST_DUST_SPREAD, BURST_DUST_SPREAD);
@@ -88,15 +82,7 @@ public final class MagpieFx extends TwoPoolFx {
     }
 
     /** A weapon cuts the cone at ({@code x}, {@code y}): a few scales fly apart where it was. */
-    public void cut(float x, float y) {
-        RandomXS128 random = hard.random();
-        for (int i = 0; i < CUT_PIECES; i++) {
-            float angle = random.nextFloat() * CIRCLE, dist = range(random, CUT_DIST_MIN, CUT_DIST_MAX);
-            float[] c = CONE_CHIPS[i % CONE_CHIPS.length];
-            hard.spawn(KimeriaParticleSystem.KIND_GRIT, x, y, x + MathUtils.cosDeg(angle) * dist, y + MathUtils.sinDeg(angle) * dist,
-                range(random, CUT_LIFE_MIN, CUT_LIFE_MAX), range(random, BURST_SIZE_MIN, BURST_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
-        }
-    }
+    public void cut(float x, float y) { apart(CUT, x, y); }
 
     /** Fire takes the cone at ({@code x}, {@code y}): a puff of steam rises, and its pieces fly apart. */
     public void steam(float x, float y) {

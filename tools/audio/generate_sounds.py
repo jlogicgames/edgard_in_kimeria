@@ -3090,6 +3090,78 @@ def crystal_burst() -> list[float]:
     return finish_rms(out, CRYSTAL_BURST_RMS_DB)
 
 
+# ---------------------------------------------------------------- dripping stalactite (#1166, D313)
+# Wet and mineral, a thing and no bird: never the magpie's rattle. Seeds 7501 to 7505.
+# Swelling (drip_swell, drip_swell_long): a low throaty gurgle that rises, with drops of water plinking faster.
+DRIP_SWELL_VOICES = {0.4: Voice(7501, 0.40, (140.0, 260.0), FORMANTS_UH, FORMANTS_O, -20.0, asp_len=0.010, asp_level=0.3,
+                                attack=0.120, tau=1.0, release=0.050, jitter=0.09, rough=0.5, rough_start=0.1, lowpass=1400.0),
+                     0.8: Voice(7502, 0.80, (120.0, 260.0), FORMANTS_UH, FORMANTS_O, -20.0, asp_len=0.010, asp_level=0.3,
+                                attack=0.240, tau=2.0, release=0.050, jitter=0.09, rough=0.5, rough_start=0.1, lowpass=1400.0)}
+DRIP_SWELL_VOICE_GAIN = 0.7
+DRIP_PLINK_RATE = (7.0, 18.0)          # Hz, plinks per second from start to end
+DRIP_PLINK_LEN = 0.016
+DRIP_PLINK_BAND = (1250.0, 280.0)
+DRIP_PLINK_GAIN = 0.55
+DRIP_SWELL_RMS_DB = -19.0
+# Running (drip_run): the trickle along the groove, small ticks falling in pitch.
+DRIP_RUN_SEED = 7503
+DRIP_RUN_DURATION = 0.34
+DRIP_RUN_TICKS = 11
+DRIP_RUN_BAND = (2600.0, 1100.0)       # Hz, the first and the last tick
+DRIP_RUN_WIDTH = 500.0
+DRIP_RUN_RMS_DB = -22.0
+# Splash (drip_splash): wherever a drop ends, hit or miss (D93): a wet slap and the hiss of the caustic.
+DRIP_SPLASH_SEED = 7504
+DRIP_SPLASH_DURATION = 0.34
+DRIP_SLAP_VOICE = Voice(7505, 0.10, (210.0, 80.0), FORMANTS_O, FORMANTS_UH, -18.0, asp_len=0.012, asp_level=0.8,
+                        attack=0.003, tau=0.04, release=0.025, jitter=0.08, rough=0.5, rough_start=0.1, lowpass=1500.0)
+DRIP_HISS_BAND = (4200.0, 2600.0)
+DRIP_HISS_GAIN = 0.45
+DRIP_SPLASH_RMS_DB = -18.0
+
+
+def _drip_swell(seconds: float) -> list[float]:
+    voice = DRIP_SWELL_VOICES[seconds]
+    out = [DRIP_SWELL_VOICE_GAIN * v for v in render_voice(voice)]
+    rng = random.Random(voice.seed)
+    slow, fast = DRIP_PLINK_RATE
+    t = 0.02
+    while t < seconds - 0.03:
+        _add_tick(rng, out, n_samples(t), n_samples(DRIP_PLINK_LEN), DRIP_PLINK_BAND, DRIP_PLINK_GAIN)
+        t += 1.0 / (slow + (fast - slow) * t / seconds)
+    return finish_rms(out, DRIP_SWELL_RMS_DB)
+
+
+def drip_swell() -> list[float]:
+    return _drip_swell(0.4)
+
+
+def drip_swell_long() -> list[float]:
+    return _drip_swell(0.8)
+
+
+def drip_run() -> list[float]:
+    rng = random.Random(DRIP_RUN_SEED)
+    out = [0.0] * n_samples(DRIP_RUN_DURATION)
+    first, last = DRIP_RUN_BAND
+    for i in range(DRIP_RUN_TICKS):
+        u = i / (DRIP_RUN_TICKS - 1)
+        _add_tick(rng, out, n_samples(0.004 + u * (DRIP_RUN_DURATION - 0.03)), n_samples(0.012),
+                  (first + (last - first) * u, DRIP_RUN_WIDTH), 0.6)
+    return finish_rms(out, DRIP_RUN_RMS_DB)
+
+
+def drip_splash() -> list[float]:
+    rng = random.Random(DRIP_SPLASH_SEED)
+    out = [0.0] * n_samples(DRIP_SPLASH_DURATION)
+    _add_at(out, 0, render_voice(DRIP_SLAP_VOICE), 1.0)
+    hiss = bandpass(noise(rng, len(out)), *DRIP_HISS_BAND)
+    for i, v in enumerate(hiss):
+        u = i / len(out)
+        out[i] += DRIP_HISS_GAIN * v * min(1.0, u * 12) * (1 - u) ** 2
+    return finish_rms(out, DRIP_SPLASH_RMS_DB)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -3115,6 +3187,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "hedgehog_clink.wav": hedgehog_clink,
                "magpie_notice.wav": magpie_notice, "magpie_windup.wav": magpie_windup, "magpie_windup_long.wav": magpie_windup_long,
                "magpie_throw.wav": magpie_throw, "magpie_burst.wav": magpie_burst,
+               "drip_swell.wav": drip_swell, "drip_swell_long.wav": drip_swell_long, "drip_run.wav": drip_run, "drip_splash.wav": drip_splash,
                "red_mob_notice.wav": red_mob_notice, "yellow_mob_notice.wav": yellow_mob_notice,
                "whip_windup.wav": whip_windup, "whip_windup_long.wav": whip_windup_long,
                "boss_sweep_windup.wav": boss_sweep_windup, "boss_sweep_windup_long.wav": boss_sweep_windup_long,
