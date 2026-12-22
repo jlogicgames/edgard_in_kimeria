@@ -14,6 +14,21 @@ public class TiledObject {
     public float[] polyline;
     public final Map<String, String> properties = new HashMap<>();
 
+    /** An object of the same values, its own properties (#1119). */
+    public TiledObject copy() {
+        TiledObject copy = new TiledObject();
+        copy.id = id;
+        copy.name = name;
+        copy.type = type;
+        copy.x = x;
+        copy.y = y;
+        copy.width = width;
+        copy.height = height;
+        copy.polyline = polyline == null ? null : polyline.clone();
+        copy.properties.putAll(properties);
+        return copy;
+    }
+
     /** "'Name' [id] at (x, y)": enough to find the object in Tiled without guessing. */
     public String describe() { return "'" + name + "' [" + id + "] at (" + (int) x + ", " + (int) y + ")"; }
 

@@ -147,6 +147,35 @@ public class TiledMapData {
         return null;
     }
 
+    /**
+     * A map that reads as this one and can be changed without changing it (#1119): its grid, properties, objects, scenery layers and foreground groups are new;
+     * the tilesets and the texture regions, which nothing edits, are shared. Load time only: it allocates.
+     */
+    public TiledMapData copy() {
+        TiledMapData copy = new TiledMapData();
+        copy.assets = assets;
+        copy.path = path;
+        copy.widthTiles = widthTiles;
+        copy.heightTiles = heightTiles;
+        copy.tileWidth = tileWidth;
+        copy.tileHeight = tileHeight;
+        copy.backgroundGrid = new int[backgroundGrid.length][];
+        for (int r = 0; r < backgroundGrid.length; r++) copy.backgroundGrid[r] = backgroundGrid[r].clone();
+        for (Map.Entry<String, List<TiledObject>> group : objectGroups.entrySet()) {
+            List<TiledObject> objects = new ArrayList<>();
+            for (TiledObject o : group.getValue()) objects.add(o.copy());
+            copy.objectGroups.put(group.getKey(), objects);
+        }
+        copy.properties.putAll(properties);
+        for (SceneryLayer layer : sceneryLayers) copy.sceneryLayers.add(layer.copy());
+        for (ForegroundGroup group : foregroundGroups) copy.foregroundGroups.add(group.copy());
+        copy.tilesets.addAll(tilesets);
+        copy.resolved.putAll(resolved);
+        copy.tileRegions = tileRegions;
+        copy.firstGid = firstGid;
+        return copy;
+    }
+
     public static TiledMapData load(String tmxPath, Assets assets) {
         try {
             TiledMapData data = new TiledMapData();
