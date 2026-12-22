@@ -152,6 +152,15 @@ room over its level's limit; a room that was over it already stands in the test'
 building or changing a room, run it and read `core/build/reports/blind-runner.txt`: a room that lets runs through needs a threat
 where they get through, not a higher number (`docs/ROOMS.md`, "A room stops a blind runner").
 
+## Opposites, striking ahead and the knot (D220)
+
+Make a room fail a blind run with these: a trap that punishes running right after one that punishes stopping; a trap that aims
+where a steady runner will be (it is seen first, D71; a stone that does so looks different from a plain one); and the **knot**, a
+spot where floor and air are both dangerous and only a short window lets the hero through (one a room in `forest-2`, two in `forest-3`,
+three in `forest-4`). A knot uses only threats already met, never in a first meeting's pocket. Uneven ground always comes with a
+trap. Knots are written on the card and no gate counts them: the gate is the blind runner (D228). `docs/ROOMS.md`, "A blind run
+fails".
+
 ## A room asks for jumps (D271)
 
 On the mastered route of every ordinary room (not the tutorial, a lesson, the boss, a rest or reward room, a cave) the hero must jump at least 3 times in

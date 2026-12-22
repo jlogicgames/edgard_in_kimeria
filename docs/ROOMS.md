@@ -653,6 +653,22 @@ and one that kills them all at its first object leaves the rest of it unmeasured
 How hard a room is for an imprecise hero (the share of tries that get through) and how long the author's run of the Forest takes are measured by `RoomDifficultyTest`,
 a measure and no gate ([#1013](https://github.com/jlogicgames/edgard_in_kimeria/issues/1013); how to run it and what its numbers are: [DEVELOPMENT.md](DEVELOPMENT.md#how-hard-a-room-is-and-how-long-the-author-takes)).
 
+## A blind run fails: opposites, striking ahead, the knot (D220)
+
+The author's tools for a room that holding right cannot pass ([D220](DECISIONS.md#d220-a-blind-run-fails-colliding-opposites-striking-ahead-and-the-knot-2026-12-11-details-d219)); the gate is the blind runner above (D228).
+
+- **Collide opposites.** Right after a trap that punishes stopping (a falling stone) stands one that punishes running (a swarm);
+  a pit, a stake and a swarm are taken in one jump.
+- **Strike ahead.** A trap aims where a steadily running hero will be, and stopping saves him. It is seen before it fires (D71),
+  and a stone that strikes ahead looks different from one that does not ([TRAPS.md](TRAPS.md#the-stone-that-strikes-ahead)).
+  With the longer-warnings assist the strike lands behind a runner; blind runs are measured without it.
+- **Uneven ground** (bumps, ledges, pits) grows smoothly through the Forest and always comes with a trap, never alone.
+- **The knot** is a spot where floor and air are both dangerous and only a short window lets the hero through. The plan asks for
+  one in each room of `forest-2`, two in `forest-3` and three in `forest-4` ([FOREST_PLAN.md](FOREST_PLAN.md)). Write them on the
+  room's card. A knot uses only threats the player has met, so it never stands in a first meeting's pocket (D105). No gate counts
+  knots: the author decided on 2026-12-22 that the blind runner is the gate, so a card's knots are checked by review.
+- The falling branch is the exception to striking ahead: in `forest-0` and `forest-1` it keeps falling behind a walker.
+
 ## A room asks for jumps (D271)
 
 Every ordinary room makes the player jump on its mastered route: at least 3 required jumps in `forest-1`, 4 in `forest-2`, 5 in `forest-3` and 6 in
