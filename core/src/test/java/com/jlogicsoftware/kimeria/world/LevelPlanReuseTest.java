@@ -6,6 +6,8 @@ import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.tiled.ForegroundGroup;
+import com.jlogicsoftware.kimeria.tiled.SceneryLayer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +52,33 @@ class LevelPlanReuseTest {
         }
         h.held.clear();
         return out.toString();
+    }
+
+    /** The cache is in use: without this the other tests here would pass over a harness that parses every time. */
+    @Test void theHarnessParsesALevelOnce() {
+        h.room("forest-1", "forest-1-mob");
+        int parses = HeadlessLevelHarness.parses();
+        h.room("forest-1", "forest-1-traps");
+        h.roomOf("forest-1", 0);
+        assertEquals(parses, HeadlessLevelHarness.parses(), "a level built before is parsed again");
+    }
+
+    /** What a test changes in the drawn layers of its level stays in that level. */
+    @Test void aChangedLayerStaysInItsCopy() {
+        LevelPlan shared = LevelPlan.load(h.assets(), "forest-1");
+        LevelPlan changed = shared.copy();
+        SceneryLayer layer = changed.world.sceneryLayers.get(0);
+        float opacity = layer.opacity;
+        int gid = layer.gids[0];
+        layer.opacity = opacity / 2;
+        layer.gids[0] = gid + 1;
+        ForegroundGroup group = changed.rooms.get(1).map.foregroundGroups.get(0);
+        float x = group.x[0];
+        group.x[0] = x + 16;
+        LevelPlan next = shared.copy();
+        assertEquals(opacity, next.world.sceneryLayers.get(0).opacity);
+        assertEquals(gid, next.world.sceneryLayers.get(0).gids[0]);
+        assertEquals(x, next.rooms.get(1).map.foregroundGroups.get(0).x[0]);
     }
 
     @Test void aCopyOfAPlanGivesTheRunsOfAFreshParseWhateverBecameOfEarlierCopies() {

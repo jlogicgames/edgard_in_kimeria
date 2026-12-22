@@ -148,8 +148,8 @@ public class TiledMapData {
     }
 
     /**
-     * A map that reads as this one and can be changed without changing it (#1119): its grid, its properties and its objects are new, so a test may add or alter an
-     * object in the copy; the tilesets, the scenery layers and the foreground groups, drawn but never edited, are shared. Load time only: it allocates.
+     * A map that reads as this one and can be changed without changing it (#1119): its grid, properties, objects, scenery layers and foreground groups are new;
+     * the tilesets and the texture regions, which nothing edits, are shared. Load time only: it allocates.
      */
     public TiledMapData copy() {
         TiledMapData copy = new TiledMapData();
@@ -167,8 +167,8 @@ public class TiledMapData {
             copy.objectGroups.put(group.getKey(), objects);
         }
         copy.properties.putAll(properties);
-        copy.sceneryLayers.addAll(sceneryLayers);
-        copy.foregroundGroups.addAll(foregroundGroups);
+        for (SceneryLayer layer : sceneryLayers) copy.sceneryLayers.add(layer.copy());
+        for (ForegroundGroup group : foregroundGroups) copy.foregroundGroups.add(group.copy());
         copy.tilesets.addAll(tilesets);
         copy.resolved.putAll(resolved);
         copy.tileRegions = tileRegions;

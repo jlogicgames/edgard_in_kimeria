@@ -16,12 +16,12 @@ import com.jlogicsoftware.kimeria.ArtifactInventory;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
+import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.VisualFx;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.world.Level;
 import com.jlogicsoftware.kimeria.world.LevelPlan;
-import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
@@ -29,7 +29,10 @@ import com.jlogicsoftware.kimeria.ui.TouchGlyph;
 
 import java.lang.reflect.Proxy;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The headless libGDX environment the room-level tests share: a stubbed GL (real PNG decoding, no GPU upload),
@@ -214,14 +217,29 @@ public final class HeadlessLevelHarness {
         return new Carryable(assets, level.ground, level.player, level::throwHitsLever, id, kind, x, y);
     }
 
-    /** The parsed plans of the shipped levels, one per JVM (#1119): a room test builds its level again and again, and parsing every map of it each time was most of the cost. Each level gets a copy of the maps, which a test may change (`LevelPlanReuseTest`). */
-    private static final java.util.Map<String, LevelPlan> PLANS = new java.util.concurrent.ConcurrentHashMap<>();
+    /**
+     * The parsed plans of the levels, one per JVM (#1119): a room test builds its level again and again. A level gets a copy of the maps, which a test may
+     * change (`LevelPlanReuseTest`). The plan keeps the stub regions of the harness that parsed it; every harness cuts them the same way.
+     */
+    private static final Map<String, LevelPlan> PLANS = new ConcurrentHashMap<>();
+    private static final AtomicInteger PARSES = new AtomicInteger();
+
+    /** How many levels the harnesses of this JVM have parsed, shared or not; `LevelPlanReuseTest` reads it. */
+    public static int parses() { return PARSES.get(); }
 
     private Level newLevel(String name, java.util.function.Supplier<Rectangle> view, LevelPlan own) {
-        // A test that lays its own files over the assets (OverlayFiles) builds its levels from them, every time: the shared parse is of the shipped files only.
-        boolean shipped = !(Gdx.files instanceof FilesOver);
-        LevelPlan plan = own != null ? own : shipped ? PLANS.computeIfAbsent(name, n -> LevelPlan.load(assets, n)).copy() : LevelPlan.load(assets, name);
-        return new Level(assets, game, new Player(assets, game, 0, 0), name, view, new RangedStock(), plan);
+        return new Level(assets, game, new Player(assets, game, 0, 0), name, view, new RangedStock(), own != null ? own : plan(name));
+    }
+
+    /** Shared only over the files {@link #setUp} installs: a test that lays its own over them parses them every time. */
+    private LevelPlan plan(String name) {
+        if (Gdx.files.getClass() != FixtureFiles.class) return parse(name);
+        return PLANS.computeIfAbsent(name, this::parse).copy();
+    }
+
+    private LevelPlan parse(String name) {
+        PARSES.incrementAndGet();
+        return LevelPlan.load(assets, name);
     }
 
     public Level roomOf(String name, int index) { return roomOf(name, index, () -> emptyView); }

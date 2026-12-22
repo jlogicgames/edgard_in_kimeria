@@ -29,5 +29,24 @@ public final class SceneryLayer {
     public float driftX, wrapX;
     public final Map<String, String> properties = new HashMap<>();
 
+    /** A layer of the same values, its own arrays and properties; the regions in the cells are shared (#1119). */
+    SceneryLayer copy() {
+        SceneryLayer copy = new SceneryLayer();
+        copy.name = name;
+        copy.columns = columns;
+        copy.rows = rows;
+        copy.cells = cells.clone();
+        copy.gids = gids.clone();
+        copy.parallaxX = parallaxX;
+        copy.parallaxY = parallaxY;
+        copy.offsetX = offsetX;
+        copy.offsetY = offsetY;
+        copy.opacity = opacity;
+        copy.driftX = driftX;
+        copy.wrapX = wrapX;
+        copy.properties.putAll(properties);
+        return copy;
+    }
+
     public TextureRegion cell(int column, int row) { return cells[row * columns + column]; }
 }
