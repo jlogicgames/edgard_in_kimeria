@@ -201,7 +201,7 @@ ROOMS = {
     # rest of the roots hang in the far plane and run through the wall. Each den arranges its own: no piece stands in both.
     'forest-teeth-den': {
         'roof': (0,) * 80,
-        'horns': ((1, 'root-m'), (3, 'root-m'), (4, 'root-m'), (8, 'root-m'), (10, 'root-m'), (12, 'root-m'), (14, 'root-m'), (16, 'root-s'), (22, 'root-s'), (24, 'root-s'),
+        'horns': ((10, 'root-m'), (12, 'root-m'), (14, 'root-m'), (16, 'root-s'), (22, 'root-s'), (24, 'root-s'),
                   (25, 'root-m'), (26, 'root-s'), (36, 'root-s'), (42, 'root-s'), (44, 'root-s'), (46, 'root-s'), (67, 'root-s'), (68, 'root-s')),
         'mounds': (('heap-m', 1), ('heap-s', 13), ('heap-l', 36), ('heap-s', 52), ('heap-l', 60), ('heap-m', 73), ('heap-l', 76)),   # none over the landing ledge (x 48-176)
         'sides': (150, 150),
@@ -218,8 +218,8 @@ ROOMS = {
     },
     'forest-midges-den': {
         'roof': (1,) * 4 + (0,) * 64 + (1,) * 12,
-        'horns': ((1, 'root-l'), (3, 'root-m'), (50, 'root-s'), (51, 'root-s'), (52, 'root-m'), (53, 'root-s'), (54, 'root-s'), (55, 'root-s'), (65, 'root-s'), (66, 'root-m'), (67, 'root-m'),
-                  (68, 'root-l'), (70, 'root-m'), (71, 'root-l'), (73, 'root-m'), (74, 'root-l'), (76, 'root-m'), (77, 'root-l')),
+        'horns': ((50, 'root-s'), (51, 'root-s'), (52, 'root-m'), (53, 'root-s'), (54, 'root-s'), (55, 'root-s'), (65, 'root-s'), (66, 'root-m'), (67, 'root-m'),
+                  (70, 'root-m'), (71, 'root-l'), (73, 'root-m'), (74, 'root-l')),
         'mounds': (('heap-s', 12), ('heap-l', 18), ('heap-m', 31), ('heap-l', 44), ('heap-s', 57), ('heap-m', 62), ('heap-l', 70), ('heap-m', 76)),   # none over the landing ledge (x 0-176)
         'sides': (150, 150),
         'shaft': (4, 8),   # the den's open shaft, x 64-128 (#995): roots frame it
@@ -562,6 +562,8 @@ def _rock_cells(room, limits, hung_from=0, look=STONE):
                     cells.add((r, c))
         edge = 0 if left else count - 1
         cells |= {(r, edge) for r in range(-ROWS_ABOVE, wall + 1) if r < 0 or (r + 1) * TILE <= cap[edge] or (not tall and cap[edge] > hung[edge])}   # no wall head where the reach rule leaves a tall cave's start ledge (#981) too little room, or a flier beside the wall none at all (#1097)
+    if family(look) is BURROW:
+        cells = _sloped(cells, low, count)
     horns, taken = [], set()
     for col, piece in spec['horns']:
         while piece:
@@ -569,12 +571,26 @@ def _rock_cells(room, limits, hung_from=0, look=STONE):
             span = range(col, col + w)
             top = depth[col]
             if col + w <= count and not any(c in shaft for c in span) and all(depth[c] == top and (top + h) * TILE <= roof[c] for c in span) \
-                    and not any((r, c) in cells or (r, c) in taken for c in span for r in range(top, top + h)):
+                    and not any((r, c) in cells or (r, c) in taken for c in span for r in range(top, top + h)) \
+                    and not (family(look) is BURROW and any((top - 1, c) in cells and not {(top - 1, c - 1), (top - 1, c + 1)} <= cells for c in span)):   # no root under a slant
                 horns.append((piece, col, top))
                 taken |= {(r, c) for c in span for r in range(top, top + h)}
                 break
             piece = look.smaller[piece]
     return cells, horns
+
+
+def _sloped(cells, low, count):
+    """`cells` without what would give packed earth a straight side: below the ceiling a column goes at most one row deeper than the column beside it, so
+    every side is a run of one-tile steps, which the burrow's `mass-under-*` pieces draw as one slant. The wall columns are the room's edges and keep their depth."""
+    deep = [0] * count
+    for c in range(count):
+        while (low[c] + deep[c], c) in cells:
+            deep[c] += 1
+    inner = range(1, count - 1)
+    for c in (*inner, *reversed(inner)):
+        deep[c] = min(deep[c], deep[c - 1] + 1, deep[c + 1] + 1)
+    return {(r, c) for r, c in cells if not 0 < c < count - 1 or r < low[c] + deep[c]}
 
 
 def _back_wall(layer, first_col, count, room_rows):
