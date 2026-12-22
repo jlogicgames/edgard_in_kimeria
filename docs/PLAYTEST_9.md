@@ -37,7 +37,7 @@ At first no box was ticked. The same day the author said that their run, the boo
 | [#1048](https://github.com/jlogicgames/edgard_in_kimeria/issues/1048) | the moved crowns of `forest-4` | closed |
 | [#1055](https://github.com/jlogicgames/edgard_in_kimeria/issues/1055) | the sway of bodies, bush and flowers; soft bodies lie still (desktop) | closed; web and phone in [#144](https://github.com/jlogicgames/edgard_in_kimeria/issues/144) |
 | [#1092](https://github.com/jlogicgames/edgard_in_kimeria/issues/1092) | grass on every open top (desktop) | closed; web in [#144](https://github.com/jlogicgames/edgard_in_kimeria/issues/144) |
-| [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956) | the snare and its sounds, accepted | open: the swaying pose, a caught player finding the sword |
+| [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956) | the snare and its sounds, accepted | open: a caught player finding the sword; the swaying pose was built later (D251), not seen by the author |
 | [#1082](https://github.com/jlogicgames/edgard_in_kimeria/issues/1082) | the spreads after `forest-2` and `forest-3` (desktop) | open: the uk, pl, de and be texts (the language read is not recorded) |
 | [#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805) | the spread after `forest-1` (desktop) | open: the later regions |
 | [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368) | the desktop build, the rotten log, the trap cues, the recoloured decor, the pluck (desktop) | open: German and Belarusian, touch labels, the ending pages, document notes |

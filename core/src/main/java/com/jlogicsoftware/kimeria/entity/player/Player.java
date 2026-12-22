@@ -119,7 +119,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     /** Halfway through an animation frame, away from both of its edges. */
     private static final float FRAME_MIDDLE = .5f;
     private static final float HIT_SECONDS = .2f;
-    /** Row 14 of the facing sheets: the pose of a hero hanging in a snare's loop (D251), the pack's fall frames 0 and 2 (tools/hero_knight_clips.py), swaying slowly. */
+    /** Row 14 of the facing sheets: the pose of a hero hanging in a snare's loop (D251), the pack's fall frames 0 and 2 (tools/hero_knight_clips.py); the swing is {@link Snare#swayX()}. */
     private static final int HANG_ROW = 14, HANG_FRAMES = 2;
     private static final float HANG_FRAME_SECONDS = .3f, SMOOTHSTEP_THREE = 3f;
     /** Rows of hero-right.png and hero-left.png (tools/sprite_layouts.py HERO_CLIPS). */
@@ -988,11 +988,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
             renderPull(batch);
             return;
         }
-        if (snare != null) snare.renderCord(batch, centerX(), position.y + hitbox.offsetY + Snare.RING_DROP); // the cord runs up behind his head, the ring lies over his chest (D251)
-        TextureRegion frame = currentFrame();
-        if (frame != null) batch.draw(frame, frameX(), frameY(), FRAME_WIDTH, FRAME_HEIGHT);
-        if (carried != null) carried.renderHeld(batch);
-        if (snare != null) snare.renderRing(batch, centerX(), position.y + hitbox.offsetY + Snare.RING_DROP); // the ring over him (D251)
+        if (snare != null) renderHanging(batch);
+        else renderBody(batch);
         if (drawsLandingPose()) {
             // The slack thread hangs from the landing frame's back wrist, on that wrist's side of the body (behind him,
             // facing right), and dissolves while the landing frame is drawn; it never outlives the hand that holds it.
@@ -1001,6 +998,29 @@ public class Player extends Actor<Player.State> implements CollideBody {
             float side = wristScratch.x < centerX() ? -1f : 1f;
             thread.drawSlack(batch, wristScratch.x, wristScratch.y, position.y + size.y, side, 1f - arrivalTimer / poseSeconds);
         }
+    }
+
+    /** His frame, and the thing in his hand over it. */
+    private void renderBody(Batch batch) {
+        TextureRegion frame = currentFrame();
+        if (frame != null) batch.draw(frame, frameX(), frameY(), FRAME_WIDTH, FRAME_HEIGHT);
+        if (carried != null) carried.renderHeld(batch);
+    }
+
+    /**
+     * Hanging in a snare (D251): the cord runs up behind his head and the ring lies over his chest, and all of him swings from the
+     * tree's tip ({@link Snare#swayX()}). The picture alone swings: the positions are put back, so his box and the thing he holds stay.
+     */
+    private void renderHanging(Batch batch) {
+        float sway = snare.swayX(), ringTop = position.y + hitbox.offsetY + Snare.RING_DROP, x = position.x;
+        snare.renderCord(batch, centerX(), ringTop);
+        float heldX = carried == null ? 0f : carried.position.x;
+        position.x = x + sway;
+        if (carried != null) carried.position.x = heldX + sway;
+        renderBody(batch);
+        snare.renderRing(batch, centerX(), ringTop);
+        position.x = x;
+        if (carried != null) carried.position.x = heldX;
     }
 
     /** Where the hero is in the death and respawn sequence (D81). */
