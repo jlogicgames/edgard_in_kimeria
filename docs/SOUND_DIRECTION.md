@@ -335,7 +335,7 @@ Its death plays the shared kill sound `bounce`; its body reuses `remains_crumble
 
 ### Watching crystal (#1165, D311)
 
-Five synthesized sounds for the caves' crystal, generated 2026-12-22: struck glass (a few inharmonic partials) and small ticks, never a voice, so nothing is the owl's hoot or creak. Constants: `CRYSTAL_*` in `tools/audio/generate_sounds.py`. Not yet heard by the author ([#1165](https://github.com/jlogicgames/edgard_in_kimeria/issues/1165)).
+Five synthesized sounds for the caves' crystal, generated 2026-12-22: struck glass (a few inharmonic partials) and small ticks, never a voice, so nothing is the owl's hoot or creak. Constants: `CRYSTAL_*` in `tools/audio/generate_sounds.py`. Not yet heard by the author ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
 
 - `crystal_hum` (0.40 s) and `crystal_hum_long` (0.80 s, the longer-warnings assist), RMS -19.4 dBFS: the warning, a tone climbing 420 to 880 Hz and swelling, its tremble quickening from 8 to 26 Hz. It is heard within 384 px.
 - `crystal_chime` (0.25 s, RMS -20.0 dBFS): one thin ping at 1560 Hz, once, at the first sight.
