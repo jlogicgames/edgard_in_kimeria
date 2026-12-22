@@ -84,8 +84,9 @@ is a small level and room label at the bottom centre, in every build, so a playe
 It is hidden wherever the FPS label is hidden. Over the pause menu the menus' key list ends 4 px above it, so the two never overlap ([#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902)). Under `./gradlew runDev`
 alone, F7 restarts the hosted game ([Live editing](DEVELOPMENT.md#live-editing-gradlew-rundev)); it is not a game key.
 
-The Forest entrance has a stone, portable torch and a linked light to try the new
-controls. The entire first Forest room is the teaching room: contextual pickup,
+No Forest map holds a portable torch or a linked light (the entrance practice objects
+left in [#376](https://github.com/jlogicgames/edgard_in_kimeria/issues/376)) or, since [#1180](https://github.com/jlogicgames/edgard_in_kimeria/issues/1180),
+a standing torch. The entire first Forest room is the teaching room: contextual pickup,
 placement, throw and mechanism labels are available at every position/height,
 including retries and collection returns. Later rooms/levels show no such teaching
 labels. This replaces the earlier 320×144 rectangle, one-time and 50 px rules.

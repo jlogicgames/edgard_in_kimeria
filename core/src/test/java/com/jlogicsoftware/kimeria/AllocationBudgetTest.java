@@ -618,29 +618,55 @@ class AllocationBudgetTest {
 
     /** The forest-2 room with its 24 gameplay fireflies (#472): their update and the additive blend switch around their render, through the real {@code Level.update} and {@code Level.render}. */
     @Test void forest2RoomWithFireflies() {
-        assertWithinBudget("forest-2 room 0 with fireflies", FOREST_2_FIREFLIES_CEILING, room("forest-2", 0));
+        Level level = withTorches(harness.roomOf("forest-2", 0), 192, 192, 5, 32, 224, 300);
+        assertWithinBudget("forest-2 room 0 with fireflies", FOREST_2_FIREFLIES_CEILING, roomBytes(level));
+        assertBurning(level, 2);
+    }
+
+    /** The measured room still held its torches, alight: a ceiling alone would pass without them. */
+    private static void assertBurning(Level level, int torches) {
+        int burning = 0;
+        for (Object o : level.objects) if (o instanceof Torch torch && torch.isBurning() && !torch.isRemoved()) burning++;
+        assertEquals(torches, burning, "burning torches in the measured room");
+    }
+
+    /** {@link #bossRoom} with the arena's five torches as they stood until #1180. */
+    private Level torchlitBossRoom() {
+        return withTorches(bossRoom(), 160, 224, 300, 240, 176, 300, 336, 128, 300, 416, 176, 300, 496, 224, 300);
+    }
+
+    /**
+     * Burning torches added to a loaded room: each entry is x, top, intensity. No Forest map stands one since #1180; these are the places
+     * the measured scenes had, so their ceilings still cover a room with torches.
+     */
+    private Level withTorches(Level level, int... torches) {
+        for (int i = 0; i < torches.length; i += 3)
+            level.objects.add(new Torch(harness.assets(), torches[i] + 8, torches[i + 1] + 8, TORCH_SIZE, TORCH_SIZE, torches[i + 2], ""));
+        return level;
     }
 
     /** The boss room with an empowered spray every {@link #BURST_CYCLE_FRAMES} frames through {@code Level.blood}: the level path, not just the system. */
     @Test void forest2Room3WithBlood() {
-        Level level = bossRoom();
+        Level level = torchlitBossRoom();
         Rectangle view = new Rectangle(level.ground.bounds());
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % BURST_CYCLE_FRAMES == 0) level.fx.blood.spray(BLOOD_X, BLOOD_Y, 1, BLOOD_FLOOR, true);
             level.update(STEP); level.render(batch, view);
         });
         assertWithinBudget("forest-2 room 2 with blood", FOREST_2_ROOM_2_BLOOD_CEILING, bytes);
+        assertBurning(level, 5);
     }
 
     /** A sword kill sprays a light burst through {@code Level.fx.blood} every {@link #BURST_CYCLE_FRAMES} frames in the boss room (the level path of #319). */
     @Test void forest2Room3WithMobKillBlood() {
-        Level level = bossRoom();
+        Level level = torchlitBossRoom();
         Rectangle view = new Rectangle(level.ground.bounds());
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % BURST_CYCLE_FRAMES == 0) level.fx.blood.sprayLight(BLOOD_X, BLOOD_Y, 1, BLOOD_FLOOR);
             level.update(STEP); level.render(batch, view);
         });
         assertWithinBudget("forest-2 room 2 with mob kill blood", FOREST_2_ROOM_2_BLOOD_CEILING, bytes);
+        assertBurning(level, 5);
     }
 
     /**

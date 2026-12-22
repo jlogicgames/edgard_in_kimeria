@@ -1045,6 +1045,7 @@ depends on it.
   additive ones, white and normal blending restored). Three kinds: `KIND_GLOW` (additive, shrinks to 0.6,
   alpha `(1-t)^2`), `KIND_SMOKE` (normal blend, grows to 2×, alpha `1-t`) and `KIND_GRIT` (normal blend, constant size,
   alpha `1-t`), all scaled by a fixed `PEAK_ALPHA` of 0.7.
+- No Forest map stands a `Torch` since [#1180](https://github.com/jlogicgames/edgard_in_kimeria/issues/1180): standing torches belong to the Fortress. The class, its art and its particles are kept.
 - `Torch` owns one `KimeriaParticleSystem` of **96 slots** (`PARTICLE_CAPACITY`) for its flame core, embers,
   sparkles and smoke, drawn with `SoftDot.region()`. Its sprite body is `SpriteSheets.TORCH`; its glow is
   one more additive `SoftDot` quad, not a translucent sprite.

@@ -795,11 +795,11 @@ the animation, movement and energy remain assigned as above. Counter warning and
 remain unchanged, preserving time to finish the hero's sword attack and jump away.
 
 During boss death and the protected hero exit, the entire active room now continues its
-normal update/cleanup pass: fireflies, torch fire, moving platforms,
+normal update/cleanup pass: fireflies, any torch fire, moving platforms,
 enemies and hazards. Queued visual effects still spawn and finish. The hero uses the same
 scripted movement and remains protected from damage and terrain. Pause still stops updates;
 completion/save was latched exactly once after the hero left the viewport. The portal now ends
-the walk under D123 (#658).
+the walk under D123 (#658). No torch stands in the arena since #1180; the test adds its own.
 
 The victory regression exercises real fireflies, a burning torch and a detonating bomb, verifies
 movement during the exit and pause behavior, and checks that the living world cannot kill

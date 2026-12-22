@@ -128,7 +128,7 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `Collectable` | pickup | Optional coins and ingredients; never harmful. |
 | `FireballRefill` | pickup | Refills fireball charges; never harmful. |
 | `Checkpoint` | route | The level's goal marker: the loader makes it of the last room's `RoomExit`, and no map holds one (D286). |
-| `Torch` | scenery | Light source; never harmful. |
+| `Torch` | scenery | Light source; never harmful. No Forest map holds one (#1180). |
 | `Stone` | tool | The hero's carryable stone. |
 | `CarryableTorch` | tool | The hero's carryable torch. |
 | `Trigger` | mechanism | An invisible switch area for mechanisms; it never hurts. |
