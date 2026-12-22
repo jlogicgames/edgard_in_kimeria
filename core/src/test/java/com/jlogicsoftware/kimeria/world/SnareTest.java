@@ -112,6 +112,7 @@ class SnareTest {
 
         DrawLog log = new DrawLog();
         String stoneSheet = ((HeadlessLevelHarness.CellRegion) SpriteSheets.STONE.frame(h.assets())).path;
+        String cordSheet = ((HeadlessLevelHarness.CellRegion) SpriteSheets.TRAP_SNARE_CORD.frame(h.assets(), 0, 0)).path;
         float heroFromRest = Float.NaN, stoneFromBox = Float.NaN, ringFromRest = Float.NaN;
         float least = 0f, most = 0f, first = 0f;
         for (int i = Math.round((Snare.LIFT_SECONDS + Snare.SWAY_SECONDS) / STEP); i > 0; i--) {
@@ -123,6 +124,10 @@ class SnareTest {
             assertEquals(stoneX, stone.position.x, 0f, "and the thing in his hand");
             float[] hero = log.drawsOf("hero").get(0), ring = log.drawsOf("trap-snare-ring").get(0), held = log.drawsOf(stoneSheet).get(0);
             if (snare.heldSeconds() <= Snare.LIFT_SECONDS) continue;
+            java.util.List<float[]> cord = log.drawsOf(cordSheet);
+            float tied = snare.hangX() - Snare.CORD_WIDTH / 2;
+            assertEquals(tied, cord.get(0)[0], .001f, "the cord stays tied to the tip");
+            if (!snare.fraying()) assertEquals(tied + sway, cord.get(cord.size() - 1)[0], .001f, "and its end leans after him");
             if (first == 0f) first = sway;
             least = Math.min(least, sway);
             most = Math.max(most, sway);
