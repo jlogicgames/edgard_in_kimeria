@@ -39,7 +39,8 @@ files call for (`.claude/agent-rules.json`) have reported; a brief names the bra
 it reminds once per commit when this session's edits lie on a branch with no PR. `tools/finish_guard.py` raises the last row, and says so when a
 PR has merged and a branch, a worktree or an old main is left. A review made in a session of its own, or a no from the
 author: `SKIP_AGENTS="<reason in words>"` directly before `gh` or `git`, and tell the author. Committing, pushing and merging still need the
-author's yes, and the one question asks it once for the whole way to main. Codex and Qwen have no such agents: there the same checks are done by hand, with the same skills.
+author's yes, and the one question asks it once for the whole way to main. Codex has copies of the four agents in `.codex/agents/` (keep their text the same as in `.claude/agents/`), without
+the guards that call them; Qwen has no such agents: there the same checks are done by hand, with the same skills.
 
 ## Coordinates: world Y grows DOWNWARD
 
