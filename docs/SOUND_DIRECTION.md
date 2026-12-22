@@ -314,6 +314,7 @@ Four voice-synth sounds, generated 2026-12-22: wet and mineral, never the magpie
 - `drip_swell` (0.40 s) and `drip_swell_long` (0.80 s, the longer-warnings assist): a rising low gurgle with plinks that quicken.
 - `drip_run` (0.34 s): a trickle of small ticks falling in pitch, the drop in its groove.
 - `drip_splash` (0.34 s): wherever a drop ends, hit or miss (D93): a wet slap and a short hiss.
+- Not verified by ear: the author has not heard the four sounds ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
 
 ### Forest magpie (#949, seeds 7401-7410, D221)
 

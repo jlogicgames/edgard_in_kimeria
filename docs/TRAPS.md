@@ -672,7 +672,7 @@ splinter is gone.
 ### Dripping stalactite (`DripStalactite`)
 
 It takes the magpie's place in a cave (D311): the same question ("can you stop?"), with the running drop the author chose
-(D313, [#1166](https://github.com/jlogicgames/edgard_in_kimeria/issues/1166)).
+(D313, [#1166](https://github.com/jlogicgames/edgard_in_kimeria/issues/1166)). Built and tested; not yet seen or heard in the running game ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
 
 | Field | Value |
 | --- | --- |
