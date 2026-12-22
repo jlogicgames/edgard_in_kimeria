@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * The two room rules of the seventh playtest (D270): D271 (#971), every room asks for jumps, and D272 (#972), no two rooms in a row share a shape.
  * Both read the cards ({@code docs/rooms/<room>.md}) like {@link RoomCardsTest}. The jump count of a card is pinned by the route test it names
  * ({@link RouteJumps}); the shape is checked against the map where the map can show it. Rooms that were below a rule when it landed stand in
- * {@link #JUMP_RATCHET} and {@link #SHAPE_RATCHET}, which only shrink until the level reworks (#973, #974, #975) land.
+ * {@link #JUMP_RATCHET} and {@link #SHAPE_RATCHET}, which only shrink until the level reworks (#973, #974, #975, #1004) land.
  */
 class RoomRulesTest {
     // ---- D271: jumps ----
@@ -40,9 +40,8 @@ class RoomRulesTest {
      * The ordinary rooms that were below D271 when it landed. Rows leave as #973 (forest-1), #974 (forest-2) and #975 (forest-3) rework them; a row
      * may never be added, and a row whose room passes must be removed ({@link #theJumpRatchetOnlyShrinks}).
      */
-    static final Set<String> JUMP_RATCHET = Set.of(
-        "forest-roost");
-    private static final int JUMP_RATCHET_AT_D271 = 1;
+    static final Set<String> JUMP_RATCHET = Set.of();
+    private static final int JUMP_RATCHET_AT_D271 = 0;
 
     private static final Pattern JUMPS = Pattern.compile("^(\\d+) \\(`(\\w+)`\\)$");
     private static final Pattern CHAIN = Pattern.compile("^(\\d+) beside ([\\w-]+) \\(`(\\w+)`\\)$");

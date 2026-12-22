@@ -543,12 +543,13 @@ class MiddleCheckTest(unittest.TestCase):
                 self.assertLessEqual(abs(2 * xs[0] + 128 - 2 * stretch[0] - stretch[1]), 1, 'the most central x comes first')
 
     def test_a_stem_partly_out_of_view_at_a_room_end_is_asked_for(self):
-        # forest-roost's own stem stands at x -244 (the 40 px hero, D168): the check asks for a stem back at the room's end
-        # (forest-hollow's, at x -215, left its end when its lore-page plank came into that corner, #777, D199; forest-ridge's, at x -231,
-        # stopped being needed when the room grew 360 px to the left for #975 and its middle came to hold other pieces)
-        passed, report = self.middle('forest-roost', drop=(('rise-fern', -244),))
+        # forest-roost's own stem stands at x 1056, 128 px past the room's right end (928 px since #1004, D310; the 40 px hero, D168): the
+        # check asks for a stem back at the room's end (its left stem, at x -244, was the fixture before the room grew: with the room's
+        # new pieces its middle no longer needs it; forest-hollow's, at x -215, left its end when its lore-page plank came into that corner, #777, D199;
+        # forest-ridge's, at x -231, stopped being needed when the room grew 360 px to the left for #975 and its middle came to hold other pieces)
+        passed, report = self.middle('forest-roost', drop=(('rise-fern', 1056),))
         self.assertFalse(passed)
-        self.assertIn('694 px from x 0 without a tall rising piece (limit 480): rise-reeds fits at x -58', report)
+        self.assertIn('770 px from x 331 without a tall rising piece (limit 480): rise-fern fits at x 1001', report)
 
     def test_a_suggested_piece_passes_the_other_rules_and_each_of_them_can_refuse_it(self):
         scene, groups, pieces = GameCheckTest.scene_groups('forest-1-spider')

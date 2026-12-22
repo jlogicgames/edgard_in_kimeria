@@ -29,10 +29,14 @@ public record JumpRules(Set<String> floorTraps, Set<String> threats, String notG
         Set.of("Magpie", "Snail", "Wolf", "Spider", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Hedgehog", "RedMob", "YellowMob", "FallingStone", "HangingHive", "Bramble", "RollingTrunk"),
         "Wall", Chain.BESIDE_THREAT_OR_OTHER_TRAP);
 
-    /** Walls are not ground; a floor trap is no threat of a chain; the Bramble and the RollingTrunk are not listed. */
+    /**
+     * Walls are not ground; a floor trap is no threat of a chain, but the thorn root is (D310, #1004, the author's choice of 2026-12-18): it is a
+     * proximity thorn that kills a hero who is near it when it strikes and must be jumped, so a run of required jumps that stands beside it
+     * is a chain beside a lethal object, as one beside a monster is. No other floor trap changes, and the Bramble and the RollingTrunk are not listed.
+     */
     public static final JumpRules FOREST_2 = new JumpRules(
         Set.of("LegHold", "ThornRoot", "ThornTuft", "LanceRoot", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus", "Puffball", "Snare"),
-        Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie"),
+        Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie", "ThornRoot"),
         "Wall", Chain.BESIDE_THREAT);
 
     /** Walls count as blocks and quicksand does not; four trap types only; a floor trap is no threat of a chain. */

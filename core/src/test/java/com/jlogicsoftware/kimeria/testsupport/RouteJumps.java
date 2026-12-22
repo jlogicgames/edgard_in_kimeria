@@ -16,7 +16,8 @@ import java.util.List;
  * (a ledge or step; there is no step-up), a block stands on the floor under the arc and rises at least {@link #RISE_PX} (a log), a column under the
  * arc has no floor (a pit), or a floor trap stands under the arc.
  * A <b>chain</b> is required jumps in a row, each take-off within {@link #CHAIN_GAP_PX} of the last landing (no flat floor between
- * them), with a lethal object other than the one jumped within {@link #THREAT_PX} of the whole chain.
+ * them), with a lethal object other than the one jumped within {@link #THREAT_PX} of the whole chain. The caller decides what counts as a
+ * threat ({@link JumpRules}): in {@code forest-2} a thorn root does, the one jumped included (D310, #1004), so a jumped thorn root is its own threat there.
  */
 public final class RouteJumps {
     /** A landing this much higher is a ledge the hero cannot walk up. */
@@ -78,7 +79,11 @@ public final class RouteJumps {
         return false;
     }
 
-    /** The longest run of required jumps in a row that has a lethal object, apart from the traps under it, beside it. */
+    /**
+     * The longest run of required jumps in a row that has a lethal object beside it. The objects in {@code threats} are the caller's choice: floor
+     * traps are not among them unless the level's {@link JumpRules} lists them, and in {@code forest-2} the thorn root is, the one the run jumps
+     * included (D310, #1004).
+     */
     public static int longestChain(List<Jump> jumps, List<Rectangle> solids, List<Rectangle> floorTraps, List<Rectangle> threats) {
         int best = 0, start = 0;
         for (int i = 0; i <= jumps.size(); i++) {
