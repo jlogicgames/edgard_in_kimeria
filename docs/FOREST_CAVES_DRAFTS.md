@@ -97,9 +97,9 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 
 ### `forest-verge-den` (`forest-2`): the jaws; where can I stand at all? ![draft](references/soft-caves/draft-verge-den.png)
 
-**Built, 2026-12-11** (the card has what changed): 12.2 to 13.8 % get out; the leg-holds come in pairs; the portal stands at the end of `forest-verge`; the route is 21.35 s, which the author allows.
+**Built, 2026-12-11** (the card has what changed): 12.2 to 13.8 % get out; the leg-holds come in pairs; the portal stands at the end of `forest-verge`; the route is 21.35 s, which the author allows. It leaves with the longer warnings too ([#1147](https://github.com/jlogicgames/edgard_in_kimeria/issues/1147)).
 
-**Since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) and [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104) (D300):** 8 bats, 8 swarms and 6 stones; 12.6 to 15.4 % get out. With the longer warnings on no way out is known ([#1147](https://github.com/jlogicgames/edgard_in_kimeria/issues/1147)).
+**Since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) and [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104) (D300):** 8 bats, 8 swarms and 6 stones; 12.6 to 15.4 % get out.
 
 - **Holds:** a coin, on the far ledge.
 - **First screen:** leg-holds 150, 290, 500; swarms 225 and 425 (y 200-290, out of step); ledge 320-400 @ 240; lance root 455; leading stone 555.
@@ -122,7 +122,7 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 - **Beyond it:** rolling trunk 1190; hollows 736-768, 864-896, 1008-1040 @ 336; hedgehog 884 in the middle one with the coin 872; snare 950, leg-hold 1100, leading stone 800.
 - **Passed by:** send the trunk and sit it out, the hedgehog soft; the first hollow with a hedgehog is empty. To be fitted to the trunk's own rule of one hollow ([#951](https://github.com/jlogicgames/edgard_in_kimeria/issues/951)).
 
-**Built, 2026-12-13, shortened the same day** (its card has what changed): 8.8 % of imprecise tries get out (9.3, 9.6, 8.6 and 7.8 % on four seeds of 1000; `Forest4LogsDenTest` holds the mean within 3 points of the aim 7 %, D277); the learned route is 16.3 s, down from 35.2 s with two trunks (the author's decision: a den's route is replayed again and again). One rolling trunk, loosed by a line on its one-tread hill and sat out in the one empty hollow behind two hedgehogs, with a leg-hold between the line and the hollows; the coin lies in the middle hollow beside a hedgehog, and the exit stands at x 704 right after the hill. The snares were cut (a hero hung on one is safe from the trunk, a second answer) and the trunk rolls left, toward the line's side. The portal stands on two stacked ledges over the entrance bank of `forest-logs`.
+**Built, 2026-12-13, shortened the same day** (its card has what changed): 8.68 % of imprecise tries get out (9.2, 9.2, 8.5 and 7.8 % on four seeds of 1000; `Forest4LogsDenTest` holds the mean within 3 points of the aim 7 %, D277); the learned route is 16.3 s, down from 35.2 s with two trunks (the author's decision: a den's route is replayed again and again). One rolling trunk, loosed by a line on its one-tread hill and sat out in the one empty hollow behind two hedgehogs, with a leg-hold between the line and the hollows; the coin lies in the middle hollow beside a hedgehog, and the exit stands at x 704 right after the hill. The snares were cut (a hero hung on one is safe from the trunk, a second answer) and the trunk rolls left, toward the line's side. The portal stands on two stacked ledges over the entrance bank of `forest-logs`. It leaves with the longer warnings too ([#1147](https://github.com/jlogicgames/edgard_in_kimeria/issues/1147)).
 
 ### `forest-scar-den` (`forest-4`): in the dark; can you stand still where nothing lets you? ![draft](references/soft-caves/draft-scar-den.png)
 
