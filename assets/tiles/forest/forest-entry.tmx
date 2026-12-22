@@ -99,16 +99,6 @@
   </object>
   <object id="54" name="Leg-hold" type="LegHold" x="496" y="304" width="32" height="16"/>
   <object id="4881" name="Leg-hold" type="LegHold" x="624" y="304" width="32" height="16"/>
-  <object id="58" name="Torch" type="Torch" x="192" y="208" width="16" height="16">
-   <properties>
-    <property name="Intensity" type="int" value="5"/>
-   </properties>
-  </object>
-  <object id="59" name="Torch" type="Torch" x="32" y="240" width="16" height="16">
-   <properties>
-    <property name="Intensity" type="int" value="300"/>
-   </properties>
-  </object>
   <object id="130" name="Bush" type="Decor" x="432" y="296" width="32" height="24">
    <properties>
     <property name="kind" value="bush"/>
