@@ -658,7 +658,7 @@ a measure and no gate ([#1013](https://github.com/jlogicgames/edgard_in_kimeria/
 Every ordinary room makes the player jump on its mastered route: at least 3 required jumps in `forest-1`, 4 in `forest-2`, 5 in `forest-3` and 6 in
 `forest-4`. From `forest-2` on, one **chain** too: required jumps in a row with a threat beside them, 2 in `forest-2` and 3 in `forest-3` and
 `forest-4`. The tutorial, a `lesson`, the boss's room, a `rest` or `reward` room and the caves are outside it (what the exemption carries: a lesson and a
-calm room put nothing at stake; a cave is a side trip under D205, whether it should ask for jumps too is open on [#1090](https://github.com/jlogicgames/edgard_in_kimeria/issues/1090)).
+calm room put nothing at stake; a cave is a side trip under D205 and asks for no jumps, decided by the author on 2026-12-22, [#1090](https://github.com/jlogicgames/edgard_in_kimeria/issues/1090)).
 
 - **A jump is required** when without it the hero cannot be where he lands: he lands at least 12 px higher (a ledge or step; there is no step-up), a
   block on the floor under the arc rises at least 12 px (a log), a column under the arc has no floor (a pit), or a floor trap stands under the arc. A hop on flat floor is not counted.
