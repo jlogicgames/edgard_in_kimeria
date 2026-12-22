@@ -15,7 +15,7 @@ import com.jlogicsoftware.kimeria.entity.Entity;
  * reference implementations do.
  */
 public class RippleEffect extends Entity {
-    /** The coin ripple's numbers (D123): the F3 debug ripple and the wave of taking the tablet's piece (#994) share them. */
+    /** The coin ripple's numbers (D123), which the F3 debug ripple plays. */
     public static final float COIN_SECONDS = .75f, COIN_RADIUS = 120f, COIN_STRENGTH = 12f, COIN_FREQUENCY = 60f, COIN_DECAY = 30f;
     private final float duration;
     private final float maxRadius;
@@ -23,6 +23,9 @@ public class RippleEffect extends Entity {
     private final float frequency;
     private final float decay;
     private float elapsed = 0f;
+    private boolean guarded;
+    /** A guarded ripple's push fades out within this many times its strength of its centre and of the picture's edges. */
+    private static final float GUARD_STRENGTHS = 3f;
 
     public RippleEffect(float centerX, float centerY, float duration, float maxRadius, float strength, float frequency, float decay) {
         super(centerX, centerY, 0f, 0f);
@@ -32,6 +35,15 @@ public class RippleEffect extends Entity {
         this.frequency = frequency;
         this.decay = decay;
     }
+
+    /** For a strong wave (#1167): the picture is neither mirrored round the centre nor smeared at its edges. Returns this ripple. */
+    public RippleEffect guarded() {
+        guarded = true;
+        return this;
+    }
+
+    /** True when the push fades out round the centre and at the edges ({@link #guarded()}). */
+    public boolean isGuarded() { return guarded; }
 
     /** Starts the ripple again from ({@code centerX}, {@code centerY}): an owner that plays one ripple after another reuses this object (#553). */
     public void restart(float centerX, float centerY) {
@@ -65,6 +77,7 @@ public class RippleEffect extends Entity {
         shader.setUniformf("uRippleStrength", strength * (1f - progress) / viewW); // fades out over the ripple's life
         shader.setUniformf("uRippleFrequency", frequency);
         shader.setUniformf("uRippleDecay", decay);
+        shader.setUniformf("uRippleGuard", guarded ? GUARD_STRENGTHS * strength / viewW : 0f);
     }
 
     /** Turns the ripple off in {@code screen_effects.frag} (the shader is shared, so this must be set explicitly). */
