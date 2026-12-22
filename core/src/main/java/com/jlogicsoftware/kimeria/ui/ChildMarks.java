@@ -9,14 +9,14 @@ import com.jlogicsoftware.kimeria.Assets;
  * The little reader (#904, D217): a nameless child reads the book and is seen only through red-pencil drawings, typed by hand as
  * grids ({@code art/ui/book/child}) and shipped one picture each ({@code tools/child_drawings.py}). This class knows where each
  * lies on the 640x360 book and draws it at a whole-number scale: in the margins of "The tale so far", under the words of three
- * lore pages; on the two leaves of the Forest chapter, where the book tells it and in the reader; on the last page after the ending; and over the right leaf of the fifth death. The regions are cut once, so a frame
- * allocates nothing.
+ * lore pages; on the two leaves of the Forest chapter, where the book tells it and in the reader; on the last page after the
+ * ending; and over the right leaf of the fifth death. The regions are cut once, so a frame allocates nothing.
  */
 public final class ChildMarks {
     /** The drawings' sizes in grid pixels (the {@code CHILD_DRAWINGS} of {@code tools/sprite_layouts.py}). */
     private static final int SUN_WIDTH = 25, SUN_HEIGHT = 25, KNIGHT_WIDTH = 29, KNIGHT_HEIGHT = 36, SMALL_KNIGHT_WIDTH = 25,
         SMALL_KNIGHT_HEIGHT = 26, WITCH_WIDTH = 25, WITCH_HEIGHT = 30, DEAD_WIDTH = 56, DEAD_HEIGHT = 27,
-        GUARDIAN_WIDTH = 37, GUARDIAN_HEIGHT = 40, SCRIBBLES_WIDTH = 48, SCRIBBLES_HEIGHT = 34;
+        GUARDIAN_WIDTH = 37, GUARDIAN_HEIGHT = 37, SCRIBBLES_WIDTH = 48, SCRIBBLES_HEIGHT = 34;
 
     /** A drawing: its file and its size in grid pixels. */
     public enum Drawing {
@@ -48,10 +48,10 @@ public final class ChildMarks {
             this.height = drawing.height * scale;
         }
 
-        /** The drawing in the middle of the column of book leaf {@code leaf}, {@code drop} px under the text block's foot. */
-        private static Mark foot(Drawing drawing, int leaf, int scale, float drop) {
+        /** The drawing in the middle of the column of book leaf {@code leaf}, standing at the text block's foot. */
+        private static Mark foot(Drawing drawing, int leaf, int scale) {
             float x = IntroBook.columnLeft(leaf) + (int) (IntroBook.COLUMN_WIDTH - drawing.width * scale) / 2;
-            return new Mark(drawing, x, IntroPages.PAGE_BOTTOM + drop - drawing.height * scale, scale);
+            return new Mark(drawing, x, IntroPages.PAGE_BOTTOM - drawing.height * scale, scale);
         }
 
         /**
@@ -74,12 +74,10 @@ public final class ChildMarks {
     private static final Mark WITCH = Mark.margin(Drawing.WITCH, WITCH_PAGE, WITCH_SCALE, WITCH_DROP, WITCH_INSET),
         SUN = Mark.margin(Drawing.SUN, SUN_PAGE, MARGIN_SCALE, 0f, SUN_INSET),
         KNIGHT = Mark.margin(Drawing.KNIGHT_SMALL, KNIGHT_PAGE, MARGIN_SCALE, 0f, KNIGHT_INSET);
-    /** The guardian stands this much lower, into the foot of the page: at the foot its antlers touched the English words. */
-    public static final float GUARDIAN_DROP = 8f;
     /** The Forest chapter's two leaves (#1181): the guardian under the first, scribbles under the second. */
     private static final int FOREST_LEAF = TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER);
-    private static final Mark GUARDIAN = Mark.foot(Drawing.GUARDIAN, FOREST_LEAF, CHAPTER_SCALE, GUARDIAN_DROP),
-        SCRIBBLES = Mark.foot(Drawing.SCRIBBLES, FOREST_LEAF + 1, CHAPTER_SCALE, 0f);
+    private static final Mark GUARDIAN = Mark.foot(Drawing.GUARDIAN, FOREST_LEAF, CHAPTER_SCALE),
+        SCRIBBLES = Mark.foot(Drawing.SCRIBBLES, FOREST_LEAF + 1, CHAPTER_SCALE);
     /** The sun and the knight on the last page, under the closing word. */
     public static final Mark ENDING_SUN = new Mark(Drawing.SUN, 64f, 130f, ENDING_SCALE),
         ENDING_KNIGHT = new Mark(Drawing.KNIGHT, 160f, 150f, ENDING_SCALE);

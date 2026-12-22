@@ -527,6 +527,31 @@ class TaleReaderTest {
         for (int leaf = 0; leaf < 4; leaf++) assertEquals(written(book.pageNumber(leaf / 2, leaf % 2)), written(story.pageNumber(leaf)));
     }
 
+    /** #1181: the told chapter draws each drawing with its own leaf, not only holds it. */
+    @Test void theToldChapterDrawsEachDrawingWithItsLeaf() {
+        Overlay overlay = overlay();
+        IntroScreen chapter = IntroScreen.openBook(TaleSpreads.entryLeaves(TaleSpreads.FOREST_CHAPTER, Language.ENGLISH),
+            TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER), overlay, stubAssets(), 640, true);
+        chapter.update(IntroScreen.FADE_IN_SECONDS);
+        int guardian = (int) chapter.mark(0).width, scribbles = (int) chapter.mark(1).width;
+        assertEquals(1, drawnOfWidth(chapter, overlay, guardian), "the guardian with the first leaf");
+        assertEquals(0, drawnOfWidth(chapter, overlay, scribbles), "nothing on the leaf not told yet");
+        chapter.update(IntroScreen.INPUT_LOCK_SECONDS);
+        chapter.turn();
+        assertEquals(1, drawnOfWidth(chapter, overlay, guardian), "the first stays");
+        assertEquals(1, drawnOfWidth(chapter, overlay, scribbles), "the scribbles with the second leaf");
+    }
+
+    private static int drawnOfWidth(IntroScreen story, Overlay overlay, int width) {
+        NoopBatch batch = new NoopBatch();
+        batch.record(32);
+        overlay.beginFrame();
+        story.render(batch, overlay);
+        int found = 0;
+        for (int i = 0; i < batch.drawnCount(); i++) if ((int) batch.drawnWidth(i) == width) found++;
+        return found;
+    }
+
     // ---- where the reader opens ----
 
     @Test void itOpensOnTheSpreadOfTheFirstUnreadPageElseWhereThePlayerLeftIt() {

@@ -17,7 +17,7 @@ import com.jlogicsoftware.kimeria.localization.Language;
  * ({@link Overlay#turnPages}; no leaf flies with instant text). Only a lore page not read yet is new: its words fade in over
  * {@link IntroScreen#PAGE_TURN_SECONDS} once its spread lies open (the author, 2026-12-10, D217). Two small arrows under the book, the page-turn cue turned to point left and right, show where a spread is waiting. The
  * reader has no words of its own. Every text block is cut at open; a frame allocates nothing.
- * <p>Three lore pages carry a red-pencil drawing in the margin once they are found ({@link ChildMarks}, the little reader, #904).
+ * <p>Three lore pages and the Forest chapter's two leaves carry a red-pencil drawing once they are held ({@link ChildMarks}, the little reader, #904).
  * <p>It is a plain model plus a draw: input and leaving are the game's ({@code KimeriaGame.updateTale}).
  */
 public final class TaleReader {

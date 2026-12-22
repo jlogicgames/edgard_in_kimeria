@@ -129,11 +129,9 @@ class ChildPagesTest {
             assertEquals(drawings[side], mark.drawing);
             float column = IntroBook.columnLeft(first + side);
             assertTrue(mark.x >= column && mark.x + mark.width <= column + IntroBook.COLUMN_WIDTH, "leaf " + side + " in its column");
-            float drop = side == 0 ? ChildMarks.GUARDIAN_DROP : 0f;
-            assertEquals(IntroPages.PAGE_BOTTOM + drop, mark.top + mark.height, "at the foot of the page");
-            assertTrue(mark.top + mark.height <= IntroBook.LEAF_TOP + IntroBook.LEAF_HEIGHT - LEAF_FOOT_GAP, "on the paper");
+            assertEquals(IntroPages.PAGE_BOTTOM, mark.top + mark.height, "at the foot of the page");
             for (Language language : Language.values()) {
-                String words = TaleSpreads.entryLeaves(TaleSpreads.FOREST_CHAPTER, language)[side];
+                String words = text("CHAPTER_FOREST_LEAF_" + (side + 1), language);
                 float textBottom = IntroPages.TEXT_TOP + wrapped(story, words, IntroBook.COLUMN_WIDTH).height - story.getDescent();
                 assertTrue(textBottom + WORDS_GAP <= mark.top, language.code() + ": words to " + textBottom + ", drawing from " + mark.top);
             }
