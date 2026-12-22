@@ -1802,3 +1802,55 @@ piece skull 1 1
 | 1. 2D 1G 1D 1G 1D 2D 1D 1D 1D 4.
 | 1. 1D 1G 1D 1G 1D 1G 1D 4D 1G 3.
 | 2. 1G 1D 1G 1D 1G 1D 1G 2D 5.
+# the ends of a run of lintel (2026-12-22): the side slants in, shaded on the left and lit on the right, so no square end hangs under the ceiling
+piece lintel-left 1 1
+| 1. 1N 14M
+| 1. 1N 2M 1O 11M
+| 2. 1N 8M 1N 4M
+| 2. 1N 13M
+| 3. 1N 7M 2O 3M
+| 3. 1N 12M
+| 4. 1N 11M
+| 5. 1N 10M
+| 6. 1N 1E 3M 2E 1M 1E 1M
+| 11. 1M 1E 1. 1E 1.
+| 16.
+| 16.
+| 16.
+| 16.
+| 16.
+| 16.
+piece lintel-right 1 1
+| 14M 1F 1.
+| 4M 1O 9M 1F 1.
+| 11M 1N 1M 1F 2.
+| 13M 1F 2.
+| 2M 1N 8M 1O 1F 3.
+| 12M 1F 3.
+| 11M 1F 4.
+| 10M 1F 5.
+| 2E 5M 1E 1M 1F 6.
+| 2. 1E 2M 1E 2. 1E 7.
+| 3. 1E 3. 1E 8.
+| 16.
+| 16.
+| 16.
+| 16.
+| 16.
+piece lintel-both 1 1
+| 1. 1N 12M 1F 1.
+| 1. 1N 2M 1O 9M 1F 1.
+| 2. 1N 8M 1N 1M 1F 2.
+| 2. 1N 10M 1F 2.
+| 3. 1N 7M 1O 1F 3.
+| 3. 1N 8M 1F 3.
+| 4. 1N 6M 1F 4.
+| 5. 1N 4M 1F 5.
+| 6. 1N 1E 1M 1F 6.
+| 8. 1E 7.
+| 16.
+| 16.
+| 16.
+| 16.
+| 16.
+| 16.

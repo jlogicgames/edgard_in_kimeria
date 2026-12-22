@@ -67,4 +67,7 @@
  <tile id="294"><properties><property name="piece" value="bone-b 2x1"/></properties></tile>
  <tile id="296"><properties><property name="piece" value="bone-c 1x1"/></properties></tile>
  <tile id="297"><properties><property name="piece" value="skull 1x1"/></properties></tile>
+ <tile id="298"><properties><property name="piece" value="lintel-left 1x1"/></properties></tile>
+ <tile id="299"><properties><property name="piece" value="lintel-right 1x1"/></properties></tile>
+ <tile id="300"><properties><property name="piece" value="lintel-both 1x1"/></properties></tile>
 </tileset>

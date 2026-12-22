@@ -3073,3 +3073,55 @@ piece crack-m3 1 2
 | 16.
 | 16.
 | 16.
+# the ends of a run of lintel (2026-12-22): the side slants in, shaded on the left and lit on the right, so no square end hangs under the ceiling
+piece lintel-left 1 1
+| 1. 1N 14M
+| 1. 1N 2M 3O 9M
+| 2. 1N 8M 1N 4M
+| 2. 1N 7M 1N 5M
+| 3. 1N 12M
+| 3. 1N 7M 3O 2M
+| 4. 1N 11M
+| 5. 1N 10M
+| 6. 1N 1M 3E 4M 1E
+| 11. 1E 1M 2E 1.
+| 12. 1E 3.
+| 16.
+| 16.
+| 16.
+| 16.
+| 16.
+piece lintel-right 1 1
+| 14M 1F 1.
+| 4M 3O 7M 1F 1.
+| 11M 1N 1M 1F 2.
+| 10M 1N 2M 1F 2.
+| 12M 1F 3.
+| 2M 1N 8M 1O 1F 3.
+| 11M 1F 4.
+| 10M 1F 5.
+| 3E 5M 1E 1F 6.
+| 3. 2E 1M 2E 8.
+| 5. 1E 10.
+| 16.
+| 16.
+| 16.
+| 16.
+| 16.
+piece lintel-both 1 1
+| 1. 1N 12M 1F 1.
+| 1. 1N 2M 3O 7M 1F 1.
+| 2. 1N 8M 1N 1M 1F 2.
+| 2. 1N 7M 1N 2M 1F 2.
+| 3. 1N 8M 1F 3.
+| 3. 1N 7M 1O 1F 3.
+| 4. 1N 6M 1F 4.
+| 5. 1N 4M 1F 5.
+| 6. 1N 1M 2E 1F 5.
+| 8. 2E 6.
+| 9. 1E 6.
+| 16.
+| 16.
+| 16.
+| 16.
+| 16.

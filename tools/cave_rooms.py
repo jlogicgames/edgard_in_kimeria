@@ -97,7 +97,7 @@ ROOMS = {
         'mounds': (('mound-s', 7), ('mound-m', 27), ('mound-m', 47), ('mound-m', 71)),
         'sides': (150, 150),
         'face': (('seam-a', 23, 6), ('rock-m2', 10, 7), ('seam-c', 46, 7), ('fissure-a', 28, 10), ('fissure-a', 3, 8), ('fissure-a', 13, 10), ('seam-b', 61, 10), ('rock-m3', 68, 8), ('rock-m4', 5, 7), ('seam-c', 27, 9), ('rock-l2', 54, 9), ('rock-m3', 33, 9), ('rock-l2', 30, 6), ('rock-m2', 35, 6), ('seam-b', 21, 7), ('rock-l1', 41, 6), ('crack-l', 6, 9), ('rock-m1', 1, 7), ('crack-l', 18, 8), ('rock-m4', 49, 10), ('rock-m1', 14, 7), ('crack-l', 71, 8), ('seam-a', 36, 10), ('rock-m4', 66, 9), ('rock-m4', 25, 9), ('rock-m2', 68, 12), ('fissure-b', 1, 10), ('rock-m3', 15, 6), ('rock-l1', 42, 11), ('rock-m1', 66, 11), ('rock-m3', 42, 10), ('seam-b', 31, 10), ('seam-a', 18, 13), ('rock-l1', 59, 6), ('fissure-b', 21, 10), ('rock-m2', 51, 9), ('seam-c', 9, 6), ('rock-m1', 66, 6), ('rock-l2', 37, 11), ('fissure-b', 9, 11)),
-        'far': (('column', 31, 0), ('column', 42, 0), ('column', 53, 0), ('column', 74, 0), ('drop-a', 28, 3), ('drop-a', 20, 3), ('drop-a', 9, 3), ('drop-a', 7, 3), ('drop-b', 15, 3), ('drop-long', 1, 3), ('drop-long', 63, 3), ('drop-a', 66, 3), ('drop-a', 23, 3), ('drop-b', 34, 3), ('drop-a', 11, 3), ('spire-a', 70, 13), ('spire-c', 30, 15), ('spire-b', 36, 15), ('spire-c', 6, 15), ('spire-a', 4, 13), ('spire-c', 67, 15), ('spire-b', 50, 15), ('spire-a', 46, 13), ('spire-a', 64, 13), ('spire-b', 13, 15)),
+        'far': (('column', 31, 0), ('column', 42, 0), ('column', 53, 0), ('column', 74, 0), ('drop-a', 28, 2), ('drop-a', 20, 2), ('drop-a', 9, 2), ('drop-a', 7, 2), ('drop-b', 15, 2), ('drop-long', 1, 2), ('drop-long', 63, 2), ('drop-a', 66, 2), ('drop-a', 23, 2), ('drop-b', 34, 2), ('drop-a', 11, 2), ('spire-a', 70, 13), ('spire-c', 30, 15), ('spire-b', 36, 15), ('spire-c', 6, 15), ('spire-a', 4, 13), ('spire-c', 67, 15), ('spire-b', 50, 15), ('spire-a', 46, 13), ('spire-a', 64, 13), ('spire-b', 13, 15)),
     },
     'forest-fork-den': {
         # 1280 px since #1000 (D261): the first screen (columns 0-39) as typed in #873, the second (40-79) typed again, not copied: other horns, mounds and features
@@ -112,9 +112,9 @@ ROOMS = {
                  ('rock-m3', 26, 12), ('rock-m1', 2, 12),
                  ('rock-l2', 44, 8), ('seam-a', 52, 7), ('rock-m2', 51, 10), ('fissure-b', 58, 7), ('rock-m4', 41, 7), ('crack-l', 62, 9), ('rock-l1', 66, 11),
                  ('seam-c', 72, 8), ('rock-m3', 56, 12), ('fissure-a', 74, 10), ('rock-m1', 49, 12), ('rock-m2', 77, 8), ('seam-b', 67, 6), ('rock-m4', 60, 12)),
-        'far': (('column', 7, 0), ('drop-long', 14, 3), ('drop-b', 22, 3), ('drop-a', 28, 3), ('drop-long', 36, 3),
+        'far': (('column', 7, 0), ('drop-long', 14, 2), ('drop-b', 22, 2), ('drop-a', 28, 2), ('drop-long', 36, 2),
                 ('spire-c', 5, 15), ('spire-a', 22, 13), ('spire-b', 30, 15), ('spire-c', 36, 15),
-                ('column', 51, 0), ('column', 69, 0), ('drop-a', 44, 3), ('drop-long', 57, 3), ('drop-b', 63, 3), ('drop-a', 74, 3),
+                ('column', 51, 0), ('column', 69, 0), ('drop-a', 44, 2), ('drop-long', 57, 2), ('drop-b', 63, 2), ('drop-a', 74, 2),
                 ('spire-b', 45, 15), ('spire-a', 55, 13), ('spire-c', 61, 15), ('spire-b', 64, 15), ('spire-a', 75, 13)),
     },
     'forest-1-guard-cave': {
@@ -125,7 +125,7 @@ ROOMS = {
         'face': (('rock-l1', 3, 8), ('rock-m1', 12, 7), ('seam-a', 5, 7), ('fissure-a', 16, 9), ('rock-m2', 19, 8), ('seam-b', 23, 7),
                  ('crack-l', 28, 9), ('rock-m3', 32, 7), ('rock-l2', 22, 13), ('rock-m4', 13, 12), ('fissure-b', 34, 9),
                  ('rock-m1', 36, 12), ('seam-c', 8, 13), ('rock-m3', 2, 13)),
-        'far': (('column', 8, 0), ('drop-long', 13, 3), ('drop-b', 18, 3), ('drop-long', 28, 3), ('drop-a', 35, 3),
+        'far': (('column', 8, 0), ('drop-long', 13, 2), ('drop-b', 18, 2), ('drop-long', 28, 2), ('drop-a', 35, 2),
                 ('spire-b', 3, 15), ('spire-c', 14, 15), ('spire-a', 24, 13), ('spire-c', 33, 15)),
     },
     'forest-burrow-cave': {
@@ -138,8 +138,8 @@ ROOMS = {
                  ('rock-l1', 11, 20), ('rock-l2', 34, 24), ('rock-l2', 52, 19), ('rock-m1', 4, 21), ('rock-m2', 43, 22), ('rock-m3', 25, 20), ('rock-m4', 57, 24),
                  ('seam-a', 8, 17), ('seam-b', 48, 17), ('seam-c', 39, 20), ('crack-l', 15, 23), ('crack-l', 28, 22), ('fissure-a', 22, 18), ('fissure-b', 55, 27),
                  ('fissure-a', 46, 27), ('rock-m1', 31, 27), ('crack-m3', 2, 25), ('crack-m2', 10, 28)),
-        'far': (('column', 5, 0), ('drop-long', 41, 3), ('drop-b', 18, 3), ('drop-a', 28, 3), ('drop-long', 24, 3), ('column', 53, 0), ('drop-b', 40, 3), ('spire-b', 27, 26), ('spire-c', 18, 26), ('spire-a', 30, 24), ('spire-c', 9, 26), ('spire-b', 33, 26), ('spire-a', 23, 24),
-                ('drop-long', 47, 3), ('drop-a', 12, 3), ('spire-a', 49, 24), ('spire-b', 5, 26), ('spire-c', 55, 26)),
+        'far': (('column', 5, 0), ('drop-long', 41, 2), ('drop-b', 18, 2), ('drop-a', 28, 2), ('drop-long', 24, 2), ('column', 53, 0), ('drop-b', 40, 2), ('spire-b', 27, 26), ('spire-c', 18, 26), ('spire-a', 30, 24), ('spire-c', 9, 26), ('spire-b', 33, 26), ('spire-a', 23, 24),
+                ('drop-long', 47, 2), ('drop-a', 12, 2), ('spire-a', 49, 24), ('spire-b', 5, 26), ('spire-c', 55, 26)),
     },
     'forest-verge-den': {
         'roof': (3, 3, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3),
@@ -147,7 +147,7 @@ ROOMS = {
         'mounds': (('mound-l', 4), ('mound-s', 10), ('mound-m', 14), ('mound-l', 22), ('mound-m', 27), ('mound-s', 33), ('mound-s', 51), ('mound-m', 53)),
         'sides': (150, 150),
         'face': (('rock-l1', 50, 9), ('rock-l2', 2, 14), ('rock-m1', 28, 7), ('rock-m1', 34, 13), ('rock-m2', 9, 8), ('rock-m3', 18, 7), ('rock-m3', 40, 13), ('rock-m4', 2, 11), ('seam-a', 33, 7), ('seam-b', 43, 7), ('seam-c', 48, 14), ('crack-l', 43, 10), ('fissure-a', 6, 8), ('fissure-b', 28, 10), ('rock-l1', 37, 9), ('rock-l2', 53, 14), ('rock-m1', 25, 7), ('rock-m1', 11, 12), ('rock-m2', 1, 8), ('rock-m3', 53, 7), ('rock-m3', 20, 12), ('rock-m4', 16, 12), ('seam-a', 1, 6), ('seam-c', 55, 12), ('crack-l', 24, 10), ('fissure-a', 31, 9)),
-        'far': (('column', 31, 0), ('drop-long', 36, 3), ('drop-b', 10, 3), ('drop-a', 12, 3), ('drop-long', 21, 3), ('column', 50, 0), ('drop-b', 34, 3), ('spire-b', 8, 15), ('spire-c', 55, 15), ('spire-a', 53, 13), ('spire-c', 21, 15), ('spire-b', 18, 15), ('spire-a', 46, 13)),
+        'far': (('column', 31, 0), ('drop-long', 36, 2), ('drop-b', 10, 2), ('drop-a', 12, 2), ('drop-long', 21, 2), ('column', 50, 0), ('drop-b', 34, 2), ('spire-b', 8, 15), ('spire-c', 55, 15), ('spire-a', 53, 13), ('spire-c', 21, 15), ('spire-b', 18, 15), ('spire-a', 46, 13)),
     },
     'forest-weir-den': {
         'roof': (3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3),
@@ -155,7 +155,7 @@ ROOMS = {
         'mounds': (('mound-s', 1), ('mound-s', 18), ('mound-m', 20), ('mound-l', 31), ('mound-s', 37), ('mound-m', 41), ('mound-l', 49), ('mound-m', 54)),
         'sides': (150, 150),
         'face': (('rock-l1', 17, 9), ('rock-l2', 29, 14), ('rock-m1', 55, 7), ('rock-m1', 1, 13), ('rock-m2', 36, 8), ('rock-m3', 45, 7), ('rock-m3', 7, 13), ('rock-m4', 29, 11), ('seam-a', 1, 7), ('seam-b', 10, 7), ('seam-c', 15, 14), ('crack-l', 10, 10), ('fissure-a', 33, 8), ('fissure-b', 55, 10), ('rock-l1', 4, 9), ('rock-l2', 20, 14), ('rock-m1', 52, 7), ('rock-m1', 38, 12), ('rock-m2', 28, 8), ('rock-m3', 20, 7), ('rock-m3', 47, 12), ('rock-m4', 43, 12), ('seam-a', 28, 6), ('seam-c', 22, 12), ('crack-l', 51, 10)),
-        'far': (('column', 8, 0), ('drop-long', 3, 3), ('drop-b', 37, 3), ('drop-a', 39, 3), ('drop-long', 48, 3), ('column', 17, 0), ('drop-b', 1, 3), ('spire-b', 35, 15), ('spire-c', 22, 15), ('spire-a', 20, 13), ('spire-c', 48, 15), ('spire-b', 45, 15), ('spire-a', 13, 13)),
+        'far': (('column', 8, 0), ('drop-long', 3, 2), ('drop-b', 37, 2), ('drop-a', 39, 2), ('drop-long', 48, 2), ('column', 17, 0), ('drop-b', 1, 2), ('spire-b', 35, 15), ('spire-c', 22, 15), ('spire-a', 20, 13), ('spire-c', 48, 15), ('spire-b', 45, 15), ('spire-a', 13, 13)),
     },
     'forest-1-hive-cave': {
         'roof': (3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 3),
@@ -165,7 +165,7 @@ ROOMS = {
         'face': (('rock-l2', 4, 8), ('rock-m2', 14, 7), ('seam-b', 9, 7), ('fissure-b', 21, 9), ('rock-m1', 25, 8), ('seam-a', 29, 7),
                  ('crack-l', 34, 9), ('rock-m3', 18, 7), ('rock-l1', 26, 13), ('rock-m4', 11, 12), ('fissure-a', 6, 12),
                  ('rock-m1', 30, 12), ('seam-c', 20, 13), ('rock-m3', 2, 13)),
-        'far': (('column', 10, 0), ('drop-long', 5, 3), ('drop-b', 16, 3), ('drop-long', 25, 3), ('drop-a', 32, 3),
+        'far': (('column', 10, 0), ('drop-long', 5, 2), ('drop-b', 16, 2), ('drop-long', 25, 2), ('drop-a', 32, 2),
                 ('spire-c', 3, 15), ('spire-b', 13, 15), ('spire-a', 22, 13), ('spire-c', 30, 15)),
     },
     'forest-tumble-cave': {
@@ -174,7 +174,7 @@ ROOMS = {
         'mounds': (('mound-m', 3), ('mound-s', 34), ('mound-m', 73)),
         'sides': (150, 150),
         'face': (('rock-l1', 48, 10), ('rock-m2', 59, 7), ('rock-m3', 62, 8), ('rock-m4', 50, 7), ('rock-m3', 20, 10), ('seam-a', 30, 9), ('rock-m3', 71, 9), ('rock-m2', 11, 9), ('rock-m4', 7, 6), ('fissure-a', 14, 6), ('rock-m4', 66, 8), ('crack-l', 36, 7), ('fissure-b', 27, 11), ('rock-m1', 3, 6), ('fissure-b', 74, 7), ('seam-a', 12, 11), ('rock-l1', 67, 10), ('rock-l2', 40, 6), ('rock-l2', 3, 10), ('fissure-b', 9, 11), ('rock-m1', 18, 6), ('rock-m4', 17, 12), ('crack-l', 54, 8), ('rock-l2', 59, 9), ('rock-l1', 40, 10), ('seam-b', 2, 8), ('rock-m2', 22, 12), ('rock-m3', 44, 13), ('fissure-a', 64, 7), ('crack-l', 45, 6), ('seam-c', 22, 7), ('rock-l1', 10, 6), ('rock-m2', 36, 12), ('seam-b', 26, 7), ('seam-b', 71, 10), ('rock-l2', 69, 6), ('seam-a', 69, 13), ('seam-c', 61, 13), ('rock-m1', 64, 11), ('rock-m1', 33, 11), ('seam-c', 41, 9), ('fissure-a', 48, 6)),
-        'far': (('column', 8, 0), ('column', 26, 0), ('column', 55, 0), ('drop-long', 47, 3), ('drop-b', 52, 3), ('drop-a', 22, 3), ('drop-long', 66, 3), ('drop-long', 42, 3), ('drop-b', 34, 3), ('drop-b', 15, 3), ('drop-a', 24, 3), ('drop-b', 61, 3), ('spire-a', 2, 13), ('spire-c', 7, 15), ('spire-b', 35, 15), ('spire-c', 44, 15), ('spire-b', 52, 15), ('spire-b', 69, 15), ('spire-a', 50, 13), ('spire-a', 15, 13), ('spire-a', 31, 13), ('spire-b', 65, 15)),
+        'far': (('column', 8, 0), ('column', 26, 0), ('column', 55, 0), ('drop-long', 47, 2), ('drop-b', 52, 2), ('drop-a', 22, 2), ('drop-long', 66, 2), ('drop-long', 42, 2), ('drop-b', 34, 2), ('drop-b', 15, 2), ('drop-a', 24, 2), ('drop-b', 61, 2), ('spire-a', 2, 13), ('spire-c', 7, 15), ('spire-b', 35, 15), ('spire-c', 44, 15), ('spire-b', 52, 15), ('spire-b', 69, 15), ('spire-a', 50, 13), ('spire-a', 15, 13), ('spire-a', 31, 13), ('spire-b', 65, 15)),
     },
     'forest-ruts-cave': {
         'roof': (3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3),
@@ -182,7 +182,7 @@ ROOMS = {
         'mounds': (('mound-m', 15), ('mound-m', 31), ('mound-m', 38), ('mound-m', 49), ('mound-m', 55)),
         'sides': (150, 150),
         'face': (('crack-l', 20, 7), ('rock-l1', 66, 10), ('rock-l1', 23, 9), ('crack-l', 10, 6), ('fissure-b', 46, 7), ('seam-b', 52, 8), ('rock-m3', 37, 8), ('seam-c', 34, 12), ('rock-m1', 30, 12), ('rock-m4', 16, 12), ('rock-m2', 36, 10), ('rock-m1', 52, 12), ('seam-b', 31, 6), ('rock-m4', 57, 7), ('rock-m3', 62, 8), ('rock-m1', 64, 9), ('seam-c', 73, 12), ('rock-l2', 69, 6), ('crack-l', 40, 6), ('seam-a', 39, 12), ('rock-l1', 57, 11), ('rock-m4', 48, 10), ('seam-b', 23, 6), ('fissure-b', 3, 7), ('seam-c', 7, 12), ('rock-l1', 48, 6), ('seam-a', 23, 13), ('rock-m2', 54, 11), ('rock-m4', 73, 10), ('fissure-b', 61, 10), ('rock-l2', 15, 8), ('rock-l2', 28, 8), ('fissure-a', 13, 6), ('rock-m3', 61, 13), ('rock-m2', 28, 6), ('fissure-a', 43, 6), ('rock-m3', 71, 10), ('fissure-a', 3, 10), ('rock-m1', 14, 11), ('seam-a', 67, 9), ('rock-m2', 5, 9)),
-        'far': (('column', 25, 0), ('column', 41, 0), ('column', 45, 0), ('column', 59, 0), ('drop-long', 7, 3), ('drop-long', 55, 3), ('drop-a', 71, 3), ('drop-b', 2, 3), ('drop-b', 3, 3), ('drop-b', 66, 3), ('drop-long', 17, 3), ('drop-a', 51, 3), ('spire-b', 51, 15), ('spire-a', 38, 13), ('spire-b', 63, 15), ('spire-c', 3, 15), ('spire-b', 6, 15), ('spire-c', 68, 15), ('spire-a', 57, 13), ('spire-a', 72, 13), ('spire-a', 14, 13), ('spire-c', 9, 15), ('spire-b', 11, 15)),
+        'far': (('column', 25, 0), ('column', 41, 0), ('column', 45, 0), ('column', 59, 0), ('drop-long', 7, 2), ('drop-long', 55, 2), ('drop-a', 71, 2), ('drop-b', 2, 2), ('drop-b', 3, 2), ('drop-b', 66, 2), ('drop-long', 17, 2), ('drop-a', 51, 2), ('spire-b', 51, 15), ('spire-a', 38, 13), ('spire-b', 63, 15), ('spire-c', 3, 15), ('spire-b', 6, 15), ('spire-c', 68, 15), ('spire-a', 57, 13), ('spire-a', 72, 13), ('spire-a', 14, 13), ('spire-c', 9, 15), ('spire-b', 11, 15)),
     },
     'forest-thicket-cave': {
         'roof': (2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3),
@@ -190,7 +190,7 @@ ROOMS = {
         'mounds': (('mound-l', 10), ('mound-m', 25), ('mound-m', 45), ('mound-l', 64)),
         'sides': (150, 150),
         'face': (('rock-m4', 30, 10), ('rock-m2', 47, 10), ('rock-m2', 15, 8), ('rock-l2', 42, 9), ('rock-m3', 19, 6), ('seam-a', 11, 12), ('rock-l1', 52, 9), ('rock-m2', 74, 11), ('rock-l2', 65, 9), ('rock-l2', 29, 7), ('fissure-a', 21, 7), ('fissure-a', 1, 8), ('rock-m4', 40, 6), ('rock-l1', 25, 10), ('rock-l2', 3, 6), ('rock-m3', 51, 6), ('seam-a', 40, 12), ('crack-l', 37, 6), ('fissure-b', 10, 7), ('rock-m1', 72, 6), ('seam-c', 21, 12), ('seam-b', 48, 7), ('rock-m4', 75, 8), ('seam-c', 34, 12), ('rock-m1', 23, 9), ('rock-m3', 58, 13), ('rock-l1', 61, 8), ('fissure-b', 56, 6), ('rock-m2', 64, 6), ('seam-a', 44, 6), ('crack-l', 70, 8), ('rock-m1', 58, 7), ('rock-m1', 3, 12), ('rock-l1', 6, 9), ('fissure-b', 34, 6), ('seam-c', 17, 7), ('seam-b', 57, 11), ('rock-m4', 19, 8), ('seam-b', 13, 10), ('rock-m3', 38, 12)),
-        'far': (('column', 7, 0), ('column', 19, 0), ('column', 53, 0), ('column', 58, 0), ('drop-a', 48, 3), ('drop-long', 3, 3), ('drop-b', 6, 3), ('drop-long', 16, 3), ('drop-b', 35, 3), ('drop-a', 37, 3), ('drop-b', 40, 3), ('drop-long', 30, 3), ('drop-a', 14, 3), ('spire-b', 14, 15), ('spire-c', 32, 15), ('spire-a', 37, 13), ('spire-b', 75, 15), ('spire-c', 25, 15), ('spire-b', 22, 15), ('spire-b', 29, 15), ('spire-a', 65, 13), ('spire-a', 39, 13), ('spire-c', 1, 15)),
+        'far': (('column', 7, 0), ('column', 19, 0), ('column', 53, 0), ('column', 58, 0), ('drop-a', 48, 2), ('drop-long', 3, 2), ('drop-b', 6, 2), ('drop-long', 16, 2), ('drop-b', 35, 2), ('drop-a', 37, 2), ('drop-b', 40, 2), ('drop-long', 30, 2), ('drop-a', 14, 2), ('spire-b', 14, 15), ('spire-c', 32, 15), ('spire-a', 37, 13), ('spire-b', 75, 15), ('spire-c', 25, 15), ('spire-b', 22, 15), ('spire-b', 29, 15), ('spire-a', 65, 13), ('spire-a', 39, 13), ('spire-c', 1, 15)),
     },
     # The two wolf dens are burrows (#995, the `burrow` property of their SideRoom, docs/ART_DIRECTION.md "Den burrows"): the same slots, the pieces of
     # art/parallax/forest/den.grid. The roof is the solid ceiling and, where the reach rule leaves room under it, a few roots hanging from it; the
@@ -208,9 +208,9 @@ ROOMS = {
                  ('clod-d', 12, 6), ('clod-c', 21, 6), ('rootrun-d', 11, 3), ('rootrun-d', 15, 3), ('rootrun-d', 20, 3), ('rootrun-d', 26, 3), ('rootrun-d', 30, 3),
                  ('rootrun-a', 28, 3), ('rootrun-a', 45, 3), ('rootrun-a', 62, 3), ('rootrun-a', 70, 3), ('rootrun-b', 34, 9), ('rootrun-b', 52, 5),
                  ('rootrun-c', 22, 15), ('rootrun-c', 59, 12), ('rootrun-d', 38, 3), ('rootrun-d', 54, 3), ('rootrun-d', 66, 3)),
-        'far': (('rootfall-b', 3, 3), ('rootfall-a', 10, 3), ('rootfall-b', 14, 3), ('rootfall-c', 17, 3), ('rootfall-d', 21, 3), ('rootfall-a', 24, 3), ('rootfall-b', 28, 3),
-                ('rootfall-d', 31, 3), ('rootfall-c', 34, 3), ('rootfall-a', 38, 3), ('rootfall-b', 42, 3), ('rootfall-d', 45, 3), ('rootfall-a', 49, 3), ('rootfall-c', 53, 3),
-                ('rootfall-b', 57, 3), ('rootfall-d', 60, 3), ('rootfall-a', 63, 3), ('rootfall-b', 67, 3), ('rootfall-c', 70, 3), ('rootfall-d', 74, 3), ('rootfall-a', 76, 3)),
+        'far': (('rootfall-b', 3, 2), ('rootfall-a', 10, 2), ('rootfall-b', 14, 2), ('rootfall-c', 17, 2), ('rootfall-d', 21, 2), ('rootfall-a', 24, 2), ('rootfall-b', 28, 2),
+                ('rootfall-d', 31, 2), ('rootfall-c', 34, 2), ('rootfall-a', 38, 2), ('rootfall-b', 42, 2), ('rootfall-d', 45, 2), ('rootfall-a', 49, 2), ('rootfall-c', 53, 2),
+                ('rootfall-b', 57, 2), ('rootfall-d', 60, 2), ('rootfall-a', 63, 2), ('rootfall-b', 67, 2), ('rootfall-c', 70, 2), ('rootfall-d', 74, 2), ('rootfall-a', 76, 2)),
     },
     'forest-midges-den': {
         'roof': (1,) * 4 + (0,) * 64 + (1,) * 12,
@@ -225,9 +225,9 @@ ROOMS = {
                  ('clod-b', 74, 7), ('rootrun-d', 13, 3), ('rootrun-a', 19, 3), ('rootrun-d', 24, 3), ('rootrun-a', 32, 3), ('rootrun-d', 37, 3), ('rootrun-a', 44, 3),
                  ('rootrun-d', 49, 3), ('rootrun-a', 56, 3), ('rootrun-d', 63, 3), ('rootrun-b', 29, 10), ('rootrun-b', 60, 12), ('rootrun-c', 9, 13),
                  ('rootrun-c', 36, 13), ('rootrun-c', 67, 14), ('rootrun-d', 68, 3)),
-        'far': (('rootfall-d', 9, 3), ('rootfall-a', 12, 3), ('rootfall-c', 16, 3), ('rootfall-b', 20, 3), ('rootfall-d', 23, 3), ('rootfall-a', 27, 3), ('rootfall-b', 30, 3),
-                ('rootfall-c', 33, 3), ('rootfall-d', 37, 3), ('rootfall-a', 40, 3), ('rootfall-b', 43, 3), ('rootfall-c', 47, 3), ('rootfall-b', 51, 3), ('rootfall-a', 54, 3),
-                ('rootfall-d', 58, 3), ('rootfall-c', 61, 3), ('rootfall-a', 65, 3), ('rootfall-b', 69, 3), ('rootfall-d', 72, 3), ('rootfall-c', 75, 3)),
+        'far': (('rootfall-d', 9, 2), ('rootfall-a', 12, 2), ('rootfall-c', 16, 2), ('rootfall-b', 20, 2), ('rootfall-d', 23, 2), ('rootfall-a', 27, 2), ('rootfall-b', 30, 2),
+                ('rootfall-c', 33, 2), ('rootfall-d', 37, 2), ('rootfall-a', 40, 2), ('rootfall-b', 43, 2), ('rootfall-c', 47, 2), ('rootfall-b', 51, 2), ('rootfall-a', 54, 2),
+                ('rootfall-d', 58, 2), ('rootfall-c', 61, 2), ('rootfall-a', 65, 2), ('rootfall-b', 69, 2), ('rootfall-d', 72, 2), ('rootfall-c', 75, 2)),
     },
     'forest-noose-den': {
         'roof': (3, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2),
@@ -235,7 +235,7 @@ ROOMS = {
         'mounds': (('mound-l', 4), ('mound-m', 25), ('mound-m', 45), ('mound-l', 75)),   # none over the two pits (x 136-346 and 888-1184)
         'sides': (150, 150),
         'face': (('rock-m4', 28, 10), ('rock-m2', 45, 10), ('rock-m2', 13, 8), ('rock-l2', 40, 9), ('rock-m3', 17, 6), ('seam-a', 9, 12), ('rock-l1', 50, 9), ('rock-m2', 72, 11), ('rock-l2', 63, 9), ('rock-l2', 27, 7), ('fissure-a', 19, 7), ('fissure-a', 2, 8), ('rock-m4', 38, 6), ('rock-l1', 23, 10), ('rock-l2', 5, 6), ('rock-m3', 49, 6), ('seam-a', 38, 12), ('crack-l', 35, 6), ('fissure-b', 10, 7), ('rock-m1', 70, 6), ('seam-c', 19, 12), ('seam-b', 46, 7), ('rock-m4', 73, 8), ('seam-c', 32, 12), ('rock-m1', 21, 9), ('rock-m3', 56, 13), ('rock-l1', 59, 8), ('fissure-b', 54, 6), ('rock-m2', 62, 6), ('seam-a', 42, 6), ('crack-l', 68, 8), ('rock-m1', 56, 7), ('rock-m1', 5, 12), ('rock-l1', 4, 9), ('fissure-b', 32, 6), ('seam-c', 15, 7), ('seam-b', 55, 11), ('rock-m4', 17, 8), ('seam-b', 11, 10), ('rock-m3', 36, 12)),
-        'far': (('column', 5, 0), ('column', 17, 0), ('column', 30, 0), ('column', 51, 0), ('column', 56, 0), ('column', 74, 0), ('drop-a', 46, 3), ('drop-long', 8, 3), ('drop-b', 4, 3), ('drop-long', 14, 3), ('drop-b', 33, 3), ('drop-a', 35, 3), ('drop-b', 38, 3), ('drop-long', 27, 3), ('drop-a', 12, 3), ('spire-b', 12, 15), ('spire-c', 33, 15), ('spire-a', 35, 13), ('spire-b', 71, 15), ('spire-c', 23, 15), ('spire-b', 20, 15), ('spire-b', 27, 15), ('spire-a', 63, 13), ('spire-a', 37, 13), ('spire-c', 3, 15)),
+        'far': (('column', 5, 0), ('column', 17, 0), ('column', 30, 0), ('column', 51, 0), ('column', 56, 0), ('column', 74, 0), ('drop-a', 46, 2), ('drop-long', 8, 2), ('drop-b', 4, 2), ('drop-long', 14, 2), ('drop-b', 33, 2), ('drop-a', 35, 2), ('drop-b', 38, 2), ('drop-long', 27, 2), ('drop-a', 12, 2), ('spire-b', 12, 15), ('spire-c', 33, 15), ('spire-a', 35, 13), ('spire-b', 71, 15), ('spire-c', 23, 15), ('spire-b', 20, 15), ('spire-b', 27, 15), ('spire-a', 63, 13), ('spire-a', 37, 13), ('spire-c', 3, 15)),
     },
     'forest-roots-cave': {
         'roof': (2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2),
@@ -243,7 +243,7 @@ ROOMS = {
         'mounds': (('mound-m', 3), ('mound-m', 22), ('mound-s', 39), ('mound-s', 56), ('mound-s', 77)),   # none over the three pits (x 96-226, 496-626 and 650-770)
         'sides': (150, 150),
         'face': (('seam-c', 21, 6), ('rock-m1', 23, 8), ('rock-m4', 63, 11), ('rock-m3', 15, 13), ('rock-l2', 31, 6), ('seam-b', 58, 9), ('rock-l2', 36, 12), ('seam-b', 53, 8), ('rock-m2', 13, 10), ('rock-m3', 53, 10), ('rock-m3', 46, 12), ('fissure-b', 29, 12), ('rock-m2', 52, 12), ('fissure-b', 21, 7), ('seam-c', 73, 12), ('seam-c', 65, 9), ('rock-l2', 28, 9), ('rock-l2', 74, 6), ('rock-l2', 39, 9), ('seam-b', 55, 13), ('seam-c', 6, 7), ('rock-m2', 45, 8), ('fissure-b', 9, 12), ('seam-c', 59, 11), ('rock-l2', 26, 6), ('fissure-b', 44, 12), ('rock-m4', 8, 10), ('fissure-b', 19, 10), ('crack-l', 11, 13), ('seam-c', 11, 12), ('rock-m2', 48, 7), ('rock-m3', 41, 6), ('rock-l1', 48, 11), ('seam-b', 37, 7), ('fissure-a', 63, 7), ('seam-b', 65, 13), ('rock-m2', 21, 10), ('rock-l1', 24, 10)),
-        'far': (('column', 61, 0), ('column', 10, 0), ('column', 64, 0), ('drop-a', 25, 3), ('drop-b', 19, 3), ('drop-a', 29, 3), ('drop-b', 20, 3), ('drop-b', 45, 3), ('drop-a', 68, 3), ('drop-a', 1, 3), ('drop-long', 3, 3), ('drop-b', 58, 3), ('drop-long', 7, 3), ('spire-c', 5, 15), ('spire-a', 59, 13), ('spire-c', 15, 15), ('spire-c', 29, 15), ('spire-c', 16, 15), ('spire-b', 56, 15), ('spire-b', 7, 15), ('spire-b', 67, 15), ('spire-a', 26, 13)),
+        'far': (('column', 61, 0), ('column', 10, 0), ('column', 64, 0), ('drop-a', 25, 2), ('drop-b', 19, 2), ('drop-a', 29, 2), ('drop-b', 20, 2), ('drop-b', 45, 2), ('drop-a', 68, 2), ('drop-a', 1, 2), ('drop-long', 3, 2), ('drop-b', 58, 2), ('drop-long', 7, 2), ('spire-c', 5, 15), ('spire-a', 59, 13), ('spire-c', 15, 15), ('spire-c', 29, 15), ('spire-c', 16, 15), ('spire-b', 56, 15), ('spire-b', 7, 15), ('spire-b', 67, 15), ('spire-a', 26, 13)),
     },
     'forest-logs-den': {
         'roof': (2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2, 3, 3, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 3, 2, 2, 2, 2, 2, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2),
@@ -251,7 +251,7 @@ ROOMS = {
         'mounds': (('mound-s', 4), ('mound-m', 46), ('mound-l', 75)),
         'sides': (150, 150),
         'face': (('rock-l2', 74, 12), ('rock-m4', 62, 8), ('seam-c', 64, 7), ('seam-c', 36, 10), ('seam-a', 29, 11), ('rock-m3', 3, 12), ('rock-l2', 65, 13), ('seam-b', 52, 10), ('seam-a', 60, 10), ('seam-c', 57, 8), ('rock-l2', 12, 10), ('seam-b', 47, 6), ('crack-l', 23, 8), ('rock-m3', 21, 9), ('rock-m2', 59, 6), ('rock-l1', 61, 12), ('rock-m4', 3, 13), ('fissure-a', 66, 9), ('rock-m4', 57, 11), ('rock-m3', 44, 10), ('seam-c', 18, 10), ('seam-c', 41, 6), ('rock-m3', 17, 11), ('rock-m2', 57, 9), ('rock-l1', 8, 10), ('rock-l1', 39, 13), ('rock-m4', 38, 11), ('crack-l', 74, 6), ('rock-l1', 57, 13), ('fissure-a', 50, 8), ('rock-m4', 13, 13), ('rock-m4', 8, 6), ('rock-l2', 36, 6), ('rock-m1', 26, 10), ('crack-l', 68, 7), ('rock-l2', 3, 7), ('rock-l1', 52, 7), ('rock-l1', 70, 12), ('seam-c', 26, 9), ('rock-m2', 71, 7), ('fissure-b', 1, 11)),
-        'far': (('column', 65, 0), ('column', 69, 0), ('column', 3, 0), ('column', 56, 0), ('drop-a', 26, 3), ('drop-b', 42, 3), ('drop-long', 60, 3), ('drop-a', 47, 3), ('drop-b', 29, 3), ('drop-a', 1, 3), ('drop-long', 73, 3), ('drop-b', 28, 3), ('drop-long', 15, 3), ('drop-long', 43, 3), ('drop-b', 63, 3), ('spire-a', 31, 13), ('spire-a', 61, 13), ('spire-a', 12, 13), ('spire-a', 26, 13), ('spire-c', 8, 15), ('spire-c', 59, 15), ('spire-c', 20, 15), ('spire-c', 54, 15), ('spire-a', 10, 13), ('spire-a', 75, 13), ('spire-b', 51, 15)),
+        'far': (('column', 65, 0), ('column', 69, 0), ('column', 3, 0), ('column', 56, 0), ('drop-a', 26, 2), ('drop-b', 42, 2), ('drop-long', 60, 2), ('drop-a', 47, 2), ('drop-b', 29, 2), ('drop-a', 1, 2), ('drop-long', 73, 2), ('drop-b', 28, 2), ('drop-long', 15, 2), ('drop-long', 43, 2), ('drop-b', 63, 2), ('spire-a', 31, 13), ('spire-a', 61, 13), ('spire-a', 12, 13), ('spire-a', 26, 13), ('spire-c', 8, 15), ('spire-c', 59, 15), ('spire-c', 20, 15), ('spire-c', 54, 15), ('spire-a', 10, 13), ('spire-a', 75, 13), ('spire-b', 51, 15)),
     },
     'forest-combs-cave': {
         'roof': (3, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2),
@@ -259,7 +259,7 @@ ROOMS = {
         'mounds': (('mound-l', 13), ('mound-m', 33), ('mound-m', 53), ('mound-l', 67)),
         'sides': (150, 150),
         'face': (('rock-m4', 48, 10), ('rock-m2', 30, 10), ('rock-m2', 62, 8), ('rock-l2', 33, 9), ('rock-m3', 59, 6), ('seam-a', 63, 12), ('rock-l1', 24, 9), ('rock-m2', 3, 11), ('rock-l2', 10, 9), ('fissure-a', 57, 7), ('fissure-a', 77, 8), ('rock-m4', 38, 6), ('rock-l1', 51, 10), ('rock-l2', 72, 6), ('rock-m3', 27, 6), ('seam-a', 34, 12), ('crack-l', 40, 6), ('fissure-b', 68, 7), ('rock-m1', 6, 6), ('seam-c', 55, 12), ('seam-b', 27, 7), ('rock-m4', 3, 8), ('seam-c', 42, 12), ('rock-m1', 55, 9), ('rock-m3', 20, 13), ('rock-l1', 15, 8), ('fissure-b', 22, 6), ('rock-m2', 13, 6), ('seam-a', 30, 6), ('crack-l', 7, 8), ('rock-m1', 20, 7), ('rock-m1', 75, 12), ('rock-l1', 70, 9), ('fissure-b', 44, 6), ('seam-c', 59, 7), ('seam-b', 18, 11), ('rock-m4', 59, 8), ('seam-b', 62, 10), ('rock-m3', 40, 12)),
-        'far': (('column', 70, 0), ('column', 58, 0), ('column', 24, 0), ('column', 19, 0), ('drop-a', 30, 3), ('drop-long', 74, 3), ('drop-b', 73, 3), ('drop-long', 61, 3), ('drop-b', 44, 3), ('drop-a', 41, 3), ('drop-b', 39, 3), ('drop-long', 47, 3), ('drop-a', 64, 3), ('spire-b', 63, 15), ('spire-c', 47, 15), ('spire-a', 41, 13), ('spire-b', 2, 15), ('spire-c', 54, 15), ('spire-b', 55, 15), ('spire-b', 48, 15), ('spire-a', 13, 13), ('spire-a', 39, 13), ('spire-c', 78, 15)),
+        'far': (('column', 70, 0), ('column', 58, 0), ('column', 24, 0), ('column', 19, 0), ('drop-a', 30, 2), ('drop-long', 74, 2), ('drop-b', 73, 2), ('drop-long', 61, 2), ('drop-b', 44, 2), ('drop-a', 41, 2), ('drop-b', 39, 2), ('drop-long', 47, 2), ('drop-a', 64, 2), ('spire-b', 63, 15), ('spire-c', 47, 15), ('spire-a', 41, 13), ('spire-b', 2, 15), ('spire-c', 54, 15), ('spire-b', 55, 15), ('spire-b', 48, 15), ('spire-a', 13, 13), ('spire-a', 39, 13), ('spire-c', 78, 15)),
     },
     'forest-scar-den': {
         'roof': (2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2),
@@ -267,7 +267,7 @@ ROOMS = {
         'mounds': (('mound-s', 5), ('mound-m', 24), ('mound-s', 44), ('mound-s', 60)),
         'sides': (150, 150),
         'face': (('rock-l2', 3, 9), ('rock-l2', 10, 12), ('rock-l1', 55, 10), ('rock-l2', 72, 8), ('rock-l1', 34, 7), ('rock-l2', 59, 7), ('rock-l2', 24, 6), ('crack-l', 27, 10), ('rock-m7', 61, 12), ('crack-l', 40, 8), ('fissure-b', 21, 9), ('fissure-a', 1, 6), ('rock-m6', 51, 7), ('rock-m1', 33, 12), ('rock-m2', 23, 11), ('rock-m4', 44, 9), ('fissure-b', 5, 12), ('rock-m1', 35, 10), ('crack-m2', 65, 12), ('rock-m6', 46, 11), ('crack-m2', 49, 10), ('rock-m5', 20, 6), ('seam-c', 56, 14), ('rock-m3', 39, 6), ('crack-l', 68, 7), ('seam-c', 11, 7), ('seam-a', 17, 12), ('seam-b', 9, 10), ('rock-m5', 36, 13), ('rock-m8', 48, 13), ('rock-m1', 74, 6), ('rock-m8', 77, 8), ('crack-m1', 29, 8), ('rock-m6', 11, 6), ('crack-m3', 53, 12), ('crack-m2', 30, 13), ('rock-m6', 31, 11), ('rock-m8', 57, 6), ('fissure-b', 76, 12), ('rock-m5', 70, 12), ('crack-m3', 78, 12), ('seam-c', 43, 7), ('rock-m8', 25, 13)),
-        'far': (('column', 53, 0), ('column', 28, 0), ('column', 41, 0), ('column', 5, 0), ('drop-long', 66, 3), ('drop-long', 2, 3), ('drop-long', 74, 3), ('drop-a', 33, 3), ('drop-a', 23, 3), ('drop-a', 51, 3), ('drop-b', 10, 3), ('drop-b', 16, 3), ('drop-b', 56, 3), ('spire-a', 9, 13), ('spire-a', 32, 13), ('spire-a', 61, 13), ('spire-b', 50, 15), ('spire-b', 44, 15), ('spire-b', 2, 15), ('spire-c', 20, 15), ('spire-c', 23, 15), ('spire-c', 77, 15)),
+        'far': (('column', 53, 0), ('column', 28, 0), ('column', 41, 0), ('column', 5, 0), ('drop-long', 66, 2), ('drop-long', 2, 2), ('drop-long', 74, 2), ('drop-a', 33, 2), ('drop-a', 23, 2), ('drop-a', 51, 2), ('drop-b', 10, 2), ('drop-b', 16, 2), ('drop-b', 56, 2), ('spire-a', 9, 13), ('spire-a', 32, 13), ('spire-a', 61, 13), ('spire-b', 50, 15), ('spire-b', 44, 15), ('spire-b', 2, 15), ('spire-c', 20, 15), ('spire-c', 23, 15), ('spire-c', 77, 15)),
     },
     'forest-pale-cave': {
         'roof': (2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3),
@@ -275,7 +275,7 @@ ROOMS = {
         'mounds': (('mound-s', 5), ('mound-s', 33), ('mound-s', 61), ('mound-s', 76)),
         'sides': (150, 150),
         'face': (('crack-l', 17, 9), ('rock-l2', 33, 13), ('rock-m4', 37, 7), ('fissure-b', 57, 13), ('crack-l', 23, 7), ('rock-m1', 8, 11), ('seam-b', 65, 6), ('seam-c', 50, 11), ('rock-m1', 14, 6), ('fissure-a', 55, 7), ('rock-m1', 35, 6), ('seam-c', 51, 8), ('rock-l1', 61, 6), ('rock-m1', 59, 7), ('crack-l', 65, 13), ('rock-m4', 13, 13), ('rock-m3', 13, 12), ('rock-m4', 53, 9), ('seam-c', 66, 9), ('crack-l', 69, 12), ('fissure-b', 67, 10), ('rock-l2', 34, 10), ('fissure-a', 21, 6), ('fissure-b', 11, 6), ('rock-l1', 39, 7), ('rock-l2', 57, 9), ('fissure-b', 20, 10), ('crack-l', 59, 13), ('fissure-a', 29, 6), ('seam-c', 20, 13), ('rock-m2', 30, 13), ('seam-a', 55, 12), ('rock-l1', 63, 10), ('rock-m4', 2, 11), ('seam-c', 31, 6), ('fissure-b', 72, 9), ('seam-a', 42, 13), ('rock-m2', 39, 12), ('rock-l1', 12, 9), ('rock-m1', 51, 9), ('rock-m1', 33, 7)),
-        'far': (('column', 74, 0), ('column', 48, 0), ('column', 16, 0), ('drop-a', 14, 3), ('drop-b', 31, 3), ('drop-long', 71, 3), ('drop-b', 22, 3), ('drop-long', 67, 3), ('drop-a', 46, 3), ('drop-long', 36, 3), ('drop-long', 4, 3), ('drop-b', 43, 3), ('drop-long', 19, 3), ('spire-c', 60, 15), ('spire-b', 3, 15), ('spire-b', 39, 15), ('spire-a', 42, 13), ('spire-a', 72, 13), ('spire-a', 28, 13), ('spire-c', 36, 15), ('spire-b', 44, 15), ('spire-b', 7, 15)),
+        'far': (('column', 74, 0), ('column', 48, 0), ('column', 16, 0), ('drop-a', 14, 2), ('drop-b', 31, 2), ('drop-long', 71, 2), ('drop-b', 22, 2), ('drop-long', 67, 2), ('drop-a', 46, 2), ('drop-long', 36, 2), ('drop-long', 4, 2), ('drop-b', 43, 2), ('drop-long', 19, 2), ('spire-c', 60, 15), ('spire-b', 3, 15), ('spire-b', 39, 15), ('spire-a', 42, 13), ('spire-a', 72, 13), ('spire-a', 28, 13), ('spire-c', 36, 15), ('spire-b', 44, 15), ('spire-b', 7, 15)),
     },
     'forest-1-tree-cave': {
         'roof': (2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3),
@@ -285,7 +285,7 @@ ROOMS = {
         'face': (('rock-l1', 8, 8), ('rock-m2', 17, 7), ('seam-b', 2, 7), ('fissure-b', 13, 9), ('rock-m1', 24, 8), ('seam-a', 29, 7),
                  ('crack-l', 20, 10), ('rock-m4', 33, 8), ('rock-l2', 27, 13), ('rock-m3', 10, 12), ('fissure-a', 37, 10),
                  ('rock-m2', 2, 12), ('seam-c', 14, 13), ('rock-m3', 35, 13)),
-        'far': (('column', 6, 0), ('drop-long', 11, 3), ('drop-a', 17, 3), ('drop-long', 25, 3), ('drop-b', 33, 3),
+        'far': (('column', 6, 0), ('drop-long', 11, 2), ('drop-a', 17, 2), ('drop-long', 25, 2), ('drop-b', 33, 2),
                 ('spire-a', 4, 13), ('spire-c', 16, 15), ('spire-b', 22, 15), ('spire-c', 31, 15)),
     },
 }
@@ -610,20 +610,28 @@ def _rock(layer, first_col, room, limits, floor, variant, hung_from, look=STONE)
     depths = _hung(hung_from, count)
     cells, horns = _rock_cells(room, limits, hung_from, look)
     hung = {(row - 1, col + i) for piece, col, row in horns for i in range(look.horns[piece][0])}
+    shaft = range(*ROOMS[room[0]].get('shaft', (0, 0)))
+    lintels = {c for c in range(count)   # over a high ledge the roof thins to a lintel along the top edge, never to nothing
+               if (depths[c] // TILE, c) not in cells and c not in shaft and min(limits[c * TILE:(c + 1) * TILE]) >= depths[c] + LINTEL_PX}
+    taken = {(row, col + i) for piece, col, row in horns for i in range(look.horns[piece][0])}
+    lintels = {c for c in lintels if (depths[c] // TILE, c) not in taken}   # a horn stands there instead
+    filled = cells | {(depths[c] // TILE, c) for c in lintels}   # the mass runs into a lintel without a rim or a ragged edge: no gap between them
     for r, c in sorted(cells):
-        under = (r + 1, c) not in cells and (r, c) not in hung
-        left = c > 0 and (r, c - 1) not in cells
-        right = c < count - 1 and (r, c + 1) not in cells
+        under = (r + 1, c) not in filled and (r, c) not in hung
+        left = c > 0 and (r, c - 1) not in filled
+        right = c < count - 1 and (r, c + 1) not in filled
         if under:
             piece = ('mass-under-both' if left and right else 'mass-under-left' if left else 'mass-under-right' if right
                      else ('mass-under-a', 'mass-under-b')[variant(r, c, 2)])
         else:
             piece = 'mass-left' if left else 'mass-right' if right else ('mass-a', 'mass-b')[variant(r, c, 2)]
         layer.stamp(piece, first_col + c, r + ROWS_ABOVE)
-    for c in range(count):   # over a high ledge the roof thins to a lintel along the top edge, never to nothing
+    for c in sorted(lintels):   # an open end of a run slants, never a square side (the wall columns are the room's edges)
         low = depths[c] // TILE
-        if (low, c) not in cells and c not in range(*ROOMS[room[0]].get('shaft', (0, 0))) and min(limits[c * TILE:(c + 1) * TILE]) >= depths[c] + LINTEL_PX:
-            layer.stamp('lintel', first_col + c, low + ROWS_ABOVE)
+        left = c > 0 and (low, c - 1) not in filled
+        right = c < count - 1 and (low, c + 1) not in filled
+        piece = 'lintel-both' if left and right else 'lintel-left' if left else 'lintel-right' if right else 'lintel'
+        layer.stamp(piece, first_col + c, low + ROWS_ABOVE)
     for piece, col, row in horns:
         layer.stamp(piece, first_col + col, row + ROWS_ABOVE)
     for piece, col in ROOMS[room[0]]['mounds']:
