@@ -1255,6 +1255,7 @@ class BossCombatTest {
         assertTrue(piece.isRemoved(), "the piece is gone");
         com.jlogicsoftware.kimeria.effects.RippleEffect wave = level.activeRipple();
         assertNotNull(wave, "its wave runs");
+        assertTrue(wave.isGuarded(), "guarded: no mirrored picture round him and no smeared edge (#1167)");
         assertEquals(piece.centerX(), wave.position.x, 0f, "centred on the piece");
         assertEquals(piece.centerY(), wave.position.y, 0f);
         assertEquals(1, Collections.frequency(playedSounds, Level.PIECE_SOUND), "with its sound, once");

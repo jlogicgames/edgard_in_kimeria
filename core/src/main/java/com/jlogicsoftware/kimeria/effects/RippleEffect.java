@@ -42,6 +42,9 @@ public class RippleEffect extends Entity {
         return this;
     }
 
+    /** True when the push fades out round the centre and at the edges ({@link #guarded()}). */
+    public boolean isGuarded() { return guarded; }
+
     /** Starts the ripple again from ({@code centerX}, {@code centerY}): an owner that plays one ripple after another reuses this object (#553). */
     public void restart(float centerX, float centerY) {
         position.set(centerX, centerY);
