@@ -72,12 +72,13 @@ jobs:
       - name: Name the installer and write the checksum
         run: |
           shopt -s nullglob
-          found=(lwjgl3/build/jpackage/*.exe lwjgl3/build/jpackage/*.msi)
+          # jpackage writes an .exe and an .msi on Windows; testers get the .exe.
+          found=(lwjgl3/build/jpackage/*.exe)
           if [ "${#found[@]}" -ne 1 ]; then
-            echo "::error::Expected exactly one .exe or .msi in lwjgl3/build/jpackage, found ${#found[@]}: ${found[*]}"
+            echo "::error::Expected exactly one .exe in lwjgl3/build/jpackage, found ${#found[@]}: ${found[*]}"
             exit 1
           fi
-          OUT="edgard-in-kimeria-$VERSION.${found[0]##*.}"
+          OUT="edgard-in-kimeria-$VERSION.exe"
           cp "${found[0]}" "$OUT"
           sha256sum "$OUT" > "$OUT.sha256"
           {
