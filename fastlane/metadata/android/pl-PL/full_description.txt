@@ -1,0 +1,13 @@
+Wiedźma L'Kardina ukryła słońce i nad Kimerią zapadła wieczna noc. Edgard, wędrowny wojownik, wyrusza ratować królestwo, a prowadzi go stary znachor.
+
+Remake gry na MS-DOS z 1994 roku: przejdź przez las, przechytrz jego pułapki, pokonaj jego stwory i staw czoła jego strażnikowi.
+
+<ul>
+<li>Samouczek i cztery leśne poziomy ze strażnikiem lasu i zakończeniem</li>
+<li>Walka mieczem, skoki, ruchome platformy i pułapki, które można nauczyć się czytać</li>
+<li>Natychmiastowe powtórki, ile trzeba; postęp się zapisuje</li>
+<li>Sterowanie dotykowe i gamepady, z trybem dla leworęcznych</li>
+<li>Angielski, ukraiński, polski, niemiecki i białoruski</li>
+</ul>
+
+To wczesna wersja testowa: las to pierwsza z czterech planowanych krain.
