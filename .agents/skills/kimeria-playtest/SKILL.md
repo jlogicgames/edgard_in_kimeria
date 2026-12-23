@@ -26,6 +26,13 @@ Project-owned. Each recipe worked on the date given; when one fails, correct it 
 - Cave: a cave cannot be a room line. In the served copy put its host room first in the `.level` file and move the host's `DecoyPortal`
   onto its `RoomStart` (x = start x - 8, same y); the hero enters the cave at once. To see further along, move the cave's `RoomStart`
   and empty its `SpawnPoints` (keep the collectables), or the load check rejects the start (2026-12-22).
+- Healer before the boss (2026-12-23): in the served copy cut `assets/tiles/forest-4.level` to the rooms `forest-flight` and `forest-boss`
+  (boss last, properties kept); in `forest-flight.tmx` remove the `tale` property, empty `SpawnPoints` and move `RoomStart` to x 1552, y 64.
+  Hold D briefly, then press Enter once per line or page: 6 presses reach the two choices in Polish and German.
+- Its three choices (2026-12-23): also put a `Collectable` coin on the way to the exit (start x 1480, coin at x 1520, y 104) and set
+  `fireballPrice` to 1 in the `.level` file; 9 presses reach them.
+- Language: `localStorage` `pref:app:edgard-in-kimeria:languages` = `POLISH` or `GERMAN`; instant text:
+  `pref:app:edgard-in-kimeria:instant-textb` = `true`. Enter passes Play and Continue at any viewport (2026-12-23).
 - A level that stays on "Loading..." was rejected by a load check: the reason is one line in the browser console.
 
 ## Keys and time
