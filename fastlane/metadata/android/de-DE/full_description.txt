@@ -1,0 +1,13 @@
+Die Hexe L'Kardina hat die Sonne verborgen, und ewige Nacht liegt über Kimeria. Edgard, ein wandernder Krieger, zieht aus, das Königreich zu retten, geleitet von einem alten Heiler.
+
+Ein Remake eines MS-DOS-Spiels von 1994: Durchquere den Wald, überliste seine Fallen, bekämpfe seine Kreaturen und stell dich seinem Wächter.
+
+<ul>
+<li>Ein Tutorial und vier Waldlevel mit dem Waldwächter und einem Ende</li>
+<li>Schwertkampf, Sprünge, bewegliche Plattformen und Fallen, die man lesen lernt</li>
+<li>Sofort neu versuchen, so oft du willst; der Fortschritt wird gespeichert</li>
+<li>Touch-Steuerung und Gamepads, mit Linkshändermodus</li>
+<li>Englisch, Ukrainisch, Polnisch, Deutsch und Belarussisch</li>
+</ul>
+
+Dies ist eine frühe Testversion: Der Wald ist das erste von vier geplanten Ländern.

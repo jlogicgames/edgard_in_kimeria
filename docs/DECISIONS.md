@@ -8594,5 +8594,5 @@ points above are met where the text does not say, and what was added:
   `versionCode` of the next release. Both are set and committed before the tag; the release workflow refuses a tag that does
   not match. A local build takes the file's version instead of today's date.
 - **Backup:** `allowBackup` stays on: the save and the options may return after a reinstall or on a new phone.
-- **Draft:** the store listing is in `fastlane/metadata/android/en-US/`, the fdroiddata recipe in `docs/fdroid/`.
+- **Draft:** the store listing is in `fastlane/metadata/android/`, the fdroiddata recipe in `docs/fdroid/`.
   Submitting it, with the exact text approved by the author, is [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774).
