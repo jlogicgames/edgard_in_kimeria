@@ -6672,6 +6672,7 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 - **When:** before the first public release, so that download already installs after the global rollout. Tester builds do
   not wait for it: their testers install them by hand, and where Google's check applies, through ADB or the advanced flow.
   The D-U-N-S number is requested early enough for its 30 days.
+- **Update (2026-12-23, [D315](#d315-f-droid-our-own-signature-by-a-reproducible-build-the-version-in-a-file-backup-stays-774-765-2026-12-23-amends-d178)):** F-Droid publishes the APK signed with this key, so no second key is registered.
 
 ### The app
 
@@ -6710,6 +6711,7 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
   zero-padded dates sort in time order and the `.2` sorts after the plain date. Android compares only `versionCode`, which
   is `yyyymmddNN` (`NN` is 01 for the first release of the day, then 02), below Google's ceiling of 2100000000, so every
   later release installs over an earlier one.
+  - **Update (2026-12-23, [D315](#d315-f-droid-our-own-signature-by-a-reproducible-build-the-version-in-a-file-backup-stays-774-765-2026-12-23-amends-d178)):** both are set in `android/version.properties` before the tag, which must match it.
 - **Trigger:** a pushed tag `android-v<versionName>`, for example `android-v0.0.0-2026-12-01`.
 - **Artifact:** one APK for all processor types, `edgard-in-kimeria-<version>.apk`, attached to the GitHub Release of the tag.
 - **Signing:** the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
@@ -6725,6 +6727,7 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
     when `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` or `ANDROID_KEY_PASSWORD` is missing, so
     no unsigned or debug-signed release APK is made. By design every task that compiles the release variant (`build`,
     `check`, lint, the release unit tests) needs the key too, and `ANDROID_KEYSTORE_FILE` must be an absolute path.
+    Update (2026-12-23, [D315](#d315-f-droid-our-own-signature-by-a-reproducible-build-the-version-in-a-file-backup-stays-774-765-2026-12-23-amends-d178)): the one exception is F-Droid's unsigned build, `-PfdroidBuild`.
   - It builds with the gates of a release, checks the signature with `apksigner`, and attaches `edgard-in-kimeria-<version>.apk`
     and its `.sha256` to a GitHub Release marked **pre-release** (testers only until the public release). The notes give the
     version, the APK's SHA-256, the signing certificate's SHA-256 and how to install. The keystore is deleted from the
@@ -6775,6 +6778,7 @@ points above are met where the text does not say, and what was added:
 - **Debug mode** is on in a debug build, as in the other development builds, and off in a release build (on in the testers' builds, [D222](#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)).
 - **Version:** a build is dated today, first of the day, unless `-PandroidVersionName=` says otherwise; `versionCode`
   follows from the name (`-PandroidVersionCode=`, if also given, must match it).
+  - **Update (2026-12-23, [D315](#d315-f-droid-our-own-signature-by-a-reproducible-build-the-version-in-a-file-backup-stays-774-765-2026-12-23-amends-d178)):** without the property the version is the one in `android/version.properties`, not today's.
 - **Seen on the emulator, no rule added:** flipping the phone to the other landscape takes the window's focus for a moment,
   so it pauses a running level.
 - **Release workflow:** see "Releases" above. Its first run, with the real key, published
@@ -6783,9 +6787,10 @@ points above are met where the text does not say, and what was added:
 - **Left at Android's default, not decided:** automatic backup is on (`allowBackup` is not set), so the system may restore
   the save and the options after a reinstall; to be settled before the first public release
   ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
+  - **Update (2026-12-23, [D315](#d315-f-droid-our-own-signature-by-a-reproducible-build-the-version-in-a-file-backup-stays-774-765-2026-12-23-amends-d178)):** decided, `allowBackup` stays on.
 - **Checked on 2026-12-01** on an API 36 emulator with 16 KB pages, the excluded edge areas included, and on a real Pixel 3a XL
   (Android 12) with the downloaded tester APK; Android 8, a large screen and a gamepad are not checked yet ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
-- **Update (2026-12-04, playtest 3, [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774), [D184](#d184-third-external-playtest-findings-and-direction-771-to-774-2026-12-04-amends-d133-d137-d41-d178)):** the author decided to add F-Droid as an extra channel next to GitHub Releases; this decision stays. The code is licensed under the Apache License 2.0, and how the F-Droid signature relates to the registration above is settled in #774. Update, 2026-12-06: the author's own art, music and sound are under Apache-2.0 like the code, not CC0 ([D207](#d207-licence-of-the-authors-own-art-music-and-sound-apache-20-not-cc0-774-2026-12-06)); the signing question and the rest of the F-Droid work stay in #774.
+- **Update (2026-12-04, playtest 3, [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774), [D184](#d184-third-external-playtest-findings-and-direction-771-to-774-2026-12-04-amends-d133-d137-d41-d178)):** the author decided to add F-Droid as an extra channel next to GitHub Releases; this decision stays. The code is licensed under the Apache License 2.0, and how the F-Droid signature relates to the registration above is settled in #774. Update, 2026-12-06: the author's own art, music and sound are under Apache-2.0 like the code, not CC0 ([D207](#d207-licence-of-the-authors-own-art-music-and-sound-apache-20-not-cc0-774-2026-12-06)); the signing question and the rest of the F-Droid work stay in #774. Update, 2026-12-23: the signing question is decided, our own signature by a reproducible build ([D315](#d315-f-droid-our-own-signature-by-a-reproducible-build-the-version-in-a-file-backup-stays-774-765-2026-12-23-amends-d178)).
 
 ## D179. On a ladder an analog stick lets go only when it points sideways ([#750](https://github.com/jlogicgames/edgard_in_kimeria/issues/750), 2026-12-01, amends D28)
 
@@ -7358,6 +7363,7 @@ points above are met where the text does not say, and what was added:
   - **Docs changed:** `THIRD_PARTY_NOTICES.md` ("Licence scope", "Hero Knight 2", "Runtime dependencies and tooling", "Vendored agent skills", "Reference only"), `README.md` ("Licence"), `ASSET_INVENTORY.md` (legend, status column, the author's position on image generators, "Open rows"), [ORIGINAL_DOS.md](ORIGINAL_DOS.md) (the authorship of the DOS game), [PLAYTEST_3.md](PLAYTEST_3.md) (F4), `DEVELOPMENT.md`, `ART_DIRECTION.md` and `SOUND_DIRECTION.md` (the audio notes), D178 and D184 (update lines).
   - **Code, art and sound are unchanged**; no test or threshold changed.
   - **Remaining F-Droid work** (a source-only build, store metadata, the signing question, the merge request to the F-Droid data repository, a device check) is tracked in [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774).
+  - **Update (2026-12-23, [D315](#d315-f-droid-our-own-signature-by-a-reproducible-build-the-version-in-a-file-backup-stays-774-765-2026-12-23-amends-d178)):** the signing question is decided; the build side, the English listing and a draft recipe are made, nothing is submitted.
 - **Tracked in:** #774.
 
 ## D208. Fifth external playtest: findings and direction ([#868](https://github.com/jlogicgames/edgard_in_kimeria/issues/868) to [#874](https://github.com/jlogicgames/edgard_in_kimeria/issues/874), 2026-12-06)
@@ -8576,3 +8582,17 @@ points above are met where the text does not say, and what was added:
   - **Update ([#1181](https://github.com/jlogicgames/edgard_in_kimeria/issues/1181)):** built: the guardian at the foot of the chapter's first leaf and the scribbles at the foot of the second, where the book tells the chapter and in The tale so far, not on torn leaves. The guardian was made 3 rows shorter to clear the foot ornament, which the author accepted. The two leaves have not been looked at in the running game. [#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182) and [#1183](https://github.com/jlogicgames/edgard_in_kimeria/issues/1183) are not built by it.
 - **Accepted on desktop:** the crystal cave (D311), the dripping stalactite (D313) and the tablet's greater wave (D308); their web and phone checks stay in [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368); their sounds the author listened to and likes (2026-12-23). The caves' difficulty is right.
 - **Built, the fungi (2026-12-23, [#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182)):** 67 new harmless honey fungi, 69 in all, in 55 open forest rooms; 12 rooms have none, each with its reason in [TRAPS.md](TRAPS.md), "Placed", with the placement rules. They were placed around the flowers of #1183, which had landed first. `HoneyFungusTest` counted every mushroom trap in the rooms of `forest-1` to `forest-3`; it now counts the false ones, which is what it guards, and `HarmlessFungiTest` holds where the harmless ones may stand. `TutorialLevelTest` counts five harmless ones in `forest-0` (two before). The false ones did not move. The recorded runs of the changed rooms keep their end, frame and last position; only the frame hash differs. The author chose to merge it without a look in the running game; that check stays in [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
+
+## D315. F-Droid: our own signature by a reproducible build, the version in a file, backup stays ([#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774), [#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765), 2026-12-23, amends D178)
+
+- **Status:** decided by the author, 2026-12-23 (in chat). The build side is made; nothing is submitted to F-Droid.
+- **Signature:** F-Droid publishes our signed APK after it has built the same commit itself and found the same content
+  (`Binaries` and `AllowedAPKSigningKeys`), so a player moves between GitHub and F-Droid without losing the save, and no
+  second key is registered. `-PfdroidBuild` makes that unsigned build and skips the gates, which the release workflow ran on
+  the same commit.
+- **Version:** F-Droid runs no Gradle code to read a version, so `android/version.properties` holds `versionName` and
+  `versionCode` of the next release. Both are set and committed before the tag; the release workflow refuses a tag that does
+  not match. A local build takes the file's version instead of today's date.
+- **Backup:** `allowBackup` stays on: the save and the options may return after a reinstall or on a new phone.
+- **Draft:** the store listing is in `fastlane/metadata/android/en-US/`, the fdroiddata recipe in `docs/fdroid/`.
+  Submitting it, with the exact text approved by the author, is [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774).

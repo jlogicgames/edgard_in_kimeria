@@ -1,0 +1,13 @@
+The witch L'Kardina has hidden the sun, and eternal night lies over Kimeria. Edgard, a wandering warrior, sets out to save the kingdom, guided by an old healer.
+
+A remake of a 1994 MS-DOS game: cross the forest, outwit its traps, fight its creatures and face its guardian.
+
+<ul>
+<li>A tutorial and four forest levels, with a boss and an ending</li>
+<li>Sword combat, jumping, moving platforms and traps you can learn to read</li>
+<li>Instant retries, as many as you need; progress is saved</li>
+<li>Touch controls and gamepads, with a left-handed mode</li>
+<li>English, Ukrainian, Polish, German and Belarusian</li>
+</ul>
+
+This is an early test version: the forest is the first of the four lands planned.
