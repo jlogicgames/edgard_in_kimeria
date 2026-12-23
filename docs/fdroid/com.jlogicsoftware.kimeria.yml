@@ -1,5 +1,3 @@
-# Draft of metadata/com.jlogicsoftware.kimeria.yml for gitlab.com/fdroid/fdroiddata (#774). Not submitted.
-# Before submitting: put the full hash of the released tag's commit in `commit`, and run `fdroid lint` and `fdroid build`.
 Categories:
   - Platformer Game
 License: Apache-2.0
@@ -18,7 +16,7 @@ Binaries: https://github.com/jlogicgames/edgard_in_kimeria/releases/download/and
 Builds:
   - versionName: 0.0.0-2026-12-23.3
     versionCode: 2026122303
-    commit: FULL_COMMIT_HASH_OF_THE_TAG
+    commit: 69097db37c67e260dc7cd34adda547c845df526f
     subdir: android
     gradle:
       - yes
