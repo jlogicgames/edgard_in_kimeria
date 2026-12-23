@@ -1199,8 +1199,9 @@ depends on it.
   each floor, against `check_flowers_decor` and rule B of the foreground (`validateParallax`): 28 are placed (8 in `forest-0`, 8 in
   `forest-1`, 3 in `forest-2`, 1 in `forest-3`, 8 in `forest-4`). `forest-0`, `forest-1` and `forest-4` stop at the cap of a level;
   `forest-2` and `forest-3` have no more legal room. `forest-0-lever` (the first harmless fungus,
-  `DecorTest.forestZeroMeetsTheHarmlessFungusBeforeTheFlowers`), the boss's room and `forest-hush` take none:
-  [#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182) is to put a harmless fungus in `forest-hush`, and a flower must not stand before the first one of its level.
+  `DecorTest.forestZeroMeetsTheHarmlessFungusBeforeTheFlowers`), the boss's room and `forest-hush` hold none:
+  the flowers of `forest-hush`, the first room of its level, were left out for the harmless fungi that [#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182) put there
+  (x 144 and 432), since a flower must not stand before the first one of its level.
   At most 8 per level (`FLOWERS_MAX_PER_LEVEL`); 32 px edge to edge between two flowers
   (`FLOWERS_APART`); two flowers of one kind never neighbour in the rooms' play order or in x order; 64 px from a honey fungus (and its
   zone), the false honey fungus, the puffball, the healer's Mushroom pickup and every other pickup (Collectable, Stone, FireballRefill),

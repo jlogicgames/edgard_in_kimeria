@@ -181,8 +181,9 @@ The **false honey fungus** (yellow to orange caps with a green tinge, no rings) 
 lime spore sparks and a ring, filling a 24x24 px square standing on the floor that kills on touch for one second (a death
 resets the room as usual).
 Jump over the live cloud, or step back and wait for it to pass. It fires once and never re-arms.
-`forest-0` shows the harmless one twice (the lever room and the wall room); the false one waits in the `forest-2`
-canopy at x 1672. Authoring: [Rooms in Tiled](ROOMS.md) and the level-authoring skill.
+The player first meets the harmless one in `forest-0` (the lever room) and the false one in the `forest-2`
+canopy at x 1672. Since [#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182) one or two harmless ones stand in most open forest rooms, none in a cave
+([which rooms](TRAPS.md#honey-fungus-and-false-honey-fungus-honeyfungus-falsehoneyfungus)). Authoring: [Rooms in Tiled](ROOMS.md) and the level-authoring skill.
 
 ## Optional artifacts
 
