@@ -1704,12 +1704,12 @@ class FlowersDecorLinksTest(unittest.TestCase):
     def test_a_bush_is_not_held_to_the_flowers_rules(self):
         self.assertEqual([], self.run_map(decor(box='x="800" y="296" width="32" height="24"') + self.trap('ThornRoot', 830, y=296, w=16, h=24)))
 
-    def test_the_shipped_maps_hold_six_flowers_of_four_kinds_and_pass_every_flower_rule(self):
+    def test_the_shipped_maps_hold_the_flowers_of_four_kinds_and_pass_every_flower_rule(self):
         sizes = FlowersDecorLinksTest.SIZES
         found = {}
-        for name in ('forest-0', 'forest-1', 'forest-2', 'forest-3'):
+        for name in ('forest-0', 'forest-1', 'forest-2', 'forest-3', 'forest-4'):
             found[name] = [o for path in links.tmx.level_maps(name) for o in ET.parse(path).getroot().iter('object') if o.get('type') == 'Decor' and links.prop(o, 'kind') in links.FLOWER_KINDS]
-        self.assertEqual({'forest-0': 4, 'forest-1': 2, 'forest-2': 0, 'forest-3': 0}, {name: len(objs) for name, objs in found.items()})
+        self.assertEqual({'forest-0': 8, 'forest-1': 8, 'forest-2': 3, 'forest-3': 1, 'forest-4': 8}, {name: len(objs) for name, objs in found.items()})
         self.assertTrue(all(len(objs) <= links.FLOWERS_MAX_PER_LEVEL for objs in found.values()))
         kinds = {links.prop(o, 'kind') for objs in found.values() for o in objs}
         self.assertEqual(set(links.FLOWER_KINDS), kinds)  # all four kinds are met in the shipped forest

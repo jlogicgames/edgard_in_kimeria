@@ -41,3 +41,5 @@
 **Re-recorded for #997 (2026-12-22, D312):** every cave and wolf den but `forest-1-guard-cave` draws a back wall of its own, so the pictures of its `cave*` layers (and of `floor-decor` where a piece was relaid) and the per-map and per-room hashes moved. No object, collision or play tile changed.
 
 **The torches leave the Forest ([#1180](https://github.com/jlogicgames/edgard_in_kimeria/issues/1180), 2026-12-23):** removed the two of `forest-entry` and the three of `forest-canopy`. Recorded anew on purpose: in the digest only those maps (`SpawnPoints`) and the state their rooms open with; every run of those rooms keeps end, frame and last position and differs in the path hash only, which counts the live objects.
+
+**More living flowers ([#1183](https://github.com/jlogicgames/edgard_in_kimeria/issues/1183), 2026-12-23):** `Decor` flowers added in forest-burrow, forest-fissure, forest-gate. Recorded anew on purpose: in the digest only those maps (`SpawnPoints`); no collision, tile layer or gameplay object changed.

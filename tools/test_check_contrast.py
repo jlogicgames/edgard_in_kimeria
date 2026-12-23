@@ -46,11 +46,11 @@ OUTLINE = 2  # index of the outline in a gate.run() result row
 SPRITE_TIER = 0  # the columns of a gate.SPRITES row used below: tier
 SPRITE_FRAME_COUNT = 3  # and the frames to check
 BRUSH_FRAMES = 4  # idle, brush1, brush2, settle
-FLOWER_PLACEMENTS = {  # kind -> {(room, x in the room)} of every flower of the shipped maps (#833 the clump, #840 the three single flowers)
-    'flowers': {('forest-0-platform', 672.0), ('forest-1-tree', 464.0)},
-    'flower-one': {('forest-1-tree', 544.0)},
-    'flower-tall': {('forest-0-ladder', 656.0), ('forest-0-wall', 720.0)},
-    'flower-two': {('forest-0-wall', 536.0)},
+FLOWER_PLACEMENTS = {  # kind -> {(room, x in the room)} of every flower of the shipped maps (#833 the clump, #840 the three single flowers, #1183 the rest)
+    'flowers': {('forest-0-platform', 672.0), ('forest-0-wall', 628.0), ('forest-1-climb', 1112.0), ('forest-1-tree', 464.0), ('forest-fork', 1632.0), ('forest-gate', 120.0), ('forest-watch', 328.0), ('forest-watch', 452.0), ('forest-watch', 568.0)},
+    'flower-one': {('forest-0-platform', 540.0), ('forest-0-platform', 756.0), ('forest-1-bramble', 112.0), ('forest-1-climb', 916.0), ('forest-1-tree', 544.0), ('forest-fissure', 180.0), ('forest-roots', 580.0), ('forest-watch', 384.0)},
+    'flower-tall': {('forest-0-ladder', 656.0), ('forest-0-wall', 720.0), ('forest-1-escalators', 380.0), ('forest-burrow', 1000.0), ('forest-midges', 88.0), ('forest-watch', 628.0)},
+    'flower-two': {('forest-0-platform', 608.0), ('forest-0-wall', 536.0), ('forest-1-bramble', 180.0), ('forest-1-guard', 324.0), ('forest-watch', 508.0)},
 }
 SOIL_BROWN = (0x22, 0x18, 0x0f, 255)  # terrain.grid key 2, the soil body
 OLD_BARK = (0x25, 0x1a, 0x10, 255)  # the trunk's bark key m before D130: the soil's own brown
