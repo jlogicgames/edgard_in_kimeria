@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | running-platform + hanging-hive: the first lift tops out where the hive's band falls, so the hop off it is made only in the hive's calm, and the hop onto the second lift follows within a step; leg-hold + spider: the jaws stand inside the spider's range, so a hero who waits for them without striking it is bitten; mosquito-swarm + running-platform: he leaps the swarm and lands at the lip, where the lift must be waited for; proximity-thorn + leg-hold: the leap over the roots ends short of the jaws |
-| Repeats | running-platform, hanging-hive, spider, leg-hold, falling-stone, redmob, mosquito-swarm, proximity-thorn |
+| Repeats | running-platform, hanging-hive, spider, leg-hold, falling-stone, redmob, mosquito-swarm, proximity-thorn, honey-fungus |
 | Mastered route | 14.52 s from the entrance (`ForestCombsTest.combsIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 19.38 s from any of them, and 15.18 to 19.97 s with the longer-warnings assist, the waits included): a stump, the low swarm, the hop onto the first lift, the hop off it in the hive's calm, a stump, the second lift, the drop, the three roots, the spider baited and struck in its recovery, the jaws shut, the leading stone and the red mob struck down; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last jump is made about 14 s into the route. A hero who walks into the spider, one who does not strike the red mob and one who walks on under the leading stone die at every start (0 of 300 each, `ForestCombsTest.combsKillsAHeroWhoLeavesOutAnAnswer`); one who hops off the first lift with no look at the hive and one who crosses the jaws without waiting pass part of the starts, rhythm obstacles (asserted under three quarters of the sample) |
@@ -31,3 +31,5 @@
 - `Escalator` (ids 9537, 9538) x 216 and x 408, vertical, 48 px of travel up; `HangingHive` (id 9539) x 300, y 96, on its trunk (id 9540), `period` 3.6, `curtain` 0.9; `Spider` (id 9541) x 836, `offNeg` 2; `LegHold` (id 9542) x 796; `FallingStone` (id 9543) x 934, `ahead`; `RedMob` (id 9544) x 992.
 - A tree: the trunk (id 9545) x 378 under a round crown (id 9546), on the ledge.
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12627, 12628, 12629) x 648, 672, 696; `MosquitoSwarm` (id 12630) x 136, low, y 272, `offPos` 1.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12633 x 908, floor line y 304.

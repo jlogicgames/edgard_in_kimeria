@@ -9,7 +9,7 @@
 | Introduces | deadfall, lore-page |
 | Develops | - |
 | Combines | - |
-| Repeats | falling-stone, redmob, touch-explosive |
+| Repeats | falling-stone, redmob, touch-explosive, honey-fungus |
 | Mastered route | 8.15 s jumping the vine (take-offs 2 to 60 px before it, the pit and the stump jumped, the stone walked under, the mob swung at, the two shelves climbed and the far floor leapt to from the upper one; 8.65 s at the slowest start, with and without the assist, `Forest1DeadfallTest`), 9.05 s tripping it and stopping (9.45 s with the longer-warnings assist) (`Forest1DeadfallTest`; 5.55 s, 5.80 s slowest, 6.45 and 6.85 s in the 640 px room, 4.55, 4.80 s slowest, 5.45 and 5.85 s before the climb, [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973); 4.67, 5.97 and 6.38 s before D169, the 0.5 s swing that hurts from 0.2 s, [#729](https://github.com/jlogicgames/edgard_in_kimeria/issues/729)) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | 7.85 s at worst: a hero stopping under the stone, past the second pit, is hit 7.85 s after the entrance, one who walks on past the mob without a swing 6.95 s, one who stands against the stump when it blows 3.92 s; walking into the swing costs 1.30 s (1.62 s with the assist) (`Forest1DeadfallTest`) |
@@ -40,3 +40,5 @@ x    0   32   132-148   222-322    368-416   512   624 ------- 880 896   976  10
 - Pit one room x 368-416 (ids 117 and 2645 end and start the floor). `ExplosiveStump` (id 2960) x 512, y 288, 16 x 16: open floor 64 px either side and 96 px free air above (D47), its blast clear of every standing place.
 - Pit two room x 624-880 (floor ids 2645 and 2961); shelf one (id 2962) x 664, y 240, 32 x 16 and shelf two (id 2963) x 736, y 176, 32 x 16, both one-way `Platform`s (take-off for shelf one from body centre x 528, just past the stump, to 610, with and without the assist, `Forest1DeadfallTest`).
 - `FallingStone` (id 179) x 896, zone x 880-928, y 272-304; `RedMob` (id 180) x 976, `offNeg` 3, `offPos` 0; RoomExit (1048, 256, 32 x 48).
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 6235 x 480, floor line y 304; id 6236 x 944, floor line y 304.

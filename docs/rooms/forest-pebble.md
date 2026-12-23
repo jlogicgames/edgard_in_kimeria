@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | owl + falling-stone: the owl forbids movement while its eyes are open and the plain stone forbids standing in its column, so the hero stands only on the safe floor between the columns; falling-stone + falling-stone: the leading stone's shards lie beside a plain stone's column, so the place to wait for it is short of that column; mosquito-swarm + owl: the steps are climbed only while the swarm is high; owl + proximity-thorn: the tufts and the roots are leapt in the dark; mosquito-swarm + false-honey-fungus + proximity-thorn: three leaps in a row, each landing is the next one's run-up |
-| Repeats | false-honey-fungus, mosquito-swarm, proximity-thorn |
+| Repeats | false-honey-fungus, mosquito-swarm, proximity-thorn, honey-fungus |
 | Mastered route | 13.60 s from the entrance (`ForestPebbleTest.pebbleIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.48 s from any of them, and 14.00 to 18.88 s with the longer-warnings assist, the waits included): a stand before the first swarm until it is high, two hops up the steps outside the owl's sight, the gap and the tufts in the first spell of dark, the roots and the step in the second, a stop short of the plain stone while the leading one lands, the low swarm, the fungus and the last two roots |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the second spell of dark ends about 9 s into the route. A hero who does not look at the owl dies at every start (0 of 300), one who runs on into the leading stone dies at every start (0 of 300) and one who stands under the plain stone beside its shards dies at every start (0 of 300) (`ForestPebbleTest.pebbleKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -32,3 +32,5 @@
 - Trees (#1033): the trunk (id 9380) x 184 under a mirrored broad crown (id 9381), and the trunk (id 12331) x 1240 under a mirrored fine round crown (id 12332).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12630, 12631, 12634) x 634, 666, 1232; `ThornTuft` (ids 12628, 12629) x 440, 456; `FalseHoneyFungus` (id 12633) x 1112; `MosquitoSwarm` (id 12627) x 110, rising, y 188 to 268; `MosquitoSwarm` (id 12632) x 960, low, y 272, `offPos` 3.
 - A tree (D301): the trunk (id 12635) x 712 under a round crown (id 12636).
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12639 x 512, floor line y 304.

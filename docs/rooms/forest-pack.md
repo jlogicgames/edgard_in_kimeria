@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | wolf: the stump behind the hero stops the lunge where he can land on the wolf's back (D165), the answer the plain floor does not give (it runs on 118 px past him) |
 | Combines | wolf + proximity-thorn: the root lies before the stump, so he jumps it and then must stand still, in the wolf's sight, for the fight; falling-stone + mosquito-swarm: he waits for the stone, walks on over its shards and stands again before the swarm, which he passes under while it is high; proximity-thorn + false-honey-fungus: two leaps in a row |
-| Repeats | proximity-thorn, wolf, falling-stone, yellowmob, false-honey-fungus, mosquito-swarm |
+| Repeats | proximity-thorn, wolf, falling-stone, yellowmob, false-honey-fungus, mosquito-swarm, honey-fungus |
 | Mastered route | 13.27 s from the entrance (`ForestPackTest.packIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.78 s from any of them, and 13.68 to 19.20 s with the longer-warnings assist, the waits included): the two roots, the stump, the stand, the jump of the lunge and the stomp, the leading stone, the way under the risen swarm, the three roots, the fungus, four steps and the YellowMob |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last step is made about 13 s into the route. A hero who stands and does not jump the lunge, one who runs on past the wolf, one who does not wait for the leading stone and one who walks on under it all die at every start (0 of 300 each, `ForestPackTest.packKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -31,3 +31,5 @@
 - `ThornRoot` (id 9476) x 150; `Wolf` (id 9477) x 458, range x 330-490 (`offNeg` 8, `offPos` 2); `FallingStone` (id 9478) x 520, striking ahead; `YellowMob` (id 9479) x 1084, y 240.
 - A tree: the trunk (id 9480) x 184 under a broad crown (id 9481).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12627, 12629, 12630, 12631) x 134, 652, 668, 684; `FalseHoneyFungus` (id 12632) x 792; `MosquitoSwarm` (id 12628) x 580, rising, y 188 to 268.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12635 x 356, floor line y 304; id 12636 x 588, floor line y 304.

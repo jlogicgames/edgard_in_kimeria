@@ -9,7 +9,7 @@
 | Introduces | bramble-chase |
 | Develops | - |
 | Combines | bramble-chase + falling-stone: the stone stands 36 px short of the climb, so the one stop of the room is made with the wall coming; bramble-chase + branch-climb: the climb is three jumps in a row with the wall behind; bramble-chase + proximity-thorn + false-honey-fungus: four leaps on the run, and a leap begun too early or too late has no time to be mended |
-| Repeats | proximity-thorn, falling-stone, branch-climb, false-honey-fungus |
+| Repeats | proximity-thorn, falling-stone, branch-climb, false-honey-fungus, honey-fungus |
 | Mastered route | 13.15 s from the entrance (`ForestFlightTest.flightIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 13.17 s from any of them, and 13.57 to 13.58 s with the longer-warnings assist, the waits included): the floor to the line, the stump, the pit, the two roots, the three roots, the fungus, the tufts, the leading stone, the two branches and the ledge, with the wall of thorns behind him all the way |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room, 13 s: the wall is met from the entrance and the climb ends it. A hero who stands 2.5 s anywhere on the way, one who does not wait for the leading stone and one who stays on the floor under the tree all die at every start (0 of 300 each, `ForestFlightTest.flightKillsAHeroWhoLeavesOutAnAnswer`); a stop of 2.0 s passes |
@@ -33,3 +33,5 @@
 - A snag (id 9662) x 1360 with two one-way branches (ids 9657, 9658) x 1330 (mirrored, y 240) and x 1376 (y 176); no crown (a snag stays crownless, D162).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12627, 12628, 12629, 12630) x 636, 748, 768, 788; `ThornTuft` (ids 12632, 12633) x 1016, 1048; `FalseHoneyFungus` (id 12631) x 896.
 - A tree (D301): the trunk (id 12634) x 1096 under a broad crown (id 12635).
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12640 x 1184, floor line y 304.

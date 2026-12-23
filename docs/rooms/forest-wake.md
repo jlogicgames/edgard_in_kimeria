@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | owl: the owl watches only the first stretch, and the ceiling is the place the hero reaches in its dark and rests in |
 | Combines | owl + leg-hold: the jaws and the snare stand in the owl's sight, one dark spell holds both hops, and a hero who walks into the owl's open eyes is seen, hedgehog + ceiling: the hedgehog stands under a 48 px roof where it cannot be hopped, and it rolls up as the hero comes, so he waits for it to unroll and strikes it soft, bat-enemy + thorn-root: the root and the stump come first and the low bat after them is jumped as it turns; owl + mosquito-swarm: the swarm hangs between the snare and the ceiling, in the owl's sight, so the way under it needs the dark and the swarm high; leg-hold + mosquito-swarm: the hop over the last jaws ends where the leap over the low swarm begins |
-| Repeats | owl, leg-hold, snare, hedgehog, proximity-thorn, bat-enemy, mosquito-swarm |
+| Repeats | owl, leg-hold, snare, hedgehog, proximity-thorn, bat-enemy, mosquito-swarm, honey-fungus |
 | Mastered route | 13.97 s from the entrance (`ForestWakeTest.wakeIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 19.00 s from any of them, and 13.05 to 18.70 s with the longer-warnings assist, the waits included): the stump, a stop short of the owl's sight, the hops over the jaws and the snare, the way under the risen swarm in the dark, the walk under the ceiling, the hedgehog struck when it has unrolled, the two roots, the stump, the low bat jumped as it turns, the last jaws and the low swarm; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the hedgehog is met about 6 s in. A hero who walks on into the hedgehog and one who walks into the low bat die at every start (0 of 300 each) and one who does not look at the owl dies at all but 4 of 300 (`ForestWakeTest.wakeKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -32,3 +32,5 @@
 - A tree (#1033): the trunk (id 9607) x 296 under a round crown (id 9608).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (id 12627) x 694; `MosquitoSwarm` (id 12628) x 340, rising, y 188 to 268; `MosquitoSwarm` (id 12629) x 1104, low, y 272, `offPos` 1.
 - A tree (D301): the trunk (id 12630) x 1062 under a droop crown (id 12631).
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12632 x 476, floor line y 176.

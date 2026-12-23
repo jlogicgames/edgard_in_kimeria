@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | running-platform + thorn-vine: the vine swings through the platform's whole ride, so the hero boards at the near end, walks on the plank with the vine's swing and leaves at the far end; crumble-support + bat-enemy: the rotten log gives only a moment to leave, so the hero takes the log only when the bat under it is low; proximity-thorn + running-platform: the leap over the roots ends where the platform is boarded; mosquito-swarm + proximity-thorn: two leaps in a row, the landing of the first is the run-up of the second |
-| Repeats | bat-enemy, proximity-thorn, mosquito-swarm |
+| Repeats | bat-enemy, proximity-thorn, mosquito-swarm, honey-fungus |
 | Mastered route | 14.93 s from the entrance (`ForestGorgeTest.gorgeIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 19.55 s from any of them, and 14.93 to 19.55 s with the longer-warnings assist, the waits included): the three roots, board the platform as it comes back, walk back from the vine, leave at the far end, three steps, the pit by the log when the bat is low, the low swarm, the last three roots |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last jump is made about 14 s into the route. A hero who rides the platform standing dies at every start (0 of 300) and one who leaves the log without a look at the bat dies from two starts in three (94 of 300 pass: a rhythm obstacle, as the bat of `forest-roots`) (`ForestGorgeTest.gorgeKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -31,3 +31,5 @@
 - `Escalator` (id 9417) x 284, y 272, 64 px wide, `offPos` 3 (its left edge runs to x 380); `ThornVine` (id 9418) x 368, y 204, `amplitude` 50, `period` 3.84, `phase` 2.3, `tether` 12; `FallingPlatform` (id 9419) x 692, y 192, a log, and (id 9420) x 796, y 256, a log; `Bat` (id 9421) x 892, y 142 to 242; `ThornRoot` (id 9422) x 1136; the Bat ingredient (id 94) x 760, y 112 on the one-way shelf (id 9416) x 736-800, top y 128.
 - A tree: the trunk (id 9423) x 240 under a mirrored fine round crown (id 9424) (#1033).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12627, 12628, 12629, 12631, 12632) x 140, 156, 172, 1120, 1152; `MosquitoSwarm` (id 12630) x 984, low, y 224, `offPos` 2.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12633 x 112, floor line y 304.

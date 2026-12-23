@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | leg-hold + hedgehog: the jaws lie at the first tunnel's mouth, so the hero crosses them shut and then strikes the hedgehog as it unrolls, where the ceiling leaves no room to jump; flying-beetle + hedgehog: the beetle's line lies between the two tunnels, over a stump and a pit, so the hero hops them in its sight and never stands still under it; proximity-thorn + falling-stone: the leap over the roots lands in front of the stone that is about to fall, so he stops there; falling-stone + mosquito-swarm: behind the stone the hop over the last pit and the leap over the swarm follow each other |
-| Repeats | leg-hold, hedgehog, flying-beetle, falling-stone, mosquito-swarm, proximity-thorn |
+| Repeats | leg-hold, hedgehog, flying-beetle, falling-stone, mosquito-swarm, proximity-thorn, honey-fungus |
 | Mastered route | 17.83 s from the entrance (`ForestWarrenTest.warrenIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.52 s from any of them, and 19.50 to 19.52 s with the longer-warnings assist, the waits included): a stump and a pit, the jaws, the first hedgehog, a stump, a pit and a stump, the second hedgehog, the two roots, the leading stone, the last pit and the low swarm |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last jump is made about 17 s into the route. A hero who does not wait for the jaws, one who walks on into the hedgehogs, one who does not wait for the leading stone and one who stands in the flying beetle's line all die at every start (0 of 300 each, `ForestWarrenTest.warrenKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -31,3 +31,5 @@
 - `LegHold` (id 9458) x 290; `Hedgehog` (ids 9459, 9461) x 450 and x 900; `FlyingBeetle` (id 9460) x 700, y 208, `offNeg` 3; `FallingStone` (id 9462) x 1158, striking ahead.
 - A tree: the trunk (id 9463) x 300 under a broad crown (id 9464).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12628, 12629) x 1068, 1108; `MosquitoSwarm` (id 12627) x 1332, low, y 272, `offPos` 2.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12630 x 1360, floor line y 304.

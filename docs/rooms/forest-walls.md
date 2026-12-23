@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | branch-climb: the climb is no longer the goal (the crown of `forest-1-tree`) but the run-up for a leap: from the top branch a run jump crosses the first wall and lands on the second wall's 16 px top |
 | Combines | - |
-| Repeats | bat-enemy, yellowmob, redmob |
+| Repeats | bat-enemy, yellowmob, redmob, honey-fungus |
 | Mastered route | 6.90 s required (1.13 s of it waiting for the bat on the top branch; 8.70 s from the slowest start, `ForestWallsTest`; 5.77 s before #947, 5.65 s before D193, 5.28 s before D182, 5.52 s before D167; climb the three branches, leap on to the second wall, walk off on to the YellowMob, a stomp, and sword the RedMob) (`RoomReplayTest`, three identical attempts; `ForestWallsTest` asserts the route) |
 | First learning | not measured (#135) |
 | Retry cost | the whole room, at most 6.90 s (the required route; the RedMob is reached about 5.70 s in, `ForestWallsTest`; 4.83 s before #947); the cheapest death is the latest leap (x 137, at wall 1's face) that overshoots the second wall on to the floor beside the YellowMob, for a hero who does not swing: 4.83 s from the entrance (`ForestWallsTest.aLateLeapOvershootsTheSecondWallAndIsBittenByTheYellowMobUnlessHeSwings`; 4.00 s before #947, 3.83 s before D193, 3.47 s before D182, 3.73 s before D167); a swing there kills it |
@@ -50,3 +50,5 @@ y 304  ==================================
 - Tree A: `Decor` trunk (id 230) x 96 and `Collisions:Platform` branches `skin=branch` A1 (id 232) x 112-144 y 240, A2 (id 233, `mirror`) x 64-96 y 208, A3 (id 234) x 112-144 y 144 (each of A1 and A3 starts at the trunk's x + 16, D122, and ends flush at wall 1): steps of 64 px from the floor, then 32 and 64 px. The whole climb, both walls and the Bat stand 16 px higher since D167 (a passage of 48 px under A1 and B1), so every jump inside it keeps its size; wall 1's top is 80 px over A2, out of the 77 px jump (`ForestWallsTest.noJumpFromTheSecondBranchSkipsTheTopBranch`), and a jump from the floor no longer reaches A2 (96 px). Tree B: a snag (id 231) x 216 and B1 (id 235, `mirror`) x 184-216 y 240, 64 px above the gap's floor and 48 px below the second wall's top. Trunk 230 is map y 32 (the SpawnPoints layer is drawn 16 px up), 288 tall, as in `forest-1-tree`; the snag 231 is map y 120, 200 tall.
 - The leap, measured by the body's centre x at the take-off from A3 (`ForestWallsTest.theLeapFromTheTopBranchLandsOnTheSecondWallFromA26PxStripOfTheBranch`): 106 (the branch's left end) to 131 lands on the second wall's top (centre x 237-262); from further right it overshoots the wall among the mobs. The mastered take-off is x 120.
 - A walker on A3 stops at wall 1's face; a hero on wall 1's top who walks off it lands on the gap's floor (centre x 233) and climbs out by B1.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 9694 x 396, floor line y 304.

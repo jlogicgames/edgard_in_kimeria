@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | rolling-trunk: the snare lies between the hollow and the line, so the way back is a jump over the loop and then the drop into the hollow (a hero hung in the loop is safe under the trunk, and so a hero who is caught has no better answer than to jump) |
 | Combines | rolling-trunk + snare: the loop is on the road to the hollow, both ways; rolling-trunk + proximity-thorn + leg-hold: after the hill he waits for the jaws and jumps the root; leg-hold + proximity-thorn: the leap over three roots starts right behind the shut jaws; mosquito-swarm + falling-stone: he stands before the swarm until it is high, and only past it does he wake the stone, so the wait before the swarm is no wait for the stone |
-| Repeats | snare, rolling-trunk, leg-hold, proximity-thorn, falling-stone, mosquito-swarm |
+| Repeats | snare, rolling-trunk, leg-hold, proximity-thorn, falling-stone, mosquito-swarm, honey-fungus |
 | Mastered route | 17.57 s from the entrance (`ForestLogsTest.logsIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.72 s from any of them, and 18.82 to 19.97 s with the longer-warnings assist, the waits included): the hollow, the snare, the line, back over the snare into the hollow, out when the trunk is broken, the three steps up, the jaws shut, the three roots, the way under the risen swarm, the stone, the exit; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the trunk comes about 2.4 s in, the stone about 14 s in. A hero who stands where he crossed the line, one who does not wait for the jaws, one who does not wait for the leading stone and one who walks on under it all die at every start (0 of 300 each, `ForestLogsTest.logsKillsAHeroWhoLeavesOutAnAnswer`), and a hero who runs back past the hollow and stands behind it dies at every one (`ForestLogsTest.logsLeavesNoPlaceBehindTheHollow`) |
@@ -31,3 +31,5 @@
 - `Snare` (id 9497) x 150; `RollingTrunk` (id 9498) x 326, line x 190; `LegHold` (id 9499) x 500; `ThornRoot` (id 9500) x 640; `FallingStone` (id 9501) x 880 (zone x 744-896), striking ahead.
 - A tree: the trunk (id 9502) x 272 under a mirrored broad crown (id 9503) (#1033).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12627, 12628) x 624, 656; `MosquitoSwarm` (id 12629) x 744, rising, y 188 to 268.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12630 x 712, floor line y 304.

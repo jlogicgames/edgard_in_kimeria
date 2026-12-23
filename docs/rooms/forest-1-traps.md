@@ -9,7 +9,7 @@
 | Introduces | puffball |
 | Develops | crumble-support: the log crumbles over a lethal pit, not a recoverable drop; puffball: the second cloud keeps its own rhythm (a different phase) and is crossed in the calm after a jump lands the hero in its hollow |
 | Combines | - |
-| Repeats | redmob |
+| Repeats | redmob, honey-fungus |
 | Mastered route | 8.58 s to the room exit with no wait at either puffball: jumps over the three bumps (body right edge 12, 20 and 20 px before each face), the puffballs crossed in their calm, the mob swung at, the pit jumped onto the log and from the log (`Forest1TrapsTest`, `RoomReplayTest`; 4.85 s in the 640 px room, 5.03 s before D169; [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973)) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | 8.83 s for a death at the log, standing on it until it drops (`Forest1TrapsTest`; 5.10 s in the 640 px room, 12.73 s before the split) |
@@ -36,3 +36,5 @@ x  16     144        224-272  352-416     488          592-656   720-816    864-
 - The 96 px rule: the first puffball's box is 344 px from the second and the second 216 px from the RedMob's reach.
 - The scenery of the stretch: `tools/parallax_game.py` tables (far canopy 540 to 972, the reeds 168 to 330, the far clump 516 to 900, the low giant near the exit
   removed, a middle: two hanging pieces at 420 and 760, a stem at 416 and one at 1231, out of view); `parallax_mock --check --game` passes.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 6235 x 720, floor line y 304.

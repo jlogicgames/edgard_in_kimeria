@@ -80,8 +80,8 @@ class TutorialLevelTest {
         }
         java.util.function.Function<String, List<Integer>> roomsWith = type -> java.util.stream.IntStream.range(0, plan.rooms.size())
             .filter(i -> plan.rooms.get(i).layer("SpawnPoints").stream().anyMatch(o -> type.equals(o.type))).boxed().toList();
-        assertEquals(2, LevelMaps.objects(plan, "SpawnPoints").stream().filter(o -> "HoneyFungus".equals(o.type)).count());
-        assertEquals(List.of(0, 2), roomsWith.apply("HoneyFungus"), "one harmless honey fungus in the lever room and one in the wall room, none elsewhere (D63)");
+        assertEquals(5, LevelMaps.objects(plan, "SpawnPoints").stream().filter(o -> "HoneyFungus".equals(o.type)).count());
+        assertEquals(List.of(0, 1, 2, 4, 5), roomsWith.apply("HoneyFungus"), "one harmless honey fungus a room; the platform room has no fair place for one (D63, #1182)");
         assertEquals(List.of(plan.rooms.size() - 1), roomsWith.apply("Checkpoint"));
     }
 

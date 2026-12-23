@@ -9,7 +9,7 @@
 | Introduces | hanging-hive |
 | Develops | - |
 | Combines | hanging-hive + ladder: the second hive's band covers the whole ladder to the exit ledge, so the climb must start right after a curtain and fit its window; hanging-hive + spider: the curtain pushes the hero off the ladder onto a strip the spider cannot reach, and only there can he bait it |
-| Repeats | ladder, carry-throw, spider, touch-explosive, proximity-thorn |
+| Repeats | ladder, carry-throw, spider, touch-explosive, proximity-thorn, honey-fungus |
 | Mastered route | 12.18 s from a fresh start (10.70 s before #1105, 7.87 s before the lengthening, #973; 12.10 to 17.03 s over start offsets of 0 to 9 s in 0.1 s steps, with and without the longer-warnings assist; 10.62 to 15.55 s before #1105) for a hero who jumps the first pit (x 160-208) and the stump (x 304, from a few px before it: the pit's landing is 28 px short of it), jumps the rock (x 416-448; the arc lands at x 512, 16 px short of the floor hive's band, on the waiting strip) and crosses the band in its calm, jumps the second rock (x 576-608) and the second pit (x 704-752), lands at the ladder's foot, starts the climb right after a curtain, then baits the spider's pounce, steps back and strikes it in its recovery, and leaps the two tufts on the ledge (x 1104-1136) in one jump (`Forest1HiveTest`) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | 11.22 s from a fresh start at worst (10.5 s before #1105, 6.9 s before the lengthening, #973): the tufts of #1105 11.22 s for a hero who walks on at them, up to 16.23 s after he starts moving over start offsets of 0 to 9 s; he dies there at every start offset, with and without the longer-warnings assist (`Forest1HiveTest.aHeroWhoWalksOnAtTheTuftsIsHitThereAtEveryStartOffset`); the hives 5.5 to 10.5 s after the entrance (32 of 45 start offsets die under the ladder hive), the spider 8.68 s for a hero who walks on along the ledge without baiting it (`Forest1HiveTest`) |
@@ -45,3 +45,5 @@ floor ============== .......... ===== ===== ==== ======= ==== ======= ..........
 - `Spider` (id 183) x 960, y 176, 32 x 16, on the ledge (floor top y 192), `offNeg` 0.5, `offPos` 0: the strip x 832-913 between
   the ladder hive's band (x 820-828) and its reach is the safe place to bait it from.
 - `Decor` crown (id 892) `crown-broad` x 400, y 0 (224 x 128), over the floor hive's trunk (x 504); the droop crown it had before measured a body of 0.208 against the moon at some camera of the wider room (limit 0.2, `check_contrast.py`), the broad one passes.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 6244 x 328, floor line y 304; id 6245 x 1140, floor line y 192.

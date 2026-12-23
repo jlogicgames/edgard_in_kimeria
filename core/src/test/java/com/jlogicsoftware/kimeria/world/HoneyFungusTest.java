@@ -393,17 +393,16 @@ class HoneyFungusTest {
     /** The rooms with one false fungus each since #1105: of {@code forest-3} (D302) and of {@code forest-2} (D303). */
     private static final java.util.Set<String> FALSE_ONES = java.util.Set.of("forest-glade", "forest-ridge", "forest-cones", "forest-wolfrun", "forest-sieve", "forest-verge");
 
-    @Test void forest1ForestEntryAndTheBossRoomAreUntouched() {
-        assertEquals(0, count(room("forest-1", 0), FungusTrap.class));
-        for (String map : new String[]{"forest-2", "forest-3"}) {
+    @Test void theFalseOneStandsInNoOtherRoomOfForest1To3() {
+        for (String map : new String[]{"forest-1", "forest-2", "forest-3"}) {
             Level level = room(map, 0);
             for (int i = 0; ; i++) {
-                if (!map.equals("forest-2") || i != CANOPY_ROOM) assertEquals(FALSE_ONES.contains(level.currentRoomName()) ? 1 : 0, count(level, FungusTrap.class), level.currentRoomName());
+                if (!map.equals("forest-2") || i != CANOPY_ROOM) assertEquals(FALSE_ONES.contains(level.currentRoomName()) ? 1 : 0, count(level, FalseHoneyFungus.class), level.currentRoomName());
                 if (!level.hasNextRoom()) break;
                 level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
             }
         }
-        assertEquals(1, count(room("forest-2", CANOPY_ROOM), FungusTrap.class));
+        assertEquals(1, count(room("forest-2", CANOPY_ROOM), FalseHoneyFungus.class));
     }
 
     /** Whether a scripted hero, starting inside the false fungus's zone, is alive after walking past it; {@code delay} frames of waiting first. */
