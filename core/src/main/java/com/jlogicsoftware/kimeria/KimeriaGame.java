@@ -136,10 +136,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final boolean platformTouch;
     private final DisplayControl pageFullscreen;
     /**
-     * Every build we hand out is a testers' build (D222): web, Android and the desktop installers carry the debug keys and the
-     * FPS counter. The public release sets this to false; a developer run has the tools either way.
+     * Whether a build we hand out (web, Android, desktop installers) carries the debug keys and the FPS counter. Off for the
+     * public release (D316, ends D222's testers' build); a developer run has the tools either way.
      */
-    public static final boolean TESTER_TOOLS = true;
+    public static final boolean TESTER_TOOLS = false;
     /** The keys of {@link #handleDevHotkeys}: a browser must not also act on them (F5 reloads the page). */
     private static final int[] DEV_KEYS = {Input.Keys.F1, Input.Keys.F2, Input.Keys.F3, Input.Keys.F4, Input.Keys.F5, Input.Keys.F6,
         Input.Keys.F8, Input.Keys.F9, Input.Keys.F10};

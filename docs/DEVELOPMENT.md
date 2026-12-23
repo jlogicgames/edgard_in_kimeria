@@ -55,8 +55,8 @@ adb install -r android/build/outputs/apk/debug/android-debug.apk
 adb shell am start -n com.jlogicsoftware.kimeria.debug/com.jlogicsoftware.kimeria.android.AndroidLauncher
 ```
 
-A debug build is signed with the local Android debug key and installs beside a release build. Both show the FPS counter and
-take the debug keys while `KimeriaGame.TESTER_TOOLS` is on ([D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)). A debug build
+A debug build is signed with the local Android debug key and installs beside a release build. It shows the FPS counter and
+takes the debug keys; a release build does neither, as `KimeriaGame.TESTER_TOOLS` is false ([D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)). A debug build
 installs over an earlier debug build only when both were signed with the same machine's debug key. `versionName` is dated
 (`0.0.0-yyyy-mm-dd`) and `versionCode` is `yyyymmddNN`; both come from `android/version.properties`, and
 `-PandroidVersionName=0.0.0-2026-12-01.2` overrides them (the code then follows from the name). A release build runs the
@@ -1043,6 +1043,9 @@ drawn in every build, release web and desktop, so a tester can say where they we
 **Update (2026-12-11, [D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)):** every build handed out is a testers' build. While `KimeriaGame.TESTER_TOOLS` is true the web, Android and
 desktop releases are constructed in debug mode, so F1 to F6, F8 to F10 and the FPS label work there. The compile settings
 and the artifact check below are unchanged.
+
+**Update (2026-12-23, [D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)):** `KimeriaGame.TESTER_TOOLS` is false, so the releases are no longer constructed
+in debug mode: F1 to F6, F8 to F10 and the FPS label work only in a developer run or a debug APK.
 
 `./gradlew clean buildWeb` clears prior build output and verifies the exact
 directory uploaded by Pages. The release build removes generated servlet

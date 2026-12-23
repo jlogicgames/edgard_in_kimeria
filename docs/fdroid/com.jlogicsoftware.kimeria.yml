@@ -16,8 +16,8 @@ Repo: https://github.com/jlogicgames/edgard_in_kimeria.git
 Binaries: https://github.com/jlogicgames/edgard_in_kimeria/releases/download/android-v%v/edgard-in-kimeria-%v.apk
 
 Builds:
-  - versionName: 0.0.0-2026-12-23.2
-    versionCode: 2026122302
+  - versionName: 0.0.0-2026-12-23.3
+    versionCode: 2026122303
     commit: FULL_COMMIT_HASH_OF_THE_TAG
     subdir: android
     gradle:
@@ -31,5 +31,5 @@ AllowedAPKSigningKeys: b1ddbae02648bdb5771e258b16d313ed0e5ca9eedb7985fa8df486969
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^android-v
 UpdateCheckData: android/version.properties|versionCode=(\d+)|android/version.properties|versionName=(.+)
-CurrentVersion: 0.0.0-2026-12-23.2
-CurrentVersionCode: 2026122302
+CurrentVersion: 0.0.0-2026-12-23.3
+CurrentVersionCode: 2026122303

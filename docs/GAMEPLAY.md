@@ -75,9 +75,9 @@ ease, so a jump from the floor does not scroll ([D154](DECISIONS.md#d154-the-cam
 
 **Esc/Start** pauses. Menus: arrows/Tab navigate, Enter/Space/A confirm, Esc/B back;
 Esc/B/Start resumes the pause menu. Debug keys F1 colliders, F2 invulnerability,
-F3 effects, F4 next level, F5 checkpoint, F6 next room work in every build handed out while they are testers' builds
-([D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)), as does the FPS counter. F8, F9 and F10 step the
-[video modes](ART_DIRECTION.md#video-modes-d214-905): palette, CRT and text treatment; they never change the saved choice, and the Video screen shows the saved one (the keys do nothing there). The one thing that stays in the public release
+F3 effects, F4 next level, F5 checkpoint, F6 next room work only in a developer run or a debug APK, not in the builds handed
+out ([D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)), and so does the FPS counter. There F8, F9 and F10 step the
+[video modes](ART_DIRECTION.md#video-modes-d214-905): palette, CRT and text treatment; they never change the saved choice, and the Video screen shows the saved one (the keys do nothing there). What stays in the public release
 is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `forest-2 | room 5/14 | forest-roost`,
 `forest-3 | side | forest-fork-den` in a side room, `forest-4 | room 19/19 | forest-boss` in the boss chamber
 ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); frames: `docs/references/room-label/`).

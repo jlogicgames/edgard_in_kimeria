@@ -177,7 +177,7 @@ Timing-sensitive escape checks should include 30/60/120 steps per second using
 actual player attack recovery and input rather than moving the hero artificially.
 Run route checks when movement or required combat duration changes.
 
-Use F1 in the running game for collider alignment. Check whether warning,
+Use F1 in a developer run for collider alignment. Check whether warning,
 escape opportunity and attack art are readable at gameplay scale. Automated
 state/collision assertions do not prove a fair fight or teachability; report
 human-playtest work still needed without claiming it passed.

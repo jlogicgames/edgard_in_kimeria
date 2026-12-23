@@ -54,9 +54,9 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 With an Android SDK (platform 36) and a JDK that is not GraalVM, `./gradlew :android:assembleDebug -PwithAndroid` builds
 a debug APK at `android/build/outputs/apk/debug/android-debug.apk`; see [Android app](docs/DEVELOPMENT.md#android-app).
 
-Every build handed out is a testers' build for now: `buildDesktop`, `buildWeb` and
-the Android APK show the FPS counter and take the debug keys, as the development
-targets do ([D222](docs/DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)). The FPS counter sits at the far right and the HUD reserves space for
+Builds handed out (`buildDesktop`, `buildWeb`, the Android release APK) carry no tester
+tools: no FPS counter and no debug keys. The development targets and a debug APK keep
+both ([D316](docs/DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)). In them the FPS counter sits at the far right and the HUD reserves space for
 it; the fireball stock is three fixed 32×32 icons (a fourth only while the healer's fireball is held, D304), with spent charges darkened
 and no ammunition number. Coin icons use the same slot size.
 `runDev` selects debug mode through DevHost as well as the ordinary launcher's

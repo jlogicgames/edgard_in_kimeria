@@ -193,9 +193,9 @@ next room (`KimeriaGame.handleDevHotkeys`). They only go *forward*. Consequences
 - To re-run one room for a re-test the facilitator needs a way back. There is no start-at-room
   option for playtest builds (it was #307, closed with #300). Without it, a repeat means replaying from
   the start.
-- The debug keys must be off for the participant's build. The builds handed out have them on
-  ([D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)), so build the participant's one with `KimeriaGame.TESTER_TOOLS` false, and use a
-  separate debug build only for the facilitator's warm-up and for checking the value.
+- The debug keys must be off for the participant's build. The builds handed out have them off
+  ([D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)); use a separate debug build only for the facilitator's warm-up and for checking the
+  value.
 
 ### 3.3 Number and type of players
 
