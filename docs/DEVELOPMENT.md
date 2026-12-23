@@ -58,9 +58,9 @@ adb shell am start -n com.jlogicsoftware.kimeria.debug/com.jlogicsoftware.kimeri
 A debug build is signed with the local Android debug key and installs beside a release build. Both show the FPS counter and
 take the debug keys while `KimeriaGame.TESTER_TOOLS` is on ([D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)). A debug build
 installs over an earlier debug build only when both were signed with the same machine's debug key. `versionName` is dated
-(`0.0.0-yyyy-mm-dd`, today by default) and `versionCode` is `yyyymmddNN`, derived from it;
-`-PandroidVersionName=0.0.0-2026-12-01.2` sets the second build of that day. A release build runs the same gates as the web
-release and needs the release key (below): without it `assembleRelease` fails and names what is missing.
+(`0.0.0-yyyy-mm-dd`) and `versionCode` is `yyyymmddNN`; both come from `android/version.properties`, and
+`-PandroidVersionName=0.0.0-2026-12-01.2` overrides them (the code then follows from the name). A release build runs the
+same gates as the web release and, except for F-Droid's unsigned one (below), needs the release key (below): without it `assembleRelease` fails and names what is missing.
 
 In the app: immersive full screen in landscape (either way up), the picture and the touch controls inside the display
 cutout's safe insets (`DisplayControl.safeInset*`, `ui.TouchLayout`, `ui.PlayfieldViewport`), the screen kept on, no
@@ -85,9 +85,11 @@ relaunch, options and the level save across a restart, and the excluded edge are
 swipe over the stick or the buttons did not pause the level, one elsewhere on the edge did). The first tester release (`android-v0.0.0-2026-12-01`) was then
 downloaded and checked on a real Pixel 3a XL (Android 12). Not yet checked: Android 8
 (API 26), a tablet or other large screen, split screen, a physical
-gamepad and a lost graphics context on a device (sound was heard on a debug build on the Pixel 3a XL, 2026-12-01)
+gamepad and a lost graphics context on a device (on 2026-12-23 a debug build on the Pixel 3a XL was sent Home for 4 minutes
+with a `COMPLETE` trim-memory request and came back in the same process to the pause menu with every picture intact, but no
+log showed the context being lost; sound was heard on a debug build on the Pixel 3a XL, 2026-12-01)
 ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
-A third outside player on the app (2026-12-04, [PLAYTEST_3.md](PLAYTEST_3.md)) could not read the text; the font is replaced in [#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771). F-Droid as an extra channel, starting with the choice of a licence, is [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774).
+A third outside player on the app (2026-12-04, [PLAYTEST_3.md](PLAYTEST_3.md)) could not read the text; the font is replaced in [#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771). F-Droid as an extra channel is [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774).
 
 #### Releasing the Android app
 
@@ -99,11 +101,14 @@ A tester build is a signed APK on a GitHub pre-release ([D178](DECISIONS.md#d178
    and prints the key's SHA-256 fingerprint (lowercase hex, no colons, as in the release notes). If it fails after making the
    key, delete the file and run it again: before the first release that is always safe, the secrets are overwritten. Back up the file and the password outside GitHub: without them no release installs
    over an earlier one.
-2. **Each release:** tag a commit of `main` and push the tag, with today's date (`.2`, `.3` for a later one the same day):
+2. **Each release:** set `versionName` and `versionCode` in `android/version.properties` to today's date (`.2`, `.3` for a
+   later one the same day), add the release note `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, and merge that
+   ([D315](DECISIONS.md#d315-f-droid-our-own-signature-by-a-reproducible-build-the-version-in-a-file-backup-stays-774-765-2026-12-23-amends-d178)).
+   Then tag that commit of `main` and push the tag:
    `git tag android-v0.0.0-2026-12-01 <commit> && git push origin android-v0.0.0-2026-12-01`. The date must be real and no
    later than tomorrow UTC, and the tag must sort after every earlier `android-v*` tag.
 3. **The workflow** (`.github/workflows/release-android.yml`) checks the tag, the date, the order against the other tags, that
-   the commit is on `main` and that the secrets exist (all before the build tools are set up), builds `:android:assembleRelease` with the gates, verifies the signature, and publishes
+   the commit is on `main`, that the tag matches `android/version.properties` and that the secrets exist (all before the build tools are set up), builds `:android:assembleRelease` with the gates on JDK 21 (as F-Droid builds it), verifies the signature, and publishes
    `edgard-in-kimeria-<version>.apk` and its `.sha256` as a pre-release whose notes give both checksums and the signing
    certificate's SHA-256. If the release of that tag already exists (a rerun), it adds the files to it instead.
 4. **A tester** downloads the APK on the phone, allows installing from unknown sources for the app that opens it, and opens it
@@ -122,9 +127,15 @@ A tester build is the jpackage installer (`.exe`, a bundled JRE, no Java to inst
 3. **A tester** downloads the installer and runs it. It is not code-signed, so SmartScreen shows "Windows protected your PC":
    More info, then Run anyway.
 
+**F-Droid** ([#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774)) builds the tagged commit itself, unsigned,
+and publishes our APK if the content is the same: `./gradlew :android:assembleRelease -PwithAndroid -PfdroidBuild`. The
+recipe to submit is `docs/fdroid/com.jlogicsoftware.kimeria.yml` (a draft, not yet submitted,
+[#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774): before submitting it, set its version, commit hash and
+current version to the released tag); the listing is `fastlane/metadata/android/`.
+
 A signed APK on your own machine, with a key of your own (a throwaway one is enough to try the build). The keystore path
 must be absolute. Every task that compiles the release variant (`build`, `check`, lint, the release unit tests) needs the key,
-by design: a release APK is never unsigned or debug-signed.
+by design: without `-PfdroidBuild` a release APK is never unsigned, and it is never debug-signed.
 
 ```sh
 export ANDROID_KEYSTORE_FILE=/absolute/path/key.p12 ANDROID_KEYSTORE_PASSWORD=... ANDROID_KEY_ALIAS=... ANDROID_KEY_PASSWORD=...
@@ -268,8 +279,8 @@ here with its issue; when an issue closes, the same change removes the line here
 
 - **Android app checks:** Android 8 (API 26), a tablet or other large screen, split screen, a physical gamepad and a lost
   graphics context on a device are not yet checked ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765), see [Android app](#android-app)). The text on the app was
-  unreadable for a third outside player and the font is being replaced ([#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771)); F-Droid as an extra channel, starting
-  with the choice of a licence, is [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774).
+  unreadable for a third outside player and the font is being replaced ([#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771)); F-Droid as an extra channel, not yet
+  submitted, is [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774).
 - **Playtest changes seen only in the running game:** the ending page, German and Belarusian text on screen, and the desktop
   build ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
 - **Released web build:** audio playback and load and frame times on the deployed Pages site are not measured

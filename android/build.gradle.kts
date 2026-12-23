@@ -1,3 +1,4 @@
+import java.util.Properties
 import java.io.File
 import java.time.LocalDate
 
@@ -11,9 +12,11 @@ val controllersVersion = "2.2.4"
 val abis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 
 // D178: versionName is 0.0.0-yyyy-mm-dd, then .2, .3 for later releases of that day; versionCode is yyyymmddNN. Both
-// default to today's first build; -PandroidVersionName (and -PandroidVersionCode) override them.
+// come from android/version.properties, which F-Droid reads (#774); -PandroidVersionName (and -PandroidVersionCode)
+// override them.
+val versionFile = Properties().apply { file("version.properties").reader().use { load(it) } }
 val datedName = Regex("""0\.0\.0-(\d{4})-(\d{2})-(\d{2})(?:\.([2-9]|[1-9]\d))?""")
-val appVersionName = providers.gradleProperty("androidVersionName").getOrElse("0.0.0-${LocalDate.now()}")
+val appVersionName = providers.gradleProperty("androidVersionName").getOrElse(versionFile.getProperty("versionName"))
 val appVersionCode: Int = run {
     val match = datedName.matchEntire(appVersionName)
         ?: throw GradleException("androidVersionName must be 0.0.0-yyyy-mm-dd, optionally with .2 to .99: $appVersionName")
@@ -24,7 +27,9 @@ val appVersionCode: Int = run {
         throw GradleException("androidVersionName has no such date as $year-$month-$day: $appVersionName", e)
     }
     val derived = "$year$month$day${number.ifEmpty { "1" }.padStart(2, '0')}".toInt()
-    val given = providers.gradleProperty("androidVersionCode").orNull ?: return@run derived
+    val given = providers.gradleProperty("androidVersionCode").orNull
+        ?: versionFile.getProperty("versionCode").takeIf { appVersionName == versionFile.getProperty("versionName") }
+        ?: return@run derived
     if (given != derived.toString()) {
         throw GradleException("androidVersionCode $given does not match androidVersionName $appVersionName ($derived)")
     }
@@ -35,6 +40,10 @@ val appVersionCode: Int = run {
 val signingVariables = listOf("ANDROID_KEYSTORE_FILE", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD")
 val signingValues = signingVariables.associateWith { providers.environmentVariable(it).orNull?.takeIf(String::isNotEmpty) }
 val missingSigning = signingValues.filterValues { it == null }.keys
+
+// F-Droid builds the release itself, unsigned, and compares it with the published signed APK (#774). The gates are not
+// run there: they ran when the release workflow built the same commit.
+val fdroidBuild = providers.gradleProperty("fdroidBuild").orNull.let { it != null && it != "false" }
 
 android {
     namespace = "com.jlogicsoftware.kimeria.android"
@@ -48,6 +57,12 @@ android {
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
+    }
+
+    // Google's encrypted dependency list in the signing block is rejected by F-Droid's scanner (#774).
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     signingConfigs {
@@ -68,7 +83,7 @@ android {
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (fdroidBuild) null else signingConfigs.getByName("release")
         }
     }
 
@@ -166,7 +181,8 @@ androidComponents {
     }
 }
 
-// A release APK is signed with the release key or not built at all: never unsigned, never signed with the debug key.
+// A release APK is signed with the release key or not built at all (never with the debug key); only -PfdroidBuild makes
+// an unsigned one.
 fun checkReleaseSigning() {
     if (missingSigning.isNotEmpty()) {
         throw GradleException("A release build needs the release key; these environment variables are missing or empty: " +
@@ -183,7 +199,7 @@ gradle.taskGraph.whenReady {
 }
 
 // A release APK ships only what passes the gates that guard the other release builds.
-tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+tasks.matching { it.name == "preReleaseBuild" && !fdroidBuild }.configureEach {
     dependsOn(requireReleaseSigning)
     dependsOn(":validateSpriteArt", ":validateAllocations", ":validateTextStyle", ":validateContrast", ":validateParallax",
         ":validateWindSpots", ":validateNamedParameters", ":lwjgl3:validateLocalization")

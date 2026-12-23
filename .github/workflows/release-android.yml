@@ -61,6 +61,10 @@ jobs:
             echo "::error::Tag '$TAG' is on commit $GITHUB_SHA, which is not on main. Tag a commit of main."
             exit 1
           fi
+          if ! grep -Fqx "versionName=${TAG#android-v}" android/version.properties; then
+            echo "::error::Tag '$TAG' does not match versionName in android/version.properties (F-Droid reads it, #774)."
+            exit 1
+          fi
           echo "VERSION=${TAG#android-v}" >> "$GITHUB_ENV"
       - name: Check the signing secrets
         env:
@@ -80,7 +84,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"  # as F-Droid builds it, so the two APKs match (#774)
       - uses: gradle/actions/setup-gradle@v4
       - uses: actions/setup-python@v5
         with:
