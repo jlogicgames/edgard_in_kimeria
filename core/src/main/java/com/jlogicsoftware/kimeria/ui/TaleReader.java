@@ -17,7 +17,7 @@ import com.jlogicsoftware.kimeria.localization.Language;
  * ({@link Overlay#turnPages}; no leaf flies with instant text). Only a lore page not read yet is new: its words fade in over
  * {@link IntroScreen#PAGE_TURN_SECONDS} once its spread lies open (the author, 2026-12-10, D217). Two small arrows under the book, the page-turn cue turned to point left and right, show where a spread is waiting. The
  * reader has no words of its own. Every text block is cut at open; a frame allocates nothing.
- * <p>Three lore pages carry a red-pencil drawing in the margin once they are found ({@link ChildMarks}, the little reader, #904).
+ * <p>Three lore pages and the Forest chapter's two leaves carry a red-pencil drawing once they are held ({@link ChildMarks}, the little reader, #904).
  * <p>It is a plain model plus a draw: input and leaving are the game's ({@code KimeriaGame.updateTale}).
  */
 public final class TaleReader {
@@ -189,10 +189,10 @@ public final class TaleReader {
     public int spreadCount() { return TaleSpreads.bookSpreads(); }
     /** True when leaf {@code side} (0 left, 1 right) of {@code spread} carries its text; false when it is a torn-out leaf. */
     public boolean leafHeld(int spread, int side) { return TaleSpreads.leafHeld(mask, TaleSpreads.leafOf(spread, side)); }
-    /** The child's drawing in the margin of leaf {@code side} of {@code spread}: only on a page that has been found, null otherwise. */
+    /** The child's drawing on leaf {@code side} of {@code spread}: only on a leaf that is held (a page found, a chapter told), null otherwise. */
     public ChildMarks.Mark margin(int spread, int side) {
         if (!leafHeld(spread, side)) return null;
-        return ChildMarks.margin(TaleSpreads.pageOf(TaleSpreads.entryOfLeaf(TaleSpreads.leafOf(spread, side))));
+        return ChildMarks.leaf(TaleSpreads.leafOf(spread, side));
     }
     /** The layout of leaf {@code side} of {@code spread}, one page; null for a torn leaf. */
     public IntroPages pages(int spread, int side) { return pages == null ? null : pages[TaleSpreads.leafOf(spread, side)]; }
