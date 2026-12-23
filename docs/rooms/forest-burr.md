@@ -11,7 +11,7 @@
 | Introduces | hedgehog |
 | Develops | - |
 | Combines | puffball + hedgehog: the only place the sword reaches the hedgehog in the tunnel is in the spores, so the wait for it to unroll is done short of them; falling-stone + hedgehog: the stone at the far mouth asks for a stop and the hedgehog past it, rolled up by then, closes the run under it and the place to strike |
-| Repeats | yellowmob |
+| Repeats | yellowmob, honey-fungus |
 | Mastered route | 13.45 s from the entrance (was 13.62 s before #1011, 12.30 s before #975; slowest start 18.62 s (19.90 s with the longer-warnings assist)) (`ForestBurrTest.burrIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, 13.45 to 18.62 s from them, and 14.70 to 19.90 s with the longer-warnings assist, the waits for the hedgehog and the spores included): over the step, strike the first hedgehog soft, wait short of the puffball, strike the second as it unrolls with the spores gone, run the tunnel, stop short of the shards, jump the third, strike the YellowMob; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the YellowMob is about 11 s into the route. A hero who runs on into the tunnel dies at every start (0 of 300), so does one who waits for the hedgehog in the spores, and one who does not stop at the far mouth, on foot or at a jump (`ForestBurrTest.theBurrKillsAHeroWhoLeavesOutAnyAnswer`) |
@@ -28,3 +28,5 @@
 - `Room` (id 7051), `RoomStart` (id 7052) (8, 256), `RoomExit` (id 7053) x 1032-1048, y 256-304.
 - Floors (ids 7038, 9279, 7040) x 0-56, x 104-200 and x 288-1064, top y 304; the step (id 7039) x 200-240, top y 272; the log (id 9280) x 128-144 and the block (id 9281) x 832-848, top y 288; the rock over the tunnel (id 7041) x 552-744, y 0-256, down from the room's top; the stone's rock (id 7042) x 744-808, y 0-100; walls (ids 7036, 7037).
 - `Hedgehog` (id 7043) x 380, `offNeg` 2, `offPos` 1; `Puffball` (id 7044) x 532, `period` 2.5, `cloud` 0.8; `Hedgehog` (ids 7045, 7047) x 557 and x 796, standing; `FallingStone` (`ahead`, id 7046) x 768, its zone x 650-786; `YellowMob` (id 7048) x 940, `offNeg` 2, `offPos` 2.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 10437 x 352, floor line y 304.

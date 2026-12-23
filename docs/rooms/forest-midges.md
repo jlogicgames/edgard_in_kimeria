@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | snare + mosquito-swarm: a hero hung in the loop is stung when the swarm sinks through the hanging place, and a hero in the air over the loop is stung when it is high, so the loop is jumped while the swarm is low; snare + snail: the second loop lies in the snail's sight, a hero hung in it hangs above the gob and is let down at 3 s; mosquito-swarm + snail: the low swarm lies beyond the snail, so the snail is killed from a safe stand before the swarm is hopped |
-| Repeats | snare, mosquito-swarm, snail, leg-hold, den-pit |
+| Repeats | snare, mosquito-swarm, snail, leg-hold, den-pit, honey-fungus |
 | Mastered route | 12.77 s from the entrance (`ForestMidgesTest.midgesIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.07 s from any of them, and 13.60 to 17.90 s with the longer-warnings assist, the wait for the swarm, the gob and the snail included): the first loop when the swarm is low, a stump, the second loop, the snail from a stand where its gob can be hopped, the low swarm, the last loop, the pit (the den's, jumped like any pit) and the jaws, which are crossed shut |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who walks into the loops dies at every start (0 of 300), one who walks into the low swarm dies at every start (0 of 300), one who does not wait for the jaws dies at every start (0 of 300), and one who jumps the first loop without a look at the sinking swarm passes 188 of 300 starts, a rhythm obstacle (`ForestMidgesTest.midgesKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -30,3 +30,5 @@
 - Floors: x 0-460 top y 288, x 460-1056 top y 320, the pit x 1056-1104, x 1104-1300 top y 336; the stumps x 100-132 and x 360-392 top y 256; walls (ids 9428, 9429).
 - `Snare` (ids 9435, 9437, 9440) x 296, 500 and 990, bend left; `MosquitoSwarm` (id 9436) x 300, y 184 to 256, vertical, and (id 9439) x 820, y 296, horizontal, `offPos` 1; `Snail` (id 9438) x 730; `LegHold` (id 9441) x 1246, y 320; `MosquitoSwarm` (id 12630) x 1250, y 214 to 238, vertical (a blind hero who jumps the pit and then the jaws would have flown over them to the exit: 2 of 100; this swarm hangs where that flight passes and never over the walking hero's head, 308 and lower); `DenPit` (id 12627, `forest-midges-den`) x 1056-1104, y 304-368; `DenReturn` (id 12628) point x 1107, y 288.
 - A tree: the trunk (id 9442) x 144 under a broad crown (id 9443).
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12732 x 564, floor line y 320.

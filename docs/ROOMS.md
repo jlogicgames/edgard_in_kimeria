@@ -2169,7 +2169,7 @@ Three rooms, left to right: `forest-entry` (x 0-1280), `forest-canopy` (x 1280-1
 
 **Later (#376, 2026-11-17):** the 64 px gap at x 688-752 is now the seam between `forest-entry` (x 0-736) and `forest-walls` (x 736-1280); the second YellowMob's left patrol end moved from x 752 to x 816. Neither room has gained free floor for a trap.
 
-**Later (D63, #295 phase 2): the 128 px canopy slot below holds the `FalseHoneyFungus` at x 1672** (cloud x 1672-1696, zone x 1608-1760), and the harmless `HoneyFungus` stands in `forest-0-lever` (x 150) and `forest-0-wall` (x 1804); see D63 "As built". The mastered floor routes through the canopy take off at hero x 1600 to clear the cloud.
+**Later (D63, #295 phase 2): the 128 px canopy slot below holds the `FalseHoneyFungus` at x 1672** (cloud x 1672-1696, zone x 1608-1760), and the harmless `HoneyFungus` stands in `forest-0-lever` (x 150) and `forest-0-wall` (x 1804); see D63 "As built". Since [#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182) harmless ones also stand in most open forest rooms ([TRAPS.md](TRAPS.md#honey-fungus-and-false-honey-fungus-honeyfungus-falsehoneyfungus), "Placed"). The mastered floor routes through the canopy take off at hero x 1600 to clear the cloud.
 
 **`forest-canopy` has one slot of about 128 px** (x 1616-1744, under the optional ledge at 1648) between the RedMob (reach 1392-1536), the optional falling platform (column 1568-1600), the vertical Bat (x 1752-1784) and the 48 px exit clearance (from 1824). That fits one puffball and nothing else (a tuft needs 176 px). It is the fallback (option A below).
 

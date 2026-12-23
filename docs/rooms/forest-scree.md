@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | falling-stone: the stone strikes ahead of a runner (D229), so the hero stops short of the shards and lets it land before he walks on, and the second one lands on the pit's lip, where the logs behind it must be run without a stop: stop, and then do not |
 | Combines | - |
-| Repeats | crumble-support, proximity-thorn, yellowmob |
+| Repeats | crumble-support, proximity-thorn, yellowmob, honey-fungus |
 | Mastered route | 10.25 s from the entrance (`ForestScreeTest.screeIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes; at most 10.75 s from any of them, and 10.67 to 11.17 s with the longer-warnings assist): leap the three thorn roots by the entrance, walk up to the first stone's shards, stand until it has landed, hop up the 16 px bump in front of the second one's shards and stand, run the two rotten logs, leap the three thorn roots before the mob, beat the yellow mob; far under the 20 s of D19. |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the most expensive death is at the yellow mob, about 10 s into the route; a hero who walks on at either group of thorn roots dies there at every start, with and without the longer-warnings assist (0 of 300 pass, `ForestScreeTest.aDangerLeftOutIsNotWalkedThrough`), 0.75 s in at the first and 8.43 s in at the second (`aDeathAtTheNewDangersIsPinned`); a hero who runs on under either stone dies at every start (0 of 300 pass, `ForestScreeTest.screesStonesStrikeAheadOfARunner`); a log gives way 0.5 s after it is stepped on, so a hero who stops on it falls into the pit and the room starts again |
@@ -31,3 +31,5 @@
 - `FallingStone` (id 6107) x 384, y 116 in the map (lip top y 100), `ahead`, zone x 268-400, y 128-304, under the rock block (`Collisions` id 6105, x 368-432, y 0-100); `FallingStone` (id 6108) x 520, y 136 in the map (lip top y 120), `ahead`, zone x 412-536, under the rock block (id 6106, x 496-560, y 0-120), landing on the bump (a 168 px drop); its shards end at the lip.
 - `FallingPlatform` skin `log` (ids 6109, 6110) x 600 and x 680, y 304 in the map (top y 288), 32 px wide.
 - `ThornRoot` (id 6111) x 856, y 296 in the map, `zone` 88, and (ids 9697, 9698) x 872 and 888, `zoneLeft` 88, `zoneRight` 64 (#1105); `YellowMob` (id 6112) x 968, y 288 in the map, `offPos` 1.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 9701 x 384, floor line y 304.

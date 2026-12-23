@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | hedgehog + mosquito-swarm: the swarm sweeps 64 px over the first hedgehog at a height a walker passes under and a jumper does not, so the hop that would clear the hedgehog meets the swarm and the hero waits for it to unroll; hedgehog + yellowmob: the hedgehog's wait is learned twice and the mob at the end is the one that is struck at once; mosquito-swarm + proximity-thorn: he hops the pit, stands before the swarm until it is high and then leaps the roots; proximity-thorn + false-honey-fungus + hedgehog: the second leap lands short of the hedgehog, which hears him |
-| Repeats | hedgehog, mosquito-swarm, yellowmob, false-honey-fungus, proximity-thorn |
+| Repeats | hedgehog, mosquito-swarm, yellowmob, false-honey-fungus, proximity-thorn, honey-fungus |
 | Mastered route | 16.22 s from the entrance (`ForestSpinesTest.spinesIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.87 s from any of them, and 17.05 to 18.20 s with the longer-warnings assist, the waits included): a stump and a pit, the way under the risen swarm, the three roots, the fungus, the first hedgehog struck as it unrolls under the swarm, a stump, the second hedgehog struck in the tunnel, a stump, a pit and a stump, the yellow mob |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the second hedgehog is met about 10 s in. A hero who walks on into the hedgehogs, one who hops the first hedgehog under the swarm and one who does not strike the mob die at every start (0 of 300 each, `ForestSpinesTest.spinesKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -32,3 +32,5 @@
 - A tree: the trunk (id 9588) x 136 under a broad crown (id 9589).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12628, 12629, 12630) x 380, 396, 412; `FalseHoneyFungus` (id 12631) x 520; `MosquitoSwarm` (id 12627) x 290, rising, y 188 to 268.
 - A tree (D301): the trunk (id 12632) x 486 under a broad fine crown (id 12633).
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12636 x 316, floor line y 304.

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="77" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="91" nextobjectid="12632">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="77" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="91" nextobjectid="12633">
  <properties>
   <property name="backdropx" type="int" value="21120"/>
   <property name="fireflies" type="int" value="8"/>
@@ -158,6 +158,7 @@
     <property name="kind" value="crown-droop"/>
    </properties>
   </object>
+  <object id="12632" name="Honey Fungus" type="HoneyFungus" x="476" y="176" width="24" height="16"/>
  </objectgroup>
  <objectgroup id="3" name="Collisions">
   <object id="9593" name="Wall" type="Wall" x="0" y="0" width="16" height="304"/>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="66" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="85" nextobjectid="10444">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="66" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="85" nextobjectid="10445">
  <properties>
   <property name="backdropx" type="int" value="17808"/>
   <property name="fireflies" type="int" value="7"/>
@@ -146,6 +146,7 @@
     <property name="mirror" type="bool" value="true"/>
    </properties>
   </object>
+  <object id="10444" name="Honey Fungus" type="HoneyFungus" x="852" y="256" width="24" height="16"/>
  </objectgroup>
  <objectgroup id="3" name="Collisions">
   <object id="7588" x="0" y="224" width="48" height="144"/>

@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | leg-hold + snail: the jaws lie on the lip of an 80 px pit, so no jump clears both and they are waited out standing, and the snail on the far lip sees the hero as he lands and its gob comes as the jaws shut, so standing still kills him and jumping forward too soon drops him into the pit |
-| Repeats | bat-enemy, proximity-thorn |
+| Repeats | bat-enemy, proximity-thorn, honey-fungus |
 | Mastered route | 9.47 s from the entrance (`ForestDitchTest.ditchIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes; at most 11.57 s from any of them, and 9.88 to 11.98 s with the longer-warnings assist, the wait for the bat included): leap the two thorn roots, jump the first pit, stand short of the jaws, hop the gob on the spot, walk over the shut jaws, jump the wide pit, kill the snail with the sword or a stomp, stand at the last pit until the bat is high and jump it, leap the two tufts before the exit; far under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the most expensive death is at the two tufts before the exit, 8.67 s into the route at once and 10.75 s at the latest start (`ForestDitchTest.aDeathAtTheNewDangersIsPinned`); the roots at the entrance cost 0.68 s; a hero who walks on at either group dies there at every start, with and without the longer-warnings assist (0 of 300, `aDangerLeftOutIsNotWalkedThrough`); a hero who does not hop the gob dies at every start (0 of 300 pass), so does one who does not wait for the jaws or jumps them from within 48 px, and one who never looks at the bat passes 92 (`ForestDitchTest.theDitchKillsAHeroWhoLeavesOutAnyAnswer`) |
@@ -29,3 +29,5 @@
 - Walls (ids 6120, 6121) x 0-16 and x 896-912; floors (ids 6122 to 6125) x 0-240, x 288-432, x 512-672 (top y 288) and x 720-912; the pits are x 240-288 and 672-720 (48 px) and x 432-512 (80 px).
 - `ThornRoot` (ids 9694, 9695) x 120 and 136, `zoneLeft` 80, `zoneRight` 64; `ThornTuft` (ids 9696, 9697) x 800 and 816, `zoneLeft` 80, `zoneRight` 64 (#1105).
 - `LegHold` (id 6126) x 396, y 304 in the map; `Snail` (id 6127) x 516, y 288 in the map, standing (no range), its line from about x 290; `Bat` (id 6128) x 708, y 168 in the map, vertical, `offPos` 4 (y 152 to 216).
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 9702 x 580, floor line y 288.

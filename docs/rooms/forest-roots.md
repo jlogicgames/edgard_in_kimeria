@@ -9,7 +9,7 @@
 | Introduces | ingredient |
 | Develops | owl: the sight is crossed by jumps from stump to stump, three in a row between two stops, not by walking |
 | Combines | beetle + clocked-column: the way back from a committed beetle ends at a lance root, so the beetle is drawn from the near side of the burl and the burl's column is left clear; mosquito-swarm + owl: the leap over the low swarm must land short of the owl's sight; owl + proximity-thorn: the three roots are leapt in the dark before the chain of stumps |
-| Repeats | mosquito-swarm, proximity-thorn |
+| Repeats | mosquito-swarm, proximity-thorn, honey-fungus |
 | Mastered route | 12.18 s from the entrance (`ForestRootsTest.rootsIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.20 s from any of them, and 14.18 to 19.42 s with the longer-warnings assist, the waits included): the low swarm, a stump, the three roots and three stumps in the owl's dark, the lance root in its calm, the beetle drawn and left to burst, the pit when the bat is low, the three roots |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last jump is made about 12 s into the route. A hero who does not look at the owl dies at every start (0 of 300), one who goes past the beetle undrawn dies at every start (0 of 300), and one who jumps the pit without a look at the bat dies from about two in five of the moments tried (2269 of 3600 pass, a rhythm obstacle as the lance root is) (`ForestRootsTest.rootsKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -31,3 +31,5 @@
 - `Owl` (id 9395) x 400, y 96, on the snag (id 9396) x 368; `Lance Root` (id 9397) x 740, period 4.0; `Beetle` (id 9398) x 820, `offPos` 2; `FallingPlatform` (id 9399) x 668, y 240, a log; `Bat` (id 9400) x 920, y 190 to 290; `ThornRoot` (id 9401) x 1040; the Mushroom (id 95) x 728, y 160.
 - A tree: the trunk (id 9402) x 240 under a round crown (id 9403).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12628, 12629, 12630, 12631, 12632) x 320, 336, 352, 1016, 1064; `MosquitoSwarm` (id 12627) x 96, low, y 272, `offPos` 1.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12734 x 764, floor line y 304.

@@ -9,7 +9,7 @@
 | Introduces | redmob, fireball-refill |
 | Develops | - |
 | Combines | - |
-| Repeats | falling-branch, touch-explosive, proximity-thorn |
+| Repeats | falling-branch, touch-explosive, proximity-thorn, honey-fungus |
 | Mastered route | 8.45 s, zero charges (8.20 s before the thorn roots, #1105): the hero runs in, jumps the log and comes down on the walking mob (a stomp; its rhythm is the property `rhythm` 9, D173), leaps the two thorn roots, jumps pit one, then pit two (the branch's zone opens as he lands, its warning gives him time to run on), jumps the 32 px ledge, jumps the stump and takes the refill (`RoomReplayTest`, `Forest1MobTest`; 9.25 s at the slowest start, with and without the longer-warnings assist, `Forest1MobTest`); he never has to swing (never hit, `Forest1MobTest`); stepping onto the log and swording the mob works too |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | 8.00 s at worst (standing beside the stump when it blows, `Forest1MobTest`); a hero who walks on at the thorn roots dies there at every start, with and without the longer-warnings assist (0 of 300, `theRootsLeftOutAreNotWalkedThrough`), 3.05 s in at once, 3.55 s at the latest start (`aDeathAtTheRootsIsPinned`); 2.08 s for a hero who stops on the near end of the log inside the whip's reach (further on he comes down on the mob) |
@@ -47,3 +47,5 @@ Reworked under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/50
   With the camera clamped to the room, it is off screen while the hero stands in the mob's range, so the refill is seen only after the mob.
 - Trees (D162, about one per screen): the old tree at room x 176 (trunk, crown-droop crown) over the start, and since #973 a second one, trunk id 2972 at room x 360 with a `crown-broad-fine` (id 2973, room x 256-480, y 0-128) over the mob's floor, 12 px or more clear of every object (`DecorTest`); the snag (id 2) is the branch's trunk. No tree stands in the right half (from room x 544): every crown shape measures a body of 0.219 to 0.284 against the moon there; the author accepted the gap on 2026-12-12 and it is revisited after the playtest (`ART_DIRECTION.md`, "Trees and crowns"). It stands no further right than room x 440: a trunk right of that crosses the moon disc at some camera and fails the contrast gate (D76). The crown gives the room's middle cameras the leaf glints the wind check needs (`WindRoomsTest`: 11 glints near per gust).
 - RoomExit (1120, 256, 32 x 48).
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 6237 x 384, floor line y 304.

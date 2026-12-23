@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | owl: the first thing in its sight is a floor trap to hop, so the hop must be made in one dark spell with a take-off and a landing clear of both traps |
 | Combines | owl + snare + puffball: the snare and the puffball stand 40 px apart in the owl's sight, one hop in the dark clears both and a hero who stands on either is seen; yellowmob + falling-stone: the stump and the stair lie in the stone's shards and the mob waits on top; mosquito-swarm + owl: he passes under the first swarm only when it is high and the dark outlasts the way; owl + proximity-thorn: the two roots are leapt in the dark; mosquito-swarm + false-honey-fungus: the second leap starts where the first one lands |
-| Repeats | owl, snare, puffball, falling-stone, yellowmob, false-honey-fungus, mosquito-swarm, proximity-thorn |
+| Repeats | owl, snare, puffball, falling-stone, yellowmob, false-honey-fungus, mosquito-swarm, proximity-thorn, honey-fungus |
 | Mastered route | 14.47 s from the entrance (`ForestHookTest.hookIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 19.75 s from any of them, and 14.87 to 19.97 s with the longer-warnings assist, the waits included): the way under the risen swarm, the two roots, the snare and the puffball and the ledge, each in the dark, the low swarm, the fungus, the wait for the leading stone, the stump, the stair and the yellow mob struck down; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last step is made about 14 s into the route. A hero who does not look at the owl and one who walks on under the leading stone die at every start (0 of 300 each, `ForestHookTest.hookKillsAHeroWhoLeavesOutAnAnswer`); one who walks into the snare and the puffball passes 176 of 300, a rhythm obstacle (asserted under three quarters of the sample) |
@@ -32,3 +32,5 @@
 - A tree: the trunk (id 9523) x 304 under a fine round crown (id 9524) (#1033).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12628, 12629) x 202, 230; `FalseHoneyFungus` (id 12631) x 784; `MosquitoSwarm` (id 12627) x 110, rising, y 188 to 268; `MosquitoSwarm` (id 12630) x 680, low, y 272, `offPos` 2.
 - A tree (D301): the trunk (id 12632) x 748 under a broad crown (id 12633).
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12634 x 396, floor line y 304; id 12635 x 136, floor line y 304.

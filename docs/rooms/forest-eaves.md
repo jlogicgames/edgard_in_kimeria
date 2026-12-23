@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | owl: the sight is crossed by hops from log to islet and from islet to log, two in a spell of dark, never a wait on a log |
 | Combines | owl + crumble-support: a log gives way under a hero who stands on it, so the hops run in one spell of dark and every stop is on the ground or the islet; mosquito-swarm + owl: the swarm rises over the islet, so the hero stands on its left half and crosses while it is high; bat-enemy + falling-stone: the low bat is jumped, and a leading stone lands beyond it; owl + proximity-thorn: both groups stand in the owl's sight, so each leap is begun only when the dark outlasts it; mosquito-swarm + bat-enemy: the low swarm is leapt and the low bat is jumped right after it |
-| Repeats | mosquito-swarm, proximity-thorn |
+| Repeats | mosquito-swarm, proximity-thorn, honey-fungus |
 | Mastered route | 13.78 s from the entrance (`ForestEavesTest.eavesIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 19.48 s from any of them, and 14.18 to 18.98 s with the longer-warnings assist, the waits included): the tufts and the roots, one leap each in the owl's dark, log and islet in one spell of dark, a wait for the swarm, islet and log and ground, the first block, the low swarm leapt, the low bat jumped, the second block, the leading stone |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last jump is made about 16 s into the route. A hero who does not look at the owl dies at every start (0 of 300) and one who walks into the low bat dies at every start (0 of 300) (`ForestEavesTest.eavesKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -31,3 +31,5 @@
 - `FallingPlatform` (ids 9332, 9333) x 408 and x 672, y 320, logs; `Owl` (id 9334) x 330, y 104, on the snag (id 9335) x 298; `MosquitoSwarm` (id 9336) x 580, `isVertical`, `offPos` 5.25; `Bat` (id 9337) x 1056, y 288, horizontal, `offPos` 3; `FallingStone` (id 9338) x 1296, `ahead`.
 - A tree: the trunk (id 9339) x 256 under a mirrored round crown (id 9340) (#1033).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12629, 12630, 12631) x 208, 234, 260; `ThornTuft` (ids 12627, 12628) x 104, 136; `MosquitoSwarm` (id 12632) x 904, low, y 272, `offPos` 3.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12635 x 180, floor line y 304.

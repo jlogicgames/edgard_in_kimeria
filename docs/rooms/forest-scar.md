@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | rolling-trunk: the hero meets the trunk with no snare and no leg-hold, so the whole answer is the hollow and the way out of it; owl: its sight begins at the stump, so the climb and the tufts are made unseen and the walk that follows is made only in the dark |
 | Combines | owl + rolling-trunk: behind the trunk's hill and the tufts the owl's sight begins, a hero who waits out the trunk in the hollow arrives at the edge of the eyes with the clock of the owl already running; owl + proximity-thorn + yellowmob: the stump, the root and the mob stand in its sight, and the stroke at the mob is made only in the dark; mosquito-swarm + rolling-trunk: the swarm hangs on the road between the hollow and the hill, so he comes out of the hollow on its clock; owl + proximity-thorn: both groups of roots stand in the owl's sight and are leapt in the dark |
-| Repeats | rolling-trunk, owl, proximity-thorn, yellowmob, mosquito-swarm |
+| Repeats | rolling-trunk, owl, proximity-thorn, yellowmob, mosquito-swarm, honey-fungus |
 | Mastered route | 16.10 s from the entrance (`ForestScarTest.scarIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.78 s from any of them, and 16.52 to 19.60 s with the longer-warnings assist, the waits included): the hop over the hollow, the line, back into the hollow, out when the trunk is broken, the way under the risen swarm, the three steps up, the leap over the tufts, a stop short of the owl's sight, the stump, the two roots, the three roots, the yellow mob struck down in the dark and the ledge; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the trunk comes about 4 s in, the owl's sight about 10 s in. A hero who does not look at the owl, one who stands where he crossed the line, one who walks into the thorn root and one who does not strike the mob die at every start (0 of 300 each, `ForestScarTest.scarKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -32,3 +32,5 @@
 - A tree: the trunk (id 9569) x 252 under a mirrored broad crown (id 9570).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12631, 12632, 12627, 12628) x 706, 722, 848, 864; `ThornTuft` (ids 12629, 12630) x 512, 528; `MosquitoSwarm` (id 12633) x 236, rising, y 188 to 268.
 - A tree (D301): the trunk (id 12634) x 764 under a round crown (id 12635).
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12636 x 188, floor line y 304.

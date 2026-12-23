@@ -11,6 +11,7 @@
 | Introduces | den-pit |
 | Develops | - |
 | Combines | leg-hold + bat-enemy: the hero lands between a sweeping bat and open jaws, so he cuts the bat standing; leg-hold + falling-stone: he stops for the stone on the shut jaws, which open again after 2 s |
+| Repeats | honey-fungus |
 | Mastered route | 15.25 s from the entrance (slowest start 18.53 s, 19.87 s with the longer-warnings assist) (`ForestTeethTest.teethIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, 15.25 to 18.53 s from them, and 16.50 to 19.87 s with the longer-warnings assist, the waits for the bats included): leap the two roots, jump to the islet as the bat flies away, cut it, let the jaws snap and cross them, over the pit and the next one, jump short of the second jaws, stand on them shut until the stone has landed, over the pit to a 32 px islet, over the last pit as the second bat is low, strike the YellowMob; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last pit is about 10 s into the route. A hero who does not cut the first bat dies at every start (0 of 300), so does one who runs on into the first jaws, one who jumps onto the second open and one who does not stop on them for the stone; one with no look at the second bat passes 149 (`ForestTeethTest.theTeethKillAHeroWhoLeavesOutAnyAnswer`) |
@@ -28,3 +29,5 @@
 - Floors (ids 7566 to 7571, 9269 to 9271) x 0-208, x 256-384, x 432-528, x 576-752, x 800-864, x 912-1056, x 1096-1128, x 1168-1200 and x 1248-1360 (#995), top y 304; the stone's rock (id 7577) x 688-752, y 0-100; walls (ids 7572, 7573).
 - `LegHold` (ids 7574, 7576) x 304 and x 612; `Bat` (id 7575) x 264, y 268, `offPos` 2.5; `FallingStone` (`ahead`, id 7578) x 716, its zone x 600-732; `Bat` (id 7579) x 899, y 196-256; `YellowMob` (id 7580) x 1000, `offNeg` 2, `offPos` 2; `ThornRoot` (ids 10437, 10438) x 110 and 126.
 - `DenPit` (id 10441) x 1200-1248, y 304-368, `DenReturn` (id 10442) x 1248, y 256 (#995, D306), both for `forest-teeth-den`.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 10445 x 648, floor line y 304.

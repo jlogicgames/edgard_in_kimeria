@@ -9,7 +9,7 @@
 | Introduces | bramble |
 | Develops | ladder: its top is now a place to wait and watch, and leaving it is timed |
 | Combines | - |
-| Repeats | ladder, proximity-thorn, falling-branch |
+| Repeats | ladder, proximity-thorn, falling-branch, honey-fungus |
 | Mastered route | 11.25 s from a fresh start (9.02 s before the deck, #973), the same with the longer-warnings assist; 9.88 to 13.25 s over every start offset (0.05 s steps; 7.65 to 11.02 s before the deck) for a hero who jumps the pit from its lip (any take-off from the entrance on clears it, `thePitTakeOffWindowReachesTheLadderFromEveryPixel`), jumps the new root (x 176) and the old one (x 296) one after the other, walks under the branch and goes when the lane is open or waits on the ladder for the arm to come back, then runs left along the shelf and the deck, jumping the tuft (x 432) and the two rocks (x 240, x 128) to the exit at x 32 (`Forest1BrambleTest`). The pit and the second root did not lengthen the room (the arm's 4 s clock gates it, the hero only waits less); the deck does: it is walked after the arm, 272 px (2.2 s) longer than the old run to the shelf's end |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | 5.40 s (5.15 s before the pit and the second root, #973; the deck lies after the arm and does not change it): a hero who climbs straight out from a fresh start is caught 5.40 s after the entrance and replays the room from its entrance (`Forest1BrambleTest`; 6.70 s before the entrance first moved) |
@@ -40,3 +40,5 @@ x    0 160               304 320                     560      592 608 624 640
 - `ThornRoot` (id 181) x 296 (272 until #973), y 280, `zone` 64 (a root's zone is at least 64 px a side): jumped on the walk; `ThornRoot` (id 2944) x 176, y 280, `zone` 64, 104 px before it (footprint to footprint).
 - Pit x 64-112 (48 px, #973, D271): floor `128` ends at x 64, `2943` runs 112-640; no floor, tile or decor in the pit, the room's bottom (y 368) is the fall.
 - `FallingBranch` (id 182) x 400, y 208, hanging under the shelf, zone x 392-440, y 208-304: it falls behind a walker.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 6337 x 384, floor line y 304.

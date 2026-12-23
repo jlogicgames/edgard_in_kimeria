@@ -9,7 +9,7 @@
 | Introduces | snare |
 | Develops | - |
 | Combines | snare + hanging-hive: a hero hung in the loop under the hive is stung, so the loop is jumped in the hive's calm and never walked into; snare + leg-hold: the loop lies a stride from the jaws, so the landing waits for the jaws to shut; bat-enemy + snare: the low bat flies over the loop's approach and is jumped; proximity-thorn + snare: the hop over the loop is followed by the leap over the roots, and that one ends short of the pit |
-| Repeats | proximity-thorn |
+| Repeats | proximity-thorn, honey-fungus |
 | Mastered route | 13.62 s from the entrance (`ForestNooseTest.nooseIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.22 s from any of them, and 14.45 to 19.60 s with the longer-warnings assist, the waits included): the first loop jumped, the two roots and the pit, the hive's calm and the second loop, a stump and a step up, the jaws, the bat and the last loop |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who walks into the loop under the hive dies at every start (0 of 300), one who does not wait for the jaws dies at every start (0 of 300) and one who walks into the bat dies at every start (0 of 300) (`ForestNooseTest.nooseKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -31,3 +31,5 @@
 - `Snare` (ids 9352, 9353, 9357, 9359) x 172, 482, 752 and 1112, bend left; `HangingHive` (id 9354) x 482, y 104, `period` 3.6, `curtain` 0.9; `LegHold` (ids 9356, 9358) x 680 and x 830; `Bat` (id 9360) x 1032, y 288, horizontal, `offPos` 4.
 - Trees: the trunk (id 9355) x 474, crownless; since #1033 the trunk (id 12327) x 376 under a round crown (id 12328) and the trunk (id 12329) x 888 under a fine droop crown (id 12330).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12627, 12628) x 292, 308.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12629 x 964, floor line y 304.

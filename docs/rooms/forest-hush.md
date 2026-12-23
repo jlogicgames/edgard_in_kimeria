@@ -9,7 +9,7 @@
 | Introduces | owl |
 | Develops | - |
 | Combines | owl + proximity-thorn: the ledge and the thorn root both stand in the owl's sight, so every move is made in a spell of dark and the root's trigger is taken in one of them; snail + falling-stone: the stair stands in the snail's line, so it is climbed in the reload, and the leading stone's shards lie beyond the stair; proximity-thorn + owl: the two roots stand side by side, so the hop over them starts late and lands late, both in the dark |
-| Repeats | yellowmob, proximity-thorn |
+| Repeats | yellowmob, proximity-thorn, honey-fungus |
 | Mastered route | 14.95 s from the entrance (`ForestHushTest.hushIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.20 s from any of them, and 15.37 to 19.02 s with the longer-warnings assist, the waits included): a stop short of the owl's sight, two hops in its dark spells, the stair in the snail's reload, the wait for the leading stone, the yellow mob struck down |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who does not look at the owl dies at every start (0 of 300) and one who walks on under the leading stone dies at every start (0 of 300) (`ForestHushTest.hushKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -31,3 +31,5 @@
 - `Owl` (id 9314) x 374, y 112, on the snag (id 9315) x 342; `ThornRoot` (id 9316) x 518; `Snail` (id 9317) x 700; `FallingStone` (id 9318) x 970, `ahead`; `YellowMob` (id 9319) x 1130, `offNeg` 2, `offPos` 2.
 - Trees (#1033): the trunk (id 9320) x 248 under a mirrored fine broad crown (id 9321), and the trunk (id 12325) x 1072 under a fine round crown (id 12326).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (id 12627) x 502.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12628 x 432, floor line y 304; id 12629 x 144, floor line y 304.

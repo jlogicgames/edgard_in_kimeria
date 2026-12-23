@@ -11,7 +11,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | magpie + crumble-support: the cone asks him to stand, and where he would stand the last 32 px before the pit are a rotten log that does not bear him, so the cone has to be spent from the firm ground before it; magpie + bat-enemy: from the islet the same must be done in the reload and as the bat is up off the edge |
-| Repeats | proximity-thorn, mosquito-swarm |
+| Repeats | proximity-thorn, mosquito-swarm, honey-fungus |
 | Mastered route | 14.22 s from the entrance (slowest start 17.55 s, 18.72 s with the longer-warnings assist) (`ForestPerchTest.perchIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, 14.22 to 17.55 s from them, and 15.47 to 18.72 s with the longer-warnings assist, the waits for the swarms and the bat included): leap the first two roots, go under the swarm as it rises, to the edge, a step back as the bird aims, so that the cone falls behind him, over the log and a jump to the islet, the same there as the bat is high, leap the three roots, go under the two swarms that rise and sink together, then leap the next three and the three tufts behind them, and climb the shelves |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the three roots are about 9 s into the route. A hero who runs on without spending the cone dies at every start (0 of 300), so does one who stops for it on the log, one who does not spend it on the islet, and one who clears either pit at one jump with the cone not spent; one who does all that with no look at the bat passes 133 (`ForestPerchTest.thePerchKillsAHeroWhoLeavesOutAnyAnswer`) |
@@ -28,3 +28,5 @@
 - `Room` (id 7033), `RoomStart` (id 7034) (8, 256), `RoomExit` (id 7035) x 1448-1464, y 64-112, on the upper shelf.
 - Floors (ids 7020, 7021, 7022) x 0-304, x 400-544 and x 624-1472, top y 304; walls (ids 7018, 7019); the shelves (one-way platforms, ids 9255, 9256, 9257) x 1304-1368 top y 240, x 1352-1416 top y 176 and x 1400-1464 top y 112.
 - `FallingPlatform` (`skin=log`, ids 7024, 7025) x 304 and x 544, top y 304; `Magpie` (id 7023) x 460, `trunk=right` on the snag (id 7028) x 508; `Bat` (id 7026) x 528, y 240-288; `ThornRoot` (ids 10437, 10438) x 140 and 156, (ids 10439, 7027, 10440) x 768, 784 and 800, (ids 9258, 10441, 10442) x 1064, 1080 and 1096; `ThornTuft` (ids 10443, 10444, 10445) x 1184, 1200 and 1216; `MosquitoSwarm` (id 10446) x 232, its box between y 188 and y 282, and (ids 10447, 10448) x 908 and 980, y 198 to 282, up and down.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 10455 x 688, floor line y 304.

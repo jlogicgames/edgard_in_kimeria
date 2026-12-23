@@ -467,6 +467,7 @@ player has to read the difference:
   with a scripted route and the hint-zone advice of [ROOMS.md](ROOMS.md); the forest-1 and forest-2 trap
   placements already fixed in D58 and D59 stay untouched.
   **As built:** harmless ones in `forest-0-lever` (x 150) and `forest-0-wall` (x 1804), the false one in `forest-2` `forest-canopy` (x 1672; `forest-entry` has no usable floor). Coordinates and reasons are in D63.
+  Since [#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182) (D314) harmless ones also stand in most open forest rooms: [TRAPS.md](TRAPS.md#honey-fungus-and-false-honey-fungus-honeyfungus-falsehoneyfungus), "Placed".
 
 **First version and later polish (author, 2026-11-12).** The first version used the `trap-spores` sprite for the poisonous
 cloud, as the existing spore puffball does (D46). During polishing the sprite was replaced by particles and shaders so that it looks "super beautiful"; this mandatory task was tracked by

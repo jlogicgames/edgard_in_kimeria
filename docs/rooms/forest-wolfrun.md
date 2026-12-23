@@ -11,7 +11,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | wolf + magpie: a hero who runs from the wolf runs into the cone, one who stands to fight gives the bird nothing to throw at |
-| Repeats | crumble-support, proximity-thorn, mosquito-swarm, false-honey-fungus |
+| Repeats | crumble-support, proximity-thorn, mosquito-swarm, false-honey-fungus, honey-fungus |
 | Mastered route | 13.78 s from the entrance (slowest start 16.15 s, 18.93 s with the longer-warnings assist) (`ForestWolfrunTest.wolfrunIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, 13.78 to 16.15 s from them, and 14.37 to 18.93 s with the longer-warnings assist, the wait for the swarm included): go under the swarm as it rises, leap the three roots when no shadow lies behind them, stand for the wolf, jump its lunge and strike it in its recovery, stop short of the stone, jump the pit, the next three roots and the false fungus, standing wherever a shadow lies ahead; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the thorn root is about 10 s into the route. A hero who runs on past the wolf dies at every start (0 of 300), so does one who does not stop for the stone (`ForestWolfrunTest.theWolfrunKillsAHeroWhoLeavesOutAnyAnswer`). The roots behind the pit kill at 10.07 s on a run begun at once and at 11.60 s at the latest, the false fungus at 11.27 s and 12.80 s (`ForestWolfrunTest.theLateDeathsComeAtTheCardsTimes`), under the 15 s at which D105 asks for a split |
@@ -28,3 +28,5 @@
 - `Room` (id 7630), `RoomStart` (id 7631) (8, 256), `RoomExit` (id 7632) x 1168-1184, y 192-240, over the stair.
 - Floors (ids 7615, 7616) x 0-688 and x 752-1104, top y 304; the stair (ids 9272-9275) x 1056-1184, tops y 288, 272, 256 and 240; the perch (id 7624), a one-way platform x 496-592, top y 240; the stone's rock (id 7625) x 640-704, y 0-100; walls (ids 7617, 7618).
 - `Magpie` (id 7619) x 312, `trunk=left` on the snag (id 7620) x 280; `Wolf` (id 7621) x 400, `offNeg` 5, `offPos` 5; `FallingPlatform` (`skin=log`, ids 7622, 7623) x 416 and x 448, top y 240; `FallingStone` (`ahead`, id 7626) x 664, its zone x 548-680; the snag (id 7628) x 824, without a magpie since #975; `ThornRoot` (ids 10437 to 10439) x 168, 184 and 200, (ids 7629, 10440, 10441) x 816, 832 and 848, `zoneLeft` 80, `zoneRight` 64 (id 7629: `zone` 64); `MosquitoSwarm` (id 10443) x 92, its box between y 188 and y 282, up and down; `FalseHoneyFungus` (id 10442) x 964, `zoneLeft` 88, `zoneRight` 64.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 10450 x 264, floor line y 304.

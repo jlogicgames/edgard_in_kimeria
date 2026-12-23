@@ -9,7 +9,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | bramble + crumble-support: the log holds only moments, so the hero cannot wait on it and lands beside the second arm, whose clock he has read from the first ledge; clocked-column + bat-enemy: a lance root at the last pit's lip and a bat over its stones, both read before the hop; proximity-thorn + mosquito-swarm + bramble: two leaps in a row end at the edge of the arm's lane; proximity-thorn + clocked-column: the second leap lands between the last tuft and the lance root, where he waits for its calm |
-| Repeats | bramble, crumble-support, clocked-column, bat-enemy, mosquito-swarm, proximity-thorn |
+| Repeats | bramble, crumble-support, clocked-column, bat-enemy, mosquito-swarm, proximity-thorn, honey-fungus |
 | Mastered route | 12.23 s from the entrance (`ForestPaleTest.paleIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.63 s from any of them, and 12.23 to 18.63 s with the longer-warnings assist, the waits included): the roots, the tuft and the leap over the low swarm (it leaves 14 px under it, too little to pass beneath), the first arm's rest and the 32 px step, the log and the pit as the second arm rests, its lane and the hop up the ledge, the drop to the floor, the leap over roots and tuft, the lance root in its calm, the stone and the pit as the bat is low |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the second arm is met about 5 s in. A hero who does not wait for the lance root dies at every start (0 of 300), one who crosses the arms without looking passes 81 of 300 and one who does not look at the bat 125 of 300 (rhythm obstacles, asserted under a third and under a half, `ForestPaleTest.paleKillsAHeroWhoLeavesOutAnAnswer`) |
@@ -32,3 +32,5 @@
 - A tree (#1033): the trunk (id 9627) x 452 under a fine broad crown (id 9628), on the first step (D301).
 - The left edge of the first step (x 396) is drawn by the layer `play-aside-12`, 12 px off the tile columns, so the first bramble grows from the side that is drawn (D299).
 - Added by D301 ([#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105)): `ThornRoot` (ids 12631, 12632, 12627, 12628) x 110, 126, 935, 951; `ThornTuft` (ids 12629, 12630) x 142, 967; `MosquitoSwarm` (id 12633) x 236, low, y 272, `offPos` 1.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 12638 x 304, floor line y 304; id 12639 x 904, floor line y 304.

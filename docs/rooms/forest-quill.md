@@ -11,6 +11,7 @@
 | Introduces | - |
 | Develops | - |
 | Combines | hedgehog + mosquito-swarm: the swarm hangs at the height of every jump over the spines, so neither over nor through is open and he waits; beetle + hedgehog: the place to wait for the hedgehog is the beetle's, which bursts on the one who stands, so it is drawn off the bank and left to burst before the wait |
+| Repeats | honey-fungus |
 | Mastered route | 16.32 s from the entrance (slowest start 17.78 s, 18.62 s with the longer-warnings assist) (`ForestQuillTest.quillIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, 16.32 to 17.78 s from them, and 17.15 to 18.62 s with the longer-warnings assist, the wait for the third swarm included): leap the first three roots and the next three, wait short of the hedgehog until it unrolls, strike it, up on the bank, step off it so that the beetle commits, back up, then strike the second hedgehog as it unrolls, leap the three tufts, go under the swarm as it rises, leap the last three roots and climb to the deck |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the second hedgehog is struck about 9 s into the route. A hero who jumps over the first dies at every start from all ten places tried (0 of 300), and over the second from nine of ten (6 of 300 from the tenth); one who jumps off the bank past the beetle dies at every start (`ForestQuillTest.theQuillKillsAHeroWhoLeavesOutAnyAnswer`). The tufts kill at 11.82 s, the last three roots at 13.43 s on a run begun at once and at 14.87 s at the latest (`ForestQuillTest.theLateDeathsComeAtTheCardsTimes`), under the 15 s at which D105 asks for a split |
@@ -28,3 +29,5 @@
 - Floors (ids 7056, 7058) x 0-576 and x 720-1280, top y 304; the bank (id 7057) x 576-720, top y 272; the stair to the deck (ids 9259, 9260) x 1280-1520, tops y 256 and 208; walls (ids 7054, 7055).
 - `ThornRoot` (ids 10437, 9264, 10438) x 184, 200 and 216, (ids 10439 to 10441) x 312, 328 and 344, (ids 10446 to 10448) x 1148, 1164 and 1180; `ThornTuft` (ids 10442 to 10444) x 954, 970 and 986.
 - `Hedgehog` (ids 7060, 7062) x 458 and x 850, standing; `MosquitoSwarm` (ids 7059, 7063) x 446 and x 838, top y 222, `offPos` 1.25, and (id 10445) x 1072, its box between y 188 and y 282, up and down; `Beetle` (id 7061) x 768, `offNeg` 1.5, `offPos` 3.
+
+Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 10457 x 1044, floor line y 304.
