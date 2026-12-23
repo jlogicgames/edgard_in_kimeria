@@ -226,12 +226,12 @@ class DecorTest {
         assertEquals(0, level.decor.get(0).frameIndex());
     }
 
-    // ---- The flower decoys (#833, #840, D202): the four flower kinds, bright and harmless, sway when someone passes (#1055, D291) and are rare ----
+    // ---- The flower decoys (#833, #840, D202): the four flower kinds, bright and harmless, sway when someone passes (#1055, D291) ----
 
-    /** Flower objects authored per shipped map, all four kinds together (docs/ART_DIRECTION.md, "The flower decoy"): 6 in the whole forest (#946 took the one of forest-1-escalators: a pit stands there). */
-    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 4, "forest-1", 2, "forest-2", 0, "forest-3", 0);
-    private static final int TOTAL_FLOWERS = 6;
-    private static final int MAX_FLOWERS_PER_LEVEL = 8; // tools/check_tiled_links.py FLOWERS_MAX_PER_MAP
+    /** Flower objects authored per shipped map, all four kinds together (docs/ART_DIRECTION.md, "The flower decoy"): 28 in the whole forest (#1183: every legal place, up to the cap of a level). */
+    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 8, "forest-1", 8, "forest-2", 3, "forest-3", 1, "forest-4", 8);
+    private static final int TOTAL_FLOWERS = 28;
+    private static final int MAX_FLOWERS_PER_LEVEL = 8; // tools/check_tiled_links.py FLOWERS_MAX_PER_LEVEL
     private static final float FLOWERS_LETHAL_GAP = 48f; // tools/check_tiled_links.py FLOWERS_LETHAL_GAP
     private static final float FLOWERS_APART = 32f;      // tools/check_tiled_links.py FLOWERS_APART
     private static final float FLOWERS_STANDING_GAP = 48f; // tools/check_tiled_links.py FLOWERS_STANDING_GAP: checkpoints, entrances, exits
@@ -595,7 +595,7 @@ class DecorTest {
             assertEquals(expected, found, map + ": flowers authored");
             assertTrue(found <= MAX_FLOWERS_PER_LEVEL, map + ": at most eight per map");
         });
-        assertEquals(TOTAL_FLOWERS, FLOWERS.values().stream().mapToInt(Integer::intValue).sum(), "six flowers of the four kinds in the whole forest");
+        assertEquals(TOTAL_FLOWERS, FLOWERS.values().stream().mapToInt(Integer::intValue).sum(), "the flowers of the four kinds in the whole forest");
         assertEquals(java.util.Set.of("flowers", "flower-one", "flower-tall", "flower-two"), perKind.keySet(), "every kind is met in the shipped forest");
         assertEquals(TOTAL_FLOWERS, perKind.values().stream().mapToInt(Integer::intValue).sum());
     }

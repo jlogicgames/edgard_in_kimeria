@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="78" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="66" nextobjectid="6235">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="78" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="66" nextobjectid="6336">
  <properties>
   <property name="backdropx" type="int" value="2112"/>
   <property name="fireflies" type="int" value="18"/>
@@ -123,6 +123,11 @@
   <object id="883" name="Crown" type="Decor" x="264" y="0" width="208" height="160">
    <properties>
     <property name="kind" value="crown-droop"/>
+   </properties>
+  </object>
+  <object id="6335" name="Flower Two" type="Decor" x="324" y="176" width="16" height="16">
+   <properties>
+    <property name="kind" value="flower-two"/>
    </properties>
   </object>
  </objectgroup>

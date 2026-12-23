@@ -1193,10 +1193,15 @@ depends on it.
   Measured on a flat night background: the clump 0.316, one flower 0.299, the tall flower 0.304, two flowers 0.311 (the honey fungus
   0.462); at the 7 placements of #840 0.417 to 0.480 (`validateContrast`). They are quieter than the fungus because they have no
   ink-and-rim cage: a full outline round small blossoms made them read as caps.
-  **Placement (a few decoys, each one safe).** The author asked for the three variants and "six times as often" (#840, 2026-12-05), then
-  for 14 flowers (the target of about 18 was not reachable). 7 are placed; the author's request was 14, and an independent review of the
-  14 found three unsafe and holes in the gate, so the gate was tightened and safety decided the count: 4 in `forest-0`, 3 in `forest-1`,
-  none in `forest-2`; since [#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946) 2 in `forest-1`, 6 in all (a pit took the floor of `forest-1-escalators` x 352). At most 8 per map (`FLOWERS_MAX_PER_MAP`; 4 is the most any map holds now); 32 px edge to edge between two flowers
+  **Placement (decoys, each one safe).** The author asked for much more living flowers, with no rule loosened
+  ([#1183](https://github.com/jlogicgames/edgard_in_kimeria/issues/1183), 2026-12-23; the earlier counts are in
+  [D202](DECISIONS.md#d202-flowers-a-bright-harmless-decoy-decor-kind-833-2026-12-05-amends-d76)). Every forest room (no cave, D209) was scanned at a 4 px step, each kind on
+  each floor, against `check_flowers_decor` and rule B of the foreground (`validateParallax`): 28 are placed (8 in `forest-0`, 8 in
+  `forest-1`, 3 in `forest-2`, 1 in `forest-3`, 8 in `forest-4`). `forest-0`, `forest-1` and `forest-4` stop at the cap of a level;
+  `forest-2` and `forest-3` have no more legal room. `forest-0-lever` (the first harmless fungus,
+  `DecorTest.forestZeroMeetsTheHarmlessFungusBeforeTheFlowers`), the boss's room and `forest-hush` take none:
+  [#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182) is to put a harmless fungus in `forest-hush`, and a flower must not stand before the first one of its level.
+  At most 8 per level (`FLOWERS_MAX_PER_LEVEL`); 32 px edge to edge between two flowers
   (`FLOWERS_APART`); two flowers of one kind never neighbour in the rooms' play order or in x order; 64 px from a honey fungus (and its
   zone), the false honey fungus, the puffball, the healer's Mushroom pickup and every other pickup (Collectable, Stone, FireballRefill),
   so the real-or-false puzzle of D63 is never muddied; 48 px from every lethal area (route, patrol, zone, blast square, including the
@@ -1208,33 +1213,47 @@ depends on it.
   comes after the lesson); not on a hint zone. **The running-jump rule:** no lethal area of the same room lies within
   `FLOWERS_JUMP_REACH` of the flower, either side, wherever floor of the flower's own level lies under the overlap (jump length 114.08 px
   plus the 14 px body, band 74.15 px plus the 28 px body height, both derived from the `Player` constants in Java), so a short running jump
-  from a flower never lands in danger; a monster's strike reach (the snail's spit, the wolf's lunge) counts as such a danger area (#842).
-  Why 7 and not 14 or 18. Candidate places at an 8 px step that one rule alone blocked (`forest-0` / `forest-1` / `forest-2`): the
-  running jump 46 / 32 / 10, standing places 54 / 34 / 17, travel areas 8 / 21 / 0, pickups 7 / 8 / 0, other decor 33 / 30 / 4. In
-  `forest-2` no valid place is left: the clump of PR #837 in `forest-entry` (x 680) was removed because it ends exactly where the room
-  exit begins (the hero must walk through it to leave), and the rest of the map is closed by the running-jump rule, the 48 px lethal gap,
-  monster reach or missing floor. `forest-0-lever` holds the first harmless honey fungus, so no flower stands there
-  (`DecorTest.forestZeroMeetsTheHarmlessFungusBeforeTheFlowers`); allowing it would add places in `forest-0`. `forest-1-tree` keeps its clump (x 3824) and the single flower that
-  came from `forest-1-bramble` (x 3904, [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973): the rework's pit and second thorn root left no
-  legal standing place in that room; a scan of the whole map found x 3400-3488 here (x 3880-3968 since the guard room grew 480 px and this room moved with it), 2128-2160 in the guard room and a few more in this room) (`Forest1TreeTest`). With 6 flowers against 3 honey fungi the decoys still outnumber the fungi.
-  A flower needs solid floor for one running jump (128 px) on each side (quicksand and a pit are not floor; only a wall the hero cannot get over, one at least `JUMP_RISE` high, stops the run, and a lower step is cleared so the floor must go on beyond it), and the 48 px lethal-gap rule sees the whole map: only the running-jump rule against lethal areas is limited to the flower's own room. A second independent review found these two holes; the floor rule removed the ledge flower of `forest-0-ladder` (x 1496, floor 176): it stood 56 px from its ledge's left edge, so a jump left lands over the drop. Two gaps of that review are closed (#842): a block lower than the jump's rise (`JUMP_RISE`, 74 px) is a step the hero clears, not a wall, so it no longer ends the run and the floor must go on beyond it (a ledge that ends behind a step is a jump off the ledge, named by the floor rule; only a wall at least `JUMP_RISE` high stops the jump), and the strike reach of a monster (`MONSTER_STRIKE`: the snail's spit range, the wolf's lunge; not the noticing, which keeps only the 48 px rule) counts as a danger area of the running-jump rule. A hero who lands on a lower floor needs no rule of its own: every drop within one jump is already a pit, a ledge a jump clears included.
-  Built (`x` is the object's left edge; floor is the `y` of the surface it stands on, drawn at floor minus the sprite's height):
+  from a flower never lands in danger; a monster's strike reach (the snail's spit, the wolf's lunge) counts as such a danger area (`MONSTER_STRIKE`,
+  #842; the noticing keeps only the 48 px rule).
+  A flower needs solid floor for one running jump (128 px) on each side. Quicksand and a pit are not floor; only a wall the hero cannot
+  get over (at least `JUMP_RISE`, 74 px, high) stops the run, and a lower step is cleared, so the floor must go on beyond it (#842). The
+  48 px lethal-gap rule sees the whole map: only the running-jump rule against lethal areas is limited to the flower's own room.
+  A hero who lands on a lower floor needs no rule of its own: every drop within one jump is
+  already a pit, a ledge a jump clears included.
+  Built (`x` is the object's left edge in its room; floor is the `y` of the surface it stands on, drawn at floor minus the sprite's height):
 
-| Map | Room | Kind | x | Floor y |
+| Level | Room | Kind | x | Floor y |
 | --- | --- | --- | --- | --- |
-| `forest-0` | `forest-0-ladder` | `flower-tall` | 1312 | 304 |
-| `forest-0` | `forest-0-wall` | `flower-two` | 2216 | 304 |
-| `forest-0` | `forest-0-wall` | `flower-tall` | 2400 | 304 |
-| `forest-0` | `forest-0-platform` | `flowers` | 3296 | 304 |
-| `forest-1` | `forest-1-tree` | `flowers` | 3824 | 304 |
-| `forest-1` | `forest-1-tree` | `flower-one` | 3904 | 304 |
+| `forest-0` | `forest-0-ladder` | `flower-tall` | 656 | 304 |
+| `forest-0` | `forest-0-wall` | `flower-two` | 536 | 304 |
+| `forest-0` | `forest-0-wall` | `flowers` | 628 | 304 |
+| `forest-0` | `forest-0-wall` | `flower-tall` | 720 | 304 |
+| `forest-0` | `forest-0-platform` | `flower-one` | 540 | 304 |
+| `forest-0` | `forest-0-platform` | `flower-two` | 608 | 304 |
+| `forest-0` | `forest-0-platform` | `flowers` | 672 | 304 |
+| `forest-0` | `forest-0-platform` | `flower-one` | 756 | 304 |
+| `forest-1` | `forest-1-escalators` | `flower-tall` | 380 | 304 |
+| `forest-1` | `forest-1-bramble` | `flower-one` | 112 | 192 |
+| `forest-1` | `forest-1-bramble` | `flower-two` | 180 | 192 |
+| `forest-1` | `forest-1-climb` | `flower-one` | 916 | 304 |
+| `forest-1` | `forest-1-climb` | `flowers` | 1112 | 304 |
+| `forest-1` | `forest-1-guard` | `flower-two` | 324 | 192 |
+| `forest-1` | `forest-1-tree` | `flowers` | 464 | 304 |
+| `forest-1` | `forest-1-tree` | `flower-one` | 544 | 304 |
+| `forest-2` | `forest-fissure` | `flower-one` | 180 | 304 |
+| `forest-2` | `forest-burrow` | `flower-tall` | 1000 | 304 |
+| `forest-2` | `forest-gate` | `flowers` | 120 | 304 |
+| `forest-3` | `forest-fork` | `flowers` | 1632 | 304 |
+| `forest-4` | `forest-roots` | `flower-one` | 580 | 304 |
+| `forest-4` | `forest-midges` | `flower-tall` | 88 | 288 |
+| `forest-4` | `forest-watch` | `flowers` | 328 | 304 |
+| `forest-4` | `forest-watch` | `flower-one` | 384 | 304 |
+| `forest-4` | `forest-watch` | `flowers` | 452 | 304 |
+| `forest-4` | `forest-watch` | `flower-two` | 508 | 304 |
+| `forest-4` | `forest-watch` | `flowers` | 568 | 304 |
+| `forest-4` | `forest-watch` | `flower-tall` | 628 | 304 |
 
-  The clump twice, `flower-one` once, `flower-tall` twice, `flower-two` once. Measured outline at these placements 0.417 to 0.480. Removed after the review: `forest-0-traps` x 5160 (in the run-clear
-  lane of exploding stump 73 and 12 px from Checkpoint 3), `forest-hollow` x 5808 (the rising swarm's reach with its scatter),
-  `forest-1-guard` x 2280 (inside Ladder 64's travel area, 41 px from the room entrance, within a jump of puffball 77 and RedMob 69),
-  `forest-0-stone` x 3952 (36 px from the Stone pickup, within a jump of a stump) and the `forest-entry` clump at x 680. Earlier picks
-  failed on their merits: `forest-0-lever` x 376 (foreground rule B covers it at some camera), `forest-1-spider` x 7400 (inside the
-  snail's firing line and the spider's hearing) and `forest-entry` x 616 (8 px from a lethal pit, where a short jump lands). The check
+  Every outline at these placements passes `validateContrast` (active tier). The check
   `check_flowers_decor` in `tools/check_tiled_links.py` (`FlowersDecorLinksTest`, generalised to `FLOWER_KINDS`, each rule with a
   failing-case test) knows the pits (solid floor for 48 px either side), the reach of the snail, wolf, spider, beetle and boss (read from
   their constants, clipped to the monster's room), the moving travel areas and the play order of the rooms.
