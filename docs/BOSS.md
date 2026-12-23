@@ -777,7 +777,7 @@ normal requirement. The 1.15 s counter warning remains unchanged for the existin
 recovery and jump-away allowance. Pursuit, health and recovery durations are unchanged.
 The lethal axe boxes follow the newly assigned rows.
 
-**F6** starts the normal fade into the next room, securing pickups just like the room exit.
+In a developer run ([D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)), **F6** starts the normal fade into the next room, securing pickups just like the room exit.
 It ignores paused gameplay, an active fade, death/arrival, victory and the last room. It
 never completes a level or writes a save. For a fresh run: **F4** reaches `forest-4`, then
 **F6 eighteen times** (seventeen rooms on, then out of `forest-flight`) opens the healer; choose the fight to enter forest-boss. F5 remains blocked on the boss map.
