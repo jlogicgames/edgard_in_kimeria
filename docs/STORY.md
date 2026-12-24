@@ -86,7 +86,7 @@ future implementation is tracked separately from this narrative decision.
 2. **Before the forest boss — [#84](https://github.com/jlogicgames/edgard_in_kimeria/issues/84).**
    The healer meets Edgard in a dedicated NES-style dialogue scene and offers the optional
    elixir bargain. Bat, Mushroom and six coins of the whole Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)) are
-    ingredients/payment; the elixir is immediately drunk and gives 5x physical sword damage
+    ingredients/payment; the elixir is immediately drunk and gives 3x physical sword damage
     against this boss. Magical fireballs always remove two energy; the elixir does not
     strengthen them. Edgard may proceed without it. Collection-return and payment details remain
    specified in #84 and [D6](DECISIONS.md#d6-collectables).

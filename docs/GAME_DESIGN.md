@@ -567,8 +567,8 @@ accepted direction, the tablet takes that mandatory role and ingredients offer
 help along the way. Seven does not become a mandatory future recipe size.
 
 The existing forest recipe is Bat + Mushroom + six coins of the whole Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). Its
-elixir multiplies physical sword damage by five (ten before #874), reducing required swings from twelve to
-three. Magical fireballs always remove two boss energy, so six landed fireballs defeat a
+elixir multiplies physical sword damage by three ([D317](DECISIONS.md#d317-the-boss-elixir-makes-the-sword-three-times-stronger-2026-12-24-amends-874); five before, ten before #874), reducing required swings from twelve to
+four. Magical fireballs always remove two boss energy, so six landed fireballs defeat a
 full-energy boss with or without the elixir. This does not increase starting ammunition. Since [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959) (D262) the healer and the boss stand at the end of `forest-4`, the last level, and
 both ingredients lie in it (the Bat in `forest-gorge`, the Mushroom in `forest-roots`); the coins lie in the earlier levels, so the healer's way back reaches across levels, and the silver thread pulls a
 hero who has gathered everything straight to him ([HEALER.md](HEALER.md#the-way-back-across-levels-and-the-threads-pull-959-d262)).
