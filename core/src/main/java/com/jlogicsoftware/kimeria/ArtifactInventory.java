@@ -15,8 +15,8 @@ import java.util.Set;
  * leaves them out and no recipe counts them. The page a pickup carries is its id, 1 to {@link ItemType#PAGE_COUNT}.
  */
 public final class ArtifactInventory {
-    /** The boss elixir's sword damage multiplier (#874: 5, so a full-energy boss of 12 takes three hits; it was 10). Fireballs ignore it. */
-    public static final float BOSS_ELIXIR_MULTIPLIER = 5f;
+    /** The boss elixir's sword damage multiplier (D317: 3, so a full-energy boss of 12 takes four hits; it was 5, and 10 before #874). Fireballs ignore it. */
+    public static final float BOSS_ELIXIR_MULTIPLIER = 3f;
     /** {@code page} is the lore page's id (1 to 8) for {@link ItemType#PAGE} and 0 for every other type. */
     public record Pickup(String level, RoomObject at, ItemType type, int page) {
         public Pickup(String level, RoomObject at, ItemType type) { this(level, at, type, 0); }

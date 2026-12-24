@@ -169,9 +169,9 @@ class BossFightRouteTest {
         assertEquals(UNEMPOWERED_SECONDS, seconds, .1f);
     }
 
-    @Test void theElixirPathWinsInThreeSwings() {
+    @Test void theElixirPathWinsInFourSwings() {
         float seconds = fight(Weapon.SWORD, true);
-        assertEquals(java.util.List.of(5, 5, 2), drops, "5, 5 and the last 2 (#874)");
+        assertEquals(java.util.Collections.nCopies(4, 3), drops, "four swings of 3 (D317)");
         assertEquals(ELIXIR_SECONDS, seconds, .1f);
     }
 
@@ -216,7 +216,8 @@ class BossFightRouteTest {
 
     /**
      * Measured (D175, with the beetle summon): the sword alone was 30.48 s with the treant and its lift (D174) and 26.87 s
-     * before them. The elixir fight was 3.65 s before #874's x5 (three hits instead of two), now 6.77 s.
+     * before them. The elixir fight was 3.65 s before #874's x5 (three hits instead
+     * of two) and 6.77 s before D317's x3 (four hits instead of three), now 8.83 s.
      */
-    private static final float UNEMPOWERED_SECONDS = 29.32f, ELIXIR_SECONDS = 6.77f, FIREBALL_SECONDS = 10.55f;
+    private static final float UNEMPOWERED_SECONDS = 29.32f, ELIXIR_SECONDS = 8.83f, FIREBALL_SECONDS = 10.55f;
 }

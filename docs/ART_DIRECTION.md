@@ -2470,7 +2470,7 @@ decoration. It is native pixel art in the boss's own materials, hand-drawn in `a
 - **Contrast** (`check_boss_hud` in `tools/check_contrast.py`, row `BossHud:frame`, active tier, outline at least 0.28): the frame is fixed on screen over the boss room, so it is
   measured at every steady camera x of `forest-boss` and at the room's highest and lowest camera y, over the scenery as the game draws it (background lightness
   0.16 to 0.62: the dark sky above and the pale tree band below). The first drawing, with an ink outline (L 0.146), measured **0.101**: the ink sank into the sky. A lit
-  iron rim measured 0.178 and still failed; the bone rim measures **0.376** at worst. The fix is in the art (the rim colour), not in the tier. The segments'
+  iron rim measured 0.178 and still failed; the bone rim measures **0.380** at worst. The fix is in the art (the rim colour), not in the tier. The segments'
   own contrast is a lit gem against a dark socket inside the well: mean OKLab L 0.462 against 0.245, a gap of 0.216 (the pair it replaced, 0.205), pinned at 0.2 by
   `tools/test_boss_hud_sprites.py`.
 - **Rejected:** variant B, a bone frame with ember flame segments: bolder, but the flame reads as the fireball HUD icon and fire is the hazards' colour.

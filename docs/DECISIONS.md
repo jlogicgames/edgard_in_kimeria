@@ -148,7 +148,7 @@ only in the menu backdrop.
   - The boss always starts at full normal energy. Merely holding Chicken and Key gives
     no bonus. The optional healer bargain consumes Chicken, Key and every forest coin;
     the hero immediately drinks the elixir, granting **10x physical sword damage to this boss**.
-    **Update (2026-12-06, playtest 5, [D208](#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06)):** the author decided on 5x (a full-energy boss then takes three sword hits); it landed in PR 883 ([#874](https://github.com/jlogicgames/edgard_in_kimeria/issues/874), 2026-12-06): `ArtifactInventory.bossWeaponDamageMultiplier` is 5, the boss HUD label reads `x5`, and a full-energy boss takes three sword hits (12 to 7 to 2 to 0, as measured in `BossFightRouteTest`); fireballs stay at 2 and the bargain's price is unchanged.
+    **Update (2026-12-06, playtest 5, [D208](#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06)):** the author decided on 5x (a full-energy boss then takes three sword hits); it landed in PR 883 ([#874](https://github.com/jlogicgames/edgard_in_kimeria/issues/874), 2026-12-06): `ArtifactInventory.bossWeaponDamageMultiplier` is 5, the boss HUD label reads `x5`, and a full-energy boss takes three sword hits (12 to 7 to 2 to 0, as measured in `BossFightRouteTest`); fireballs stay at 2 and the bargain's price is unchanged. Since [D317](#d317-the-boss-elixir-makes-the-sword-three-times-stronger-2026-12-24-amends-874) it is 3, the label `x3` and four sword hits.
     Starting/max energy is unchanged. Magical fireballs always remove two boss energy;
     the elixir never increases their damage.
     The effect belongs only to this boss encounter and its retries until this boss is defeated;
@@ -7378,6 +7378,7 @@ points above are met where the text does not say, and what was added:
   - **Way back ([#872](https://github.com/jlogicgames/edgard_in_kimeria/issues/872), landed in PR 882 on 2026-12-06; checked in the running game on 2026-12-07):** after 15 deaths in a row in a side room a blue return portal grows at the left and leads where the room's own exit portal leads. Built as in the D205 update: the count per stay, run state only, never saved; positions approved by the author; the portal takes the violet look of the room exit; allocation 0.0 B/frame; the escape figures unchanged.
   - **Caves ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)):** every side room is a cave, no foliage, thick walls on all sides as in the boss chamber; a card and a sample first, the escape figures re-measured and never re-tuned. **Update (2026-12-07):** landed in PR 884, with the author's additions (bare-stone floor, falling stones, a solid low ceiling): [D209](#d209-every-side-room-is-a-cave-873-2026-12-07-amends-d108-d153-d162-d163-d177-d205). The build with the low ceiling was checked in the running game: the author played the merged build on 2026-12-07 and reported it OK (platform not stated).
   - **Elixir ([#874](https://github.com/jlogicgames/edgard_in_kimeria/issues/874), landed in PR 883 on 2026-12-06; checked in the running game on 2026-12-07):** the sword multiplier is 5, not 10; a full-energy boss takes three hits, fireballs unchanged. Measured: `ArtifactInventory.bossWeaponDamageMultiplier` 10 to 5; the boss HUD label `x10` to `x5`; hits 2 to 3 (energy 12, 7, 2, 0: drops 5, 5 and the last 2, `BossFightRouteTest`); the mastered elixir fight **3.65 s to 6.77 s** (`BossFightRouteTest.ELIXIR_SECONDS`, tolerance unchanged at 0.1 s; the sword-alone 29.32 s and the fireballs 10.55 s unchanged). Re-measured or updated: `BossFightRouteTest`, `BossCombatTest`, `BossFeedbackTest`, `ArtifactInventoryTest`, `RoomTest`. The number moved because the rule moved, not to make a test pass; no tolerance or other threshold was loosened. The bargain's price and the empowered look (48 droplets, impact shake) are unchanged. Checked in the running game: the author played the merged build on 2026-12-07 and reported it OK (platform not stated); #874 is closed.
+    **Update (2026-12-24, [D317](#d317-the-boss-elixir-makes-the-sword-three-times-stronger-2026-12-24-amends-874)):** the multiplier is now 3; a full-energy boss takes four hits (the scripted elixir fight takes 8.83 s).
 - **The proposals inside the issues, as they stand (2026-12-07):** the way back counts per stay in run state only, as proposed, and the author approved its positions ([#872](https://github.com/jlogicgames/edgard_in_kimeria/issues/872)); the author approved the label's text and place ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869)) and the red of the portal ([#871](https://github.com/jlogicgames/edgard_in_kimeria/issues/871)); the empowered hit look was left as it was ([#874](https://github.com/jlogicgames/edgard_in_kimeria/issues/874)).
 - **Native read of the Polish text:** a second native-speaker read was done on 2026-12-06 (by this round's Polish-speaking tester, reported by the author) and the Polish question is closed; see the update under the #369 note.
 - **Amends:** D205 (look and the new rooms' rules), D6 (elixir strength), D188 (witch tale).
@@ -8606,3 +8607,16 @@ points above are met where the text does not say, and what was added:
   ignore F1 to F6 and F8 to F10. A developer run (`run`, `runDev`, the web debug launcher, a debuggable APK) keeps them.
 - **Browser keys:** in the release web build the game no longer takes F5 from the browser, so it reloads the page again.
 - **Unchanged:** the level and room label stays in every build (D208).
+
+## D317. The boss elixir makes the sword three times stronger (2026-12-24, amends #874)
+
+- **Status:** decided by the author, 2026-12-24 (in chat).
+- **Why:** the elixir should make the fight about three times easier without giving a super power; at 5x three swings ended it.
+- **Decision:** `ArtifactInventory.BOSS_ELIXIR_MULTIPLIER` is 3 (was 5). A full-energy boss of 12 takes four sword hits instead of
+  three; without the elixir it still takes twelve. Energy, the fireball's 2 damage, the price and the recipe are unchanged. The
+  boss HUD reads `x3`, and `HEALER_READY` and `HEALER_PAID` say "three times harder" in all five languages (approved by the author).
+- **Measured:** the scripted elixir fight takes 8.83 s (was 6.77 s); the sword alone 29.32 s and six fireballs 10.55 s, unchanged
+  (`BossFightRouteTest`, tolerance still 0.1 s), a scripted hero, not a player.
+- **Note:** with the healer's four fireballs (8 energy) two elixir hits finish the boss.
+- **Also:** 15 energy was tried and rejected by the author the same day. The boss HUD frame's two rails are now mirrored, with a
+  centre rivet on the lower one (the author asked for a symmetric pattern).

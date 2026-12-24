@@ -305,6 +305,7 @@ class BossCombatTest {
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
+        outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
         frames(700); // the piece of the tablet adds its scene before the walk to the portal (#994)
         assertEquals(1, completions);
         Player exiting = level.player;
@@ -416,8 +417,8 @@ class BossCombatTest {
         retry.position.set(retryBoss.getX() - 90, 256);
         for (int i = 0; i < 140; i++) world.update(REAL_STEP);
         retryBoss.collidedWithActor(true);
-        assertEquals(2, retryBoss.energy(), "two elixir hits leave 2");
-        // the third elixir hit lands at the next open window (#874): a hit in a protected state is rejected
+        assertEquals(6, retryBoss.energy(), "two elixir hits leave 6");
+        // the other two elixir hits land at the next open windows (D317): a hit in a protected state is rejected
         for (int i = 0; i < 600 && !retryBoss.isDefeated(); i++) { world.update(REAL_STEP); retryBoss.collidedWithActor(true); }
         assertTrue(retryBoss.isDefeated(), "energy " + retryBoss.energy() + " " + retryBoss.getState());
         for (int i = 0; i < 30; i++) world.update(REAL_STEP);
@@ -514,7 +515,7 @@ class BossCombatTest {
         soundsEnabled = true;
         encounter(); artifacts.drinkBossElixir("forest-4");
         boss.collidedWithActor(true);
-        assertEquals(7, boss.energy());
+        assertEquals(9, boss.energy());
         level.clearCameraEffects(); outsideSwing();
         for (Boss.State protectedState : new Boss.State[]{Boss.State.HURT, Boss.State.WARNING,
             Boss.State.COUNTER, Boss.State.COUNTER_RECOVERY}) {
@@ -524,14 +525,14 @@ class BossCombatTest {
             float timer = elapsed.getFloat(boss);
             int blood = level.fx.blood.count();
             int hitSounds = (int) playedSounds.stream().filter("boss_hit"::equals).count();
-            float lostSegment = boss.feedback().lostSegmentAlpha(7);
+            float lostSegment = boss.feedback().lostSegmentAlpha(9);
             boss.collidedWithActor(true);
             fireball(true);
-            assertEquals(7, boss.energy(), protectedState.toString());
+            assertEquals(9, boss.energy(), protectedState.toString());
             assertEquals(timer, elapsed.getFloat(boss), 0f, "A rejected hit cannot reset the timer");
             assertEquals(blood, level.fx.blood.count());
             assertEquals(hitSounds, playedSounds.stream().filter("boss_hit"::equals).count());
-            assertEquals(lostSegment, boss.feedback().lostSegmentAlpha(7));
+            assertEquals(lostSegment, boss.feedback().lostSegmentAlpha(9));
             assertEquals(Vector2.Zero, shake(), "Rejected empowered hits have no impact shake");
         }
         vulnerableAgain();
@@ -548,14 +549,14 @@ class BossCombatTest {
         assertTrue(boss.getX() < x);
         assertNotEquals(Boss.State.THRONE, boss.getState());
         artifacts.drinkBossElixir("forest-4"); boss.collidedWithActor(true);
-        assertEquals(7, boss.energy());
+        assertEquals(9, boss.energy());
         level.player.collidedWithActor(false);
         assertTrue(level.player.isGotHit()); assertEquals(Vector2.Zero, shake());
         level.resetCurrentRoom(player());
         Boss retry = (Boss) level.objects.stream().filter(Boss.class::isInstance).findFirst().orElseThrow();
         assertEquals(12, retry.energy()); assertEquals(Boss.State.THRONE, retry.getState());
         assertEquals(new Vector2(BOSS_ROOM_X + 80, 256), level.player.position);
-        assertEquals(5f, artifacts.bossWeaponDamageMultiplier("forest-4"));
+        assertEquals(3f, artifacts.bossWeaponDamageMultiplier("forest-4"));
         level.player.arriveAfterReset(); frames(30);
         assertEquals(Boss.State.THRONE, retry.getState());
         boss = retry;
@@ -563,7 +564,7 @@ class BossCombatTest {
         assertEquals(10, retry.energy(), "Magical damage remains 2 after a retry with the elixir retained");
     }
 
-    @Test void aSwordSwingDealsOneHitAndNormalAndElixirNeedTwelveOrThreeSwings() {
+    @Test void aSwordSwingDealsOneHitAndNormalAndElixirNeedTwelveOrFourSwings() {
         encounter(); windUp(0); strike();
         assertEquals(11, boss.energy()); frames(35);
         assertEquals(11, boss.energy(), "Overlap frames cannot repeat a sword hit");
@@ -576,11 +577,13 @@ class BossCombatTest {
         artifacts.drinkBossElixir("forest-4");
         assertEquals(12, boss.energy());
         boss.collidedWithActor(true);
-        assertEquals(7, boss.energy(), "the elixir takes 5 (#874), not 10");
+        assertEquals(9, boss.energy(), "the elixir takes 3 (D317)");
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
-        assertEquals(2, boss.energy()); assertFalse(boss.isDefeated(), "two elixir hits leave the boss standing");
+        assertEquals(6, boss.energy());
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
-        assertTrue(boss.isDefeated(), "the third elixir hit kills");
+        assertEquals(3, boss.energy()); assertFalse(boss.isDefeated(), "three elixir hits leave the boss standing");
+        outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
+        assertTrue(boss.isDefeated(), "the fourth elixir hit kills");
     }
 
     @Test void aFireballHitSpraysNoBloodASwordHitSpraysAsBefore() {
@@ -1040,6 +1043,7 @@ class BossCombatTest {
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
+        outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
         assertTrue(boss.isDefeated());
         var ambienceField = Level.class.getDeclaredField("ambience"); ambienceField.setAccessible(true);
         List<?> ambience = (List<?>) ambienceField.get(level);
@@ -1138,9 +1142,11 @@ class BossCombatTest {
         encounter(); artifacts.drinkBossElixir("forest-4");
         interrupt(); outsideSwing(); frames(83);
         assertEquals(Boss.State.COUNTER, boss.getState());
-        assertEquals(7, boss.energy());
+        assertEquals(9, boss.energy());
         outsideSwing(); vulnerableAgain(); inSwordRange(); boss.collidedWithActor(true);
-        assertEquals(2, boss.energy());
+        assertEquals(6, boss.energy());
+        outsideSwing(); vulnerableAgain(); inSwordRange(); boss.collidedWithActor(true);
+        assertEquals(3, boss.energy());
         outsideSwing(); vulnerableAgain(); inSwordRange(); boss.collidedWithActor(true);
         assertTrue(boss.isDefeated()); assertFalse(boss.isAttackActive());
         assertEquals(Vector2.Zero, shake());
@@ -1167,6 +1173,7 @@ class BossCombatTest {
         artifacts.drinkBossElixir("forest-4");
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain();
+        boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
         boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
         Rectangle room = level.ground.bounds();
         float portalX = room.x + room.width - 28; // 16 px margin plus half of the 24 px portal
@@ -1212,6 +1219,7 @@ class BossCombatTest {
         artifacts.drinkBossElixir("forest-4");
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain();
+        boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
         boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
         Rectangle guardian = boss.hitboxBounds();
         float centre = guardian.x + guardian.width / 2f;
@@ -1290,6 +1298,7 @@ class BossCombatTest {
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain();
         boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
+        boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
         Rectangle room = level.ground.bounds();
         Rectangle guardian = boss.hitboxBounds();
         boss.position.x += room.x + 48 - (guardian.x + guardian.width / 2f); // by the left wall
@@ -1320,6 +1329,7 @@ class BossCombatTest {
         artifacts.drinkBossElixir("forest-4");
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain();
+        boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
         boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
         Rectangle body = level.player.hitboxBounds();
         level.player.position.x += level.ground.bounds().x + 120 - (body.x + body.width / 2f); // far from the piece, so he walks a while
@@ -1361,7 +1371,7 @@ class BossCombatTest {
         artifacts.drinkBossElixir("forest-4");
         outsideSwing(); vulnerableAgain();
         boss.collidedWithActor(true); level.update(.01f);
-        assertEquals(6, boss.energy(), "11 minus the elixir's 5");
+        assertEquals(8, boss.energy(), "11 minus the elixir's 3");
         assertEquals(48, empoweredDrops(), "the elixir hit sprays one 48-drop empowered burst");
         assertTrue(shake().len() > 0);
         level.clearCameraEffects();
@@ -1369,7 +1379,10 @@ class BossCombatTest {
         assertEquals(Vector2.Zero, shake(), "Body contact cannot trigger sword-impact shake");
         outsideSwing(); vulnerableAgain();
         boss.collidedWithActor(true); level.update(.01f);
-        assertEquals(1, boss.energy());
+        assertEquals(5, boss.energy());
+        outsideSwing(); vulnerableAgain();
+        boss.collidedWithActor(true); level.update(.01f);
+        assertEquals(2, boss.energy());
         outsideSwing(); vulnerableAgain();
         level.clearCameraEffects();
         boss.collidedWithActor(true); level.update(.01f);
@@ -1445,12 +1458,12 @@ class BossCombatTest {
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_PAID.t(language), paidMeeting.completeText(language),
             "Paid acknowledgement stays separate from repeat recognition");
         assertEquals(14, running.coinsCollected());
-        assertEquals(5, running.artifacts().bossWeaponDamageMultiplier("forest-4"));
+        assertEquals(3, running.artifacts().bossWeaponDamageMultiplier("forest-4"));
         choose.invoke(running, com.jlogicsoftware.kimeria.ui.HealerDialogue.Choice.FIGHT);
         enter.invoke(running);
         rebuild.invoke(running, false);
         assertEquals(14, running.coinsCollected(), "Boss death must not refund payment");
-        assertEquals(5, running.artifacts().bossWeaponDamageMultiplier("forest-4"));
+        assertEquals(3, running.artifacts().bossWeaponDamageMultiplier("forest-4"));
         assertFalse(world.healerAhead());
         gameField(running, "pauseMenu", new com.jlogicsoftware.kimeria.ui.Menu(null, null,
             List.of(new com.jlogicsoftware.kimeria.ui.MenuItem(() -> "Resume", () -> {})), null));

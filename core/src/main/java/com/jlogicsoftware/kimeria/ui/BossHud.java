@@ -27,9 +27,9 @@ public final class BossHud {
     public static final int ELIXIR_OFFSET = FRAME_WIDTH - 48;
     /** How far the elixir icon sits above the label row (Y-down: subtracted from LABEL_TOP, so it is drawn higher). */
     private static final float ELIXIR_RISE = 2;
-    /** The empowered label, one string built once from the multiplier so it never drifts from the damage (#874: x5). */
+    /** The empowered label, one string built once from the multiplier so it never drifts from the damage (D317: x3). */
     private static final String EMPOWERED_LABEL = "x" + (int) ArtifactInventory.BOSS_ELIXIR_MULTIPLIER;
-    /** Where the label ends: the right edge the old "x10" had (it began 28 px in and was 20 px wide, 7 px per glyph step), so x5 stays flush right. */
+    /** Where the label ends: the right edge the old "x10" had (it began 28 px in and was 20 px wide, 7 px per glyph step), so a one-digit label stays flush right. */
     private static final float EMPOWERED_LABEL_RIGHT = FRAME_WIDTH - 8;
     private final TextureRegion frame, filled, empty, elixir;
     private final Assets assets;

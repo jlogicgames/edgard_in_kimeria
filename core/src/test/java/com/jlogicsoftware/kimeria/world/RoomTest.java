@@ -804,7 +804,7 @@ class RoomTest {
         assertEquals(19, coins.get());
         assertTrue(artifacts.items().isEmpty());
         assertTrue(artifacts.hasFullSet("forest-4"), "Payment must not erase the collection result");
-        assertEquals(5, artifacts.bossWeaponDamageMultiplier("forest-4"));
+        assertEquals(3, artifacts.bossWeaponDamageMultiplier("forest-4"));
         assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-1"));
         assertFalse(level.brewElixir());
         assertEquals(19, coins.get());
@@ -812,7 +812,7 @@ class RoomTest {
         assertThrows(IllegalStateException.class, () -> level.returnForCollection(player()));
         to(level, "forest-boss");
         level.resetCurrentRoom(player());
-        assertEquals(5, artifacts.bossWeaponDamageMultiplier("forest-4"));
+        assertEquals(3, artifacts.bossWeaponDamageMultiplier("forest-4"));
         assertFalse(level.healerAhead());
         level.bossDefeated();
         assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-4"));
