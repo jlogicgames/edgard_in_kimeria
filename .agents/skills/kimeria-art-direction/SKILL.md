@@ -1,6 +1,6 @@
 ---
 name: kimeria-art-direction
-description: Creates and reviews Edgard in Kimeria portraits, gameplay sprites, items, projectiles and illustrations with separate native pixel-art world sprites and detailed HUD/portrait artwork. Use for new or revised game artwork and any visual placeholder for a world object.
+description: Creates and reviews Edgard in Kimeria portraits, gameplay sprites, items, projectiles and illustrations with separate native pixel-art world sprites and detailed HUD/portrait artwork, and the painted book art (map, paper cut-outs); the agent generates raster art itself and never asks the author to. Use for new or revised game artwork and any visual placeholder for a world object.
 ---
 
 # Kimeria art direction
@@ -24,6 +24,68 @@ use [kimeria-trap-design](../kimeria-trap-design/SKILL.md) for anything that can
 The author clarified the scope on 2026-10-22 after seeing detailed icons used in
 world gameplay. Choose the asset's destination BEFORE choosing a style or reference.
 Portrait approval does not authorize the same treatment for gameplay sprites.
+
+## Make the pictures yourself
+
+Never ask the author to generate a picture in Codex, ChatGPT or any other tool, and never hand them prompts to paste: the
+author corrected exactly this on 2026-12-25. Raster art (paintings, portraits, paper cut-outs) is yours to generate from
+Claude Code, through the Codex CLI and its built-in `image_gen` tool (the ChatGPT login, no API key). The author asked for
+picture work to run in sessions of its own, on Opus.
+
+One run, one picture, each in its own empty scratch folder:
+
+```bash
+/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex exec --ignore-user-config -m gpt-6.3-astra \
+  -c model_reasoning_effort=low --skip-git-repo-check -s read-only -C "$run_dir" \
+  -i "$ref1" -i "$ref2" -- "$prompt" < /dev/null > "$run_dir/log.txt" 2>&1
+```
+
+- `--ignore-user-config` and `-m`: the local Codex settings may name another model and server, without the image tool.
+- `--` ends the list of `-i` references; without it the prompt is read as one more file.
+- The picture lands in `~/.codex/generated_images/<session id>/`; the log prints the session id.
+- Start the prompt with the instruction used before: use the built-in `image_gen` tool, exactly one image, the size wanted,
+  highest quality, the attached images as references in this order (give their absolute paths), pass the prompt below word
+  for word, run no shell commands, draw nothing with code, use no API key. For a cut-out add "a real transparent background
+  (set transparent_background to true)".
+- The tool has no size setting: a size asked in words is not always what comes out. Check each file.
+- A correction is an edit: attach the chosen picture and write "Keep this picture exactly as it is. Change only: ...".
+- A usage limit ("You've hit your usage limit ... try again at <time>", HTTP 429) is not a reason to hand the work over:
+  set a timer for the reset time, then run the same command again. Say in one line that you are waiting, and until when.
+
+Recipes and prompts that worked, to copy before writing new ones: [the map](../../../art/ui/map/generation-prompts.md),
+[paper items](../../../art/ui/book-cutouts/items/generation-prompts.md),
+[the paper fairy](../../../art/ui/book-cutouts/fairy/generation-prompts.md).
+
+Fallback when the Codex limit is reached: the local ComfyUI (`/Applications/Comfy Desktop.app`, install in
+`~/ComfyUI-Installs/ComfyUI`) with Qwen Image 2.1 (`~/ComfyUI-Shared/models/`), driven over its HTTP API. Tested on one item on
+2026-12-25: native transparency, no limit, 8 to 10 minutes a picture, one usable picture in four and none better than Codex.
+Start the server headless on 127.0.0.1 with `--disable-api-nodes --disable-all-custom-nodes`, its own `--base-directory` and
+the app's extra model paths, and stop it afterwards; use the shipped `image_qwen_image_2_1_*` templates, not the author's saved
+workflows. Generate anew rather than edit, give only the hero figure as the style reference, describe the finished paper shape
+rather than the cutting, expect several seeds. It takes much swap: do not run it beside Gradle or browser tests.
+
+## Painted book art and paper cut-outs
+
+The author's taste, learned on 2026-12-25:
+
+- The book's illustrations are painted and detailed, like the portraits: no pixel art, no dithering. World sprites and the
+  HUD stay pixel art, and so do the book's leaves built from grids (D318): do not repaint those unasked.
+- The map is a whole double-page endpaper, as in classic adventure books, with the names lettered on it (in the game, by the
+  baked font: the painting itself is generated without text) and a ribbon under the title only.
+- Figures and items in the book are paper cut-outs like `art/ui/map/edgard-figure-master.png`: uncut white paper in the
+  narrow places scissors cannot enter, a slightly uneven scissor edge with soft corners, never an even sticker outline,
+  and no waves or torn paper.
+- A paper figure does not flap or animate frame by frame: one drawing, which is moved.
+
+Keeping the batch:
+
+- Show the author previews at the real sizes, beside the hero figure and on the parchment they will lie on, **before**
+  wiring anything into the game.
+- A chosen file is `*-master.png`; drafts and rejected pictures go under `candidates/` and are never committed (nothing
+  ignores them, so stage by path).
+- Each batch gets its `generation-prompts.md`: every file, its references in order, the exact prompt, the Codex thread id.
+- Scripts may crop, key, clear the faint alpha haze (alpha 1 to 9) and resize (with premultiplied alpha: transparent pixels
+  carry hidden colours). They never paint (D21, D318).
 
 ## Three distinct asset contracts
 
@@ -101,7 +163,7 @@ or duplicate verification captures; update their documentation links at the same
 
 Physical game artwork (characters, enemies, items, weapons, torches, rocks,
 projectiles and scenery) must be an authored raster sprite/animation loaded from
-`assets/images/`. Reuse suitable existing artwork or use the imagegen skill.
+`assets/images/`. Reuse suitable existing artwork or generate it yourself ("Make the pictures yourself").
 Do not replace it with `renderHolder`, coloured white quads, tinted particle dots,
 ShapeRenderer/Pixmap drawings, SVG/Canvas/PIL/Java2D shape painting or any other
 code-generated silhouette. This rule includes prototypes and small objects;
@@ -124,7 +186,7 @@ sprite, and calling an object an "effect" does not change the category.
 Run `python3 tools/check_sprite_art.py` (or `./gradlew validateSpriteArt`). The
 project's PostToolUse/Stop hook and release-build gate reject primitive object-art
 sources, including newly named helpers, and validates the new world/HUD PNG contracts. Art sources in `tools/` and
-`art/` may copy and resize authored artwork, never paint it (`ImageDraw`, `putpixel`, Java shape painting, or a numpy pixel-grid render). There is no exception (D212): the book's cover is composed from hand-typed grids (`art/ui/book/`, `art/ui/loading/loading-shield.grid`) by `tools/book_cover.py`, which only places and resizes them, and `ART_SCRIPT_EXCEPTIONS` of `tools/check_sprite_art.py` is empty; a procedural art script needs its own decision and entry (the gate is a tripwire for the common grid idioms, not a proof; review catches the rest). Do not weaken the gate to make an item pass;
+`art/` may copy and resize authored artwork, never paint it (`ImageDraw`, `putpixel`, Java shape painting, or a numpy pixel-grid render). Besides the portraits, the painted pictures are the book art of D318: the paper cut-outs (`art/ui/book-cutouts/`, exported by `tools/book_cutouts.py`, which only clears the alpha haze, crops, resizes and places them) and the map of Kimeria with its title ribbon and figure: authored masters in `art/ui/map/`, a true-colour spread with no 256-colour limit, exported by `tools/world_map.py`, which only crops, keys, scales, places and multiplies them (D318; card: `docs/ART_DIRECTION.md`, "The map of Kimeria"). There is no exception (D212): the book's cover is composed from hand-typed grids (`art/ui/book/`, `art/ui/loading/loading-shield.grid`) by `tools/book_cover.py`, which only places and resizes them, and `ART_SCRIPT_EXCEPTIONS` of `tools/check_sprite_art.py` is empty; a procedural art script needs its own decision and entry (the gate is a tripwire for the common grid idioms, not a proof; review catches the rest). Do not weaken the gate to make an item pass;
 replace the item drawing with artwork. New legitimate UI/VFX permissions must name
 the exact method and primitive kind and explain what non-art state they carry.
 
@@ -140,7 +202,7 @@ narrow red headband and angular clean-shaven face; preserve the healer's age,
 bald crown, very long ochre beard and red hooked staff. Avoid generic fantasy
 redesigns, photorealism, 3D/anime styling, noisy texture and dithering.
 
-For raster creation or substantive edits, use the available image-generation skill.
+For raster creation or substantive edits, generate the picture yourself ("Make the pictures yourself").
 Keep selected high-resolution transparent masters in the repository and record exact
 prompts/reference roles. Current portrait exports are 256×256 PNGs, at most 256 palette
 entries including transparency, with no dithering. `tools/PortraitExport.java` performs

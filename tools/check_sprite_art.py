@@ -17,7 +17,7 @@ import struct
 import sys
 from sprite_layouts import (ENEMY_IMAGES, WORLD_IMAGES, OPAQUE_WORLD_IMAGES, HERO_IMAGES, HUD_ICON_SIZE, SILVER_THREAD_SIZE,
     WORLD_PALETTE_SIZE, HUD_PALETTE_SIZE, HUD_ICONS, TOUCH_CONTROL_SIZES, DIALOGUE_IMAGES, OPAQUE_DIALOGUE_IMAGES,
-    ARMS_IMAGE_SIZE, BOOK_COVER_SIZE, BOOK_INK_LINE_SIZE, BOOK_INK_FRAME_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
+    ARMS_IMAGE_SIZE, BOOK_COVER_SIZE, MAP_IMAGE_DIR, MAP_SPREAD_IMAGE_SIZE, MAP_MARKS_IMAGE_SIZE, MAP_EDGARD_IMAGE_SIZE, BOOK_CUTOUT_IMAGE_DIR, BOOK_CUTOUT_ITEMS_IMAGE_SIZE, BOOK_CUTOUT_FAIRY_IMAGE_SIZE, BOOK_INK_LINE_SIZE, BOOK_INK_FRAME_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
     PARALLAX_SOFT_SHEETS, PARALLAX_MAX_SIDE, CHILD_DRAWINGS, INTRO_BOOK_LEAF_SIZE)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +26,7 @@ EXPORT_DIRS = ('tools', 'art')  # offline art sources: they may copy and resize 
 BASE = 'core/src/main/java/com/jlogicsoftware/kimeria/'
 RULES = {
     'quad': re.compile(r'\b(?:Shaders\s*\.\s*)?whiteQuad\s*\('),
-    'particle': re.compile(r'\bSoftDot\s*\.\s*(?:region|glowRegion)\s*\('),
+    'particle': re.compile(r'\bSoftDot\s*\.\s*(?:region|glowRegion|discRegion)\s*\('),
     'raster': re.compile(r'\bnew\s+Pixmap\s*\(|\.\s*(?:drawPixel|fillRectangle|fillCircle|fillTriangle)\s*\('),
     'shape': re.compile(r'\bnew\s+(?:[\w]+\.)*ShapeRenderer\s*\('),
     'shape_draw': re.compile(r'\b(?:sr|shapeRenderer|renderer|graphics|pixmap)\s*\.\s*(?:rect|circle|ellipse|triangle|line)\s*\('),
@@ -51,6 +51,7 @@ ALLOWED = {
     ('effects/FireballFx.java', 'drawBallHalo', 'particle'): 'the warm light around the flying fireball (#397), like the torch glow: one additive light quad under the authored fireball sprite, depicts no object',
     ('effects/LeafFx.java', 'render', 'quad'): 'falling leaf ambience (#473, particles approved by the author on 2026-11-18; colours in the near leaf greens of D120, #602): 5 to 6 px thin plates that sway and flip, live 9 to 14 s, drift down a Forest room as scenery and depict no object the hero meets, hits or collects (the trees, branches and traps are authored sprites)',
     ('effects/CrownGlintFx.java', 'render', 'quad'): "the wind's gust glints (#593, D163, approved particle category): 1 px high runs of light covering a few dozen leaf pixels of the authored crown and parallax sprites as a gust passes, live at most 0.54 s, move nothing and depict no object; the leaf shape under it is the authored art",
+    ('effects/MeltFx.java', 'render', 'particle'): "the gold and green sparks a paper cut-out leaves as it melts into the healer's brew on the open book (D318, the author approved the effect on 2026-12-25, particle category): discs of 6 to 9 px that shrink out and live at most 0.5 s, depict no object; the cut-out that melts is the authored picture",
     ('effects/FlightFx.java', 'render', 'quad'): 'the 2.5 to 3 px trail and landing sparks behind a flying sprite (D132, the same approved particle category as the pickup sparks): live at most 0.2 s, depict no object; the thing that flies is always an authored sprite region passed to start()',
     ('effects/PickupSparksFx.java', 'render', 'quad'): 'the pickup spark burst as 1 to 3 px squares that shrink out (#402, approved particle category, like the fireball sparks): live at most 0.6 s, depict no object; the item is the authored sprite',
     ('effects/PortalFx.java', 'render', 'particle'): 'the soft violet light of the room-exit portal (#552, D123, approved particle category, behaviour of the pixelfx portal): additive dots that live at most 2.4 s round the exit rectangle, depict no object the hero meets or collects; the exit itself is a Tiled trigger with no sprite',
@@ -388,7 +389,7 @@ def rgba_contract(path, data, size):
     if (width, height) != size:
         issues.append(f'{path}: expected native {size}, found {(width, height)}')
     if (depth, mode) != (8, 6):
-        issues.append(f'{path}: expected an 8-bit RGBA PNG (soft parallax sheet)')
+        issues.append(f'{path}: expected an 8-bit RGBA PNG (a soft-alpha sheet)')
     return issues
 
 
@@ -409,6 +410,47 @@ def parallax_contracts(root):
     for path in sorted((root / PARALLAX_IMAGE_DIR).glob('*.png')):
         if path.stem not in PARALLAX_LAYER_SHEETS and path.stem not in PARALLAX_SOFT_SHEETS:
             issues.append(f'{PARALLAX_IMAGE_DIR}/{path.name}: unregistered parallax sheet; add it to tools/sprite_layouts.py')
+    return issues
+
+
+def rgb_contract(path, data, size):
+    """The painted map spread (D318): 8-bit RGB with no alpha at its native size. Washes this wide band visibly in a 256-colour palette."""
+    if data[:8] != b'\x89PNG\r\n\x1a\n' or data[12:16] != b'IHDR' or len(data) < 26:
+        return [f'{path}: not a PNG']
+    width, height, depth, mode = struct.unpack('>IIBB', data[16:26])
+    issues = []
+    if (width, height) != size:
+        issues.append(f'{path}: expected native {size}, found {(width, height)}')
+    if (depth, mode) != (8, 2):
+        issues.append(f'{path}: expected an opaque 8-bit RGB PNG (the painted map spread)')
+    return issues
+
+
+def map_contracts(root):
+    """The map of Kimeria: the painted spread in true colour, its marks and the paper figure with soft alpha; nothing else is a picture there."""
+    soft = {'map-marks': MAP_MARKS_IMAGE_SIZE, 'map-edgard': MAP_EDGARD_IMAGE_SIZE}
+    contracts = {'map-spread': (rgb_contract, MAP_SPREAD_IMAGE_SIZE)} | {name: (rgba_contract, size) for name, size in soft.items()}
+    return registered_pictures(root, MAP_IMAGE_DIR, contracts)
+
+
+def cutout_contracts(root):
+    """The paper cut-outs of the book (D318): soft-alpha RGBA at their native size; nothing else is a picture there."""
+    return registered_pictures(root, BOOK_CUTOUT_IMAGE_DIR, {'items': (rgba_contract, BOOK_CUTOUT_ITEMS_IMAGE_SIZE),
+                                                             'fairy': (rgba_contract, BOOK_CUTOUT_FAIRY_IMAGE_SIZE)})
+
+
+def registered_pictures(root, directory, contracts):
+    """Every picture of {name: (contract, size)} lies in ``directory`` and meets it, and no other PNG does."""
+    issues = []
+    for name, (contract, size) in contracts.items():
+        relative = f'{directory}/{name}.png'
+        if not (root / relative).is_file():
+            issues.append(f'{relative}: missing authored image')
+        else:
+            issues.extend(contract(relative, (root / relative).read_bytes(), size))
+    for path in sorted((root / directory).glob('*.png')):
+        if path.stem not in contracts:
+            issues.append(f'{directory}/{path.name}: unregistered picture; add it to tools/check_sprite_art.py')
     return issues
 
 
@@ -450,7 +492,7 @@ def image_contracts(root):
             issues.append(f'{relative}: missing authored image')
         else:
             issues.extend(png_contract(relative, path.read_bytes(), size, colors, alpha_mode))
-    return issues + parallax_contracts(root)
+    return issues + parallax_contracts(root) + map_contracts(root) + cutout_contracts(root)
 
 
 def two_pool_registry_issues(root, registry=None):

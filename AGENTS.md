@@ -278,14 +278,15 @@ The web build shows the closed book on black and a pixel progress bar under it (
 start screen draws it, so only "Play" replaces the bar; the title is on the cover once the font and the language have arrived. The
 cover is `assets/images/ui/book-cover.png`, placed by `tools/book_cover.py` from hand-typed grids (the leather, `art/ui/book/cover-frame.grid`,
 the arms of `art/ui/loading/loading-shield.grid` at 2x); with the picture missing the bar still shows and the game starts. Tools never paint
-art: they copy, resize and quantize authored or imagegen art (D21), with no exception; `ART_SCRIPT_EXCEPTIONS` is empty and a procedural art
+art: they copy, resize and quantize authored or imagegen art (D21; the exports of the map and of the book's paper cut-outs also crop and place it, the map's also keys and multiplies it, D318), with no exception; `ART_SCRIPT_EXCEPTIONS` is empty and a procedural art
 script needs its own decision.
 
 ## The book tells the tale (D217)
 
 Whatever tells the story is told by the open book, in the middle of a level too: the menus, every healer scene, the opening, the
 chapters, the ending. While the player controls the hero there is no book on the screen: rooms, HUD, hints, the usual death and the
-pause menu are not the book, and neither is the loading between levels (fog and fireflies). The portraits stay in their frames as its illustrations. A new story screen goes on the book. Card:
+pause menu are not the book, and neither is the loading between levels (fog and fireflies). The portraits stay in their frames as its illustrations. A new story screen goes on the book. The map of
+Kimeria is its front endpaper, painted, shown after each level, and the chapter spreads open on entering a room (`tale=chapter`, D318). Card:
 `docs/ART_DIRECTION.md`, "The book tells the tale"; built by [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), the child's marks by [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904). A menu page is drawn through `Overlay.pageRows`/`pageText` at the geometry of `ui.BookPage`
 (one shield and an ink underline on the chosen row, no button box); the pause menu keeps `Overlay.buttons`.
 

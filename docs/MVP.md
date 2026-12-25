@@ -30,12 +30,12 @@ or full-set reward in this MVP.
    A one-line healer tale about the fairy opens `forest-0` and a four-line farewell closes it before `forest-1`
    (run state only, nothing saved; [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)); two more one-line pieces open in `forest-1` (saved like the first-death flag).
 2. Level 0, `forest-0`: the tutorial skeleton (D33); then level 1, `forest-1`, the trap
-   course followed by the route room and the guard room (three rooms, #187/D67 and #104/D68). Completing a level saves the next index and loads it with a fresh hero.
+   course followed by the route room and the guard room (three rooms, #187/D67 and #104/D68). Completing a level saves the next index, shows the map of Kimeria ([D318](DECISIONS.md#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)) and loads it with a fresh hero.
 3. Level 2, `forest-2`: fourteen rooms, from the forest entry to the verge (the gate among them, whose lever opens its portal). Then `forest-3`: nest → glade → perch → burr → ridge → quill → tumble → copse → ruts → cones → teeth → fork → chimes → wolfrun → thicket → brow (the copse and the fork with
    an optional side room) → the last level, `forest-4`: eighteen rooms from `forest-hush` to `forest-flight` ([ROOM_CARDS.md](ROOM_CARDS.md), D262) → pre-boss healer → forest boss ([D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
    Existing collection returns, optional elixir, room retries and boss rules remain.
 4. Boss death animation → protected automatic exit → post-boss healer guide scene.
-   Its final advance, as the last level's completion, opens the ending instead of wrapping.
+   Its final advance, as the last level's completion, shows the map, where Edgard walks to the Swamp, and then opens the ending instead of wrapping.
 
    Intended Forest order, recorded in [D32](DECISIONS.md#d32-forest-level-order-and-identity):
    `forest-0` (tutorial) → `forest-1` → `forest-2` → `forest-3` → `forest-4` (boss).

@@ -6,7 +6,11 @@ import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.WordlessOverlay;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -17,6 +21,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SavedProgressTest {
     @TempDir Path directory;
+    private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
+
+    /** A level's exit opens the map, which reads its road and the keys held (D318). */
+    @BeforeEach void globals() { harness.setUp(); }
+    @AfterEach void restoreGlobals() { harness.restoreGlobals(); }
 
     private Preferences preferences() {
         return new HeadlessPreferences(new FileHandle(directory.resolve("settings.xml").toFile()));
@@ -85,6 +94,11 @@ class SavedProgressTest {
         Field save = KimeriaGame.class.getDeclaredField("savedProgress");
         save.setAccessible(true);
         save.set(game, progress);
+        Field overlay = KimeriaGame.class.getDeclaredField("overlay");
+        overlay.setAccessible(true);
+        overlay.set(game, new WordlessOverlay(new Assets() {
+            @Override public com.badlogic.gdx.graphics.g2d.BitmapFont font(int size) { return null; }
+        }));
         game.loadNextLevel();
         assertEquals(1, new SavedProgress(preferences(), 2).nextLevelIndex());
         game.resetRoom();
@@ -214,6 +228,11 @@ class SavedProgressTest {
         Field save = KimeriaGame.class.getDeclaredField("savedProgress");
         save.setAccessible(true);
         save.set(game, progress);
+        Field overlay = KimeriaGame.class.getDeclaredField("overlay");
+        overlay.setAccessible(true);
+        overlay.set(game, new WordlessOverlay(new Assets() {
+            @Override public com.badlogic.gdx.graphics.g2d.BitmapFont font(int size) { return null; }
+        }));
         Field mask = KimeriaGame.class.getDeclaredField("taleMask");
         mask.setAccessible(true);
         mask.setInt(game, 0b1);

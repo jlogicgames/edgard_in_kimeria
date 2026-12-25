@@ -209,6 +209,7 @@
   <object id="7630" name="forest-wolfrun" type="Room" x="0" y="0" width="1200" height="368">
    <properties>
     <property name="leaves" type="int" value="100"/>
+    <property name="tale" value="chapter"/>
    </properties>
   </object>
   <object id="7631" name="forest-wolfrun" type="RoomStart" x="8" y="256">

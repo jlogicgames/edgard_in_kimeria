@@ -62,13 +62,13 @@ public final class Settings {
      */
     public static final String KEY_WITCH_TALE_TOLD = "witch-tale-told", KEY_FIRE_TALE_TOLD = "fire-tale-told", KEY_DEN_TALE_TOLD = "den-tale-told", KEY_TABLET_TALE_TOLD = "tablet-tale-told";
     /**
-     * Whether the book's chapter spread at the forest-1 to forest-2 seam (#776) was shown in the current run: false is written when
+     * Whether the book's chapter spread of forest-1 (#776) was shown in the current run: false is written when
      * a New Game starts and true when the spread opens. Absent (a save from before the spread) counts as told.
      * Continue also reads it to hold the chapter in the book's reader (D200): the chapter's bit of {@link #KEY_TALE_UNLOCKED} is derived from it.
      */
     public static final String KEY_FOREST_CHAPTER_TOLD = "forest-chapter-told";
     /**
-     * The same for the spreads at the forest-2 to forest-3 and forest-3 to forest-4 seams (D293). Absent (a save from before them) counts
+     * The same for the spreads of forest-2 and forest-3 (D293). Absent (a save from before them) counts
      * as told only when the saved run is already past the seam ({@code SavedProgress.chapterTold}).
      */
     public static final String KEY_WOLVES_CHAPTER_TOLD = "wolves-chapter-told", KEY_OWLS_CHAPTER_TOLD = "owls-chapter-told";

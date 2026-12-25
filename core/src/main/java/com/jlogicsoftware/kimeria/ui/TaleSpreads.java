@@ -12,7 +12,7 @@ import com.jlogicsoftware.kimeria.localization.Msg;
  * The opening is cut from this list ({@link #openingLeaves}), so there is one source for what the book says.
  * <p>What a run has been told is an {@code int} bitmask over this list (bit {@code i} is entry {@code i}); it is run state,
  * kept with the level save ({@code SavedProgress}). A leaf whose entry is not in the mask is drawn torn out and carries no text.
- * <p><b>How a later chapter registers (#805):</b> a chapter is a two-leaf entry told once at its seam. Append its row to
+ * <p><b>How a later chapter registers (#805):</b> a chapter is a two-leaf entry told once in its room. Append its row to
  * {@link #SPREADS} after the last chapter (in the order of the story), name its entry next to {@link #OWLS_CHAPTER}, add the entry to
  * {@link #CHAPTERS_MASK}, give it a key in {@code Settings} and add its row to {@code ChapterSeam}, the one table the game reads to open
  * it, save it and restore it. {@link #ALL_MASK} grows with the list and the book by whole spreads (pinned by
@@ -119,7 +119,7 @@ public final class TaleSpreads {
 
     public static int count() { return SPREADS.length; }
 
-    /** The leaves of registry entry {@code entry} in {@code language}, in order: what a chapter's seam tells (such as {@link #FOREST_CHAPTER}). */
+    /** The leaves of registry entry {@code entry} in {@code language}, in order: what a chapter tells (such as {@link #FOREST_CHAPTER}). */
     public static String[] entryLeaves(int entry, Language language) {
         Msg[] keys = SPREADS[entry];
         String[] texts = new String[keys.length];

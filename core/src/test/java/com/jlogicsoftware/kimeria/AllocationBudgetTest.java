@@ -2648,7 +2648,7 @@ class AllocationBudgetTest {
 
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-11-24, D132, #557; the same 8 B ceiling as the other isolated effects): the HUD's {@code FlightFx}, a pickup's pop and flight started every 6 frames (faster than any coin row; six to eight flights live at once), their trails and landing twinkles, update and render every frame. */
     static final double PICKUP_FLIGHT_CEILING = 8;
-    /** Measured 0.4, 0.4 and 0.4 B/frame in 3 runs (2026-11-24, D132, #539; 0.0 in a reviewer's run; the same 8 B ceiling): the tale at the fairy's line, her light and her hover, update and render every frame through the real view. */
+    /** Measured 0.2, 0.2 and 0.0 B/frame in 3 runs (2026-12-25, D318; the same 8 B ceiling as the other isolated effects): the tale at the fairy's line, her light and her cut-out, update and render every frame through the real view. */
     static final double DIALOGUE_FLIGHT_CEILING = 8;
 
     @Test void pickupFlights() {
@@ -2686,7 +2686,7 @@ class AllocationBudgetTest {
         assertWithinBudget("dialogue fairy", DIALOGUE_FLIGHT_CEILING, bytes);
     }
 
-    /** The paid screen's hand-over through a real paid {@code HealerDialogue}: its four flights, trails, twinkles, the arrival glint and the elixir's light; a new paid dialogue every {@value #PAID_CYCLE_FRAMES} frames, so the event (a new dialogue and its text blocks) is in the number. */
+    /** The paid screen's hand-over through a real paid {@code HealerDialogue}: its four carried cut-outs (D318), the arrival glint and the elixir's light; a new paid dialogue every {@value #PAID_CYCLE_FRAMES} frames, so the event (a new dialogue and its text blocks) is in the number. */
     @Test void paidScreenHandOver() {
         harness.font = new MetricsFont(FontSizes.DIALOGUE);
         Level level = harness.roomOf("forest-1", 3);
@@ -2694,7 +2694,7 @@ class AllocationBudgetTest {
         Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
         HealerDialogueView view = new HealerDialogueView(harness.assets());
         HealerDialogue[] paid = {null};
-        int[] peak = new int[1];
+        int[] peak = new int[1], done = new int[1], melted = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % PAID_CYCLE_FRAMES == 0) paid[0] = new HealerDialogue(false, false, false, false, true, false, true);
             paid[0].update(STEP);
@@ -2702,13 +2702,22 @@ class AllocationBudgetTest {
             overlay.beginFrame();
             view.render(batch, overlay, paid[0], Language.ENGLISH, level, inventory);
             overlay.flushText(batch);
-            peak[0] = Math.max(peak[0], view.flights().count());
+            int moving = 0, finished = 0;
+            for (int move = 0; move < view.moves().count(); move++) {
+                if (view.moves().moving(move)) moving++;
+                if (view.moves().progress(move) == 1f) finished++;
+            }
+            peak[0] = Math.max(peak[0], moving);
+            done[0] = Math.max(done[0], finished);
+            melted[0] = Math.max(melted[0], view.meltSparks());
         });
-        assertEquals(4, peak[0], "three items and the elixir");
+        assertEquals(1, peak[0], "the scenario must see the cut-outs moved, one at a time");
+        assertEquals(4, done[0], "and all four put down");
+        assertEquals(com.jlogicsoftware.kimeria.effects.MeltFx.CAPACITY, melted[0], "and the three melt");
         assertWithinBudget("paid screen hand-over, a new dialogue every " + PAID_CYCLE_FRAMES + " frames", PAID_HANDOVER_CEILING, bytes);
     }
     static final int PAID_CYCLE_FRAMES = 300;
-    /** Measured 2.7, 2.5 and 2.5 B/frame in 3 runs (2026-11-24, D132, #541), the new dialogue and its text blocks every 300 frames included; the same 8 B ceiling. */
+    /** Measured 2.6, 2.6 and 2.6 B/frame in 3 runs (2026-12-25, D318, with the melting sparks of {@code MeltFx}), the new dialogue and its text blocks every 300 frames included; the same 8 B ceiling. */
     static final double PAID_HANDOVER_CEILING = 8;
 
     /** The portal on the exit of forest-1's bramble room (#552): its streams spawn, update and draw every frame, placed on the map's own exit by the real {@code Level}; the isolated number, as for the other effects (the whole room, portal included, is {@link #FOREST_1_BRAMBLE_CEILING}'s scenario). */
@@ -3568,6 +3577,7 @@ class AllocationBudgetTest {
     static final double PAGED_INTRO_CEILING = 8;
     /** The tale so far (#775, D191, D200): the pause menu's reader turning through its eight spreads of held and torn leaves, text fade, arrows and the skip button, instant text off and on. Measured 0.0 to 0.7 B/frame (2026-12-16, eight spreads) in the four books (every leaf held, all but the chapters, some pages held, the opening alone), instant text off and on, after subtracting the harness input proxy (up to 120 B/frame). */
     static final double TALE_READER_CEILING = 8;
+    private static final int MAP_WALKS = 16, MAP_LEGS = 4, MAP_WALK_FRAMES = 300;
     static final int TALE_TURN_FRAMES = 20;
     /** The dialogue screen (D78, #337): measured in the tale (instant text off and on) and the pre-boss cases; see healerDialogueScreen. */
     static final double DIALOGUE_SCREEN_CEILING = 8;
@@ -4107,7 +4117,7 @@ class AllocationBudgetTest {
             opening | chapter | com.jlogicsoftware.kimeria.ui.TaleSpreads.spreadsOfPages(1 << 0 | 1 << 3 | 1 << 6), opening};
         for (int mask : masks) for (boolean instant : new boolean[]{false, true}) {
             Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
-            com.jlogicsoftware.kimeria.ui.TaleReader reader = com.jlogicsoftware.kimeria.ui.TaleReader.open(mask, com.jlogicsoftware.kimeria.ui.TaleSpreads.ALL_PAGES, 0,
+            com.jlogicsoftware.kimeria.ui.TaleReader reader = com.jlogicsoftware.kimeria.ui.TaleReader.open(mask, com.jlogicsoftware.kimeria.ui.TaleSpreads.ALL_PAGES, 0, 0,
                 com.jlogicsoftware.kimeria.localization.Language.ENGLISH, overlay, harness.assets(), instant);
             double harnessInput = AllocationProbe.bytesPerFrame(i -> {
                 for (int pointer = 0; pointer < TOUCH_POINTERS; pointer++) com.badlogic.gdx.Gdx.input.isTouched(pointer);
@@ -4131,6 +4141,34 @@ class AllocationBudgetTest {
             System.out.printf("ALLOCATION tale reader, mask %s, instant text %s: %.1f B/frame in all, %.1f of it the harness's input proxy, %d turns%n",
                 Integer.toBinaryString(mask), instant ? "on" : "off", bytes, harnessInput, turned[0]);
             assertWithinBudget("tale reader, mask " + Integer.toBinaryString(mask) + ", instant text " + (instant ? "on" : "off") + ", without the harness input proxy", TALE_READER_CEILING, Math.max(0, bytes - harnessInput));
+        }
+    }
+
+    /**
+     * The map between two levels (D318): the walk from start to end and again, its names and the square that closes on the stop.
+     * Measured 2026-12-25: 0.1 B/frame, with and without instant text, under the tale reader's ceiling of 8.
+     */
+    @Test void worldMapWalk() {
+        harness.font = new MetricsFont(FontSizes.BODY);
+        for (boolean instant : new boolean[]{false, true}) {
+            Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
+            com.jlogicsoftware.kimeria.ui.WorldMap map = com.jlogicsoftware.kimeria.ui.WorldMap.open(
+                com.jlogicsoftware.kimeria.localization.Language.ENGLISH, overlay, harness.assets());
+            com.jlogicsoftware.kimeria.ui.WorldMapWalk[] walks = new com.jlogicsoftware.kimeria.ui.WorldMapWalk[MAP_WALKS];
+            for (int i = 0; i < walks.length; i++) walks[i] = new com.jlogicsoftware.kimeria.ui.WorldMapWalk(i % MAP_LEGS, i % MAP_LEGS + 1, instant);
+            int[] frames = new int[1], closing = new int[1];
+            double bytes = AllocationProbe.bytesPerFrame(i -> {
+                com.jlogicsoftware.kimeria.ui.WorldMapWalk walk = walks[Math.min(walks.length - 1, frames[0]++ / MAP_WALK_FRAMES)];
+                walk.update(STEP);
+                overlay.beginFrame();
+                map.draw(batch, walk);
+                map.queueNames(overlay);
+                overlay.flushText(batch);
+                map.drawCurtain(batch, overlay, walk);
+                if (walk.close() > 0f) closing[0]++;
+            });
+            assertTrue(instant || closing[0] > 0, "the walk must reach its end during the measurement");
+            assertWithinBudget("world map, instant text " + (instant ? "on" : "off"), TALE_READER_CEILING, bytes);
         }
     }
 

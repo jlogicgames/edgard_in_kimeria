@@ -117,7 +117,7 @@ class EffectSpawnRecordingTest {
             SpiderFx.SPIDER_CHIPS, WolfFx.WOLF_CHIPS};
         String[] tableNames = {"beetle", "hedgehog", "magpie", "owl", "snail", "spider", "wolf"};
         beetle(); boss(); hedgehog(); magpie(); owl(); snail(); spider(); wolf(); remains(tables, tableNames); fireball();
-        environment(); puffball(); pickup(); spore(); softGlow(); leaf(); drip();
+        environment(); puffball(); pickup(); spore(); softGlow(); leaf(); drip(); melt();
     }
 
     private void beetle() {
@@ -312,6 +312,14 @@ class EffectSpawnRecordingTest {
         Rig<SporeCloud> r = pools("SporeCloud", () -> new SporeCloud(80, 100, 48, 1.5f, SEED), f -> new KimeriaParticleSystem[] {f.particles()},
             new String[] {"particles"}, (f, dt) -> f.update(dt), f -> rings(f.ringCount(), i -> f.ringRadius()));
         scene(r, "burst()", SporeCloud::burst, 5);
+    }
+
+    private void melt() {
+        Rig<MeltFx> r = pools("MeltFx", () -> new MeltFx(SEED), f -> new KimeriaParticleSystem[] {f.particles()}, new String[] {"sparks"},
+            (f, dt) -> f.update(dt), null);
+        scene(r, "melt(100,100,128,100)", f -> f.melt(100, 100, 128, 100), 5);
+        inARow(r, List.of(f -> f.melt(100, 100, 128, 100), f -> f.melt(128, 100, 128, 100), f -> f.melt(156, 100, 128, 100),
+            f -> f.melt(100, 100, 128, 100)), 5);
     }
 
     private void softGlow() {

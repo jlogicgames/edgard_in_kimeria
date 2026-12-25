@@ -601,7 +601,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
   artwork revision at game size separately from automated checks.
 - **Details:** [Art direction](ART_DIRECTION.md), [portraits](PORTRAITS.md),
   [original references](ORIGINAL_DOS.md).
-
+- **Update (2026-12-25, [D318](#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)):** the map of Kimeria is a second painted picture, kept in true colour with no 256-colour limit, and its export also crops, keys, places and multiplies authored pictures. The healer scene's paper cut-outs are painted too; their export also crops and places them.
 
 ## D22. Native world pixels and separate detailed HUD icons
 
@@ -4639,6 +4639,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Allocation:** `AllocationBudgetTest.pickupFlights` 0.0, 0.0 and 0.0 B/frame; `dialogueFlightsAndTheFairy` (the fairy) 0.4, 0.4 and 0.4 B/frame (0.0 in a reviewer's run) and `paidScreenHandOver` (a real paid dialogue, a new one every 300 frames, the event included) 2.7, 2.5 and 2.5; the dialogue screen scenarios still 0.4, 0.1 and 0.0 against the ceiling 8 (3 runs each, 2026-11-24).
 - **References:** [HEALER.md](HEALER.md), [ART_DIRECTION.md](ART_DIRECTION.md) ("Dialogue screen (D78)", "Pickup burst"), [DEVELOPMENT.md](DEVELOPMENT.md) (particles), [SOUND_DIRECTION.md](SOUND_DIRECTION.md), D78, D82, D116, D124.
 - **Update (2026-12-05, [D195](#d195-the-thread-glints-only-when-something-passes-800-amends-d78-d132-2026-12-05), [#800](https://github.com/jlogicgames/edgard_in_kimeria/issues/800)):** the hand-overs and the tying of the thread are now the only light that moves between the two speakers on the dialogue screen; a plain line has none. The flights and the arrival flash here are unchanged.
+- **Update (2026-12-25, [D318](#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)):** the hand-over, the elixir and the fairy no longer fly: they are paper cut-outs that an invisible reader moves one at a time (`ui.PaperMoves`). `FlightFx` remains for the pickup alone; the flight strips show the old look.
 
 
 
@@ -7043,6 +7044,7 @@ points above are met where the text does not say, and what was added:
 - **Tests:** `CampaignFlowTest` (opens once at its seam with the level released and the progress saved, skippable, never after a retry, Restart Level, Continue or a legacy save, never after the farewell), `SavedProgressTest` (the flag), `IntroPagesTest` (two leaves, one paragraph each, fit the page in five languages, EN at most 200 characters). No threshold or tolerance changed.
 - **Not verified:** the spread was not played in the running game on desktop, touch or the Android app; the Belarusian, Polish, German and Ukrainian texts have the author's reading only.
 - **Not done:** the Swamp, Steppe and Fortress seams wait for their regions, tracked in [#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805), which also holds the check in the running game of the forest spread. The forest spread itself is listed in "The tale so far" since [D200](#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199) (the last spread of the book, torn out until the run has told it).
+- **Update (2026-12-25, [D318](#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)):** the chapter spread no longer opens at the level seam: it opens on entering a room of its level (`tale=chapter`), and the map is shown at the seam.
 
 ## D193. `forest-walls` is 16 px longer so the top branches grow from the trunk's edge ([#794](https://github.com/jlogicgames/edgard_in_kimeria/issues/794), 2026-12-04, amends D122, D167)
 
@@ -7143,6 +7145,7 @@ points above are met where the text does not say, and what was added:
 - **The About page says it (author, 2026-12-05):** `ABOUT_GAME_MORE` ends with "Find the lost pages to learn more of the world." in five catalogs, so a player who reads the store-style description knows the pages exist. The torn leaves in the book are the other half of the invitation.
 - **Doc changes:** [ART_DIRECTION.md](ART_DIRECTION.md) ("The torn leaf"), [GAME_DESIGN.md](GAME_DESIGN.md) (the pause menu), [STORY.md](STORY.md) (the lore pages), [PLAYTEST_3.md](PLAYTEST_3.md) (F2), [DEVELOPMENT.md](DEVELOPMENT.md); D191 and D199 keep their text, this decision supersedes their "only what was told", "one leaf on the left page", "visible only while a spread is told" and "flight to the HUD slot" lines (D199's line is edited to point here).
 - **Update (2026-12-18, [D306](#d306-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d296-d199-d200-d215-d188-d261)):** the book has nine spreads and eighteen leaves: opening, opening, 1 and 2, 3 and 4, 7 and 5, 8 and 6, then the three chapters.
+- **Update (2026-12-25, [D318](#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)):** the reader has one more spread, before the first: the map of Kimeria. It has no page number, no mask bit and no torn state.
 
 ## D201. The loading arms are a script render, the one procedural art exception, and their atlas is 2x ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824), 2026-12-05, excepts D21 and principle 6 of the style system)
 
@@ -8214,6 +8217,7 @@ points above are met where the text does not say, and what was added:
 - **Tests:** `CampaignFlowTest`, `SavedProgressTest`, `TaleReaderTest`, `KimeriaGameTaleTest`, `KimeriaGameRoomSaveTest`, `IntroPagesTest`, `AllocationBudgetTest` (javadoc), web `BrowserPreferencesTest`; in the existing ones only what follows from the two new spreads changed, no threshold. `KimeriaGameRoomSaveTest` now marks the two new spreads as told in its setUp: its saves lack the new keys, so its walks through the exits of `forest-2` and `forest-3` would open a book it has no drawing for, and it checks room saves, not the story.
 - **Checked in the running game:** 2026-12-17, desktop frames in five languages: each spread opens at its seam, the next level loads after reading and after skipping, the text fits and the pages read `13 / 16` to `16 / 16`. The capture called the level completion directly.
 - **Played (2026-12-17, 2026-12-18):** the author walked through the exits of `forest-2` and `forest-3` with the keyboard and read both spreads ([PLAYTEST_9.md](PLAYTEST_9.md#what-this-playtest-verified)); on 2026-12-18 they played both on desktop and in the web build and paged through the book, and read the en, pl and uk texts. Touch is checked with [#144](https://github.com/jlogicgames/edgard_in_kimeria/issues/144), Android with [#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765). The de and be texts were not read by the author when [#1082](https://github.com/jlogicgames/edgard_in_kimeria/issues/1082) was closed.
+- **Update (2026-12-25, [D318](#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)):** the wolves and owls spreads moved too, into `forest-swing` and `forest-wolfrun`, and their first leaves are reworded.
 
 ## D294. A solid top lies where its earth is drawn (#1012, 2026-12-17)
 
@@ -8620,3 +8624,44 @@ points above are met where the text does not say, and what was added:
 - **Note:** with the healer's four fireballs (8 energy) two elixir hits finish the boss.
 - **Also:** 15 energy was tried and rejected by the author the same day. The boss HUD frame's two rails are now mirrored, with a
   centre rivet on the lower one (the author asked for a symmetric pattern).
+
+## D318. The map of Kimeria in the book, and the chapters told in their rooms (2026-12-25, amends D192, D293)
+
+- **Status:** decided by the author, 2026-12-25 (in chat). Built in this change. Card: [ART_DIRECTION.md, "The map of Kimeria"](ART_DIRECTION.md#the-map-of-kimeria-d318).
+- **The map:** a spread of the book inside the front cover, painted (pen line and watercolour, not pixel art), with the four lands
+  and four stops in each after the healer's camp. It is shown after each of the five Forest levels, the tutorial included. After
+  the guardian Edgard walks to the Swamp and the ending follows at once (this is a demo). In "The tale so far" it is the spread
+  before the first one.
+- **Chapters:** the three chapter spreads open inside the level, on entering a room: `forest-1-tree`, `forest-swing` and
+  `forest-wolfrun` (`tale=chapter` on the `Room` marker). The healer's scenes stay where they were. The first leaves of the wolves
+  and owls chapters are reworded, because more rooms follow theirs before the level ends ([STORY.md](STORY.md#the-book-at-the-seams--accepted-2026-12-04-776-d192)).
+- **Paper in the book (amends D132):** the healer scene's ingredients, coin, elixir and fairy are painted paper cut-outs
+  (`art/ui/book-cutouts/`, exported by `tools/book_cutouts.py`, which paints nothing; the author approved the fairy and item
+  pictures). An invisible reader moves them by the rule of Edgard on the map: one figure at a time, small hops with a slight tilt, then still; no flight, trail or bob. World
+  sprites and the HUD stay pixel art. The pickup flights of D132 are unchanged. A figure that changes direction turns over
+  like a slip of paper, Edgard on the map (by the road under him) as the fairy.
+- **The melt:** on the paid screen, as the elixir is lifted, the three ingredients fade into small sparks (`effects.MeltFx`,
+  particle category, the author's choice), so only the elixir remains; Instant text shows that end. Tests: `HealerFlightsTest`,
+  new scenes in `EffectSpawnRecordingTest` (`baseline/effect-spawns.txt` only gained lines) and the paid screen's budget.
+- **The ribbon:** the map's title is written on a painted ribbon (`art/ui/map/ribbon-master.png`), only resized and placed.
+- **Reverses:** the map "not shown between levels within one stage", the 8-bit look and the ending only after the whole campaign,
+  as [#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94) and [#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126) describe them.
+- **Built:** `ui.WorldMap` and `ui.WorldMapWalk` (4.5 s, 1.5 s with Instant text; a fresh press leaves it after 0.3 s);
+  `KimeriaGame` writes the next level's save before the map and stores nothing for it, so Continue never shows it. A run that
+  finishes a level without having entered its chapter room gets that chapter in the book, unopened.
+- **D21 (tools never paint art):** `tools/world_map.py` paints nothing. It crops, keys, scales, places and multiplies authored
+  pictures: the painting, the marks, the ribbon and the figure from the image generator (`art/ui/map/generation-prompts.md`) and the book's own
+  leaves. Multiplying is a blend of two authored pictures, one step more than the copying, resizing and quantizing named so far.
+  `ART_SCRIPT_EXCEPTIONS` stays empty.
+- **True colour:** `map-spread.png` is 8-bit RGB at 1160x596 with no palette, because washes this wide band in 256 colours. It adds
+  about 1.1 MB to the web download. `check_sprite_art.py` has its own contract for the three map pictures; no other sheet's limit
+  changed.
+- **Tests:** `CampaignFlowTest`, `KimeriaGameRoomSaveTest`, `KimeriaGameTaleTest`, `RoomTest`, `TaleReaderTest` and others are
+  rewritten or extended **because the author moved the scene**; new: `WorldMapTest`, `tools/test_world_map.py`, and map cases in
+  `AllocationBudgetTest` and `VideoRenderTest`. `baseline/forest-{1,2,3}/map.digest` follow the new room property. For the
+  cut-outs: `HealerFlightsTest` asserts moves instead of flights (its twinkle-frame test is replaced),
+  `AllocationBudgetTest` counts moves, `tools/test_book_cutouts.py` is new, and `tools/test_boss_hud_sprites.py` no longer
+  checks that the healer screen draws the 16 px elixir: it shows a cut-out.
+- **Not verified:** the map, the ribbon, the moved chapters, the paper cut-outs and the melt have not been looked at in the running game, and the uk, pl, de and be strings
+  (the five `MAP_*` names and the two reworded leaves) await the author's approval. Both are tracked in [#1201](https://github.com/jlogicgames/edgard_in_kimeria/issues/1201); the campaign's
+  stage transitions stay in [#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94) and [#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126).

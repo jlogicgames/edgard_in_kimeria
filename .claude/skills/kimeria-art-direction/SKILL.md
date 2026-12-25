@@ -1,6 +1,6 @@
 ---
 name: kimeria-art-direction
-description: Creates and reviews Edgard in Kimeria portraits, gameplay sprites, items, projectiles and illustrations with separate native pixel-art world sprites and detailed HUD/portrait artwork. Use for new or revised game artwork and any visual placeholder for a world object.
+description: Creates and reviews Edgard in Kimeria portraits, gameplay sprites, items, projectiles and illustrations with separate native pixel-art world sprites and detailed HUD/portrait artwork, and the painted book art (map, paper cut-outs); the agent generates raster art itself and never asks the author to. Use for new or revised game artwork and any visual placeholder for a world object.
 ---
 
 # kimeria-art-direction (Claude Code pointer)

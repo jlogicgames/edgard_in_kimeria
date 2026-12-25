@@ -30,9 +30,9 @@
   "INTRO_LEAF_4": "W drodze spotkał mnie, starego znachora. To dopiero przygrywka. Bajka dopiero się zaczyna.",
   "CHAPTER_FOREST_LEAF_1": "Dalej las był coraz starszy, a noc coraz gęstsza. Tam drogi strzegł strażnik.",
   "CHAPTER_FOREST_LEAF_2": "Edgard szedł dalej, a stary las wstrzymał oddech.",
-  "CHAPTER_WOLVES_LEAF_1": "Las zamknął się wokół niego. Szare wilki biegały wśród pni, a sroka z konarów obwieszczała krzykiem jego nadejście.",
+  "CHAPTER_WOLVES_LEAF_1": "Przed nim las gęstniał. Szare wilki biegały wśród pni, a sroka czuwała na konarach.",
   "CHAPTER_WOLVES_LEAF_2": "Lecz Edgard nie zawrócił, bo w ciemności czekało królestwo.",
-  "CHAPTER_OWLS_LEAF_1": "Potem Edgard dotarł tam, gdzie czuwały sowy. Ich oczy otwierały się w mroku, zamykały i otwierały znowu.",
+  "CHAPTER_OWLS_LEAF_1": "Za wilkami czuwały sowy. Ich oczy otwierały się w mroku, zamykały i otwierały znowu.",
   "CHAPTER_OWLS_LEAF_2": "Strażnik był blisko. Edgard zaczerpnął tchu i ruszył mu na spotkanie.",
   "LORE_PAGE_1": "Za ciemnymi lasami leżała Kimeria, a Rufardus Mądry dobrze nią rządził. Nikomu nie brakowało ognia ani dachu nad głową.",
   "LORE_PAGE_2": "Sąsiedni kraj wygnał wiedźmę L'Kardinę, a ta, błąkając się, dotarła do granic Kimerii.",
@@ -170,5 +170,10 @@
   "TEXT_FILTER_FULL": "Pełny",
   "AUDIO": "Audio",
   "FIFTH_DEATH": "Nie! Nie tak!",
-  "LIBRARY_CARD": "BIBLIOTEKA KIMERII"
+  "LIBRARY_CARD": "BIBLIOTEKA KIMERII",
+  "MAP_TITLE": "Kimeria",
+  "MAP_FOREST": "Las",
+  "MAP_SWAMP": "Bagna",
+  "MAP_STEPPE": "Step",
+  "MAP_FORTRESS": "Twierdza"
 }

@@ -7,14 +7,13 @@ import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.IntArray;
 import com.jlogicsoftware.kimeria.ArtifactInventory;
 import com.jlogicsoftware.kimeria.Assets;
-import com.jlogicsoftware.kimeria.effects.FlightFx;
+import com.jlogicsoftware.kimeria.effects.MeltFx;
 import com.jlogicsoftware.kimeria.effects.SoftGlowFx;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.localization.Language;
@@ -62,7 +61,7 @@ public final class HealerDialogueView {
     private static final int TWO_CHOICES = 2;
     /** The ink line under the chosen choice, this thick and this far under its last line's capitals. */
     private static final float CHOICE_UNDERLINE = 2f, CHOICE_UNDERLINE_GAP = 6f;
-    /** The three ingredients of the meeting (#540, D132) in a row: the item's HUD icon and how many of it Edgard holds. */
+    /** The three ingredients of the meeting (#540, D132) in a row: the item's paper cut-out (D318) and how many of it Edgard holds. */
     public static final float ROW_ICON = 48f, ROW_STEP = 75f, CHECKLIST_Y = 184f, ROW_X = BookPage.LEFT + (BookPage.WIDTH - ROW_STEP * 2f - ROW_ICON) / 2f,
         COUNT_TOP = CHECKLIST_Y + ROW_ICON + 6f, COUNT_W = ROW_STEP - 1f, MISSING_ALPHA = .35f;
     /** The words of the payment, under the icons that wait to be handed over. */
@@ -78,29 +77,38 @@ public final class HealerDialogueView {
     /** The glint (#495, was 5 px): 13 units are 7.9 CSS px on a 390 px portrait phone. It shows only when something passes (#800, D195): the tying and the hand-overs. */
     static final float GLINT = 13f;
     /**
-     * #541 (D132): on the paid screen the three icons wait at their rows and take off at these dialogue times (bat, mushroom, one coin
-     * for the coins), each flying {@code HANDOVER_SECONDS} to the healer's portrait; the elixir follows from the healer to Edgard.
+     * #541 (D132), as paper since D318: on the paid screen an invisible reader moves one cut-out at a time, from these dialogue
+     * times: the bat, the mushroom and one coin from the row to the healer's picture, where they stay lying, and then the elixir,
+     * laid on the healer's and carried to Edgard's. As the elixir is lifted the three melt away with soft sparks, into the brew.
      */
-    static final float[] HANDOVER_START = {.5f, .7f, .9f};
-    static final float HANDOVER_SECONDS = .6f, HANDOVER_ARC = 18f, HANDOVER_END_SIZE = 12f, HANDOVER_FADE = .75f, ARRIVAL_GLINT_SECONDS = .15f;
-    static final float ELIXIR_START = 1.7f, ELIXIR_SECONDS = .8f, ELIXIR_ARC = 30f, ELIXIR_FROM = 32f, ELIXIR_TO = 20f, ELIXIR_FADE = .85f,
-        ELIXIR_GLOW_SECONDS = .6f, ELIXIR_GLOW_RADIUS = 28f;
-    /** Where the hand-overs land (the healer) and the elixir arrives (Edgard). */
+    static final float[] HANDOVER_START = {.55f, .95f, 1.35f};
+    static final float HANDOVER_SECONDS = .35f, ELIXIR_START = 1.8f, ELIXIR_SECONDS = .5f, ARRIVAL_GLINT_SECONDS = .15f,
+        ELIXIR_GLOW_SECONDS = .6f, ELIXIR_GLOW_RADIUS = 28f,
+        MELT_SECONDS = .4f;
+    /** A carried cut-out's hop, px, and tilt, degrees. */
+    static final float CARRY_HOP = 4f, CARRY_TILT = 6f;
+    /** The healer's and Edgard's windows' middles, and the height, on their lower part, where a cut-out is set down (its centre). */
     static final float HEALER_CENTRE_X = HEALER_WINDOW_X + WINDOW / 2f, EDGARD_CENTRE_X = EDGARD_WINDOW_X + WINDOW / 2f,
-        HEALER_CENTRE_Y = WINDOW_Y + 50f, EDGARD_CENTRE_Y = WINDOW_Y + 58f;
+        HEALER_CENTRE_Y = WINDOW_Y + 50f, LAID_Y = WINDOW_Y + WINDOW - 24f, LAID_STEP = 28f;
     /**
-     * #539 (D132): the fairy twinkles in beside the healer's portrait, flies over to the far side of Edgard's and hovers beside his
-     * head (2x, whole pixels): the windows stand close, so the far side keeps her flight long enough to be seen.
+     * #539 (D132), as paper since D318: the fairy lies beside the healer's portrait, is carried in hops to the far side of Edgard's,
+     * beside his head, and lies still there but for two rocks while her words are written.
      */
-    static final float FAIRY_APPEAR = .4f, FAIRY_FLIGHT = .9f, FAIRY_ARC = 40f, FAIRY_START_X = HEALER_WINDOW_X + 26f, FAIRY_START_Y = WINDOW_Y + 34f,
-        FAIRY_HOVER_X = EDGARD_WINDOW_X + 8f, FAIRY_HOVER_Y = WINDOW_Y + 30f, FAIRY_BOB = 1.5f, FAIRY_BOB_PERIOD = 1.6f, FAIRY_SIZE = 32f, FAIRY_GLOW_RADIUS = 8f;
+    static final float FAIRY_APPEAR = .4f, FAIRY_FLIGHT = .9f, FAIRY_START_X = HEALER_WINDOW_X + 26f, FAIRY_START_Y = WINDOW_Y + 34f,
+        FAIRY_HOVER_X = EDGARD_WINDOW_X + 8f, FAIRY_HOVER_Y = WINDOW_Y + 30f, FAIRY_SIZE = 48f, FAIRY_GLOW_RADIUS = 12f,
+        FAIRY_ROCK_PERIOD = .7f, FAIRY_ROCK = 5f;
+    static final int FAIRY_HOPS = 6, FAIRY_ROCKS = 2;
+    /** Her line time from which she lies still. */
+    static final float FAIRY_STILL = FAIRY_APPEAR + FAIRY_FLIGHT + FAIRY_ROCKS * FAIRY_ROCK_PERIOD;
     /** The thread's keep-out: its art's rectangle grown by this much (the fairy never crosses it). */
     static final float THREAD_KEEP_OUT = 8f;
-    private static final float WARM_R = 1f, WARM_G = .957f, WARM_B = .667f, GREEN_R = .59f, GREEN_G = 1f, GREEN_B = .7f;
+    private static final float GREEN_R = .59f, GREEN_G = 1f, GREEN_B = .7f;
     private static final SoftGlowFx.Look ELIXIR_LIGHT = new SoftGlowFx.Look(GREEN_R, GREEN_G, GREEN_B, .6f, 0f, 2f, 0, 1.6f, 0, 0);
-    private static final long FLIGHT_SEED = 0x7E41E7L, FAIRY_SEED = FLIGHT_SEED + 1, ELIXIR_SEED = FLIGHT_SEED + 2;
-    /** The elixir's art is the boss HUD's 16 px flask. */
-    private static final int ELIXIR_ART = 16, ROW_BAT = 0, ROW_MUSHROOM = 1, ROW_COINS = 2;
+    private static final long FAIRY_SEED = 0x7E41E8L, ELIXIR_SEED = FAIRY_SEED + 1, MELT_SEED = FAIRY_SEED + 2;
+    /** The book's paper cut-outs (D318, tools/book_cutouts.py): the items in a row of square cells, the elixir in the last, and the fairy. */
+    static final String ITEMS_ART = "images/ui/cutouts/items.png", FAIRY_ART = "images/ui/cutouts/fairy.png";
+    static final int CUTOUT_CELL = 96, CUTOUT_STEP = CUTOUT_CELL + 2;
+    private static final int ELIXIR_MOVE = 3, ROW_BAT = 0, ROW_MUSHROOM = 1, ROW_COINS = 2;
     private static final float MAX_STEP = 1f / 20f;
     /** t(1-t) peaks at 1/4: this factor makes the sag the drop at the middle of the span. */
     private static final float PARABOLA_PEAK = 4f;
@@ -123,15 +131,13 @@ public final class HealerDialogueView {
     private KimeriaArms arms;
     private TextureRegion threadLeft, threadRight, glint, inkLine;
     private BitmapFont font, labelFont;
-    // D132: the flights of this screen (created with the art, on the first render).
-    private FlightFx flights;
+    // D318: the moves of the cut-outs and the lights of this screen (the lights are created with the art, on the first render).
+    private final PaperMoves moves = new PaperMoves(CARRY_HOP, CARRY_TILT);
     private SoftGlowFx fairyLight, elixirLight;
-    private final TextureRegion[] fairyBody = new TextureRegion[FairyGuide.BODY_FRAMES];
+    private MeltFx meltFx;
     private final TextureRegion[] itemIcon = new TextureRegion[ROWS];
-    private TextureRegion elixirArt;
-    private final int[] handoverSlot = {-1, -1, -1};
-    private int elixirSlot = -1;
-    private HealerDialogue flightsFor;
+    private TextureRegion fairyArt, elixirArt;
+    private HealerDialogue movesFor;
     private float fairyStart = -1f, elixirGlow, arrivalGlint;
     private String pendingSound;
     private final GlyphLayout layout = new GlyphLayout();
@@ -192,6 +198,9 @@ public final class HealerDialogueView {
         return x >= 0f && x < BACK_ZONE_W && y >= BACK_ZONE_TOP && y < SCREEN_H;
     }
 
+    /** Where ingredient {@code row} is set down, across. */
+    static float laidX(int row) { return HEALER_CENTRE_X + (row - 1) * LAID_STEP; }
+
     /** The thread's centre line at screen x on its span (the glint rides it). */
     static float threadY(float x) {
         float t = (x - THREAD_FROM) / THREAD_SPAN;
@@ -201,7 +210,7 @@ public final class HealerDialogueView {
     public void render(Batch batch, Overlay overlay, HealerDialogue dialogue, Language lang,
                        Level level, ArtifactInventory inventory) {
         load();
-        if (dialogue != flightsFor) beginDialogue(dialogue); // update runs only while a dialogue is live: a new one must not draw the last one's fairy or icons for its first frame
+        if (dialogue != movesFor) beginDialogue(dialogue); // update runs only while a dialogue is live: a new one must not draw the last one's fairy or cut-outs for its first frame
         boolean edgardSpeaking = dialogue.edgardSpeaking();
         float open = Math.min(1f, dialogue.openProgress());
         batch.setColor(Color.WHITE);
@@ -230,7 +239,7 @@ public final class HealerDialogueView {
             overlay.queueBlock(hintBlock, 1f);
             if (dialogue.canGoBack()) overlay.queueBlock(backHintBlock, 1f); // #797: the way back, mirrored on the left of the same row
         }
-        renderFlights(batch, dialogue);
+        renderCutouts(batch, dialogue);
     }
 
     /** The left edge of ingredient {@code row}'s icon. */
@@ -240,9 +249,7 @@ public final class HealerDialogueView {
     private void checklist(Batch batch, Overlay overlay, HealerDialogue dialogue) {
         if (dialogue.paid()) {
             overlay.queueBlock(paidBlock, 1f);
-            for (int i = 0; i < ROWS; i++) if (flights.waiting(handoverSlot[i]))
-                batch.draw(itemIcon[i], itemX(i), CHECKLIST_Y, ROW_ICON, ROW_ICON);
-            return;
+            return; // the cut-outs are drawn by renderCutouts: in their row, carried, or lying where they were put
         }
         for (int i = 0; i < ROWS; i++) {
             batch.setColor(1f, 1f, 1f, held(i) ? 1f : MISSING_ALPHA);
@@ -270,52 +277,61 @@ public final class HealerDialogueView {
     /** Whether row {@code i} (bat, mushroom, coins) is held, for the icon's ink. */
     private boolean held(int row) { return row == ROW_BAT ? hasBat : row == ROW_MUSHROOM ? hasMushroom : priceMet; }
 
-    /** Flights, the arrival glint, the elixir's light and the fairy (D132): drawn after the screen, before the text pass. */
-    private void renderFlights(Batch batch, HealerDialogue dialogue) {
+    /** The cut-outs on the move, the arrival glint, the elixir's light and the fairy (D132, D318): after the screen, before the text pass. */
+    private void renderCutouts(Batch batch, HealerDialogue dialogue) {
         if (elixirGlow > 0f) elixirLight.render(batch, elixirGlow / ELIXIR_GLOW_SECONDS);
-        flights.render(batch);
+        float whole = 1f - MathUtils.clamp(moves.count() > ELIXIR_MOVE ? moves.since(ELIXIR_MOVE) / MELT_SECONDS : 0f, 0f, 1f);
+        for (int i = 0; i < moves.count(); i++) {
+            if (i == ELIXIR_MOVE && moves.waiting(i)) continue; // it is not brewed yet
+            float alpha = i == ELIXIR_MOVE ? 1f : whole;
+            if (alpha <= 0f) continue; // gone into the brew
+            batch.setColor(1f, 1f, 1f, alpha);
+            batch.draw(i == ELIXIR_MOVE ? elixirArt : itemIcon[i], moves.x(i) - ROW_ICON / 2f, moves.y(i) - ROW_ICON / 2f,
+                ROW_ICON / 2f, ROW_ICON / 2f, ROW_ICON, ROW_ICON, 1f, 1f, moves.tilt(i));
+        }
+        batch.setColor(Color.WHITE);
+        meltFx.render(batch);
         if (arrivalGlint > 0f)
             batch.draw(glint, Math.round(HEALER_CENTRE_X - GLINT / 2f), Math.round(HEALER_CENTRE_Y - GLINT / 2f), GLINT, GLINT);
         if (fairyStart >= 0f) {
-            float lt = dialogue.instantText() ? FAIRY_APPEAR + FAIRY_FLIGHT : dialogue.time() - fairyStart;
+            float lt = dialogue.instantText() ? FAIRY_STILL : dialogue.time() - fairyStart;
             fairyDrawn = lt;
             fairyPosition(lt, fairyPoint);
-            fairyLight.place(fairyPoint.x, fairyPoint.y, FAIRY_GLOW_RADIUS, FAIRY_GLOW_RADIUS);
+            fairyLight.carry(fairyPoint.x, fairyPoint.y, FAIRY_GLOW_RADIUS, FAIRY_GLOW_RADIUS);
             fairyLight.render(batch, 1f);
-            TextureRegion frame = fairyBody[fairyFrame(lt)];
-            float x = Math.round(fairyPoint.x - FAIRY_SIZE / 2f), y = Math.round(fairyPoint.y - FAIRY_SIZE / 2f);
-            if (fairyFlipped(lt)) batch.draw(frame, x + FAIRY_SIZE, y, -FAIRY_SIZE, FAIRY_SIZE);
-            else batch.draw(frame, x, y, FAIRY_SIZE, FAIRY_SIZE);
+            batch.draw(fairyArt, fairyPoint.x - FAIRY_SIZE / 2f, fairyPoint.y - FAIRY_SIZE / 2f, FAIRY_SIZE / 2f, FAIRY_SIZE / 2f,
+                FAIRY_SIZE, FAIRY_SIZE, fairyTurn(lt), 1f, fairyTilt(lt));
         }
     }
 
     private final Vector2 fairyPoint = new Vector2();
     private float fairyDrawn = -1f;
 
-    /** Where the fairy's centre is {@code lt} seconds into her line: waiting at the healer's, flying (eased, bowed up), then hovering with a bob. */
+    /** Where the fairy's centre is {@code lt} seconds into her line: lying at the healer's, carried in hops, then lying at Edgard's. */
     static void fairyPosition(float lt, Vector2 out) {
-        if (lt < FAIRY_APPEAR) { out.set(FAIRY_START_X, FAIRY_START_Y); return; }
-        float t = (lt - FAIRY_APPEAR) / FAIRY_FLIGHT;
-        if (t >= 1f) {
-            float bob = FAIRY_BOB * MathUtils.sin(MathUtils.PI2 * (lt - FAIRY_APPEAR - FAIRY_FLIGHT) / FAIRY_BOB_PERIOD);
-            out.set(FAIRY_HOVER_X, FAIRY_HOVER_Y + bob);
-            return;
-        }
-        float e = Interpolation.smooth.apply(t), u = 1f - e;
-        float cx = (FAIRY_START_X + FAIRY_HOVER_X) / 2f, cy = (FAIRY_START_Y + FAIRY_HOVER_Y) / 2f - FAIRY_ARC; // Y down: the bow subtracts
-        out.set(u * u * FAIRY_START_X + 2 * u * e * cx + e * e * FAIRY_HOVER_X, u * u * FAIRY_START_Y + 2 * u * e * cy + e * e * FAIRY_HOVER_Y);
+        float carried = MathUtils.clamp((lt - FAIRY_APPEAR) / FAIRY_FLIGHT, 0f, 1f);
+        float hops = carried * FAIRY_HOPS;
+        float up = carried > 0f && carried < 1f ? PaperMoves.hop(hops - (int) hops, CARRY_HOP) : 0f; // Y down: a hop subtracts
+        out.set(MathUtils.lerp(FAIRY_START_X, FAIRY_HOVER_X, carried), MathUtils.lerp(FAIRY_START_Y, FAIRY_HOVER_Y, carried) - up);
     }
 
-    /** The fairy's frame: twinkle in (0.2 s a frame), fly (0.06 s), idle (0.12 s), the clips of {@link FairyGuide}. */
-    static int fairyFrame(float lt) {
-        if (lt < FAIRY_APPEAR) return FairyGuide.APPEAR_FIRST + (int) (lt / FairyGuide.APPEAR_FRAME_SECONDS) % FairyGuide.APPEAR_FRAMES;
-        float flying = lt - FAIRY_APPEAR;
-        if (flying < FAIRY_FLIGHT) return FairyGuide.FLY_FIRST + (int) (flying / FairyGuide.FLY_FRAME_SECONDS) % FairyGuide.FLY_FRAMES;
-        return FairyGuide.IDLE_FIRST + (int) ((flying - FAIRY_FLIGHT) / FairyGuide.IDLE_FRAME_SECONDS) % FairyGuide.IDLE_FRAMES;
+    /** Her tilt: to either side while she is carried, two rocks once she is down, as if still held, then none. */
+    static float fairyTilt(float lt) {
+        if (lt <= FAIRY_APPEAR || lt >= FAIRY_STILL) return 0f;
+        float carried = (lt - FAIRY_APPEAR) / FAIRY_FLIGHT;
+        if (carried < 1f) return PaperMoves.lean((int) (carried * FAIRY_HOPS), CARRY_TILT);
+        return FAIRY_ROCK * MathUtils.sin(MathUtils.PI2 * (lt - FAIRY_APPEAR - FAIRY_FLIGHT) / FAIRY_ROCK_PERIOD);
     }
 
-    /** She faces left while she flies from the healer to Edgard (the art faces right). */
-    static boolean fairyFlipped(float lt) { return lt >= FAIRY_APPEAR && lt < FAIRY_APPEAR + FAIRY_FLIGHT; }
+    /**
+     * Her width: the art faces right; she turns over to the left as she is carried from the healer to Edgard, and back as she is
+     * set down beside him.
+     */
+    static float fairyTurn(float lt) {
+        float down = FAIRY_APPEAR + FAIRY_FLIGHT;
+        if (lt < down) return PaperMoves.turn(PaperMoves.RIGHT, PaperMoves.LEFT, lt - FAIRY_APPEAR);
+        return PaperMoves.turn(PaperMoves.LEFT, PaperMoves.RIGHT, lt - down);
+    }
 
     /** The line that gives the fairy (D132; the tester's quoted line is about the handles, this one introduces her). */
     static boolean fairyLine(HealerDialogue dialogue) {
@@ -323,22 +339,25 @@ public final class HealerDialogueView {
     }
 
     /**
-     * Advances this screen's flights and light by {@code dt}; called by the host once a frame while the dialogue runs (never while
+     * Advances this screen's moves and lights by {@code dt}; called by the host once a frame while the dialogue runs (never while
      * paused), after {@link HealerDialogue#update}. Cosmetic: nothing here reads or changes the inventory, the coins or the dialogue.
      * The paid screen's hand-over and the elixir start when it is first seen (after the settled payment, not before); the fairy
      * starts on her line, once the screen is open (so her whole twinkle is seen), and stays for the rest of the dialogue.
      */
     public void update(float dt, HealerDialogue dialogue) {
-        if (flights == null) return; // the art is fetched by the first render
+        if (font == null) return; // the art is fetched by the first render
         float step = Math.min(Math.max(dt, 0f), MAX_STEP);
-        if (dialogue != flightsFor) beginDialogue(dialogue);
-        flights.update(step);
-        for (int i = 0; i < ROWS; i++) if (flights.landed(handoverSlot[i])) { pendingSound = HANDOVER_SOUND; arrivalGlint = ARRIVAL_GLINT_SECONDS; }
-        if (flights.landed(elixirSlot)) { pendingSound = ELIXIR_SOUND; elixirGlow = ELIXIR_GLOW_SECONDS; }
+        if (dialogue != movesFor) beginDialogue(dialogue);
+        moves.advance(step);
+        meltFx.update(step);
+        if (moves.lifted(ELIXIR_MOVE))
+            for (int i = 0; i < ROWS; i++) meltFx.melt(laidX(i), LAID_Y, HEALER_CENTRE_X, LAID_Y);
+        for (int i = 0; i < ROWS; i++) if (moves.landed(i)) { pendingSound = HANDOVER_SOUND; arrivalGlint = ARRIVAL_GLINT_SECONDS; }
+        if (moves.landed(ELIXIR_MOVE)) { pendingSound = ELIXIR_SOUND; elixirGlow = ELIXIR_GLOW_SECONDS; }
         arrivalGlint = Math.max(0f, arrivalGlint - step);
         if (elixirGlow > 0f) {
             elixirGlow = Math.max(0f, elixirGlow - step);
-            elixirLight.place(EDGARD_CENTRE_X, EDGARD_CENTRE_Y, ELIXIR_GLOW_RADIUS, ELIXIR_GLOW_RADIUS);
+            elixirLight.place(EDGARD_CENTRE_X, LAID_Y, ELIXIR_GLOW_RADIUS, ELIXIR_GLOW_RADIUS);
             elixirLight.update(step);
         }
         if (fairyStart < 0f && fairyLine(dialogue) && dialogue.openProgress() >= 1f) fairyStart = dialogue.time(); // render draws nothing of her while the screen opens: her twinkle starts on the first frame it can be seen
@@ -347,8 +366,14 @@ public final class HealerDialogueView {
 
     static final String HANDOVER_SOUND = "handover", ELIXIR_SOUND = "elixir";
 
-    /** This screen's flights, for tests; null until the first render. */
-    public FlightFx flights() { return flights; }
+    /** This screen's moves of the cut-outs, for tests: the three ingredients and then the elixir. */
+    public PaperMoves moves() { return moves; }
+
+    /** The sparks of the melting ingredients now on screen, for tests. */
+    public int meltSparks() { return meltFx == null ? 0 : meltFx.particles().count(); }
+
+    /** The fairy's own light, for tests; null until the first render. */
+    SoftGlowFx fairyLight() { return fairyLight; }
 
     /** Whether the fairy is on screen, for tests. */
     public boolean fairyShown() { return fairyStart >= 0f; }
@@ -356,7 +381,7 @@ public final class HealerDialogueView {
     /** Her line time at the last frame she was drawn, or -1 if she has not been drawn yet; for tests. */
     float fairyDrawnAt() { return fairyDrawn; }
 
-    /** The sound a flight just earned (an arrival), once; null when none. The host plays it. */
+    /** The sound a set-down cut-out just earned, once; null when none. The host plays it. */
     public String takeSound() {
         String sound = pendingSound;
         pendingSound = null;
@@ -364,26 +389,23 @@ public final class HealerDialogueView {
     }
 
     private void beginDialogue(HealerDialogue dialogue) {
-        flightsFor = dialogue;
-        flights.clear();
-        elixirLight.clear(); fairyLight.clear();
-        Arrays.fill(handoverSlot, -1);
-        elixirSlot = -1; fairyStart = -1f; fairyDrawn = -1f; elixirGlow = 0f; arrivalGlint = 0f;
+        movesFor = dialogue;
+        moves.clear();
+        elixirLight.clear(); fairyLight.clear(); meltFx.clear();
+        fairyStart = -1f; fairyDrawn = -1f; elixirGlow = 0f; arrivalGlint = 0f;
         if (!dialogue.paid() || !dialogue.showsChecklist()) return;
-        if (dialogue.instantText()) { pendingSound = ELIXIR_SOUND; return; } // no motion with instant text; the state is the same
-        float now = dialogue.time();
+        float late = Math.max(0f, HANDOVER_START[0] - dialogue.time()) - HANDOVER_START[0]; // the beats between the moves stay whole
         for (int i = 0; i < ROWS; i++)
-            handoverSlot[i] = flights.start(itemIcon[i], itemX(i) + ROW_ICON / 2f, CHECKLIST_Y + ROW_ICON / 2f,
-                HEALER_CENTRE_X, HEALER_CENTRE_Y, HANDOVER_ARC, ROW_ICON, HANDOVER_END_SIZE, Math.max(0f, HANDOVER_START[i] - now),
-                HANDOVER_SECONDS, FlightFx.EASE_IN, HANDOVER_FADE, WARM_R, WARM_G, WARM_B, true, false);
-        elixirSlot = flights.start(elixirArt, HEALER_CENTRE_X, HEALER_CENTRE_Y, EDGARD_CENTRE_X, EDGARD_CENTRE_Y, ELIXIR_ARC, ELIXIR_FROM, ELIXIR_TO,
-            Math.max(0f, ELIXIR_START - now), ELIXIR_SECONDS, FlightFx.EASE_IN_OUT, ELIXIR_FADE, GREEN_R, GREEN_G, GREEN_B, true, false);
+            moves.add(itemX(i) + ROW_ICON / 2f, CHECKLIST_Y + ROW_ICON / 2f, laidX(i), LAID_Y,
+                late + HANDOVER_START[i], HANDOVER_SECONDS);
+        moves.add(HEALER_CENTRE_X, LAID_Y, EDGARD_CENTRE_X, LAID_Y, late + ELIXIR_START, ELIXIR_SECONDS);
+        if (dialogue.instantText()) { moves.finish(); pendingSound = ELIXIR_SOUND; } // no motion with instant text; the state is the same
     }
 
     /**
      * The silver thread, as far as the opening and the tale have drawn it (#495). While the healer's line ties it, the glint
      * rides its leading end from Edgard's side; once it is whole it carries no light: a plain line has no glint (#800, D195,
-     * the speaker is shown by the lit portrait), and the hand-overs are the flights of {@link #renderFlights}.
+     * the speaker is shown by the lit portrait), and the hand-overs are the moves of {@link #renderCutouts}.
      */
     private void thread(Batch batch, float open, HealerDialogue dialogue) {
         float opening = Math.max(0f, Math.min(1f, (open - THREAD_START) / (1f - THREAD_START)));
@@ -570,16 +592,17 @@ public final class HealerDialogueView {
         threadLeft = assets.region(UI + "thread.png", 0, 0, THREAD_HALF, THREAD_H);
         threadRight = assets.region(UI + "thread.png", THREAD_ART_END - THREAD_HALF, 0, THREAD_HALF, THREAD_H);
         glint = assets.region(UI + "glint.png", 0, 0, GLINT, GLINT);
-        flights = new FlightFx(FLIGHT_SEED);
         fairyLight = new SoftGlowFx(SoftGlowFx.FAIRY_SELF, FAIRY_SEED);
         elixirLight = new SoftGlowFx(ELIXIR_LIGHT, ELIXIR_SEED);
-        for (int i = 0; i < FairyGuide.BODY_FRAMES; i++)
-            fairyBody[i] = assets.region("images/objects/fairy-body.png", i * FairyGuide.FRAME, 0, FairyGuide.FRAME, FairyGuide.FRAME);
-        ItemType[] rowTypes = {ItemType.BAT, ItemType.MUSHROOM, ItemType.COIN};
-        for (int i = 0; i < ROWS; i++) itemIcon[i] = assets.region("images/HUD/" + (rowTypes[i] == ItemType.COIN ? "coin" : rowTypes[i].iconName()) + ".png", Texture.TextureFilter.Linear);
-        elixirArt = assets.region("images/ui/boss/elixir.png", 0, 0, ELIXIR_ART, ELIXIR_ART);
+        meltFx = new MeltFx(MELT_SEED);
+        fairyArt = assets.region(FAIRY_ART, Texture.TextureFilter.Linear);
+        assets.region(ITEMS_ART, Texture.TextureFilter.Linear); // the filter is the whole sheet's
+        for (int i = 0; i < ROWS; i++) itemIcon[i] = cutout(i);
+        elixirArt = cutout(ELIXIR_MOVE);
         syncText();
     }
+
+    private TextureRegion cutout(int cell) { return assets.region(ITEMS_ART, cell * CUTOUT_STEP, 0, CUTOUT_CELL, CUTOUT_CELL); }
 
     /** Takes the dialogue's two fonts and builds the text blocks for them, once, with the art. */
     private void syncText() {

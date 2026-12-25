@@ -30,7 +30,9 @@ public final class NoopBatch implements Batch {
     private float minDrawnRed = 1;
     private TextureRegion lastRotatedRegion;
     private float lastRotatedWidth, lastRotatedScaleX, lastRotatedRotation;
-    private final float[] rotations = new float[8];
+    private final float[] rotations = new float[8], rotatedAlpha = new float[8];
+    /** Where the first eight rotated region draws went and how large they were. */
+    private final float[] rotatedX = new float[8], rotatedY = new float[8], rotatedWidth = new float[8], rotatedHeight = new float[8];
     /** Count and last width of the UV texture draws (the nine-argument texture form, a cropped region: the thread drawing in, #495). */
     private int croppedCount;
     private float lastCroppedWidth;
@@ -38,6 +40,13 @@ public final class NoopBatch implements Batch {
     public int croppedCount() { return croppedCount; }
     public float lastCroppedWidth() { return lastCroppedWidth; }
     public float rotationOf(int i) { return rotations[i]; }
+
+    /** The alpha the {@code i}th rotated draw was made with (a melting cut-out). */
+    public float rotatedAlpha(int i) { return rotatedAlpha[i]; }
+    public float rotatedX(int i) { return rotatedX[i]; }
+    public float rotatedY(int i) { return rotatedY[i]; }
+    public float rotatedWidth(int i) { return rotatedWidth[i]; }
+    public float rotatedHeight(int i) { return rotatedHeight[i]; }
 
     public int rotatedCount() { return rotatedCount; }
     public int vertexDrawCount() { return vertexCount; }
@@ -99,7 +108,11 @@ public final class NoopBatch implements Batch {
     @Override public void draw(TextureRegion region, float x, float y, float originX, float originY, float width, float height,
         float scaleX, float scaleY, float rotation) {
         minDrawnRed = Math.min(minDrawnRed, color.r);
-        if (rotatedCount < rotations.length) rotations[rotatedCount] = rotation;
+        if (rotatedCount < rotations.length) {
+            rotations[rotatedCount] = rotation;
+            rotatedAlpha[rotatedCount] = color.a;
+            rotatedX[rotatedCount] = x; rotatedY[rotatedCount] = y; rotatedWidth[rotatedCount] = width; rotatedHeight[rotatedCount] = height;
+        }
         rotatedCount++; lastRotatedRegion = region; lastRotatedWidth = width; lastRotatedScaleX = scaleX; lastRotatedRotation = rotation;
     }
     @Override public void draw(TextureRegion region, float x, float y, float originX, float originY, float width, float height,

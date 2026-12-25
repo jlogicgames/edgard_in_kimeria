@@ -72,6 +72,18 @@ public final class SoftGlowFx {
     }
 
     /**
+     * As {@link #place}, but the light already shed goes along: for a light on a figure that is carried, where {@code place} would
+     * leave it behind for the rest of its life.
+     */
+    public void carry(float centreX, float centreY, float radiusX, float radiusY) {
+        if (placed) {
+            light.shiftOrbits(centreX - cx, centreY - cy);
+            specks.shiftOrbits(centreX - cx, centreY - cy);
+        }
+        place(centreX, centreY, radiusX, radiusY);
+    }
+
+    /**
      * A light that has just appeared shows at once as if it had been running (D82: "full strength from its first frame"; D76: her own light is what
      * keeps her contour above the floor): the two pool lights half a life apart, both in the full middle of their life (sum {@link #POOL_BRIGHT}),
      * and every rim dot at its own age. The next spawns are scheduled where the stream would have put them.

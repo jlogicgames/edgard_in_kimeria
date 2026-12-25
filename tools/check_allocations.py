@@ -25,6 +25,9 @@ SOURCE_PATHS = ('core/src/main/java',)
 HOT_NAME = re.compile(r'^(?:update|render|draw)')
 # Helpers called from a hot method that the name rule cannot find: (file, method) -> why it is per-frame.
 HOT_METHODS = {
+    ('effects/SoftGlowFx.java', 'carry'): 'called every frame by HealerDialogueView while the paper fairy is on the page (shifts the fixed pools, then places)',
+    ('effects/KimeriaParticleSystem.java', 'shiftOrbits'): 'called every frame through SoftGlowFx.carry (an index loop over the fixed arrays)',
+    ('effects/MeltFx.java', 'melt'): 'called from HealerDialogueView.update as the elixir is lifted (three bursts of eight sparks from the fixed pool)',
     ('entity/Watch.java', 'tick'): 'called every frame by Owl and Crystal (clock, look and a sight trace of fixed steps; Magpie.sees traces with clearLine, D311)',
     ('entity/Watch.java', 'fade'): 'called every frame by Owl and Crystal (clock, look and a sight trace of fixed steps; Magpie.sees traces with clearLine, D311)',
     ('entity/Watch.java', 'look'): 'called every frame by Owl and Crystal (clock, look and a sight trace of fixed steps; Magpie.sees traces with clearLine, D311)',

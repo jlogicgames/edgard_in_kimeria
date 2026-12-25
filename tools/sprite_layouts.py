@@ -351,3 +351,33 @@ PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'for
 # so that one drawing takes the value of the height it lies at; its pixels stay crisp, nothing is blurred).
 PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'shared-moon': (256, 128), 'forest-cave': (256, 784), 'forest-cave-hive': (256, 832), 'forest-cave-burrow': (256, 800), 'forest-cave-combs': (256, 800), 'forest-cave-copse': (256, 848), 'forest-cave-fork': (256, 800), 'forest-cave-logs': (256, 800), 'forest-cave-noose': (256, 864), 'forest-cave-pale': (256, 800), 'forest-cave-roots': (256, 800), 'forest-cave-ruts': (256, 816), 'forest-cave-scar': (256, 864), 'forest-cave-thicket': (256, 880), 'forest-cave-tree': (256, 864), 'forest-cave-tumble': (256, 800), 'forest-cave-verge': (256, 800), 'forest-cave-weir': (256, 896), 'forest-den': (256, 320), 'forest-den-midges': (256, 512), 'forest-den-teeth': (256, 368)}
 PARALLAX_MAX_SIDE = 2048  # a texture the web build can hold
+
+# The map of Kimeria in the book (D318), exported by tools/world_map.py. The spread is the painting multiplied over the book's two
+# leaves at twice their size (opaque true colour: washes this wide band in 256 colours); the marks and the figure are soft-alpha
+# cut-outs at three times the size they are drawn at. Sizes in screen px of the 640x360 picture unless a scale is named.
+MAP_SPREAD_AT = (30, 20)
+MAP_SPREAD_SCALE = 2
+MAP_SPREAD_IMAGE_SIZE = (580 * MAP_SPREAD_SCALE, 298 * MAP_SPREAD_SCALE)
+MAP_MARK_SCALE = 3
+# name -> drawn size, in the order of marks-master.png: two rows of three.
+MAP_MARK_CELLS = (('stone', (17, 11)), ('stone-glow', (17, 11)), ('cross', (17, 13)), ('dot-red', (5, 4)), ('dot-ink', (5, 4)),
+                  ('arms', (24, 36)), ('ribbon', (165, 50)))  # the title's ribbon comes from a master of its own
+# Where the clear middle of the ribbon lies in its cell, and how far under the top of its capitals the middle of the title lies, px
+# (the dot of an i rises 2 px over the capitals, a descender goes 2 px under them).
+MAP_RIBBON_CLEAR_CENTRE = (82, 23)
+MAP_TITLE_MIDDLE = 10
+MAP_MARK_GAP = 2  # image px of clear ground between two cells, so that Linear filtering takes nothing from a neighbour
+MAP_MARKS_IMAGE_SIZE = (sum(w for _, (w, _h) in MAP_MARK_CELLS) * MAP_MARK_SCALE + MAP_MARK_GAP * (len(MAP_MARK_CELLS) - 1),
+                        max(h for _, (_w, h) in MAP_MARK_CELLS) * MAP_MARK_SCALE)
+MAP_EDGARD_SIZE = (24, 36)
+MAP_EDGARD_IMAGE_SIZE = (MAP_EDGARD_SIZE[0] * MAP_MARK_SCALE, MAP_EDGARD_SIZE[1] * MAP_MARK_SCALE)
+MAP_IMAGE_DIR = 'assets/images/ui/map'
+MAP_DOT_STEP = 9  # px between two dots of the road
+MAP_DOT_CLEAR = 10  # px of road left without dots round each stop, where its stone lies
+# The paper cut-outs of the book (D318): the healer's ingredients and elixir in a row, and his fairy, each centred in a square cell.
+# The cell is twice the 48 px the items and the fairy are drawn at.
+BOOK_CUTOUT_ITEMS = ('bat', 'mushroom', 'coin', 'elixir')  # in the order of the sheet's cells
+BOOK_CUTOUT_CELL, BOOK_CUTOUT_GAP = 96, 2
+BOOK_CUTOUT_ITEMS_IMAGE_SIZE = (len(BOOK_CUTOUT_ITEMS) * BOOK_CUTOUT_CELL + (len(BOOK_CUTOUT_ITEMS) - 1) * BOOK_CUTOUT_GAP, BOOK_CUTOUT_CELL)
+BOOK_CUTOUT_FAIRY_IMAGE_SIZE = (BOOK_CUTOUT_CELL, BOOK_CUTOUT_CELL)
+BOOK_CUTOUT_IMAGE_DIR = 'assets/images/ui/cutouts'

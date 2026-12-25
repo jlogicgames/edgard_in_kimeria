@@ -3,8 +3,9 @@ package com.jlogicsoftware.kimeria;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 
 /**
- * The level seams with no healer scene, each with one spread of the book (#776, D192, D293), in the order of the story: the level whose
- * exit opens it, its entry in {@link TaleSpreads} and the key of its "told" flag ({@link SavedProgress#chapterTold}).
+ * The chapters of the book (#776, D192, D293), one spread each, in the order of the story: the level whose room tells it (the room
+ * with {@code tale=chapter} on its marker, D318), its entry in {@link TaleSpreads} and the key of its "told" flag
+ * ({@link SavedProgress#chapterTold}).
  */
 public enum ChapterSeam {
     FOREST("forest-1", TaleSpreads.FOREST_CHAPTER, Settings.KEY_FOREST_CHAPTER_TOLD),
@@ -22,5 +23,11 @@ public enum ChapterSeam {
         this.level = level;
         this.entry = entry;
         this.key = key;
+    }
+
+    /** The chapter told in {@code level}, or null. */
+    public static ChapterSeam of(String level) {
+        for (ChapterSeam seam : ALL) if (seam.level.equals(level)) return seam;
+        return null;
     }
 }
