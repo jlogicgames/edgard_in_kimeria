@@ -79,6 +79,49 @@ class SpriteArtGuardTest(unittest.TestCase):
                                             (128, 128), 256, 'soft'))
         self.assertTrue(guard.png_contract('torch.png', metadata((8, 16), mode=6), (8, 16), 16, 'binary'))
 
+    def test_the_map_spread_is_true_colour_without_alpha(self):
+        def header(size, depth, mode):
+            # Metadata-only fixture, not an artwork generator.
+            ihdr = struct.pack('>IIBBBBB', *size, depth, mode, 0, 0, 0)
+            return b'\x89PNG\r\n\x1a\n' + struct.pack('>I', len(ihdr)) + b'IHDR' + ihdr + b'\x00' * 4
+        size = guard.MAP_SPREAD_IMAGE_SIZE
+        self.assertEqual([], guard.rgb_contract('map.png', header(size, 8, 2), size))
+        for data, words in ((header(size, 8, 6), 'RGB'), (header(size, 8, 3), 'RGB'), (header(size, 16, 2), 'RGB'),
+                            (header((16, 16), 8, 2), 'expected native'), (b'not a picture', 'not a PNG')):
+            self.assertTrue(any(words in issue for issue in guard.rgb_contract('map.png', data, size)), words)
+
+    def test_the_map_pictures_are_registered_and_keep_their_category(self):
+        def header(size, depth, mode):
+            # Metadata-only fixture, not an artwork generator.
+            ihdr = struct.pack('>IIBBBBB', *size, depth, mode, 0, 0, 0)
+            return b'\x89PNG\r\n\x1a\n' + struct.pack('>I', len(ihdr)) + b'IHDR' + ihdr + b'\x00' * 4
+        self.assertEqual([], guard.map_contracts(guard.ROOT))
+        shipped = Path(guard.ROOT) / guard.MAP_IMAGE_DIR
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / guard.MAP_IMAGE_DIR
+            target.mkdir(parents=True)
+            for path in shipped.glob('*.png'):
+                (target / path.name).write_bytes(path.read_bytes())
+            self.assertEqual([], guard.map_contracts(root))
+            (target / 'map-spread.png').write_bytes(header(guard.MAP_SPREAD_IMAGE_SIZE, 8, 6))   # alpha on the painting
+            (target / 'map-marks.png').write_bytes(header(guard.MAP_MARKS_IMAGE_SIZE, 8, 3))     # marks without soft alpha
+            (target / 'map-edgard.png').unlink()
+            (target / 'map-new.png').write_bytes(header((16, 16), 8, 6))
+            issues = guard.map_contracts(root)
+            for name, words in (('map-spread', 'RGB'), ('map-marks', 'RGBA'), ('map-edgard', 'missing'), ('map-new', 'unregistered')):
+                self.assertTrue(any(f'{name}.png' in issue and words in issue for issue in issues), (name, issues))
+
+    def test_the_book_cut_outs_are_registered(self):
+        self.assertEqual([], guard.cutout_contracts(guard.ROOT))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / guard.BOOK_CUTOUT_IMAGE_DIR).mkdir(parents=True)
+            (root / guard.BOOK_CUTOUT_IMAGE_DIR / 'new.png').write_bytes(b'x')
+            issues = guard.cutout_contracts(root)
+            for name, words in (('items', 'missing'), ('fairy', 'missing'), ('new', 'unregistered')):
+                self.assertTrue(any(f'{name}.png' in issue and words in issue for issue in issues), (name, issues))
+
     def test_parallax_sheets_are_registered_and_keep_their_category(self):
         def header(size, depth, mode):
             # Metadata-only fixture, not an artwork generator.
@@ -129,7 +172,7 @@ class SpriteArtGuardTest(unittest.TestCase):
         self.assertFalse(guard.violations('entity/items/Torch.java', code))
 
     def test_sprite_guard_cannot_be_evaded_by_new_helper_names_or_shapes(self):
-        for primitive in ['SoftDot.glowRegion()', 'new Pixmap(8, 8, format)', 'new ShapeRenderer()', 'renderer.triangle(0,0,1,1,2,2)']:
+        for primitive in ['SoftDot.glowRegion()', 'SoftDot.discRegion()', 'new Pixmap(8, 8, format)', 'new ShapeRenderer()', 'renderer.triangle(0,0,1,1,2,2)']:
             self.assertTrue(guard.violations('entity/NewItem.java', f'private void helper() {{ {primitive}; }}'))
 
     def test_legitimate_gpu_storage_and_selection_ui_are_distinct(self):

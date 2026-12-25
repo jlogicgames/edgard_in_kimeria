@@ -1,0 +1,44 @@
+# The road over the painted map (art/ui/map/map-master.png), typed by hand and fitted to the painting by eye.
+# Units: screen px of the 640x360 picture, Y DOWN. tools/world_map.py turns this into assets/images/ui/map/map-road.txt.
+# stop <name> x y          17 stops in play order; the figure's feet stand on the point
+# leg <from> <to>: x,y ... the points the road goes through between two stops
+# name <catalog key> cx top   |   title cx top (the ribbon under it follows)   |   arms left top
+stop camp 108 87
+stop forest-1 178 82
+stop forest-2 258 95
+stop forest-3 237 139
+stop forest-4 105 163
+stop swamp-1 86 205
+stop swamp-2 143 259
+stop swamp-3 204 229
+stop swamp-4 279 260
+stop steppe-1 368 273
+stop steppe-2 424 224
+stop steppe-3 494 270
+stop steppe-4 580 225
+stop fortress-1 538 189
+stop fortress-2 448 184
+stop fortress-3 368 164
+stop fortress-4 494 136
+leg camp forest-1: 130,83 154,79
+leg forest-1 forest-2: 202,88 232,91
+leg forest-2 forest-3: 275,108 274,126 258,135
+leg forest-3 forest-4: 212,140 188,144 160,148 132,155
+leg forest-4 swamp-1: 75,170 59,181 58,193 69,201
+leg swamp-1 swamp-2: 106,212 122,223 135,236 144,248
+leg swamp-2 swamp-3: 165,263 182,262 193,253 197,241
+leg swamp-3 swamp-4: 228,226 244,236 252,249 264,257
+leg swamp-4 steppe-1: 302,267 322,270 345,274
+leg steppe-1 steppe-2: 392,262 406,246 414,232
+leg steppe-2 steppe-3: 444,224 456,238 466,254 478,265
+leg steppe-3 steppe-4: 526,271 550,260 568,243
+leg steppe-4 fortress-1: 590,207 586,195 564,190
+leg fortress-1 fortress-2: 510,185 480,183
+leg fortress-2 fortress-3: 420,187 392,184 372,176
+leg fortress-3 fortress-4: 364,152 384,145 420,142 462,143
+name MAP_FOREST 76 27
+name MAP_SWAMP 92 297
+name MAP_STEPPE 432 294
+name MAP_FORTRESS 390 82
+title 447 38
+arms 338 29

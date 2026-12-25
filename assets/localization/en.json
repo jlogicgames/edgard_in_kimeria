@@ -30,9 +30,9 @@
   "INTRO_LEAF_4": "On the road he met me, an old healer. All this was only the saying: the tale begins here.",
   "CHAPTER_FOREST_LEAF_1": "Deeper in, the wood grew old, and the night grew thick. There a guardian kept the road.",
   "CHAPTER_FOREST_LEAF_2": "Edgard walked on, and the old wood held its breath.",
-  "CHAPTER_WOLVES_LEAF_1": "The wood drew close about him. Grey wolves ran among the trunks, and the magpie cried his coming from the boughs.",
+  "CHAPTER_WOLVES_LEAF_1": "Ahead the wood drew close. Grey wolves ran among the trunks, and the magpie kept watch from the boughs.",
   "CHAPTER_WOLVES_LEAF_2": "Yet Edgard did not turn back, for a kingdom waited in the dark.",
-  "CHAPTER_OWLS_LEAF_1": "Then Edgard came where the owls kept watch. Their eyes opened in the dark, and closed, and opened again.",
+  "CHAPTER_OWLS_LEAF_1": "Beyond the wolves the owls kept watch. Their eyes opened in the dark, and closed, and opened again.",
   "CHAPTER_OWLS_LEAF_2": "The guardian was near. Edgard drew breath and went to meet him.",
   "LORE_PAGE_1": "Beyond the dark woods lay Kimeria, and Rufardus the Wise kept it well. No one wanted for a fire or a roof.",
   "LORE_PAGE_2": "A neighbouring land had cast out the witch L'Kardina, and she came wandering to Kimeria's border.",
@@ -170,5 +170,10 @@
   "TEXT_FILTER_FULL": "Full",
   "AUDIO": "Audio",
   "FIFTH_DEATH": "No! Not like that!",
-  "LIBRARY_CARD": "LIBRARY OF KIMERIA"
+  "LIBRARY_CARD": "LIBRARY OF KIMERIA",
+  "MAP_TITLE": "Kimeria",
+  "MAP_FOREST": "Forest",
+  "MAP_SWAMP": "Swamp",
+  "MAP_STEPPE": "Steppe",
+  "MAP_FORTRESS": "Fortress"
 }

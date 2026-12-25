@@ -6,8 +6,8 @@ import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 
 /**
- * A sprite that flies from A to B in screen space (logical 640x360, Y down), the one mechanism behind a pickup flying to its
- * HUD slot (#557), the checklist items flying to the healer and the elixir to Edgard (#541), D132.
+ * A sprite that flies from A to B in screen space (logical 640x360, Y down), the mechanism behind a pickup flying to its
+ * HUD slot (#557), D132. The healer scene's hand-over is moved as paper instead ({@code ui.PaperMoves}, D318).
  * Cosmetic: it reads no game state, takes no input and has no collision; nothing waits for it. Fixed storage, no allocation after
  * the constructor: a flight is one row of float arrays plus a cached {@link TextureRegion}; its warm trail and landing twinkle are
  * {@link KimeriaParticleSystem#KIND_FLAME} sparks in one shared pool, drawn with {@link Shaders#whiteQuad()}.

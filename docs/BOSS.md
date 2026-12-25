@@ -8,8 +8,8 @@ until the planned gameplay mechanics have been added and are tracked only in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md). Deferral does not mean those checks passed.
 
 Current MVP order: `forest-1` (twelve rooms, among them: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-4`
-(eighteen rooms, the boss's room after the healer, D262, #959) is the **last** level. After the boss's death, automatic exit and the healer guide dialogue, the
-ending returns to the menu and clears progress; the campaign no longer wraps. The intended
+(eighteen rooms, the boss's room after the healer, D262, #959) is the **last** level. After the boss's death, automatic exit and the healer guide dialogue, the map ([D318](DECISIONS.md#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)) and then the
+ending play, and the game returns to the menu and clears progress; the campaign no longer wraps. The intended
 order is `forest-0` → `forest-1` → `forest-2` → `forest-3` → `forest-4` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity)). See [MVP.md](MVP.md).
 Historical wrap references in the validation notes below describe earlier builds.
 

@@ -17,6 +17,8 @@ import com.jlogicsoftware.kimeria.localization.Language;
  * ({@link Overlay#turnPages}; no leaf flies with instant text). Only a lore page not read yet is new: its words fade in over
  * {@link IntroScreen#PAGE_TURN_SECONDS} once its spread lies open (the author, 2026-12-10, D217). Two small arrows under the book, the page-turn cue turned to point left and right, show where a spread is waiting. The
  * reader has no words of its own. Every text block is cut at open; a frame allocates nothing.
+ * <p>The spread before the first one is the map of Kimeria ({@link WorldMap}, D318), the book's front endpaper: held from the start,
+ * never torn, with no page number and no words to fade. It is no entry of {@link TaleSpreads}.
  * <p>Three lore pages and the Forest chapter's two leaves carry a red-pencil drawing once they are held ({@link ChildMarks}, the little reader, #904).
  * <p>It is a plain model plus a draw: input and leaving are the game's ({@code KimeriaGame.updateTale}).
  */
@@ -25,6 +27,8 @@ public final class TaleReader {
     public static final float ARROW_GAP = 28f, ARROW_TOP = IntroScreen.CUE_TOP;
     /** The cue sprite points down on the screen; turned this many degrees on the Y-down screen it points left and right. */
     public static final float TURN_LEFT_DEGREES = 90f, TURN_RIGHT_DEGREES = -90f;
+    /** {@link #spread} of the map, before the first spread of leaves. */
+    public static final int MAP_SPREAD = -1;
 
     private final int mask;
     /** Per leaf of the book: its layout (one page) and one cached block per paragraph; null for a torn leaf, and both null when nothing is drawn (tests). */
@@ -44,6 +48,9 @@ public final class TaleReader {
     /** The lore pages (bit {@code n - 1} is page {@code n}) held and not read yet: their words still fade in. */
     private int fresh;
     private float shownTime, cueTime;
+    /** The map of the spread before the first, and the stop of the level in play; null when nothing is drawn (tests). */
+    private WorldMap map;
+    private int mapStop;
 
     /**
      * For tests and headless flows: {@code mask} is what the run holds ({@link TaleSpreads}), {@code start} the spread shown first; {@code pages}
@@ -72,7 +79,8 @@ public final class TaleReader {
      * The reader for the leaves held in {@code mask}, laid out and cut in {@code language} (once, at open), on the spread {@link #startSpread}
      * names. A leaf that does not fit its page throws, as the opening's does.
      */
-    public static TaleReader open(int mask, int pagesRead, int lastSpread, Language language, Overlay overlay, Assets assets, boolean instant) {
+    public static TaleReader open(int mask, int pagesRead, int lastSpread, int mapStop, Language language, Overlay overlay, Assets assets,
+                                  boolean instant) {
         int leaves = TaleSpreads.bookLeafCount();
         IntroPages[] pages = new IntroPages[leaves];
         BitmapFontCache[][] blocks = new BitmapFontCache[leaves][];
@@ -89,6 +97,8 @@ public final class TaleReader {
         TaleReader reader = new TaleReader(mask, startSpread(mask, pagesRead, lastSpread), pages, blocks, instant, new IntroBook(assets),
             assets.region(IntroScreen.CUE_ART, 0, 0, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE), new ChildMarks(assets));
         reader.numbers = numbers;
+        reader.map = WorldMap.open(language, overlay, assets);
+        reader.mapStop = mapStop;
         reader.fresh(TaleSpreads.pagesOf(mask) & ~pagesRead);
         return reader;
     }
@@ -111,15 +121,15 @@ public final class TaleReader {
         return true;
     }
 
-    /** Turns back to the spread before; false (and nothing changes) at the first one. */
+    /** Turns back to the spread before, the map before the first; false (and nothing changes) on the map. */
     public boolean previous() {
-        if (position <= 0) return false;
+        if (position <= MAP_SPREAD) return false;
         appear(position - 1);
         return true;
     }
 
     private void appear(int to) {
-        fresh &= ~TaleSpreads.pagesOnSpread(mask, position); // seen: from now on it turns like any told page
+        fresh &= ~pagesShown(); // seen: from now on it turns like any told page
         turnedFrom = position;
         if (!instant) turn.start(to < position);
         position = to;
@@ -166,6 +176,12 @@ public final class TaleReader {
 
     /** Everything on {@code spread}: the torn leaves, the drawings, the words and both numbers; {@code shade} under 1 on the leaf in flight. */
     private void drawSpread(Batch batch, Overlay overlay, int spread, float shade) {
+        if (spread == MAP_SPREAD) {
+            if (map == null) return;
+            map.drawStill(batch, mapStop, shade);
+            map.queueNames(overlay);
+            return;
+        }
         for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++) {
             float alpha = textAlpha(spread, side);
             if (book != null && !leafHeld(spread, side)) {
@@ -182,9 +198,9 @@ public final class TaleReader {
         }
     }
 
-    public boolean hasPrevious() { return position > 0; }
+    public boolean hasPrevious() { return position > MAP_SPREAD; }
     public boolean hasNext() { return position < TaleSpreads.bookSpreads() - 1; }
-    /** The open spread (0 is the first of the book). */
+    /** The open spread (0 is the first of the book, {@link #MAP_SPREAD} the map). */
     public int spread() { return position; }
     public int spreadCount() { return TaleSpreads.bookSpreads(); }
     /** True when leaf {@code side} (0 left, 1 right) of {@code spread} carries its text; false when it is a torn-out leaf. */
@@ -199,5 +215,5 @@ public final class TaleReader {
     /** The page number block of leaf {@code side} of {@code spread}, held or torn; null when nothing is drawn. */
     BitmapFontCache pageNumber(int spread, int side) { return numbers == null ? null : numbers[TaleSpreads.leafOf(spread, side)]; }
     /** The lore pages (bit {@code n - 1} is page {@code n}) held on the open spread: the ones that have just been shown. */
-    public int pagesShown() { return TaleSpreads.pagesOnSpread(mask, position); }
+    public int pagesShown() { return position == MAP_SPREAD ? 0 : TaleSpreads.pagesOnSpread(mask, position); }
 }

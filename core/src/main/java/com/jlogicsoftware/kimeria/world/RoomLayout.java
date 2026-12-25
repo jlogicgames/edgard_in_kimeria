@@ -53,8 +53,11 @@ public final class RoomLayout {
     public static final String RETURN_AFTER_DEATHS = "returnAfterDeaths";
     /** The property of a {@code SideRoom} marker that makes it a cave (#873); the main route stays a forest, so no other marker takes it. */
     public static final String CAVE = "cave";
-    /** The healer's short tales a room may open on entering (#773): the value of its {@code tale} property. */
-    public static final String TALE_WITCH = "witch", TALE_FIRE = "fire", TALE_DEN = "den", TALE_TABLET = "tablet";
+    /**
+     * What a room may open on entering, the value of its {@code tale} property: the healer's short tales (#773) and the book's chapter
+     * of the level ({@link #TALE_CHAPTER}, D318; a level without one refuses it at load).
+     */
+    public static final String TALE_WITCH = "witch", TALE_FIRE = "fire", TALE_DEN = "den", TALE_TABLET = "tablet", TALE_CHAPTER = "chapter";
     static final String MARKERS = "Rooms", ROOM = "Room", ROOM_START = "RoomStart", ROOM_EXIT = "RoomExit";
     private static final Set<String> TYPES = Set.of(ROOM, ROOM_START, ROOM_EXIT, SIDE_ROOM, DECOY_PORTAL, DECOY_START, RETURN_PORTAL, DEN_PIT, DEN_RETURN);
     public final List<Room> rooms;
@@ -182,7 +185,7 @@ public final class RoomLayout {
 
     private static String tale(TiledObject marker) {
         String tale = marker.prop("tale", "");
-        if (!tale.isEmpty() && !TALE_WITCH.equals(tale) && !TALE_FIRE.equals(tale) && !TALE_DEN.equals(tale) && !TALE_TABLET.equals(tale))
+        if (!tale.isEmpty() && !TALE_WITCH.equals(tale) && !TALE_FIRE.equals(tale) && !TALE_DEN.equals(tale) && !TALE_TABLET.equals(tale) && !TALE_CHAPTER.equals(tale))
             throw new IllegalArgumentException("Unknown tale '" + tale + "' on room " + marker.name);
         return tale;
     }

@@ -13,7 +13,6 @@ from sprite_layouts import (BOSS_HUD_SHEETS, BOSS_HUD_SLOTS, BOSS_HUD_PITCH, BOS
                             BOSS_HUD_FILL_GAP_MIN, WORLD_PALETTE_SIZE, OPAQUE_ALPHA)
 
 HUD = art.ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/ui/BossHud.java'
-HEALER = art.ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/ui/HealerDialogueView.java'
 
 
 def constants():
@@ -67,12 +66,10 @@ class BossHudArtTest(unittest.TestCase):
                            'a lit gem against a dark socket, not only a hue (measured 0.216)')
         self.assertEqual(filled.getchannel('A').tobytes(), empty.getchannel('A').tobytes(), 'the same silhouette, so the fill hides the socket')
 
-    def test_the_elixir_is_the_16_px_icon_both_screens_draw(self):
-        # #847: BossHud (ELIXIR_SIZE) and the healer screen (ELIXIR_ART) both cut a 16 px square from this file, untinted
+    def test_the_elixir_is_the_16_px_icon_the_boss_bar_draws(self):
+        # #847: BossHud (ELIXIR_SIZE) cuts a 16 px square from this file, untinted; the healer's page shows a paper cut-out (D318)
         boss = int(re.search(r'\bELIXIR_SIZE\s*=\s*(\d+)', HUD.read_text(encoding='utf-8')).group(1))
-        healer = int(re.search(r'\bELIXIR_ART\s*=\s*(\d+)', HEALER.read_text(encoding='utf-8')).group(1))
         self.assertEqual((boss, boss), BOSS_HUD_SHEETS['elixir'])
-        self.assertEqual((healer, healer), BOSS_HUD_SHEETS['elixir'])
 
     def test_the_elixir_is_a_drawn_grid_with_one_palette_entry_per_colour(self):
         grid = art.GRID_DIR / 'elixir.grid'

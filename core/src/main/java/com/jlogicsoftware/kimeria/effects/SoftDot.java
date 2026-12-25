@@ -14,9 +14,12 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 public final class SoftDot {
     private static Texture texture;
     private static Texture glowTexture;
+    private static Texture discTexture;
     // One shared region per texture: callers only draw with it and never mutate it, and it must not be reallocated per frame.
     private static TextureRegion region;
     private static TextureRegion glowRegion;
+    private static TextureRegion discRegion;
+    private static final float DISC_BOOST = 8f;
 
     private SoftDot() {
     }
@@ -40,6 +43,17 @@ public final class SoftDot {
             glowRegion = new TextureRegion(glowTexture);
         }
         return glowRegion;
+    }
+
+    /** The dot as a near-solid disc with a soft edge (full alpha over two thirds of its radius), for marks read against pale paper. */
+    public static TextureRegion discRegion() {
+        if (discTexture == null) {
+            discTexture = build(DISC_BOOST);
+        }
+        if (discRegion == null) {
+            discRegion = new TextureRegion(discTexture);
+        }
+        return discRegion;
     }
 
     private static Texture build(float coreBoost) {
@@ -67,6 +81,8 @@ public final class SoftDot {
         glowRegion = null;
         texture = null;
         glowTexture = null;
+        discRegion = null;
+        discTexture = null;
     }
 
     public static void dispose() {
@@ -79,6 +95,11 @@ public final class SoftDot {
         if (glowTexture != null) {
             glowTexture.dispose();
             glowTexture = null;
+        }
+        discRegion = null;
+        if (discTexture != null) {
+            discTexture.dispose();
+            discTexture = null;
         }
     }
 }

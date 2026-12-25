@@ -78,6 +78,7 @@ class KimeriaGameBackTest {
         AFTER_BACK.put("HEALER", "PAUSED");
         AFTER_BACK.put("PAUSED", "PLAYING");
         AFTER_BACK.put("TALE", "PAUSED"); // leaves the reader; the pause menu stays
+        AFTER_BACK.put("MAP", "LOADING"); // any fresh press leaves the map (D318)
     }
 
     @TempDir Path directory;
@@ -166,6 +167,7 @@ class KimeriaGameBackTest {
         if (start.equals("INTRO") || start.equals("ENDING")) call("updateStory", new Class<?>[]{float.class}, STEP);
         if (start.equals("HEALER")) call("updateHealer", new Class<?>[]{float.class}, STEP);
         if (start.equals("TALE")) call("updateTale", new Class<?>[]{float.class}, STEP);
+        if (start.equals("MAP")) call("updateMap", new Class<?>[]{float.class}, STEP);
         call("updatePlay", new Class<?>[]{float.class, atStart.getClass(), boolean.class}, STEP, atStart,
             start.equals("PLAYING") || start.equals("PAUSED"));
         String now = state();
@@ -194,6 +196,7 @@ class KimeriaGameBackTest {
             case "ENDING" -> {
                 set("currentLevelIndex", KimeriaGame.levelNames().size() - 1);
                 game.loadNextLevel();
+                call("closeMap"); // the map comes first (D318)
                 settleStory();
             }
             case "LOADING" -> load(LEVEL, false);
@@ -201,6 +204,7 @@ class KimeriaGameBackTest {
             case "HEALER" -> { load(KimeriaGame.levelNames().indexOf("forest-0"), true); finishLoading(); frame(); }
             case "PAUSED" -> { reach("PLAYING"); game.togglePause(); frame(); }
             case "TALE" -> { reach("PAUSED"); harness.held.clear(); set("taleMask", TaleSpreads.ALL_MASK); call("openTale"); frame(); }
+            case "MAP" -> { load(LEVEL, false); finishLoading(); call("openMap", new Class<?>[]{int.class}, LEVEL); frames(SETTLE_FRAMES); }
             default -> { setState(screen); frame(); }
         }
         assertEquals(screen, state());

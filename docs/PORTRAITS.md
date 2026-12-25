@@ -68,6 +68,12 @@ Normal alpha blending preserves transparent contours. Views do not own/dispose t
 white left-aligned Edgard text, green right-aligned healer text, reveal timing and
 continuation prompts use the existing dialogue model; the layout is D78's.
 
+## Other painted pictures: the map and the paper cut-outs (D318)
+
+The map of Kimeria ([D318](DECISIONS.md#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)) is painted too, but is not a portrait and does not follow the portraits' export: its spread stays in true colour at 1160x596, without the 256-colour limit, and `tools/world_map.py` exports it. Card: [ART_DIRECTION.md](ART_DIRECTION.md#the-map-of-kimeria-d318).
+
+The map's title ribbon and figure and the healer scene's paper cut-outs (the ingredients, the coin, the elixir and the fairy) are painted as well, and are not portraits either. The cut-outs are exported by `tools/book_cutouts.py`; card: [ART_DIRECTION.md, "Dialogue screen"](ART_DIRECTION.md#dialogue-screen-d78-playtest-f3f10-337).
+
 ## Loading screen (#824, #921, D217)
 
 The web loading screen (`KimeriaPreloader`) does not use a portrait-style illustration: it shows the closed book, whose cover carries

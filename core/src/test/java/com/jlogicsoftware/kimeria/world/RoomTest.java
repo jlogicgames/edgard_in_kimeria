@@ -237,7 +237,7 @@ class RoomTest {
     @Test void onlyTheFirstDenRoomOfForestThreeNamesTheDenTale() {
         RoomLayout layout = plan("forest-3").layout;
         for (RoomLayout.Room room : layout.rooms)
-            assertEquals(room.id().equals("forest-teeth") ? RoomLayout.TALE_DEN : "", room.tale(), room.id());
+            assertEquals(room.id().equals("forest-teeth") ? RoomLayout.TALE_DEN : room.id().equals("forest-wolfrun") ? RoomLayout.TALE_CHAPTER : "", room.tale(), room.id());
         assertTrue(layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-teeth") > 0, "never the first room of a level");
     }
 
@@ -253,18 +253,26 @@ class RoomTest {
     @Test void onlyTheTrapCourseAndTheRouteRoomOfForestOneNameATale() {
         RoomLayout layout = plan("forest-1").layout;
         for (RoomLayout.Room room : layout.rooms) {
-            String expected = room.id().equals("forest-1-traps") ? RoomLayout.TALE_WITCH : room.id().equals("forest-1-route") ? RoomLayout.TALE_FIRE : "";
+            String expected = room.id().equals("forest-1-tree") ? RoomLayout.TALE_CHAPTER : room.id().equals("forest-1-traps") ? RoomLayout.TALE_WITCH : room.id().equals("forest-1-route") ? RoomLayout.TALE_FIRE : "";
             assertEquals(expected, room.tale(), room.id());
         }
         assertEquals(3, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-traps"), "room 4 of 12 (0-based 3)");
         assertEquals(8, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-route"), "room 9 of 12 (0-based 8)");
         for (String level : List.of("forest-0", "forest-2", "forest-3", "forest-4")) for (RoomLayout.Room room : plan(level).layout.rooms)
-            assertEquals(level.equals("forest-3") && room.id().equals("forest-teeth") ? RoomLayout.TALE_DEN : level.equals("forest-4") && room.id().equals("forest-flight") ? RoomLayout.TALE_TABLET : "", room.tale(), level + " " + room.id() + ": only forest-1 tells in rooms, but the healer's word of the dens (#995) in forest-teeth and of the tablet (#994) in forest-flight");
+            assertEquals(level.equals("forest-2") && room.id().equals("forest-swing") || level.equals("forest-3") && room.id().equals("forest-wolfrun") ? RoomLayout.TALE_CHAPTER
+                : level.equals("forest-3") && room.id().equals("forest-teeth") ? RoomLayout.TALE_DEN : level.equals("forest-4") && room.id().equals("forest-flight") ? RoomLayout.TALE_TABLET : "", room.tale(),
+                level + " " + room.id() + ": only forest-1 tells in rooms, but the chapter of each level (D318), the healer's word of the dens (#995) in forest-teeth and of the tablet (#994) in forest-flight");
     }
     @Test void anUnknownTaleNameFailsAtLoad() {
         List<TiledMapData> maps = bombMaps();
         marker(maps.get(1), "Room").properties.put("tale", "dragon");
         assertTrue(refusal(maps).contains("Unknown tale 'dragon'"));
+    }
+    /** D318: only a level with a chapter may have a room that tells one; forest-9 is no such level. */
+    @Test void aChapterRoomInALevelWithoutAChapterFailsAtLoad() {
+        Gdx.files = new FixtureFiles(new HeadlessFiles());
+        String message = assertThrows(IllegalArgumentException.class, () -> LevelPlan.load(assets, "forest-9")).getMessage();
+        assertTrue(message.contains("tells a chapter"), message);
     }
     @Test void aTaleOnTheFirstRoomOrOnTwoRoomsFailsAtLoad() {
         List<TiledMapData> first = bombMaps();

@@ -257,7 +257,8 @@ next experiment. Four stage names/icons alone do not complete the mechanics MVP.
 - [ ] [#125](https://github.com/jlogicgames/edgard_in_kimeria/issues/125) Reconcile its details with current design: the two existing forest levels
   form Forest's starting base; the levels of the later stages (D219) remain an expansion hypothesis.
 - [ ] [#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126) Integrate transitions within/between stages, the world-map presentation
-  from #94 and an ending only after the full campaign. Final map art can follow later.
+  from #94 and an ending only after the full campaign. Final map art can follow later. The demo has the painted map after every
+  Forest level and the ending after the Forest ([D318](DECISIONS.md#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)).
 - [ ] [#127](https://github.com/jlogicgames/edgard_in_kimeria/issues/127) Implement phase 1's persistence decisions: Continue at level entry,
   required tablet fragments, Steppe skill and stage resource budget. Check quitting
   during transitions and prevent level skipping.

@@ -12,6 +12,8 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
@@ -269,7 +271,11 @@ class KimeriaGameTaleTest {
         for (int spread = 0; spread < 9; spread++) for (int side = 0; side < 2; side++) assertFalse(tale().leafHeld(spread, side), "nothing told, nothing held");
         assertEquals(0, tale().spread());
         tap(Input.Keys.LEFT);
-        assertEquals("TALE", state(), "back at the first spread turns nothing and never leaves");
+        assertEquals(TaleReader.MAP_SPREAD, tale().spread(), "back from the first spread is the map (D318)");
+        tap(Input.Keys.LEFT);
+        assertEquals("TALE", state(), "back at the map turns nothing and never leaves");
+        assertEquals(TaleReader.MAP_SPREAD, tale().spread());
+        tap(Input.Keys.RIGHT);
         assertEquals(0, tale().spread());
         harness.held.clear();
         for (int turn = 1; turn <= 8; turn++) { tap(Input.Keys.RIGHT); assertEquals(turn, tale().spread()); }
@@ -367,6 +373,7 @@ class KimeriaGameTaleTest {
         set("taleMask", TaleSpreads.ALL_MASK);
         set("currentLevelIndex", KimeriaGame.levelNames().size() - 1);
         game.loadNextLevel();
+        call("closeMap");
         assertEquals("ENDING", state());
         Method story = KimeriaGame.class.getDeclaredMethod("updateStory", float.class); story.setAccessible(true);
         story.invoke(game, LONG_ENOUGH);
@@ -407,6 +414,8 @@ class KimeriaGameTaleTest {
         tap(Input.Keys.LEFT);
         assertEquals(7, tale().spread());
         for (int i = 0; i < 8; i++) tap(Input.Keys.LEFT);
+        assertEquals(TaleReader.MAP_SPREAD, tale().spread());
+        tap(Input.Keys.SPACE);
         assertEquals(0, tale().spread());
         tap(Input.Keys.SPACE);
         assertEquals(1, tale().spread(), "Space and Enter go forward too");
@@ -418,6 +427,15 @@ class KimeriaGameTaleTest {
         padConfirm = true; frame();
         assertEquals(1, tale().spread(), "the pad's confirm");
         assertEquals("TALE", state());
+    }
+
+    @Test void theReadersMapStandsHimOnTheStopOfTheLevelInPlay() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        openFromMenu();
+        Field stop = TaleReader.class.getDeclaredField("mapStop");
+        stop.setAccessible(true);
+        assertTrue(LEVEL > 0);
+        assertEquals(LEVEL, stop.get(tale()));
     }
 
     @Test void theHalvesOfThePictureTurnTheSpread() throws Exception {
@@ -434,7 +452,9 @@ class KimeriaGameTaleTest {
         touchAt(LEFT_HALF_X, MIDDLE_Y);
         assertEquals(0, tale().spread(), "a tap on the left half goes back");
         touchAt(LEFT_HALF_X, MIDDLE_Y);
-        assertEquals(0, tale().spread());
+        assertEquals(TaleReader.MAP_SPREAD, tale().spread());
+        touchAt(LEFT_HALF_X, MIDDLE_Y);
+        assertEquals(TaleReader.MAP_SPREAD, tale().spread());
         assertEquals("TALE", state());
     }
 
@@ -762,8 +782,18 @@ class KimeriaGameTaleTest {
         frames(SETTLE_FRAMES);
         assertFalse(progress.chapterTold(ChapterSeam.FOREST), "a New Game run has not told it");
         assertEquals(0, mask());
-        game.loadNextLevel();
+        while (!"forest-1-tree".equals(((Level) get("level")).currentRoomName())) {
+            call("enterNextRoom");
+            if (get("healer") instanceof HealerDialogue) chooseContinue();
+        }
         assertEquals("INTRO", state());
+    }
+
+    /** Hears out a short tale of the healer's on the way to the chapter's room. */
+    private void chooseContinue() throws Exception {
+        Method choose = KimeriaGame.class.getDeclaredMethod("chooseHealer", HealerDialogue.Choice.class);
+        choose.setAccessible(true);
+        choose.invoke(game, HealerDialogue.Choice.CONTINUE);
     }
 
     @Test void theChapterIsTornOutOfTheBookUntilTheRunHasToldIt() throws Exception {
@@ -807,10 +837,9 @@ class KimeriaGameTaleTest {
         assertEquals(CHAPTER_BIT, mask(), "the chapter's bit, and only it: the book at a seam is not the opening, whatever its page count (D200)");
         assertTrue(progress.chapterTold(ChapterSeam.FOREST));
         leaveStory(); // skipped at once: told the moment it opens
-        assertEquals("LOADING", state());
+        assertEquals("PLAYING", state());
         assertEquals(CHAPTER_BIT, mask(), "reading or skipping the spread leaves the book as it is");
         assertEquals(0, TaleSpreads.pagesOf(mask()));
-        finishLoading();
         frames(SETTLE_FRAMES);
         pause();
         assertFalse(taleItem().mark.getAsBoolean(), "the chapter is never an unread item");
@@ -867,9 +896,10 @@ class KimeriaGameTaleTest {
         assertEquals(0, mask(), "New Game clears it");
         assertFalse(prefs.contains(Settings.KEY_TALE_UNLOCKED));
         reachTheForestSeam();
+        leaveStory();
+        game.loadNextLevel();
         assertEquals(CHAPTER_BIT, progress.taleMask() & CHAPTER_BIT, "the level save written at the exit carries the chapter's bit");
         assertEquals(2, progress.nextLevelIndex());
-        leaveStory();
         call("exitToMainMenu");
         set("taleMask", 0);
         call("continueGame");

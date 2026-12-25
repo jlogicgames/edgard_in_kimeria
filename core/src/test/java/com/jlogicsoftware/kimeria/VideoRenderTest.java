@@ -16,7 +16,11 @@ import com.jlogicsoftware.kimeria.effects.VideoPalette;
 import com.jlogicsoftware.kimeria.effects.VideoText;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.StubGL20;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
+import com.jlogicsoftware.kimeria.ui.KimeriaArms;
+import com.jlogicsoftware.kimeria.ui.Overlay;
+import com.jlogicsoftware.kimeria.ui.WorldMapWalk;
 import com.jlogicsoftware.kimeria.world.Level;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -157,6 +161,46 @@ class VideoRenderTest {
         assertPasses("menu");
         play();
         assertPasses("level");
+    }
+
+    /** The map between two levels is part of the book's picture, its names text (D318). */
+    @Test void theModesReachTheMap() throws Exception {
+        play();
+        Method open = KimeriaGame.class.getDeclaredMethod("openMap", int.class);
+        open.setAccessible(true);
+        open.invoke(game, LEVEL);
+        assertEquals("MAP", get("uiState").toString());
+        assertPasses("map");
+        assertEquals("MAP", get("uiState").toString(), "still open for all the frames above");
+    }
+
+    /** How many full-screen and partial black panels each frame of the map lays over the picture. */
+    @Test void theMapComesUpFromBlackAndClosesOnTheStop() throws Exception {
+        play();
+        set("levelLoadDelay", -1f); // play() loaded the level by hand: the frames below must not load it again over the map
+        int[] whole = new int[1], part = new int[1];
+        Assets assets = (Assets) get("assets");
+        set("overlay", new Overlay(assets, 640, 360, new KimeriaArms(assets)) {
+            @Override public void panel(Batch batch, float x, float y, float w, float h, float alpha) {
+                if (w == 640 && h == 360) whole[0]++; else part[0]++;
+                super.panel(batch, x, y, w, h, alpha);
+            }
+        });
+        Method open = KimeriaGame.class.getDeclaredMethod("openMap", int.class);
+        open.setAccessible(true);
+        open.invoke(game, LEVEL);
+        game.render();
+        assertEquals(1, whole[0], "it comes up from black");
+        for (int i = 0; i < 60; i++) game.render();
+        whole[0] = part[0] = 0;
+        game.render();
+        assertEquals(0, whole[0] + part[0], "the open map has nothing over it");
+        WorldMapWalk walk = (WorldMapWalk) get("mapWalk");
+        for (int i = 0; i < 600 && walk.close() == 0f; i++) game.render();
+        assertEquals("MAP", get("uiState").toString(), "still open");
+        whole[0] = part[0] = 0;
+        game.render();
+        assertEquals(4, part[0], "four sides of the square that closes on the stop");
     }
 
     /** Sprites one frame puts into the scene buffer. */

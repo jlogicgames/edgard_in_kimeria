@@ -2,6 +2,9 @@ package com.jlogicsoftware.kimeria;
 
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.files.FileHandle;
+import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.ui.FontSizes;
+import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
@@ -67,17 +70,25 @@ class KimeriaGameRoomSaveTest {
         set("assets", harness.assets());
         set("playSounds", false);
         set("savedProgress", progress);
+        set("overlay", new Overlay(harness.assets(), 640, 360, null)); // the map after an exit cuts its names with it
         call("buildMenus");
     }
 
     @BeforeEach void setUp() throws Exception {
         harness.setUp();
+        harness.font = new MetricsFont(FontSizes.BUTTON);
         boot();
         // The later seams' spreads are read already (D293): these tests walk the exits to check room saves, not the story (CampaignFlowTest).
         progress.setChapterTold(ChapterSeam.WOLVES, true);
         progress.setChapterTold(ChapterSeam.OWLS, true);
     }
     @AfterEach void restore() { harness.restoreGlobals(); }
+
+    /** The exit of the level: the map that follows (D318) is left at once, as a press leaves it. */
+    private void finishLevel() throws Exception {
+        game.loadNextLevel();
+        if ("MAP".equals(String.valueOf(get("uiState")))) call("closeMap");
+    }
 
     private void play() throws Exception { call("loadLevel"); call("beginLevelPlay"); }
 
@@ -354,11 +365,11 @@ class KimeriaGameRoomSaveTest {
         startAt(FOREST_1);
         walkTo("forest-1-tree");
         assertEquals(1, take(ItemType.COIN));
-        game.loadNextLevel(); // forest-2's start
+        finishLevel(); // forest-2's start
         quitAndContinue();
         assertEquals("forest-entry", room());
         assertEquals(1, game.coinsCollected());
-        game.loadNextLevel(); // forest-3's start
+        finishLevel(); // forest-3's start
         assertEquals(1, progress.room().coins(), "the next level's start is saved at once, with the coin");
         quitAndContinue();
         assertEquals("forest-nest", room());
@@ -588,7 +599,7 @@ class KimeriaGameRoomSaveTest {
     @Test void theFourthFireballSurvivesWalkingOnToTheNextLevelAndAQuit() throws Exception {
         boughtThenBackToAnEarlierLevel();
         while (level().hasNextRoom()) call("enterNextRoom");
-        game.loadNextLevel();
+        finishLevel();
         call("loadLevel");
         assertEquals("forest-4", level().name);
         RoomSave saved = progress.room();
@@ -750,7 +761,7 @@ class KimeriaGameRoomSaveTest {
         forkTrip();
         assertEquals(1 + FORK_DEN_COINS, game.coinsCollected());
         while (level().hasNextRoom()) call("enterNextRoom");
-        game.loadNextLevel();
+        finishLevel();
         call("loadLevel");
         assertEquals("forest-4", level().name);
         gatherForestFour(caves);
@@ -786,13 +797,13 @@ class KimeriaGameRoomSaveTest {
         startAt(FOREST_2);
         set("gameStarted", true);
         while (level().hasNextRoom()) call("enterNextRoom"); // nothing taken in forest-2
-        game.loadNextLevel();
+        finishLevel();
         call("loadLevel");
         assertEquals("forest-3", level().name);
         walkTo("forest-fork");
         forkTrip();
         while (level().hasNextRoom()) call("enterNextRoom");
-        game.loadNextLevel();
+        finishLevel();
         call("loadLevel");
         assertEquals("forest-4", level().name);
         gatherForestFour(1);
@@ -1016,20 +1027,20 @@ class KimeriaGameRoomSaveTest {
         while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
         takeEverythingHere();
         assertEquals(3, game.coinsCollected(), "forest-1's tree room, its hive cave and its tree cave");
-        game.loadNextLevel();
+        finishLevel();
         call("loadLevel");
         assertEquals("forest-2", level().name);
         while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
         takeEverythingHere();
         assertEquals(3 + 3, game.coinsCollected(), "forest-2's canopy, its verge den and its weir den");
-        game.loadNextLevel();
+        finishLevel();
         call("loadLevel");
         assertEquals("forest-3", level().name);
         gatherToTheFork();
         forkTrip();
         assertEquals(6 + LEVEL_COINS, game.coinsCollected());
         walkTo("forest-brow");
-        game.loadNextLevel(); // forest-3's exit, then forest-4
+        finishLevel(); // forest-3's exit, then forest-4
         call("loadLevel");
         assertEquals("forest-4", level().name);
         assertEquals(6 + LEVEL_COINS, game.coinsCollected(), "the coins of the whole Forest go with him");
@@ -1063,7 +1074,7 @@ class KimeriaGameRoomSaveTest {
         startAt(FOREST_1);
         game.artifacts().collect("forest-1", new RoomObject("forest-1-mob", 1), ItemType.MUSHROOM);
         level().keepPickups();
-        game.loadNextLevel();
+        finishLevel();
         quitAndContinue();
         assertTrue(game.artifacts().hasIngredient(ItemType.MUSHROOM));
         call("restartLevel");
@@ -1075,11 +1086,11 @@ class KimeriaGameRoomSaveTest {
         startAt(FOREST_1);
         game.artifacts().collect("forest-1", new RoomObject("forest-1-mob", 1), ItemType.MUSHROOM);
         level().keepPickups();
-        game.loadNextLevel();
+        finishLevel();
         call("loadLevel");
-        game.loadNextLevel();
+        finishLevel();
         call("loadLevel");
-        game.loadNextLevel(); // forest-3's exit, then forest-4
+        finishLevel(); // forest-3's exit, then forest-4
         set("coinsCollected", PRICE);
         call("loadLevel");
         assertEquals("forest-4", level().name);
@@ -1184,7 +1195,7 @@ class KimeriaGameRoomSaveTest {
         startAt(FOREST_2);
         walkTo("forest-verge");
         assertFalse(level().hasNextRoom());
-        game.loadNextLevel();
+        finishLevel();
         assertEquals(FOREST_3, progress.nextLevelIndex());
         quitAndContinue();
         assertEquals("forest-nest", room());
@@ -1253,7 +1264,7 @@ class KimeriaGameRoomSaveTest {
         walkTo("forest-brow");
         assertEquals(PRICE, game.coinsCollected(), "the four coins brought in and the two of forest-3");
         assertEquals(LEVEL_COINS, level().finds().coinsFound());
-        game.loadNextLevel();
+        finishLevel();
         call("loadLevel");
         assertEquals("forest-4", level().name);
         gatherToTheHealer();

@@ -62,7 +62,12 @@ public final class IntroBook {
      */
     public void drawTorn(Batch batch, boolean right) {
         drawTornBoard(batch, right);
-        if (!right) batch.draw(bookmark, BOOKMARK_X, BOOKMARK_Y, BOOKMARK_WIDTH, BOOKMARK_HEIGHT);
+        if (!right) drawBookmark(batch);
+    }
+
+    /** The bookmark's cord over the foot of the left leaf, put back on top of whatever covered it (a torn leaf, the map). */
+    void drawBookmark(Batch batch) {
+        batch.draw(bookmark, BOOKMARK_X, BOOKMARK_Y, BOOKMARK_WIDTH, BOOKMARK_HEIGHT);
     }
 
     /** A torn-out leaf in flight, in the batch's colour: the bookmark's cord lies on the page under it, not on it. */

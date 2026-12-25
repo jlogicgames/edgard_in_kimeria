@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.ChapterSeam;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
@@ -86,8 +87,16 @@ public final class LevelPlan {
             } else throw new IllegalArgumentException(where + ": expected 'property <name> <value>' or 'room <name>', got '" + line + "'");
         }
         if (maps.isEmpty()) throw new IllegalArgumentException(level + LIST + " lists no room");
+        if (ChapterSeam.of(level) == null) refuseChapter(level, maps);
         places.addAll(cavePlaces);
         return new LevelPlan(Map.copyOf(properties), TiledMapData.load(folder + BACKDROP + MAP, assets), maps, caves, places);
+    }
+
+    private static void refuseChapter(String level, List<TiledMapData> maps) {
+        for (TiledMapData map : maps)
+            for (TiledObject marker : map.layer(RoomLayout.MARKERS))
+                if (RoomLayout.TALE_CHAPTER.equals(marker.prop("tale", "")))
+                    throw new IllegalArgumentException(level + LIST + ": the room " + marker.name + " tells a chapter, and " + level + " has none");
     }
 
     private static void check(String property, String value, String where) {

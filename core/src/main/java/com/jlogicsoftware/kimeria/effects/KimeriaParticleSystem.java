@@ -194,6 +194,15 @@ public final class KimeriaParticleSystem {
         }
     }
 
+    /** Moves every {@link #KIND_ORBIT} and its centre by ({@code dx}, {@code dy}): a light goes with what carries it. Index loop, no allocation. */
+    public void shiftOrbits(float dx, float dy) {
+        for (int i = 0; i < count; i++) {
+            if (kind[i] != KIND_ORBIT) continue;
+            fromX[i] += dx; fromY[i] += dy;
+            x[i] += dx; y[i] += dy;
+        }
+    }
+
     /** Moves the particle just spawned {@code seconds} into its life (less than its life), so an effect that starts mid-stream shows its first frame already running. */
     public void ageLast(float seconds) {
         int i = count - 1;

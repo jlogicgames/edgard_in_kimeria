@@ -163,6 +163,7 @@
   <object id="6448" name="forest-swing" type="Room" x="0" y="0" width="1024" height="368">
    <properties>
     <property name="leaves" type="int" value="100"/>
+    <property name="tale" value="chapter"/>
    </properties>
   </object>
   <object id="6449" name="forest-swing" type="RoomStart" x="8" y="208">

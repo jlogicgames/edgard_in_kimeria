@@ -326,6 +326,7 @@ class BossCombatTest {
             });
         var progress = new com.jlogicsoftware.kimeria.SavedProgress(preferences, 2);
         gameField(running, "savedProgress", progress);
+        gameField(running, "overlay", new com.jlogicsoftware.kimeria.testsupport.WordlessOverlay(assets));
         held.add(Input.Keys.K); held.add(Input.Keys.D);
         running.loadNextLevel();
         var healerField = KimeriaGame.class.getDeclaredField("healer"); healerField.setAccessible(true);

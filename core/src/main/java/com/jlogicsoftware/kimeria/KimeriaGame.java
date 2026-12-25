@@ -53,6 +53,8 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.ui.Hud;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
 import com.jlogicsoftware.kimeria.ui.TaleReader;
+import com.jlogicsoftware.kimeria.ui.WorldMap;
+import com.jlogicsoftware.kimeria.ui.WorldMapWalk;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import com.jlogicsoftware.kimeria.ui.KeyCoach;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
@@ -89,7 +91,7 @@ import java.util.Set;
  * flipping signs throughout.
  */
 public class KimeriaGame extends ApplicationAdapter implements GameContext {
-    private enum UiState {WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, INTRO, ENDING, ABOUT, OPTIONS, VIDEO, AUDIO, CONTROLS, ASSIST, LOADING, PLAYING, HEALER, PAUSED, TALE}
+    private enum UiState {WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, INTRO, ENDING, ABOUT, OPTIONS, VIDEO, AUDIO, CONTROLS, ASSIST, LOADING, PLAYING, HEALER, PAUSED, TALE, MAP}
 
     private static final float LOGICAL_W = 640f, LOGICAL_H = 360f;
     /** Clear space between the menus' key list and the level and room label under it (#902). */
@@ -221,12 +223,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      */
     private boolean witchTaleTold = true, fireTaleTold = true, denTaleTold = true, tabletTaleTold = true;
     /**
-     * The book's chapter spreads at the seams of {@link ChapterSeam} (#776, D192, D293), by its ordinal: once per New Game run, saved the
-     * moment one opens ({@link SavedProgress#setChapterTold}) so Continue never repeats it.
-     * {@link #chapterSeam} is true while the book on screen is such a spread and the next level waits behind it.
+     * The book's chapter spreads of {@link ChapterSeam} (#776, D192, D293), by its ordinal: once per New Game run, saved the moment one
+     * opens ({@link SavedProgress#setChapterTold}) so Continue never repeats it. They open on entering their room (D318);
+     * {@link #chapterBook} is true while the book on screen is such a spread and the room waits behind it.
      */
     private final boolean[] chapterTold = new boolean[ChapterSeam.ALL.length];
-    private boolean chapterSeam;
+    private boolean chapterBook;
 
     private SavedProgress savedProgress;
     private UiState uiState;
@@ -305,9 +307,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final IntroInput dialogueInput = new IntroInput();
     private boolean pausedHealer;
     private IntroScreen intro;
+    /** The map of the book and its clock while {@link UiState#MAP} shows (D318); null otherwise. */
+    private WorldMap worldMap;
+    private WorldMapWalk mapWalk;
     /**
      * The tale so far (#775, D191): the spreads of {@link TaleSpreads} this run has been told, a bitmask. The opening adds its spreads
-     * as their leaves appear ({@link #updateStory}) and a chapter its entry when its seam opens ({@link #completeLevel}); the level save
+     * as their leaves appear ({@link #updateStory}) and a chapter when its room is entered, or at {@link #completeLevel} if never entered; the level save
      * writes it, Continue loads what the save knew plus the chapters its flags say were told ({@link #chapterBits}), New Game and the
      * ending clear it. {@link #tale} is the pause menu's reader while {@link UiState#TALE} shows.
      */
@@ -780,10 +785,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void releaseGame() {
         flights.clear();
         healer = null;
-        tutorialIntroPending = tutorialOutroShown = chapterSeam = false;
+        tutorialIntroPending = tutorialOutroShown = chapterBook = false;
         pausedHealer = false;
         tale = null;
         taleSpread = 0;
+        worldMap = null;
+        mapWalk = null;
         artifacts.clear();
         rangedStock.reset();
         roomFade.cancel();
@@ -889,8 +896,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         // Let the menu track fade to silence before starting the story's envelope.
         if (musicVolume <= 0f || intro.state() == IntroScreen.State.FADE_OUT) intro.update(dt);
-        // The opening tells its spreads as their first leaves appear (#775); a chapter's book at a seam is not the opening and tells nothing by its page count (D200).
-        if (uiState == UiState.INTRO && !chapterSeam) taleMask |= TaleSpreads.openingMask(intro.reachedPages());
+        // The opening tells its spreads as their first leaves appear (#775); a chapter's book in its room is not the opening and tells nothing by its page count (D200).
+        if (uiState == UiState.INTRO && !chapterBook) taleMask |= TaleSpreads.openingMask(intro.reachedPages());
         updateIntroMusic();
         if (intro.done()) {
             intro = null;
@@ -900,9 +907,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 pagesRead = 0;
                 taleSpread = 0;
                 backToMainMenu();
-            } else if (chapterSeam) { // the spread read or skipped: the next level was waiting behind it (#776)
-                chapterSeam = false;
-                startLoadingLevel();
+            } else if (chapterBook) { // the spread read or skipped: the room was waiting behind it (D318)
+                closeChapter();
             } else startGame(StartData.newGame());
         }
     }
@@ -913,7 +919,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * leaving comes back to the pause menu on the same row.
      */
     private void openTale() {
-        tale = TaleReader.open(toldMask(), pagesRead, taleSpread, language, overlay, assets, instantText());
+        tale = TaleReader.open(toldMask(), pagesRead, taleSpread, currentLevelIndex, language, overlay, assets, instantText());
         introInput.reset(Gdx.input); // the press that chose the row neither turns a spread nor leaves
         uiState = UiState.TALE;
         markShownPageRead();
@@ -1235,7 +1241,64 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             tabletTaleTold = true;
             if (savedProgress != null) savedProgress.setTabletTaleTold(true);
             openScriptedHealer(HealerDialogue.taleTablet(firstDeathTold));
+        } else if (RoomLayout.TALE_CHAPTER.equals(tale)) {
+            openChapter();
         }
+    }
+
+    /** Opens the book on the chapter of the level in play, if the run has not told it (D318); the level stays behind it as it is. */
+    private void openChapter() {
+        ChapterSeam due = ChapterSeam.of(LEVEL_NAMES.get(currentLevelIndex));
+        if (due == null || chapterTold[due.ordinal()]) return;
+        tellChapter(due);
+        level.clearCameraEffects();
+        deathPage.cancel();
+        gameStarted = false;
+        chapterBook = true;
+        startStory(IntroScreen.openBook(TaleSpreads.entryLeaves(due.entry, language), TaleSpreads.firstLeafOfEntry(due.entry), overlay, assets,
+            LOGICAL_W, instantText()), UiState.INTRO);
+    }
+
+    /** The book holds a chapter from here on, read or skipped (D200), and a Continue never repeats it. */
+    private void tellChapter(ChapterSeam chapter) {
+        chapterTold[chapter.ordinal()] = true;
+        if (savedProgress != null) savedProgress.setChapterTold(chapter, true);
+        taleMask |= TaleSpreads.bit(chapter.entry);
+    }
+
+    private void closeChapter() {
+        chapterBook = false;
+        gameStarted = true;
+        uiState = UiState.PLAYING;
+        player.resetJumpInput();
+        gamepad.suppressJumpUntilRelease();
+    }
+
+    /** The map after a finished level (D318): Edgard is moved on from stop {@code from}, the level's index. */
+    private void openMap(int from) {
+        worldMap = WorldMap.open(language, overlay, assets);
+        mapWalk = new WorldMapWalk(from, from == LEVEL_NAMES.size() - 1 ? WorldMap.AFTER_FOREST : from + 1, instantText);
+        introInput.reset(Gdx.input); // a button held from the level leaves nothing
+        uiState = UiState.MAP;
+    }
+
+    /** One frame of the map: it ends by itself, and any fresh press leaves it (never the one that brought the player back, D164). */
+    private void updateMap(float dt) {
+        boolean pressed = introInput.skipPressed(Gdx.input) || gamepad.anyButtonPressed() || systemBackPressed();
+        if (away || justReturned) return; // the map waits for the player
+        if (pressed) mapWalk.leave();
+        mapWalk.update(Math.min(dt, MAX_PLAY_STEP));
+        if (mapWalk.done()) closeMap();
+    }
+
+    private void closeMap() {
+        boolean last = mapWalk.from() == LEVEL_NAMES.size() - 1;
+        worldMap = null;
+        mapWalk = null;
+        gamepad.suppressJumpUntilRelease(); // the press that left does not jump in the next level
+        if (player != null) player.resetJumpInput();
+        if (last) openEnding();
+        else startLoadingLevel();
     }
 
     // ---- The healer's way back across levels and the silver thread (#959) ----
@@ -1492,6 +1555,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
         if (storyScreenActive() && uiState == stateAtFrameStart) updateStory(dt);
         if (uiState == UiState.TALE && stateAtFrameStart == UiState.TALE) updateTale(dt);
+        if (uiState == UiState.MAP && stateAtFrameStart == UiState.MAP) updateMap(dt);
 
         if (uiState == UiState.HEALER && stateAtFrameStart == UiState.HEALER) updateHealer(dt);
 
@@ -1557,7 +1621,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             glitchTime = 0f;
         }
         boolean videoScene = videoScene(); // #905: with every mode off this is false and the frame is drawn as it always was
-        boolean backdropInScene = videoScene && menuBackdropActive; // the picture behind a menu is part of what the video mode filters
+        boolean backdropInScene = videoScene && (menuBackdropActive || uiState == UiState.MAP); // the picture behind a menu, and the map, are part of what the video mode filters
         bookInScene = backdropInScene && onBook();
         if (glitched || ripple != null || backdropInScene || videoScene && levelVisible && level != null) {
             renderPostProcessedScene(glitched, ripple, backdropInScene);
@@ -1599,6 +1663,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             overlay.pageHeading(Msg.FIFTH_DEATH.t(language), IntroBook.COLUMN_LEFT, FifthDeathPage.WORDS_TOP, IntroBook.COLUMN_WIDTH, BookPage.CHILD_INK);
         if (!fpsText.isEmpty()) overlay.topRight(fpsText, LOGICAL_W - Hud.FPS_RIGHT_MARGIN, Hud.FPS_TOP_MARGIN);
         overlay.flushText(batch);
+        if (uiState == UiState.MAP) worldMap.drawCurtain(batch, overlay, mapWalk); // over the names, which are drawn in the pass above
         // The healer panel is opaque, so its pause button is drawn on top of it (the world HUD draws its own).
         if (uiState == UiState.HEALER) touchControls.renderPauseButton(batch);
         if (storyScreenActive() || uiState == UiState.TALE) touchControls.renderSkipButton(batch);
@@ -1688,7 +1753,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** Whether the screen is a menu in the book: the closed one on the web start screen, else a page of the open one (#903). */
     private boolean onBook() {
         return switch (uiState) {
-            case WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, ABOUT, OPTIONS, VIDEO, AUDIO, CONTROLS, ASSIST -> true;
+            case WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, ABOUT, OPTIONS, VIDEO, AUDIO, CONTROLS, ASSIST, MAP -> true;
             case INTRO, ENDING, LOADING, PLAYING, HEALER, PAUSED, TALE -> false;
         };
     }
@@ -1698,7 +1763,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * the fog and fireflies are drawn while a level loads.
      */
     private boolean menuBackdropActive(boolean levelVisible) {
-        return !levelVisible && !storyScreenActive() && uiState != UiState.HEALER && uiState != UiState.TALE
+        return !levelVisible && !storyScreenActive() && uiState != UiState.HEALER && uiState != UiState.TALE && uiState != UiState.MAP
             && !(uiState == UiState.PAUSED && pausedHealer);
     }
 
@@ -1735,6 +1800,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         batch.setProjectionMatrix(screenCamera.combined);
         batch.begin();
         if (!onBook()) menuBackdrop.render(batch);
+        else if (uiState == UiState.MAP) worldMap.draw(batch, mapWalk);
         else if (uiState != UiState.WEB_START) {
             bookPage.draw(batch);
             if (pageTurning()) bookPage.drawTurn(batch);
@@ -1745,7 +1811,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /** Whether the FPS counter and the level and room label may show: not over a fade, a story, the tale or a conversation. */
     private boolean labelsShown() {
-        return !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer
+        return !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.MAP && uiState != UiState.HEALER && !pausedHealer
             && !(uiState == UiState.PLAYING && deathPage.showing());
     }
 
@@ -2010,6 +2076,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             tale.render(batch, overlay);
             return;
         }
+        if (uiState == UiState.MAP) {
+            if (!bookInScene) worldMap.draw(batch, mapWalk); // in a video mode it is already part of the scene
+            worldMap.queueNames(overlay);
+            return;
+        }
         // The level and room label is drawn here, with the menus' key list that steps up above it, so one cannot show without the other knowing (#902).
         String roomText = roomLabelText();
         boolean roomLabelShown = !roomText.isEmpty();
@@ -2154,7 +2225,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             case AUDIO -> audioMenu;
             case CONTROLS -> controlsMenu;
             case ASSIST -> assistMenu;
-            case WEB_START, PAUSED, INTRO, ENDING, LOADING, PLAYING, HEALER, TALE -> null;
+            case WEB_START, PAUSED, INTRO, ENDING, LOADING, PLAYING, HEALER, TALE, MAP -> null;
         };
     }
 
@@ -2430,7 +2501,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     @Override
     public void loadNextLevel() {
-        if (uiState == UiState.ENDING) return;
+        if (uiState == UiState.ENDING || uiState == UiState.MAP) return;
         if (healer != null && healer.scripted()) return;
         if (level != null && level.hasBossEncounter() && level.victoryExitComplete()) {
             openScriptedHealer(HealerDialogue.afterVictory(firstDeathTold));
@@ -2446,29 +2517,21 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     private void completeLevel() {
         if (level != null) { level.keepPickups(); remember(); }
-        if (currentLevelIndex == LEVEL_NAMES.size() - 1) {
+        int finished = currentLevelIndex;
+        if (finished == LEVEL_NAMES.size() - 1) {
             releaseGame();
-            openEnding();
+            openMap(finished); // out of the Forest to the Swamp, then the ending
             return;
         }
-        String finished = LEVEL_NAMES.get(currentLevelIndex);
         currentLevelIndex++;
-        ChapterSeam due = null;
-        for (ChapterSeam seam : ChapterSeam.ALL) if (seam.level.equals(finished) && !chapterTold[seam.ordinal()]) due = seam;
-        if (due != null) taleMask |= TaleSpreads.bit(due.entry); // the book holds it from the moment it opens, read or skipped (D200)
+        // A run that stood in or past a chapter's room when the chapter moved there would never enter it: its leaves are not lost.
+        ChapterSeam passed = ChapterSeam.of(LEVEL_NAMES.get(finished));
+        if (passed != null && !chapterTold[passed.ordinal()]) tellChapter(passed);
         saveLevelStart();
         // The outgoing hero may still be in the protected boss exit or checkpoint animation.
         player = new Player(assets, this, 0, 0);
-        if (due != null) {
-            chapterTold[due.ordinal()] = true; // consumed on opening
-            savedProgress.setChapterTold(due, true);
-            releaseLevelState();
-            chapterSeam = true;
-            startStory(IntroScreen.openBook(TaleSpreads.entryLeaves(due.entry, language), TaleSpreads.firstLeafOfEntry(due.entry), overlay, assets,
-                LOGICAL_W, instantText()), UiState.INTRO);
-            return;
-        }
-        startLoadingLevel();
+        releaseLevelState();
+        openMap(finished);
     }
 
     @Override

@@ -54,7 +54,7 @@ pool skipping the new glint. Its leaf patches are baked: after a change to a cro
 colour run `python3 tools/wind_spots.py` (`validateWindSpots`); the card is in ART_DIRECTION.md, "Wind in the crowns". A later wind
 effect reads the same `world.Wind` front.
 
-`effects.FlightFx` (D132) is the project's sprite-flight helper (a cached sprite from A to B in screen space, a `KIND_FLAME` trail, a landing twinkle): the pickup flying to the HUD, the healer hand-over, the elixir. Use it, not a new pool, for any "something flies to where it goes" picture; it is cosmetic and cleared with the room.
+`effects.FlightFx` (D132) is the project's sprite-flight helper (a cached sprite from A to B in screen space, a `KIND_FLAME` trail, a landing twinkle): the pickup flying to the HUD. Use it, not a new pool, for any "something flies to where it goes" picture in play; it is cosmetic and cleared with the room. The healer scene's hand-over, elixir and fairy do not fly: they are paper cut-outs moved by `ui.PaperMoves` (D318).
 
 The false honey fungus's `effects.SporeCloud` (D152) is `KIND_SPARK` sparks plus one `RingPool` ring.
 

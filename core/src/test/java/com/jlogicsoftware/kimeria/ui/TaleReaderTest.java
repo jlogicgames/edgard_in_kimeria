@@ -58,12 +58,12 @@ class TaleReaderTest {
     }
 
     private static TaleReader reader(int mask, boolean instant) {
-        return TaleReader.open(mask, TaleSpreads.ALL_PAGES, 0, Language.ENGLISH, overlay(), stubAssets(), instant); // every page read: opens on the first spread
+        return TaleReader.open(mask, TaleSpreads.ALL_PAGES, 0, 0, Language.ENGLISH, overlay(), stubAssets(), instant); // every page read: opens on the first spread
     }
 
     /** A reader that opens as the game's does: {@code pagesRead} pages already read, {@code last} the spread the player left the book on. */
     private static TaleReader reader(int mask, int pagesRead, int last) {
-        return TaleReader.open(mask, pagesRead, last, Language.ENGLISH, overlay(), stubAssets(), true);
+        return TaleReader.open(mask, pagesRead, last, 0, Language.ENGLISH, overlay(), stubAssets(), true);
     }
 
     /** The mask of a run that holds the pages in {@code pages} (bit n - 1 is page n) after the opening. */
@@ -217,7 +217,7 @@ class TaleReaderTest {
 
     @Test void aToldChapterIsLaidOutAsTheStoryFlowLaysItAndDrawsNoTornLeaf() {
         for (Language language : Language.values()) {
-            TaleReader book = TaleReader.open(TaleSpreads.OPENING_MASK | CHAPTER_BIT, TaleSpreads.ALL_PAGES, CHAPTER_SPREAD, language, overlay(), stubAssets(), true);
+            TaleReader book = TaleReader.open(TaleSpreads.OPENING_MASK | CHAPTER_BIT, TaleSpreads.ALL_PAGES, CHAPTER_SPREAD, 0, language, overlay(), stubAssets(), true);
             assertEquals(CHAPTER_SPREAD, book.spread(), "left on the chapter, opened on the chapter");
             String[] leaves = TaleSpreads.entryLeaves(TaleSpreads.FOREST_CHAPTER, language);
             assertEquals(2, leaves.length);
@@ -227,14 +227,14 @@ class TaleReaderTest {
             }
         }
         Overlay overlay = overlay();
-        TaleReader book = TaleReader.open(TaleSpreads.OPENING_MASK | CHAPTER_BIT, TaleSpreads.ALL_PAGES, CHAPTER_SPREAD, Language.ENGLISH, overlay, stubAssets(), true);
+        TaleReader book = TaleReader.open(TaleSpreads.OPENING_MASK | CHAPTER_BIT, TaleSpreads.ALL_PAGES, CHAPTER_SPREAD, 0, Language.ENGLISH, overlay, stubAssets(), true);
         NoopBatch batch = new NoopBatch();
         batch.record(16);
         overlay.beginFrame();
         book.render(batch, overlay);
         assertEquals(4, overlay.queuedBlocks(), "the told chapter queues its two texts and its two numbers");
         for (int i = 0; i < batch.drawnCount(); i++) assertNotEquals(IntroBook.LEAF_WIDTH, (int) batch.drawnWidth(i), "no torn leaf on a told chapter");
-        TaleReader torn = TaleReader.open(TaleSpreads.OPENING_MASK, TaleSpreads.ALL_PAGES, CHAPTER_SPREAD, Language.ENGLISH, overlay, stubAssets(), true);
+        TaleReader torn = TaleReader.open(TaleSpreads.OPENING_MASK, TaleSpreads.ALL_PAGES, CHAPTER_SPREAD, 0, Language.ENGLISH, overlay, stubAssets(), true);
         NoopBatch tornBatch = new NoopBatch();
         tornBatch.record(16);
         overlay.beginFrame();
@@ -293,7 +293,7 @@ class TaleReaderTest {
     @Test void everyLeafFitsItsBookPageInEveryLanguage() {
         Overlay overlay = overlay();
         for (Language language : Language.values()) {
-            TaleReader reader = TaleReader.open(TaleSpreads.ALL_MASK, TaleSpreads.ALL_PAGES, 0, language, overlay, stubAssets(), false);
+            TaleReader reader = TaleReader.open(TaleSpreads.ALL_MASK, TaleSpreads.ALL_PAGES, 0, 0, language, overlay, stubAssets(), false);
             assertEquals(9, reader.spreadCount(), language.code());
             for (int spread = 0; spread < reader.spreadCount(); spread++)
                 for (int side = 0; side < 2; side++) {
@@ -580,7 +580,11 @@ class TaleReaderTest {
     @Test void nextAndPreviousClampAtTheEndsAndNeverLeave() {
         TaleReader reader = reader(TaleSpreads.OPENING_MASK, true);
         assertEquals(0, reader.spread());
-        assertFalse(reader.previous(), "nothing before the first spread");
+        assertTrue(reader.previous(), "the map lies before the first spread (D318)");
+        assertEquals(TaleReader.MAP_SPREAD, reader.spread());
+        assertFalse(reader.previous(), "nothing before the map");
+        assertEquals(0, reader.pagesShown(), "the map carries no page");
+        assertTrue(reader.next());
         assertEquals(0, reader.spread());
         for (int spread = 1; spread < 9; spread++) { assertTrue(reader.next()); assertEquals(spread, reader.spread(), "torn spreads are turned to like any other"); }
         assertFalse(reader.next(), "nothing after the last spread");
@@ -606,6 +610,8 @@ class TaleReaderTest {
         assertEquals(0.25f, reader.flight(), 0.001f, "a turn back takes the leaf from where it is");
         reader.update(IntroScreen.FLIP_SECONDS / 2f);
         assertEquals(-1f, reader.flight());
+        assertTrue(reader.previous(), "to the map, on the same leaf");
+        reader.update(IntroScreen.FLIP_SECONDS);
         assertFalse(reader.previous());
         assertEquals(-1f, reader.flight(), "a refused turn changes nothing");
 
@@ -650,8 +656,13 @@ class TaleReaderTest {
         TaleReader reader = plain(true);
         NoopBatch batch = new NoopBatch();
         reader.render(batch, overlay());
-        assertEquals(1, batch.rotatedCount(), "the first spread: only forward");
+        assertEquals(2, batch.rotatedCount(), "the first spread: the map behind it and the next spread");
+        reader.previous();
+        batch.resetCounts();
+        reader.render(batch, overlay());
+        assertEquals(1, batch.rotatedCount(), "the map: only forward");
         assertEquals(TaleReader.TURN_RIGHT_DEGREES, batch.rotationOf(0));
+        reader.next();
         reader.next();
         batch.resetCounts();
         reader.render(batch, overlay());
