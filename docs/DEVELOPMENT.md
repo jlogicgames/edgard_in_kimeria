@@ -858,7 +858,7 @@ Nine kinds (`t = 1 - life / maxLife`; the first three multiply alpha by a fixed 
 | `KIND_GLOW` | additive | `size * (1 - 0.4 t)` | `0.7 * (1 - t)^2` | torch flame core, embers, sparkles; the fireball's hit halos |
 | `KIND_SMOKE` | normal | `size * (1 + t)` | `0.7 * (1 - t)` | torch smoke, jump dust |
 | `KIND_GRIT` | normal | `size` (constant) | `0.7 * (1 - t)` | ceiling grit (#239) |
-| `KIND_FLAME` | normal | `size * (1 - t)` | `1` (opaque) | the fireball's trail, splash and sparks (#397): it shrinks out instead of fading, because a fading warm colour over the blue sky turns olive or magenta |
+| `KIND_FLAME` | normal | `size * (1 - t)` | `1` (opaque) | the fireball's trail, splash and sparks (#397): it shrinks out instead of fading, because a fading warm colour over the blue sky turns olive or magenta. Also the melt sparks of the healer's screen (D318) |
 | `KIND_LEAF` | normal | long side `size`, width flips edge-on to full | `0.85`, ramped in and out over the first and last 12 % of life | the falling leaves (#473): a sine sway and a rotation by phase, spawned with `spawnLeaf` |
 | `KIND_ORBIT` | additive | `size` (constant) | ramped in and out over the first and last 25 % of life, full between | the portal, the soft lights and the room ripple (#552, D123, D124): rides an ellipse, spawned with `spawnOrbit` |
 | `KIND_DOME` | additive | as `KIND_GLOW`, half as tall | as `KIND_GLOW` | the flash of a burst on a surface (D147): the upper half of the dot, its flat edge on the particle's y |
@@ -895,10 +895,13 @@ Owners:
   burst per mushroom, so that is its peak) drawn with `Shaders.whiteQuad()`, and one slot of `effects.RingPool` (12 px radius, 3 px
   wide, 0.4 s). `FalseHoneyFungus` updates it only while the cloud is live and clears it with the hitbox.
 - **`effects.FlightFx`** (D132, #557) flies a cached sprite from A to B in screen space: a Bezier bowed up, `EASE_IN`/`EASE_OUT`/`EASE_IN_OUT`, whole pixels, a fade, a `KIND_FLAME` trail and an optional four-spark landing twinkle; 12 slots and 48 sparks, a full pool drops the new request. One instance, the HUD's (`KimeriaGame`, started by `GameContext.startPickupFlight` after a pickup's state change); the dialogue view's cut-outs are moved by `ui.PaperMoves` since D318. A pause freezes it (it ages only in `update`), it uses real dt clamped to 1/20 s, and it is cleared on death, retry, level load and room change. `PickupSparksFx` is unchanged and plays first.
+- **`effects.MeltFx`** (D318, owned by the dialogue view) is the sparks the three ingredients melt into as the elixir is lifted: 8 `KIND_FLAME`
+  sparks of 6 to 9 px each (gold and the elixir's green, 0.3 to 0.5 s) on one system of 24 slots, drawn with `SoftDot.discRegion()`, so they
+  read on the pale page. It advances only while the screen runs.
 - **`effects.CrownGlintFx`** (D163, owned by `Level`, `Level.glints()`) owns three systems of `KIND_GLINT` with `Shaders.whiteQuad()`:
   **64** crown, **24** mid and **16** grove slots (most seen alive 42, 13, 7; one quad per run of a patch). A full pool skips the new glint instead
   of dropping the oldest, and `CrownGlintFxTest` and `WindRoomsTest` hold the caps and the skip rate. Cleared with the room.
-- `SoftDot.region()`, `SoftDot.glowRegion()` and `Shaders.whiteQuad()` each return one cached `TextureRegion`; callers must not mutate it.
+- `SoftDot.region()`, `SoftDot.glowRegion()`, `SoftDot.discRegion()` and `Shaders.whiteQuad()` each return one cached `TextureRegion`; callers must not mutate it.
 
 `ParticleGoldenTest` pins the torch and blood numerically (positions, sizes, alphas at chosen frames of a fixed seed); it passed
 unchanged through the migration and must not be edited to pass. `KimeriaParticleSystemTest`, `KimeriaBloodSystemTest`,
@@ -907,7 +910,7 @@ unchanged through the migration and must not be edited to pass. `KimeriaParticle
 ### What the effect classes spawn: `TwoPoolFx` and `EffectSpawnRecordingTest` (#977)
 
 The tests of the `*Fx` classes check peaks of particle counts, so a wrong colour, speed, size, life or number of particles passes them.
-`EffectSpawnRecordingTest` records every public spawning call of 16 effect classes with a fixed seed (not `FlightFx`, `PortalFx`, `RoomRippleFx` or `CrownGlintFx`, and not `render` or `clear`, which `TwoPoolFxDrawTest` checks): each live particle (kind, start, end, life,
+`EffectSpawnRecordingTest` records every public spawning call of 18 effect classes with a fixed seed (not `FlightFx`, `PortalFx`, `RoomRippleFx` or `CrownGlintFx`, and not `render` or `clear`, which `TwoPoolFxDrawTest` checks): each live particle (kind, start, end, life,
 size, colour, arc, sway) and the state of the seeded streams afterwards, which pins the number and the order of the random draws. It is
 the baseline `core/src/test/resources/baseline/effect-spawns.txt` (see its README); a change that must not alter the picture leaves the file
 as it is, and a new effect call gets scenes in the test and a rewritten file in the same change (`KIMERIA_EFFECTS_UPDATE=1`).

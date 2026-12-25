@@ -8641,7 +8641,8 @@ points above are met where the text does not say, and what was added:
   sprites and the HUD stay pixel art. The pickup flights of D132 are unchanged. A figure that changes direction turns over
   like a slip of paper, Edgard on the map (by the road under him) as the fairy.
 - **The melt:** on the paid screen, as the elixir is lifted, the three ingredients fade into small sparks (`effects.MeltFx`,
-  particle category, the author's choice), so only the elixir remains; Instant text shows that end. Tests: `HealerFlightsTest`,
+  particle category, the author's choice), so only the elixir remains. The sparks are of the medium size, the author's choice
+  (8 from each ingredient, 6 to 9 px, at most 0.5 s); Instant text shows that end. Tests: `HealerFlightsTest`,
   new scenes in `EffectSpawnRecordingTest` (`baseline/effect-spawns.txt` only gained lines) and the paid screen's budget.
 - **The ribbon:** the map's title is written on a painted ribbon (`art/ui/map/ribbon-master.png`), only resized and placed.
 - **Reverses:** the map "not shown between levels within one stage", the 8-bit look and the ending only after the whole campaign,
@@ -8662,6 +8663,7 @@ points above are met where the text does not say, and what was added:
   cut-outs: `HealerFlightsTest` asserts moves instead of flights (its twinkle-frame test is replaced),
   `AllocationBudgetTest` counts moves, `tools/test_book_cutouts.py` is new, and `tools/test_boss_hud_sprites.py` no longer
   checks that the healer screen draws the 16 px elixir: it shows a cut-out.
-- **Not verified:** the map, the ribbon, the moved chapters, the paper cut-outs and the melt have not been looked at in the running game, and the uk, pl, de and be strings
+- **Not verified:** an agent saw the map, the chapter rooms, the healer screens and the fairy in the web build at desktop and phone size
+  (2026-12-25), before the melt sparks got their final size; the author has not checked any of it in the running game, and the uk, pl, de and be strings
   (the five `MAP_*` names and the two reworded leaves) await the author's approval. Both are tracked in [#1201](https://github.com/jlogicgames/edgard_in_kimeria/issues/1201); the campaign's
   stage transitions stay in [#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94) and [#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126).
