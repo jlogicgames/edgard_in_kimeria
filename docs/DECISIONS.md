@@ -8238,6 +8238,7 @@ points above are met where the text does not say, and what was added:
 - **Where a step is drawn wider than it is** (blocks off the 16 px columns), up to 15 px of the ground at its foot show the step's corner and no grass, as with D294.
 - **Play:** solids, objects and times are the same and the traces are equal bit for bit. One still mushroom of `forest-midges` (x 544) measured an outline of 0.201 against the dark behind the new grass (limit 0.2): the installer laid the next piece of its pattern there. No limit and no trap changed.
 - **Gate:** `CollisionVisibilityTest.everyOpenTopWearsTheGrassAndInACaveTheStoneLip` (its name since D296), every solid top of every room but the caves, no exception; it named 243 stretches on the old maps. `test_parallax_game.py` holds the installer's side.
+- **Update (the author, 2026-12-26):** the hanging block of `forest-entry`, a 6 x 5 tile square in the air at x 160-256, is removed: the author said it no longer made sense. The one of `forest-canopy` stays; the rule is unchanged.
 
 ## D296. One bare stone in every cave of the Forest (2026-12-17)
 
@@ -8258,6 +8259,7 @@ points above are met where the text does not say, and what was added:
 - **Mounds:** one back-wall mound of `forest-roots-cave` and two of `forest-noose-den` stood over a pit, on nothing. They moved onto the floor (typed columns 41 to 39, 10 to 4 and 64 to 75 in `tools/cave_rooms.py`).
 - **Play:** solids, objects and times are the same and the traces are equal bit for bit. No tile was drawn or changed.
 - **Gates:** `CollisionVisibilityTest.noGroundIsDrawnWhereAHeroWouldFallThroughIt` named the three pits on the old maps and nothing else in any room; `everyHollowOfARollingTrunkIsDrawnAsWideAsItIs` named the three hollows and no other. Planted faults fail them too: the pit of `forest-roots` filled with bare earth, also after a run of the installer, and a hollow shut by 8 px from y 320 down. The shipped open-air rooms hold 20 cells of bare earth with an open top and no block, and none touches a block. `OpenPitsTest` in `tools/test_cave_rooms.py` reads the pits of every cave off the solids and fails ground, a mound or floor decor in or over one.
+- **Update (2026-12-26):** the hanging block of `forest-entry` is removed (D295, update), so it is no longer an example of scenery here, and 6 of the bare-earth cells with an open top and no block go with it. The 20 above is the count of 2026-12-17.
 
 ## D298. The agents run themselves, and one yes finishes a pull request (2026-12-17)
 
