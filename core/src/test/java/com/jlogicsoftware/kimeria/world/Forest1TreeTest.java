@@ -182,8 +182,8 @@ class Forest1TreeTest {
         // The two climbing trees, and the forest's tree at x 3480 (#635, D162), whose crown ends left of the rotten column.
         List<Decor> trunks = level.decor.stream().filter(Decor::behindTiles).toList();
         List<Decor> crowns = level.decor.stream().filter(d -> d.kind().startsWith("crown")).toList();
-        // The harmless flower decoys of forest-1 (#833, D202) stand here: the calm room, where doubting them costs nothing; the single flower came from forest-1-bramble (x 5648, #973: no standing place was left there, x 3904 is the first legal one). They are no crown, trunk or hazard.
-        assertEquals(List.of("flowers", "flower-one"), level.decor.stream().filter(d -> !d.behindTiles() && !d.kind().startsWith("crown")).map(Decor::kind).toList());
+        // The harmless flower decoys of forest-1 (#833, D202) stand here: the calm room, where doubting them costs nothing; the single flower came from forest-1-bramble (x 5648, #973: no standing place was left there, x 3904 is the first legal one). Two more (x 356, 420) came from forest-1-climb, whose floor under them became a pit. They are no crown, trunk or hazard.
+        assertEquals(List.of("flowers", "flower-one", "flower-tall", "flower-one"), level.decor.stream().filter(d -> !d.behindTiles() && !d.kind().startsWith("crown")).map(Decor::kind).toList());
         assertEquals(List.of(ROOM_X + 120, ROOM_X + 288, ROOM_X + 384), trunks.stream().map(Decor::getX).sorted().toList());
         assertEquals(1, crowns.size());
         assertEquals("crown-broad-fine", crowns.get(0).kind());

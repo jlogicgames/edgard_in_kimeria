@@ -37,10 +37,11 @@ forest-1/forest-1-bramble: passes 0, deaths 89, stuck 11 (threat objects in the 
   deaths at x 288..319: 7, nearest ThornRoot#181 Thorn Root
   deaths at x 192..223: 2, nearest ThornRoot#2944 Thorn Root
   stuck at x 608..639: 11
-forest-1/forest-1-climb: passes 0, deaths 67, stuck 33 (threat objects in the room: 4)
+forest-1/forest-1-climb: passes 0, deaths 69, stuck 31 (threat objects in the room: 8)
   deaths at x 96..127: 67, nearest pit
+  deaths at x 800..831: 1, nearest pit
+  deaths at x 832..863: 1, nearest pit
   stuck at x 256..287: 31
-  stuck at x 832..863: 2
 forest-1/forest-1-route: passes 2, deaths 92, stuck 6 (threat objects in the room: 4)
   deaths at x 224..255: 25, nearest Snail#174 Slab Snail
   deaths at x 576..607: 23, nearest Bat#59 Bat
