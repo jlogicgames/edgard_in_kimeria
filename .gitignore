@@ -8,3 +8,18 @@ __pycache__/
 *.tiled-session
 art/hero/knight/out/
 local.properties
+
+# Previews that tools draw again at any time; looked at locally, never committed.
+art/audio/previews/
+art/parallax/forest/preview-*
+art/terrain/forest/preview-*
+docs/references/forest-traps/*-preview.png
+# Hand-made pictures that no tool draws stay tracked.
+!docs/references/forest-traps/fairy-glow-preview.png
+!docs/references/forest-traps/blast-on-floor-preview.png
+!docs/references/forest-traps/pickup-glow-preview.png
+!docs/references/forest-traps/snare-in-place-preview.png
+!docs/references/forest-traps/owl-and-snare-preview.png
+!docs/references/forest-traps/bramble-chase-in-place-preview.png
+!docs/references/forest-traps/bramble-chase-preview.png
+!docs/references/forest-traps/decor-flower-variants-preview.png
