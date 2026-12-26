@@ -333,7 +333,7 @@ No new lore: the guardian keeps the road (`HEALER_GREETING`) and the wood breath
 
 ## The map at the seams (D318)
 
-**Decided by the author, 2026-12-25 ([D318](DECISIONS.md#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)).** The map of Kimeria is the book's front endpaper. After each of the five Forest levels the book opens on it, Edgard is moved on to the next stop, and the next level loads; after the guardian he walks to the Swamp and the ending follows. It adds no lore: its only words are the kingdom's name and the four lands'. Card: [ART_DIRECTION.md](ART_DIRECTION.md#the-map-of-kimeria-d318).
+**Decided by the author, 2026-12-25 ([D318](DECISIONS.md#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)).** The map of Kimeria is the book's front endpaper. After each of the five Forest levels the book opens on it, Edgard is moved on to the next stop, and the next level loads; after the guardian he walks to the Swamp and the ending follows. It adds no lore: its only words are the kingdom's name and the four lands'. A land's boss stands on it as a paper figure that the young reader puts down at the boss's level and takes off once the boss is beaten ([D319](DECISIONS.md#d319-bosses-are-paper-figures-on-the-map-of-kimeria-2026-12-26-amends-d318), not built yet, [#1203](https://github.com/jlogicgames/edgard_in_kimeria/issues/1203)). Card: [ART_DIRECTION.md](ART_DIRECTION.md#the-map-of-kimeria-d318).
 
 ## Lore pages (D199, #777)
 

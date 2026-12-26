@@ -8667,3 +8667,14 @@ points above are met where the text does not say, and what was added:
   (2026-12-25), before the melt sparks got their final size; the author has not checked any of it in the running game, and the uk, pl, de and be strings
   (the five `MAP_*` names and the two reworded leaves) await the author's approval. Both are tracked in [#1201](https://github.com/jlogicgames/edgard_in_kimeria/issues/1201); the campaign's
   stage transitions stay in [#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94) and [#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126).
+
+## D319. Bosses are paper figures on the map of Kimeria (2026-12-26, amends D318)
+
+- **Status:** decided by the author, 2026-12-26 (in chat). Not built yet, [#1203](https://github.com/jlogicgames/edgard_in_kimeria/issues/1203).
+- **The figure:** every land's boss is a paper cut-out figure on the map, as Edgard is. When Edgard reaches the boss's level
+  (the Forest's guardian, the Imp-tree: `forest-4`), the young reader puts the figure on the map and leaves it there. When the
+  player beats the boss, the reader takes it off. The same for every later land, as its boss is built
+  ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
+- **The painting:** no boss is painted into the map. The painted Imp-tree (the great oak with a face in its trunk) is replaced by
+  an ordinary creature of the Forest, as the howling wolf already stands there. Which creature is chosen on the preview.
+- **Reverses:** in D318 the guardian is part of the painting.
