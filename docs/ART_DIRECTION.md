@@ -2274,7 +2274,7 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 - **Exports:** `assets/images/ui/intro-book.png` (640 x 360, the book on black, both leaves blank) and `intro-leaves.png` (the two leaves
   side by side, for the leaf in flight); opaque, at most 256 palette entries (`validateSpriteArt`); drawn with the nearest filter. The
   script only places, tiles, nine-patches and mirrors the authored grids. `python3 tools/intro_book_sprites.py` also writes the 2x preview
-  `docs/references/intro-book.png`; `docs/references/intro-book/spread-*.png` are hand-made references (the exported book with the real text and the font's own glyphs laid over it by a one-off script, not by this tool or the game): they show the fit in en, uk, de and pl, not the running game.
+  `docs/references/intro-book.png` (and `intro-torn-leaf.png`, both local, not committed); `docs/references/intro-book/spread-*.png` are hand-made references (the exported book with the real text and the font's own glyphs laid over it by a one-off script, not by this tool or the game): they show the fit in en, uk, de and pl, not the running game.
 - **Text:** 24 px (the title's size in Liora Chip, strokes 2 px wide, D185; QuestSquare 30 before it, and the 20 px face with one pixel strokes before #615 faded into the parchment), dark ink `2a1a10`, left-aligned in a 236 px column at x 56 and 348, first line 40 px from the screen top, nothing under 304 px, and on a numbered leaf (the opening, the chapters, The tale so far) nothing under 290 px, where the [page number](#page-numbers-920) is. At this size a numbered leaf holds at most eight lines (a leaf of the ending nine of one paragraph or eight of two), so the tale is four leaves (two spreads) of one paragraph each since [#772](https://github.com/jlogicgames/edgard_in_kimeria/issues/772) ([D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41); twelve leaves before it), cut at the author's paragraph breaks; the `docs/references/intro-book/spread-*.png` mock-ups predate it and show the old six-leaf, 20 px book and its text.
   Ink on every colour a column can sit on is at least 4.5:1 (`tools/test_intro_book_sprites.py`). Geometry lives in `ui.IntroBook`; the test
   reads it back against `sprite_layouts.INTRO_BOOK_*`.
@@ -2411,8 +2411,8 @@ phone); the silver thread (#228), once the healer has tied it (#495), hangs unde
   lighter than the speaker's and on average it is 0.17 darker (at least 0.15, `test_the_listener_window_is_the_speakers_dimmed`). The dimmed portraits keep an outline of 0.20 and 0.20 against the opening
   (at least 0.15) and are 0.16 and 0.19 darker in mean L than when lit (at least 0.15).
 - **Even band (D134, playtest F7, [#537](https://github.com/jlogicgames/edgard_in_kimeria/issues/537)):** the window's visible band is the same on all four sides, lit and dim (`test_the_band_reads_the_same_on_all_four_sides`).
-- **Production:** edit a grid, run `python3 tools/dialogue_frame_sprites.py` (exports and the contact sheet
-  [dialogue-frame-art.png](references/dialogue-frame-art.png)); the tool test fails when an export is stale.
+- **Production:** edit a grid, run `python3 tools/dialogue_frame_sprites.py` (exports and the local contact sheet
+  `docs/references/dialogue-frame-art.png`, not committed); the tool test fails when an export is stale.
 - **Portrait facing:** both portraits face the viewer for now (author, 2026-11-16); the healer is never mirrored, since
   that would move his staff to the other hand.
 
@@ -2424,7 +2424,7 @@ HUD art that is not a HUD sprite: during the 3 s level-end salute the picture sh
 
 The touch controls are HUD art (separate 64x64 and 32x32 baked sprites, linear filter, never a world sprite). Source grids live in
 `art/hud/touch/`, are exported by `tools/touch_control_sprites.py` to `assets/images/HUD/touch/`, and are registered in
-`tools/sprite_layouts.py` (`TOUCH_CONTROL_SIZES`); the contact sheet is `docs/references/touch-controls-art.png`.
+`tools/sprite_layouts.py` (`TOUCH_CONTROL_SIZES`); the contact sheet is `docs/references/touch-controls-art.png` (local, not committed).
 
 - **Style (D55):** a cream disc (`fdf3d0`, shade `d2bf84`) inside a 2 px white ring and a dark navy outline (`14122b`), 94% opaque, so it reads on the dark
   strip, the night sky and the ground; the pressed disc is amber (`ffc83a`, shade `c98a10`) and drawn 8% smaller. Glyphs are dark navy; slate
@@ -2476,7 +2476,7 @@ decoration. It is native pixel art in the boss's own materials, hand-drawn in `a
   own contrast is a lit gem against a dark socket inside the well: mean OKLab L 0.462 against 0.245, a gap of 0.216 (the pair it replaced, 0.205), pinned at 0.2 by
   `tools/test_boss_hud_sprites.py`.
 - **Rejected:** variant B, a bone frame with ember flame segments: bolder, but the flame reads as the fireball HUD icon and fire is the hazards' colour.
-- The contact sheet `docs/references/boss-hud/boss-hud-art.png` (made by the exporter) shows the full and the empty bar at 3x on the night colour.
+- The contact sheet `docs/references/boss-hud/boss-hud-art.png` (made by the exporter, not committed) shows the full and the empty bar at 3x on the night colour.
   Checked in the running game by the author, 2026-11-24 ([#543](https://github.com/jlogicgames/edgard_in_kimeria/issues/543)): the look on desktop and a phone.
 
 ## The map of Kimeria (D318)
