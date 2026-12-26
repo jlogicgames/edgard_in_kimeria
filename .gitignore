@@ -14,7 +14,7 @@ art/audio/previews/
 art/parallax/forest/preview-*
 art/terrain/forest/preview-*
 docs/references/forest-traps/*-preview.png
-# Hand-made pictures that no tool draws stay tracked.
+# Hand-made pictures that no tool draws stay tracked: name a new one without the -preview.png ending.
 !docs/references/forest-traps/fairy-glow-preview.png
 !docs/references/forest-traps/blast-on-floor-preview.png
 !docs/references/forest-traps/pickup-glow-preview.png

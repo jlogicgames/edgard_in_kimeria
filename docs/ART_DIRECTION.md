@@ -1171,7 +1171,7 @@ depends on it.
 - **Flowers (`decor-flowers`, `decor-flower-one`, `decor-flower-tall`, `decor-flower-two`; D202, #833, #840).** A harmless decoy in four
   kinds, all **active** `Decor` kinds like the bush, four frames each (`idle`, `brush1`, `brush2`, `settle`; the game draws `idle` only since D291), sheets
   `assets/images/objects/decor-<kind>.png`, sources `art/objects/decor/<kind>.grid` (`flowers.grid` for the clump), previews
-  `docs/references/forest-traps/decor-flowers-preview.png` (the clump) and `decor-flower-variants-preview.png` (the three variants):
+  `docs/references/forest-traps/decor-flowers-comparison.png` (the clump) and `decor-flower-variants-preview.png` (the three variants):
 
 | Kind | Size | What it is | Body inset (left/right/top) |
 | --- | --- | --- | --- |
