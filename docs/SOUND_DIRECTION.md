@@ -783,8 +783,10 @@ or `loopSound`; a new music track reads `musicGain`.
 6. Play it through `KimeriaGame.playSound("<name>")` (loads `assets/audio/<name>.wav`) behind the `playSounds()`
    check, like the existing callers; a trap's sound goes through `world.TrapCues` (`heard` only on the screen, `play` always) with a row in `TrapCuesTest`. Add the name to `tools/check_web_release_artifact.py` only if its list
    of required files starts to cover audio effects (today it lists only `main_menu.mp3`).
-7. Add the new preview PNG to `art/audio/previews/` and update `docs/DEVELOPMENT.md`, "Original synthesized
-   sound effects", if the origin or wiring status needs a note.
+7. Update `docs/DEVELOPMENT.md`, "Original synthesized sound effects", if the origin or wiring status needs a note.
+
+Preview PNGs are not committed: every `art/audio/previews/<name>.png` named in this document is a local file, drawn from
+`assets/audio/<name>.wav` when you run step 4 with `--png`.
 
 ## Audition process
 

@@ -363,6 +363,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   foreground (section 3); `--room calm` does the same for the calm room (`mock-calm.tmx`, terrain sketch, `preview-calm-{a,b,c}.png`
   at cameras 0, 80 and 160 and 2x copies), and `--check` checks both mocks. `--room calm` also writes `preview-calm-walk.gif` (start to exit at
   the hero's run speed, `MOVE_SPEED`, 129 px/s since D166, steady camera, run cycle), 70 ms a frame (14.3 frames/s) at 2x nearest with one global 127-colour palette (under 5 MB).
+  All `preview-*` files are local output (git ignores them): run the tool to see them.
   The look frames (`-up`, `-down`) and `preview-calm-look.gif` went with the look up/down (D111).
 - **Code (built 2026-11-19, forest-1).** The game does not use libGDX's `TmxMapLoader` or `OrthogonalTiledMapRenderer`; `tiled/TiledMapData`
   keeps the scenery apart: a tile layer is scenery when it has a `parallaxx` or `parallaxy` attribute or the layer property `scenery=true`
@@ -1170,7 +1171,7 @@ depends on it.
 - **Flowers (`decor-flowers`, `decor-flower-one`, `decor-flower-tall`, `decor-flower-two`; D202, #833, #840).** A harmless decoy in four
   kinds, all **active** `Decor` kinds like the bush, four frames each (`idle`, `brush1`, `brush2`, `settle`; the game draws `idle` only since D291), sheets
   `assets/images/objects/decor-<kind>.png`, sources `art/objects/decor/<kind>.grid` (`flowers.grid` for the clump), previews
-  `docs/references/forest-traps/decor-flowers-preview.png` (the clump) and `decor-flower-variants-preview.png` (the three variants):
+  `docs/references/forest-traps/decor-flowers-comparison.png` (the clump) and `decor-flower-variants-preview.png` (the three variants):
 
 | Kind | Size | What it is | Body inset (left/right/top) |
 | --- | --- | --- | --- |
@@ -2605,7 +2606,8 @@ per pixel, hand-authored (a text-format pixel file; frames, palette and an optio
 `mirror` / `flip` symmetry aid are described in `tools/forest_trap_sprites.py`).
 `python3 tools/export_object_sprites.py` writes the 1:1 masters `art/objects/trap-<name>-pixel.png`,
 the runtime sheets and contact sheets `docs/references/forest-traps/<name>-preview.png`
-(x6 on night, canopy and trunk backgrounds plus a native-size row). `tools/test_forest_trap_sprites.py`
+(x6 on night, canopy and trunk backgrounds plus a native-size row). Contact sheets are not committed (git ignores them):
+the `-preview.png` files this document names appear when the exporter runs; the few hand-made ones that no tool draws are tracked. `tools/test_forest_trap_sprites.py`
 checks grid, layout and shipped PNG agree.
 
 **Conflicts with the sprite guard / process flagged:**
