@@ -2,13 +2,16 @@ package com.jlogicsoftware.kimeria.ui;
 
 /**
  * The clock of the map between two levels (D318): the book comes up, a beat, the road to the next stop turns red, Edgard is moved
- * along it, he stands, and the picture closes on his stop. It ends by itself; a fresh press leaves it at once, but for the first
+ * along it, he stands, and the picture closes on his stop. A boss's paper figure (D319) is put down while he stands on its stop, or
+ * taken off before he leaves it. It ends by itself; a fresh press leaves it at once, but for the first
  * {@link #PRESS_LOCK_SECONDS}. With Instant text there is no dot by dot and no walk: he stands on the new stop for
  * {@link #INSTANT_SECONDS}. A plain model: input is the game's and drawing is {@link WorldMap}'s. Allocation free.
  */
 public final class WorldMapWalk {
     public static final float FADE_SECONDS = 0.4f, ROAD_FROM = 0.7f, WALK_FROM = 1.4f, STAND_FROM = 3.2f, CLOSE_FROM = 4.1f,
         SECONDS = 4.5f, INSTANT_SECONDS = 1.5f, PRESS_LOCK_SECONDS = 0.3f;
+    /** When a boss's figure is lifted on the way to its stop and on the way from it, and how long it is carried. */
+    public static final float BOSS_ON_FROM = STAND_FROM, BOSS_OFF_FROM = FADE_SECONDS, BOSS_MOVE_SECONDS = 0.6f;
 
     private final int from, to;
     private final boolean instant;
@@ -35,6 +38,7 @@ public final class WorldMapWalk {
     public int from() { return from; }
     public int to() { return to; }
     public float time() { return time; }
+    public boolean instant() { return instant; }
     private float seconds() { return instant ? INSTANT_SECONDS : SECONDS; }
 
     /** How black the picture still is as the book comes up: 1 to 0. */

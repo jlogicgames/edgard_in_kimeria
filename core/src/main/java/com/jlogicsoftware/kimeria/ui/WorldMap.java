@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.IntArray;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.localization.Language;
@@ -15,14 +16,15 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
  * The map of Kimeria, a spread of the book (D318): the painted picture over its two leaves, the road, the stops, the child's red
- * pencil on the way walked, Edgard as a paper figure and the names. The pictures and the table of places are written by
- * {@code tools/world_map.py} from {@code art/ui/map/}. A stop's index is the index of its level: 0 the healer's camp, 1 to 4 the
+ * pencil on the way walked, Edgard as a paper figure, the bosses' paper figures (D319) and the names. The pictures and the table
+ * of places are written by {@code tools/world_map.py} from {@code art/ui/map/}. A stop's index is the index of its level: 0 the healer's camp, 1 to 4 the
  * Forest's levels, then four in each land beyond. Screen coordinates, Y down. Text is cut once, at {@link #open}; a frame allocates
  * nothing.
  */
 public final class WorldMap {
     public static final String SPREAD_ART = "images/ui/map/map-spread.png", MARKS_ART = "images/ui/map/map-marks.png",
         EDGARD_ART = "images/ui/map/map-edgard.png", ROAD = "images/ui/map/map-road.txt";
+    private static final String BOSS_ART_PREFIX = "images/ui/map/map-", BOSS_ART_SUFFIX = ".png";
     /** Where Edgard goes when the Forest's guardian has fallen: the Swamp's first stop. */
     public static final int AFTER_FOREST = 5;
     /** The painting's place on the book: the two leaves. */
@@ -30,10 +32,10 @@ public final class WorldMap {
         SPREAD_WIDTH = TaleSpreads.LEAVES_PER_SPREAD * IntroBook.LEAF_WIDTH;
     private static final int SPREAD_IMAGE_SCALE = 2, MARK_SCALE = 3;
     /** A point of the table is an x and a y; a mark's line is its left edge, width and height in the sheet, a name's its centre and top. */
-    private static final int XY = 2, LEFT = 0, WIDTH = 1, HEIGHT = 2;
+    private static final int XY = 2, BOSS_FIELDS = 3, BOSS_X = 1, BOSS_Y = 2, LEFT = 0, WIDTH = 1, HEIGHT = 2;
     private static final int FIRST_WORD = 1, SECOND_WORD = 2, THIRD_WORD = 3, FOURTH_WORD = 4;
     private static final float HALF = 0.5f;
-    public static final float FIGURE_WIDTH = 24f, FIGURE_HEIGHT = 36f;
+    public static final float FIGURE_WIDTH = 24f, FIGURE_HEIGHT = 36f, BOSS_WIDTH = 48f, BOSS_HEIGHT = 64f;
     /** The paper figure's hop, px up, and its tilt to either side, degrees, at each step from dot to dot. */
     private static final float HOP = 2f, TILT = 4f;
     /** The cross of a stop left behind lies this far above its stone. */
@@ -48,6 +50,9 @@ public final class WorldMap {
     /** The table of places of {@link #ROAD}. */
     public static final class Road {
         private final IntArray stops = new IntArray(), dots = new IntArray(), legStarts = new IntArray();
+        /** A stop, x and y for each boss, and its picture's name. */
+        private final IntArray bosses = new IntArray();
+        private final Array<String> bossNames = new Array<>();
         private final float[] nameX = new float[NAMES.length], nameTop = new float[NAMES.length];
         private float titleX, titleTop, armsX, armsTop, ribbonX, ribbonTop;
         private final int[][] marks = new int[Mark.values().length][];
@@ -70,6 +75,10 @@ public final class WorldMap {
                         road.nameX[name] = number(words[SECOND_WORD]);
                         road.nameTop[name] = number(words[THIRD_WORD]);
                         named++;
+                    }
+                    case "boss" -> {
+                        road.bosses.add(number(words[FIRST_WORD]), number(words[THIRD_WORD]), number(words[FOURTH_WORD]));
+                        road.bossNames.add(words[SECOND_WORD]);
                     }
                     case "title" -> { road.titleX = number(words[FIRST_WORD]); road.titleTop = number(words[SECOND_WORD]); }
                     case "arms" -> { road.armsX = number(words[FIRST_WORD]); road.armsTop = number(words[SECOND_WORD]); }
@@ -99,6 +108,10 @@ public final class WorldMap {
         public int dotCount(int leg) { return legStarts.get(leg + 1) - legStarts.get(leg); }
         public int dotX(int leg, int dot) { return dots.get(XY * (legStarts.get(leg) + dot)); }
         public int dotY(int leg, int dot) { return dots.get(XY * (legStarts.get(leg) + dot) + 1); }
+        public int bossCount() { return bossNames.size; }
+        public int bossStop(int boss) { return bosses.get(BOSS_FIELDS * boss); }
+        public int bossX(int boss) { return bosses.get(BOSS_FIELDS * boss + BOSS_X); }
+        public int bossY(int boss) { return bosses.get(BOSS_FIELDS * boss + BOSS_Y); }
         public float nameX(int land) { return nameX[land]; }
         public float nameTop(int land) { return nameTop[land]; }
         public float titleX() { return titleX; }
@@ -130,6 +143,10 @@ public final class WorldMap {
     private final TextureRegion spread, figure;
     private final TextureRegion[] marks = new TextureRegion[MARKS.length];
     private final BitmapFontCache[] names = new BitmapFontCache[NAMES.length + 1];
+    private final TextureRegion[] bosses;
+    /** The one move of a boss's figure, booked from the walk's clock. */
+    private final PaperMoves bossMoves = new PaperMoves(HOP, TILT);
+    private boolean bossFallen;
     /** Where Edgard is drawn: his feet, and the lift and lean of a step. */
     private float feetX, feetY, tilt, hop;
     /** How wide the paper figure stands: 1 facing right, -1 facing left, between the two while it turns over. */
@@ -144,6 +161,10 @@ public final class WorldMap {
             int[] cell = road.marks[mark.ordinal()];
             marks[mark.ordinal()] = painted(assets, MARKS_ART, cell[LEFT], cell[WIDTH], cell[HEIGHT]);
         }
+        this.bosses = new TextureRegion[road.bossCount()];
+        for (int boss = 0; boss < bosses.length; boss++)
+            bosses[boss] = painted(assets, BOSS_ART_PREFIX + road.bossNames.get(boss) + BOSS_ART_SUFFIX, 0, (int) BOSS_WIDTH * MARK_SCALE,
+                (int) BOSS_HEIGHT * MARK_SCALE);
         for (int land = 0; land < NAMES.length; land++)
             names[land] = overlay.textBlock(NAMES[land].t(language), road.nameX(land) - NAME_WIDTH * HALF, road.nameTop(land), NAME_WIDTH,
                 Align.center, BookPage.INK);
@@ -178,7 +199,38 @@ public final class WorldMap {
         batch.setColor(1f, 1f, 1f, walked < 1f ? GLOW_MIDDLE + GLOW_SWING * MathUtils.sin(walk.time() * GLOW_SPEED) : 1f);
         mark(batch, Mark.STONE_GLOW, road.stopX(to), road.stopY(to)); // the next stop glows slowly until he stands on it
         batch.setColor(Color.WHITE);
+        bossesInWalk(batch, walk);
         figureAndArms(batch);
+    }
+
+    /** Whether the boss of the stop that {@link #drawStill} shows has been beaten, so that its figure is off the map. */
+    void bossFallen(boolean fallen) { bossFallen = fallen; }
+
+    /**
+     * A boss's figure (D319) on the walk that comes to its stop, put down once Edgard stands there, and on the walk that leaves it,
+     * the boss beaten, taken off before he sets out. It comes from and goes over the nearer side of the picture, hopping as a paper
+     * figure does; with Instant text it is where the move would end.
+     */
+    private void bossesInWalk(Batch batch, WorldMapWalk walk) {
+        for (int boss = 0; boss < bosses.length; boss++) {
+            int stop = road.bossStop(boss);
+            boolean coming = walk.to() == stop;
+            if (!coming && walk.from() != stop) continue;
+            float x = road.bossX(boss), y = road.bossY(boss);
+            float off = x < IntroBook.SCREEN_WIDTH * HALF ? -BOSS_WIDTH : IntroBook.SCREEN_WIDTH + BOSS_WIDTH;
+            bossMoves.clear();
+            if (coming) bossMoves.add(off, y, x, y, WorldMapWalk.BOSS_ON_FROM, WorldMapWalk.BOSS_MOVE_SECONDS);
+            else bossMoves.add(x, y, off, y, WorldMapWalk.BOSS_OFF_FROM, WorldMapWalk.BOSS_MOVE_SECONDS);
+            if (walk.instant()) bossMoves.finish();
+            else bossMoves.seek(walk.time());
+            if (coming ? bossMoves.waiting(0) : bossMoves.progress(0) >= 1f) continue; // still in the reader's box, or back in it
+            boss(batch, boss, bossMoves.x(0), bossMoves.y(0), bossMoves.tilt(0));
+        }
+    }
+
+    /** A boss's figure with its feet at ({@code x}, {@code y}), Y down, facing the way it is drawn. */
+    private void boss(Batch batch, int boss, float x, float y, float lean) {
+        batch.draw(bosses[boss], x - BOSS_WIDTH * HALF, y - BOSS_HEIGHT, BOSS_WIDTH * HALF, BOSS_HEIGHT, BOSS_WIDTH, BOSS_HEIGHT, 1f, 1f, lean);
     }
 
     /** The map as the book holds it, with Edgard standing on {@code stop}; {@code shade} under 1 on the leaf in flight. */
@@ -190,6 +242,8 @@ public final class WorldMap {
         painting(batch, shade);
         road(batch, stop, 0); // the batch keeps the shade for all that follows
         stops(batch, stop);
+        for (int boss = 0; boss < bosses.length; boss++)
+            if (road.bossStop(boss) == stop && !bossFallen) boss(batch, boss, road.bossX(boss), road.bossY(boss), 0f);
         figureAndArms(batch);
         batch.setColor(Color.WHITE);
     }

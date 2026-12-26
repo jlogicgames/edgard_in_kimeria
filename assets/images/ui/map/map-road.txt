@@ -36,6 +36,7 @@ name MAP_FOREST 76 27
 name MAP_SWAMP 92 297
 name MAP_STEPPE 432 294
 name MAP_FORTRESS 390 82
+boss 4 imp-tree 66 162
 title 447 38
 arms 338 29
 ribbon 365 25

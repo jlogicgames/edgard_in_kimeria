@@ -2,6 +2,7 @@
 # Units: screen px of the 640x360 picture, Y DOWN. tools/world_map.py turns this into assets/images/ui/map/map-road.txt.
 # stop <name> x y          17 stops in play order; the figure's feet stand on the point
 # leg <from> <to>: x,y ... the points the road goes through between two stops
+# boss <stop> <name> x y   a land's boss (D319): the level it is put down at, its picture and where its feet stand
 # name <catalog key> cx top   |   title cx top (the ribbon under it follows)   |   arms left top
 stop camp 108 87
 stop forest-1 178 82
@@ -36,6 +37,7 @@ leg steppe-4 fortress-1: 590,207 586,195 564,190
 leg fortress-1 fortress-2: 510,185 480,183
 leg fortress-2 fortress-3: 420,187 392,184 372,176
 leg fortress-3 fortress-4: 364,152 384,145 420,142 462,143
+boss forest-4 imp-tree 66 162
 name MAP_FOREST 76 27
 name MAP_SWAMP 92 297
 name MAP_STEPPE 432 294

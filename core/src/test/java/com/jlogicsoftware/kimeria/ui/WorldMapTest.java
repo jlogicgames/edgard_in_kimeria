@@ -275,6 +275,109 @@ class WorldMapTest {
         assertEquals(stop, crosses(batch));
     }
 
+    /** The Forest guardian's figure: its stop, the level forest-4, and where its feet stand (route.txt). */
+    private static final int BOSS_STOP = 4, BOSS_X = 66, BOSS_Y = 162;
+
+    private static Rectangle bossPlace() {
+        return new Rectangle(BOSS_X - WorldMap.BOSS_WIDTH / 2, BOSS_Y - WorldMap.BOSS_HEIGHT, WorldMap.BOSS_WIDTH, WorldMap.BOSS_HEIGHT);
+    }
+
+    /** The index of the boss's draw among the rotated ones, -1 when its figure is not drawn. */
+    private static int bossDraw(NoopBatch batch) {
+        int found = -1;
+        for (int i = 0; i < Math.min(8, batch.rotatedCount()); i++) {
+            if (batch.rotatedWidth(i) != WorldMap.BOSS_WIDTH || batch.rotatedHeight(i) != WorldMap.BOSS_HEIGHT) continue;
+            assertEquals(-1, found, "one boss");
+            found = i;
+        }
+        return found;
+    }
+
+    private static NoopBatch walked(WorldMap map, int from, float seconds, boolean instant) {
+        WorldMapWalk walk = new WorldMapWalk(from, from + 1, instant);
+        walk.update(seconds);
+        NoopBatch batch = new NoopBatch();
+        map.draw(batch, walk);
+        return batch;
+    }
+
+    private static void assertBossStands(NoopBatch batch) {
+        int i = bossDraw(batch);
+        assertTrue(i >= 0, "the figure is on the map");
+        assertEquals(bossPlace().x, batch.rotatedX(i), .01f);
+        assertEquals(bossPlace().y, batch.rotatedY(i), .01f);
+        assertEquals(0f, batch.rotationOf(i), 0f, "still");
+    }
+
+    @Test void theForestGuardiansFigureKeepsClearOfTheStopsTheRoadTheNamesAndEdgard() {
+        assertEquals(1, road.bossCount());
+        assertEquals(BOSS_STOP, road.bossStop(0));
+        assertEquals(BOSS_X, road.bossX(0));
+        assertEquals(BOSS_Y, road.bossY(0));
+        Rectangle place = bossPlace();
+        assertTrue(place.x + place.width <= FOLD_LEFT, "fold");
+        assertTrue(place.x + place.width <= road.stopX(BOSS_STOP) - WorldMap.FIGURE_WIDTH / 2, "left of Edgard on its stop, facing him");
+        for (int stop = 0; stop < road.stopCount(); stop++)
+            assertFalse(place.contains(road.stopX(stop), road.stopY(stop)), "stop " + stop);
+        for (int leg = 0; leg < road.stopCount() - 1; leg++)
+            for (int dot = 0; dot < road.dotCount(leg); dot++) assertFalse(place.contains(road.dotX(leg, dot), road.dotY(leg, dot)), "leg " + leg);
+        BitmapFont body = new MetricsFont(FontSizes.BODY);
+        for (Language language : Language.values())
+            for (int land = 0; land < LANDS; land++)
+                assertFalse(place.overlaps(words(body, NAMES[land].t(language), road.nameX(land), road.nameTop(land), WorldMap.NAME_WIDTH, NAMES[land].name())),
+                    language + " " + NAMES[land]);
+    }
+
+    @Test void theGuardianIsPutDownOnceEdgardStandsOnItsLevelByHopsAndLiesStill() {
+        WorldMap map = wordless(harness);
+        int from = BOSS_STOP - 1;
+        assertEquals(-1, bossDraw(walked(map, from, WorldMapWalk.BOSS_ON_FROM - .05f, false)), "not before he is there");
+        NoopBatch hopping = walked(map, from, WorldMapWalk.BOSS_ON_FROM + .06f, false);
+        int i = bossDraw(hopping);
+        assertTrue(i >= 0 && hopping.rotatedX(i) < bossPlace().x, "carried in from the side");
+        assertTrue(hopping.rotatedY(i) < bossPlace().y, "up in a hop");
+        assertNotEquals(0f, hopping.rotationOf(i), "tilted");
+        assertTrue(WorldMapWalk.BOSS_ON_FROM + WorldMapWalk.BOSS_MOVE_SECONDS < WorldMapWalk.CLOSE_FROM, "seen standing before the picture closes");
+        assertBossStands(walked(map, from, WorldMapWalk.CLOSE_FROM, false));
+    }
+
+    @Test void theBeatenGuardianIsTakenOffBeforeEdgardSetsOut() {
+        WorldMap map = wordless(harness);
+        assertBossStands(walked(map, BOSS_STOP, WorldMapWalk.BOSS_OFF_FROM / 2, false));
+        NoopBatch hopping = walked(map, BOSS_STOP, WorldMapWalk.BOSS_OFF_FROM + .06f, false);
+        assertTrue(hopping.rotatedX(bossDraw(hopping)) < bossPlace().x, "on its way off");
+        assertTrue(WorldMapWalk.BOSS_OFF_FROM + WorldMapWalk.BOSS_MOVE_SECONDS < WorldMapWalk.WALK_FROM, "gone before he moves");
+        assertEquals(-1, bossDraw(walked(map, BOSS_STOP, WorldMapWalk.BOSS_OFF_FROM + WorldMapWalk.BOSS_MOVE_SECONDS, false)));
+        assertEquals(-1, bossDraw(walked(map, BOSS_STOP, WorldMapWalk.SECONDS, false)));
+    }
+
+    @Test void noOtherWalkShowsTheGuardianAndInstantTextShowsTheEndOfTheMove() {
+        WorldMap map = wordless(harness);
+        for (int from = 0; from < road.stopCount() - 1; from++) {
+            if (from == BOSS_STOP || from + 1 == BOSS_STOP) continue;
+            for (float at = 0; at <= WorldMapWalk.SECONDS; at += .25f) assertEquals(-1, bossDraw(walked(map, from, at, false)), "from " + from);
+        }
+        assertBossStands(walked(map, BOSS_STOP - 1, 0f, true));
+        assertEquals(-1, bossDraw(walked(map, BOSS_STOP, 0f, true)));
+    }
+
+    @Test void theReadersMapShowsTheGuardianOnlyAtItsLevelWhileItIsNotBeaten() {
+        WorldMap map = wordless(harness);
+        NoopBatch batch = new NoopBatch();
+        map.drawStill(batch, BOSS_STOP, 1f);
+        assertBossStands(batch);
+        for (int stop = 0; stop < road.stopCount(); stop++) {
+            if (stop == BOSS_STOP) continue;
+            batch = new NoopBatch();
+            map.drawStill(batch, stop, 1f);
+            assertEquals(-1, bossDraw(batch), "stop " + stop);
+        }
+        map.bossFallen(true);
+        batch = new NoopBatch();
+        map.drawStill(batch, BOSS_STOP, 1f);
+        assertEquals(-1, bossDraw(batch), "beaten");
+    }
+
     @Test void theWalkGoesThroughItsPhasesAndEndsByItself() {
         WorldMapWalk walk = new WorldMapWalk(0, 1, false);
         assertEquals(1f, walk.fade());
