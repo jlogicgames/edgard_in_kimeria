@@ -41,7 +41,7 @@ class Forest1ClimbTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-climb";
     private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-climb"), ROOM_END = ROOM_X + 1184, START_X = ROOM_X + 32, FACE_X = ROOM_X + 432, BLOCK_X = ROOM_X + 288, BLOCK_TOP = 192, FLOOR = 304;
-    private static final float VIEW_W = 640, LIFT_X = ROOM_X + 384, LIFT_TOP = 63, LIFT_BOTTOM = 128, EXIT_X = ROOM_X + 1136, STONE_X = ROOM_X + 120, SNAIL_X = ROOM_X + 336;
+    private static final float VIEW_W = 640, LIFT_X = ROOM_X + 384, LIFT_TOP = 63, LIFT_BOTTOM = 128, EXIT_X = ROOM_X + 1136, PIT_FAR_X = ROOM_X + 736, STONE_X = ROOM_X + 120, SNAIL_X = ROOM_X + 336;
     /**
      * The exit deck (#973, the author's rule that a room grows 2 to 4 s when the added stretch is real work): a solid slab at top y 112 from the lift's right edge to the right wall
      * (x 6656-7104, 16 px thick), two rocks on it (x 6752 and x 6960, 32 px high), a thorn tuft between them (x 6864) and the exit at its far end (x 7072). The scripted hero takes off
@@ -496,6 +496,24 @@ class Forest1ClimbTest {
         }
         System.out.printf(java.util.Locale.ROOT, "climb stone death: %.2f s%n", f * STEP);
         assertEquals(STONE_DEATH_S, f * STEP, TOLERANCE, "retry cost of the stone");
+    }
+
+    /**
+     * No soft lock: nothing leads back up from the floor right of the block (it is 112 px high and the lift stands on top of it), so the floor ends in a pit
+     * under the deck and a hero who came down there dies walking on, with the spider out of the way, and the room replays.
+     */
+    @Test void aHeroWhoComesDownBehindTheBlockDiesInThePit() {
+        Level l = room();
+        spider(l).collidedWithActor(true);
+        stand(l, FACE_X + 24, FLOOR);
+        int f = 0;
+        while (!l.player.isGotHit()) {
+            assertTrue(++f < 60 * 10, "stuck behind the block at x " + l.player.hitboxBounds().x);
+            held.clear(); pressed.clear();
+            held.add(Input.Keys.D);
+            l.update(STEP);
+        }
+        assertTrue(l.player.hitboxBounds().x > PIT_FAR_X - HeroBody.W, "the pit killed him, x " + l.player.hitboxBounds().x);
     }
 
     /** Death by the deck's tuft (#973): the whole room answered, the lift ridden, and the tuft walked into once it has bristled: the room's dearest retry. */

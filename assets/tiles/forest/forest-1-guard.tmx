@@ -125,9 +125,9 @@
     <property name="kind" value="crown-droop"/>
    </properties>
   </object>
-  <object id="6335" name="Flower Two" type="Decor" x="324" y="176" width="16" height="16">
+  <object id="6335" name="Flower One" type="Decor" x="324" y="176" width="12" height="16">
    <properties>
-    <property name="kind" value="flower-two"/>
+    <property name="kind" value="flower-one"/>
    </properties>
   </object>
   <object id="6336" name="Honey Fungus" type="HoneyFungus" x="548" y="288" width="24" height="16"/>

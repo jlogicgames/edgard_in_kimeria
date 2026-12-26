@@ -1237,9 +1237,9 @@ depends on it.
 | `forest-1` | `forest-1-escalators` | `flower-tall` | 380 | 304 |
 | `forest-1` | `forest-1-bramble` | `flower-one` | 112 | 192 |
 | `forest-1` | `forest-1-bramble` | `flower-two` | 180 | 192 |
-| `forest-1` | `forest-1-climb` | `flower-one` | 916 | 304 |
-| `forest-1` | `forest-1-climb` | `flowers` | 1112 | 304 |
-| `forest-1` | `forest-1-guard` | `flower-two` | 324 | 192 |
+| `forest-1` | `forest-1-guard` | `flower-one` | 324 | 192 |
+| `forest-1` | `forest-1-tree` | `flower-tall` | 356 | 304 |
+| `forest-1` | `forest-1-tree` | `flower-one` | 420 | 304 |
 | `forest-1` | `forest-1-tree` | `flowers` | 464 | 304 |
 | `forest-1` | `forest-1-tree` | `flower-one` | 544 | 304 |
 | `forest-2` | `forest-fissure` | `flower-one` | 180 | 304 |
