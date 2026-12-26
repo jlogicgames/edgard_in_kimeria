@@ -17,7 +17,7 @@ import struct
 import sys
 from sprite_layouts import (ENEMY_IMAGES, WORLD_IMAGES, OPAQUE_WORLD_IMAGES, HERO_IMAGES, HUD_ICON_SIZE, SILVER_THREAD_SIZE,
     WORLD_PALETTE_SIZE, HUD_PALETTE_SIZE, HUD_ICONS, TOUCH_CONTROL_SIZES, DIALOGUE_IMAGES, OPAQUE_DIALOGUE_IMAGES,
-    ARMS_IMAGE_SIZE, BOOK_COVER_SIZE, MAP_IMAGE_DIR, MAP_SPREAD_IMAGE_SIZE, MAP_MARKS_IMAGE_SIZE, MAP_EDGARD_IMAGE_SIZE, BOOK_CUTOUT_IMAGE_DIR, BOOK_CUTOUT_ITEMS_IMAGE_SIZE, BOOK_CUTOUT_FAIRY_IMAGE_SIZE, BOOK_INK_LINE_SIZE, BOOK_INK_FRAME_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
+    ARMS_IMAGE_SIZE, BOOK_COVER_SIZE, MAP_IMAGE_DIR, MAP_SPREAD_IMAGE_SIZE, MAP_MARKS_IMAGE_SIZE, MAP_EDGARD_IMAGE_SIZE, MAP_BOSS_IMAGE_SIZE, BOOK_CUTOUT_IMAGE_DIR, BOOK_CUTOUT_ITEMS_IMAGE_SIZE, BOOK_CUTOUT_FAIRY_IMAGE_SIZE, BOOK_INK_LINE_SIZE, BOOK_INK_FRAME_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
     PARALLAX_SOFT_SHEETS, PARALLAX_MAX_SIDE, CHILD_DRAWINGS, INTRO_BOOK_LEAF_SIZE)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -427,8 +427,8 @@ def rgb_contract(path, data, size):
 
 
 def map_contracts(root):
-    """The map of Kimeria: the painted spread in true colour, its marks and the paper figure with soft alpha; nothing else is a picture there."""
-    soft = {'map-marks': MAP_MARKS_IMAGE_SIZE, 'map-edgard': MAP_EDGARD_IMAGE_SIZE}
+    """The map of Kimeria: the painted spread in true colour, its marks and the paper figures with soft alpha; nothing else is a picture there."""
+    soft = {'map-marks': MAP_MARKS_IMAGE_SIZE, 'map-edgard': MAP_EDGARD_IMAGE_SIZE, 'map-imp-tree': MAP_BOSS_IMAGE_SIZE}
     contracts = {'map-spread': (rgb_contract, MAP_SPREAD_IMAGE_SIZE)} | {name: (rgba_contract, size) for name, size in soft.items()}
     return registered_pictures(root, MAP_IMAGE_DIR, contracts)
 

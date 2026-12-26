@@ -136,6 +136,9 @@ public final class TaleReader {
         shownTime = 0f;
     }
 
+    /** The boss of the level in play has been beaten: the map no longer shows its figure (D319). */
+    public void bossFallen(boolean fallen) { map.bossFallen(fallen); }
+
     /** The lore pages that have not been read yet (bit {@code n - 1} is page {@code n}). */
     void fresh(int pages) { fresh = pages; }
 

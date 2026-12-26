@@ -371,6 +371,8 @@ MAP_MARKS_IMAGE_SIZE = (sum(w for _, (w, _h) in MAP_MARK_CELLS) * MAP_MARK_SCALE
                         max(h for _, (_w, h) in MAP_MARK_CELLS) * MAP_MARK_SCALE)
 MAP_EDGARD_SIZE = (24, 36)
 MAP_EDGARD_IMAGE_SIZE = (MAP_EDGARD_SIZE[0] * MAP_MARK_SCALE, MAP_EDGARD_SIZE[1] * MAP_MARK_SCALE)
+MAP_BOSS_SIZE = (48, 64)  # a land's boss, a paper figure as Edgard (D319)
+MAP_BOSS_IMAGE_SIZE = (MAP_BOSS_SIZE[0] * MAP_MARK_SCALE, MAP_BOSS_SIZE[1] * MAP_MARK_SCALE)
 MAP_IMAGE_DIR = 'assets/images/ui/map'
 MAP_DOT_STEP = 9  # px between two dots of the road
 MAP_DOT_CLEAR = 10  # px of road left without dots round each stop, where its stone lies

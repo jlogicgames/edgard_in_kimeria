@@ -15,6 +15,8 @@ Do not attach pixel mocks, because the generator copies their pixels, or a guide
 
 ## 1. The map
 
+The prompt below is the one of 2026-12-25 and asks for an oak with a face. Since D319 no boss is painted into the map: the shipped `map-master.png` is the edit of section 4, with an eagle owl where the oak was. A new prompt asks for no boss.
+
 Size **1536x1024** (landscape), opaque, highest quality. Order of attachments: guide, healer, Edgard.
 
 > Paint the map from the endpapers of an old illustrated adventure book for children: a hand-drawn picture map of a fantasy kingdom, in fine brown-black pen line with transparent watercolour washes.
@@ -45,7 +47,7 @@ Size **1536x1024** (landscape), opaque, highest quality. Order of attachments: g
 
 ### Map candidates made on 2026-12-25
 
-Made with the Codex CLI (`codex exec`, its built-in image_gen tool, no API key), started in an empty folder. The tool has no size or quality setting; all four came out at 1536x1024, opaque. The layout guide and the candidates are not committed. The author chose candidate A, kept untouched as `map-master.png`.
+Made with the Codex CLI (`codex exec`, its built-in image_gen tool, no API key), started in an empty folder. The tool has no size or quality setting; all four came out at 1536x1024, opaque. The layout guide and the candidates are not committed. The author chose candidate A, kept untouched as `map-master.png` until D319 replaced it (section 4).
 
 | Picture | Attached, in order | Prompt | Codex thread |
 | --- | --- | --- | --- |
@@ -160,8 +162,48 @@ Ribbon edit 4:
 
 > Keep this ribbon in its drawing, pen line, colours and light. Change only its height: make it taller once more, about one quarter taller than now at the same length, using the empty space above and below it, so that from the top of the panel to the lowest tip of the tails it fills about 90 percent of the height of this canvas and leaves only a thin empty strip above and below. The front panel takes all of the added height and keeps its full length; it stays one plain light parchment-cream rectangle with straight parallel edges, completely empty, no lines, no creases, no ornaments, no letters. The tails become taller with it but not longer: forked with a simple V cut, folded once behind the panel, hanging only a little below it; left and right mirror each other. The pen line keeps its thickness. Nothing touches the edge of the canvas. Fully transparent background outside the ribbon: no glow, no halo, no shadow, no other object.
 
+## 4. No painted boss, and the Imp-tree figure (D319, made on 2026-12-26)
+
+Made with the Codex CLI (`codex exec`, built-in image_gen, no API key; the figures with `-m gpt-6.3-astra`), one picture a run, each in an empty folder. The author chose from previews. The masters are untouched originals; the other drawings are not committed.
+
+| File | Attached, in order | Prompt | Codex thread |
+| --- | --- | --- | --- |
+| **`map-master.png`** (eagle owl) | the `map-master.png` of 2026-12-25 | map edit below | `01a2b134-4d10-7d70-8ad3-6bc9c7f43a80` |
+| `guardian-b.png` | arms, stand, hero, map | figure drawing B | `01a2b135-08a2-7e92-97b4-d8bd1c15537a` |
+| **`imp-tree-figure-master.png`** (`guardian-b2.png`) | `guardian-b.png`, hero | scissor edit | `01a2b136-f6fc-7f42-9705-0fd1cee5920f` |
+
+References of the figure: "arms" and "stand" are frames of `assets/images/enemy/Boss.png` (row and column from 0: arms 8/2, stand 2/3), cropped, 14 times, nearest neighbour, on `#b8a47c`; "hero" is `edgard-figure-master.png` laid on `#b8a47c`; "map" is the `map-master.png` of 2026-12-25.
+
+The map had two other creatures to choose from (a stag, a boar), and the figure two other poses (walking, hunched).
+
+Map edit (instruction to Codex, then the prompt):
+
+> Use your built-in image_gen tool to edit the one attached image: pass it as the only reference image, by its absolute path <the map-master.png of 2026-12-25>. Output one image, 1536x1024 landscape, opaque, highest quality. Pass the prompt below to the tool word for word. Do not run shell commands, do not write code to draw, do not use an API key. Make one image only and stop.
+>
+> Keep this picture exactly as it is. Change only: the huge old oak with a stern face in its trunk, at the far left edge of the forest, below the tent and camp fire. Remove that whole oak: its crown, its trunk with the face, its roots. In its place paint a large brown eagle owl with ear tufts, sitting upright on a broken mossy tree stump, seen from the front with its head turned a little to the right, the owl and its stump together about one and a half times as tall as the howling wolf. It is an ordinary wild animal, calm and natural, not a monster, with no human face and no glowing eyes. It is drawn in the same fine brown-black pen line and transparent watercolour as the howling wolf on the rock in this picture, lit softly from the upper right, and it is easy to recognise when the picture is printed small. Around and behind it, where the oak's crown was, paint the same dense dark green wood of small pines and low leafy bushes as in the rest of the forest, no higher than the oak's crown was, with no large tree and no face in any trunk or bark. The animal and the new bushes stay inside the area the oak covered: the pale open ground above it, to the right of it and below it stays just as wide and as empty as now, and the tent and the camp fire stay as they are. Everything else stays the same, in the same place, size and colours: the pines, the other oaks, the mossy log, the grey rocks, the howling wolf, the swamp, the steppe with its stone figure, the fortress, the moon, the white background and its soft edges. No text, no signature.
+
+Instruction to Codex before each figure prompt:
+
+> Use your built-in image_gen tool to make exactly one image, 1024x1536, highest quality, with a real transparent background (set transparent_background to true). Pass the attached images as the reference images, in this order, by these absolute paths: <paths>. Pass the prompt below to the tool word for word. Do not run shell commands, do not write code to draw, do not use an API key. Make one image only and stop.
+
+Figure drawing B:
+
+> A small paper cut-out figure for a children's storybook: the guardian of the Forest, the Imp-tree, an old tree that walks. A child puts it on the painted map of the book beside the paper figure of the hero.
+> Images 1 and 2 are ONLY the identity reference, enlarged pixel sprites of this same monster from the game: keep who he is, his build, his face, his antlers and his colours, but not the pixels, the stepped edges, the pale blue edge pixels or the flat tan background. Image 3 is the STYLE reference, the paper hero he stands beside, by the same artist (the tan behind him is only a backdrop). Image 4 is the map of the same book, for the pen line and the washes; its oak with a face shows how bark is drawn, but the guardian is NOT that oak: he has no leaves, no crown of foliage, no beard and no human nose.
+> WHO HE IS: a hunched, massive giant of dark red-brown bark. Head and trunk are one thick block without a neck, a heavy flat bark brow over the eyes. The face sits high in the trunk: two small narrow burning yellow-green eyes in deep black hollows, and under them a wide open mouth burning yellow-green from within, with a few blunt dark teeth. Eyes and mouth are the only glowing colour and the brightest part of him; no other glow, no holes or lights in the chest or belly. On the head two tall bare antlers of dark boughs, like a stag's, spreading in a V, each with only three or four short thick forks. Two long heavy bark arms, each ending in three or four thick claw twigs. Two short thick legs like stumps, with broad root feet flat on one ground line.
+> POSE: he bars the way: upright, legs apart, both arms lifted out to the sides and bent up at the elbows, claws spread at the height of his mouth, the mouth roaring wide. The arms stay close enough that the figure is no wider than two thirds of its height.
+> He faces to the RIGHT in three-quarter view, both eyes and the whole mouth clearly seen. Full figure from antler tips to feet, one single figure. Big simple shapes: a large face, thick antlers and claws, few strong bark lines, clear light and dark, because he must still read when only 60 pixels tall. Painted in the same fine brown-black pen line and watercolour as image 3 and image 4, warm light from the upper right, dark shadow at the lower left. Stern and old, a little uncanny, for children: no blood, no gore.
+> THE PAPER: he is cut by hand with scissors out of thick white drawing paper, as the man in image 3. A white paper margin of about 4 percent of his height goes round him, a little narrower in some places and a little wider in others, with calm, slightly uneven cuts and soft corners; it is not an even sticker outline, and it has no waves, no torn edge and no thin slits. Scissors do not go into narrow places: there the paper stays uncut, plain solid white from side to side: between the forks of each antler, in the lower part of the V between the two antlers, between the claw twigs, between an arm and the body, and between the legs. The paper is flat clean white, no shading, no line along the edge. Outside the paper everything is fully transparent: no glow, no halo, no cast shadow, no specks, no background. No base, no stand, no ground, no grass, no text, no other object. The whole paper fits on the canvas with empty space on every side. No pixel art, no 3D render, no anime, no glossy look.
+
+Scissor edit:
+
+> Image 1 is a painted paper cut-out of a tree giant with antlers, but its white edge follows him too closely and evenly, like a printed sticker. Image 2 is the paper hero he stands beside, only a reference for the white of the paper: do not draw the man. Keep the painted giant of image 1 exactly as he is, to the last line, at the same size and place on the canvas: antlers, face, burning eyes and mouth, arms, claws, legs, colours, pen line, light. Change ONLY the white paper around him, so that he looks cut out of a sheet of thick white drawing paper by hand with scissors.
+> WHERE THE PAPER STAYS UNCUT, plain solid white from side to side, because scissors do not go into narrow places: between all the forks of each antler, so that each antler lies on one simple white shape cut with a few long calm cuts from tip to tip; the lower half of the V between the two antlers, closed by one shallow curve; between the claw twigs of each hand, closed by one short cut from tip to tip; the narrow gaps between arms, body and legs. No deep narrow bays, no thin slits, no sharp notches.
+> THE CUT: long, slightly uneven scissor cuts with soft corners, one or two almost straight stretches, the margin a little narrower in some places and up to twice as wide in others. He must not sit on one big white patch: along the back, the head, the outer arms and the feet the margin stays narrow, as now. No waves, no torn edge.
+> THE PAPER: flat clean neutral white exactly as in image 2, no folds, no shading, no line along the edge. Outside the paper everything is fully transparent: no glow, no halo, no haze, no shadow, no specks, no background. Empty space on every side.
+
 ## Afterwards
 
-Hand over the untouched originals. They go to `art/ui/map/` as `map-master.png`, `edgard-figure-master.png` and `marks-master.png`, with the exact prompts and the pictures attached recorded beside them, as for the portraits.
+Hand over the untouched originals. They go to `art/ui/map/` as `map-master.png`, `edgard-figure-master.png`, `<name>-figure-master.png` for a boss and `marks-master.png`, with the exact prompts and the pictures attached recorded beside them, as for the portraits.
 
 `tools/world_map.py` cuts `ribbon-master.png` to its drawn part (its faint haze keyed out, as for the marks) and fits it into the last cell of `map-marks.png`, 165 x 50 screen px; the title is centred on the clear middle of its panel.

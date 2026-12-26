@@ -920,6 +920,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      */
     private void openTale() {
         tale = TaleReader.open(toldMask(), pagesRead, taleSpread, currentLevelIndex, language, overlay, assets, instantText());
+        tale.bossFallen(level != null && level.boss() != null && level.boss().isDefeated());
         introInput.reset(Gdx.input); // the press that chose the row neither turns a spread nor leaves
         uiState = UiState.TALE;
         markShownPageRead();

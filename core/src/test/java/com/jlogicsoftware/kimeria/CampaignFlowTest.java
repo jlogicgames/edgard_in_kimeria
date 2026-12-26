@@ -494,6 +494,43 @@ class CampaignFlowTest {
         assertEquals("ENDING", state()); assertTrue(progress.exists());
     }
 
+    /** Whether the reader's map would leave the boss's figure out, opened from the pause menu in the level in play. */
+    private boolean taleMapShowsTheBossFallen() throws Exception {
+        Object before = get("uiState");
+        call("openTale");
+        Object map = field(get("tale"), "map");
+        boolean fallen = (boolean) field(map, "bossFallen");
+        set("uiState", before);
+        return fallen;
+    }
+
+    private static Object field(Object owner, String name) throws Exception {
+        var field = owner.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(owner);
+    }
+
+    @Test void theTaleSoFarKnowsWhetherTheGuardianHasFallen() throws Exception {
+        startNewGameOnForestOne();
+        assertFalse(taleMapShowsTheBossFallen(), "no boss in this level");
+        set("currentLevelIndex", 4);
+        loadLevelAndPlay();
+        assertEquals("forest-4", level().name);
+        while (level().boss() == null) { // on to the guardian's room, hearing out the healer's short tales on the way
+            call("enterNextRoom");
+            if (!"HEALER".equals(state())) continue;
+            if (healer().kind() != HealerDialogue.Kind.PRE_BOSS) { finishScripted(); continue; }
+            var choose = KimeriaGame.class.getDeclaredMethod("chooseHealer", HealerDialogue.Choice.class);
+            choose.setAccessible(true);
+            choose.invoke(game, HealerDialogue.Choice.FIGHT);
+        }
+        assertFalse(taleMapShowsTheBossFallen(), "he stands");
+        var energy = com.jlogicsoftware.kimeria.entity.enemy.Boss.class.getDeclaredField("energy");
+        energy.setAccessible(true);
+        energy.setInt(level().boss(), 0);
+        assertTrue(taleMapShowsTheBossFallen(), "beaten, the exit still ahead");
+    }
+
     @Test void neitherContinueNorRestartLevelNorADeathShowsTheMap() throws Exception {
         startNewGameOnForestOne();
         game.resetRoom(); assertEquals("PLAYING", state());

@@ -3577,7 +3577,9 @@ class AllocationBudgetTest {
     static final double PAGED_INTRO_CEILING = 8;
     /** The tale so far (#775, D191, D200): the pause menu's reader turning through its eight spreads of held and torn leaves, text fade, arrows and the skip button, instant text off and on. Measured 0.0 to 0.7 B/frame (2026-12-16, eight spreads) in the four books (every leaf held, all but the chapters, some pages held, the opening alone), instant text off and on, after subtracting the harness input proxy (up to 120 B/frame). */
     static final double TALE_READER_CEILING = 8;
-    private static final int MAP_WALKS = 16, MAP_LEGS = 4, MAP_WALK_FRAMES = 300;
+    private static final int MAP_WALKS = 16, MAP_LEGS = 5, MAP_WALK_FRAMES = 300;
+    /** The walks measured first: to the boss's stop and from it, with its figure put down and taken off (D319). */
+    private static final int MAP_FIRST_LEG = 3, MAP_BOSS_STOP = 4;
     static final int TALE_TURN_FRAMES = 20;
     /** The dialogue screen (D78, #337): measured in the tale (instant text off and on) and the pre-boss cases; see healerDialogueScreen. */
     static final double DIALOGUE_SCREEN_CEILING = 8;
@@ -4146,7 +4148,7 @@ class AllocationBudgetTest {
 
     /**
      * The map between two levels (D318): the walk from start to end and again, its names and the square that closes on the stop.
-     * Measured 2026-12-25: 0.1 B/frame, with and without instant text, under the tale reader's ceiling of 8.
+     * Measured 2026-12-26, with the boss figure (D319): 0.1 B/frame, with and without instant text, under the tale reader's ceiling of 8.
      */
     @Test void worldMapWalk() {
         harness.font = new MetricsFont(FontSizes.BODY);
@@ -4155,13 +4157,14 @@ class AllocationBudgetTest {
             com.jlogicsoftware.kimeria.ui.WorldMap map = com.jlogicsoftware.kimeria.ui.WorldMap.open(
                 com.jlogicsoftware.kimeria.localization.Language.ENGLISH, overlay, harness.assets());
             com.jlogicsoftware.kimeria.ui.WorldMapWalk[] walks = new com.jlogicsoftware.kimeria.ui.WorldMapWalk[MAP_WALKS];
-            for (int i = 0; i < walks.length; i++) walks[i] = new com.jlogicsoftware.kimeria.ui.WorldMapWalk(i % MAP_LEGS, i % MAP_LEGS + 1, instant);
+            for (int i = 0; i < walks.length; i++) walks[i] = new com.jlogicsoftware.kimeria.ui.WorldMapWalk((i + MAP_FIRST_LEG) % MAP_LEGS, (i + MAP_FIRST_LEG) % MAP_LEGS + 1, instant);
             int[] frames = new int[1], closing = new int[1];
             double bytes = AllocationProbe.bytesPerFrame(i -> {
                 com.jlogicsoftware.kimeria.ui.WorldMapWalk walk = walks[Math.min(walks.length - 1, frames[0]++ / MAP_WALK_FRAMES)];
                 walk.update(STEP);
                 overlay.beginFrame();
                 map.draw(batch, walk);
+                if (walk.from() == MAP_BOSS_STOP) map.drawStill(batch, MAP_BOSS_STOP, 1f); // the reader's map with the boss's figure
                 map.queueNames(overlay);
                 overlay.flushText(batch);
                 map.drawCurtain(batch, overlay, walk);

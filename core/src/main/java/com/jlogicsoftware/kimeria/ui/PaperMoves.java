@@ -66,6 +66,9 @@ public final class PaperMoves {
         clock += Math.max(0f, dt);
     }
 
+    /** The clock set to {@code seconds}, for a figure carried by another clock: the walk of the map. */
+    void seek(float seconds) { before = clock = seconds; }
+
     /** Everything already lies where it was to be put: nothing is seen to move, and nothing lands. */
     void finish() {
         if (count > 0) clock = before = end(count - 1);
