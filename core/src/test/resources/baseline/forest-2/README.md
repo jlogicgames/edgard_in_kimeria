@@ -46,4 +46,4 @@
 
 **Harmless honey fungi in the open rooms ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), D314, 2026-12-23):** one or two `HoneyFungus` were added to most open rooms and the floor decor laid anew around them. Recorded anew on purpose: the digest, the room saves and the traces; every changed run keeps its end, frame and last position and differs only in the frame hash.
 
-**The floating earth square leaves `forest-entry` (2026-12-26):** a painted 6 x 5 tile block over the first pit (`Background`, no solid under it) is gone. Recorded anew on purpose: in the digest only that map's hash and its tile cells; traces, room saves and side trips were not recorded again.
+**The floating earth square leaves `forest-entry` (2026-12-26):** a painted 6 x 5 tile block in the air (x 160-256, y 144-224, `Background`, no solid under it) is gone. Recorded anew on purpose: in the digest only that map's hash and its tile cells; traces, room saves and side trips were not recorded again.

@@ -134,7 +134,7 @@ class CollisionVisibilityTest {
      * D297: the other way round, what looks like a place to stand carries a hero. The three pits of forest-roots-cave were painted as solid stone, so he fell
      * through drawn ground. In a cave every open top of drawn ground has a collision block in it; under the open sky every one that wears the grass or
      * touches a block at its side, where bare earth reads as the floor going on. Bare earth on its own is scenery there (D112: the hanging blocks of
-     * forest-entry and forest-canopy). Under {@link #EDGE} px passes, as above.
+     * forest-canopy). Under {@link #EDGE} px passes, as above.
      */
     @Test void noGroundIsDrawnWhereAHeroWouldFallThroughIt() {
         List<String> floating = new ArrayList<>();
