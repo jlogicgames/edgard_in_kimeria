@@ -68,6 +68,7 @@ def contact_sheet(images):
         for i in range(BOSS_HUD_SLOTS):
             sheet.alpha_composite(filled if i < count else empty, (PAD + BOSS_HUD_INSET[0] + i * BOSS_HUD_PITCH, top + BOSS_HUD_INSET[1]))
     big = sheet.resize((sheet.width * SCALE, sheet.height * SCALE), Image.Resampling.NEAREST)
+    PREVIEW.parent.mkdir(parents=True, exist_ok=True)
     big.convert('RGB').save(PREVIEW)
 
 
