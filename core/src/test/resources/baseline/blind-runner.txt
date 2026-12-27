@@ -42,13 +42,13 @@ forest-1/forest-1-climb: passes 0, deaths 69, stuck 31 (threat objects in the ro
   deaths at x 800..831: 1, nearest pit
   deaths at x 832..863: 1, nearest pit
   stuck at x 256..287: 31
-forest-1/forest-1-route: passes 2, deaths 92, stuck 6 (threat objects in the room: 4)
+forest-1/forest-1-route: passes 2, deaths 97, stuck 1 (threat objects in the room: 4)
   deaths at x 224..255: 25, nearest Snail#174 Slab Snail
-  deaths at x 576..607: 23, nearest Bat#59 Bat
+  deaths at x 576..607: 22, nearest Bat#59 Bat
   deaths at x 800..831: 19, nearest ThornTuft#2993 Thorn Tuft
   deaths at x 256..287: 16, nearest Snail#174 Slab Snail
-  deaths at x 608..639: 6, nearest Bat#59 Bat
-  stuck at x 1024..1055: 6
+  deaths at x 608..639: 7, nearest Bat#59 Bat
+  stuck at x 1024..1055: 1
 forest-1/forest-1-guard: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
   deaths at x 256..287: 97, nearest Puffball#77 Puffball
   deaths at x 224..255: 3, nearest Puffball#77 Puffball

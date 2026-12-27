@@ -48,7 +48,7 @@ class Forest1RouteTest {
      */
     private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-route"), STRETCH = 352, SHIFT = ROOM_X - 1280, SHIFT_R = SHIFT + STRETCH, ROOM_END = ROOM_X + 832 + STRETCH, START_X = ROOM_X + 8, FLOOR = 304;
     /** The stretch (room x + 640): step 1 (x 688-736, top 272), step 2 (736-880, top 240) with the tuft in its middle (800-816: 64 px of level floor each side), step 3 (880-928, top 208). */
-    private static final float STEP1_X = ROOM_X + 688, STEP2_X = ROOM_X + 736, STEP3_X = ROOM_X + 912, STEP3_END = ROOM_X + 960, TUFT_X = ROOM_X + 832;
+    private static final float STEP1_X = ROOM_X + 688, STEP2_X = ROOM_X + 736, STEP3_X = ROOM_X + 912, STEP3_END = ROOM_X + 960, TUFT_X = ROOM_X + 832, STEP3_TOP = 208, PIT_START = STEP3_END;
     private static final float LEVER_X = 1440 + SHIFT, LADDER_X = 1536 + SHIFT, SLAB_X = 1552 + SHIFT, SLAB_END = 1632 + SHIFT, SLAB_TOP = 192;
     /** The one-shot step (a falling platform, y 168) and the refill pad above it (x 1696-1744, top y 128, refill at x 1712; old numbers). */
     private static final float STEP_X = 1648 + SHIFT, STEP_END = 1680 + SHIFT, STEP_TOP = 152, PAD_X = 1696 + SHIFT, PAD_END = 1744 + SHIFT, PAD_TOP = 112, REFILL_X = 1712 + SHIFT;
@@ -195,6 +195,11 @@ class Forest1RouteTest {
         return frames;
     }
 
+    /** From the third step's far edge over the pit onto the lift, wherever it is in its travel. */
+    private void boardTheLift(Level level) {
+        if (!riding(level) && level.player.isOnGround() && Math.abs(feet(level) - STEP3_TOP) < 1 && bodyRight(level) >= STEP3_END - 4) jump();
+    }
+
     /** From the lever (or anywhere on the floor): to the exit ledge by the lift, with ordinary keys; the lever is not touched. */
     private int rideToCheckpoint(Level level) {
         int frames = 0, lastShot = -99;
@@ -209,8 +214,7 @@ class Forest1RouteTest {
             boolean melee = !shooting && enemyAhead(level, 18);
             if (melee && !actionWasDown) pressed.add(Input.Keys.K);
             actionWasDown = melee;
-            boolean overLift = centerX(level) >= LIFT_X + 4;
-            if (!riding(level) && feet(level) > 284 && overLift && lift(level).getY() >= 276) jump();
+            boardTheLift(level);
             if (riding(level) && lift(level).getY() <= RIDE_JUMP_Y && level.player.isOnGround()) jump(); // up onto the ledge, 16 px above the lift's top
             frame(level); alive(level);
             assertTrue(++frames < 60 * 40, "checkpoint unreachable from " + level.player.position + " lift y=" + lift(level).getY());
@@ -414,9 +418,9 @@ class Forest1RouteTest {
     // ---- the optional route is closed without the lever ----
 
     @Test void withTheLadderRaisedNeitherWalkingNorJumpingNorTheLiftReachesTheRefillLedge() {
-        Level level = roomWithoutTheBat();
-        level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Spider.class::isInstance); // the geometry alone, as the pad checks below (#497); a stomp on the dropping spider is not geometry
-        for (float x = ROOM_X + 24; x <= ROOM_END - 32; x += 8) {
+        Level level = refillSweepRoom();
+        for (float x = ROOM_X + 24; x <= PIT_START - 8; x += 8) { // past PIT_START there is no floor to start on
+            if (level.player.isGotHit()) level = refillSweepRoom(); // a run that ended in the pit leaves a dead hero, who proves nothing
             level.player.position.set(x - 24, 256);
             for (int i = 0; i < 60 * 2; i++) {
                 held.clear(); held.add(Input.Keys.D); held.add(Input.Keys.W);
@@ -428,6 +432,12 @@ class Forest1RouteTest {
                     "hero got onto the refill ledge unaided from x=" + x + " at " + level.player.position);
             }
         }
+    }
+
+    private Level refillSweepRoom() {
+        Level level = roomWithoutTheBat();
+        level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Spider.class::isInstance); // the geometry alone, as the pad checks below (#497); a stomp on the dropping spider is not geometry
+        return level;
     }
 
     @Test void theLiftNeverCarriesTheHeroToTheRefillLedgeEitherWayRound() {
@@ -449,19 +459,20 @@ class Forest1RouteTest {
         }
     }
 
+    /**
+     * The starts are on the floor, which ends at the pit. It says nothing about the third step: from there a lift stopped with its top at y 201 or
+     * higher on screen can be boarded and leads to the exit without the lever (so since #973 added the steps).
+     */
     @Sweep
-    @Test void withTheLiftStoppedAtAnyHeightTheExitLedgeIsNotReachableWithoutTheLever() {
+    @Test void withTheLiftStoppedAtAnyHeightTheFloorDoesNotLeadToTheExitLedgeWithoutTheLever() {
         for (int step = 0; step <= 52; step++) {
             float delay = step * 0.1f;
-            Level level = roomWithoutTheBat();
-            walkToLever(level);
-            settle(level, Math.round(delay * 60));
-            operate(level); // stops the lift wherever it is
-            assertFalse(lift(level).isRunning());
-            settle(level, 60);
+            Level level = roomWithTheLiftStoppedAfter(delay);
             float stopped = lift(level).getY();
             assertTrue(stopped >= TOP - 1 && stopped <= BOTTOM + 1);
-            for (float x = ROOM_X + 24; x <= LEDGE_X - 8; x += 12) {
+            for (float x = ROOM_X + 24; x <= PIT_START - 8; x += 12) {
+                if (level.player.isGotHit()) level = roomWithTheLiftStoppedAfter(delay); // the same lift height, a living hero
+                assertEquals(stopped, lift(level).getY(), 0.01f);
                 level.player.position.set(x - 24, 256);
                 for (int i = 0; i < 60 * 2; i++) {
                     held.clear(); held.add(Input.Keys.D);
@@ -471,6 +482,42 @@ class Forest1RouteTest {
                     assertFalse(centerX(level) >= LEDGE_X && feet(level) <= LEDGE_TOP + 4, "up on the exit ledge unaided, lift y=" + stopped + " x=" + x);
                 }
             }
+        }
+    }
+
+    private Level roomWithTheLiftStoppedAfter(float delay) {
+        held.clear(); pressed.clear();
+        Level level = roomWithoutTheBat();
+        walkToLever(level);
+        settle(level, Math.round(delay * 60));
+        operate(level); // stops the lift wherever it is
+        assertFalse(lift(level).isRunning());
+        settle(level, 60);
+        return level;
+    }
+
+    /**
+     * No soft lock: with the lift stopped, nothing leads back up from below the third step (96 px) to the lever, so the floor ends there in a pit.
+     * A hero who walks off the step with the lift stopped high misses it and dies; with the lift stopped low he lands on it, and stepping back off
+     * it is the same death.
+     */
+    @Test void aHeroWhoStepsOffWithTheLiftStoppedDiesInThePit() {
+        for (boolean low : new boolean[]{false, true}) {
+            held.clear(); pressed.clear();
+            Level level = roomWithoutTheBat();
+            walkToLever(level);
+            for (int i = 0; low ? lift(level).getY() < BOTTOM - 4 : lift(level).getY() > TOP + 16; i++) { frame(level); assertTrue(i < 60 * 10, "the lift never got there"); }
+            operate(level);
+            level.player.position.set(STEP3_END - 40, STEP3_TOP - 48);
+            boolean onTheLift = false;
+            for (int i = 0; !level.player.isGotHit(); i++) {
+                assertTrue(i < 60 * 10, "stuck before the lift at " + level.player.position);
+                onTheLift |= riding(level);
+                held.clear(); held.add(onTheLift ? Input.Keys.A : Input.Keys.D);
+                level.update(STEP); pressed.clear();
+            }
+            assertEquals(low, onTheLift, "lands on the lift only when it is low");
+            assertTrue(centerX(level) > STEP3_END && centerX(level) < LEDGE_X && feet(level) > FLOOR, "died in the pit: " + level.player.position);
         }
     }
 
@@ -492,7 +539,7 @@ class Forest1RouteTest {
     }
 
     /**
-     * D271 (#973): the mastered route asks for jumps, counted by {@link RouteJumps}: the 16 px stump, the floor onto step 2, the tuft onto step 3, the floor onto the lift and the lift onto the ledge.
+     * D271 (#973): the mastered route asks for jumps, counted by {@link RouteJumps}: the 16 px stump, the floor onto step 2, the tuft onto step 3, step 3 over the pit onto the lift and the lift onto the ledge.
      */
     @Test void theMasteredRouteMakesTheCountedRequiredJumps() {
         watch = new RouteJumps();
@@ -679,8 +726,7 @@ class Forest1RouteTest {
         // Part way through the second ride: the hero is on the lift, the lever up again; then he dies.
         for (int i = 0; i < 60 * 40 && !(riding(level) && lift(level).getY() < 250); i++) {
             held.clear(); held.add(Input.Keys.D);
-            boolean overLift = centerX(level) >= LIFT_X + 4;
-            if (!riding(level) && feet(level) > 284 && overLift && lift(level).getY() >= 276) jump();
+            boardTheLift(level);
             frame(level);
         }
         held.clear();
@@ -1034,8 +1080,7 @@ class Forest1RouteTest {
                 held.clear(); held.add(Input.Keys.D);
                 // D166: the snail's 227 px gob reaches him before a short gap does, so he jumps the gob too (never a swing).
                 if ((enemyAhead(hop, gap) || ScriptedAnswers.gobClose(hop, snail(hop))) && hop.player.isOnGround()) jump();
-                boolean overLift = centerX(hop) >= LIFT_X + 4;
-                if (!riding(hop) && feet(hop) > 284 && overLift && lift(hop).getY() >= 276) jump();
+                boardTheLift(hop);
                 if (riding(hop) && lift(hop).getY() <= RIDE_JUMP_Y && hop.player.isOnGround()) jump();
                 frame(hop);
                 dead = hop.player.isGotHit();
@@ -1154,12 +1199,9 @@ class Forest1RouteTest {
         // The bat as a springboard: stomping it (or being bounced by it) must not add the missing height. Sweeps lift stops, bat phases and takeoff points.
         float highest = Float.MAX_VALUE;
         for (int step = 0; step <= 52; step += 4) {
-            Level level = room();
-            walkToLever(level);
-            settle(level, Math.round(step * 0.1f * 60));
-            operate(level);
-            settle(level, 60);
-            for (float x = BAT_X - 40; x <= LEDGE_X - 8; x += 12) {
+            Level level = roomWithTheBatAndTheLiftStoppedAfter(step * 0.1f);
+            for (float x = BAT_X - 40; x <= PIT_START - 8; x += 12) {
+                if (level.player.isGotHit()) level = roomWithTheBatAndTheLiftStoppedAfter(step * 0.1f); // a dead hero proves nothing
                 if (bat(level).isDefeated()) break;
                 level.player.position.set(x - 24, 256);
                 for (int i = 0; i < 60 * 2; i++) {
@@ -1174,6 +1216,16 @@ class Forest1RouteTest {
             }
         }
         System.out.println("forest-1 route room: lowest feet over the exit ledge's side with the bat alive: y " + highest + " (ledge top " + LEDGE_TOP + ")");
+    }
+
+    private Level roomWithTheBatAndTheLiftStoppedAfter(float delay) {
+        held.clear(); pressed.clear();
+        Level level = room();
+        walkToLever(level);
+        settle(level, Math.round(delay * 60));
+        operate(level);
+        settle(level, 60);
+        return level;
     }
 
     /**
