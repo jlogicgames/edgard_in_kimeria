@@ -399,13 +399,17 @@ class Forest1RouteTest {
 
     @Test void theLeverIsOnlyEverInReachOnTheFloorFarFromTheLadderAndTheLift() {
         for (boolean lowered : new boolean[]{false, true}) {
-            Level level = roomWithoutTheBat();
-            if (lowered) { walkToLever(level); operate(level); settle(level, 60); }
-            assertEquals(lowered, ladder(level).isLowered());
+            Level level = leverRoom(lowered);
             for (float x = ROOM_X + 24; x < CHECKPOINT_X - 24; x += 4) {
                 for (float y : new float[]{256, SLAB_TOP - 48, LEDGE_TOP - 48}) {
+                    if (x + 8 > LEDGE_X && y + 48 > LEDGE_TOP) continue; // that start would be inside the exit ledge's block
                     level.player.position.set(x - 24, y);
                     settle(level, 2);
+                    if (level.player.isGotHit()) { // a dead hero proves nothing: only the pit may kill him, and the next probe gets a fresh room
+                        assertTrue(bodyRight(level) > PIT_START && level.player.hitboxBounds().x < LEDGE_X, "died outside the pit at " + level.player.position);
+                        level = leverRoom(lowered);
+                        continue;
+                    }
                     if (level.player.canInteract()) {
                         assertTrue(feet(level) > FLOOR - 4, "the lever is only in reach standing on the floor: x=" + x + " y=" + y);
                         assertTrue(Math.abs(centerX(level) - LEVER_X) < 40 && Math.abs(centerX(level) - LADDER_X) > 48, "x=" + x);
@@ -415,12 +419,21 @@ class Forest1RouteTest {
         }
     }
 
+    /** The geometry alone (the spider would kill the hero), the ladder raised or lowered by the lever. */
+    private Level leverRoom(boolean lowered) {
+        held.clear(); pressed.clear();
+        Level level = geometryRoom();
+        if (lowered) { walkToLever(level); operate(level); settle(level, 60); }
+        assertEquals(lowered, ladder(level).isLowered());
+        return level;
+    }
+
     // ---- the optional route is closed without the lever ----
 
     @Test void withTheLadderRaisedNeitherWalkingNorJumpingNorTheLiftReachesTheRefillLedge() {
-        Level level = refillSweepRoom();
+        Level level = geometryRoom();
         for (float x = ROOM_X + 24; x <= PIT_START - 8; x += 8) { // past PIT_START there is no floor to start on
-            if (level.player.isGotHit()) level = refillSweepRoom(); // a run that ended in the pit leaves a dead hero, who proves nothing
+            if (level.player.isGotHit()) level = geometryRoom(); // a run that ended in the pit leaves a dead hero, who proves nothing
             level.player.position.set(x - 24, 256);
             for (int i = 0; i < 60 * 2; i++) {
                 held.clear(); held.add(Input.Keys.D); held.add(Input.Keys.W);
@@ -434,7 +447,7 @@ class Forest1RouteTest {
         }
     }
 
-    private Level refillSweepRoom() {
+    private Level geometryRoom() {
         Level level = roomWithoutTheBat();
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Spider.class::isInstance); // the geometry alone, as the pad checks below (#497); a stomp on the dropping spider is not geometry
         return level;
