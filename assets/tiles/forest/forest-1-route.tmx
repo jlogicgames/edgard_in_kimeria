@@ -181,8 +181,6 @@
   <object id="6089" name="rise-fern-foot" gid="3252" x="1347" y="384" width="384" height="32"/>
   <object id="6090" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
   <object id="6091" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
-  <object id="6092" name="clump-fern" gid="3231" x="1400" y="352" width="176" height="48"/>
-  <object id="6093" name="clump-fern-foot" gid="3245" x="1368" y="384" width="240" height="32"/>
  </objectgroup>
  <objectgroup id="61" name="foreground-near-forest-1-route" parallaxx="2.2" parallaxy="2.2">
   <properties>
@@ -191,8 +189,7 @@
   <object id="6212" name="edge-giant-left" gid="3261" x="-170" y="400" width="208" height="352"/>
   <object id="6213" name="edge-giant-right" gid="3262" x="1676" y="400" width="240" height="288"/>
   <object id="6214" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
-  <object id="6215" name="edge-giant-low-b" gid="3264" x="1840" y="416" width="144" height="112"/>
-  <object id="6216" name="edge-giant-low-c" gid="3265" x="1984" y="384" width="192" height="112"/>
+  <object id="6215" name="edge-giant-low-b" gid="3264" x="1720" y="416" width="144" height="112"/>
   <object id="6217" name="edge-giant-low-a" gid="3263" x="64" y="416" width="144" height="112"/>
  </objectgroup>
 </map>
