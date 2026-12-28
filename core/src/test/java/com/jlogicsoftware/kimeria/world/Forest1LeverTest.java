@@ -135,7 +135,7 @@ class Forest1LeverTest {
             if (riding(level)) rideFrame(level);
             else if (!level.player.isOnGround()) airFrame(level);
             else towardsTheLift(level);
-            assertTrue(++frames < 60 * 30, "lever ledge unreachable from " + level.player.position + " lift y=" + lift(level).getY() + " riding=" + riding(level) + " ground=" + level.player.isOnGround() + " running=" + lift(level).isRunning() + " cx=" + centerX(level) + " feet=" + feet(level));
+            assertTrue(++frames < 60 * 30, "lever ledge unreachable from " + level.player.position + " lift y=" + lift(level).getY() + " riding=" + riding(level) + " ground=" + level.player.isOnGround() + " running=" + lift(level).isSwitchedOn() + " cx=" + centerX(level) + " feet=" + feet(level));
         }
         held.clear();
         return frames;
@@ -173,7 +173,7 @@ class Forest1LeverTest {
         int frames = rideToTheLedge(level);
         frames += walkToLever(level);
         frames += operate(level);
-        assertTrue(ladder(level).isLowered() && !lift(level).isRunning());
+        assertTrue(ladder(level).isLowered() && !lift(level).isSwitchedOn());
         return frames + dropAndClimb(level);
     }
 
@@ -243,7 +243,7 @@ class Forest1LeverTest {
             operate(level);
             boolean odd = pull % 2 == 1;
             assertEquals(odd, ladder(level).isLowered(), "pull " + pull + ": the ladder follows the lever");
-            assertEquals(!odd, lift(level).isRunning(), "pull " + pull + ": the lift is the opposite");
+            assertEquals(!odd, lift(level).isSwitchedOn(), "pull " + pull + ": the lift is the opposite");
             assertEquals(odd, lever(level).isUp(), "the lever shows the ladder");
             settle(level, 60);
         }
@@ -466,7 +466,7 @@ class Forest1LeverTest {
         assertTrue(won(level));
         assertTrue(seconds <= BUDGET, "a mastered route fits the 20 s target (D19): " + seconds);
         assertTrue(ladder(level).isLowered(), "the lever was pulled once: the ladder is down and the lift stopped");
-        assertFalse(lift(level).isRunning());
+        assertFalse(lift(level).isSwitchedOn());
     }
 
     @Test void theRequiredRouteTakesTheSameTimeOnThreeAttemptsAfterRetries() {
@@ -487,7 +487,7 @@ class Forest1LeverTest {
         operate(level); settle(level, 90);
         operate(level); settle(level, 30);
         assertFalse(ladder(level).isLowered());
-        assertTrue(lift(level).isRunning());
+        assertTrue(lift(level).isSwitchedOn());
         solve(level);
         assertTrue(won(level));
     }
@@ -509,7 +509,7 @@ class Forest1LeverTest {
                     settle(level, step * 6); // wait on the ledge: the lift keeps running, so the pull stops it at a different height each time
                     for (int i = 0; i < pulls; i++) { operate(level); settle(level, i * 20); }
                     float stopped = lift(level).getY();
-                    if (!lift(level).isRunning()) { lowestStop = Math.min(lowestStop, stopped); highestStop = Math.max(highestStop, stopped); }
+                    if (!lift(level).isSwitchedOn()) { lowestStop = Math.min(lowestStop, stopped); highestStop = Math.max(highestStop, stopped); }
                     if (drop > 0) {
                         for (int i = 0; i < 60 * 4 && !onFloor(level); i++) {
                             held.clear(); held.add(drop == 1 ? Input.Keys.D : Input.Keys.A);

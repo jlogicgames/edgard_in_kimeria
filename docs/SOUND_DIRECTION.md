@@ -40,8 +40,8 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `boss_hit.wav` | inherited | 0.08 s | -15.7 / -30.9 | the boss takes a hit (`Boss`) | 2 |
 | `boss_restore.wav` | inherited | 0.25 s | -19.5 / -26.2 | the boss's energy is restored on a retry (`Boss.showRestoration`) | 2 |
 | `button_click.wav` | inherited | 0.55 s | -0.5 / -29.5 | menu click, and the hover sound at 0.35 volume (`KimeriaGame`) | 2 |
-| `wall_rumble.wav` | synth, noise + sub, loop (batch 3: growling voice, -9.2 / -20.0) | 1.0 s | -9.0 / -17.8 | looped while a lever moves a wall (`Level.activateTrigger`) | 3 |
-| `grit_fall.wav` | synth, noise ticks (batch 3: whispered patter, -12.0 / -30.1) | 0.50 s | -12.0 / -36.7 | grit falls when a lever moves a wall (`Level`) | 3 |
+| `wall_rumble.wav` | synth, noise + sub, loop (batch 3: growling voice, -9.2 / -20.0) | 1.0 s | -9.0 / -17.8 | looped while the boss's lifts move (`Level.bossLiftMove`); until D332 also a lever's wall | 3 |
+| `grit_fall.wav` | synth, noise ticks (batch 3: whispered patter, -12.0 / -30.1) | 0.50 s | -12.0 / -36.7 | grit falls when the boss's lifts move (`Level.bossLiftMove`); until D332 also a lever's wall | 3 |
 | `explosion.wav` | synth, voice + noise burst + sub (#324) | 0.45 s | -7.2 / -15.0 | a bomb exploding (`Bomb.explode`), an explosive stump/root exploding (`TrapCues.explosiveBlast`) | accepted 2026-11-13 |
 | `stone_impact.wav` | synth, voice + crack + pebbles (#347) | 0.30 s | -6.5 / -16.5 | a falling stone lands (`TrapCues.stoneLanded`) | accepted 2026-11-16 |
 | `branch_impact.wav` | synth, swept noise + leaf grains (#443) | 0.42 s | -10.6 / -21.0 | a falling branch lands, hit or miss (`TrapCues.branchLanded`) | second version, accepted by the author 2026-11-28 |
@@ -71,11 +71,13 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `platform_crack.wav` | synth, noise: snaps, grinding and crackle, no voice (#444) | 0.38 s | -10.1 / -21.0 | a falling platform, rotten log or rotten branch gives way, once, as it starts to drop (`TrapCues.platformGaveWay`) | second version, accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)) |
 | `decoy_enter.wav` | synth, voice: a low falling "oo-uh", rough at the end (#854, seed 8201) | 0.50 s | -9.8 / -18.0 | the hero steps into a decoy portal, with the red leave ripple (`Level.beginLeaving`, D205) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
 | `decoy_return.wav` | synth, voice: a short rising "oh-ee" (#854, seed 8301) | 0.30 s | -11.6 / -18.5 | the hero steps into the side room's own portal back (`Level.beginLeaving`, D205) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
-| `portal_open.wav` | synth, voice: a rising breathy "oo" to "ah" swell (#852, seed 8401) | 1.00 s | -12.7 / -19.0 | the lever of a gated exit is pulled, once, as the portal starts to grow (`Level.openGatedExit`, D206) | first version, not yet heard by the author ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852)); listen with `afplay assets/audio/portal_open.wav` |
+| `portal_open.wav` | synth, voice: a rising breathy "oo" to "ah" swell (#852, seed 8401) | 1.00 s | -12.7 / -19.0 | once, as the portal of a gated exit starts to grow, when its lever's light arrives (`Level.openGatedExit`, D206, D332) | first version, not yet heard by the author ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852)); listen with `afplay assets/audio/portal_open.wav` |
 | `tablet_piece.wav` | synth, voice: a soft rising "oo-ah", 200 to 420 Hz (#994, seed 8601) | 2.70 s | -11.9 / -19.0 | the hero takes the piece of the tablet in the boss's victory scene (`Level.takePiece`, D308), once, with the screen wave | second version, listened to and liked by the author (2026-12-23): stretched to last as long as the longer wave ([#1167](https://github.com/jlogicgames/edgard_in_kimeria/issues/1167), closed without a listen on the author's word, 2026-12-22). The first (0.90 s) was accepted by the author unheard (2026-12-18, [#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994)); he saw the scene with it on 2026-12-19 and did not mention the sound |
 | `page.wav` | synth, noise: crinkle grains and dry ticks, no voice (#777) | 0.26 s | -10.1 / -24.0 | the hero picks up a lore page (`Collectable`, D199), once | first version, not yet heard by the author ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) |
 | `ladder_move.wav` | synth, noise and wood knocks, no voice (#1218) | 0.72 s | -9.9 / -21.0 | a lever lets a ladder down or draws it up, each pull (`MechanismCues.ladderMoved`) | accepted by the author from the file, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)) |
 | `lift_move.wav` | synth, noise and wood knocks, no voice (#1218) | 0.34 s | -10.9 / -22.0 | a lever starts or stops a lift; at 0.5 volume, a running lift turns at an end of its way on the screen (`MechanismCues`) | accepted by the author from the file, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)) |
+| `wall_creak.wav` | synth, creaking rope and logs under a quiet two-note tone, no voice (#1228) | 1.45 s | -9.0 / -21.8 | a lever's wall sets off, up or down (`MechanismCues.wallMoved`) | accepted by the author, 2026-12-28 ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)) |
+| `wall_knock.wav` | synth, two dull wood knocks, no voice (#1228) | 0.34 s | -9.4 / -21.5 | that wall stops (`MechanismCues.wallStopped`) | accepted by the author, 2026-12-28 ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing and once per frame however many swarms it strikes (`MosquitoSwarm.hitBySword`, `FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch; swarms killed in one frame sound once (`FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
@@ -127,8 +129,8 @@ Quiet background sounds sit well below (see each recipe).
   noise through two 12 dB/oct low-passes at 1.3 kHz plus 15 % of the jump's /a/-formant noise (almost no vowel), 25 ms
   soft attack, tau 45 ms; RMS target -29 dBFS, capped by the peak at -14 dBFS (measured RMS -31.0). The first version
   (seed 2202, a whispered "hah" through the /a/ formants, 0.11 s) was too vowel-like; the very first was 0.10 s noise at 1.4 kHz.
-- `wall_rumble.wav` (seed 3302, batch 3 of #313, accepted by the author 2026-11-13): a **seamless 1.0 s loop**, played with `Sound.loop` for the
-  whole move time of the wall and stopped with `Sound.stop(id)` (D64). A very low growling voice: 50 glottal pulses per loop
+- `wall_rumble.wav` (seed 3302, batch 3 of #313, accepted by the author 2026-11-13): a **seamless 1.0 s loop**, played with `Sound.loop` while
+  the boss's lifts move (a lever's wall too until [D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)) and stopped with `Sound.stop(id)` (D64). A very low growling voice: 50 glottal pulses per loop
   (50 Hz vocal fry; intervals jittered 15 % and renormalised to exactly 1 s, amplitude jittered 25 %) through three wide dark
   formants (300 / 520 / 900 Hz, an /o/ closing towards /u/), plus a little circular low-passed breath noise (35 %), tanh
   drive 4.0 (lowers the crest factor), a circular 500 Hz low-pass and a 3 Hz amplitude swell (3 whole cycles). Every filter
@@ -571,7 +573,7 @@ before stay byte-identical (checked file by file before and after).
 One voice-synth sound in the hero set's recipe (`render_voice`, level by RMS): the portal that was not there grows from a point in a second, so the sound is a breath that opens. Constant `PORTAL_OPEN_VOICE` in `tools/audio/generate_sounds.py`; the generated sounds that existed before stay byte-identical.
 
 - `portal_open` (1.00 s, RMS -19.0 dBFS, peak -12.7 dBFS): a breathy /oo/ opening to /ah/ while the pitch rises from 140 to 380 Hz, an 0.8 s attack so it swells with the growing oval (the grow is 1.0 s), a 3.5 kHz low-pass and a little vibrato; softer than the decoy's entry and nothing like a hit.
-- Where it plays: once, at the first pull of a gated exit's lever, behind `playSounds()`; a second pull is silent.
+- Where it plays: once, when the light of a gated exit's first lever pull reaches the portal (D332), behind `playSounds()`; a second pull is silent.
 - Not verified by ear ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852), the running-game box): the numbers check format, level and clicks, not the sound; the author listens (`afplay assets/audio/portal_open.wav`).
 
 ### The tablet's piece (#994, seed 8601, D308)
@@ -592,7 +594,10 @@ decay under a 12 ms dry tick; a tanh drive lowers the crest factor, a 3.2 kHz lo
 - `ladder_move` (0.72 s, RMS -21.0 dBFS, peak -9.9 dBFS): six rungs knock one after another, about 95 ms apart, over the rasp of the
   rope, then a deeper knock at 175 Hz. The tutorial's ladder travels 176 px in 1.1 s and the others 112 px in 0.7 s.
 - `lift_move` (0.34 s, RMS -22.0 dBFS, peak -10.9 dBFS): a 0.16 s rasp as the rope takes the weight, then two hollow knocks, 245 and 165 Hz.
-- Where they play: `world.MechanismCues`. A lever's pull always sounds. A running lift is heard at half volume as it turns at an end of
+- `wall_creak` (1.45 s, seed 8803, RMS -21.8 dBFS): the haul of `ladder_move` without its rungs, slower, for as long as the wall is on its way; under it 392 and 587 Hz, a fifth, at 0.16
+  of the creak's peak, swelling and going with a slight waver: the forest lifts it (D332), so nothing grinds.
+- `wall_knock` (0.34 s, seed 8804, RMS -21.5 dBFS): two dull knocks, 150 and 118 Hz, 0.11 s apart: a heavy log stands.
+- Where they play: `world.MechanismCues`. A lever's pull is heard as the thing sets off, when its light arrives (D332); two pulls that cancel before then change nothing and are silent. A running lift is heard at half volume as it turns at an end of
   its way, only while it is in the camera's view, and at most once in 1.5 s in one room, a pull's lift sound included. It is silent as
   it sets off when a room begins. `MechanismCuesTest` pins the pulls in the tutorial and `forest-1-lever`, and the turns in every room
   and cave whose lift runs from the start.
@@ -674,7 +679,7 @@ land with `stone_impact` (look-alikes share a sound, D93). All sit inside the vo
   Constants `BOSS_STOMP_BLAST_*`; preview `art/audio/previews/boss_stomp_blast.png`. Where it plays: `forest-boss` in `forest-3`, stomp
   the treant's head three times and fall on it a fourth.
 - `boss_lift_call` (0.60 s, seed 7908, #699, D174): the treant heaving its platforms up, a deep strained groan /o/ -> /a/,
-  52 -> 80 Hz, full roughness, exactly the lift's warning. The platforms' move itself is the wall door's `wall_rumble` and
+  52 -> 80 Hz, full roughness, exactly the lift's warning. The platforms' move itself is `wall_rumble` and
   `grit_fall` (look-alikes share a sound, D93).
 
 - `boss_summon_call` (0.50 s, seed 7909, #713, D175): a hollow groan climbing 90 -> 260 Hz from /u/ to /i/ that starts to

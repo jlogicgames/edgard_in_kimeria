@@ -16,7 +16,6 @@ import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.jlogicsoftware.kimeria.ArtifactInventory;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
-import com.jlogicsoftware.kimeria.KimeriaGame;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
@@ -134,6 +133,14 @@ class WallLessonTest {
     private Lever lever(Level level) {
         return level.objects.stream().filter(Lever.class::isInstance).map(Lever.class::cast).findFirst().orElseThrow();
     }
+
+    /** The light of a pull runs 224 px to the wall (D332): it has not come after 16 frames, and it has after 18. */
+    private void awaitTheLight(Level level) {
+        assertFalse(wall(level).moving(), "the wall waits for the light");
+        settle(level, LIGHT_FRAMES);
+        assertTrue(wall(level).moving(), "the light has come");
+    }
+    private static final int LIGHT_FRAMES = 18;
 
     private void settle(Level level, int frames) { for (int i = 0; i < frames; i++) frame(level); }
 
@@ -521,7 +528,9 @@ class WallLessonTest {
         assertFalse(level.fx.environment.shake().running());
         walkToLever(level);
         operate(level);
-        assertTrue(wall(level).isRaised());
+        assertTrue(wall(level).isRaised(), "raised for the lever and the save from the pull on");
+        assertFalse(level.fx.environment.shake().running());
+        awaitTheLight(level);
         assertTrue(level.fx.environment.shake().running());
         // Started with the lever amplitude; at most the three operating frames have decayed it.
         float amplitude = level.fx.environment.shake().currentAmplitude();
@@ -541,46 +550,50 @@ class WallLessonTest {
         walkToLever(level);
         wall(level).setActive(false);
         operate(level);
+        settle(level, LIGHT_FRAMES);
         assertFalse(level.fx.environment.shake().running());
     }
 
-    @Test void aLeverThatLowersTheWallStartsOneGritBurstAndOneRumbleAndOneGritSound() {
+    /** D332: the forest lifts it, so it creaks and knocks; the rumble and the falling grit of #239 are the boss's alone. */
+    @Test void theWallCreaksWhenTheLightComesAndKnocksWhenItStands() {
         Level level = freshRoom();
         withoutTheBranch(level);
         walkToLever(level);
         sounds.clear(); loops.clear();
-        assertEquals(0, level.fx.environment.grit().count());
         operate(level);
-        assertTrue(level.fx.environment.grit().count() > 0, "the burst started");
-        assertEquals(1, loops.stream().filter("loop:wall_rumble"::equals).count());
-        assertEquals(1, sounds.stream().filter("grit_fall"::equals).count());
-        float top = level.ground.bounds().y;
-        for (int i = 0; i < level.fx.environment.grit().count(); i++) assertTrue(level.fx.environment.grit().y(i) >= top);
-        // The burst is a single one of 24: after it is over nothing is left and nothing more is requested.
+        assertFalse(sounds.contains("wall_creak"), "not before the light");
+        awaitTheLight(level);
+        assertEquals(java.util.List.of("wall_creak"), wallSounds());
+        settle(level, Math.round(wall(level).moveDurationSeconds() * 60) - 8);
+        assertEquals(java.util.List.of("wall_creak"), wallSounds(), "still on its way");
         settle(level, 120);
+        assertEquals(java.util.List.of("wall_creak", "wall_knock"), wallSounds());
+        assertTrue(loops.isEmpty(), loops.toString());
         assertEquals(0, level.fx.environment.grit().count());
-        assertEquals(1, loops.stream().filter("loop:wall_rumble"::equals).count());
+        assertFalse(sounds.contains("grit_fall"));
     }
 
-    @Test void withSoundOffTheLeverRequestsNoSoundButStillDropsGrit() {
+    private java.util.List<String> wallSounds() { return sounds.stream().filter(n -> n.startsWith("wall_")).toList(); }
+
+    @Test void withSoundOffTheLeverRequestsNoSound() {
         soundsOn = false;
         Level level = freshRoom();
         withoutTheBranch(level);
         walkToLever(level);
         operate(level);
+        settle(level, 180);
         assertTrue(sounds.isEmpty() && loops.isEmpty(), sounds + " " + loops);
-        assertTrue(level.fx.environment.grit().count() > 0);
     }
 
-    @Test void aWallThatCannotMoveStartsNoGritAndNoSound() {
+    @Test void aWallThatCannotMoveMakesNoSound() {
         Level level = freshRoom();
         withoutTheBranch(level);
         walkToLever(level);
         wall(level).setActive(false);
         sounds.clear(); loops.clear();
         operate(level);
-        assertEquals(0, level.fx.environment.grit().count());
-        assertTrue(sounds.stream().noneMatch("grit_fall"::equals) && loops.isEmpty(), sounds + " " + loops);
+        settle(level, 180);
+        assertTrue(wallSounds().isEmpty() && loops.isEmpty(), sounds + " " + loops);
     }
 
     @Test void aGroundJumpEmitsOnePuffAndRequestsOneDustSound() {
@@ -672,65 +685,6 @@ class WallLessonTest {
         held.clear();
         for (int i = 0; i < 200 && !level.player.isOnGround(); i++) frame(level);
         assertTrue(sounds.isEmpty(), sounds.toString());
-    }
-
-    // ---- the wall rumble lasts as long as the wall moves
-
-    @Test void theRumbleLoopsForTheWallsMoveTimeThenStopsOnce() {
-        Level level = freshRoom();
-        walkToLever(level);
-        loops.clear();
-        operate(level);
-        assertEquals(java.util.List.of("loop:wall_rumble"), loops);
-        float seconds = wall(level).moveDurationSeconds();
-        int frames = Math.round(seconds / STEP);
-        settle(level, frames - 8);
-        assertEquals(java.util.List.of("loop:wall_rumble"), loops, "still rumbling while the wall moves");
-        settle(level, 20);
-        assertEquals(java.util.List.of("loop:wall_rumble", "stop:wall_rumble"), loops, "stopped once, when the wall stopped");
-        settle(level, 120);
-        assertEquals(2, loops.size());
-    }
-
-    @Test void clearingTheCameraEffectsForPauseDeathOrRoomChangeStopsTheRumbleOnce() {
-        Level level = freshRoom();
-        walkToLever(level);
-        loops.clear();
-        operate(level);
-        level.clearCameraEffects();
-        assertEquals(java.util.List.of("loop:wall_rumble", "stop:wall_rumble"), loops);
-        level.clearCameraEffects();
-        settle(level, 120);
-        assertEquals(2, loops.size(), "no second stop, and the paused rumble is not resumed");
-    }
-
-    /** The next level, Restart Level, the ending and the menu all drop the level; no pause comes before the developer's F4. */
-    @Test void droppingTheLevelStopsTheRumble() throws Exception {
-        for (String drop : new String[]{"startLoadingLevel", "releaseGame"}) {
-            Level level = freshRoom();
-            walkToLever(level);
-            loops.clear();
-            operate(level);
-            KimeriaGame running = new KimeriaGame();
-            var field = KimeriaGame.class.getDeclaredField("level");
-            field.setAccessible(true);
-            field.set(running, level);
-            var method = KimeriaGame.class.getDeclaredMethod(drop);
-            method.setAccessible(true);
-            method.invoke(running);
-            assertNull(field.get(running), drop);
-            assertEquals(java.util.List.of("loop:wall_rumble", "stop:wall_rumble"), loops, drop);
-        }
-    }
-
-    @Test void withSoundOffNoRumbleLoopStarts() {
-        soundsOn = false;
-        Level level = freshRoom();
-        walkToLever(level);
-        loops.clear();
-        operate(level);
-        level.clearCameraEffects();
-        assertTrue(loops.isEmpty(), loops.toString());
     }
 
     @Test void theMapIsAShortEmptyCorridor() {

@@ -12,6 +12,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.effects.SoftGlowFx;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -21,7 +22,7 @@ import java.util.function.Supplier;
  * The selection reads on the frame it happens: the glow and the glints do not wait for her flight.
  * Linked mechanisms off screen (D87, #419): while a lever is selected, and for {@link #CHANGED_SECONDS} after a pull, a
  * mechanism it drives that is outside the camera view sends her to the screen edge in its direction, where she twinkles;
- * the in-view ones keep a clear glow for the same time after the pull, so the change is marked where it happens.
+ * one in view has the forest's own light then (D332), and she leaves it alone.
  * World Y grows downward: "above" is a smaller y.
  */
 public final class FairyGuide {
@@ -38,8 +39,8 @@ public final class FairyGuide {
     static final float GLOW_PAD = 6f, GLINT_GROW = 2f;
     /** Passive targets get the same glow, dimmer; the selected one is drawn at full strength. */
     static final float SELECTED_ALPHA = 1f, PASSIVE_ALPHA = .3f;
-    /** D87: how long the pulled lever's mechanisms stay marked, the glow strength then (fading over the last part), and the edge inset of her centre. */
-    public static final float CHANGED_SECONDS = 1.5f, CHANGED_ALPHA = .8f, CHANGED_FADE_SECONDS = .4f, EDGE_MARGIN = 16f,
+    /** D87: how long she shows the pulled lever's mechanisms that are out of sight, and the edge inset of her centre. Those in sight have the forest's light (D332). */
+    public static final float CHANGED_SECONDS = 1.5f, EDGE_MARGIN = 16f,
         TWINKLE_RANGE = 8f; // she twinkles within this of the edge point, which keeps moving while the lift runs
     /**
      * D87 update (#434): several linked mechanisms off screen are shown in turn. She dwells {@code DWELL_SECONDS} at each edge point (two
@@ -87,6 +88,7 @@ public final class FairyGuide {
     private final Vector2 edge = new Vector2();
     private Supplier<Rectangle> viewSource;
     private Solids solids;
+    private Predicate<Entity> lit;
     private float changedLeft, cueLeft;
     private boolean cueSizing;
     /** The off-screen mechanism she is flying to the edge for, or null; how long she has twinkled at it and how long the hop has lasted (D87 update (#434)). */
@@ -121,6 +123,9 @@ public final class FairyGuide {
 
     /** Lets her keep clear of walls beside the hero (#728); without it she ignores the walls. */
     public void setSolids(Solids solids) { this.solids = solids; }
+
+    /** What the forest's own light is on (D332): she does not mark it as well. */
+    public void setLit(Predicate<Entity> lit) { this.lit = lit; }
 
     /** The camera's visible world rect (top left, Y down); without it, or with an empty one, no mechanism counts as off screen. */
     public void setView(Supplier<Rectangle> view) { viewSource = view; }
@@ -166,11 +171,7 @@ public final class FairyGuide {
     /** Places the lights on this frame's targets and advances them; a mark that is gone is cleared at once, as the old glow vanished. Index loops, no allocation. */
     private void refreshMarks(float dt) {
         java.util.Arrays.fill(markSeen, false);
-        for (int i = 0; i < passive.size; i++) mark(passive.get(i), Math.max(PASSIVE_ALPHA, changedStrength(passive.get(i))));
-        for (int i = 0; i < changed.size; i++) {
-            Entity e = changed.get(i);
-            if (e != selected && !e.isRemoved() && !passive.contains(e, true)) mark(e, changedStrength(e));
-        }
+        for (int i = 0; i < passive.size; i++) if (lit == null || !lit.test(passive.get(i))) mark(passive.get(i), PASSIVE_ALPHA);
         if (selected != null) mark(selected, SELECTED_ALPHA);
         for (int i = 0; i < MARKS; i++) {
             if (!markSeen[i]) { markTarget[i] = null; marks[i].clear(); } else marks[i].update(dt);
@@ -391,10 +392,6 @@ public final class FairyGuide {
     /** The glints on the selected target, then her light and the fairy herself, drawn over the hero. */
     public void renderFront(Batch batch) {
         if (selected != null) drawGlints(batch, selected);
-        for (int i = 0; i < changed.size; i++) {
-            Entity e = changed.get(i);
-            if (e != selected && !e.isRemoved() && changedStrength(e) > 0) drawGlints(batch, e);
-        }
         if (mode == Mode.HIDDEN || alpha == 0) return;
         float left = MathUtils.round(x - FRAME / 2f), top = MathUtils.round(y - FRAME / 2f);
         self.render(batch, alpha); // her light, under every frame (D76)
@@ -402,12 +399,6 @@ public final class FairyGuide {
         batch.draw(body[frame()], left, top, FRAME, FRAME);
         batch.setColor(Color.WHITE);
         if (mode == Mode.TWINKLE) drawGlints(batch, left, top, FRAME, FRAME); // the twinkle at the screen edge (D87)
-    }
-
-    /** Glow strength of the just-changed mark on {@code target}: {@link #CHANGED_ALPHA}, fading out over the last {@link #CHANGED_FADE_SECONDS}; 0 when not marked. */
-    private float changedStrength(Entity target) {
-        if (changedLeft <= 0 || !changed.contains(target, true)) return 0;
-        return CHANGED_ALPHA * Math.min(1, changedLeft / CHANGED_FADE_SECONDS);
     }
 
     /** The body frame index in the sheet for the current mode and time (read by tests). */
@@ -445,10 +436,10 @@ public final class FairyGuide {
     public Entity selected() { return selected; }
     /** The passive marks of this frame (read only). */
     public Array<Entity> passiveTargets() { return passive; }
-    /** Glow strength drawn behind {@code target} this frame: 1 when selected, 0.3 when passive, 0 otherwise. */
+    /** Glow strength drawn behind {@code target} this frame: 1 when selected, 0.3 when passive and not in the forest's light, 0 otherwise. */
     public float glowAlpha(Entity target) {
         if (target != null && target == selected) return SELECTED_ALPHA;
-        return Math.max(passive.contains(target, true) ? PASSIVE_ALPHA : 0, changedStrength(target));
+        return passive.contains(target, true) && (lit == null || !lit.test(target)) ? PASSIVE_ALPHA : 0;
     }
     /** The mechanisms of the lever just pulled, marked until {@link #changedSecondsLeft()} runs out (read only). */
     public Array<Entity> changedTargets() { return changed; }

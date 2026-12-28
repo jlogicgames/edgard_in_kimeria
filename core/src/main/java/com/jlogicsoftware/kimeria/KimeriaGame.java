@@ -1078,7 +1078,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         startLoadingLevel();
     }
 
-    /** Releases the level, ending the loop it may have started (a wall's rumble) with it, whoever drops it. */
+    /** Releases the level, ending the loop it may have started (the rumble of the boss's lifts) with it, whoever drops it. */
     private void dropLevel() {
         if (level != null) level.clearCameraEffects();
         level = null;

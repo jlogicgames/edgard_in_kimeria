@@ -303,19 +303,19 @@ class Forest1EscalatorsTest {
         // -- forest-1-escalators (#973: room x 0 at EscalatorStretch.ROOM_X): the lever, the step block, then the three ledges, the RedMob and the stump --
 
         /**
-         * Pulls the lever and sees the wall move, hops onto the falling platforms and the step block (x 304-352); carried by the running escalator he jumps from its
+         * Pulls the lever and sees it turn (the wall sets off when the light has come, D332), hops onto the falling platforms and the step block (x 304-352); carried by the running escalator he jumps from its
          * leading end once the wall is open, and goes back left if it is not. Past the wall he takes {@link EscalatorStretch#JUMPS} (ledge 1, ledge 2, the stump's
          * hop, ledge 3 from the floor) and swings at the RedMob. #973 took out the pit (x 352-416) of #946: the RedMob and the ledges stop a blind runner now.
          */
         private Hero escalatorHero(Level start) {
             Wall wall = (Wall) start.objects.stream().filter(Wall.class::isInstance).findFirst().orElseThrow();
-            float shut = wall.getY(), x0 = EscalatorStretch.ROOM_X;
+            float x0 = EscalatorStretch.ROOM_X;
             boolean[] pulled = {false};
             int[] next = {2};
             Sword sword = new Sword(true);
             return (level, me) -> {
                 Player p = level.player;
-                boolean open = wall.getY() != shut, ground = p.isOnGround(), up = false;
+                boolean open = wall.isRaised(), ground = p.isOnGround(), up = false;
                 Escalator ride = p.currentEscalator() != null && !p.currentEscalator().isVertical ? p.currentEscalator() : null;
                 float rx = right(me) - x0;
                 if (!open && p.canInteract()) { if (!pulled[0]) h.held.add(Input.Keys.W); pulled[0] = !pulled[0]; return; }

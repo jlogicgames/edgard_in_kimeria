@@ -93,7 +93,7 @@ including the fireball, live under `art/hud/`.
 The lever-driven wall (an `Actionable` Wall with `movement=vertical`: `forest-0-wall` room x 784, `forest-1-escalators` room x 480) is a wooden palisade,
 `assets/images/objects/wall-gate.png`, one 48×96 world-sprite frame drawn at the Wall's rect, which follows the collision
 object as it rises. Its source is the hand-typed grid `art/objects/wall-gate.grid`, exported exactly by
-`tools/export_object_sprites.py` (`export_gate_wall`, then the moon rim: `RIM_OBJECTS`). A mechanism, so the active
+`tools/export_object_sprites.py` (`export_gate_wall`, then the moon rim: `RIM_OBJECTS`). The light in its grooves is `wall-gate-light.grid` (D332). A mechanism, so the active
 family, in the browns of the ladder and the lift ([D325](DECISIONS.md#d325-the-lift-and-the-wall-are-warm-wood-and-rope-1221-2026-12-28)):
 a palisade of five round logs (`3f2413`, `55321b`, `704222`, `8c5a2c`, `a46c38`, lit `cc9c4c`, ink `1c100a`), each lit from the right (the moon is up
 and to the right, D114), with knots and pale cut ends on top, bound by two bands of rope (`c4b07e`, `a08a58`, `7d6238`) and a knot in the middle of the
@@ -232,8 +232,9 @@ The healer's fairy is an original pixel drawing in two sheets, from grids in `ar
   - appear ×2, 0.2 s each: the one-time twinkle after the fairy piece (the one-line tale at the start of `forest-0`, D188), looped for the twinkle at the screen edge toward an off-screen linked mechanism (D87).
   - Idle and fly are symmetric (grid `mirror`), so they need no facing.
 - **Her light and the target marks (D124, #544; replaced `fairy-glow.png`):** soft animated aqua lights, `SoftGlowFx.FAIRY_SELF` under her frame (a pool 28 px across at 0.6, no rim dots, no specks) and
-  `SoftGlowFx.FAIRY_TARGET` on each marked target (a pool, eight rim dots hugging the target's oval grown by 6 px, and specks); the strengths of D82 stay (selected 1.0, passive 0.3, changed
-  0.8 fading). Additive, on `KimeriaParticleSystem`'s `KIND_ORBIT`, not a sprite; aqua is used by nothing else: the pickup light is warm white (#345).
+  `SoftGlowFx.FAIRY_TARGET` on each marked target (a pool, eight rim dots hugging the target's oval grown by 6 px, and specks); the strengths of D82 stay (selected 1.0, passive 0.3; the
+  changed 0.8 went in D332). Additive, on `KimeriaParticleSystem`'s `KIND_ORBIT`, not a sprite; aqua means helping magic, hers and the light a pulled lever wakes in the grass (D332): the pickup light is warm white (#345).
+  Since D332 a mechanism in view that a pull has set off carries that light and not her mark.
 - **`fairy-glint.png`, 5×5 ×2:** an aqua-white star with an ink edge lit on top, big and small, at the selected target's
   corners; the small star's side points stay ink (`K`, `RIM_KEEP`).
   It is not the pickup sparkle (warm yellow, one per item, every 2.4 s).
@@ -243,6 +244,69 @@ The healer's fairy is an original pixel drawing in two sheets, from grids in `ar
   light lifts the near-black play band toward her ink) and a full moon rim to 0.035 (over the moon and the clouds); lit
   from above only she clears both. Without her light three frames still fail (0.269 to 0.278); `test_check_contrast.py`
   pins that.
+
+## The forest answers a lever (D332, [#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228))
+
+**The rule, for every world.** From a lever to what it moves there is always something to see, and each world has its own. In the Forest it is the forest's
+magic: light in the grass. In the Fortress it will be machines. Decision: [D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330). Code: `world.LeverMagic` (what waits, what glows) and `world.GrassWave`
+(the light on the ground).
+
+**One pull, in order.**
+
+1. The lever turns in the frame of the press. It never waits for the light, and no pull is lost while a wave runs.
+2. A wave of aqua light runs through the grass to the thing: 800 px/s, at least 0.10 s and at most 0.30 s, however long the way. One lever that moves two
+   things sends two waves, and both arrive together.
+3. The thing starts, and is heard, in the frame the wave arrives. It glows while it moves: the light climbs the grooves of the wall in 0.35 s, a soft
+   edge 13 px wide stands round it, a line of light lies under it. Specks of light rise to it from the grass below, which stays lit and glows.
+4. It stops, and the light goes out over 0.4 s. A lift that a lever has started runs on, so it keeps its light until a lever stops it.
+
+**The light on the ground.** The room's own ground tiles are drawn again in 4 px columns, their top 7 rows tinted aqua and lit, the 7 rows
+of hanging blades under them weaker row by row: only turf that is there lights up, with no new line on or in the ground. The head swells over 24 px and is
+white hot over 72 px more; behind it the light is pure aqua and fades over 0.6 s. Over the turf the light stands 18 px high in the air, fading upward. Every
+column lets a spark rise, 3 to 4 px, additive and shrinking. Aqua is `7fe9dc`, the sparks are `9ffff2`. **It must be bright:** the author refused a softer first
+build (light on the turf only, no white head, no glow in the air) as pale and hardly seen, 2026-12-28; do not dim it to be safe.
+
+**What lies in the way.**
+
+| In the way | What the wave does |
+| --- | --- |
+| a step or a ledge, up to 128 px | runs on at the new height; sparks mark its edge |
+| a pit | leaps over it as sparks in a low arc and goes on in the grass behind it, or ends at the thing that hangs there |
+| ground without grass (no lever stands on any today) | the same light on the top of the bare ground |
+| a thing in the air | the wave ends in the grass under it, and specks rise to it; over a pit they come up out of the dark |
+| a target off the screen | runs out of the picture that way, in the same time; the fairy points as in D87 |
+| a trap, a flower, a pickup | passes under it: the light is on the ground tiles only, behind every object |
+
+**The levers (10 levers, 12 things; `forest-2` to `forest-4` have none but `forest-gate`).** Room x; frames of 1/60 s from the pull to the start, measured
+(`LeverMagicTest`).
+
+| Room | Lever x | Moves | Frames | On the way |
+| --- | --- | --- | --- | --- |
+| `forest-0-ladder` | 624 | ladder 768 | 11 | flat |
+| `forest-0-lever` | 456 | lift 512 | 7 | step 16 px up |
+| `forest-0-platform` | 576 | lift 784 | 17 | flat |
+| `forest-0-stone` | 752 | lift 576, 64 px wide | 12 | leftward, over the pit |
+| `forest-0-wall` | 576 | wall 784 | 17 | flat |
+| `forest-1-escalators` | 272 | wall 480 | 17 | over a low platform |
+| `forest-1-guard` | 128 | ladder 176 | 7 | flat |
+| `forest-1-lever` | 208, on a ledge | ladder 416 and lift 96 | 16 | off the ledge, down to the floor |
+| `forest-1-route` | 160 | ladder 256 and lift 1008 | 18 | steps up to 96 px; the lift is off the screen |
+| `forest-gate` (`forest-2`) | 1408 | portal 1504 | 8 | step 48 px up; sparks rise into the portal and it grows |
+
+**Kept apart from the other lights.** Aqua was the fairy's alone (D124); now it means the forest's helping magic, hers and the grass's. She points before
+the pull and at things off the screen; after the pull a thing on the screen has the forest's light instead of her mark, never both. The wind (D163) is pale,
+high in the leaves and slow; the wave is on the ground and answers a press. Pickups stay warm white, traps keep their own hues.
+
+**Lifts that run without a lever** have the soft edge and the line of light all the time, at 0.45, with no wave and no specks; so has a lift that a lever drives but
+that runs since the room began (`forest-1-lever`, `forest-1-route`), until the first pull. The boss's lifts have none: he raises
+them himself (D174).
+
+**State.** The wave only shows a delay and is never saved. A death, a retry, a cave or a save in the middle of a wave keeps the pulled state or rolls it
+back as before, and no light is left.
+
+**Art and sound.** The light in the wall's grooves is authored: `art/objects/wall-gate-light.grid`, pixel for pixel the ink of `wall-gate.grid`; change the one
+and the other follows. The soft edge, the line and the specks are time-varying light (`check_sprite_art.py` names each). The wall creaks as it
+moves and knocks as it stops ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)); it shakes the screen as before, and no grit falls.
 
 ## Production and continuity
 
@@ -1017,8 +1081,8 @@ setting, D11), and no effect may hide a trap warning.
 **Fireflies (#472, approved by the author).** A Forest room's gameplay fireflies are small lime lights, not black dots:
 `Firefly.smallGlow` in `b8f23a` (the menu backdrop's lime), a glow of 1.75 to 2.25 px radius (about 4 px across), alpha
 0.65 at the peak with flights of 3 to 7 s, drawn additively (`Level.render` sets the blend around them). every Forest map (forest-0 to forest-4) has 240 (ten times the first 24, which only forest-2, forest-3 and forest-4 had; the author set 3x then 10x by playing, 2026-12-13, #1017, #1018, #1021, #1023).
-The menu backdrop keeps its larger `Firefly.glowing` (4 to 6 px). Lime is not a reserved hue: aqua is the healer's own
-light, warm white is the pickup halo and fire orange the fireball and torches. A firefly is one small dot that drifts;
+The menu backdrop keeps its larger `Firefly.glowing` (4 to 6 px). Lime is not a reserved hue: aqua is the light of helping
+magic, the healer's fairy and the forest's grass ([D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)), warm white is the pickup halo and fire orange the fireball and torches. A firefly is one small dot that drifts;
 a lime spore burst (`SporeCloud`, D152) is a lethal area, so the two must stay apart in size and motion. A firefly is
 never a pickup, a trap cue or a warning. Allocation is pinned on the whole room, fireflies included:
 `AllocationBudgetTest.forest2RoomWithFireflies`, 400.0 B/frame in isolation with 240 (568 with 24, 400.0 with 72; the count does not change it; #1017).
@@ -1071,7 +1135,7 @@ depends on it.
 | **Vines sway; shake with a falling stone** | `ThornVine` (D46) already swings as a lethal pendulum (`angle()` feeds `lethalAt`, forest-2 only). No scenery vine exists. `FallingStone` had `landed()` (a protected no-op in `FallingTrap`; replaced by `FallingTrap.onImpact`, D155). | New Tiled type `HangingVine` (non-lethal scenery, `Level.spawn` switch next to `ThornVine`). `FallingStone` gets `onImpact(Runnable)` set by `Level.spawnFallingTrap`, which calls `fx.groundShake(x, strength)`; each `HangingVine` within reach adds a decaying sway. The lethal `ThornVine` is **not** shaken (its drawn pose must equal its hitbox). | Movement only: rotation about the top centre, as `ThornVine.render` does. | `decor-vine` 8×40, 1 frame, vine `8a8a2a / 4a4a18`, leaves `3b2a5c / 7a5ab0`, contour `0b0814`. Not `trap-vine` (its thorn ball is trap art). | 1 draw per vine, no allocation. |
 | **Bush (decor) reacts when the player walks past** | No decor object exists. Bushes are part of the `Background` tile layer (`Level.renderBackground`), which stays as it is. | New Tiled type `Decor` (section 4): an animated sprite placed by hand, plays a brush-past animation when the hero walks past. | Sprite animation. | The decor sheets in section 4. | 1 draw per decor object, no pool needed. |
 | **Dust under the player on a jump** (**built**, step 2) | `Player.playerJump(dt)` is the single jump entry (ground jump and ladder hop branches; the wall jump branch went in D121). | After the ordinary ground branch only: `fx.dustPuff(feetX, feetY)` with `feetY = position.y + hitbox.offsetY + hitbox.height`. Y grows downward, so particles start at `feetY` and rise (negative vy). | **Particles**, `Torch` model. | **None.** | Section 3. |
-| **Lever lowers a wall: screen shake, optional ceiling dust** (**built**, steps 1 and 3) | `Level.activateTrigger` calls `performAction()` on each linked `Actionable`; `Wall` moves over `moveDurationSeconds` (private, no getter). `Level.shakeRemaining` and `cameraShakeOffset` already exist (boss feedback). | In `activateTrigger`, if an activated `Actionable` is a `Wall` with `movesVertically()`, call `fx.shake(...)` for the wall's move duration (add a `Wall` getter) and `fx.ceilingGrit(wallCenterX, roomTop)`. | Shake is a camera offset. Grit is **particles**. | **None.** | Section 3. |
+| **Lever lowers a wall: screen shake, optional ceiling dust** (**built**, steps 1 and 3; since [D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330) the shake starts with the wall, when the light has come, and no grit falls) | `Level.activateTrigger` calls `performAction()` on each linked `Actionable`; `Wall` moves over `moveDurationSeconds` (private, no getter). `Level.shakeRemaining` and `cameraShakeOffset` already exist (boss feedback). | In `activateTrigger`, if an activated `Actionable` is a `Wall` with `movesVertically()`, call `fx.shake(...)` for the wall's move duration (add a `Wall` getter) and `fx.ceilingGrit(wallCenterX, roomTop)`. | Shake is a camera offset. Grit is **particles**. | **None.** | Section 3. |
 
 #### 3. Dust puff and ceiling grit as particles
 
@@ -1512,7 +1576,8 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
 #### 5b. Sound
 
 - **Events that get a sound** (the author said yes): the **dust puff** on a ground jump, the **lever rumble**
-  when a lever lowers a wall (for the wall's move time), and the **falling grit** after the lever.
+  when a lever lowers a wall (for the wall's move time), and the **falling grit** after the lever. Since [D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330) both belong to the boss's
+  lifts alone; a wall creaks and knocks.
 - **How sounds work here (read from the code).** `KimeriaGame.playSound(name)` does nothing when sounds are
   off, else plays `assets/audio/<name>.wav` through `Assets.sound(path)`, which creates each `Sound` on first use and
   caches it, at the global `soundVolume`. The suffix `.wav` is fixed in `playSound`. Callers guard with
@@ -1532,14 +1597,16 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
   [SOUND_DIRECTION.md](SOUND_DIRECTION.md); the steps add no audio files. What each step still owes: the
   `game.playSounds()` guard and the sound-off behaviour (nothing plays when `playSounds()` is false). The older sounds were
   all replaced in #313; the files not synthesized are the author's own `main_menu.mp3` and hand-made `intro.wav`.
+- **Since 2026-12-28 (D332) a lever's wall has neither the rumble nor the grit:** it shakes, creaks and knocks (`MechanismCues`), and the light of the
+  forest carries it. The rumble, its loop and the grit below belong to the boss's lifts alone (`Level.bossLiftMove`, D174).
 - **The rumble loops (feel fix, D64).** `wall_rumble.wav` is a seamless one-second loop (no fade at the edges, every component
-  periodic). `Level.activateTrigger` starts it with `GameContext.loopSound` and `Level.update` stops it with `stopSound`
-  after `wall.moveDurationSeconds()` of game time; `clearCameraEffects` (pause, death, retry, room change, level change)
-  stops it at once, so a paused or dead game is silent and a second lever restarts the loop. `Sound.loop(volume)` and
+  periodic). Since [D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330) only the boss's lifts play it: it starts with `GameContext.loopSound` and stops with `stopSound`
+  when they stand; `clearCameraEffects` (pause, death, retry, room change, level change)
+  stops it at once, so a paused or dead game is silent. `Sound.loop(volume)` and
   `Sound.stop(id)` exist in the desktop backend and in the web (Howler) backend `HowlSound`; the loop id is kept in
   `KimeriaGame` per sound name.
 - **Hooks.** Dust: in `EnvironmentFx.dustPuff`'s caller in `Player.playerJump`, beside the existing `jump` call. Rumble
-  and grit: in the `Level.activateTrigger` wall branch. All three sit behind `game.playSounds()` and play
+  and grit: in the `Level.activateTrigger` wall branch (since D332 in `Level.bossLiftMove` only). All three sit behind `game.playSounds()` and play
   only when the effect starts, so pause (no `update`) cannot replay them.
 - **Not verified.** Web playback latency of a sound that is created on its first use (`Assets.sound` is lazy), and
   that browsers play it after the start gesture; the existing `docs/PRE_RELEASE_TODO.md` already asks for a
@@ -1557,9 +1624,9 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
   linearly to 0 and is drawn in the normal-blend pass; `KIND_GLOW` and `KIND_SMOKE` results are unchanged.
 - **Allocation proof, not only array lengths.** New `AllocationBudgetTest` scenarios through the real
   `Level`: (a) a jump puff over its whole life, (b) a lever that lowers a wall: shake plus the grit burst over its
-  whole life. Ceilings are a few tens of bytes per frame or less, like the torch and blood ceilings after #285,
+  whole life (since D332 `LeverMagicTest`'s whole pull stands for (b)). Ceilings are a few tens of bytes per frame or less, like the torch and blood ceilings after #285,
   stated in the PR with the measured value. The new code also passes `tools/check_allocations.py`.
-- `WallLessonTest` additions: a lever that lowers the wall starts one shake, one grit burst and one rumble request; a
+- `WallLessonTest` additions: a lever that lowers the wall starts one shake, one grit burst and one rumble request (since [D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330) one shake, one creak and one knock); a
   non-moving wall (`setActive(false)`) starts none. A jump requests one dust sound; with `playSounds()` false none is requested.
 - `FallingTrapsTest` addition: the stone's impact notifies exactly once; a branch does not
   (replaced by D155: the branch's landing notifies too).
@@ -1611,7 +1678,7 @@ The author approved the plan with these answers:
   ([#833](https://github.com/jlogicgames/edgard_in_kimeria/issues/833), section 4, "Other kinds").
 - **`SCREEN_SHAKE` default.** Desktop on. Web: follows `prefers-reduced-motion: reduce` (off), else on. A saved
   choice always wins (sections 5 and 5a).
-- **Sound.** Yes for the dust, the lever rumble and the falling grit (section 5b). The files were generated and
+- **Sound.** Yes for the dust, the lever rumble and the falling grit (section 5b; the last two are the boss's lifts' alone since [D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)). The files were generated and
   accepted (PR 293); steps 2 and 3 only wire them in.
 - **Particles.** Dust and grit are particles on `KimeriaParticleSystem` (not sprite strips); the atlas is out
   of scope ([#284](https://github.com/jlogicgames/edgard_in_kimeria/issues/284)).

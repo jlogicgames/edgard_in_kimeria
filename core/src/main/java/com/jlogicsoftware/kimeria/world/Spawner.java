@@ -257,7 +257,7 @@ final class Spawner {
             if (target instanceof Wall wall) return wall::isRaised;
         }
         // An escalator only supplies the state when nothing else shares the link (a name shared by a wall and a lift keeps the wall as the lever's face).
-        for (Escalator escalator : level.ground.escalators) if (trigger.targetId.equals(escalator.getTargetId())) return escalator::isRunning;
+        for (Escalator escalator : level.ground.escalators) if (trigger.targetId.equals(escalator.getTargetId())) return escalator::isSwitchedOn;
         throw new IllegalStateException("The lever " + trigger.id + " drives nothing");
     }
 

@@ -8,7 +8,7 @@ import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 
 /** A trigger-linked wall that can either disappear or travel vertically between two stops. */
-public class Wall extends CollisionBlock implements Actionable, Restorable<Wall.Snapshot> {
+public class Wall extends CollisionBlock implements LeverDriven, Restorable<Wall.Snapshot> {
     public static final float DEFAULT_MOVE_DURATION_SECONDS = 1f;
 
     private final String targetId;
@@ -71,17 +71,26 @@ public class Wall extends CollisionBlock implements Actionable, Restorable<Wall.
         if (sprite != null && isActive()) batch.draw(sprite, getX(), getY(), getWidth(), getHeight());
     }
 
+    /** A wall that travels turns its state and waits for {@link #begin}; one that only disappears is gone at once. */
     @Override
-    public void performAction() {
+    public void command() {
         if (!isActive()) return;
         if (verticalMovement) {
             targetRaised = !targetRaised;
-            targetY = targetRaised ? raisedY : lowerY;
             return;
         }
         setActive(false);
         removeFromParent();
     }
+
+    @Override
+    public boolean begin() {
+        float before = targetY;
+        targetY = targetRaised ? raisedY : lowerY;
+        return targetY != before;
+    }
+
+    @Override public boolean moving() { return verticalMovement && getY() != targetY; }
 
     public record Snapshot(boolean active, boolean removed, float y, boolean raised) { }
 

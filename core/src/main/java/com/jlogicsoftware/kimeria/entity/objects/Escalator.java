@@ -9,10 +9,10 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Collidable;
 import com.jlogicsoftware.kimeria.entity.Restorable;
-import com.jlogicsoftware.kimeria.entity.items.Actionable;
+import com.jlogicsoftware.kimeria.entity.items.LeverDriven;
 
-/** Port of Dart's {@code Escalator}: a moving platform that can be paused by a {@link Actionable} trigger. */
-public class Escalator extends Actor<Escalator.State> implements Collidable, Actionable, Restorable<Escalator.Snapshot> {
+/** Port of Dart's {@code Escalator}: a moving platform that can be paused by a lever ({@link LeverDriven}). */
+public class Escalator extends Actor<Escalator.State> implements Collidable, LeverDriven, Restorable<Escalator.Snapshot> {
     public enum State {IDLE, RUN}
 
     private static final float TILE_SIZE = 32f;
@@ -40,6 +40,8 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
     private float rangeNeg, rangePos;
     private int moveDirection = 1;
     private boolean active = true;
+    /** What the lever says; {@link #isRunning} follows when the light has come (D332). */
+    private boolean switchedOn;
     /** Run in the frame it turns at an end of its way (#1218), but not when it only sets off from the end it was placed at. */
     private Runnable onTurn = () -> { };
     private boolean travelled;
@@ -84,6 +86,7 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
             1, FRAME_SECONDS, frameWidth, FRAME_HEIGHT, 0, 0, 1), true);
         putAnimation(State.RUN, assets.animation(wide ? "images/objects/GreyOnWide.png" : "images/objects/GreyOn.png",
             RUN_FRAMES, FRAME_SECONDS, frameWidth, FRAME_HEIGHT, 0, 0, RUN_FRAMES), true);
+        switchedOn = running;
         setState(running ? State.RUN : State.IDLE);
     }
 
@@ -109,6 +112,9 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
 
     public void setOnTurn(Runnable onTurn) { this.onTurn = onTurn; }
 
+    /** What its lever shows: on from the pull, though the lift sets off a moment later. */
+    public boolean isSwitchedOn() { return switchedOn; }
+
     public boolean isRunning() {
         return current == State.RUN;
     }
@@ -132,7 +138,7 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
                            State state, boolean active, float animationTime, boolean removed) { }
 
     @Override public Snapshot snapshot() {
-        return new Snapshot(position.x, position.y, moveDirection, facingRight, current,
+        return new Snapshot(position.x, position.y, moveDirection, facingRight, switchedOn ? State.RUN : State.IDLE,
             active, animationTime(), removed);
     }
 
@@ -140,6 +146,7 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
         position.set(snapshot.x(), snapshot.y());
         moveDirection = snapshot.direction();
         facingRight = snapshot.facingRight();
+        switchedOn = snapshot.state() == State.RUN;
         setState(snapshot.state());
         active = snapshot.active();
         restoreAnimationTime(snapshot.animationTime());
@@ -187,10 +194,15 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
         travelled = true;
     }
 
-    @Override
-    public void performAction() {
-        setState(current == State.IDLE ? State.RUN : State.IDLE);
+    @Override public void command() { switchedOn = !switchedOn; }
+
+    @Override public boolean begin() {
+        if (switchedOn == (current == State.RUN)) return false;
+        setState(switchedOn ? State.RUN : State.IDLE);
+        return true;
     }
+
+    @Override public boolean moving() { return isRunning(); }
 
     @Override
     public void render(Batch batch) {

@@ -544,7 +544,7 @@ checked yet ([#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921)
 
 ### Original synthesized sound effects
 
-Every sound effect is project-original (`jump`, `hit`, `bounce`, `collect`, `disappear`, `boss_hit`, `boss_restore`, `button_click`, `dust_puff`, `wall_rumble`, `grit_fall`, `explosion`, `stone_impact`, `branch_impact`, `platform_crack`, `decoy_enter`, `decoy_return`, `portal_open`, `ladder_move`, `lift_move`, and the non-effect `keepalive`): synthesized by
+Every sound effect is project-original (`jump`, `hit`, `bounce`, `collect`, `disappear`, `boss_hit`, `boss_restore`, `button_click`, `dust_puff`, `wall_rumble`, `grit_fall`, `explosion`, `stone_impact`, `branch_impact`, `platform_crack`, `decoy_enter`, `decoy_return`, `portal_open`, `ladder_move`, `lift_move`, `wall_creak`, `wall_knock`, and the non-effect `keepalive`): synthesized by
 `tools/audio/generate_sounds.py` (stdlib only, fixed random seeds, byte-identical on every run; 44.1 kHz,
 16-bit mono PCM). Licence: the author's own work, Apache-2.0 like the code (D207), the same as `intro.wav`, which is hand-made and not generated. Regenerate with
 `python3 tools/audio/generate_sounds.py`; every parameter is a named constant at the top of the script.
@@ -557,7 +557,7 @@ prints duration, peak, RMS and spectral figures and can render waveform previews
   rejected) and wants the crude, 90s-speech-synthesizer character kept. The sound approach, recipes and the
   procedure for new sounds are recorded in [SOUND_DIRECTION.md](SOUND_DIRECTION.md).
 - `dust_puff.wav`, `wall_rumble.wav` and `grit_fall.wav` are the sounds of the environment effects in #239: `Player.playerJump` plays the first on a ground jump (and the landing at 0.6 volume), and
-  `Level.activateTrigger` plays the other two when a lever moves a wall (the rumble is a seamless loop, stopped when the wall stops) (all behind `game.playSounds()`).
+  `Level.bossLiftMove` plays the other two when the boss's lifts move (the rumble is a seamless loop, stopped when they stop; a lever's wall has its own sounds since D332) (all behind `game.playSounds()`).
 - **First sound lost (2026-11-13, web build; desktop is not affected as far as the code shows).** The sounds were created on
   their first play. On the web that makes a new Howler instance in the middle of the game, which also creates the audio
   context after the key press that would have unlocked it, so the first jump was silent and the second was heard. Howler also
@@ -806,8 +806,7 @@ Current ceilings (`AllocationBudgetTest`; measured values are in the Javadoc of 
 | One 48-drop empowered spray | 8 | 0.0 |
 | Camera-shake query as `KimeriaGame.render` makes it | 8 | 0.0 (was 24.0 for the returned `Vector2`) |
 | Jump dust through `RoomFx.environment` | 8 | 0.0 |
-| Lever shake through `Level.activateTrigger` | 16 | 4.5 |
-| Lever grit burst through `Level.activateTrigger` | 16 | 4.6 |
+| A lever's whole pull, its wave, light and drawing, in a room with a ladder and a lift and in one with a wall, its shake included (`LeverMagicTest.aPullItsWaveItsLightAndTheirDrawingAllocateNothing`, D332) | 8 | 0.0 to 0.6 (2026-12-28) |
 | A stump detonating every 60 frames in the real stone room, its blast frames drawn and the camera shake queried (#448, D156) | 8 | 0.0 in 3 runs (2026-11-28; headless: no sound is played) |
 | `BossHud.render` with an empowered boss | 8 | 0.0 in 3 runs (2026-11-27, in the boss room; was 96.0) |
 | forest-1 trap course (room 2) | 665 | 328.0 to 544.3 (the same before and after #430 removed the rain and sky, D92) |
@@ -840,8 +839,7 @@ Current ceilings (`AllocationBudgetTest`; measured values are in the Javadoc of 
 | Owls and magpies killed on their perch, passed by the hero while they fall (soft: no sway) and crumbled or burnt in the air, with `RoomFx.remains`, through the real level (#1055, D291) | 8 | 0.0 (2026-12-16; headless: no sound is played) |
 | The bat, the red mob and the yellow mob alive, killed, falling, their soft bodies lying still, crumbling and burning, with `RoomFx.remains`, through bat-test.tmx (#478, D101) | 8 | 0.2 in 3 runs (headless: no sound is played) |
 
-The lever scenarios' 4.5 and 4.6 B are the `HashSet` that `Level.activateTrigger` creates once per lever pull, not the shake or the
-particles (those read 0.0). The room figures are the harness, entities and level code; the particle objects contribute almost nothing.
+The room figures are the harness, entities and level code; the particle objects contribute almost nothing.
 The cause of forest-2 room 0's large `update` share was never attributed.
 
 ### The shared system: `effects.KimeriaParticleSystem`
@@ -880,7 +878,7 @@ Owners:
   `RoomFx.blood.spray(...)`, so no object is created per hit. It is cleared with the room.
 - **`effects.EnvironmentFx`** (`RoomFx.environment`) owns two more systems and the `ScreenShake` manager: **dust** (24 slots,
   `KIND_SMOKE`, 6 particles per `dustPuff`, called after the ordinary ground jump in `Player.playerJump`) and **grit** (32 slots,
-  `KIND_GRIT`, 24 particles per `ceilingGrit` burst emitted over 0.6 s, called when a lever lowers a wall). Each has its own seeded
+  `KIND_GRIT`, 24 particles per `ceilingGrit` burst emitted over 0.6 s, called when the boss's lifts move; no lever's wall has grit since D332). Each has its own seeded
   stream (the grit seed is the dust seed XOR a constant), so the two do not disturb each other or the torches. Both ignore the
   Screen shake option; they advance only in `Level.update` (pause freezes them) and are cleared with the room.
 - **`effects.FireballFx`** (#397, `RoomFx.fireball`) owns two systems: **soft** (8 slots, `KIND_GLOW` with

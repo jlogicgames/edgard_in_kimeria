@@ -38,21 +38,27 @@ class LinkedMechanismTest {
         return new Level(assets, game, new Player(assets, game, 0, 0), "link-test", Rectangle::new);
     }
 
+    /** A pull, and the wait until the light of it has come (D332). */
+    private static void pull(Level level, com.jlogicsoftware.kimeria.entity.items.Trigger trigger) {
+        level.activateTrigger(trigger);
+        for (float t = 0; t <= LeverMagic.WAVE_MAX_SECONDS; t += 1 / 60f) level.magic.update(1 / 60f);
+    }
+
     @Test void leverTogglesTheEscalatorItPointsAtAndNoOther() {
         Level level = level();
         var first = level.ground.escalators.stream().filter(e -> e.getX() == 300).findFirst().orElseThrow();
         var second = level.ground.escalators.stream().filter(e -> e.getX() == 400).findFirst().orElseThrow();
         var trigger = level.triggers.stream().filter(t -> t.id == 11).findFirst().orElseThrow();
         assertTrue(first.isRunning());
-        level.activateTrigger(trigger);
+        pull(level, trigger);
         assertFalse(first.isRunning());
         assertFalse(second.isRunning(), "running=false authored on the map starts the platform stopped");
         assertTrue(second.currentMoveDirection().isZero(), "A stopped platform must not carry its rider");
         assertTrue(first.currentMoveDirection().isZero());
-        level.activateTrigger(trigger);
+        pull(level, trigger);
         assertFalse(first.currentMoveDirection().isZero(), "A running platform carries its rider");
-        level.activateTrigger(trigger);
-        level.activateTrigger(level.triggers.stream().filter(t -> t.id == 13).findFirst().orElseThrow());
+        pull(level, trigger);
+        pull(level, level.triggers.stream().filter(t -> t.id == 13).findFirst().orElseThrow());
         assertTrue(second.isRunning());
         assertFalse(first.isRunning(), "A lever only drives the mechanism its target property references");
         var linked = new com.badlogic.gdx.utils.Array<com.jlogicsoftware.kimeria.entity.Entity>();

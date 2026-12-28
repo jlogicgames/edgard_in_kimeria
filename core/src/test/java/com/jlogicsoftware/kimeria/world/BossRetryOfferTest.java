@@ -282,6 +282,7 @@ class BossRetryOfferTest {
         assertTrue(spentPlatform.isRemoved());
         level.activateTrigger(level.triggers.stream().filter(t -> t.targetId.equals("approach")).findFirst().orElseThrow());
         assertTrue(roomOwner(level, 2002).isRemoved(), "the door is open");
+        level.magic.update(LeverMagic.WAVE_MAX_SECONDS); // the lift obeys when the light has come (D332)
         var movedLift = level.ground.escalators.get(0);
         assertEquals(Escalator.State.IDLE, movedLift.getState(), "the lever stopped the lift");
         collect(level, ItemType.COIN);

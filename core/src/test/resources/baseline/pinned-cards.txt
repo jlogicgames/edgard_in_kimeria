@@ -141,7 +141,7 @@ forest-2/forest-burrow-cave
 forest-2/forest-gate
   Shape: ledges, a 16 px start step, the blocks and the 48 px terrace; the ground ends 32 px above where it began (D272)
   Beats: mosquito-swarm@312, redmob@528, mosquito-swarm@728, proximity-thorn@912, proximity-thorn@1040, leg-hold@1168, falling-stone@1300, lever@1408
-  Beat time: 13.23 (`RoomReplayTest`)
+  Beat time: 13.30 (`RoomReplayTest`)
   Jumps: 6 (`RoomReplayTest`)
   Jump chain: 2 beside redmob (`RoomReplayTest`)
 forest-2/forest-swing

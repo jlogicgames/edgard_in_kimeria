@@ -21,8 +21,8 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * D87 (#419): the fairy guide sends her to the screen edge toward a linked mechanism that is off screen, and the pulled lever's
- * mechanisms keep a clear glow for 1.5 s. The integration cases use the real forest-1 route room (room 3 since D86) (one lever, a ladder and a lift)
+ * D87 (#419): the fairy guide sends her to the screen edge toward a linked mechanism that is off screen; one in view
+ * has the forest's light after the pull (D332), not hers. The integration cases use the real forest-1 route room (room 3 since D86) (one lever, a ladder and a lift)
  * and its real camera rule ({@code Player.roomCameraTarget}); the others fix the view by hand to put a mechanism off screen on purpose.
  * World Y grows downward: a mechanism below the view has the larger y, so its edge point is below the view's centre.
  */
@@ -204,23 +204,22 @@ class FairyOffscreenTest {
         assertEquals(0, fairy.glowAlpha(ladder(level)));
     }
 
-    @Test void theInViewLadderGetsTheClearGlowAtThePullAndItFadesOut() {
+    /** D332: what the forest's light is on she does not mark as well; when it goes out her passive mark is back while the lever stays selected. */
+    @Test void theInViewLadderHasTheForestsLightAfterThePullAndNotHers() {
         Level level = route();
         walkToLever(level);
-        pull(level, false);
+        pull(level, true);
         var fairy = level.fairy();
-        assertEquals(FairyGuide.CHANGED_ALPHA, fairy.glowAlpha(ladder(level)), 1e-6, "clear glow on the frame of the pull, stronger than passive");
-        assertTrue(FairyGuide.CHANGED_ALPHA > .3f);
-        settle(level, 30);
-        assertEquals(FairyGuide.CHANGED_ALPHA, fairy.glowAlpha(ladder(level)), 1e-6);
-        float fading = 0;
-        for (int i = 0; i < 40; i++) {
+        boolean lit = false;
+        for (int i = 0; i < 20; i++) {
+            assertEquals(0, fairy.glowAlpha(ladder(level)), "frame " + i + ": never both lights");
+            lit |= level.magic.strength(ladder(level)) > 0;
             frame(level);
-            if (fairy.changedSecondsLeft() > 0 && fairy.changedSecondsLeft() < FairyGuide.CHANGED_FADE_SECONDS) fading = fairy.glowAlpha(ladder(level));
         }
-        assertTrue(fading > 0 && fading < FairyGuide.CHANGED_ALPHA, "the glow fades over the last 0.4 s: " + fading);
-        settle(level, 20);
-        assertEquals(0, fairy.glowAlpha(ladder(level)));
+        assertTrue(lit, "the forest's light came");
+        settle(level, PULL_FRAMES);
+        assertEquals(0, level.magic.strength(ladder(level)));
+        assertEquals(.3f, fairy.glowAlpha(ladder(level)), 1e-6, "dark again: her passive mark is back");
     }
 
     @Test void holdingUpAfterThePullKeepsTheLeverCueUntilUpIsReleased() {
@@ -237,7 +236,7 @@ class FairyOffscreenTest {
         assertEquals(FairyGuide.Mode.IDLE, fairy.mode());
     }
 
-    @Test void withEveryLinkedMechanismInViewNothingChangesButThePostPullGlow() {
+    @Test void withEveryLinkedMechanismInViewSheStaysAtTheLever() {
         Level level = route();
         walkToLever(level);
         view.set(OLD_X + 200, 0, 1000, 600); // a view wide enough for the lever, the ladder and the lift (the room is 1184 px wide now)
@@ -250,11 +249,13 @@ class FairyOffscreenTest {
         assertTrue(fairy.x() < level.player.centerX() + 40, "beside the lever, not at an edge");
         pull(level, true);
         assertNull(fairy.offscreenTarget());
-        assertEquals(FairyGuide.CHANGED_ALPHA, fairy.glowAlpha(lift(level)), 1e-6, "the lift (in view) is marked at the pull");
-        assertEquals(FairyGuide.CHANGED_ALPHA, fairy.glowAlpha(ladder(level)), 1e-6);
-        settle(level, SETTLE);
+        assertEquals(0, fairy.glowAlpha(lift(level)), "the forest's light is on its way to the lift (D332)");
+        assertEquals(0, fairy.glowAlpha(ladder(level)));
+        settle(level, SETTLE + PULL_FRAMES);
         assertEquals(FairyGuide.Mode.POINT, fairy.mode());
-        assertEquals(.3f, fairy.glowAlpha(lift(level)), 1e-6, "back to the passive glow while the lever stays selected");
+        assertEquals(.3f, fairy.glowAlpha(ladder(level)), 1e-6, "the ladder stands and is dark: back to the passive glow while the lever stays selected");
+        assertTrue(lift(level).isRunning());
+        assertEquals(0, fairy.glowAlpha(lift(level)), "the lift, pulled twice, runs again and keeps the forest's light");
     }
 
     @Test void withoutAViewTheFairyBehavesAsBeforeAndNoMechanismIsOffScreen() {

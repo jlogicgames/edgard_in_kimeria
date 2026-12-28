@@ -710,11 +710,11 @@ class StoneLessonTest {
         solve(level);
         // The route ended at the exit; walk back to the lever on the far floor and use it.
         walkLeftTo(level, () -> level.player.canInteract());
-        boolean running = platform(level).isRunning();
+        boolean running = platform(level).isSwitchedOn();
         upAction(level);
-        assertEquals(!running, platform(level).isRunning(), "Up toggles the platform from the lever's side");
+        assertEquals(!running, platform(level).isSwitchedOn(), "Up toggles the platform from the lever's side");
         upAction(level);
-        assertEquals(running, platform(level).isRunning());
+        assertEquals(running, platform(level).isSwitchedOn());
     }
 
     @Test void deathRetryAndRestartPutEverythingBackAndNeverLeakTheStone() {

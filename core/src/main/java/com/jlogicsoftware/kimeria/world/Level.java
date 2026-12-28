@@ -41,8 +41,8 @@ import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.items.Actionable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
+import com.jlogicsoftware.kimeria.entity.items.LeverDriven;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
-import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
@@ -90,6 +90,8 @@ public class Level implements WorldObject {
     public final RoomFx fx;
     /** The sounds of the room's ladders and lifts (#1218). */
     final MechanismCues mechanisms;
+    /** The light a pulled lever sends through the grass, and on what it moves (D332). */
+    final LeverMagic magic;
     /** Cosmetic scenery (#239): drawn right after the background, behind platforms, objects and the hero; no collision. */
     public final List<Decor> decor = new ArrayList<>();
     /** Scenery vines (#239 step 5): drawn with {@link #decor}, swaying when a falling stone lands within reach. */
@@ -126,6 +128,8 @@ public class Level implements WorldObject {
     private int gatedExitId = -1;
     private String gatedExitKey = "";
     private float exitOpenClock = -1;
+    /** Seconds until the light of the pull comes under the dormant portal (D332); below zero when none is on its way. */
+    private float exitWait = -1;
     private static final String PORTAL_OPEN_SOUND = "portal_open";
     private final RoomRippleFx roomRipple = new RoomRippleFx();
     /** The side-room portal of the current room (D205, #854, #871), red with a red halo: cosmetic, drawn at rest from the room's first frame, behind every object like {@link #portal}. */
@@ -435,10 +439,18 @@ public class Level implements WorldObject {
     boolean drivesExit(Trigger trigger) { return gatedExitId >= 0 && trigger.targetId.equals(gatedExitKey); }
 
     /** The lever is pulled (#852, D206): the dormant portal starts to grow and the exit goes live when it is done. Pulling it again does nothing: the way out can never be shut. */
-    private void openGatedExit() {
+    private void callGatedExit(Trigger trigger) {
         if (gatedExitId < 0 || exitOpenClock >= 0) return;
         exitOpenClock = 0;
+        exitWait = LeverMagic.secondsFor(portal.centreX() - trigger.centerX());
+        magic.send(trigger, portal.centreX(), portal.centreY(), exitWait);
+    }
+
+    /** The light is there: the portal grows. */
+    private void openGatedExit() {
+        exitWait = -1;
         portal.open();
+        magic.wave().burst(portal.centreX(), ground.floorBelow(portal.centreX(), 1, portal.centreY()));
         if (game.playSounds()) game.playSound(PORTAL_OPEN_SOUND);
     }
 
@@ -652,6 +664,7 @@ public class Level implements WorldObject {
         resetGatedExit();
         spawner.fill(checks.get(memory.room));
         memory.restoreObjects(ground);
+        magic.enter(objects);
         placePlayerAt(room().room.entrance());
         placePortal();
         if (boss != null && retryBossEnergy >= 0) boss.showRestoration(retryBossEnergy);
@@ -757,10 +770,12 @@ public class Level implements WorldObject {
         this.game = game;
         fx = new RoomFx(() -> !game.screenShakeDisabled(), visibleWorldRect);
         mechanisms = new MechanismCues(game, fx);
+        magic = new LeverMagic(assets, ground, fx, mechanisms, TimeUtils.nanoTime());
         fairy = new FairyGuide(assets);
         ParticleTextures.prepare(); // the shared particle textures, once at load, never on the first frame that draws one (#483)
         fairy.setView(visibleWorldRect);
         fairy.setSolids(ground::solidWithin);
+        fairy.setLit(magic::tends);
         this.visibleWorldRect = visibleWorldRect;
         this.player = player;
         this.name = levelName;
@@ -777,6 +792,7 @@ public class Level implements WorldObject {
         enterMap();
         resetGatedExit();
         spawner.fill(checks.get(memory.room));
+        magic.enter(objects);
 
         startLeaves();
         startWind();
@@ -974,7 +990,7 @@ public class Level implements WorldObject {
         RoomLayout.Room room = room().room;
         gatedExitId = room.exit() != null && room.dormantExit() ? room.exitId() : -1;
         gatedExitKey = gatedExitId < 0 ? "" : "#" + gatedExitId;
-        exitOpenClock = -1;
+        exitOpenClock = exitWait = -1;
     }
 
     /** Feedback belongs to a visible linked object, never to the invisible trigger rectangle. */
@@ -1052,69 +1068,41 @@ public class Level implements WorldObject {
         return true;
     }
 
+    /** The lever turns now, and what it moves sets off when the light of the pull has reached it (D332). */
     public void activateTrigger(Trigger trigger) {
-        if (drivesExit(trigger)) { openGatedExit(); return; } // #852: the lever of a dormant exit drives no mechanism
+        if (drivesExit(trigger)) { callGatedExit(trigger); return; } // #852: the lever of a dormant exit drives no mechanism
+        Array<Entity> linked = fairy.beginChanged(); // D87: the fairy points at what this pull changes out of sight
+        linkedMechanismsInto(trigger, linked);
+        float seconds = LeverMagic.secondsFor(trigger, linked);
         Array<Actionable> activated = activatedScratch;
         activated.clear();
-        for (int i = 0; i < objects.size(); i++) {
-            if (objects.get(i) instanceof Actionable actionable && trigger.targetId.equals(actionable.getTargetId())
-                && markActivated(activated, actionable)) {
-                perform(actionable);
-            }
-        }
-        for (int i = 0; i < ground.collisionBlocks.size(); i++) {
-            if (ground.collisionBlocks.get(i) instanceof Actionable actionable && trigger.targetId.equals(actionable.getTargetId())
-                && markActivated(activated, actionable)) {
-                perform(actionable);
-            }
-        }
-        for (int i = 0; i < ground.escalators.size(); i++) {
-            Escalator escalator = ground.escalators.get(i);
-            if (trigger.targetId.equals(escalator.getTargetId()) && markActivated(activated, escalator)) {
-                escalator.performAction();
-                mechanisms.liftSwitched();
-            }
-        }
+        for (int i = 0; i < objects.size(); i++)
+            if (objects.get(i) instanceof Actionable actionable) perform(trigger, actionable, seconds);
+        for (int i = 0; i < ground.collisionBlocks.size(); i++)
+            if (ground.collisionBlocks.get(i) instanceof Actionable actionable) perform(trigger, actionable, seconds);
+        for (int i = 0; i < ground.escalators.size(); i++) perform(trigger, ground.escalators.get(i), seconds);
         activated.clear();
-        linkedMechanismsInto(trigger, fairy.beginChanged()); // D87: the fairy keeps a cue on what this pull changed
+    }
+
+    private void perform(Trigger trigger, Actionable actionable, float seconds) {
+        if (!trigger.targetId.equals(actionable.getTargetId()) || !markActivated(activatedScratch, actionable)) return;
+        if (actionable instanceof LeverDriven driven) magic.call(trigger, driven, seconds);
+        else actionable.performAction();
     }
 
     /**
-     * A vertically moving wall that really starts to travel shakes the screen for its move time, drops ceiling grit and
-     * plays the rumble and the falling grit (#239). The shake obeys the Screen shake option; grit and sounds do not.
-     * A ladder that a lever moves is heard (#1218).
-     */
-    private void perform(Actionable actionable) {
-        actionable.performAction();
-        if (actionable instanceof Ladder ladder && ladder.moves()) mechanisms.ladderMoved();
-        if (actionable instanceof Wall wall && wall.movesVertically() && wall.isActive()) {
-            fx.environment.shake().start(ScreenShake.LEVER_AMPLITUDE_PX, wall.moveDurationSeconds());
-            fx.environment.ceilingGrit(wall.getX() + wall.getWidth() / 2f, wall.getWidth(), ground.bounds().y);
-            if (game.playSounds()) {
-                // The rumble loops for exactly the wall's move time (stopped in update, or by clearCameraEffects).
-                game.loopSound(WALL_RUMBLE_SOUND);
-                rumbling = true;
-                rumbleSeconds = wall.moveDurationSeconds();
-                game.playSound(GRIT_FALL_SOUND);
-            }
-        }
-    }
-
-    /**
-     * The forest boss lifts its platforms (#699, D174): each starts to rise, and the move is seen and heard as the wall door's
+     * The forest boss lifts its platforms (#699, D174): each starts to rise, and the move is seen and heard
      * (#239): the screen shakes for the move time, grit falls from the room top over the whole arena, the rumble loops for
      * exactly the move and the falling grit plays. The shake obeys the Screen shake option; grit and sounds do not.
      */
-    public void raiseBossLifts() {
-        boolean moved = false;
-        for (int i = 0; i < bossLifts.size(); i++) moved |= bossLifts.get(i).raise();
-        if (moved) bossLiftMove();
-    }
+    public void raiseBossLifts() { moveBossLifts(true); }
 
     /** The platforms come down again, with the same effects; nothing happens when none is up. */
-    public void lowerBossLifts() {
+    public void lowerBossLifts() { moveBossLifts(false); }
+
+    private void moveBossLifts(boolean up) {
         boolean moved = false;
-        for (int i = 0; i < bossLifts.size(); i++) moved |= bossLifts.get(i).lower();
+        for (int i = 0; i < bossLifts.size(); i++) moved |= up ? bossLifts.get(i).raise() : bossLifts.get(i).lower();
         if (moved) bossLiftMove();
     }
 
@@ -1294,8 +1282,10 @@ public class Level implements WorldObject {
         fx.update(dt);
         pickupSparks.update(dt);
         mechanisms.update(dt);
+        magic.update(dt);
         portal.update(dt);
-        if (exitOpenClock >= 0 && exitOpenClock < PortalFx.GROW_SECONDS) exitOpenClock += dt;
+        if (exitWait >= 0) { if ((exitWait -= dt) <= 0) openGatedExit(); }
+        else if (exitOpenClock >= 0 && exitOpenClock < PortalFx.GROW_SECONDS) exitOpenClock += dt;
         decoyPortal.update(dt);
         if (sideReturn.due() && returnPortal.dormant()) openReturnPortal(); // #872: after the rebuild, in the hero's sight
         if (returnClock >= 0 && returnClock < PortalFx.GROW_SECONDS) returnClock += dt;
@@ -1372,9 +1362,11 @@ public class Level implements WorldObject {
         // D122: a trunk is drawn behind the play tiles, so a tree whose branch hangs under a ledge passes behind that ledge.
         for (int i = 0; i < decor.size(); i++) if (decor.get(i).behindTiles()) decor.get(i).render(batch);
         renderBackground(batch, visibleWorldRect);
+        magic.renderGround(batch, map(), visibleWorldRect);
         for (int i = 0; i < decor.size(); i++) if (!decor.get(i).behindTiles()) decor.get(i).render(batch);
         glints.render(batch, CrownGlintFx.CROWN, 0, 0); // on the crowns, under every object, trap and the hero (#593)
         for (int i = 0; i < vines.size(); i++) vines.get(i).render(batch);
+        magic.renderBehind(batch); // the light round a thing on its way (D332)
         fairy.renderBehind(batch); // the target glows: light behind the objects, the objects stay crisp (D82)
         portal.render(batch); // behind every object and the hero: it marks the exit and never covers anything (#552)
         decoyPortal.render(batch); // the side-room portal (D205): the same, in red with its halo
@@ -1384,6 +1376,7 @@ public class Level implements WorldObject {
         for (int i = 0; i < ground.escalators.size(); i++) ground.escalators.get(i).render(batch);
         for (int i = 0; i < ground.fallingPlatforms.size(); i++) ground.fallingPlatforms.get(i).render(batch);
         for (int i = 0; i < objects.size(); i++) objects.get(i).render(batch);
+        magic.renderFront(batch);
         fx.render(batch);
         fx.environment.render(batch);
         leafFx.render(batch);

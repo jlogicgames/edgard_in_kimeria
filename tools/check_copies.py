@@ -22,7 +22,7 @@ SELF = 'tools/check_copies.py'
 WINDOW = 50
 # What `python3 tools/check_copies.py --list 0` printed on the tree named on this line. It only goes down: after a change
 # that removes copied code, write the printed count and the tree it was measured on here.
-LIMIT = 16992  # tree: 999b3dce with the pause as a page of the book (D326), 2026-12-28
+LIMIT = 16773  # tree: 04b1b3e6 with the light a lever sends through the grass (D332), 2026-12-28
 # A copy that is kept: fingerprint (printed with the failure) -> (number of places, what each of them carries that one
 # place could not). The copy stops counting while it stands in no more places than that; one more place counts them all.
 ALLOWED = {}

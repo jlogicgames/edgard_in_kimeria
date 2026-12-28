@@ -7,7 +7,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.entity.Restorable;
-import com.jlogicsoftware.kimeria.entity.items.Actionable;
+import com.jlogicsoftware.kimeria.entity.items.LeverDriven;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 
 /**
@@ -15,7 +15,7 @@ import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
  * the surface the hero steps onto and its bottom edge is where the hero steps off. The art is
  * stacked from the top, one registered frame per segment, so an authored height is a whole number of segments.
  */
-public final class Ladder extends Entity implements Actionable, Restorable<Ladder.Snapshot> {
+public final class Ladder extends Entity implements LeverDriven, Restorable<Ladder.Snapshot> {
     private static final int TOP_FRAME = 0, MIDDLE_FRAME = 1;
     private static final float MOVE_SPEED = 160f;
     private final TextureRegion top, middle;
@@ -23,7 +23,8 @@ public final class Ladder extends Entity implements Actionable, Restorable<Ladde
     private final CollisionBlock topSupport;
     private final String targetId;
     private final float raisedY, loweredY;
-    private boolean lowered;
+    /** What the lever says, and what the ladder does: the second follows when the light has come (D332). */
+    private boolean lowered, goingDown;
 
     public Ladder(Assets assets, float x, float y, float w, float h) {
         this(assets, x, y, w, h, "", 0f);
@@ -61,20 +62,25 @@ public final class Ladder extends Entity implements Actionable, Restorable<Ladde
 
     @Override public void restore(Snapshot snapshot) {
         position.y = snapshot.y();
-        lowered = snapshot.lowered();
+        lowered = goingDown = snapshot.lowered();
         bounds.y = snapshot.y();
         topSupport.position.y = snapshot.y();
     }
 
     @Override public String getTargetId() { return targetId; }
 
-    @Override public void performAction() {
-        if (!moves()) return;
-        lowered = !lowered;
+    @Override public void command() { if (moves()) lowered = !lowered; }
+
+    @Override public boolean begin() {
+        boolean changed = goingDown != lowered;
+        goingDown = lowered;
+        return changed;
     }
 
+    @Override public boolean moving() { return position.y != (goingDown ? loweredY : raisedY); }
+
     @Override public void update(float dt) {
-        float targetY = lowered ? loweredY : raisedY;
+        float targetY = goingDown ? loweredY : raisedY;
         float distance = targetY - position.y;
         float step = MOVE_SPEED * dt;
         if (Math.abs(distance) <= step) position.y = targetY;

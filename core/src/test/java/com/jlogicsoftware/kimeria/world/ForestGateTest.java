@@ -50,6 +50,17 @@ class ForestGateTest extends Forest2RouteHero {
 
     private static void run(Level level, int frames) { for (int i = 0; i < frames; i++) level.update(STEP); }
 
+    /** The lever is pulled and its light has run to the portal (D332): 96 px in 0.12 s. */
+    private static void pull(Level level) {
+        boolean first = level.exitDormant();
+        level.activateTrigger(level.triggers.get(0));
+        if (!first) return;
+        assertTrue(!level.exitDormant() && !level.portal().growing(), "the lever is down at once, the portal waits for the light");
+        int frames = 0;
+        while (!level.portal().growing()) { level.update(STEP); assertTrue(++frames <= 8, "the light is late"); }
+        assertTrue(frames >= 7, "the light came after " + frames + " frames");
+    }
+
     @BeforeEach @Override protected void setUp() { super.setUp(); h.visualEffects(true); }
     @AfterEach @Override protected void tearDown() { Shaders.dispose(); SoftDot.dispose(); super.tearDown(); }
 
@@ -68,7 +79,7 @@ class ForestGateTest extends Forest2RouteHero {
 
     @Test void thePullGrowsThePortalAndTheExitGoesLiveOnlyWhenItIsGrown() {
         Level level = gate();
-        level.activateTrigger(level.triggers.get(0));
+        pull(level);
         assertFalse(level.exitDormant());
         assertTrue(level.portal().growing() && !level.exitLive(), "the portal starts from a point");
         assertEquals(PortalFx.GROW_FROM, level.portal().scale(), 1e-4f);
@@ -91,7 +102,7 @@ class ForestGateTest extends Forest2RouteHero {
 
     @Test void theGrowStartsFromTheCentreOfTheOval() {
         Level level = gate();
-        level.activateTrigger(level.triggers.get(0));
+        pull(level);
         run(level, 6);
         PortalFx p = level.portal();
         assertTrue(p.scale() < .5f);
@@ -106,9 +117,9 @@ class ForestGateTest extends Forest2RouteHero {
         h.playSounds = true;
         Level level = gate();
         h.sounds.clear();
-        level.activateTrigger(level.triggers.get(0));
+        pull(level);
         run(level, GROW_FRAMES / 2);
-        level.activateTrigger(level.triggers.get(0));
+        pull(level);
         run(level, GROW_FRAMES);
         assertEquals(1, h.sounds.stream().filter("portal_open"::equals).count(), "the portal's sound plays once, for the first pull only: " + h.sounds);
         assertTrue(level.exitLive(), "a second pull does not restart the grow");
@@ -125,13 +136,13 @@ class ForestGateTest extends Forest2RouteHero {
         h.held.clear();
         assertFalse(level.exitDormant(), "Up beside the lever opens the portal");
         assertTrue(lever.isUp(), "the lever stays down once pulled");
-        run(level, GROW_FRAMES + 2);
+        run(level, 8 + GROW_FRAMES + 2); // the light first (D332)
         assertTrue(level.exitLive());
     }
 
     @Test void aDeathOrARestartShutsThePortalAgain() {
         Level level = gate();
-        level.activateTrigger(level.triggers.get(0));
+        pull(level);
         run(level, GROW_FRAMES + 2);
         assertTrue(level.exitLive());
         level.resetCurrentRoom(freshPlayer());
@@ -139,14 +150,25 @@ class ForestGateTest extends Forest2RouteHero {
         assertEquals(0, level.portal().motes().count() + level.portal().light().count(), "and drops what it had");
         standOnExit(level);
         assertFalse(level.atRoomExit());
-        level.activateTrigger(level.triggers.get(0));
+        pull(level);
         run(level, GROW_FRAMES + 2);
         assertTrue(level.exitLive(), "the lever opens it again on the next try");
     }
 
-    @Test void aDeathDuringTheGrowDoesNotLeaveItHalfOpen() {
+    /** The light of the pull is still on its way (D332): the retried room has not been pulled, so its portal never opens by itself. */
+    @Test void aDeathBeforeTheLightArrivesLeavesThePortalShut() {
         Level level = gate();
         level.activateTrigger(level.triggers.get(0));
+        run(level, 2);
+        assertFalse(level.portal().growing());
+        level.resetCurrentRoom(freshPlayer());
+        run(level, GROW_FRAMES * 2);
+        assertTrue(level.exitDormant() && level.portal().dormant() && !level.exitLive(), "no light comes from a pull the retry has undone");
+    }
+
+    @Test void aDeathDuringTheGrowDoesNotLeaveItHalfOpen() {
+        Level level = gate();
+        pull(level);
         run(level, GROW_FRAMES / 3);
         level.resetCurrentRoom(freshPlayer());
         assertTrue(level.exitDormant() && !level.portal().growing());
@@ -157,7 +179,7 @@ class ForestGateTest extends Forest2RouteHero {
 
     @Test void nothingLeaksToTheRoomsAround() {
         Level level = gate();
-        level.activateTrigger(level.triggers.get(0));
+        pull(level);
         run(level, GROW_FRAMES + 2);
         level.enterNextRoom(freshPlayer()); // forest-swing
         assertFalse(level.exitGated() || level.exitDormant(), "the next room has a plain exit or none");

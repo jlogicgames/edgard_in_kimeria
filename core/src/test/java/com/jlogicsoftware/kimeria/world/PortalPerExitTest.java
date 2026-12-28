@@ -41,7 +41,7 @@ class PortalPerExitTest {
                         heroAtGate.position.set(level.portal().centreX() - heroAtGate.size.x / 2, level.portal().centreY() - heroAtGate.size.y / 2);
                         assertFalse(level.atRoomExit(), map + " " + level.currentRoomName() + ": a dormant exit does nothing");
                         level.activateTrigger(level.triggers.get(0));
-                        for (int i = 0; i < Math.round(PortalFx.GROW_SECONDS / STEP) + 2; i++) level.update(STEP);
+                        for (int i = 0; i < Math.round((LeverMagic.WAVE_MAX_SECONDS + PortalFx.GROW_SECONDS) / STEP) + 2; i++) level.update(STEP);
                         assertTrue(level.portal().grown() && !level.portal().dormant(), map + " " + level.currentRoomName() + ": the pull opened the portal");
                     }
                     // The hero standing on the portal's centre is at the exit: the portal is on the RoomExit trigger.
