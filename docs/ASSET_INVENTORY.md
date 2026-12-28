@@ -70,7 +70,7 @@ rest of the F-Droid work is tracked in #774.
 The last row of the earlier audit, the boss elixir icon, was a pixel copy of the green potion cell of the old `Items.png` (MOMONGA's pack). It was redrawn by
 hand (the author's decision of 2026-12-05) in [#847](https://github.com/jlogicgames/edgard_in_kimeria/issues/847) as `art/ui/boss/elixir.grid` (16 x 16, 12 colours, binary alpha) and
 exported to `assets/images/ui/boss/elixir.png`; nothing of the pack's pixels remains in the shipped game. The new look is drawn, not yet accepted by
-the author; it is judged in the running game under #847.
+the author; it is judged in the running game under #847. Seen in play on 2026-12-28; no review of the art was given.
 
 Every other row was settled by the author's statements of 2026-12-05 and 2026-12-06, recorded above. [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)
 stays open for the review of the running game and the author's decision on its schematic-blocks box.

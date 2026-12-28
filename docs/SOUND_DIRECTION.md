@@ -596,7 +596,7 @@ decay under a 12 ms dry tick; a tanh drive lowers the crest factor, a 3.2 kHz lo
   its way, only while it is in the camera's view, and at most once in 1.5 s in one room, a pull's lift sound included. It is silent as
   it sets off when a room begins. `MechanismCuesTest` pins the pulls in the tutorial and `forest-1-lever`, and the turns in every room
   and cave whose lift runs from the start.
-- By ear: accepted by the author from the files, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)), over a creaking variant of each with a voiced rope.
+- By ear: accepted by the author from the files, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)), over a creaking variant of each with a voiced rope; heard in play and accepted by the author the same day.
 
 ### Monster bodies (D101, seeds 6807-6808)
 
