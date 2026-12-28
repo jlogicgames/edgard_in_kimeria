@@ -3162,6 +3162,78 @@ def drip_splash() -> list[float]:
     return finish_rms(out, DRIP_SPLASH_RMS_DB)
 
 
+# ---------------------------------------------------------------- the ladder and the lift (#1218)
+# What a lever moves, in wood and rope and never a machine. No voice in either: nobody is there to make one (platform_crack, #682).
+# ladder_move: the ladder is let down or drawn up; its rungs knock one after another over the rasp of the rope, and it comes to rest on a deeper knock.
+# lift_move: the lift starts, stops or turns; a short rasp of the rope as it takes the weight, then the plank's two hollow knocks.
+@dataclass(frozen=True)
+class Haul:
+    seed: int
+    duration: float
+    rasp_seconds: float      # the rope runs from the start for this long
+    rasp_sweep: tuple        # Hz centre at its start and end
+    rasp_gain: float         # against a knock of gain 1
+    knocks: tuple            # (start s, Hz, gain) of each knock of wood
+    rms_db: float
+
+
+LADDER_HAUL = Haul(8801, 0.72, 0.62, (700.0, 1050.0), 0.45,
+                   ((0.03, 330.0, 0.50), (0.13, 285.0, 0.60), (0.225, 340.0, 0.50), (0.33, 290.0, 0.62), (0.42, 335.0, 0.50), (0.51, 280.0, 0.60),
+                    (0.60, 175.0, 1.0)), -21.0)
+LIFT_HAUL = Haul(8802, 0.34, 0.16, (850.0, 600.0), 0.55, ((0.06, 245.0, 0.6), (0.16, 165.0, 1.0)), -22.0)
+HAUL_RASP_BW = 700.0                   # Hz, wide: no vowel
+HAUL_RASP_EDGE = 0.030                 # s, the rope swells in and dies away
+HAUL_GRAIN_SECONDS = (0.014, 0.034)    # stick and slip of rope on wood, slower than the grinding of platform_crack; irregular, so it has no pitch
+HAUL_GRAIN_FLOOR = 0.10                # the quietest grain, against the loudest (1.0)
+HAUL_GRAIN_ATTACK = 0.003              # s
+HAUL_KNOCK_ATTACK = 0.005              # s
+HAUL_KNOCK_TAU = 0.030                 # s, dull: wood does not ring
+HAUL_KNOCK_OVERTONE = (2.6, 0.35, 0.4)  # frequency, level and decay of the second tone against the first: inharmonic, a plank and not a string
+HAUL_TICK_LEN = 0.012                  # s, the dry contact on top of a knock
+HAUL_TICK_BAND = (1600.0, 1400.0)
+HAUL_TICK_GAIN = 0.35                  # against its knock
+HAUL_DRIVE = 2.2                       # tanh grit, and a lower crest factor
+HAUL_LOWPASS_HZ = 3200.0
+HAUL_PEAK_DB = -9.0                    # the environment cap
+
+
+def _rope_rasp(rng, h: Haul) -> list[float]:
+    m, edge = n_samples(h.rasp_seconds), n_samples(HAUL_RASP_EDGE)
+    band = bandpass(noise(rng, m), lambda t: lerp(*h.rasp_sweep, t), HAUL_RASP_BW)
+    grains = []
+    while len(grains) < m:
+        length, level = n_samples(rng.uniform(*HAUL_GRAIN_SECONDS)), rng.uniform(HAUL_GRAIN_FLOOR, 1.0)
+        grains += [level * min(j / n_samples(HAUL_GRAIN_ATTACK), 1.0) * (1.0 - j / length) for j in range(length)]
+    out = [v * g * min(i / edge, (m - i) / edge, 1.0) for i, (v, g) in enumerate(zip(band, grains))]
+    peak = max(abs(v) for v in out) or 1.0
+    return [v / peak for v in out]
+
+
+def _haul(h: Haul) -> list[float]:
+    rng = random.Random(h.seed)
+    out = [0.0] * n_samples(h.duration)
+    _add_at(out, 0, _rope_rasp(rng, h), h.rasp_gain)
+    ratio, level, decay = HAUL_KNOCK_OVERTONE
+    for start, hz, gain in h.knocks:
+        s = n_samples(start)
+        body = envelope(len(out) - s, HAUL_KNOCK_ATTACK, HAUL_KNOCK_TAU)
+        top = envelope(len(out) - s, HAUL_KNOCK_ATTACK, HAUL_KNOCK_TAU * decay)
+        w = 2.0 * math.pi * hz / SAMPLE_RATE
+        _add_at(out, s, [e * math.sin(w * i) + level * o * math.sin(w * ratio * i) for i, (e, o) in enumerate(zip(body, top))], gain)
+        _add_tick(rng, out, s, n_samples(HAUL_TICK_LEN), HAUL_TICK_BAND, HAUL_TICK_GAIN * gain)
+    out = lowpass(out, HAUL_LOWPASS_HZ)
+    peak = max(abs(v) for v in out) or 1.0
+    return finish_rms([math.tanh(HAUL_DRIVE * v / peak) for v in out], h.rms_db, HAUL_PEAK_DB)
+
+
+def ladder_move() -> list[float]:
+    return _haul(LADDER_HAUL)
+
+
+def lift_move() -> list[float]:
+    return _haul(LIFT_HAUL)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -3210,7 +3282,8 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "snare_whip.wav": snare_whip, "snare_cut.wav": snare_cut, "snare_fray.wav": snare_fray,
                "chase_rustle.wav": chase_rustle, "chase_rustle_long.wav": chase_rustle_long, "chase_creep.wav": chase_creep, "chase_lash.wav": chase_lash,
                "platform_crack.wav": platform_crack, "page.wav": page,
-               "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open, "tablet_piece.wav": tablet_piece}
+               "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open, "tablet_piece.wav": tablet_piece,
+               "ladder_move.wav": ladder_move, "lift_move.wav": lift_move}
 
 
 def generate(out_dir: Path) -> list[Path]:

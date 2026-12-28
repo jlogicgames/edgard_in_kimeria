@@ -543,7 +543,7 @@ checked yet ([#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921)
 
 ### Original synthesized sound effects
 
-Every sound effect is project-original (`jump`, `hit`, `bounce`, `collect`, `disappear`, `boss_hit`, `boss_restore`, `button_click`, `dust_puff`, `wall_rumble`, `grit_fall`, `explosion`, `stone_impact`, `branch_impact`, `platform_crack`, `decoy_enter`, `decoy_return`, `portal_open`, and the non-effect `keepalive`): synthesized by
+Every sound effect is project-original (`jump`, `hit`, `bounce`, `collect`, `disappear`, `boss_hit`, `boss_restore`, `button_click`, `dust_puff`, `wall_rumble`, `grit_fall`, `explosion`, `stone_impact`, `branch_impact`, `platform_crack`, `decoy_enter`, `decoy_return`, `portal_open`, `ladder_move`, `lift_move`, and the non-effect `keepalive`): synthesized by
 `tools/audio/generate_sounds.py` (stdlib only, fixed random seeds, byte-identical on every run; 44.1 kHz,
 16-bit mono PCM). Licence: the author's own work, Apache-2.0 like the code (D207), the same as `intro.wav`, which is hand-made and not generated. Regenerate with
 `python3 tools/audio/generate_sounds.py`; every parameter is a named constant at the top of the script.
