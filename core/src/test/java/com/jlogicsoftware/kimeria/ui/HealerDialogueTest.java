@@ -751,27 +751,11 @@ class HealerDialogueTest {
         assertTrue(HealerDialogueView.WINDOW_Y + HealerDialogueView.WINDOW < HealerDialogueView.NAME_TOP, "names under the windows");
         assertTrue(HealerDialogueView.NAME_TOP < HealerDialogueView.THREAD_Y, "the thread hangs under the names");
         assertTrue(HealerDialogueView.CHOICE_Y + 2 * HealerDialogueView.CHOICE_STEP <= BookPage.BOTTOM, "two choices on the page");
-        assertTrue(HealerDialogueView.HINT_Y >= IntroBook.COVER_BOTTOM, "the prompt is on the black under the book");
-        assertTrue(HealerDialogueView.HINT_Y + FontSizes.DIALOGUE <= HealerDialogueView.SCREEN_H - 6f);
-    }
-
-    /** "Next >" and "&lt; Back" in the large face, in every language: on the screen, and each wholly on its own side of the tap zones. */
-    @Test void thePromptsUnderTheBookFitInEveryLanguage() {
-        BitmapFont font = dialogueFont(FontSizes.DIALOGUE);
-        for (Language language : Language.values()) {
-            GlyphLayout next = new GlyphLayout(font, Msg.HEALER_HINT.t(language));
-            GlyphLayout back = new GlyphLayout(font, Msg.HEALER_HINT_BACK.t(language));
-            assertTrue(next.width <= HealerDialogueView.HINT_W && back.width <= HealerDialogueView.HINT_W, () -> language + " wraps");
-            assertTrue(HealerDialogueView.HINT_NEXT_RIGHT - next.width > HealerDialogueView.BACK_ZONE_W, () -> language + " Next reaches the back zone");
-            assertTrue(HealerDialogueView.HINT_BACK_X + back.width <= HealerDialogueView.BACK_ZONE_W, () -> language + " Back leaves its zone");
-        }
-        float lowest = HealerDialogueView.HINT_Y + font.getCapHeight() - font.getDescent();
-        assertTrue(lowest <= HealerDialogueView.SCREEN_H, "descenders stay on the screen: " + lowest);
     }
 
     private static boolean isSpokenDialogueLine(Msg message) {
         if (message == Msg.HEALER_RETURN || message == Msg.HEALER_BREW || message == Msg.HEALER_BUY_FIREBALLS || message == Msg.HEALER_FIGHT
-            || message == Msg.HEALER_RETRY_GO_BACK || message == Msg.HEALER_RETRY_FIGHT_ON || message == Msg.HEALER_HINT || message == Msg.HEALER_HINT_BACK) return false;
+            || message == Msg.HEALER_RETRY_GO_BACK || message == Msg.HEALER_RETRY_FIGHT_ON) return false;
         return message.name().startsWith("HEALER_") || message.name().startsWith("EDGARD_");
     }
 

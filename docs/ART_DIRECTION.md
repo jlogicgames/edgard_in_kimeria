@@ -2269,7 +2269,7 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 | Paper fibres | `fibres`, a 48 px tile laid over each leaf's middle | two quiet tones, `c3af86` `ad9870` |
 | Gutter | `gutter`, the leaves dip at the spine top and bottom | the cover leather shows through |
 | Fleuron | `fleuron`, a small ink vine in each leaf's bottom margin | |
-| Bookmark | `ribbon`, 7 x 40, at (60, 312) | silver `5d6577` `9aa3b6` `d8dee9` as the dialogue thread; clear of the cue and the skip hint |
+| Bookmark | `ribbon`, 7 x 40, at (60, 312) | silver `5d6577` `9aa3b6` `d8dee9` as the dialogue thread; clear of the arrows |
 
 - **Exports:** `assets/images/ui/intro-book.png` (640 x 360, the book on black, both leaves blank) and `intro-leaves.png` (the two leaves
   side by side, for the leaf in flight); opaque, at most 256 palette entries (`validateSpriteArt`); drawn with the nearest filter. The
@@ -2281,7 +2281,7 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 - **The turn:** the right leaf narrows to the spine and the left one widens from it (0.4 s, shaded to 80 % at the middle), with the words and
   numbers on them ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)): what has been told is never
   faded out. A new leaf of the tale comes in with its number and no words, and they then appear paragraph by paragraph. Instant text has no flight.
-- **Skip:** the hint (D118) sits under the book at the right; the touch button (D77) lies over the cover's top-right corner and keeps its white outline.
+- **Skip:** the exit sign (D77, on every device since [D320](#the-books-arrows-and-exit-sign-d320-1212)) lies over the cover's top-right corner and keeps its white outline.
 
 ## The torn leaf (D200, #821)
 
@@ -2315,7 +2315,7 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 
 - **Form notes:** same corners, ink and size as the table says; 3 px clear on each side of the slash (placed as three pieces: the font's own space gives 5 px, which splits the pair apart, and with no space the slash crowds the digits). Digits and a slash only, so no catalogue string. When a chapter is appended (#805) the count grows on every leaf; no page changes its number.
 - **Rejected:** the plain number `n` (the count would show only on the last spread: the opening shows 1 to 4 and a reader sees 11 and 12 only at the end), a paper scrap under a torn leaf's number, and numbering 2 to 13 (even numbers on the left, as in a printed book).
-- **Clearances:** 4 px from the stacked page edges; the bookmark cord (x 62 to 64 from y 312) is 5 px below; the closest the shipped text of any language comes is 27 clear px above (lore page 1 in uk, de and be); the fleuron, the torn stub, the ghost, the page-turn cue, the arrows and the skip hint are farther.
+- **Clearances:** 4 px from the stacked page edges; the bookmark cord (x 62 to 64 from y 312) is 5 px below; the closest the shipped text of any language comes is 27 clear px above (lore page 1 in uk, de and be); the fleuron, the torn stub, the ghost and the book's arrows are farther.
 - **The child's drawings (found when built):** the margin drawings of [The book tells the tale](#the-book-tells-the-tale-d217-903-904) came after this card was measured. On the right leaves the witch (lore page 2) touched "6 / 12" and the sun (lore page 4) lay over "8 / 12". The number stays where it was decided; the witch stands 4 px and the sun 11 px further in from the corner, which leaves 4 px or more (`ChildPagesTest`); the knight (lore page 5, whose leaf now lies after page 7) stands 27 px in (`ChildMarks.KNIGHT_INSET`, D306). The author accepted the moved drawings, 2026-12-10.
 - **Honest limit:** the number reaches under the text column (x 40 to 76 for "11 / 12", 562 to 599 for "12 / 12"), so only height keeps them apart. A leaf's text must then end by y 290 instead of 304 (a ninth line would cross the number), pinned by a test (`LocalizationLayoutTest`); the shipped leaves end at y 270 or above. The ending's leaves carry no number and keep 304.
 - **Where it shows:** the same number for the same leaf in the opening, in each chapter in its room (13 and 14, 15 and 16, 17 and 18, not 1 and 2) and in the reader (`ui.TaleReader`).
@@ -2374,6 +2374,20 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 - **The child's drawings** are typed by hand in red pencil (`art/ui/book/child/*.grid`, exported 1:1 by `tools/child_drawings.py`, `ui.ChildMarks`) and drawn Nearest at whole scales: the witch (3x), the small sun (2x) and the small knight (2x) in the lower outer corner beside pages 2, 4 and 5 of The tale so far (on the right leaves the witch stands 4 px and the sun 11 px in from the corner, clear of the [page number](#page-numbers-920)); the forest guardian and a sheet of scribbles (3x, [#1181](https://github.com/jlogicgames/edgard_in_kimeria/issues/1181)) centred at the foot of the two leaves of the Forest chapter, where the book tells it and in The tale so far, never on a torn leaf; the sun and the knight (3x) on the last page; Edgard lying dead (4x) on the fifth death. A drawing never meets the words in any of the five languages (`ChildPagesTest`). The witch stands 8 px lower than the sun and the small knight, into the foot of the page, so that her hat keeps clear of the German words.
 - **The endpaper** is one picture of the right leaf (`book-endpaper.png`: the torn leaf's board and grain, then the card and its pocket from `card.grid`, `card-rule.grid`, `pocket.grid`, `pocket-mouth.grid`). The card's name takes at most three lines at 12 px; the years are in the child's ink. No found pages are taped back (the author, 2026-12-10). The press on this last page closes the book: the cover lies whole for 1 s, then fades; a fresh press (not before 0.6 s) or a skip cuts it short.
 
+### The book's arrows and exit sign (D320, [#1212](https://github.com/jlogicgames/edgard_in_kimeria/issues/1212))
+
+**Chosen by the author on mock-ups over real frames, 2026-12-28.** Every screen of the book shows the way the same (`ui.BookNav`):
+
+- **Arrows:** one solid white triangle, 14 x 16 (`art/hud/touch/book-arrow.grid`), under the book on black: "next" at x 587, "back"
+  mirrored at x 83, tops at y 335. Steady, no words. An arrow is drawn only when a press on it acts: in a story and a healer scene once
+  the page is complete, in The tale so far where a spread waits, on the map once a press would leave it.
+- **Exit sign:** the round button at the top right (606, 22) on every device: the skip sign on the opening, the chapters and the ending,
+  a cross (`close.grid`) on The tale so far. On a keyboard or a pad the key is named left of it, on the paper (`Esc`; `Start` for a story,
+  `B` for the reader; none over the reader's map). A healer scene and the map have no sign.
+- **Controls:** next is Right, Enter, Space, the pad's A and a tap on the page (a story and a scene go on at any other press too); back is
+  Left, Backspace, the pad's D-pad or stick left (in a story and a scene also the pad's B; in the reader B returns to the pause menu) and a tap on
+  the lower left third of the screen, under y 204.
+
 ## Dialogue screen (D78, playtest F3/F10, #337)
 
 **A spread of the book since [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)).** The rules of D78 and D142 on who speaks, the thread and the hand-overs stand; the walnut page, the crests, the name plates, the text box and the choice buttons are gone.
@@ -2394,7 +2408,7 @@ phone); the silver thread (#228), once the healer has tied it (#495), hangs unde
 
 - **Before the boss:** the three ingredients stand in a row under the thread, 48 px, each with its count at 24 px under it (`1/1`, `12/14`) and no name; a missing one is faded (alpha 0.35). After payment the words of the payment stand under them.
 - **Choices:** rows of 120 px on the right leaf from y 48, in 24 px, after the last page of the line; a single one stands between the two places. The chosen one has the shield and an ink underline.
-- **Pages:** a blank line in a catalog value cuts a line into pages. `Next >` and `< Back` turn them, as they turn lines; a page already read shows whole. Both words are in the 24 px face under the book, tops at y 330.
+- **Pages:** a blank line in a catalog value cuts a line into pages. The book's [arrows](#the-books-arrows-and-exit-sign-d320-1212) turn them, as they turn lines; a page already read shows whole.
 - **The thread is tied on screen ([#495](https://github.com/jlogicgames/edgard_in_kimeria/issues/495), playtest 2026-11-19: "the line between them is unclear"):** the dialogue opens with no thread until the first death is told ([D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82): the forest-0 start tale is gone). On `HEALER_FIRST_DEATH`, the line that ties it (or on `HEALER_TALE_THREAD_BOSS`, the extra line after Edgard's reply in the first pre-boss meeting of a player who has not died), it draws in from Edgard's wrist to the healer over 1.2 s (`HealerDialogue.THREAD_TIE_SECONDS`) with the glint on its leading end; when it is whole the glint is gone, and no glint runs back along it on this line or any other (#800, D195: the glint means that something passes, never that someone speaks; the lit portrait shows the speaker). The thread stays for the rest of that line, and every later conversation (the short pieces, the farewell, the pre-boss meeting, the victory scene, the boss-retry offer) has it from the opening. No dialogue shows it before that line is told, so a player who has not died yet sees it first on the pre-boss thread line, never earlier (author's decision, 2026-12-04, D188). Leaving the line early leaves the thread whole; with instant text it is whole on the line's first frame; a pause freezes the draw-in.
 - **The glint on a phone (#495):** the 5 px star was 3.0 CSS px on a 390 px portrait phone (0.61 CSS px per unit, D137) and went unnoticed. It is now 13 px, 7.9 CSS px there (12.9 in the 844 × 390 landscape side-bar layout), with a white core. On the thread of the book it spans y 162 to 181, under the names (end y 161) and above the ingredients (y 184). The paid screen's arrival flash (D132) is the same sprite and grew with it. `HealerThreadTest` holds the size and the clearances, and that a plain line draws no glint while the tying and a hand-over do (D195).
 - **Palette:** walnut `1d120c` `3a2416` `523420` `5a3a22` `7d5534` (`523420` is the window's shadow sides, D134); gilt `6e5226` `a8844a` `d8c08a`, dim gilt caps `44361e` `3e3728` (muted, never the reserved gold

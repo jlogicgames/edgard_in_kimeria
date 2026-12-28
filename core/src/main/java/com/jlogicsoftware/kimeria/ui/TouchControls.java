@@ -78,8 +78,8 @@ public class TouchControls {
     /** Pause button: drawn radius 13 (touching the top edge of the boss label), hit radius 26 = a 52 px target. */
     public static final float PAUSE_X = 320, PAUSE_Y = 19, PAUSE_RADIUS = 13, PAUSE_HIT_RADIUS = 26;
     /**
-     * Story skip button (#336, D77): top right of the picture on the opening and the ending, same size and hit area as the
-     * pause button. Its art has a white outer outline because it sits on the black story screen (D76).
+     * The book's exit sign (#336, D77, #1212): top right of the picture, same size and hit area as the
+     * pause button. Its art has a white outer outline, so it reads on paper and on the dark board (D76).
      */
     public static final float SKIP_X = 606, SKIP_Y = 22, SKIP_RADIUS = 13;
     /** In portrait the picture is drawn at about 0.6 px per unit, so 40 units is still a 24 px radius target. */
@@ -121,7 +121,7 @@ public class TouchControls {
     private final TouchCoach.Signals coachSignals = new TouchCoach.Signals();
     /** The rotate prompt's art (#493, D140): the portrait phone code turns, and the amber arrow bent the way it turns. */
     private final TextureRegion rotatePhone, rotateArrow;
-    private final TextureRegion base, jumpIcon, jumpDown, knob, knobDown, pauseIcon, pauseDown, skipIcon, skipDown;
+    private final TextureRegion base, jumpIcon, jumpDown, knob, knobDown, pauseIcon, pauseDown, skipIcon, skipDown, closeIcon, closeDown;
     /** Idle and pressed art of every {@link TouchGlyph}, by ordinal; loaded here so a missing PNG fails at load, never mid-play (#492). */
     private final TextureRegion[] glyphs = new TextureRegion[TouchGlyph.values().length], glyphsDown = new TextureRegion[TouchGlyph.values().length];
     /** Only the portrait rotate prompt is text; its layout is rebuilt when the language changes, never per frame. */
@@ -181,6 +181,8 @@ public class TouchControls {
         this.pauseDown = assets.region(ART + "pause-down.png", 0, 0, BUTTON_ART_SIZE, BUTTON_ART_SIZE);
         this.skipIcon = assets.region(ART + "skip.png", 0, 0, BUTTON_ART_SIZE, BUTTON_ART_SIZE);
         this.skipDown = assets.region(ART + "skip-down.png", 0, 0, BUTTON_ART_SIZE, BUTTON_ART_SIZE);
+        this.closeIcon = assets.region(ART + "close.png", 0, 0, BUTTON_ART_SIZE, BUTTON_ART_SIZE);
+        this.closeDown = assets.region(ART + "close-down.png", 0, 0, BUTTON_ART_SIZE, BUTTON_ART_SIZE);
         this.knob = assets.region(ART + "knob.png", 0, 0, (int) KNOB_SIZE, (int) KNOB_SIZE);
         this.knobDown = assets.region(ART + "knob-down.png", 0, 0, (int) KNOB_SIZE, (int) KNOB_SIZE);
         this.handIdle = assets.region(ART + "hand.png", 0, 0, (int) HAND_SIZE, (int) HAND_SIZE);
@@ -389,10 +391,12 @@ public class TouchControls {
     /** Edge-triggered: true for the one frame a finger goes down on the story skip button. */
     public boolean skipPressed() { return skipEdge; }
 
-    /** Draws the story skip button (touch devices only); before the story's fade panel, so it fades with the page. */
-    public void renderSkipButton(Batch batch) {
-        if (!available) return;
-        drawButton(batch, skipIcon, skipDown, SKIP_X, SKIP_Y, SKIP_RADIUS, skipHeld);
+    /**
+     * Draws the book's exit sign (#1212), on every device: a cross when {@code closes} (the reader), the skip sign otherwise; before
+     * the story's fade panel, so it fades with the page. A touch presses it through {@link #updateSkip}, a mouse through {@link BookNav#onExit}.
+     */
+    public void renderExitButton(Batch batch, boolean closes) {
+        drawButton(batch, closes ? closeIcon : skipIcon, closes ? closeDown : skipDown, SKIP_X, SKIP_Y, SKIP_RADIUS, skipHeld);
         batch.setColor(Color.WHITE);
     }
 

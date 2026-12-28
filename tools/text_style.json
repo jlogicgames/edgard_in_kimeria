@@ -26,9 +26,7 @@
         "HEALER_BUY_FIREBALLS",
         "HEALER_FIGHT",
         "HEALER_RETRY_GO_BACK",
-        "HEALER_RETRY_FIGHT_ON",
-        "HEALER_HINT",
-        "HEALER_HINT_BACK"
+        "HEALER_RETRY_FIGHT_ON"
       ]
     },
     "hint": {

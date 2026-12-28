@@ -21,13 +21,13 @@ moves ([D132](DECISIONS.md#d132-things-fly-to-where-they-go-one-flight-helper-fo
 has it from the opening (author's decision, 2026-12-04; [#495](https://github.com/jlogicgames/edgard_in_kimeria/issues/495), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)). All five supported languages use the shared baked pixel font.
 Names and words are ink on the paper (the listener's name in the quiet ink). Both portraits stand side by side on the left leaf,
 and the words of whoever speaks are written left-aligned on the right leaf at 24 px, 236 px wide, at most eight lines (the author,
-2026-12-10, for phones). A longer line is cut into two pages by a blank line in its catalog value; `Next` and `Back` turn the pages
+2026-12-10, for phones). A longer line is cut into two pages by a blank line in its catalog value; "next" and "back" turn the pages
 as they turn lines. Every page fits in all five languages (`HealerDialogueTest`). At the pre-boss stop the three ingredients and
 their counts stand in a row under the portraits, and after the last page the choices take the words' place. They take no answer for 0.6 s, and a confirm or a tap meanwhile starts the
 wait again, so presses that were turning the pages never choose; the arms and the underline show once they are ready. The screen
 opens in 0.3 s (the windows unfold, a thread already tied draws in) before the first letter.
-Complete-line layout stays fixed while letters reveal. A right-aligned, translated `Next >` prompt appears
-below the book only after the line is fully revealed; it hides during typing and when choices are displayed (`< Back` on its left, below).
+Complete-line layout stays fixed while letters reveal. The book's "next" arrow ([D320](DECISIONS.md#d320-the-book-has-one-pair-of-arrows-and-one-set-of-controls-1212-2026-12-28-amends-d77-d118-d196-d217)) appears
+below the book only after the line is fully revealed; it hides during typing and when choices are displayed (the "back" arrow on its left, below).
 This applies to first and repeat meetings, brewing/payment lines, the post-victory guide scene and the
 tales and the first-death line.
 
@@ -67,12 +67,12 @@ active gameplay action keys confirm; controller A and gameplay action buttons co
 Navigation takes priority over confirmation, including the mirrored D-pad mappings.
 Back takes priority over confirmation: the pad's B, which is also an action button, never chooses at a choice (D196).
 Touch/mouse selects a choice directly. **Back** (#797, D196) shows the previous line of the same
-conversation: Backspace, the controller's B, or a tap on the lower left third of the screen (from the line's top down; not at the choices, which stand there).
-Every other key, button and tap keeps advancing exactly as above, the arrows and WASD included.
+conversation: Left, Backspace, the controller's B or D-pad left, or a tap on the lower left third of the screen (from the line's top down; not at the choices, which stand there).
+Every other key, button and tap keeps advancing exactly as above, WASD included (D320).
 The line returned to is whole at once (no typing again, the thread not tied again, no hand-over replayed;
 a line already read is not typed again when going forward either). A Back press never also advances. It is spent without
 effect on the first line, while the screen opens, at the choices (it never chooses) and once the conversation is finished.
-The `< Back` hint (`HEALER_HINT_BACK`) shows on the left of the `Next >` row from the second line. All three inputs
+The "back" arrow shows from the second line. All these inputs
 feed `HealerDialogue.back()`; the press that opens the dialogue and the one that returns from the pause answer nothing (D164).
 **Esc stays the pause key and nothing skips a conversation** (#798, D196): the opening book skips on Esc because it is
 a story page, while a conversation is read line by line (one or two lines per tale since D188) and holds choices and hand-overs
@@ -404,7 +404,7 @@ The same dialogue system opens in fairy-tale language and with no named controls
 one healer line each are told in play (the fairy, the witch's traps, the fire gift), the silver thread is told on the first death, and the
 four-line **farewell** is unchanged: when the last room's `Checkpoint` of `forest-0` is reached (praise, "you are ready" and a parting
 blessing), after which forest-1 loads as before. They are scripted (`HealerDialogue.Kind.TALE_FAIRY`, `TALE_WITCH`, `TALE_FIRE`,
-`TUTORIAL_END`, and `FIRST_DEATH` below): no checklist, no choices, one `CONTINUE`. Reveal/advance, the dialogue screen (D78), `Next >`
+`TUTORIAL_END`, and `FIRST_DEATH` below): no checklist, no choices, one `CONTINUE`. Reveal/advance, the dialogue screen (D78), the arrows
 and Esc pause are the ones described above; the game is in the HEALER state, so no level timer advances.
 
 Each piece opens at most once per New Game run (consumed on opening) and is never repeated by death, retry, Restart Level or repeated
@@ -462,7 +462,7 @@ it, and you rise again at the path's edge. Go on."). Since D188 it is the line t
 explains it, so this line carries the whole image (`HEALER_TALE_THREAD` is merged into it and removed), and the dialogue screen shows no
 thread until it is told, in any conversation; it draws in on this line (`HealerDialogue.THREAD_TIE_SECONDS`) and stays in every later conversation. It
 is scripted like the tales (`HealerDialogue.Kind.FIRST_DEATH`: no checklist, no choices, one `CONTINUE`) and opens at the black of the death
-fade, after the room is rebuilt (after a pit, on the rebuild frame); `Next >` returns to play and the fade-in continues. It is consumed on
+fade, after the room is rebuilt (after a pit, on the rebuild frame); "next" returns to play and the fade-in continues. It is consumed on
 opening. Unlike the fairy piece it is saved at once (`Settings.KEY_FIRST_DEATH_TOLD`), because a death can come after Continue: New Game
 writes it false, the line writes it true, a save without the key counts as told. Never on a later death, Restart Level or a collection
 return, which is not a death. The fifth death in a room (a cave counts as its own) shows the little reader's page instead, once per room, a drawing and "No! Not like that!"

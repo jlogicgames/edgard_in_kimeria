@@ -266,7 +266,6 @@ com.jlogicsoftware.kimeria.effects.PickupSparksFxTest 0.0
 com.jlogicsoftware.kimeria.effects.RuntimeTextureRestoreTest 0.0
 com.jlogicsoftware.kimeria.entity.items.BombTest 0.0
 com.jlogicsoftware.kimeria.entity.objects.TrapWarningsTest 0.0
-com.jlogicsoftware.kimeria.ui.IntroSkipHintTest 0.0
 com.jlogicsoftware.kimeria.KimeriaGameLostGraphicsTest 0.0
 com.jlogicsoftware.kimeria.KimeriaGameTouchAreasTest 0.0
 com.jlogicsoftware.kimeria.entity.HitboxBoundsTest 0.0

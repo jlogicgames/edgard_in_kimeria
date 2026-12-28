@@ -15,7 +15,7 @@ import com.jlogicsoftware.kimeria.localization.Language;
  * held or torn, carries its page number (#920, D215). The text of a held leaf and the numbers are cut once, on open, from the mask alone.
  * <p>What is in the book has been told, so its spreads are whole at once and turn with their words on the leaf, forward and back
  * ({@link Overlay#turnPages}; no leaf flies with instant text). Only a lore page not read yet is new: its words fade in over
- * {@link IntroScreen#PAGE_TURN_SECONDS} once its spread lies open (the author, 2026-12-10, D217). Two small arrows under the book, the page-turn cue turned to point left and right, show where a spread is waiting. The
+ * {@link IntroScreen#PAGE_TURN_SECONDS} once its spread lies open (the author, 2026-12-10, D217). The book's arrows ({@link BookNav}) show where a spread is waiting. The
  * reader has no words of its own. Every text block is cut at open; a frame allocates nothing.
  * <p>The spread before the first one is the map of Kimeria ({@link WorldMap}, D318), the book's front endpaper: held from the start,
  * never torn, with no page number and no words to fade. It is no entry of {@link TaleSpreads}.
@@ -23,10 +23,6 @@ import com.jlogicsoftware.kimeria.localization.Language;
  * <p>It is a plain model plus a draw: input and leaving are the game's ({@code KimeriaGame.updateTale}).
  */
 public final class TaleReader {
-    /** The arrows sit this far either side of the spine, at the cue's height under the book (the opening's cue is on the spine). */
-    public static final float ARROW_GAP = 28f, ARROW_TOP = IntroScreen.CUE_TOP;
-    /** The cue sprite points down on the screen; turned this many degrees on the Y-down screen it points left and right. */
-    public static final float TURN_LEFT_DEGREES = 90f, TURN_RIGHT_DEGREES = -90f;
     /** {@link #spread} of the map, before the first spread of leaves. */
     public static final int MAP_SPREAD = -1;
 
@@ -36,7 +32,7 @@ public final class TaleReader {
     private final BitmapFontCache[][] blocks;
     private final boolean instant;
     private final IntroBook book;
-    private final TextureRegion cue;
+    private final TextureRegion arrow;
     private final ChildMarks marks;
     /** Per leaf of the book, its page number; null when nothing is drawn (tests). */
     private BitmapFontCache[] numbers;
@@ -47,7 +43,7 @@ public final class TaleReader {
     private int turnedFrom;
     /** The lore pages (bit {@code n - 1} is page {@code n}) held and not read yet: their words still fade in. */
     private int fresh;
-    private float shownTime, cueTime;
+    private float shownTime;
     /** The map of the spread before the first, and the stop of the level in play; null when nothing is drawn (tests). */
     private WorldMap map;
     private int mapStop;
@@ -55,14 +51,14 @@ public final class TaleReader {
     /**
      * For tests and headless flows: {@code mask} is what the run holds ({@link TaleSpreads}), {@code start} the spread shown first; {@code pages}
      * and {@code blocks} are per leaf of the book ({@link TaleSpreads#bookLeafCount}), null for a leaf that is not drawn; {@code blocks},
-     * {@code book} and {@code cue} may be null when nothing is drawn.
+     * {@code book} and {@code arrow} may be null when nothing is drawn.
      */
-    public TaleReader(int mask, int start, IntroPages[] pages, BitmapFontCache[][] blocks, boolean instant, IntroBook book, TextureRegion cue) {
-        this(mask, start, pages, blocks, instant, book, cue, null);
+    public TaleReader(int mask, int start, IntroPages[] pages, BitmapFontCache[][] blocks, boolean instant, IntroBook book, TextureRegion arrow) {
+        this(mask, start, pages, blocks, instant, book, arrow, null);
     }
 
     /** The same with the child's margin drawings; {@code marks} may be null when they are not drawn. */
-    public TaleReader(int mask, int start, IntroPages[] pages, BitmapFontCache[][] blocks, boolean instant, IntroBook book, TextureRegion cue,
+    public TaleReader(int mask, int start, IntroPages[] pages, BitmapFontCache[][] blocks, boolean instant, IntroBook book, TextureRegion arrow,
                       ChildMarks marks) {
         if (pages != null && pages.length != TaleSpreads.bookLeafCount()) throw new IllegalArgumentException("One layout per leaf");
         this.mask = mask;
@@ -70,7 +66,7 @@ public final class TaleReader {
         this.blocks = blocks;
         this.instant = instant;
         this.book = book;
-        this.cue = cue;
+        this.arrow = arrow;
         this.marks = marks;
         this.position = Math.max(0, Math.min(TaleSpreads.bookSpreads() - 1, start));
     }
@@ -95,7 +91,7 @@ public final class TaleReader {
                 blocks[leaf][j] = overlay.storyBlock(pages[leaf].paragraph(j), IntroBook.columnLeft(leaf), pages[leaf].top(j), IntroBook.COLUMN_WIDTH);
         }
         TaleReader reader = new TaleReader(mask, startSpread(mask, pagesRead, lastSpread), pages, blocks, instant, new IntroBook(assets),
-            assets.region(IntroScreen.CUE_ART, 0, 0, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE), new ChildMarks(assets));
+            BookNav.arrow(assets), new ChildMarks(assets));
         reader.numbers = numbers;
         reader.map = WorldMap.open(language, overlay, assets);
         reader.mapStop = mapStop;
@@ -146,7 +142,6 @@ public final class TaleReader {
         dt = Math.max(0f, dt);
         if (turn.running()) turn.update(dt);
         else shownTime += dt;
-        cueTime += dt;
     }
 
     /** How much of the words of leaf {@code side} of {@code spread} shows now (0 to 1): all, but for a page not read yet, which fades in once its spread lies open. */
@@ -169,12 +164,7 @@ public final class TaleReader {
         if (book != null && turn.running())
             overlay.turnPages(batch, book, turn.flight(), Math.min(turnedFrom, position), Math.max(turnedFrom, position), spreadArt);
         else drawSpread(batch, overlay, position, 1f);
-        if (cue == null) return;
-        float half = IntroScreen.CUE_SIZE / 2f;
-        batch.setColor(1f, 1f, 1f, IntroScreen.cueAlpha(cueTime));
-        if (hasPrevious()) batch.draw(cue, IntroBook.SPINE_X - ARROW_GAP - half, ARROW_TOP, half, half, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE, 1f, 1f, TURN_LEFT_DEGREES);
-        if (hasNext()) batch.draw(cue, IntroBook.SPINE_X + ARROW_GAP - half, ARROW_TOP, half, half, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE, 1f, 1f, TURN_RIGHT_DEGREES);
-        batch.setColor(Color.WHITE);
+        BookNav.arrows(batch, arrow, hasPrevious(), hasNext());
     }
 
     /** Everything on {@code spread}: the torn leaves, the drawings, the words and both numbers; {@code shade} under 1 on the leaf in flight. */

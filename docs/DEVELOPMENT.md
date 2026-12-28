@@ -252,13 +252,14 @@ Two different causes produce this same crash:
       black fades and a separate placeholder music loop. The text is cut into pages of whole paragraphs at load
       (`IntroPages`, measured with the body font; a paragraph taller than a page fails loudly instead of overflowing).
       On a page the paragraphs fade in one after another, top to bottom, and stay; nothing scrolls and nothing turns
-      by itself. Any fresh key, gamepad button or click/tap shows the rest of the page, then turns it; the last turn
-      fades out. Escape, the system Back key or the pad's Back/Start leaves the story at once. Input is ignored for
+      by itself. A fresh key, gamepad button or click/tap shows the rest of the page, then turns it; the last turn
+      fades out. Left, Backspace, the pad's B or D-pad or stick left, or a tap on the lower left third goes back one page instead
+      ([D320](DECISIONS.md#d320-the-book-has-one-pair-of-arrows-and-one-set-of-controls-1212-2026-12-28-amends-d77-d118-d196-d217), `ui.BookNav`). Escape, the system Back key, the pad's Start or the exit sign at the top right leaves the story at once; the pad's B does not. Input is ignored for
       `IntroScreen.INPUT_LOCK_SECONDS` after a page starts and after it is whole, so a held button cannot skip pages,
-      and menu holds are ignored on entry. A small pulsing triangle (no words) marks a page that waits for the button.
+      and menu holds are ignored on entry. White arrows under the book (no words) show which way a press would act.
       The opening and the ending are each one page in all five languages (the longest opening, German, ends 258 px from
       the top of a 304 px page area). The layouts are cached per paragraph (`Overlay.bodyBlock`); the paged intro
-      measured 0.0 B/frame until the book took the story over (#932); `AllocationBudgetTest.endingArms` measures the ending now. Paging by touch is single-finger (a tap while another finger is held turns no page). On touch devices an icon-only skip button (top right, D77) leaves the story and never also turns a page; the Ukrainian opening pages on the web were accepted by the author after playtest 2 raised nothing (2026-11-21, [PLAYTEST_2.md](PLAYTEST_2.md)); the ending page, de and be, and desktop: [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
+      measured 0.0 B/frame until the book took the story over (#932); `AllocationBudgetTest.endingArms` measures the ending now. Paging by touch is single-finger (a tap while another finger is held turns no page). An icon-only skip button (top right, on every device since D320; D77) leaves the story and never also turns a page; the Ukrainian opening pages on the web were accepted by the author after playtest 2 raised nothing (2026-11-21, [PLAYTEST_2.md](PLAYTEST_2.md)); the ending page, de and be, and desktop: [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
       `assets/audio/intro.wav` was made by the author by hand (not by `tools/audio`, [ASSET_INVENTORY.md](ASSET_INVENTORY.md)); replace it and
       `Msg.INTRO_LEAF_1` to `INTRO_LEAF_4` when revising the healer-narrated account of Kimeria and L'Kardina.
 - [x] Optional forest healer: dialogue in all five supported languages, recipe checklist, paid elixir and
@@ -617,7 +618,7 @@ The source policy reads the core Java sources and the offline art sources in `to
 may not use `ImageDraw` or `putpixel`, and Java there may not paint shapes.
 The latter inspect PNG metadata with the Python standard library: world native
 dimensions, indexed palette up to 16 entries and binary alpha; HUD 128×128 indexed
-exports up to 256 entries; the touch-control PNGs in `assets/images/HUD/touch/` (D55) are 64x64 / 32x32 indexed, up to 16 entries, binary alpha; the dialogue screen PNGs in `assets/images/ui/dialogue-*.png` (D78) are indexed, up to 16 entries, opaque or binary alpha (`sprite_layouts.DIALOGUE_SHEETS`). Legacy multi-frame sheets remain separate authored assets. Core `check`, the
+exports up to 256 entries; the touch-control PNGs in `assets/images/HUD/touch/` (D55) are 64x64 / 32x32 indexed (the book's arrow 14x16), up to 16 entries, binary alpha; the dialogue screen PNGs in `assets/images/ui/dialogue-*.png` (D78) are indexed, up to 16 entries, opaque or binary alpha (`sprite_layouts.DIALOGUE_SHEETS`). Legacy multi-frame sheets remain separate authored assets. Core `check`, the
 actual desktop JAR/native-packaging dependency and TeaVM release-build task depend
 on it, including when called directly instead of using the root aliases. Python 3
 is required for this developer check; no Python is shipped with the game. Asset

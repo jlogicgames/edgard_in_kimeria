@@ -8,7 +8,7 @@ public final class IntroPages {
     /** Measures one paragraph wrapped at the column width, in the story font (the game passes {@code Overlay.storyHeight}). */
     public interface Measure { float height(String paragraph); }
 
-    /** Distance from the screen top to the first line, and the room a leaf may use (the page-turn cue sits below it). */
+    /** Distance from the screen top to the first line, and the room a leaf may use (the arrows sit below it). */
     public static final float TEXT_TOP = 40f, MAX_HEIGHT = 264f;
     /** The lowest a leaf's text may reach, from the screen top. */
     public static final float PAGE_BOTTOM = TEXT_TOP + MAX_HEIGHT;

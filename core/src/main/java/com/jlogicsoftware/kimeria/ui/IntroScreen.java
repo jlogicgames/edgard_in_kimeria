@@ -40,17 +40,8 @@ public final class IntroScreen {
     public static final float FLIP_SECONDS = 0.4f;
     /** Input is ignored this long after a page starts and after it is fully shown, so a held button cannot skip pages. */
     public static final float INPUT_LOCK_SECONDS = 0.6f;
-    public static final float CUE_TOP = 330f;
-    /** The skip hint sits in the bottom right corner, under the page area ({@link IntroPages#PAGE_BOTTOM}) and clear of the cue. */
-    public static final float SKIP_HINT_MARGIN = 12f, SKIP_HINT_TOP = 338f;
-    /** The skip hint stays quiet: this fraction of full brightness (times the story's fade). */
-    public static final float SKIP_HINT_ALPHA = 0.55f;
-    /** Which skip hint is shown: the key of the input mode in use; touch shows none (its button is the hint, D77). */
+    /** Whose key is named beside the exit sign: the input mode's; touch names none (its button is the hint, D77). */
     public enum SkipHint { NONE, KEYBOARD, GAMEPAD }
-    /** The page-turn cue sprite (art/hud/touch/cue.grid): a white triangle pointing down, this many px square. */
-    public static final int CUE_SIZE = 8;
-    private static final float CUE_PULSE_SPEED = 4f, CUE_ALPHA_BASE = 0.55f, CUE_ALPHA_SWING = 0.45f;
-
     /** The arms of the ending (#416, D95): 3x (72x108), in the middle of the left leaf of the second spread. */
     public static final int ARMS_SCALE = 3;
     public static final float ARMS_CENTER_X = BookPage.LEFT + BookPage.WIDTH / 2f, ARMS_TOP = 110f;
@@ -68,7 +59,6 @@ public final class IntroScreen {
     public static final float ARMS_LIT_AT = ARMS_DARK_HOLD_SECONDS + LIGHT_FRAME_ENDS[LIGHT_FRAME_ENDS.length - 1];
     public static final float TEXT_START_AT = ARMS_LIT_AT + TEXT_BEAT_SECONDS;
 
-    public static final String CUE_ART = "images/HUD/touch/cue.png";
     private final String text;
     private final IntroPages pages;
     private final BitmapFontCache[] blocks;
@@ -79,8 +69,7 @@ public final class IntroScreen {
     /** True when the pages are the leaves of a book, even when no art is drawn (tests, headless). */
     private final boolean leaves;
     private final boolean instant;
-    private final float cueCenterX;
-    private final TextureRegion cue;
+    private final TextureRegion arrow;
     /** Null for a story without the arms (the opening). */
     private final KimeriaArms arms;
     /** The paragraph that brings the light back. */
@@ -101,35 +90,34 @@ public final class IntroScreen {
     private State state = State.FADE_IN;
     private Phase phase = Phase.REVEAL;
     private int page, reached;
-    private float phaseTime, lock, cueTime;
+    private float phaseTime, lock;
     private float visibility;
     private float fadeOutStart;
     private float fadeElapsed;
-    private BitmapFontCache keyboardHint, gamepadHint;
+    private BitmapFontCache keyboardHint, gamepadHint, keyboardHintDark, gamepadHintDark;
     private SkipHint skipHint = SkipHint.NONE;
 
-    /** For tests and headless flows; {@code blocks} may be null when nothing is drawn. The cue sits at {@code screenWidth / 2}, like the text. */
-    public IntroScreen(String text, IntroPages pages, BitmapFontCache[] blocks, boolean instant, float screenWidth, TextureRegion cue) {
-        this(text, pages, blocks, instant, screenWidth, cue, null);
+    /** For tests and headless flows; {@code blocks} and {@code arrow} may be null when nothing is drawn. */
+    public IntroScreen(String text, IntroPages pages, BitmapFontCache[] blocks, boolean instant, TextureRegion arrow) {
+        this(text, pages, blocks, instant, arrow, null);
     }
 
     /** As above, with the Kimeria arms drawn on their leaf when {@code arms} is not null (the ending). */
-    public IntroScreen(String text, IntroPages pages, BitmapFontCache[] blocks, boolean instant, float screenWidth, TextureRegion cue,
+    public IntroScreen(String text, IntroPages pages, BitmapFontCache[] blocks, boolean instant, TextureRegion arrow,
                        KimeriaArms arms) {
-        this(text, pages, blocks, instant, screenWidth, cue, arms, null, false);
+        this(text, pages, blocks, instant, arrow, arms, null, false);
     }
 
     /** As above for a book's leaves: {@code leaves} says the pages are leaves, {@code book} (may be null when nothing is drawn) the art. */
-    public IntroScreen(String text, IntroPages pages, BitmapFontCache[] blocks, boolean instant, float screenWidth, TextureRegion cue,
+    public IntroScreen(String text, IntroPages pages, BitmapFontCache[] blocks, boolean instant, TextureRegion arrow,
                        KimeriaArms arms, IntroBook book, boolean leaves) {
         this.book = book;
         this.leaves = leaves;
-        this.cue = cue;
+        this.arrow = arrow;
         this.arms = arms;
         this.lightParagraph = lightParagraph(pages);
         this.sunPage = sunPage(pages);
         this.endPage = sunPage < 0 ? -1 : pages.pageCount() - 1;
-        this.cueCenterX = screenWidth / 2f;
         this.text = text;
         this.pages = pages;
         this.blocks = blocks;
@@ -161,10 +149,10 @@ public final class IntroScreen {
     }
 
     /** The ending on its book, with the arms and the last page. */
-    public static IntroScreen openEnding(Language language, Overlay overlay, Assets assets, float screenWidth, boolean instant,
+    public static IntroScreen openEnding(Language language, Overlay overlay, Assets assets, boolean instant,
                                          KimeriaArms arms) {
         String text = Msg.ENDING_STORY.t(language);
-        IntroScreen ending = onBook(text, endingLeaves(text), overlay, assets, screenWidth, instant, arms);
+        IntroScreen ending = onBook(text, endingLeaves(text), overlay, assets, instant, arms);
         ending.endpaper = new Endpaper(Msg.LIBRARY_CARD.t(language), Msg.TITLE.t(language), overlay, assets);
         return ending;
     }
@@ -174,8 +162,8 @@ public final class IntroScreen {
      * the text blocks built once at load, left-aligned in dark ink at the column of their leaf. {@code firstLeaf} is the leaf of the book
      * ({@link TaleSpreads}) that {@code leaves[0]} is, so each leaf carries the same page number as in the reader (#920, D215).
      */
-    public static IntroScreen openBook(String[] leaves, int firstLeaf, Overlay overlay, Assets assets, float screenWidth, boolean instant) {
-        IntroScreen story = onBook(String.join("\n\n", leaves), leaves, overlay, assets, screenWidth, instant, null);
+    public static IntroScreen openBook(String[] leaves, int firstLeaf, Overlay overlay, Assets assets, boolean instant) {
+        IntroScreen story = onBook(String.join("\n\n", leaves), leaves, overlay, assets, instant, null);
         story.numbers = new BitmapFontCache[leaves.length];
         for (int leaf = 0; leaf < leaves.length; leaf++) story.numbers[leaf] = overlay.pageNumberBlock(firstLeaf + leaf, false);
         story.firstLeaf = firstLeaf;
@@ -183,7 +171,7 @@ public final class IntroScreen {
         return story;
     }
 
-    private static IntroScreen onBook(String text, String[] leaves, Overlay overlay, Assets assets, float screenWidth, boolean instant,
+    private static IntroScreen onBook(String text, String[] leaves, Overlay overlay, Assets assets, boolean instant,
                                       KimeriaArms arms) {
         IntroPages pages = IntroPages.ofLeaves(leaves, p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP,
             IntroBook.PARAGRAPH_GAP);
@@ -193,8 +181,7 @@ public final class IntroScreen {
                 // the closing word stands over the drawings, centred on its leaf (#904)
                 ? overlay.headingBlock(pages.paragraph(i), BookPage.LEFT, Endpaper.CLOSING_TOP, BookPage.WIDTH, BookPage.INK)
                 : overlay.storyBlock(pages.paragraph(i), IntroBook.columnLeft(pages.pageOf(i)), pages.top(i), IntroBook.COLUMN_WIDTH);
-        return new IntroScreen(text, pages, blocks, instant, screenWidth,
-            assets.region(CUE_ART, 0, 0, CUE_SIZE, CUE_SIZE), arms, new IntroBook(assets), true);
+        return new IntroScreen(text, pages, blocks, instant, BookNav.arrow(assets), arms, new IntroBook(assets), true);
     }
 
     /**
@@ -222,10 +209,15 @@ public final class IntroScreen {
         return letter;
     }
 
-    /** The two cached skip hints, built once at load ({@link Overlay#hintBlock}); either may be null (tests). */
-    public void setSkipHints(BitmapFontCache keyboard, BitmapFontCache gamepad) {
+    /**
+     * The key names beside the exit sign, built once at load: in ink for the paper, and in the pale of the leaves for the dark
+     * inside of the back cover on the last spread; any may be null (tests).
+     */
+    public void setSkipHints(BitmapFontCache keyboard, BitmapFontCache gamepad, BitmapFontCache keyboardDark, BitmapFontCache gamepadDark) {
         keyboardHint = keyboard;
         gamepadHint = gamepad;
+        keyboardHintDark = keyboardDark;
+        gamepadHintDark = gamepadDark;
     }
 
     /** Chooses the hint for the input mode in use; call each frame, it only stores a value. */
@@ -275,6 +267,31 @@ public final class IntroScreen {
         return true;
     }
 
+    /** True when the page is complete and waits for the button: the moment an arrow is drawn. */
+    private boolean waiting() { return state == State.READING && phase == Phase.WAIT && lock <= 0f && !closed; }
+
+    /** The first leaf a press on "back" would show, or -1: the one before, never the arms' leaf, which has no words. */
+    private int previousPage() {
+        int previous = page - 1;
+        if (previous == sunPage) previous--;
+        return previous;
+    }
+
+    /** Whether a press on "back" would act. */
+    public boolean canTurnBack() { return state == State.READING && lock <= 0f && !closed && phase != Phase.TURN && previousPage() >= 0; }
+
+    /**
+     * Back (#1212): the page before, whole at once. A press on the first page, during a turn, a fade, the input lock or on the
+     * closed book is spent without effect.
+     * @return true if the press did something
+     */
+    public boolean turnBack() {
+        if (!canTurnBack()) return false;
+        startPage(previousPage());
+        showWholePage();
+        return true;
+    }
+
     public void update(float dt) {
         dt = Math.max(0f, dt);
         switch (state) {
@@ -284,7 +301,6 @@ public final class IntroScreen {
             }
             case READING -> {
                 lock = Math.max(0f, lock - dt);
-                cueTime += dt;
                 phaseTime += dt;
                 if (phase == Phase.REVEAL && phaseTime >= revealSeconds()) {
                     if (page == sunPage) startPage(page + 1); // the sun is lit: on to the words beside it
@@ -331,7 +347,6 @@ public final class IntroScreen {
         phase = Phase.WAIT;
         phaseTime = 0f;
         lock = INPUT_LOCK_SECONDS;
-        cueTime = 0f;
     }
 
     private float revealSeconds() {
@@ -390,7 +405,7 @@ public final class IntroScreen {
         return Math.min(1f, phaseTime / ARMS_APPEAR_SECONDS);
     }
 
-    /** Queues the visible paragraphs (text, Y-up pass) and draws the arms, the last page and the page-turn cue (Y-down screen projection). */
+    /** Queues the visible paragraphs (text, Y-up pass) and draws the arms, the last page and the arrows (Y-down screen projection). */
     public void render(Batch batch, Overlay overlay) {
         if (closed && endpaper != null) {
             endpaper.drawClosed(batch, overlay);
@@ -402,9 +417,11 @@ public final class IntroScreen {
         if (book != null && flight >= 0f) overlay.turnPages(batch, book, flight, spread, spread + 1, spreadArt);
         else drawSpread(batch, overlay, spread, 1f);
         if (blocks == null) return;
-        if (state == State.READING && phase == Phase.WAIT && lock <= 0f) drawCue(batch);
-        BitmapFontCache hint = skipHint == SkipHint.KEYBOARD ? keyboardHint : skipHint == SkipHint.GAMEPAD ? gamepadHint : null;
-        if (hint != null && state != State.DONE) overlay.queueBlock(hint, SKIP_HINT_ALPHA * visibility);
+        if (waiting()) BookNav.arrows(batch, arrow, previousPage() >= 0, true);
+        boolean dark = endpaperShown();
+        BitmapFontCache hint = skipHint == SkipHint.KEYBOARD ? (dark ? keyboardHintDark : keyboardHint)
+            : skipHint == SkipHint.GAMEPAD ? (dark ? gamepadHintDark : gamepadHint) : null;
+        if (hint != null && state != State.DONE) overlay.queueBlock(hint, visibility);
     }
 
     /**
@@ -441,18 +458,6 @@ public final class IntroScreen {
     /** The child's drawing on page {@code index} of this story, or null. */
     ChildMarks.Mark mark(int index) { return marks == null ? null : ChildMarks.leaf(firstLeaf + index); }
 
-    /** The cue sprite, pulsing: the page is complete and waits for the button (no words, so no catalog string). */
-    private void drawCue(Batch batch) {
-        batch.setColor(1f, 1f, 1f, cueAlpha(cueTime));
-        batch.draw(cue, cueCenterX - CUE_SIZE / 2f, CUE_TOP, CUE_SIZE, CUE_SIZE);
-        batch.setColor(Color.WHITE);
-    }
-
-    /** The pulse of a page cue {@code time} seconds after it appeared; the tale reader's arrows pulse the same way (#775). */
-    static float cueAlpha(float time) { return CUE_ALPHA_BASE + CUE_ALPHA_SWING * MathUtils.sin(time * CUE_PULSE_SPEED); }
-
-    /** Horizontal centre of the page-turn cue: the same centre the text blocks use. */
-    public float cueCenterX() { return cueCenterX; }
     public String text() { return text; }
     public IntroPages pages() { return pages; }
     /** Index of the paragraph that lights the sun (see {@link #lightParagraph(IntroPages)}). */

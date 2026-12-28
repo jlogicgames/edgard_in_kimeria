@@ -65,7 +65,7 @@ a consumer. A menu mapping and a gameplay mapping may intentionally differ.
 - A confirmation that opens a screen must not also jump, skip or turn a page of its opening/ending, advance
   its first line or activate its initial choice. Snapshot held input at entry,
   ignore OS repeats where a fresh press is required, and require release/repress.
-- Dialogue Back (D196) is one path, `HealerDialogue.back()`, fed by Backspace, the pad's `back()` and a tap on the left third of the box; it never also advances, and every other key keeps advancing.
+- The book has one set of controls (D320, `ui.BookNav`): back is Left, Backspace, the pad's D-pad left and a tap on the lower left third, plus pad B in a story and a healer scene (in the reader B leaves); at the choices Left moves the choice. Dialogue Back is one path, `HealerDialogue.back()`, and the story's is `IntroScreen.turnBack()`; neither also advances, and every other key keeps advancing.
 - Dialogue presses first reveal, then advance. Opening choices does not confirm
   them with the same event. Navigation wins over confirmation, including mirrored
   D-pad actions. Only Esc, the system Back, the pad's Start (D198) and the touch pause button currently open dialogue pause; Resume preserves the

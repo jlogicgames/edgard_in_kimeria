@@ -27,9 +27,12 @@ public final class WorldMapWalk {
 
     public void update(float dt) { time = Math.min(seconds(), time + Math.max(0f, dt)); }
 
+    /** Whether a press would leave the map now. */
+    public boolean ready() { return time >= PRESS_LOCK_SECONDS; }
+
     /** A fresh press: true when it left the map. */
     public boolean leave() {
-        if (time < PRESS_LOCK_SECONDS) return false;
+        if (!ready()) return false;
         left = true;
         return true;
     }

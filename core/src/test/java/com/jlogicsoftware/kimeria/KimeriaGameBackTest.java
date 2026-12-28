@@ -10,6 +10,9 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.ui.TaleReader;
+import com.jlogicsoftware.kimeria.ui.BookNav;
+import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.SystemBack;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
@@ -29,11 +32,14 @@ import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
+import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -455,6 +461,154 @@ class KimeriaGameBackTest {
         frames(PAD_WINDOW_FRAMES);
         pressKey(Input.Keys.BACK);
         assertEquals("MAIN_MENU", state(), "a later Back is a new press");
+    }
+
+    // ---- the book's arrows and controls (#1212) ----
+
+    private IntroScreen story() throws Exception { return (IntroScreen) get("intro"); }
+
+    /** The opening on its second leaf, complete and past the input lock. */
+    private void onTheSecondLeaf() throws Exception {
+        reach("INTRO");
+        assertTrue(story().turn());
+        settleStory();
+        assertEquals(1, story().pageIndex());
+    }
+
+    @Test void thePadsBTurnsTheStoryBackAlsoWhenItsBackComesLater() throws Exception {
+        for (boolean later : new boolean[]{false, true}) {
+            onTheSecondLeaf();
+            padEdge = padHeld = true;
+            if (later) frame();
+            pressKey(Input.Keys.BACK);
+            frames(3);
+            assertEquals(IntroScreen.State.READING, story().state(), "B never leaves the story, later=" + later);
+            assertEquals(0, story().pageIndex(), "one step back, later=" + later);
+            padHeld = false;
+            frames(PAD_WINDOW_FRAMES);
+        }
+    }
+
+    @Test void thePadsBOnTheFirstLeafNeverGoesOnWhenItsBackComesLater() throws Exception {
+        reach("INTRO");
+        assertEquals(0, story().pageIndex());
+        padEdge = padHeld = true;
+        frame();
+        pressKey(Input.Keys.BACK);
+        frames(SETTLE_FRAMES);
+        assertEquals(0, story().pageIndex());
+        assertEquals(IntroScreen.State.READING, story().state());
+    }
+
+    @Test void everyBackControlTurnsTheStoryBack() throws Exception {
+        for (String how : new String[]{"Left", "Backspace", "pad B", "pad left", "tap"}) {
+            onTheSecondLeaf();
+            switch (how) {
+                case "Left" -> pressKey(Input.Keys.LEFT);
+                case "Backspace" -> pressKey(Input.Keys.BACKSPACE);
+                case "pad B" -> { padEdge = true; frame(); }
+                case "pad left" -> { padLeft = true; frame(); }
+                default -> tap(BookNav.BACK_X, BookNav.ARROW_TOP);
+            }
+            assertEquals(0, story().pageIndex(), how);
+            assertEquals(IntroScreen.State.READING, story().state(), how);
+        }
+    }
+
+    @Test void thePadsRightGoesOnInTheStory() throws Exception {
+        onTheSecondLeaf();
+        padRight = true;
+        for (int i = 0; i < SETTLE_FRAMES; i++) frame();
+        assertEquals(2, story().pageIndex());
+    }
+
+    @Test void aClickOnTheExitSignLeavesTheStoryAndTheReader() throws Exception {
+        onTheSecondLeaf();
+        tap(TouchControls.SKIP_X, TouchControls.SKIP_Y);
+        assertEquals(IntroScreen.State.FADE_OUT, story().state());
+        assertEquals(1, story().pageIndex(), "it never also turns a page");
+        call("exitToMainMenu");
+        set("intro", null);
+        reach("TALE");
+        harness.held.clear();
+        tap(TouchControls.SKIP_X, TouchControls.SKIP_Y);
+        assertEquals("PAUSED", state());
+    }
+
+    /** The widths of what one render draws on the arrows' line: back is mirrored, so negative. */
+    private List<Float> arrows() throws Exception {
+        NoopBatch recorded = new NoopBatch();
+        recorded.record(512);
+        overlay.beginFrame();
+        game.renderOverlay(recorded, true);
+        List<Float> widths = new ArrayList<>();
+        for (int i = 0; i < recorded.drawnCount(); i++) if (recorded.drawnY(i) == BookNav.ARROW_TOP) widths.add(recorded.drawnWidth(i));
+        return widths;
+    }
+
+    @Test void aStoryAndAHealerSceneDrawOnlyTheArrowsThatAct() throws Exception {
+        float back = -BookNav.ARROW_WIDTH, next = BookNav.ARROW_WIDTH;
+        reach("INTRO");
+        assertEquals(List.of(next), arrows(), "the first leaf");
+        assertTrue(story().turn());
+        settleStory();
+        assertEquals(List.of(back, next), arrows(), "a later leaf");
+        call("exitToMainMenu");
+        set("intro", null);
+        load(LEVEL, false);
+        finishLoading();
+        frames(SETTLE_FRAMES);
+        harness.held.clear();
+        call("openScriptedHealer", new Class<?>[]{HealerDialogue.class}, HealerDialogue.tutorialEnd(true)); // several lines
+        frames(SETTLE_FRAMES);
+        pressKey(Input.Keys.SPACE); // the line is shown whole
+        harness.held.clear();
+        frames(SETTLE_FRAMES);
+        assertEquals(List.of(next), arrows(), "the first line");
+        harness.held.clear();
+        frame();
+        pressKey(Input.Keys.SPACE); // the second line
+        harness.held.clear();
+        frame();
+        pressKey(Input.Keys.SPACE); // shown whole
+        harness.held.clear();
+        frames(SETTLE_FRAMES);
+        assertEquals(List.of(back, next), arrows(), "a later line");
+    }
+
+    @Test void inTheReaderBackspaceTurnsBackAndTheKeyIsNamedOnPaperOnly() throws Exception {
+        List<BitmapFontCache> queued = new ArrayList<>();
+        overlay = new Overlay(harness.assets(), 640, 360, new KimeriaArms(harness.assets())) {
+            @Override public void queueBlock(BitmapFontCache block, float alpha) { queued.add(block); }
+        };
+        set("overlay", overlay);
+        reach("TALE");
+        TaleReader reader = (TaleReader) get("tale");
+        arrows();
+        BitmapFontCache[] keys = (BitmapFontCache[]) get("taleKeys");
+        assertTrue(queued.contains(keys[0]), "Esc beside the sign");
+        set("taleMask", TaleSpreads.OPENING_MASK); // the later leaves are torn out
+        call("openTale");
+        frame();
+        reader = (TaleReader) get("tale");
+        while (reader.spread() < 0 || reader.leafHeld(reader.spread(), 1)) assertTrue(reader.next());
+        queued.clear();
+        arrows();
+        keys = (BitmapFontCache[]) get("taleKeys");
+        assertTrue(queued.contains(keys[2]), "the pale name on a torn leaf");
+        set("taleMask", TaleSpreads.ALL_MASK);
+        call("openTale");
+        frame();
+        reader = (TaleReader) get("tale");
+        for (int from = reader.spread(); from > TaleReader.MAP_SPREAD; from--) { // the reader opens on the first unread page
+            harness.held.clear();
+            frame();
+            pressKey(Input.Keys.BACKSPACE);
+            assertEquals(from - 1, reader.spread());
+        }
+        queued.clear();
+        arrows();
+        for (BitmapFontCache key : keys) assertFalse(queued.contains(key), "no name over the painted sky");
     }
 
     @Test void inALevelThePadsBStaysTheSwordWhenItAlsoArrivesAsBack() throws Exception {

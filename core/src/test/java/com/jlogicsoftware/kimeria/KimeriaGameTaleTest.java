@@ -58,7 +58,7 @@ class KimeriaGameTaleTest {
     private static final float LONG_ENOUGH = 30f;
     /** The pause menu's rows, in order. */
     private static final int RESUME_ROW = 0, RESTART_ROW = 1, TALE_ROW = 2, EXIT_ROW = 3;
-    private static final float LEFT_HALF_X = 100f, RIGHT_HALF_X = 500f, MIDDLE_Y = 200f;
+    private static final float LEFT_HALF_X = 100f, RIGHT_HALF_X = 500f, MIDDLE_Y = 200f, BACK_ZONE_Y = 300f;
     /** The forest chapter's bit in the told mask (D200) and the spread it is on. */
     private static final int CHAPTER_BIT = 1 << TaleSpreads.FOREST_CHAPTER, CHAPTER_SPREAD = 6;
 
@@ -438,23 +438,25 @@ class KimeriaGameTaleTest {
         assertEquals(LEVEL, stop.get(tale()));
     }
 
-    @Test void theHalvesOfThePictureTurnTheSpread() throws Exception {
+    @Test void theLowerLeftOfThePictureTurnsBackAndTheRestOn() throws Exception {
         pauseWithTale(TaleSpreads.OPENING_MASK);
         openFromMenu();
         harness.held.clear();
         frame();
         touchAt(RIGHT_HALF_X, MIDDLE_Y);
-        assertEquals(1, tale().spread(), "a tap on the right half goes on");
+        assertEquals(1, tale().spread(), "a tap on the page goes on");
         for (int i = 0; i < 8; i++) touchAt(RIGHT_HALF_X, MIDDLE_Y);
         assertEquals(8, tale().spread(), "and stops at the last");
-        for (int i = 0; i < 7; i++) touchAt(LEFT_HALF_X, MIDDLE_Y);
+        for (int i = 0; i < 7; i++) touchAt(LEFT_HALF_X, BACK_ZONE_Y);
         assertEquals(1, tale().spread());
-        touchAt(LEFT_HALF_X, MIDDLE_Y);
-        assertEquals(0, tale().spread(), "a tap on the left half goes back");
-        touchAt(LEFT_HALF_X, MIDDLE_Y);
+        touchAt(LEFT_HALF_X, BACK_ZONE_Y);
+        assertEquals(0, tale().spread(), "a tap on the lower left goes back");
+        touchAt(LEFT_HALF_X, BACK_ZONE_Y);
+        assertEquals(TaleReader.MAP_SPREAD, tale().spread());
+        touchAt(LEFT_HALF_X, BACK_ZONE_Y);
         assertEquals(TaleReader.MAP_SPREAD, tale().spread());
         touchAt(LEFT_HALF_X, MIDDLE_Y);
-        assertEquals(TaleReader.MAP_SPREAD, tale().spread());
+        assertEquals(0, tale().spread(), "above the back zone a tap on the left goes on");
         assertEquals("TALE", state());
     }
 
