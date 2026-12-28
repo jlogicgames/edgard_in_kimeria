@@ -62,6 +62,8 @@ the desktop launcher must read settings before Gdx.app exists.
   Restart Level. Continue opens that room as a death in it would. A malformed room save starts the level. Death does not save,
   except the first-death flag (`KEY_FIRST_DEATH_TOLD`, D81): written false by New
   Game and true when the healer's first-death line opens; absent counts as told.
+- A healer scene that is a page of the book writes its bit of the told mask as it opens (`SavedProgress.addTold`, D328; with no
+  save yet the first room save writes it); a save from before that gets the bits from the older flags (`KimeriaGame.healerBits`).
   Everything a death in the room would undo stays in memory only; new run state needs a decision whether a room entry secures it.
 - Continue is hidden until a valid save exists and preselected when one exists.
   Visibility must affect layout, rendering, mouse hit areas and keyboard/gamepad

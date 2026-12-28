@@ -474,42 +474,45 @@ class KimeriaGameBackTest {
 
     private IntroScreen story() throws Exception { return (IntroScreen) get("intro"); }
 
-    /** The opening on its second leaf, complete and past the input lock. */
-    private void onTheSecondLeaf() throws Exception {
+    /** {@code pageIndex} with a spread of the opening open: its right leaf. */
+    private static final int FIRST_SPREAD = 1, SECOND_SPREAD = 3;
+
+    /** The opening on its second spread, complete and past the input lock. */
+    private void onTheSecondSpread() throws Exception {
         reach("INTRO");
         assertTrue(story().turn());
         settleStory();
-        assertEquals(1, story().pageIndex());
+        assertEquals(SECOND_SPREAD, story().pageIndex());
     }
 
     @Test void thePadsBTurnsTheStoryBackAlsoWhenItsBackComesLater() throws Exception {
         for (boolean later : new boolean[]{false, true}) {
-            onTheSecondLeaf();
+            onTheSecondSpread();
             padEdge = padHeld = true;
             if (later) frame();
             pressKey(Input.Keys.BACK);
             frames(3);
             assertEquals(IntroScreen.State.READING, story().state(), "B never leaves the story, later=" + later);
-            assertEquals(0, story().pageIndex(), "one step back, later=" + later);
+            assertEquals(FIRST_SPREAD, story().pageIndex(), "one step back, later=" + later);
             padHeld = false;
             frames(PAD_WINDOW_FRAMES);
         }
     }
 
-    @Test void thePadsBOnTheFirstLeafNeverGoesOnWhenItsBackComesLater() throws Exception {
+    @Test void thePadsBOnTheFirstSpreadNeverGoesOnWhenItsBackComesLater() throws Exception {
         reach("INTRO");
-        assertEquals(0, story().pageIndex());
+        assertEquals(FIRST_SPREAD, story().pageIndex());
         padEdge = padHeld = true;
         frame();
         pressKey(Input.Keys.BACK);
         frames(SETTLE_FRAMES);
-        assertEquals(0, story().pageIndex());
+        assertEquals(FIRST_SPREAD, story().pageIndex());
         assertEquals(IntroScreen.State.READING, story().state());
     }
 
     @Test void everyBackControlTurnsTheStoryBack() throws Exception {
         for (String how : new String[]{"Left", "Backspace", "pad B", "pad left", "tap"}) {
-            onTheSecondLeaf();
+            onTheSecondSpread();
             switch (how) {
                 case "Left" -> pressKey(Input.Keys.LEFT);
                 case "Backspace" -> pressKey(Input.Keys.BACKSPACE);
@@ -517,23 +520,24 @@ class KimeriaGameBackTest {
                 case "pad left" -> { padLeft = true; frame(); }
                 default -> tap(BookNav.BACK_X, BookNav.ARROW_TOP);
             }
-            assertEquals(0, story().pageIndex(), how);
+            assertEquals(FIRST_SPREAD, story().pageIndex(), how);
             assertEquals(IntroScreen.State.READING, story().state(), how);
         }
     }
 
     @Test void thePadsRightGoesOnInTheStory() throws Exception {
-        onTheSecondLeaf();
+        reach("INTRO");
+        assertEquals(FIRST_SPREAD, story().pageIndex());
         padRight = true;
         for (int i = 0; i < SETTLE_FRAMES; i++) frame();
-        assertEquals(2, story().pageIndex());
+        assertEquals(SECOND_SPREAD, story().pageIndex());
     }
 
     @Test void aClickOnTheExitSignLeavesTheStoryAndTheReader() throws Exception {
-        onTheSecondLeaf();
+        onTheSecondSpread();
         tap(TouchControls.SKIP_X, TouchControls.SKIP_Y);
         assertEquals(IntroScreen.State.FADE_OUT, story().state());
-        assertEquals(1, story().pageIndex(), "it never also turns a page");
+        assertEquals(SECOND_SPREAD, story().pageIndex(), "it never also turns a page");
         call("exitToMainMenu");
         set("intro", null);
         reach("TALE");
@@ -556,10 +560,10 @@ class KimeriaGameBackTest {
     @Test void aStoryAndAHealerSceneDrawOnlyTheArrowsThatAct() throws Exception {
         float back = -BookNav.ARROW_WIDTH, next = BookNav.ARROW_WIDTH;
         reach("INTRO");
-        assertEquals(List.of(next), arrows(), "the first leaf");
+        assertEquals(List.of(next), arrows(), "the first spread");
         assertTrue(story().turn());
         settleStory();
-        assertEquals(List.of(back, next), arrows(), "a later leaf");
+        assertEquals(List.of(back, next), arrows(), "a later spread");
         call("exitToMainMenu");
         set("intro", null);
         load(LEVEL, false);

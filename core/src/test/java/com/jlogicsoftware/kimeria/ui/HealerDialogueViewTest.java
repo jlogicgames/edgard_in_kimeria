@@ -98,6 +98,45 @@ class HealerDialogueViewTest {
         assertTrue(edgardSpoke && healerSpoke, "both sides were the speaker");
     }
 
+    private static String written(BitmapFontCache block) {
+        StringBuilder text = new StringBuilder();
+        for (com.badlogic.gdx.graphics.g2d.GlyphLayout layout : block.getLayouts())
+            for (com.badlogic.gdx.graphics.g2d.GlyphLayout.GlyphRun run : layout.runs)
+                for (BitmapFont.Glyph glyph : run.glyphs) text.append((char) glyph.id);
+        return text.toString();
+    }
+
+    /** The numbers on the pages of a scene, in order; "-" for a page without one. */
+    private List<String> numbers(HealerDialogue scene, Language language) {
+        List<String> numbers = new ArrayList<>();
+        scene.setInstantText(true);
+        scene.update(HealerDialogue.OPEN_SECONDS);
+        do {
+            frame(scene, language);
+            numbers.add(view.numberBlock() == null ? "-" : written(view.numberBlock()));
+        } while (scene.advance(language) == null && !scene.choosing());
+        return numbers;
+    }
+
+    /** #1227, D328: the healer's words are pages of the book, with the number each has in "Tale so far"; what is no page carries none. */
+    @Test void theHealersWordsCarryTheirPageNumberInEveryLanguage() {
+        for (Language language : Language.values()) {
+            assertEquals(List.of("13/34", "14/34"), numbers(HealerDialogue.taleFairy(false), language));
+            assertEquals(List.of("15/34", "16/34"), numbers(HealerDialogue.firstDeath(), language));
+            assertEquals(List.of("17/34", "18/34", "19/34", "20/34", "21/34"), numbers(HealerDialogue.tutorialEnd(true), language));
+            assertEquals(List.of("22/34"), numbers(HealerDialogue.taleWitch(true), language));
+            assertEquals(List.of("23/34", "24/34"), numbers(HealerDialogue.taleFire(true), language));
+            assertEquals(List.of("29/34", "30/34"), numbers(HealerDialogue.taleDen(true), language));
+            assertEquals(List.of("33/34", "34/34"), numbers(HealerDialogue.taleTablet(true), language));
+            assertFalse(String.join("", numbers(HealerDialogue.bossRetry(true), language)).contains("/"), "the retry offer is no page");
+            assertFalse(String.join("", numbers(HealerDialogue.afterVictory(true), language)).contains("/"), "the victory's words are no page yet");
+            HealerDialogue meeting = new HealerDialogue(false, false, false, false, false, false, false);
+            List<String> met = numbers(meeting, language);
+            assertTrue(met.contains("15/34") && met.contains("16/34"), language + ": the thread tied before the boss lies on the thread's pages: " + met);
+            assertTrue(met.contains("-"), "and the trade has no number");
+        }
+    }
+
     /** #763: the boss-retry offer draws its two lines and then its two choices in every language, with no checklist; a tap lands on either button. */
     @Test void theBossRetryOfferDrawsItsLinesAndTwoChoices() {
         for (Language language : Language.values()) {

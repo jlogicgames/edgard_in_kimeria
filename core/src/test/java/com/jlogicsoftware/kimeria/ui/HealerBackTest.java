@@ -93,7 +93,7 @@ class HealerBackTest {
 
         HealerDialogue tale = farewell();
         tale.setInstantText(true);
-        for (int i = 0; i < 3; i++) tale.advance(EN);
+        for (int i = 0; i < 4; i++) tale.advance(EN); // three lines, and the first of the blessing's two pages (#1227)
         assertEquals(HealerDialogue.Choice.CONTINUE, tale.advance(EN));
         assertFalse(tale.canGoBack());
         assertFalse(tale.back(EN), "a finished conversation is left alone");

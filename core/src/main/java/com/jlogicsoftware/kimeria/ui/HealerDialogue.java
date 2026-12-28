@@ -142,6 +142,15 @@ public final class HealerDialogue {
         return new HealerDialogue(Kind.BOSS_RETRY, List.of(Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER), firstDeathTold ? -1 : NO_THREAD);
     }
 
+    /** The entries of {@link TaleSpreads} this scene tells, as a mask: what the book holds from the moment it opens (#1227, D328); 0 for a scene that is no page. */
+    public int taleBits() {
+        int bits = 0;
+        for (Msg told : lines) if (TaleSpreads.entryOfLine(told) >= 0) bits |= TaleSpreads.bit(TaleSpreads.entryOfLine(told));
+        return bits;
+    }
+    /** The leaf of the book the page on screen stands on, or -1 when its line is no page of the tale. */
+    public int bookLeaf() { return TaleSpreads.leafOfLine(lines.get(line), page); }
+
     /** True for a pre-boss meeting that ties the thread on its own extra line: the host then marks the first death as told (saved at once). */
     public boolean tiesThread() { return tiesThread; }
     public boolean postVictory() { return postVictory; }

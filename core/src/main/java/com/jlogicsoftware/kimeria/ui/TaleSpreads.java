@@ -5,23 +5,25 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
  * The tale so far (#775, D191, D200): the one ordered list of every entry of the book the player can be told, the opening's two
- * spreads, the eight lore pages (#777, D199, #995) and the three chapters of the forest (#776, D192, D293). An entry is one or two leaves (each a catalog key of the tale
- * voice). The book of the pause menu's reader ({@link TaleReader}) is the leaves of the entries in order, two to a spread, so it always has
- * {@link #bookSpreads} spreads of two leaves: the opening's four, then pages 1 and 2, 3 and 4, 7 and 5, 8 and 6, each page at its fixed place whatever
- * order it was found in, then the chapters' two leaves each, in the order of the story.
+ * spreads, the eight lore pages (#777, D199, #995), the three chapters of the forest (#776, D192, D293) and the healer's pieces (#1227, D328).
+ * An entry is one or more leaves (each a catalog key of the tale voice, or a page of one). The book of the pause menu's reader ({@link TaleReader})
+ * is the leaves of the entries in the order of {@link #BOOK_ORDER}, two to a spread, so it always has {@link #bookSpreads} spreads of two leaves:
+ * the opening's four, then pages 1 and 2, 3 and 4, 7 and 5, 8 and 6, each page at its fixed place whatever order it was found in, then the
+ * healer's pieces and the chapters in the order of the story.
  * The opening is cut from this list ({@link #openingLeaves}), so there is one source for what the book says.
  * <p>What a run has been told is an {@code int} bitmask over this list (bit {@code i} is entry {@code i}); it is run state,
  * kept with the level save ({@code SavedProgress}). A leaf whose entry is not in the mask is drawn torn out and carries no text.
- * <p><b>How a later chapter registers (#805):</b> a chapter is a two-leaf entry told once in its room. Append its row to
- * {@link #SPREADS} after the last chapter (in the order of the story), name its entry next to {@link #OWLS_CHAPTER}, add the entry to
+ * <p><b>How a later chapter registers (#805):</b> a chapter is a two-leaf entry told once in its room. Append its row at
+ * the end of {@link #SPREADS}, place its entry in {@link #BOOK_ORDER} where the story has it, name it next to {@link #OWLS_CHAPTER}, add it to
  * {@link #CHAPTERS_MASK}, give it a key in {@code Settings} and add its row to {@code ChapterSeam}, the one table the game reads to open
  * it, save it and restore it. {@link #ALL_MASK} grows with the list and the book by whole spreads (pinned by
- * {@code TaleReaderTest.theBookIsEightSpreadsOfTwoLeavesAndEveryLeafIsPlaced}: the leaf count stays even).
- * The healer's short pieces (#773) would be one-leaf entries and must come in pairs. An entry is never reordered or removed once a
- * build has shipped, because saved masks index this list.
+ * {@code TaleReaderTest.theBookIsSeventeenSpreadsOfTwoLeavesAndEveryLeafIsPlaced}: the leaf count stays even).
+ * A chapter must begin on a left leaf. <b>A piece of the healer's</b> fills as many leaves as its lines have pages in the dialogue, the same
+ * number in every language (pinned by {@code LocalizationLayoutTest}): its row names a line once for each of its pages. An entry is never
+ * reordered or removed once a build has shipped, because saved masks index this list.
  */
 public final class TaleSpreads {
-    /** The entries, in book order: the opening's two spreads (#772, D186), two leaves each, the pages, one leaf each, then the chapters, two leaves each. */
+    /** The entries, in the order of their saved bits ({@link #BOOK_ORDER} has the book's): the opening's two spreads (#772, D186), two leaves each, the pages, one leaf each, the chapters, two leaves each, the late pages, and the healer's pieces, a line named once a page. */
     private static final Msg[][] SPREADS = {
         {Msg.INTRO_LEAF_1, Msg.INTRO_LEAF_2},
         {Msg.INTRO_LEAF_3, Msg.INTRO_LEAF_4},
@@ -30,12 +32,22 @@ public final class TaleSpreads {
         {Msg.CHAPTER_WOLVES_LEAF_1, Msg.CHAPTER_WOLVES_LEAF_2},
         {Msg.CHAPTER_OWLS_LEAF_1, Msg.CHAPTER_OWLS_LEAF_2},
         {Msg.LORE_PAGE_7}, {Msg.LORE_PAGE_8},
+        {Msg.HEALER_TALE_FAIRY, Msg.HEALER_TALE_FAIRY},
+        {Msg.HEALER_FIRST_DEATH, Msg.HEALER_FIRST_DEATH},
+        {Msg.HEALER_TALE_PRAISE, Msg.EDGARD_TALE_READY, Msg.HEALER_TALE_HEROES, Msg.HEALER_TALE_BLESSING, Msg.HEALER_TALE_BLESSING},
+        {Msg.HEALER_TALE_WITCH},
+        {Msg.HEALER_TALE_FIREGIFT, Msg.HEALER_TALE_FIREGIFT},
+        {Msg.HEALER_TALE_DEN, Msg.HEALER_TALE_DEN},
+        {Msg.HEALER_TALE_TABLET, Msg.HEALER_TALE_TABLET},
+        {Msg.HEALER_TALE_THREAD_BOSS, Msg.HEALER_TALE_THREAD_BOSS},
     };
     /**
      * The entries in the order the leaves lie in the book (#995): the registry above keeps every entry at its saved bit, the book reads in
-     * the order of the tale, so pages 7 and 8, which were found last, lie after pages 4 and 5: opening, opening, 1 and 2, 3 and 4, 7 and 5, 8 and 6, the chapters.
+     * the order of the tale, so pages 7 and 8, which were found last, lie after pages 4 and 5: opening, opening, 1 and 2, 3 and 4, 7 and 5, 8 and 6;
+     * then what the healer says and the chapters, as the forest tells them (#1227, D328): the fairy, the thread, the farewell, the witch, the fire,
+     * the guardian's chapter, the wolves', the dens, the owls', the tablet. {@link #THREAD_BOSS} has no place of its own: it lies on the thread's leaves.
      */
-    private static final int[] BOOK_ORDER = {0, 1, 2, 3, 4, 5, 11, 6, 12, 7, 8, 9, 10};
+    private static final int[] BOOK_ORDER = {0, 1, 2, 3, 4, 5, 11, 6, 12, 7, 13, 14, 15, 16, 17, 8, 9, 18, 10, 19};
     /** How many spreads the opening has: they come first in {@link #SPREADS}. */
     private static final int OPENING_SPREADS = 2;
     /**
@@ -50,6 +62,15 @@ public final class TaleSpreads {
      * never an unread item: it opens by itself in the story flow.
      */
     public static final int FOREST_CHAPTER = PAGE_FIRST + EARLY_PAGES, WOLVES_CHAPTER = FOREST_CHAPTER + 1, OWLS_CHAPTER = WOLVES_CHAPTER + 1;
+    /**
+     * The healer's pieces (#1227, D328), held from the moment their scene opens, read or skipped. The silver thread is told in one of two ways, at
+     * the first death ({@link #THREAD}) or before the guardian ({@link #THREAD_BOSS}): two bits, so that the save knows which words the
+     * player heard, on the same two leaves.
+     */
+    public static final int FAIRY = LATE_PAGE_FIRST + PAGE_COUNT - EARLY_PAGES, THREAD = FAIRY + 1, FAREWELL = THREAD + 1, WITCH = FAREWELL + 1,
+        FIRE = WITCH + 1, DEN = FIRE + 1, TABLET = DEN + 1, THREAD_BOSS = TABLET + 1;
+    /** Every piece of the healer's in the registry's mask. */
+    public static final int HEALER_MASK = (1 << THREAD_BOSS + 1) - (1 << FAIRY);
     /** Every chapter entry in the registry's mask: the bits {@code KimeriaGame} gives a restored run from the chapters' flags. */
     public static final int CHAPTERS_MASK = 1 << FOREST_CHAPTER | 1 << WOLVES_CHAPTER | 1 << OWLS_CHAPTER;
     /** The opening's entries, every page (bit n - 1 is page n) and the pages' entries in the registry's mask, and every entry there is. */
@@ -58,13 +79,15 @@ public final class TaleSpreads {
 
     /** Leaves in a spread of the open book. */
     public static final int LEAVES_PER_SPREAD = 2;
+    /** What parts a healer's line into its pages, as in the dialogue. */
+    private static final String PAGE_BREAK = "\n\n";
     /** Per leaf of the book, in book order: the registry entry it belongs to (its bit in the mask) and its place in that entry. */
     private static final int[] LEAF_ENTRY, LEAF_IN_ENTRY;
 
     static {
         int leaves = 0;
-        for (Msg[] entry : SPREADS) leaves += entry.length;
-        if (BOOK_ORDER.length != SPREADS.length) throw new IllegalStateException("The book places every entry once");
+        for (int entry : BOOK_ORDER) leaves += SPREADS[entry].length;
+        if (BOOK_ORDER.length != SPREADS.length - 1) throw new IllegalStateException("The book places every entry once, but the thread's other words");
         LEAF_ENTRY = new int[leaves];
         LEAF_IN_ENTRY = new int[leaves];
         int at = 0;
@@ -77,7 +100,7 @@ public final class TaleSpreads {
     /** How many leaves the book has (every leaf of every entry), whether told or not. */
     public static int bookLeafCount() { return LEAF_ENTRY.length; }
 
-    /** How many spreads of two leaves the book has: nine (the leaf count is even, pinned by a test). */
+    /** How many spreads of two leaves the book has (the leaf count is even, pinned by a test). */
     public static int bookSpreads() { return LEAF_ENTRY.length / LEAVES_PER_SPREAD; }
 
     /** The book's leaf (0 is the left leaf of the first spread) that is leaf {@code side} (0 left, 1 right) of {@code spread}. */
@@ -89,8 +112,43 @@ public final class TaleSpreads {
     /** The catalog key of leaf {@code leaf} of the book. */
     public static Msg bookLeaf(int leaf) { return SPREADS[LEAF_ENTRY[leaf]][LEAF_IN_ENTRY[leaf]]; }
 
-    /** True when leaf {@code leaf} of the book is held in {@code mask}: told (the opening) or found (a page); otherwise it is torn out. */
-    public static boolean leafHeld(int mask, int leaf) { return told(mask, LEAF_ENTRY[leaf]); }
+    /** The words of leaf {@code leaf} in {@code language} for a run that holds {@code mask}: the thread's are those the player heard. */
+    public static String leafText(int mask, int leaf, Language language) {
+        int entry = LEAF_ENTRY[leaf];
+        if (entry == THREAD && !told(mask, THREAD)) entry = THREAD_BOSS;
+        return words(SPREADS[entry], LEAF_IN_ENTRY[leaf], language);
+    }
+
+    /** What stands on leaf {@code at} of an entry: the whole text of its key, or one page of a line that fills several leaves. */
+    private static String words(Msg[] entry, int at, Language language) {
+        int first = at, last = at;
+        while (first > 0 && entry[first - 1] == entry[at]) first--;
+        while (last + 1 < entry.length && entry[last + 1] == entry[at]) last++;
+        String text = entry[at].t(language);
+        return first == last ? text : text.split(PAGE_BREAK)[at - first];
+    }
+
+    /** The leaf of the book on which page {@code page} (from 0) of the healer's scene line {@code line} stands, or -1: that line is not in the book. */
+    public static int leafOfLine(Msg line, int page) {
+        int entry = entryOfLine(line);
+        if (entry < 0) return -1;
+        int at = 0;
+        while (SPREADS[entry][at] != line) at++;
+        while (page > 0 && at + 1 < SPREADS[entry].length && SPREADS[entry][at + 1] == line) { at++; page--; }
+        return firstLeafOfEntry(entry == THREAD_BOSS ? THREAD : entry) + at;
+    }
+
+    /** The entry of the healer's that has {@code line}, or -1. */
+    public static int entryOfLine(Msg line) {
+        for (int entry = FAIRY; entry <= THREAD_BOSS; entry++)
+            for (int at = 0; at < SPREADS[entry].length; at++) if (SPREADS[entry][at] == line) return entry;
+        return -1;
+    }
+
+    /** True when leaf {@code leaf} of the book is held in {@code mask}: told or found (a page); otherwise it is torn out. */
+    public static boolean leafHeld(int mask, int leaf) {
+        return told(mask, LEAF_ENTRY[leaf]) || LEAF_ENTRY[leaf] == THREAD && told(mask, THREAD_BOSS);
+    }
 
     /** The first leaf of the book that registry entry {@code entry} is written on. */
     public static int firstLeafOfEntry(int entry) {
@@ -123,7 +181,7 @@ public final class TaleSpreads {
     public static String[] entryLeaves(int entry, Language language) {
         Msg[] keys = SPREADS[entry];
         String[] texts = new String[keys.length];
-        for (int i = 0; i < keys.length; i++) texts[i] = keys[i].t(language);
+        for (int i = 0; i < keys.length; i++) texts[i] = words(keys, i, language);
         return texts;
     }
 
@@ -136,7 +194,7 @@ public final class TaleSpreads {
     /** The page (1 to {@link #PAGE_COUNT}) a registry spread carries, or 0 when the spread is not a lore page. */
     public static int pageOf(int spread) {
         if (spread >= PAGE_FIRST && spread < PAGE_FIRST + EARLY_PAGES) return spread - PAGE_FIRST + 1;
-        return spread >= LATE_PAGE_FIRST && spread < SPREADS.length ? spread - LATE_PAGE_FIRST + EARLY_PAGES + 1 : 0;
+        return spread >= LATE_PAGE_FIRST && spread < FAIRY ? spread - LATE_PAGE_FIRST + EARLY_PAGES + 1 : 0;
     }
 
     /** The bit of {@code spread} in a mask. */

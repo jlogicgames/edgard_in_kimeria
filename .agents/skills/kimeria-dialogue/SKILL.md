@@ -16,7 +16,9 @@ Reuse `ui/HealerDialogue.java` and `ui/HealerDialogueView.java`: one screen (D78
 side by side on the left leaf, the silver thread under them once tied (it is tied on the `HEALER_FIRST_DEATH` line, or on `HEALER_TALE_THREAD_BOSS` in the first pre-boss meeting of a player who has not died; none in any conversation before the first death is told, the whole thread in every one after, #495, D188: `HealerDialogue.threadTied`, `HealerThreadTest`), both portraits still, the speaker lit and the
 listener dimmed (the highlight alone names the speaker: no bob, no pointer, D142, `HealerDialogueViewTest`), each name under its
 window, and the speaker's words on the right leaf at 24 px (236 px, at most eight lines). A longer line is cut into pages by a blank
-line in its catalog value, at most two (`HealerDialogueTest`); `HealerDialogue` turns them (`page`, `pageStart`, `pageEnd`). The
+line in its catalog value, at most two (`HealerDialogueTest`); `HealerDialogue` turns them (`page`, `pageStart`, `pageEnd`). A scene
+told once is also numbered pages of "The tale so far" (D328): its row in `ui/TaleSpreads` names a line once for each of its pages,
+so a changed page break changes the book, and every language needs the same number of pages (`LocalizationLayoutTest`). The
 pre-boss ingredients are on the left leaf, the choices take the words' place and
 answer only after `HealerDialogue.CHOICE_SETTLE_SECONDS` without a press (`choicesReady`; a new choice goes through
 `offerChoices`). Frame art is grids in
