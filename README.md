@@ -79,7 +79,7 @@ The game also pauses when you leave it: a hidden browser tab, a minimized window
 Choose Resume to go on.
 
 Touch devices show on-screen controls. Options sets the language; its Audio screen switches sound effects and music on or
-off, each saved separately; its Video screen offers optional CGA colors, a CRT monitor look and a text filter, all off by default; the Controls screen there shows both hand layouts and holds the Left-handed switch. Empty-handed ranged attacks spend one fireball; object throws spend none.
+off, each saved separately; its Video screen offers optional retro colors (CGA and ZX Spectrum), a CRT monitor look and a text filter, all off by default; the Controls screen there shows both hand layouts and holds the Left-handed switch. Empty-handed ranged attacks spend one fireball; object throws spend none.
 Carry at most three charges (four from the healer's fireball purchase until the boss falls, D304). Two authored pickups restore one each on contact;
 a full stock leaves the pickup available and displays a local hint.
 See [directional controls](docs/DIRECTIONAL_CONTROLS.md) for both layouts and recovery rules.

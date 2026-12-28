@@ -48,7 +48,7 @@ through the sleeping kingdom begins here."
 | `TALE_SO_FAR` | Pause menu, between Restart Level and Exit to Menu; hidden until a spread is told (#775, D191) | Each pause once the opening has been told | Label |
 | `AUDIO`, `SOUND_LABEL`, `MUSIC_LABEL` | The Options row and Options > Audio screen (D216) | Occasional | Label |
 | `LANGUAGE_LABEL`, `DISPLAY_LABEL`, `FULLSCREEN`, `WINDOWED`, `LEFT_HANDED_LABEL`, `ASSIST`, `LONGER_TRAP_WARNINGS`, `SCREEN_SHAKE`, `ON`, `OFF` | Options and Accessibility | Occasional | Label |
-| `VIDEO`, `VIDEO_COLOURS`, `VIDEO_CRT`, `VIDEO_TEXT_FILTER`, `PALETTE_CGA_1` to `_3`, `PALETTE_16`, `TEXT_FILTER_LIGHT`, `_MEDIUM`, `_FULL` | Options > Video (#905), which also holds `DISPLAY_LABEL`, `FULLSCREEN` and `WINDOWED` | Rare | Label |
+| `VIDEO`, `VIDEO_COLOURS`, `VIDEO_CRT`, `VIDEO_TEXT_FILTER`, `PALETTE_CGA_1` to `_3`, `PALETTE_16`, `PALETTE_ZX`, `TEXT_FILTER_LIGHT`, `_MEDIUM`, `_FULL` | Options > Video (#905), which also holds `DISPLAY_LABEL`, `FULLSCREEN` and `WINDOWED` | Rare | Label |
 | `MENU_HINT` | Bottom line of every menu and of the pause menu (`overlay.hint`) where there is no touch; not drawn on a touch-only device (touch available, no pad connected, #767: no keys to name, nothing replaces it) | Every menu screen on a desktop, with or without a pad | Plain, key list |
 | `MENU_HINT_GAMEPAD` | The same line where touch is available and a pad is connected: the pad's controls only (#929) | Every menu screen on a phone or tablet with a pad | Plain, key list |
 | `CONTROLS` | Options entry and Controls title | Occasional | Label |

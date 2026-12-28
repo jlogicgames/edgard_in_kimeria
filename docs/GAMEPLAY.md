@@ -362,8 +362,8 @@ a body.
 Options -> Accessibility has an **Instant text** toggle (off by default): healer dialogue lines then appear whole instead of
 letter by letter, and one press moves to the next line.
 
-Options -> Video has three looks for those who want them, all off by default: **CGA colors** redraws the picture in one of the old
-CGA palettes, **CRT monitor** adds the lines and glow of a tube screen, and **Text filter** says how much of both the text and HUD
+Options -> Video has three looks for those who want them, all off by default: **Retro colors** redraws the picture in one of the old
+CGA palettes or in the colors of the ZX Spectrum, **CRT monitor** adds the lines and glow of a tube screen, and **Text filter** says how much of both the text and HUD
 take ([video modes](ART_DIRECTION.md#video-modes-d214-905)).
 
 Before committing to the fight, return to the forest entrance as often as needed. Secured

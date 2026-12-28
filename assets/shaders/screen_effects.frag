@@ -7,7 +7,7 @@
 //      the paused frame has a slow, unsettled idle instead of a dead still.
 // The ripple offset is applied first, then the chroma shift samples at the offset UV.
 // Each effect is off when its strength uniform is 0, which leaves a straight copy.
-// Last come the two optional video modes of #905 (CGA colours, CRT monitor), applied to the finished picture.
+// Last come the two optional video modes of #905 (CGA and ZX Spectrum colours, CRT monitor), applied to the finished picture.
 #ifdef GL_ES
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -36,7 +36,7 @@ uniform float uRippleGuard;     // uv units; above 0 the push fades out near the
 uniform vec2  uRes;     // the logical picture, 640 x 360
 uniform vec2  uPx;      // the scene buffer in pixels
 uniform float uCga;     // 0 or 1
-uniform int   uPalN;    // colours in uPal: 4 or 16
+uniform int   uPalN;    // colours in uPal: 4, 15 or 16
 uniform vec3  uPal[16];
 uniform float uLift;    // gamma below 1 lifts the dark-blue forest before the palette picks its colours
 uniform float uDither;  // ordered-dither amplitude; 0 is a hard posterize

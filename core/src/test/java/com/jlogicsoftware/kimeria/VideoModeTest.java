@@ -101,7 +101,8 @@ class VideoModeTest {
 
     @Test void theDebugKeysCycleEveryValueAndSaveNothing() throws Exception {
         KimeriaGame game = start(true);
-        VideoPalette[] palettes = {VideoPalette.CGA_1, VideoPalette.CGA_2, VideoPalette.CGA_3, VideoPalette.COLOURS_16, VideoPalette.OFF};
+        VideoPalette[] palettes = {VideoPalette.CGA_1, VideoPalette.CGA_2, VideoPalette.CGA_3, VideoPalette.COLOURS_16,
+            VideoPalette.ZX_SPECTRUM, VideoPalette.OFF};
         for (VideoPalette expected : palettes) {
             press(game, Input.Keys.F8);
             assertShown(expected, false, VideoText.OFF);
@@ -157,11 +158,11 @@ class VideoModeTest {
         assertEquals(List.of("Language: English", "Video", "Audio", "Controls", "Accessibility", "Back"),
             labels(menu(game, "optionsMenu")), "Display is not on Options");
         Menu video = menu(game, "videoMenu");
-        assertEquals(List.of("Display: Windowed", "CGA colors: Off", "CRT monitor: Off", "Text filter: Off", "Back"), labels(video));
+        assertEquals(List.of("Display: Windowed", "Retro colors: Off", "CRT monitor: Off", "Text filter: Off", "Back"), labels(video));
         video.items.get(0).action.run();
         assertEquals(1, toggles[0], "Display does what it did on Options");
         for (int row = 1; row <= 3; row++) video.items.get(row).action.run();
-        assertEquals(List.of("Display: Fullscreen", "CGA colors: Palette 1", "CRT monitor: On", "Text filter: Light", "Back"), labels(video));
+        assertEquals(List.of("Display: Fullscreen", "Retro colors: CGA 1", "CRT monitor: On", "Text filter: Light", "Back"), labels(video));
         Settings saved = new Settings(preferences());
         assertEquals(VideoPalette.CGA_1, saved.get(Settings.VIDEO_PALETTE));
         assertTrue(saved.get(Settings.VIDEO_CRT));

@@ -4489,7 +4489,8 @@ class AllocationBudgetTest {
         String[] names = {"MAIN_MENU", "WEB_START", "LOADING"};
         for (Object value : screen.getType().getEnumConstants())
             for (int i = 0; i < names.length; i++) if (value.toString().equals(names[i])) screens[i] = value;
-        VideoPalette[] palettes = {VideoPalette.CGA_1, VideoPalette.CGA_2, VideoPalette.CGA_3, VideoPalette.COLOURS_16};
+        VideoPalette[] palettes = {VideoPalette.CGA_1, VideoPalette.CGA_2, VideoPalette.CGA_3, VideoPalette.COLOURS_16,
+            VideoPalette.ZX_SPECTRUM};
         try {
             int[] filtered = {0};
             double bytes = AllocationProbe.bytesPerFrame(i -> {

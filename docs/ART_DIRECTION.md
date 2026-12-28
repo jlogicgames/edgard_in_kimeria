@@ -2221,19 +2221,22 @@ at forest-2 x 128 (up frame), 0.27 for the pulled frame. How it looks in the run
 
 ## Video modes (D214, [#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905))
 
-Two optional looks over the finished picture, **off by default**: a CGA palette and a CRT monitor. Each works alone or with the
+Two optional looks over the finished picture, **off by default**: a retro palette (CGA or ZX Spectrum) and a CRT monitor. Each works alone or with the
 other. They are the player's choice to make the picture strange, so the art rules of this document describe the default picture.
 
-| CGA colors (Options) | Colors besides black |
+| Retro colors (Options) | Colors besides black |
 |---|---|
-| Palette 1 | cyan `55ffff`, magenta `ff55ff`, white |
-| Palette 2 | green `55ff55`, red `ff5555`, yellow `ffff55` |
-| Palette 3 | cyan `55ffff`, red `ff5555`, white |
-| 16 colors | the full CGA set |
+| CGA 1 | cyan `55ffff`, magenta `ff55ff`, white |
+| CGA 2 | green `55ff55`, red `ff5555`, yellow `ffff55` |
+| CGA 3 | cyan `55ffff`, red `ff5555`, white |
+| CGA 16 | the full CGA set |
+| ZX Spectrum | blue, red, magenta, green, cyan, yellow and white, each normal (`d7`) and bright (`ff`): 15 colors with black |
 
-- **Palette:** each pixel is lifted by a gamma (0.6 for four colors, 0.8 for sixteen) so the dark-blue forest does not fall to
-  black, dithered by a 4x4 ordered pattern (0.5 and 0.15) and set to the nearest palette color. In 16 colors the dark forest
-  reads mostly grey.
+- **Palette:** each pixel is lifted by a gamma (0.6 for four colors and the ZX Spectrum, 0.8 for the sixteen of CGA) so the dark-blue forest does not fall to
+  black, dithered by a 4x4 ordered pattern (0.5, 0.3 on the ZX Spectrum, 0.15 in sixteen) and set to the nearest palette color. In CGA 16 the dark forest
+  reads mostly grey. On the Spectrum the sky is dotted blue, the crowns green
+  and the trunks red, and the darkest layers are black ([D321](DECISIONS.md#d321-a-zx-spectrum-palette-joins-the-video-modes-2026-12-28-amends-d214)); its
+  attribute squares (two colors per 8x8 cell) are not imitated.
 - **CRT:** half a logical pixel of horizontal bloom, scanlines (depth 0.25, one per logical row in whole screen
   pixels and at least two pixels each, so every scale shows even lines), an RGB mask (0.25, only from 3 screen pixels per
   logical pixel) and a vignette (0.35). No curvature.

@@ -246,7 +246,7 @@ Two different causes produce this same crash:
       level up by 10 % and past 100 % to Off. A save with the old On/Off keys keeps its choice (Off is 0 %, On 100 %). Sound scales and silences every effect,
       loops and the exit fanfare included (D189, #793); Music the menu and story tracks ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)).
 - [x] Options → Video ([#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905), D214): Display (where the host has it), a colour palette (off, three CGA palettes, 16
-      colours), a CRT monitor look and how much of them the text takes; all saved, all off by default. Card:
+      colours, ZX Spectrum), a CRT monitor look and how much of them the text takes; all saved, all off by default. Card:
       [ART_DIRECTION.md](ART_DIRECTION.md#video-modes-d214-905).
 - [x] NES-style story intro on every new game (#336, playtest F2): static pages in all five supported languages,
       black fades and a separate placeholder music loop. The text is cut into pages of whole paragraphs at load

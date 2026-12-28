@@ -252,6 +252,14 @@ class VideoRenderTest {
             assertPalette(pass, 16, 0f, 0f, 2 / 3f);
         }
         assertEquals(VideoText.FULL.ordinal(), gl.uniform(TEXT, "uTextLevel"), where);
+        VideoFilter.set(VideoPalette.ZX_SPECTRUM, false, VideoText.LIGHT);
+        frame();
+        for (String pass : PASSES) {
+            assertModes(pass, true, false);
+            assertPalette(pass, 15, 0f, 0f, 215 / 255f);
+            assertEquals(0.6f, gl.uniform(pass, "uLift"), pass + " uLift");
+        }
+        assertEquals(0.3f, gl.uniform(SCENE, "uDither"), "more dither dots the book's pages, less drops the forest to black (D321)");
         VideoFilter.set(VideoPalette.OFF, true, VideoText.MEDIUM);
         frame();
         for (String pass : PASSES) assertModes(pass, false, true);
