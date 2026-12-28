@@ -103,6 +103,11 @@ class RoomChecksTest {
         return Map.of(room, MAPS.get(room).replace(from, to));
     }
 
+    /** The tested room with an object in each of two groups. */
+    private static Map<String, String> with2(String layer, String object, String other, String second) {
+        return Map.of("tested", with(layer, object).get("tested").replace("<objectgroup name=\"" + other + "\">", "<objectgroup name=\"" + other + "\">" + second));
+    }
+
     private static Arguments spawn(String check, String reason, String... objects) { return arguments(check, with("SpawnPoints", objects), reason); }
 
     /** Under a ceiling, its centre 16 px from the lip of a falling stone. */
@@ -175,6 +180,10 @@ class RoomChecksTest {
             arguments("a platform's skin", with("Collisions", object(2, "Platform", 240, 200, 48, 16, "skin", "log")), "Unknown Platform skin 'log'"),
             spawn("a ladder of half a frame", "Ladder must be one frame wide", object(2, "Ladder", 240, 208, 16, 100)),
             spawn("an actionable of no kind", "its property type is Torch or Wall, not ''", object(2, "Actionable", 240, 208, 16, 112)),
+            spawn("a platform parked in the floor", "runs into the solid", object(2, "Escalator", 240, FLOOR, 64, 16)),
+            arguments("a platform whose way ends in a block", with2("Collisions", object(12, "", "", 400, 200, 32, 32),
+                "SpawnPoints", object(2, "Escalator", 240, 208, 64, 16, "offPos", "3.5")), "runs into the solid"),
+            spawn("a lift whose way ends in the floor", "runs into the solid", object(2, "Escalator", 240, 208, 32, 16, "isVertical", "true", "offPos", "3.5")),
             // the levers, ladders, doors and zones
             spawn("a lever's name on two", "2 mechanisms of its room have its name", object(2, "door", "Trigger", 240, 304, 16, 16),
                 object(4, "door", "Actionable", 400, 208, 16, 112, "type", "Wall"), object(5, "door", "Actionable", 500, 288, 16, 16, "type", "Torch")),
@@ -218,6 +227,12 @@ class RoomChecksTest {
         Level level = load(Map.of());
         assertEquals(List.of("entry", "tested", "last", "side"), level.roomLayout.rooms.stream().map(RoomLayout.Room::id).toList());
         assertEquals(FLOOR, level.map().layer("Collisions").get(0).y);
+    }
+
+    /** D331: to touch a solid is no fault: a belt from lip to lip of a pit, a lift that comes down onto the floor. */
+    @Test void aPlatformThatOnlyTouchesASolidLoads() throws IOException {
+        load(with2("Collisions", object(12, "", "", 416, 200, 32, 32), "SpawnPoints", object(2, "Escalator", 240, 208, 64, 16, "offPos", "3.5")));
+        load(with("SpawnPoints", object(2, "Escalator", 240, 208, 32, 16, "isVertical", "true", "offPos", "3")));
     }
 
     /** A type cannot be in {@link Spawner#TYPES} without a check; one that has a check has a map here that the check refuses. */

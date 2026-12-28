@@ -272,7 +272,7 @@ class OwlTest {
         for (float cx : new float[]{576, 736}) {   // the belt (x 560, y 304, 96 px to the right) and the lift (x 720, 96 px up)
             Level level = level("owl-lift");
             Owl o = owl(level);
-            level.player.position.set(cx - HeroBody.CENTRE, (cx < 600 ? 304 : 320) - 48 - 2);
+            level.player.position.set(cx - HeroBody.CENTRE, 304 - 48 - 2);
             level.player.velocity().setZero();
             harness.held.clear();
             frames(level, 10);

@@ -10,7 +10,7 @@
   <object id="2" name="door" type="Trigger" x="96" y="288" width="32" height="32"/>
   <object id="3" name="door" type="Actionable" x="160" y="272" width="16" height="48"><properties><property name="type" value="Wall"/></properties></object>
   <object id="4" type="FallingPlatform" x="192" y="272" width="32" height="16"/>
-  <object id="5" type="Escalator" x="224" y="240" width="32" height="16"><properties><property name="offPos" value="3"/><property name="isVertical" value="true"/></properties></object>
+  <object id="5" type="Escalator" x="224" y="208" width="32" height="16"><properties><property name="offPos" value="3"/><property name="isVertical" value="true"/></properties></object>
  </objectgroup>
  <objectgroup name="Collisions">
   <object id="7" x="0" y="320" width="320" height="48"/>

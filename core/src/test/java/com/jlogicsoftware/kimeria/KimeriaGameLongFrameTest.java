@@ -91,8 +91,8 @@ class KimeriaGameLongFrameTest {
     }
 
     /**
-     * Stands the hero on the started lift until it carries him. The stone room's platform parks flush in the near floor (#741), and
-     * there the floor, not the lift, holds him ({@code StoneLessonTest}): he boards it once it is out over the chasm, as a player does.
+     * Stands the hero on the started lift until it carries him. The stone room's platform waits over the pit, flush with the
+     * near floor (D331), and one that rests on a floor may need a few frames before it, not the floor, holds him.
      */
     private void board(Escalator lift) throws Exception {
         for (int i = 0; level.player.currentEscalator() != lift; i++) {

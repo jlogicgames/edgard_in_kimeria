@@ -8,3 +8,5 @@ moved by the room's old x and nothing else. The blind-runner report and the pinn
 **More living flowers ([#1183](https://github.com/jlogicgames/edgard_in_kimeria/issues/1183), 2026-12-23):** `Decor` flowers added in forest-0-platform, forest-0-wall. Recorded anew on purpose: in the digest only those maps (`SpawnPoints`); no collision, tile layer or gameplay object changed.
 
 **Harmless honey fungi in the open rooms ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), D314, 2026-12-23):** one or two `HoneyFungus` were added to most open rooms and the floor decor laid anew around them. Recorded anew on purpose: the digest, the room saves and the traces; every changed run keeps its end, frame and last position and differs only in the frame hash.
+
+**The platform of `forest-0-stone` hangs over the pit ([#1236](https://github.com/jlogicgames/edgard_in_kimeria/issues/1236), D331, 2026-12-28):** the near floor ends 64 px earlier, and the overhang, stump, stone, bush, room start, hint zones, floor decor and one giant leaf moved with it. Recorded anew on purpose: the digest, the room save and the 120 traces of `forest-0-stone`; no other room changed.
