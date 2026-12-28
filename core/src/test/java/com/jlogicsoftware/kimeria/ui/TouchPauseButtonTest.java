@@ -110,6 +110,36 @@ class TouchPauseButtonTest {
         assertFalse(controls.pausePressed());
     }
 
+    /** D326: the room takes 0.4 s to come back, and a thumb is put on the controls meanwhile. */
+    @Test void aThumbPutOnTheStickWhileTheRoomComesBackSteersWhenPlayStarts() {
+        TouchControls controls = controls();
+        controls.update(false, false, true);
+        touchAt(110, 280);
+        for (int i = 0; i < 10; i++) {
+            controls.update(false, false, true);
+            assertEquals(0f, controls.horizontal(), "not before play");
+        }
+        controls.update(true, true, false);
+        assertEquals(1f, controls.horizontal());
+    }
+
+    @Test void theFingerThatPressedResumeAndAFingerOnAButtonStayHarmless() {
+        TouchControls controls = controls();
+        touchAt(110, 280); // a row or the stick's place, pressed while the page lay still
+        controls.update(false, false, false);
+        controls.update(false, false, true);
+        controls.update(true, true, false);
+        assertEquals(0f, controls.horizontal());
+        for (float[] button : new float[][]{{590, 290}, {520, 318}, {536, 244}}) {
+            release();
+            controls.update(false, false, true);
+            touchAt(button[0], button[1]);
+            controls.update(false, false, true);
+            controls.update(true, true, false);
+            assertFalse(controls.jumpHeld() || controls.shootHeld() || controls.actionHeld(), "wants a new press at " + button[0]);
+        }
+    }
+
     @Test void theButtonStaysInPlaceInBothHandednessModesAndNeverTakesAnotherControlsTouch() {
         for (boolean left : new boolean[]{false, true}) {
             leftHanded = left;

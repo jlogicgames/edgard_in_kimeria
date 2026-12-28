@@ -834,44 +834,4 @@ class CampaignFlowTest {
         assertEquals("MAIN_MENU", state());
         assertFalse(page.turning());
     }
-
-    /**
-     * #415: the arms that mark the selected button sit outside it, inside the 640x360 screen and inside the button's own row,
-     * for the pause menu, the one menu {@code Overlay.buttons} still draws (the others are rows of the book, #903), in every
-     * language, measured with the shipped fonts.
-     */
-    @Test void selectionArmsStayOnScreenBesideEveryButtonOfEveryMenu() throws Exception {
-        BitmapFont button = new MetricsFont(com.jlogicsoftware.kimeria.ui.FontSizes.BUTTON);
-        Overlay overlay = new Overlay(new Assets() {
-            @Override public BitmapFont font(int size) { return new MetricsFont(size); }
-        }, 640, 360, null);
-        int menus = 0;
-        for (Language language : Language.values()) {
-            set("language", language);
-            Menu menu = (Menu) get("pauseMenu");
-            String where = language.code();
-            float width = overlay.buttonsWidth(menu), x = 320f - width / 2f;
-            assertTrue(width <= Overlay.MAX_BUTTONS_W, where);
-            assertEquals(Overlay.BUTTON_W, menu.buttonWidth, where);
-            for (int i = 0; i < menu.items.size(); i++) {
-                String label = menu.items.get(i).label.get();
-                assertTrue(new com.badlogic.gdx.graphics.g2d.GlyphLayout(button, label).width <= width - 48, where + " " + label);
-            }
-            float left = Overlay.selectionArmsLeftX(x), right = Overlay.selectionArmsRightX(x, width);
-            assertTrue(left >= Overlay.SCREEN_MARGIN, where + " left arms at " + left);
-            assertTrue(right + Overlay.SELECTION_ARMS_W <= 640 - Overlay.SCREEN_MARGIN, where + " right arms end " + right);
-            // Outside the gold frame by the gap: they can never cover a label.
-            assertEquals(x - Overlay.SELECTED_FRAME - Overlay.SELECTION_ARMS_GAP, left + Overlay.SELECTION_ARMS_W, 1e-3f, where);
-            assertEquals(x + width + Overlay.SELECTED_FRAME + Overlay.SELECTION_ARMS_GAP, right, 1e-3f, where);
-            menus++;
-        }
-        assertEquals(Language.values().length, menus);
-        // Within the selected row: never into the 8 px gap or the next button, whichever row is selected.
-        float top = Overlay.selectionArmsTop(100f);
-        assertTrue(top >= 100f && top + Overlay.SELECTION_ARMS_H <= 100f + Overlay.BUTTON_H, "arms rows " + top);
-        // Even a label wider than the screen keeps the arms on screen (the cap, not the text, bounds the width).
-        Menu wide = new Menu(null, null, List.of(new com.jlogicsoftware.kimeria.ui.MenuItem("W".repeat(200), () -> {})), null);
-        assertEquals(Overlay.MAX_BUTTONS_W, overlay.buttonsWidth(wide));
-        assertEquals(Overlay.SCREEN_MARGIN, Overlay.selectionArmsLeftX(320f - Overlay.MAX_BUTTONS_W / 2f), 1e-3f);
-    }
 }

@@ -65,6 +65,16 @@ class BookMenuTest {
         return batch;
     }
 
+    @Test void anUnreadRowCarriesThePageAfterItsWords() {
+        MenuItem tale = new MenuItem(() -> "Tale", () -> { }, () -> true, () -> true);
+        menu = new Menu(null, null, List.of(tale, new MenuItem("Back", () -> { })), null);
+        NoopBatch batch = frame(null, false, false, false);
+        assertEquals(3, batch.drawnCount(), "the page, the arms and the line");
+        assertEquals(BookPage.RIGHT + BookPage.ROW_INDENT + overlay.newMarkRight(tale) - Overlay.NEW_MARK_SIZE, batch.drawnX(0));
+        assertEquals(Overlay.NEW_MARK_SIZE, batch.drawnHeight(0));
+        assertTrue(batch.drawnY(0) >= TOP && batch.drawnY(0) + Overlay.NEW_MARK_SIZE <= TOP + ROW_H, "inside its row");
+    }
+
     @Test void oneArmsLeftOfTheChosenRowAndAnInkLineUnderIt() {
         NoopBatch batch = frame(null, false, false, false);
         assertEquals(2, batch.drawnCount(), "the arms and the line, nothing else");
@@ -181,9 +191,10 @@ class BookMenuTest {
 
     /** The rows replace 220 px buttons, 40 px high (36 in Options): none is smaller. */
     @Test void noRowIsASmallerTargetThanTheButtonItReplaces() {
-        assertTrue(IntroBook.LEAF_WIDTH >= Overlay.BUTTON_W);
-        assertTrue(BookPage.ROW_H >= Overlay.BUTTON_H);
-        assertTrue(BookPage.ROW_FOOT_H >= Overlay.BUTTON_H);
+        float buttonWidth = 220f, buttonHeight = 40f; // the last of them were the pause menu's (D326)
+        assertTrue(IntroBook.LEAF_WIDTH >= buttonWidth);
+        assertTrue(BookPage.ROW_H >= buttonHeight);
+        assertTrue(BookPage.ROW_FOOT_H >= buttonHeight);
         assertEquals(36f, BookPage.ROW_TIGHT_H);
         assertTrue(BookPage.ROW_TIGHT_H >= Overlay.SELECTION_ARMS_H);
     }

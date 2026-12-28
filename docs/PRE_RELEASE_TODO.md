@@ -225,8 +225,8 @@ Sources: [skill audit limits](SKILL_VALIDATION.md#limits-and-cleanup), [MVP](MVP
 [room effect evidence](ROOMS.md), [boss feedback](BOSS.md).
 
 - [ ] Check native desktop fullscreen/windowed modes, high-DPI displays, resize and
-  letterboxing. Check world/text orientation, HUD and dialogue readability, paused-scene
-  post-processing and a crisp pause menu through the real renderer.
+  letterboxing. Check world/text orientation, HUD and dialogue readability, the pause page (the ink
+  drawing and the menu's rows beside it, D326) through the real renderer.
 - [ ] Observe the explosion in actual gameplay on desktop and release web, at normal scale:
   warning remains visible, original plume rises above ground, fades cleanly, no lingering
   damage/effects. Shader-only captures do not establish in-world appearance.

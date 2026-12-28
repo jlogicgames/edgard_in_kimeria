@@ -124,7 +124,7 @@ class LocalizationLayoutTest {
         Gdx.files = new HeadlessFiles();
         GdxNativesLoader.load();
         try {
-            BitmapFont body = new MetricsFont(FontSizes.BODY), dialogue = new MetricsFont(FontSizes.DIALOGUE), button = new MetricsFont(FontSizes.BUTTON),
+            BitmapFont body = new MetricsFont(FontSizes.BODY), dialogue = new MetricsFont(FontSizes.DIALOGUE),
                 hint = new MetricsFont(FontSizes.LABEL), rotate = new MetricsFont(FontSizes.ROTATE_PROMPT), title = new MetricsFont(FontSizes.TITLE),
                 zone = new MetricsFont(FontSizes.ZONE), context = new MetricsFont(FontSizes.LABEL);
             Assets assets = new Assets() {
@@ -133,15 +133,12 @@ class LocalizationLayoutTest {
             Overlay overlay = new Overlay(assets, 640, 360, null);
             for (Language language : Language.values()) {
                 String prefix = language.code() + " ";
-                for (Msg message : new Msg[]{Msg.PAUSE_MENU, Msg.LOADING})
-                    assertTrue(new GlyphLayout(title, message.t(language)).width <= 608, prefix + message);
-                for (Msg message : new Msg[]{Msg.RESUME, Msg.RESTART_LEVEL, Msg.TALE_SO_FAR, Msg.EXIT_TO_MENU})
-                    assertTrue(new GlyphLayout(button, message.t(language)).width <= 544, prefix + message);
+                assertTrue(new GlyphLayout(title, Msg.LOADING.t(language)).width <= 608, prefix + "loading");
                 // The book (#903, D217): every heading is one line of its column and every plain row one line beside the arms.
                 for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.VIDEO, Msg.AUDIO, Msg.ASSIST, Msg.ABOUT, Msg.RIGHT_HAND, Msg.LEFT_HAND})
                     assertTrue(new GlyphLayout(title, message.t(language)).width <= BookPage.WIDTH, prefix + message);
                 for (Msg message : new Msg[]{Msg.CONTINUE, Msg.NEW_GAME, Msg.CONFIRM, Msg.CANCEL, Msg.ABOUT, Msg.OPTIONS, Msg.ASSIST,
-                    Msg.EXIT, Msg.BACK, Msg.CONTROLS, Msg.VIDEO, Msg.AUDIO})
+                    Msg.EXIT, Msg.BACK, Msg.CONTROLS, Msg.VIDEO, Msg.AUDIO, Msg.RESUME, Msg.EXIT_TO_MENU})
                     assertTrue(new GlyphLayout(title, message.t(language)).width <= BookPage.ROW_TEXT_W, prefix + message);
                 assertTrue(new GlyphLayout(title, Msg.PLAY.t(language)).width <= BookCover.TITLE_WIDTH, prefix + "play");
                 assertTrue(BookPage.CONFIRM_TEXT_TOP + lines(body, Msg.NEW_GAME_CONFIRMATION.t(language), BookPage.WIDTH) * FontSizes.TEXT_LINE
@@ -209,12 +206,16 @@ class LocalizationLayoutTest {
                 for (Msg message : new Msg[]{Msg.ATTACK, Msg.FIREBALL, Msg.JUMP})
                     assertTrue(lines(body, message.t(language), ControlsView.BUTTON_LABEL_W) <= 1, prefix + message);
                 assertTrue(lines(body, Msg.STICK.t(language), ControlsView.STICK_LABEL_W) <= 1, prefix + "stick label");
-                // The pause menu keeps its buttons.
-                for (String label : List.of(Msg.RESTART_LEVEL.t(language), Msg.TALE_SO_FAR.t(language))) {
-                    Menu menu = new Menu(null, null, List.of(new MenuItem(label, () -> {})), null);
-                    assertTrue(new GlyphLayout(button, label).width <= overlay.buttonsWidth(menu) - 48, prefix + label);
-                    assertTrue(overlay.buttonsWidth(menu) <= Overlay.MAX_BUTTONS_W, prefix + label);
-                }
+                // The pause menu is a page of the book (D326): its rows stay on the right leaf, and the "new" mark (D199) beside the tale's.
+                MenuItem tale = new MenuItem(Msg.TALE_SO_FAR.t(language), () -> {});
+                Menu pause = new Menu(null, null, List.of(new MenuItem(Msg.RESUME.t(language), () -> {}), new MenuItem(Msg.RESTART_LEVEL.t(language), () -> {}),
+                    tale, new MenuItem(Msg.EXIT_TO_MENU.t(language), () -> {})), null);
+                float rows = overlay.pageRowsHeight(pause, 0, BookPage.ROW_H);
+                assertTrue(BookPage.centredTop(rows) >= BookPage.TOP && BookPage.centredTop(rows) + rows <= BookPage.BOTTOM, prefix + "pause rows " + rows);
+                for (String word : Msg.RESTART_LEVEL.t(language).split(" "))
+                    assertTrue(new GlyphLayout(title, word).width <= BookPage.ROW_TEXT_W, prefix + "restart breaks the word " + word);
+                float markRight = BookPage.RIGHT + BookPage.ROW_INDENT + overlay.newMarkRight(tale);
+                assertTrue(markRight <= IntroBook.SPINE_X + IntroBook.LEAF_WIDTH - 8f, prefix + "the mark stays on the leaf, 8 px inside its edge: " + markRight);
             }
         } finally { Gdx.files = previous; }
     }

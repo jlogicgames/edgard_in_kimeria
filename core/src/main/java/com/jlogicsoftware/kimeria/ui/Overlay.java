@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.ObjectMap;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.effects.Shaders;
+import com.jlogicsoftware.kimeria.entity.items.ItemType;
 
 /**
  * Immediate-mode UI for the menu/pause/game-over screens (Dart drew these as
@@ -33,7 +34,7 @@ import com.jlogicsoftware.kimeria.effects.Shaders;
  * the labels built from them, and the story paragraphs prebuilt blocks measure); the one changing string, the FPS
  * counter, has a single layout of its own.
  *
- * <p>Panels/buttons are solid-colour quads, drawn immediately through the
+ * <p>Panels are solid-colour quads, drawn immediately through the
  * shared Y-down screen projection. Text is different: a {@link BitmapFont}'s
  * glyph quads are built from UVs baked into each {@code Glyph} at generation
  * time, not from its page {@code TextureRegion} -- flipping that region (the
@@ -46,38 +47,22 @@ import com.jlogicsoftware.kimeria.effects.Shaders;
  * {@code SpriteBatch} flushes that come with each projection swap.
  */
 public class Overlay {
-    public static final float BUTTON_W = 220f, BUTTON_H = 40f, BUTTON_GAP = 8f;
-    /**
-     * #415: the selected button is marked by the Kimeria arms (24x36, native), one on each side, outside the gold frame
-     * (3 px) with a 6 px gap, centred on the button's row. {@link #MAX_BUTTONS_W} keeps both inside the 640 px screen with an
-     * 8 px margin: 640 - 2 * (8 + 3 + 6 + 24) = 558.
-     */
-    public static final float SELECTED_FRAME = 3f, SELECTION_ARMS_GAP = 6f;
-    /** The thin border of an unselected button. */
-    private static final float IDLE_FRAME = 1f;
+    /** #415: the chosen row is marked by the Kimeria arms (24x36, native) at its left. */
     public static final float SELECTION_ARMS_W = KimeriaArms.WIDTH, SELECTION_ARMS_H = KimeriaArms.HEIGHT;
-    public static final float SCREEN_MARGIN = 8f;
-    public static final float MAX_BUTTONS_W = 640f - 2f * (SCREEN_MARGIN + SELECTED_FRAME + SELECTION_ARMS_GAP + SELECTION_ARMS_W);
 
-    private static final Color IDLE_BORDER = new Color(0.45f, 0.45f, 0.52f, 1f);
-    private static final Color IDLE_FILL = new Color(0.10f, 0.10f, 0.14f, 0.92f);
-    private static final Color HOVER_FILL = new Color(0.27f, 0.27f, 0.36f, 0.96f);
-    private static final Color SELECTED_BORDER = new Color(1f, 0.82f, 0.3f, 1f);
     /** The key list under the book and the key name beside the book's exit sign. */
     public static final Color HINT_GREY = new Color(0.8f, 0.8f, 0.8f, 1f);
     /** Space the menu hint leaves at the two sides of the screen together. */
     private static final float HINT_SIDE_ROOM = 32f;
-    /** Padding of the widest label inside its button, both sides together. */
-    private static final float LABEL_PADDING = 48f;
-    /** The "new" mark of a row (#777, D199): the lore page's authored 16 px frame, drawn natively, its right edge 4 px in from the button's, inside the 24 px of label padding. */
+    /** The "new" mark of a row (#777, D199): the lore page's authored 16 px frame, drawn natively after the last line of the row's words; a picture, never text. */
     static final int NEW_MARK_SIZE = 16;
-    static final float NEW_MARK_INSET = 4f;
-    private com.badlogic.gdx.graphics.g2d.TextureRegion newMark;
+    static final float NEW_MARK_GAP = 8f;
+    private TextureRegion newMark;
 
     /**
      * D137 (#491): the bottom of the menu hint's text stays this far above the screen's bottom edge (it was 6 units, hard against it: 3.7 CSS
-     * pixels on a 390 px portrait phone). 12 units is 7 CSS pixels there and 12 at one pixel per unit; the About page's buttons end
-     * 9 units above the hint's top, so it cannot go much higher.
+     * pixels on a 390 px portrait phone). 12 units is 7 CSS pixels there and 12 at one pixel per unit; the book ends
+     * not far above the hint's top, so it cannot go much higher.
      */
     public static final float HINT_BOTTOM_MARGIN = 12f;
 
@@ -85,23 +70,22 @@ public class Overlay {
     private final BitmapFont titleFont;
     /** The body text and the label text (the menu hint, the top-right counter), one size (D185). */
     private final BitmapFont bodyFont, hintFont;
-    private final BitmapFont buttonFont;
     /** The story font of the intro book (D133) and its dark ink on the parchment leaves. */
     private final BitmapFont storyFont;
     private static final Color STORY_INK = new Color(0x2a / 255f, 0x1a / 255f, 0x10 / 255f, 1f);
-    /** The arms beside the selected button (#415): frame {@link KimeriaArms#LIT} at scale 1; the game's one shared instance. */
+    /** The arms beside the chosen row (#415): frame {@link KimeriaArms#LIT} at scale 1; the game's one shared instance. */
     private final KimeriaArms arms;
     private TextureRegion inkLine;
     private final Matrix4 textProjection;
     private final float logicalHeight;
-    /** Text draws queued in one frame without the arrays growing: a title, a body, eight buttons, the hint and the counter. */
+    /** Text draws queued in one frame without the arrays growing: a title, a body, eight rows, the hint and the counter. */
     private static final int TEXT_QUEUE_CAPACITY = 24;
     /** The queued text draws, as parallel arrays: the font, its layout and the Y-up position (x, y pairs). */
     private final Array<BitmapFont> textFonts = new Array<>(TEXT_QUEUE_CAPACITY);
     private final Array<GlyphLayout> textLayouts = new Array<>(TEXT_QUEUE_CAPACITY);
     private final FloatArray textPositions = new FloatArray(2 * TEXT_QUEUE_CAPACITY);
     /** Kept one-line layouts by string, per font; white, as {@code BitmapFont.draw} takes the colour baked into a layout. */
-    private final ObjectMap<String, GlyphLayout> titleLayouts = new ObjectMap<>(), buttonLayouts = new ObjectMap<>();
+    private final ObjectMap<String, GlyphLayout> titleLayouts = new ObjectMap<>();
     /** Kept wrapped, centred layouts by string. */
     private final ObjectMap<String, Wrapped> bodyLayouts = new ObjectMap<>(), hintLayouts = new ObjectMap<>();
     private final ObjectMap<String, Wrapped> bookHintLayouts = new ObjectMap<>();
@@ -139,13 +123,12 @@ public class Overlay {
     private boolean hasLastMouse;
 
     /**
-     * @param arms the game's shared {@link KimeriaArms} (cut once at load), drawn beside the selected menu button. A test
-     *             that never draws a button list may pass null.
+     * @param arms the game's shared {@link KimeriaArms} (cut once at load), drawn beside the chosen row. A test
+     *             that never draws a menu may pass null.
      */
     public Overlay(Assets assets, float logicalWidth, float logicalHeight, KimeriaArms arms) {
         this.assets = assets;
         titleFont = assets.font(FontSizes.TITLE);
-        buttonFont = assets.font(FontSizes.BUTTON);
         storyFont = assets.font(FontSizes.STORY);
         bodyFont = assets.font(FontSizes.BODY);
         hintFont = assets.font(FontSizes.LABEL);
@@ -272,23 +255,33 @@ public class Overlay {
     /** The part of {@code spread} between two columns of the screen, squeezed towards the spine by {@code across}. */
     private void drawPart(Batch batch, SpreadArt art, int spread, float left, float right, float across, float shade) {
         if (right - left < 1f) return;
-        batch.flush();
-        if (viewport != null) {
-            float scale = viewport.getScreenWidth() / (float) IntroBook.SCREEN_WIDTH;
-            int x = viewport.getScreenX() + Math.round(left * scale), end = viewport.getScreenX() + Math.round(right * scale);
-            Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
-            HdpiUtils.glScissor(x, viewport.getScreenY(), end - x, viewport.getScreenHeight());
-        }
+        clip(batch, left, right);
         pageProjection.set(batch.getProjectionMatrix());
         if (across != 1f) {
             BookPage.squeeze(leafProjection.set(pageProjection), across);
             batch.setProjectionMatrix(leafProjection);
         }
         art.draw(batch, this, spread, shade);
+        endClip(batch, across);
+        if (across != 1f) batch.setProjectionMatrix(pageProjection);
+    }
+
+    /** From here to {@link #endClip} only what lies between two columns of the screen is drawn, the queued text too. */
+    public void clip(Batch batch, float left, float right) {
+        batch.flush();
+        if (viewport == null) return;
+        float scale = viewport.getScreenWidth() / (float) IntroBook.SCREEN_WIDTH;
+        int x = viewport.getScreenX() + Math.round(left * scale), end = viewport.getScreenX() + Math.round(right * scale);
+        Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
+        HdpiUtils.glScissor(x, viewport.getScreenY(), end - x, viewport.getScreenHeight());
+    }
+
+    public void endClip(Batch batch) { endClip(batch, 1f); }
+
+    private void endClip(Batch batch, float across) {
         flushText(batch, across);
         batch.flush();
         if (viewport != null) Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
-        if (across != 1f) batch.setProjectionMatrix(pageProjection);
     }
 
     private void clearText() {
@@ -542,7 +535,7 @@ public class Overlay {
      * (under the whole row of a setting), names from the left and a setting's value on the line under its name, at the right; names
      * that do not fit are wrapped and their row is taller. The rows start at {@code top}, at least {@code rowH} apart, in the column
      * whose left edge is {@code columnX}; the mouse and a finger take a row anywhere across its leaf. Input, selection and sounds are
-     * as {@link #buttons}; the action runs after every row has been drawn, so the frame of a press shows the whole page.
+     * as on every page; the action runs after every row has been drawn, so the frame of a press shows the whole page.
      */
     public void pageRows(Batch batch, Menu menu, float columnX, float top, float rowH,
                          Vector2 mouseLogical, boolean mouseClicked, boolean confirmPressed, boolean backPressed,
@@ -612,6 +605,8 @@ public class Overlay {
                 queueText(titleFont, wrapped(rowValues, titleFont, setting.valueText(), BookPage.INK, BookPage.ROW_TEXT_W, Align.right),
                     textX, textTop + words.runs.size * FontSizes.LARGE_LINE);
             }
+            if (item.mark.getAsBoolean()) batch.draw(newMark(), textX + newMarkRight(item) - NEW_MARK_SIZE,
+                y + (float) Math.floor((height - NEW_MARK_SIZE + (words.runs.size - 1) * FontSizes.LARGE_LINE) / 2f), NEW_MARK_SIZE, NEW_MARK_SIZE);
             if (menu.selected == i) {
                 arms.draw(batch, KimeriaArms.LIT, x + SELECTION_ARMS_W / 2f, selectionArmsTop(y, height), 1);
                 batch.setColor(Color.WHITE);
@@ -625,12 +620,24 @@ public class Overlay {
         if (pressed || confirmPressed) {
             onActivate.run();
             menu.confirmSelected();
-            if (pressed) return; // as buttons(): a click and a back in one frame act once
+            if (pressed) return; // a click and a back in one frame act once
         }
         if (backPressed) {
             onActivate.run();
             menu.back();
         }
+    }
+
+    /** Where the "new" mark of a row ends, from the left of its words: it follows the last line of them. */
+    public float newMarkRight(MenuItem item) {
+        GlyphLayout.GlyphRun last = rowName(item, null).runs.peek();
+        return (float) Math.ceil(last.x + last.width) + NEW_MARK_GAP + NEW_MARK_SIZE;
+    }
+
+    /** The authored lore page of the "new" mark, cut on the first page that needs it. */
+    private TextureRegion newMark() {
+        if (newMark == null) newMark = assets.region(ItemType.PAGE.sheet, 0, 0, NEW_MARK_SIZE, NEW_MARK_SIZE);
+        return newMark;
     }
 
     /** The authored ink line, cut on the first page that needs it. */
@@ -665,145 +672,14 @@ public class Overlay {
         return moved;
     }
 
-    private void buttonLabel(String label, float x, float y, float width, float height) {
-        GlyphLayout layout = line(buttonLayouts, buttonFont, label);
-        queueText(buttonFont, layout, x + (width - layout.width) / 2f, y + (height - layout.height) / 2f);
+    /** Top edge (Y-down) of the arms beside a row {@code rowH} tall whose top edge is {@code rowY}: they are centred on it. */
+    public static float selectionArmsTop(float rowY, float rowH) {
+        return rowY + (rowH - SELECTION_ARMS_H) / 2f;
     }
 
-    /** Left edge of the arms left of a selected button whose left edge is {@code buttonX} (#415). */
-    public static float selectionArmsLeftX(float buttonX) {
-        return buttonX - SELECTED_FRAME - SELECTION_ARMS_GAP - SELECTION_ARMS_W;
-    }
-
-    /** Left edge of the arms right of a selected button {@code buttonW} wide (#415). */
-    public static float selectionArmsRightX(float buttonX, float buttonW) {
-        return buttonX + buttonW + SELECTED_FRAME + SELECTION_ARMS_GAP;
-    }
-
-    /** Top edge (Y-down) of both arms beside a selected button of the default height whose top edge is {@code buttonY}. */
-    public static float selectionArmsTop(float buttonY) {
-        return selectionArmsTop(buttonY, BUTTON_H);
-    }
-
-    /** As above for a row {@code buttonH} tall: the arms are centred on it. */
-    public static float selectionArmsTop(float buttonY, float buttonH) {
-        return buttonY + (buttonH - SELECTION_ARMS_H) / 2f;
-    }
-
-    /**
-     * The arms on both sides of the selected button at ({@code buttonX}, {@code buttonY}), {@code buttonW} wide (#415).
-     */
-    public void drawSelectionArms(Batch batch, float buttonX, float buttonY, float buttonW) {
-        drawSelectionArms(batch, buttonX, buttonY, buttonW, BUTTON_H);
-    }
-
-    /** As above beside a row {@code buttonH} tall. */
-    public void drawSelectionArms(Batch batch, float buttonX, float buttonY, float buttonW, float buttonH) {
-        float top = selectionArmsTop(buttonY, buttonH), half = SELECTION_ARMS_W / 2f;
-        arms.draw(batch, KimeriaArms.LIT, selectionArmsLeftX(buttonX) + half, top, 1);
-        arms.draw(batch, KimeriaArms.LIT, selectionArmsRightX(buttonX, buttonW) + half, top, 1);
-    }
-
-    /** Height a button list for {@code menu} will occupy, for callers laying out a screen around it. */
-    public static float buttonsHeight(Menu menu) {
-        int n = menu.visibleCount();
-        return n * menu.buttonHeight + Math.max(0, n - 1) * menu.buttonGap;
-    }
-
-    /**
-     * Leaves 24 px of padding each side of the widest label; drawing and mouse hit areas use the same width. Capped at
-     * {@link #MAX_BUTTONS_W} so the selection arms beside the button stay on screen (#415).
-     */
-    public float buttonsWidth(Menu menu) {
-        float width = menu.buttonWidth;
-        for (int i = 0; i < menu.items.size(); i++) {
-            MenuItem item = menu.items.get(i);
-            if (item.visible.getAsBoolean()) width = Math.max(width, line(buttonLayouts, buttonFont, item.label.get()).width + LABEL_PADDING);
-        }
-        return Math.min(MAX_BUTTONS_W, width);
-    }
-
-    /** Takes {@code mouseLogical} as where the cursor already rests: the next {@link #buttons} does not count it as a move. */
+    /** Takes {@code mouseLogical} as where the cursor already rests: the next {@link #pageRows} does not count it as a move. */
     public void restPointer(Vector2 mouseLogical) {
         hasLastMouse = true;
         lastMouse.set(mouseLogical);
-    }
-
-    /**
-     * Draws {@code menu}'s button list starting at {@code startY} (top edge
-     * of the first button), handles mouse hover/click and keyboard/gamepad
-     * confirm/back, and fires whichever action was activated this frame.
-     * Labels are queued -- call {@link #flushText} once, after the whole
-     * screen (title/body/buttons/hint) has been laid out.
-     *
-     * @param mouseLogical current mouse position in this overlay's logical
-     *                     (640x360, Y-down) space, or null if unavailable
-     * @param mouseClicked true the frame the mouse was pressed
-     * @param onHover a quiet blip played when the mouse moves onto a
-     *                different button -- keyboard/gamepad nav plays its own
-     *                copy in {@code KimeriaGame} right after moving the
-     *                selection, before this method is even called
-     * @param onActivate the louder press sound, played the frame any button
-     *                    (or Back) actually fires
-     */
-    public void buttons(Batch batch, Menu menu, float centerX, float startY,
-                         Vector2 mouseLogical, boolean mouseClicked, boolean confirmPressed, boolean backPressed,
-                         Runnable onHover, Runnable onActivate) {
-        int n = menu.items.size();
-        menu.ensureVisibleSelection();
-        float buttonW = buttonsWidth(menu), buttonH = menu.buttonHeight;
-        float bx = centerX - buttonW / 2f;
-
-        boolean mouseMoved = pointerMoved(mouseLogical);
-
-        int row = 0;
-        for (int i = 0; i < n; i++) {
-            if (!menu.items.get(i).visible.getAsBoolean()) continue;
-            float by = startY + row++ * (buttonH + menu.buttonGap);
-            boolean hovered = mouseLogical != null
-                && mouseLogical.x >= bx && mouseLogical.x <= bx + buttonW
-                && mouseLogical.y >= by && mouseLogical.y <= by + buttonH;
-            if (hovered && mouseMoved && menu.selected != i) {
-                menu.selected = i;
-                onHover.run();
-            }
-            if (hovered && mouseClicked) menu.selected = i;
-            boolean selected = menu.selected == i;
-
-            // Three distinct looks: idle (dark, quiet), hovered (lighter fill), selected (gold
-            // frame and the Kimeria arms outside it, #415). Hovered + selected stack. Every label is white.
-            if (selected) {
-                batch.setColor(SELECTED_BORDER);
-                batch.draw(Shaders.whiteQuad(), bx - SELECTED_FRAME, by - SELECTED_FRAME, buttonW + 2 * SELECTED_FRAME, buttonH + 2 * SELECTED_FRAME);
-            } else {
-                batch.setColor(IDLE_BORDER);
-                batch.draw(Shaders.whiteQuad(), bx - IDLE_FRAME, by - IDLE_FRAME, buttonW + 2 * IDLE_FRAME, buttonH + 2 * IDLE_FRAME);
-            }
-            batch.setColor(hovered ? HOVER_FILL : IDLE_FILL);
-            batch.draw(Shaders.whiteQuad(), bx, by, buttonW, buttonH);
-            batch.setColor(Color.WHITE);
-            if (selected) drawSelectionArms(batch, bx, by, buttonW, buttonH);
-
-            buttonLabel(menu.items.get(i).label.get(), bx, by, buttonW, buttonH);
-            if (menu.items.get(i).mark.getAsBoolean()) { // the row's "new" mark (#777, D199): the authored lore page, drawn natively at 16 px inside the label's padding; a picture, never text
-                if (newMark == null) newMark = assets.region(com.jlogicsoftware.kimeria.entity.items.ItemType.PAGE.sheet, 0, 0, NEW_MARK_SIZE, NEW_MARK_SIZE);
-                batch.draw(newMark, Math.round(bx + buttonW - NEW_MARK_INSET - NEW_MARK_SIZE), Math.round(by + (buttonH - NEW_MARK_SIZE) / 2f), NEW_MARK_SIZE, NEW_MARK_SIZE);
-            }
-
-            if (hovered && mouseClicked) {
-                onActivate.run();
-                menu.confirmSelected();
-                return; // An action may change the menu or its visibility; never activate twice.
-            }
-        }
-
-        if (confirmPressed) {
-            onActivate.run();
-            menu.confirmSelected();
-        }
-        if (backPressed) {
-            onActivate.run();
-            menu.back();
-        }
     }
 }

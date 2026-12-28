@@ -81,8 +81,8 @@ at a choice and after a Resume alike (`KimeriaGameHealerInputTest`); the pause p
 as it does in play. Only these open pause during the dialogue;
 Resume returns to the same line/choice with held inputs suppressed. Pausing freezes typing.
 Leaving the window does not pause the dialogue, which already waits for a press; the first frame back answers nothing (D164).
-The pause glitch processes the frozen dialogue (portraits, current text and choices); the
-pause menu is drawn crisply above it. The underlying gameplay room is never shown.
+On pause ([D326](DECISIONS.md#d326-the-pause-is-a-page-of-the-book-the-room-becomes-an-ink-drawing-1224-2026-12-28-amends-d191-d208-d214-d217)) the left leaf turns to ink where it stands, Edgard's portrait in color, and the
+pause menu takes the place of the words on the right leaf. The underlying gameplay room is never shown.
 
 The checklist names Bat, Mushroom and the coins held of the price asked, with `[+]`/`[-]` markers
 and a collected/total count; since D132 (#540) each item has its picture, since D318 a paper cut-out at 48 px in a row under the thread, faded when the item is missing. Refusal text distinguishes missing ingredients, insufficient
@@ -363,7 +363,7 @@ unchanged.
 
 Pause background correction: Esc is processed before rendering the pause frame. The current
 dialogue, including its exact revealed text and selected choice, is drawn into the existing
-post-process buffer; the pause menu is rendered above the glitch. A real libGDX render/input
+post-process buffer; the pause menu is rendered above it (since D326 the buffer is the drawing on the left leaf). A real libGDX render/input
 check asserts that the world is never rendered or updated throughout dialogue/pause/Resume,
 that text stays frozen on pause, and that Resume preserves the same dialogue state.
 123 core tests and desktop/web builds pass.

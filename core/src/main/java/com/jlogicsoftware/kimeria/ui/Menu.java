@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Keyboard/gamepad/mouse-navigable list of buttons, matching the Rust
+ * Keyboard/gamepad/mouse-navigable list of rows, matching the Rust
  * version's menu nav (arrows/tab move, enter/space/A confirm, esc/B back).
- * Owns only selection state; {@link Overlay#menu} draws it and reports
+ * Owns only selection state; {@link Overlay#pageRows} draws it and reports
  * clicks, {@link com.jlogicsoftware.kimeria.KimeriaGame} drives navigation.
  *
  * <p>Title/body are suppliers (not plain strings) so a menu built once at
@@ -18,18 +18,9 @@ public class Menu {
     public final Supplier<String> body;
     public final List<MenuItem> items;
     public final Runnable onBack;
-    public final float buttonWidth, buttonHeight, buttonGap;
     public int selected = 0;
 
     public Menu(Supplier<String> title, Supplier<String> body, List<MenuItem> items, Runnable onBack) {
-        this(title, body, items, onBack, Overlay.BUTTON_W);
-    }
-
-    public Menu(Supplier<String> title, Supplier<String> body, List<MenuItem> items, Runnable onBack,
-                float buttonWidth) {
-        this.buttonWidth = buttonWidth;
-        this.buttonHeight = Overlay.BUTTON_H;
-        this.buttonGap = Overlay.BUTTON_GAP;
         this.title = title;
         this.body = body;
         this.items = items;

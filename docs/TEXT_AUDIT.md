@@ -44,7 +44,7 @@ through the sleeping kingdom begins here."
 | `TITLE` | Main menu title, web start | Every launch | Label (the game's name) |
 | `PLAY`, `CONTINUE`, `NEW_GAME`, `ABOUT`, `OPTIONS`, `EXIT` | Main menu | Every launch | Label |
 | `NEW_GAME_CONFIRMATION`, `CONFIRM`, `CANCEL` | New Game with a saved run | Rare | Plain |
-| `RESUME`, `RESTART_LEVEL`, `EXIT_TO_MENU`, `PAUSE_MENU`, `BACK` | Pause menu (Esc, Start) | Each pause | Label |
+| `RESUME`, `RESTART_LEVEL`, `EXIT_TO_MENU`, `BACK` | Pause menu (Esc, Start) | Each pause | Label |
 | `TALE_SO_FAR` | Pause menu, between Restart Level and Exit to Menu; hidden until a spread is told (#775, D191) | Each pause once the opening has been told | Label |
 | `AUDIO`, `SOUND_LABEL`, `MUSIC_LABEL` | The Options row and Options > Audio screen (D216) | Occasional | Label |
 | `LANGUAGE_LABEL`, `DISPLAY_LABEL`, `FULLSCREEN`, `WINDOWED`, `LEFT_HANDED_LABEL`, `ASSIST`, `LONGER_TRAP_WARNINGS`, `SCREEN_SHAKE`, `ON`, `OFF` | Options and Accessibility | Occasional | Label |

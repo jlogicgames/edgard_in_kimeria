@@ -30,8 +30,8 @@ public final class FontSizes {
     public static final int FINDS = LARGE;
     /** The portrait strip's "rotate the phone" prompt (D140, #493), the one text left in the touch controls (D138, #492), drawn in the strip's own units. */
     public static final int ROTATE_PROMPT = LARGE;
-    /** Menu buttons and the coin count. */
-    public static final int BUTTON = TEXT, COUNT = TEXT;
+    /** The coin count. */
+    public static final int COUNT = TEXT;
     /**
      * The map-authored zone message (D50) is twice the other text (author, 2026-12-04: "the hints in the game twice as big"). The label above the
      * hero (D33) stays {@link #LABEL}: it stacks up to three lines beside the hero, and at 24 px two lines cross the hero's head (measured in

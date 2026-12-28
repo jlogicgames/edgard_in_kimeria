@@ -83,6 +83,7 @@ import com.jlogicsoftware.kimeria.ui.BookCover;
 import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.LoadingScene;
 import com.jlogicsoftware.kimeria.ui.Overlay;
+import com.jlogicsoftware.kimeria.ui.PauseBook;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import com.jlogicsoftware.kimeria.ui.TouchLayout;
@@ -3650,11 +3651,6 @@ class AllocationBudgetTest {
     static final double EXPLOSIVE_IDLE_TELL_CEILING = 8, FALLING_STONE_CUE_CEILING = 8, STONE_FIREBALL_CEILING = 8, FAIRY_GUIDE_CEILING = 8, HUD_CEILING = 8, HUD_HINT_CEILING = 8,
         CHECKLIST_CEILING = 8, FPS_LABEL_CEILING = 8, GAMEPAD_CEILING = 8, MENU_BACKDROP_CEILING = 8;
     /**
-     * #415: the arms beside the selected menu button, the selection stepping down the main menu's five rows; measured 0.0 B/frame
-     * in 3 runs (2026-11-17). The same 8 B ceiling as the other isolated paths.
-     */
-    static final double MENU_SELECTION_ARMS_CEILING = 8;
-    /**
      * #921, D217: the whole web loading screen as {@code KimeriaPreloader} draws it every frame ({@code LoadingScene.draw}: the
      * closed book with its title and the bevelled progress bar), the progress sweeping from 0 to 1 and back (so every fill width is
      * drawn). The rest of the preloader's {@code render} is the backend's asset queue and the screen clear, which need a browser.
@@ -4384,18 +4380,6 @@ class AllocationBudgetTest {
         assertWithinBudget("MenuBackdrop.update", MENU_BACKDROP_CEILING, bytes);
     }
 
-    /**
-     * The selection arms (#415) as {@code Overlay.buttons} draws them every frame of the pause menu: both arms beside the selected
-     * button (220 px buttons, 48 px apart), the selection moving to the next row every frame.
-     */
-    @Test void menuSelectionArms() {
-        harness.font = new MetricsFont(FontSizes.BUTTON);
-        Overlay overlay = new Overlay(harness.assets(), 640, 360, new KimeriaArms(harness.assets()));
-        double bytes = AllocationProbe.bytesPerFrame(i ->
-            overlay.drawSelectionArms(batch, 210f, 79f + (i % 5) * (Overlay.BUTTON_H + Overlay.BUTTON_GAP), Overlay.BUTTON_W));
-        assertWithinBudget("menu selection arms", MENU_SELECTION_ARMS_CEILING, bytes);
-    }
-
     @Test void loadingScene() {
         // The noop batch never reads the texture: only the scene hands it on.
         LoadingScene scene = new LoadingScene(null, new BookCover(new TextureRegion()));
@@ -4422,7 +4406,7 @@ class AllocationBudgetTest {
     /**
      * A whole menu frame (#464) as {@code KimeriaGame.render} makes it on every screen drawn by {@code Overlay}: the real
      * menus of a desktop build, {@code beginFrame}, {@code renderOverlay} (input read, mouse unprojected through a real
-     * viewport, the book with its title, text and rows or the pause menu's buttons, the arms, the hint, the Controls table, the
+     * viewport, the book with its title, text and rows (the pause menu's too), the arms, the hint, the Controls table, the
      * closed book of the web start screen), the FPS counter and
      * {@code flushText} with the shipped font metrics. The cursor moves to another row and the selection steps down every
      * frame. The first frame of a screen lays its text out (an event, in the warm-up). The fog and the fireflies are not in
@@ -4453,7 +4437,7 @@ class AllocationBudgetTest {
 
     /**
      * The video modes (#905) with a palette, the CRT look and the fullest text treatment on: the real scene pass of
-     * {@code KimeriaGame} (buffer, the picture behind a menu: book, cover or fog and fireflies, {@code screen_effects.frag} with and without the pause glitch) and the text
+     * {@code KimeriaGame} (buffer, the picture behind a menu: book, cover or fog and fireflies, {@code screen_effects.frag}) and the text
      * pass with {@code ui_filter.frag}, through a real {@code SpriteBatch} on a GL that does nothing and allocates nothing. The palette
      * changes every frame, so both the four- and the sixteen-colour upload are in the figure. The world itself is the level scenes' cost.
      * Measured 0.1, 0.1 and 0.1 B/frame in 3 isolated runs (2026-12-09, #905).
@@ -4483,6 +4467,7 @@ class AllocationBudgetTest {
         viewport.update(1920, 1080, true);
         set(game, "batch", sprites);
         set(game, "screenCamera", camera);
+        set(game, "camera", camera);
         set(game, "uiViewport", viewport);
         set(game, "menuBackdrop", new MenuBackdrop());
         // The picture behind a menu: the open book, the closed one of the web start screen, or the fog of the loading screen (#903).
@@ -4510,7 +4495,7 @@ class AllocationBudgetTest {
                 } catch (IllegalAccessException impossible) {
                     throw new AssertionError(impossible);
                 }
-                game.renderPostProcessedScene(i % 2 == 0, null, true);
+                game.renderPostProcessedScene(null, true);
                 sprites.begin();
                 ShaderProgram text = game.beginVideoUi(viewport.getScreenX(), viewport.getScreenY());
                 sprites.draw(Shaders.whiteQuad(), 0, 0, 12, 12);
@@ -4522,6 +4507,18 @@ class AllocationBudgetTest {
             });
             assertWithinBudget("video modes", VIDEO_MODES_CEILING, bytes);
             assertEquals(AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES, filtered[0], "every frame took both passes");
+            // The pause (D326): the drawing going to its leaf and back, with the page filtered and not; the room in it is the level scenes' cost.
+            PauseBook pause = new PauseBook();
+            set(game, "pauseBook", pause);
+            pause.open(false);
+            double paused = AllocationProbe.bytesPerFrame(i -> {
+                VideoFilter.set(palettes[i % palettes.length], true, VideoText.FULL);
+                if (i % 2 == 0) VideoFilter.set(VideoPalette.OFF, false, VideoText.OFF);
+                if (pause.still()) pause.close();
+                else if (pause.update(STEP)) pause.open(false);
+                game.renderPausePage();
+            });
+            assertWithinBudget("pause page", VIDEO_MODES_CEILING, paused);
         } finally {
             VideoFilter.set(VideoPalette.OFF, false, VideoText.OFF);
             sprites.dispose();

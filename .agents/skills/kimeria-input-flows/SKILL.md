@@ -62,6 +62,8 @@ a consumer. A menu mapping and a gameplay mapping may intentionally differ.
   menu takes no input while the player is away, and the first frame back (`justReturned`) acts on nothing in the pause menu,
   the healer or a story page; a new screen that a stray press can change must honour it. `KimeriaGamePauseOnLeaveTest` lists
   every `UiState`.
+- Resume takes 0.4 s (D326): the state stays `PAUSED` while the room comes back, nothing answers, and `giveControlBack` resets the
+  held input when it is whole. On the way in keys and the pad act, a click or a tap does not. A test waits for the way back.
 - A confirmation that opens a screen must not also jump, skip or turn a page of its opening/ending, advance
   its first line or activate its initial choice. Snapshot held input at entry,
   ignore OS repeats where a fresh press is required, and require release/repress.

@@ -423,6 +423,12 @@ public final class HealerDialogueView {
         batch.draw(glint, Math.round(x - GLINT / 2f), Math.round(threadY(x) - GLINT / 2f), GLINT, GLINT);
     }
 
+    /** Edgard's portrait alone, once its frame is open: the pause marks him with it (D326). */
+    public void renderHero(Batch batch, HealerDialogue dialogue) {
+        load();
+        if (Math.min(1f, dialogue.openProgress()) >= WINDOWS_OPEN) portrait(batch, edgard, EDGARD_WINDOW_X, dialogue.edgardSpeaking());
+    }
+
     private void portrait(Batch batch, TextureRegion image, float windowX, boolean lit) {
         batch.setColor(lit ? Color.WHITE : LISTENER);
         // Fit the whole canvas, including non-square replacements.

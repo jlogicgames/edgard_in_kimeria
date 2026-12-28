@@ -18,7 +18,7 @@ class MenuTest {
             new MenuItem("Options", () -> {})
         ), null);
         assertEquals(1, menu.selected);
-        assertEquals(88f, Overlay.buttonsHeight(menu));
+        assertEquals(2, menu.visibleCount());
         menu.moveSelection(-1);
         assertEquals(3, menu.selected);
         menu.moveSelection(1);
@@ -48,14 +48,14 @@ class MenuTest {
     }
 
     @Test
-    void emptyAndFullyHiddenMenusHaveNoSelectionOrNegativeHeight() {
+    void emptyAndFullyHiddenMenusHaveNoSelection() {
         for (List<MenuItem> items : List.of(List.<MenuItem>of(), List.of(
                 new MenuItem(() -> "Hidden", () -> fail("Hidden item activated"), () -> false)))) {
             Menu menu = new Menu(null, null, items, null);
             menu.moveSelection(-1);
             menu.confirmSelected();
             assertEquals(-1, menu.selected);
-            assertEquals(0f, Overlay.buttonsHeight(menu));
+            assertEquals(0, menu.visibleCount());
         }
     }
 }

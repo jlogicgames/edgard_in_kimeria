@@ -1,12 +1,6 @@
-// Full-screen blit of the offscreen world, with two optional effects folded into
-// one pass (as Rust's screen_effects.wgsl does):
-//   1. the coin-pickup ripple: the scene is sampled at a UV pushed radially in and
-//      out around an expanding ring (Dart's ripple.frag / Rust's ripple_offset);
-//   2. the pause chromatic-aberration glitch: red and blue split sideways and a few
-//      horizontal bands tear out of place; the bands re-roll a few times a second so
-//      the paused frame has a slow, unsettled idle instead of a dead still.
-// The ripple offset is applied first, then the chroma shift samples at the offset UV.
-// Each effect is off when its strength uniform is 0, which leaves a straight copy.
+// Full-screen blit of the offscreen world, with an optional effect of its own (as Rust's screen_effects.wgsl has it): the coin-pickup
+// ripple. The scene is sampled at a UV pushed radially in and out around an expanding ring (Dart's ripple.frag / Rust's ripple_offset).
+// It is off when its strength uniform is 0, which leaves a straight copy.
 // Last come the two optional video modes of #905 (CGA and ZX Spectrum colours, CRT monitor), applied to the finished picture.
 #ifdef GL_ES
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -19,8 +13,6 @@ precision mediump float;
 varying vec2 v_texCoords;
 
 uniform sampler2D u_texture;
-uniform float uTime;
-uniform float uIntensity; // glitch, 0..1; 0 = off
 
 uniform vec2 uRippleCenter;   // ring origin, in v_texCoords space
 uniform float uRippleAspect;  // width / height
@@ -88,10 +80,6 @@ vec3 crt(vec3 c, vec2 uv) {
     return c;
 }
 
-float hash(float n) {
-    return fract(sin(n * 127.1) * 43758.5453);
-}
-
 vec2 rippleOffset(vec2 uv) {
     vec2 p = uv - uRippleCenter;
     p.x *= uRippleAspect;
@@ -120,23 +108,11 @@ void main() {
         uv = clamp(uv + rippleOffset(uv), 0.0, 1.0);
     }
 
-    float band = floor(uv.y * 36.0);
-    float tick = floor(uTime * 3.0);
-    float torn = step(0.88, hash(band + tick * 17.0));
-    float tear = torn * (hash(band * 3.1 + tick) - 0.5) * 0.06 * uIntensity;
-
-    float split = (0.007 + abs(tear) * 0.3) * uIntensity;
-    float x = uv.x + tear;
-
-    float r = texture2D(u_texture, vec2(x + split, uv.y)).r;
-    float g = texture2D(u_texture, vec2(x, uv.y)).g;
-    float b = texture2D(u_texture, vec2(x - split, uv.y)).b;
-
-    vec3 c = vec3(r, g, b);
+    vec3 c = texture2D(u_texture, uv).rgb;
     if (uCrt > 0.5) {
         float d = uBleed / uRes.x;
-        vec3 side = texture2D(u_texture, vec2(x - d, uv.y)).rgb
-                  + texture2D(u_texture, vec2(x + d, uv.y)).rgb;
+        vec3 side = texture2D(u_texture, vec2(uv.x - d, uv.y)).rgb
+                  + texture2D(u_texture, vec2(uv.x + d, uv.y)).rgb;
         c = 0.5 * c + 0.25 * side;
     }
     if (uCga > 0.5) c = cga(c, uv);

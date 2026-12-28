@@ -118,7 +118,7 @@ beard and staff silhouettes, upright orientation, smooth fine shading and clean
 transparency on the dark frames. Frames and text stayed in their original positions;
 speaker highlights, white left-aligned Edgard, green right-aligned healer, wrapped
 text/choices and reveal-dependent continuation prompts remained correct. Pause used
-the same portrait/text scene under the glitch with a crisp pause menu above it.
+the same portrait/text scene under the glitch of that time with a crisp pause menu above it (since D326 the pause is a page of the book).
 
 Four additional Chromium frames checked normal/paused Belarusian presentation at
 960 × 540 and 640 × 360. Fine portraits remained legible at both scales, without coarse

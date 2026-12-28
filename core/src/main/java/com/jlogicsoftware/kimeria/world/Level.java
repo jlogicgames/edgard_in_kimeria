@@ -1395,11 +1395,16 @@ public class Level implements WorldObject {
             for (int i = 0; i < ambience.size(); i++) ambience.get(i).render(batch);
             batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         }
-        if (!player.isRemoved() && !heroLeft && !roomRipple.heroUnseen()) player.render(batch);
+        renderHero(batch);
         roomRipple.render(batch);
         pickupSparks.render(batch); // over the hero: the item is at his hand when he takes it, and behind him the burst stays hidden until it leaves his outline
         fairy.renderFront(batch);
         if (!parallax.isEmpty()) parallax.renderFront(batch, visibleWorldRect, ParallaxRenderer.originY(ground.bounds(), visibleWorldRect.height));
+    }
+
+    /** The hero alone, with what he holds, as {@link #render} draws him; nothing while he is out of sight. The pause marks him with it (D326). */
+    public void renderHero(Batch batch) {
+        if (!player.isRemoved() && !heroLeft && !roomRipple.heroUnseen()) player.render(batch);
     }
 
     private final Rectangle debugBodyScratch = new Rectangle();

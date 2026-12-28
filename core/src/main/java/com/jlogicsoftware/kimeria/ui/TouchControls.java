@@ -289,6 +289,14 @@ public class TouchControls {
      * @param pausable true while the pause button may be pressed (playing, or healer dialogue)
      */
     public void update(boolean active, boolean pausable) {
+        update(active, pausable, false);
+    }
+
+    /**
+     * @param returning true while the room comes back after a pause (D326): nothing acts yet, but a finger that goes down on the stick
+     *                  now steers as soon as play starts, as a held key does. The buttons still want a press of their own.
+     */
+    public void update(boolean active, boolean pausable, boolean returning) {
         if (previousLayout != game.leftHanded()) {
             java.util.Arrays.fill(claimed, Control.NONE);
             previousLayout = game.leftHanded();
@@ -314,11 +322,12 @@ public class TouchControls {
                 if (!seen[p]) {
                     seen[p] = true;
                     Control hit = hitTest(touch.x, touch.y, controlsTouch.x, controlsTouch.y);
-                    claimed[p] = active || (pausable && hit == Control.PAUSE) ? hit : Control.NONE;
+                    claimed[p] = active || (pausable && hit == Control.PAUSE) || (returning && hit == Control.STICK) ? hit : Control.NONE;
                 }
                 if (!pausable && claimed[p] == Control.PAUSE) claimed[p] = Control.NONE;
                 if (!active) {
-                    if (claimed[p] == Control.PAUSE) pause = true; else claimed[p] = Control.NONE;
+                    if (claimed[p] == Control.PAUSE) pause = true;
+                    else if (!returning) claimed[p] = Control.NONE;
                     continue;
                 }
                 switch (claimed[p]) {

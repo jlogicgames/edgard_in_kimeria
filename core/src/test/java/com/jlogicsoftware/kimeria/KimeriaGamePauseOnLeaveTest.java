@@ -9,6 +9,7 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
@@ -23,6 +24,7 @@ import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Menu;
 import com.jlogicsoftware.kimeria.ui.Overlay;
+import com.jlogicsoftware.kimeria.ui.PauseBook;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import com.jlogicsoftware.kimeria.world.RoomFade;
@@ -49,6 +51,8 @@ class KimeriaGamePauseOnLeaveTest {
     /** forest-1: no piece opens in its first rooms (the witch and the fire open on entering rooms 4 and 9, #773). */
     private static final int LEVEL = 1;
     private static final int SETTLE_FRAMES = 60, AWAY_FRAMES = 240, MAX_FRAMES = 600;
+    /** Frames of the pause's way in or back (D326). */
+    private static final int WAY_FRAMES = (int) Math.ceil(PauseBook.SECONDS / HeadlessLevelHarness.STEP);
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** One update longer than any fade, reveal or input lock of the dialogue and story screens. */
     private static final float LONG_ENOUGH = 30f;
@@ -95,7 +99,7 @@ class KimeriaGamePauseOnLeaveTest {
             case "justTouched" -> clicking;
             default -> m.invoke(scripted, args);
         });
-        harness.font = new MetricsFont(FontSizes.BUTTON);
+        harness.font = new MetricsFont(FontSizes.BODY);
         game = new KimeriaGame();
         Assets assets = harness.assets();
         OrthographicCamera camera = new OrthographicCamera();
@@ -116,11 +120,13 @@ class KimeriaGamePauseOnLeaveTest {
         set("playSounds", false);
         set("savedProgress", new SavedProgress(new HeadlessPreferences(new FileHandle(directory.resolve("save.xml").toFile())), KimeriaGame.levelNames().size()));
         call("buildMenus");
+        Matrix4 projection = new Matrix4();
         batch = (Batch) Proxy.newProxyInstance(Batch.class.getClassLoader(), new Class<?>[]{Batch.class},
             (p, m, args) -> {
                 if (m.getReturnType() == boolean.class) return false;
                 if (m.getReturnType() == int.class) return 0;
                 if (m.getReturnType() == float.class) return 0f;
+                if (m.getReturnType() == Matrix4.class) return projection; // the clip of the page flushes its words between two projections
                 return null;
             });
     }
@@ -191,7 +197,16 @@ class KimeriaGamePauseOnLeaveTest {
         press(Input.Keys.ENTER);
         frame();
         harness.held.remove(Input.Keys.ENTER);
+        wayBack();
+    }
+
+    /** The room comes back from the book (D326): the pause holds until it is whole. Returns the frames it took. */
+    private int wayBack() throws Exception {
+        assertEquals("PAUSED", state());
+        int count = 0;
+        while (state().equals("PAUSED") && count < WAY_FRAMES + 2) { frame(); count++; }
         assertEquals("PLAYING", state());
+        return count;
     }
 
     @Test void onlyARunningLevelChangesScreenWhenThePlayerLeaves() throws Exception {
@@ -282,7 +297,7 @@ class KimeriaGamePauseOnLeaveTest {
         harness.held.clear();
         assertEquals("PAUSED", state(), "neither Restart Level nor Resume");
         assertEquals(RESUME_ROW, pauseMenu().selected);
-        frames(5);
+        frames(WAY_FRAMES); // the page lies still: before that a click presses no row (D326)
         assertEquals(RESUME_ROW, pauseMenu().selected, "a cursor resting there takes no selection");
         cursor.x++;
         frame();
@@ -308,6 +323,116 @@ class KimeriaGamePauseOnLeaveTest {
         game.togglePause();
         assertEquals("PLAYING", state());
         return found;
+    }
+
+    // ---- the pause as a page of the book (D326) ----
+
+    @Test void resumeHoldsTheWorldUntilTheRoomIsWholeAgain() throws Exception {
+        startPlaying();
+        harness.held.add(Input.Keys.D);
+        frames(5);
+        press(Input.Keys.ESCAPE);
+        frame();
+        harness.held.remove(Input.Keys.ESCAPE);
+        assertEquals("PAUSED", state());
+        frames(SETTLE_FRAMES);
+        float x = player().position.x, y = player().position.y;
+        press(Input.Keys.ENTER);
+        frame();
+        harness.held.remove(Input.Keys.ENTER);
+        for (int f = 1; f < WAY_FRAMES - 1; f++) {
+            frame();
+            assertEquals("PAUSED", state(), "frame " + f);
+            assertFalse(running(), "frame " + f);
+            assertEquals(x, player().position.x, "frame " + f);
+            assertEquals(y, player().position.y, "frame " + f);
+        }
+        assertTrue(wayBack() <= 3, "about 0.4 s and no longer");
+        assertTrue(running());
+        frames(5);
+        assertTrue(player().position.x > x, "Right stayed held: he walks on");
+    }
+
+    @Test void nothingAnswersOnTheWayBackAndNoPressOfItIsKept() throws Exception {
+        startPlaying();
+        float floor = player().position.y;
+        game.togglePause();
+        frames(SETTLE_FRAMES);
+        press(Input.Keys.SPACE); // confirms Resume, and it is Jump in play
+        frame();
+        for (int key : new int[]{Input.Keys.DOWN, Input.Keys.ENTER, Input.Keys.ESCAPE, Input.Keys.J, Input.Keys.K}) {
+            press(key);
+            clicking = padConfirm = true;
+            frame();
+            assertEquals("PAUSED", state(), Input.Keys.toString(key));
+            assertEquals(RESUME_ROW, pauseMenu().selected, Input.Keys.toString(key));
+        }
+        wayBack();
+        for (int f = 0; f < SETTLE_FRAMES; f++) {
+            frame();
+            assertEquals("PLAYING", state(), "the Esc of the way back does not pause again, frame " + f);
+            assertEquals(floor, player().position.y, .5f, "no jump, frame " + f);
+            assertFalse(player().isSwinging(), "no swing, frame " + f);
+        }
+    }
+
+    @Test void escOnTheWayInTurnsBackFromWhereThePictureIs() throws Exception {
+        startPlaying();
+        game.togglePause();
+        frames(WAY_FRAMES / 4);
+        press(Input.Keys.ESCAPE);
+        frame();
+        harness.held.clear();
+        assertTrue(wayBack() < WAY_FRAMES / 2, "a picture a quarter of the way out needs no whole way back");
+    }
+
+    @Test void aFingerOnTheWayInPressesNoRowAndKeysDo() throws Exception {
+        startPlaying();
+        float restartY = rowY(RESTART_ROW);
+        game.togglePause();
+        cursor.set(400, restartY);
+        clicking = true;
+        frame();
+        assertEquals("PAUSED", state(), "the row is not there yet: the finger was on a button of the game");
+        pauseMenu().selected = RESUME_ROW;
+        press(Input.Keys.DOWN);
+        frame();
+        harness.held.clear();
+        assertEquals(RESTART_ROW, pauseMenu().selected, "keys move the choice at once");
+        frames(SETTLE_FRAMES);
+        clicking = true;
+        frame();
+        assertEquals("LOADING", state(), "a page that lies still takes the press");
+    }
+
+    @Test void leavingOnTheWayBackPausesAgain() throws Exception {
+        startPlaying();
+        game.togglePause();
+        frames(SETTLE_FRAMES);
+        press(Input.Keys.ENTER);
+        frame();
+        harness.held.clear();
+        frames(WAY_FRAMES / 2);
+        game.pause();
+        assertFalse(((PauseBook) get("pauseBook")).closing(), "the way back stops with the player's leaving");
+        leaveAndReturn();
+        frames(AWAY_FRAMES);
+        assertEquals("PAUSED", state(), "the room does not start with nobody there");
+        assertEquals(RESUME_ROW, pauseMenu().selected);
+        chooseResume();
+    }
+
+    @Test void instantTextPausesAndResumesWithoutMovement() throws Exception {
+        startPlaying();
+        set("instantText", true);
+        game.togglePause();
+        assertTrue(((PauseBook) get("pauseBook")).still());
+        assertEquals(1f, ((PauseBook) get("pauseBook")).progress());
+        frame();
+        press(Input.Keys.ENTER);
+        frame();
+        assertEquals("PLAYING", state(), "no way back to wait for");
+        assertTrue(running());
     }
 
     @Test void aHeldJumpAndSwordNeedANewPressAfterTheReturn() throws Exception {

@@ -254,7 +254,6 @@ com.jlogicsoftware.kimeria.world.LorePagesTest 0.0
 com.jlogicsoftware.kimeria.world.SporePuffSoundTest 0.0
 com.jlogicsoftware.kimeria.effects.OwlFxTest 0.0
 com.jlogicsoftware.kimeria.effects.TwoPoolFxDrawTest 0.0
-com.jlogicsoftware.kimeria.ui.MenuSelectionArmsRenderTest 0.0
 com.jlogicsoftware.kimeria.KimeriaGameSideTripTest 0.0
 com.jlogicsoftware.kimeria.world.LanceRootTest 0.0
 com.jlogicsoftware.kimeria.effects.ScreenShakeTest 0.0

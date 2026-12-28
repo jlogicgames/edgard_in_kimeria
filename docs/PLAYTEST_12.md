@@ -52,7 +52,7 @@ The agent that analysed the round looked at some of it in a web build of 2026-12
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| F11 | "On Esc a glitch plays behind the menu; that is cyberpunk and goes against a fairy tale. Perhaps a book could appear." | The author's own choice ([#3](https://github.com/jlogicgames/edgard_in_kimeria/issues/3)); D217 kept the pause menu out of the book. | The room moves back and becomes an ink drawing on the left leaf, Edgard alone in colour, the menu on the right leaf; the glitch leaves the code. | [#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224) |
+| F11 | "On Esc a glitch plays behind the menu; that is cyberpunk and goes against a fairy tale. Perhaps a book could appear." | The author's own choice ([#3](https://github.com/jlogicgames/edgard_in_kimeria/issues/3)); D217 kept the pause menu out of the book. | The room moves back and becomes an ink drawing on the left leaf, Edgard alone in colour, the menu on the right leaf; the glitch leaves the code. Merged in [PR 1232](https://github.com/jlogicgames/edgard_in_kimeria/pull/1232) (D326). | [#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224) |
 
 ### The tutorial, `forest-0`
 
