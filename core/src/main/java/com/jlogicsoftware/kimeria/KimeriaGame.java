@@ -7,6 +7,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -35,6 +36,7 @@ import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.IntroInput;
 import com.jlogicsoftware.kimeria.input.SystemBack;
 import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookNav;
 import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
@@ -332,6 +334,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** The Kimeria arms whose sun lights up on the ending page (#416, D95) and that mark the selected menu button (#415); cut once at load. */
     private KimeriaArms arms;
     private final IntroInput introInput = new IntroInput();
+    /** The names of keys as they are printed on them, the same in every language. */
+    private static final String ESCAPE_KEY = "Esc", PAD_START_KEY = "Start", PAD_BACK_KEY = "B";
+    private static final float EXIT_KEY_WIDTH = 60f;
+    /** Where {@link #taleKeys} keeps the pad's name and the pale ones for a torn leaf. */
+    private static final int PAD_KEY = 1, TORN_KEYS = 2;
+    private BitmapFontCache[] taleKeys;
     private Music introMusic;
     private boolean introMusicPlaying;
 
@@ -859,14 +867,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         taleMask = 0; // the opening tells it again, spread by spread
         pagesRead = 0;
         taleSpread = 0;
-        startStory(IntroScreen.openBook(introLeaves(), TaleSpreads.firstLeafOfEntry(0), overlay, assets, LOGICAL_W, instantText()), UiState.INTRO);
+        startStory(IntroScreen.openBook(introLeaves(), TaleSpreads.firstLeafOfEntry(0), overlay, assets, instantText()), UiState.INTRO);
     }
 
     private boolean storyScreenActive() { return uiState == UiState.INTRO || uiState == UiState.ENDING; }
 
     /** The ending on the book with the arms (#416, D95, D217); it shares the opening's fade, music and fresh-input rules. */
     private void openEnding() {
-        startStory(IntroScreen.openEnding(language, overlay, assets, LOGICAL_W, instantText(), arms), UiState.ENDING);
+        startStory(IntroScreen.openEnding(language, overlay, assets, instantText(), arms), UiState.ENDING);
     }
 
     /** The leaves of the opening on its book, two spreads (#772, D186; twelve before it: #535, #536, #615, D133), in the player's language: the first spreads of {@link TaleSpreads}. */
@@ -874,25 +882,37 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         return TaleSpreads.openingLeaves(language);
     }
 
+    /** Where a fresh tap or click of this frame landed on a story or the reader, or null without one. */
+    private Vector2 bookTap() { return introInput.touchPressed() ? mouseLogical() : null; }
+
+    /** What leaves a story and the reader alike (#1212): the exit sign, under a finger or a click, Escape or the pad's Start. */
+    private boolean leavesBook(Vector2 tap) {
+        return touchControls.skipPressed() || tap != null && BookNav.onExit(tap) || introInput.keyPressed(Input.Keys.ESCAPE)
+            || gamepad.pausePressed();
+    }
+
     private void startStory(IntroScreen screen, UiState state) {
         intro = screen;
-        float hintRight = LOGICAL_W - IntroScreen.SKIP_HINT_MARGIN;
-        intro.setSkipHints(overlay.hintBlock(Msg.INTRO_SKIP_KEYBOARD.t(language), hintRight, IntroScreen.SKIP_HINT_TOP),
-            overlay.hintBlock(Msg.INTRO_SKIP_GAMEPAD.t(language), hintRight, IntroScreen.SKIP_HINT_TOP));
+        intro.setSkipHints(exitKey(ESCAPE_KEY, BookPage.INK), exitKey(PAD_START_KEY, BookPage.INK),
+            exitKey(ESCAPE_KEY, IntroBook.TORN_NUMBER_INK), exitKey(PAD_START_KEY, IntroBook.TORN_NUMBER_INK));
         introInput.reset(Gdx.input);
         uiState = state;
     }
 
     private void updateStory(float dt) {
-        // Escape, the system Back key or the pad's Back/Start leaves the story; any other fresh press turns the page.
+        // Escape, the system Back key, the pad's Start or the exit sign leaves the story; "back" turns to the page before; any
+        // other fresh press goes on (#1212).
         boolean pressed = introInput.skipPressed(Gdx.input);
-        // Touch names no key (its skip button is the hint); a connected pad names Start; otherwise the keyboard's Esc.
+        // Touch names no key (the sign is the hint); a connected pad names Start; otherwise the keyboard's Esc.
         boolean touch = touchControls.isAvailable();
         intro.skipHint(IntroScreen.skipHintFor(touch, !touch && gamepad.isConnected())); // a touch device never polls the pad here
-        touchControls.updateSkip(); // a tap on the skip button leaves; it never also turns a page
+        touchControls.updateSkip(); // a tap on the exit sign leaves; it never also turns a page
         if (!justReturned) { // the press that brought the player back neither leaves nor turns a page (D164)
-            if (touchControls.skipPressed() || introInput.keyPressed(Input.Keys.ESCAPE) || introInput.keyPressed(Input.Keys.BACK) || gamepad.back() || gamepad.pausePressed()) intro.skip();
-            else if (pressed || gamepad.anyButtonPressed()) intro.turn();
+            Vector2 tap = bookTap();
+            if (leavesBook(tap) || systemBackPressed()) intro.skip(); // never the pad's own B, even when it comes as Back a frame later
+            else if (introInput.keyPressed(Input.Keys.LEFT) || introInput.keyPressed(Input.Keys.BACKSPACE) || gamepad.back()
+                    || gamepad.menuLeft() || tap != null && BookNav.inBackZone(tap.x, tap.y)) intro.turnBack();
+            else if (pressed && !introInput.keyPressed(Input.Keys.BACK) || gamepad.anyButtonPressed() || gamepad.menuRight()) intro.turn();
         }
         // Let the menu track fade to silence before starting the story's envelope.
         if (musicVolume <= 0f || intro.state() == IntroScreen.State.FADE_OUT) intro.update(dt);
@@ -947,25 +967,39 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** One frame of the reader: fresh presses only, as the story screens read them (D77, D164). */
     private void updateTale(float dt) {
         introInput.skipPressed(Gdx.input);
-        touchControls.updateSkip(); // a tap on the skip button leaves; it never also turns a spread
+        touchControls.updateSkip(); // a tap on the exit sign leaves; it never also turns a spread
         // Nothing answers while the player is away or on the frame that brought them back (D164): a pad is read in the background on desktop.
         if (!justReturned && !away) {
-            if (touchControls.skipPressed() || introInput.keyPressed(Input.Keys.ESCAPE) || introInput.keyPressed(Input.Keys.BACK) || gamepad.back() || gamepad.pausePressed()) {
+            Vector2 tap = bookTap();
+            if (leavesBook(tap) || introInput.keyPressed(Input.Keys.BACK) || gamepad.back()) {
                 leaveTale();
                 return;
             }
-            boolean previous = introInput.keyPressed(Input.Keys.LEFT) || gamepad.menuLeft();
+            boolean previous = introInput.keyPressed(Input.Keys.LEFT) || introInput.keyPressed(Input.Keys.BACKSPACE) || gamepad.menuLeft();
             boolean next = introInput.keyPressed(Input.Keys.RIGHT) || introInput.keyPressed(Input.Keys.ENTER) || introInput.keyPressed(Input.Keys.SPACE)
                 || gamepad.menuRight() || gamepad.confirm();
-            if (introInput.touchPressed()) { // the left half of the picture turns back, the right half on; the strip under it does nothing
-                Vector2 tap = mouseLogical();
-                if (tap.y >= 0f && tap.y <= LOGICAL_H) { if (tap.x < LOGICAL_W / 2f) previous = true; else next = true; }
-            }
+            // The lower left turns back, the rest of the picture on; the strip under the picture does nothing.
+            if (tap != null && tap.y >= 0f && tap.y <= LOGICAL_H) { if (BookNav.inBackZone(tap.x, tap.y)) previous = true; else next = true; }
             if (previous) tale.previous();
             else if (next) tale.next();
         }
         tale.update(dt);
         markShownPageRead();
+    }
+
+    /** The reader's key name beside its cross: in the pale ink over a torn-out leaf, in ink over paper. Touch names none. */
+    private void queueTaleExitKey() {
+        if (touchControls.isAvailable() || tale.spread() == TaleReader.MAP_SPREAD) return; // no ink reads on the painted night sky
+        if (taleKeys == null) taleKeys = new BitmapFontCache[]{exitKey(ESCAPE_KEY, BookPage.INK), exitKey(PAD_BACK_KEY, BookPage.INK),
+            exitKey(ESCAPE_KEY, IntroBook.TORN_NUMBER_INK), exitKey(PAD_BACK_KEY, IntroBook.TORN_NUMBER_INK)};
+        boolean torn = tale.spread() >= 0 && !tale.leafHeld(tale.spread(), 1);
+        BitmapFontCache key = taleKeys[(torn ? TORN_KEYS : 0) + (gamepad.isConnected() ? PAD_KEY : 0)];
+        if (key != null) overlay.queueBlock(key, 1f);
+    }
+
+    /** The name of the key that does what the exit sign does, ending left of it (#1212). */
+    private BitmapFontCache exitKey(String name, Color ink) {
+        return overlay.textBlock(name, BookNav.KEY_RIGHT - EXIT_KEY_WIDTH, BookNav.KEY_TOP, EXIT_KEY_WIDTH, Align.right, ink);
     }
 
     private void leaveTale() {
@@ -1257,7 +1291,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         gameStarted = false;
         chapterBook = true;
         startStory(IntroScreen.openBook(TaleSpreads.entryLeaves(due.entry, language), TaleSpreads.firstLeafOfEntry(due.entry), overlay, assets,
-            LOGICAL_W, instantText()), UiState.INTRO);
+            instantText()), UiState.INTRO);
     }
 
     /** The book holds a chapter from here on, read or skipped (D200), and a Continue never repeats it. */
@@ -1667,7 +1701,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (uiState == UiState.MAP) worldMap.drawCurtain(batch, overlay, mapWalk); // over the names, which are drawn in the pass above
         // The healer panel is opaque, so its pause button is drawn on top of it (the world HUD draws its own).
         if (uiState == UiState.HEALER) touchControls.renderPauseButton(batch);
-        if (storyScreenActive() || uiState == UiState.TALE) touchControls.renderSkipButton(batch);
+        if (storyScreenActive() || uiState == UiState.TALE) touchControls.renderExitButton(batch, uiState == UiState.TALE);
         // Overlay text is queued in a Y-up pass; the fade must cover it after that pass.
         if (storyScreenActive()) overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, intro.alpha());
         if (uiFilter != null) batch.setShader(null);
@@ -1862,6 +1896,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         Vector2 mouse = mouseLogical();
         // Back (#797, D196): Backspace, the pad's B, a tap on the lower left; one path with the advance, which it never also triggers.
         boolean back = dialogueInput.keyPressed(Input.Keys.BACKSPACE) || gamepad.back()
+            || !healer.choosing() && (dialogueInput.keyPressed(Input.Keys.LEFT) || gamepad.menuLeft()) // at the choices Left moves the choice
             || dialogueInput.touchPressed() && healerView.backAt(mouse);
         HealerDialogue.Choice choice = healer.interact(language,
             fresh || gamepad.anyButtonPressed() || up || down,
@@ -2075,6 +2110,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         if (uiState == UiState.TALE) {
             tale.render(batch, overlay);
+            queueTaleExitKey();
             return;
         }
         if (uiState == UiState.MAP) {

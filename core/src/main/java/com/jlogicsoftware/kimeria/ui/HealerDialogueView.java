@@ -47,13 +47,6 @@ public final class HealerDialogueView {
     static final int TEXT_LINES = 8;
     /** The capital height of the 24 px font. */
     private static final float LARGE_CAP = FontSizes.CAP_HEIGHT * FontSizes.LARGE / FontSizes.TEXT;
-    /**
-     * The words under the book, on the black: "Back" past the bookmark at the left, "Next" at the right. In the 24 px face
-     * (the author, 2026-12-10: at 12 px they could not be seen on a phone), their tops as high as the cover allows.
-     */
-    static final float HINT_Y = 330f, HINT_BACK_X = 84f, HINT_NEXT_RIGHT = 607f, HINT_W = 200f;
-    /** A tap on the left third of the screen's lower part answers with "back" (#797). */
-    static final float BACK_ZONE_W = SCREEN_W / 3f, BACK_ZONE_TOP = 204f;
     /** The choices: two rows on the right leaf, where the words were; a single one (after the payment) stands between them. */
     public static final float CHOICE_Y = 48f, CHOICE_STEP = 120f, CHOICE_TEXT_W = LINE_W - BookPage.ROW_INDENT;
     /** Three rows (the healer's fireballs beside going back and the fight, D304) stand closer: three lines of the 24 px face still fit a row. */
@@ -117,7 +110,6 @@ public final class HealerDialogueView {
     /** Opening, in fractions of {@link HealerDialogue#OPEN_SECONDS}: the windows unfold, a tied thread draws in last. */
     static final float WINDOWS_OPEN = .5f, THREAD_START = .33f;
 
-    static final Color HINT = new Color(.67f, .69f, .75f, 1f);
     static final String UI = "images/ui/dialogue-";
     /** Frame size of the authored window strip (tools/sprite_layouts.py DIALOGUE_SHEETS); the dim frame starts one width in. */
     static final float WINDOW_ART = 32f;
@@ -129,7 +121,7 @@ public final class HealerDialogueView {
     private Patch windowLit, windowDim;
     private IntroBook book;
     private KimeriaArms arms;
-    private TextureRegion threadLeft, threadRight, glint, inkLine;
+    private TextureRegion threadLeft, threadRight, glint, inkLine, arrow;
     private BitmapFont font, labelFont;
     // D318: the moves of the cut-outs and the lights of this screen (the lights are created with the art, on the first render).
     private final PaperMoves moves = new PaperMoves(CARRY_HOP, CARRY_TILT);
@@ -141,7 +133,7 @@ public final class HealerDialogueView {
     private float fairyStart = -1f, elixirGlow, arrivalGlint;
     private String pendingSound;
     private final GlyphLayout layout = new GlyphLayout();
-    private BitmapFontCache lineBlock, edgardName, healerName, paidBlock, hintBlock, backHintBlock;
+    private BitmapFontCache lineBlock, edgardName, healerName, paidBlock;
     private final BitmapFontCache[] countBlocks = new BitmapFontCache[ROWS];
     private final BitmapFontCache[] choiceBlocks = new BitmapFontCache[MAX_CHOICES];
     private final float[] choiceWidth = new float[MAX_CHOICES];
@@ -192,11 +184,7 @@ public final class HealerDialogueView {
     }
 
     /** True for a point on the lower left of the screen (#797): a tap there steps back a page; the rest advances. */
-    public boolean backAt(Vector2 p) { return inBackZone(p.x, p.y); }
-
-    static boolean inBackZone(float x, float y) {
-        return x >= 0f && x < BACK_ZONE_W && y >= BACK_ZONE_TOP && y < SCREEN_H;
-    }
+    public boolean backAt(Vector2 p) { return BookNav.inBackZone(p.x, p.y); }
 
     /** Where ingredient {@code row} is set down, across. */
     static float laidX(int row) { return HEALER_CENTRE_X + (row - 1) * LAID_STEP; }
@@ -235,10 +223,7 @@ public final class HealerDialogueView {
         if (!dialogue.choosing()) overlay.queueBlock(lineBlock, glyphsFor(dialogue.visibleCharacters(lang)));
         if (dialogue.showsChecklist()) checklist(batch, overlay, dialogue);
         if (dialogue.choosing()) choices(batch, overlay, dialogue);
-        else if (dialogue.fullyRevealed(lang)) {
-            overlay.queueBlock(hintBlock, 1f);
-            if (dialogue.canGoBack()) overlay.queueBlock(backHintBlock, 1f); // #797: the way back, mirrored on the left of the same row
-        }
+        else if (dialogue.fullyRevealed(lang)) BookNav.arrows(batch, arrow, dialogue.canGoBack(), true);
         renderCutouts(batch, dialogue);
     }
 
@@ -448,10 +433,6 @@ public final class HealerDialogueView {
         if (languageChanged || dialogue != blockDialogue || dialogue.choices() != blockChoices) {
             name(edgardName, overlay, Msg.EDGARD.t(lang), EDGARD_WINDOW_X);
             name(healerName, overlay, Msg.HEALER.t(lang), HEALER_WINDOW_X);
-            layout.setText(font, Msg.HEALER_HINT.t(lang), HINT, HINT_W, Align.right, false);
-            hintBlock.setText(layout, HINT_NEXT_RIGHT - HINT_W, overlay.textY(HINT_Y));
-            layout.setText(font, Msg.HEALER_HINT_BACK.t(lang), HINT, HINT_W, Align.left, false);
-            backHintBlock.setText(layout, HINT_BACK_X, overlay.textY(HINT_Y));
             blockChoices = dialogue.choices();
             buildChoices(overlay, blockChoices, lang, level.fireballPrice());
             namesLit = -1;
@@ -587,6 +568,7 @@ public final class HealerDialogueView {
         book = new IntroBook(assets);
         arms = new KimeriaArms(assets);
         inkLine = assets.region(BookPage.INK_LINE, 0, 0, BookPage.INK_LINE_WIDTH, BookPage.UNDERLINE);
+        arrow = BookNav.arrow(assets);
         windowLit = new Patch(assets, UI + "window.png", 0, WINDOW_ART, WINDOW_ART, WINDOW_INSET, WINDOW_INSET);
         windowDim = new Patch(assets, UI + "window.png", WINDOW_ART, WINDOW_ART, WINDOW_ART, WINDOW_INSET, WINDOW_INSET);
         threadLeft = assets.region(UI + "thread.png", 0, 0, THREAD_HALF, THREAD_H);
@@ -616,8 +598,6 @@ public final class HealerDialogueView {
         healerName = new BitmapFontCache(labelFont, integer);
         paidBlock = new BitmapFontCache(font, integer);
         for (int i = 0; i < ROWS; i++) countBlocks[i] = new BitmapFontCache(font, integer);
-        hintBlock = new BitmapFontCache(font, integer);
-        backHintBlock = new BitmapFontCache(font, integer);
         for (int i = 0; i < MAX_CHOICES; i++) choiceBlocks[i] = new BitmapFontCache(font, integer);
     }
 

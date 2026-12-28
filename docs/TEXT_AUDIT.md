@@ -56,11 +56,10 @@ through the sleeping kingdom begins here."
 | `RIGHT_HAND`, `LEFT_HAND`, `MOVE`, `JUMP`, `PAUSE`, `PICK_UP_USE`, `THROW_FIREBALL`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_UP`, `KEY_DOWN`, `PAD_DPAD`, `STICK_HINT` | Options > Controls (D135) | Occasional | Label, key table |
 | `LOADING` | Between levels | Each level load | Label |
 | `ROTATE_HINT` | Touch build held in portrait | Phones only | Plain imperative |
-| `INTRO_SKIP_KEYBOARD`, `INTRO_SKIP_GAMEPAD` | Intro and ending, bottom right corner (keyboard: Esc; pad: Start; touch has its icon, no string) | Every story screen | Plain, "key: verb" (D118) |
 
 ### 1.3 The healer's tales around the tutorial (once per run)
 
-Scripted `HealerDialogue` scenes, typewriter at 38 chars/s, `HEALER_HINT` ("Next >") prompt and, from the second line, `HEALER_HINT_BACK` ("< Back", D196), speaker
+Scripted `HealerDialogue` scenes, typewriter at 38 chars/s, the book's arrows (no words, D320; "back" from the second line), speaker
 names `HEALER` / `EDGARD`. Never repeated by death, retry or Restart Level (D41).
 
 | Order | Key | Speaker | Trigger | Content |

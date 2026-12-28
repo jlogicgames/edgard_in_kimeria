@@ -27,7 +27,7 @@ TOUCH_GLYPHS = ('sword', 'fireball', 'throw', 'empty')
 # Light high-contrast touch controls (#226, D55): hand-drawn grids in art/hud/touch -> assets/images/HUD/touch.
 TOUCH_CONTROL_SIZES = {'disc': (64, 64), 'disc-down': (64, 64), 'base': (64, 64), 'knob': (32, 32), 'knob-down': (32, 32),
                        'jump': (64, 64), 'jump-down': (64, 64), 'pause': (64, 64), 'pause-down': (64, 64),
-                       'skip': (64, 64), 'skip-down': (64, 64), 'cue': (8, 8),
+                       'skip': (64, 64), 'skip-down': (64, 64), 'close': (64, 64), 'close-down': (64, 64), 'book-arrow': (14, 16),
                        # Action and Ranged button pictograms (#492, D138): full-width 64x64 faces, one pair per TouchGlyph.
                        **{f'{glyph}{suffix}': (64, 64) for glyph in TOUCH_GLYPHS for suffix in ('', '-down')},
                        # Touch tutorial art (#496, D139): the hand (idle and pressed), the amber chevron and the amber ring.

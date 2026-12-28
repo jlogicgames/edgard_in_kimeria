@@ -10,7 +10,7 @@ class IntroScreenTest {
     private static IntroPages twoPages() { return IntroPages.ofLeaves(new String[]{"a\n\nb", "c"}, p -> 100f, IntroPages.TEXT_TOP, 12f); }
 
     private static IntroScreen story(boolean instant) {
-        return new IntroScreen(STORY, twoPages(), null, instant, 640f, null);
+        return new IntroScreen(STORY, twoPages(), null, instant, null);
     }
 
     private static IntroScreen reading(boolean instant) {
@@ -33,7 +33,7 @@ class IntroScreenTest {
         assertEquals(2, intro.reachedPages(), "the turn is under way: the next spread's leaf has not started");
         intro.update(IntroScreen.FLIP_SECONDS);
         assertEquals(3, intro.reachedPages());
-        IntroScreen fading = new IntroScreen(STORY, twoPages(), null, false, 640f, null);
+        IntroScreen fading = new IntroScreen(STORY, twoPages(), null, false, null);
         assertEquals(0, fading.reachedPages(), "nothing has been told while the story fades in");
         fading.skip();
         fading.update(30f);
@@ -47,7 +47,6 @@ class IntroScreenTest {
         assertEquals(IntroScreen.SkipHint.NONE, intro.skipHint());
         intro.skipHint(IntroScreen.SkipHint.GAMEPAD);
         assertEquals(IntroScreen.SkipHint.GAMEPAD, intro.skipHint());
-        assertTrue(IntroScreen.SKIP_HINT_TOP > IntroPages.PAGE_BOTTOM, "the hint sits under the page area");
     }
 
     @Test void fadesInFromBlackAndShowsNoTextUntilThePagesStart() {
@@ -177,26 +176,36 @@ class IntroScreenTest {
         assertTrue(intro.done());
     }
 
-    @Test void theCueIsCentredOnTheSameWidthAsTheText() {
-        assertEquals(320f, story(false).cueCenterX());
-        String text = "a\n\nb";
-        assertEquals(400f, new IntroScreen(text, IntroPages.ofLeaves(new String[]{text}, p -> 100f, IntroPages.TEXT_TOP, 12f), null, false, 800f, null).cueCenterX());
+    // ---- back (#1212) ----
+
+    /** Waits out the page's reveal and the input lock: the page is complete and takes a press. */
+    private static void settle(IntroScreen intro) {
+        intro.update(20f);
+        intro.update(IntroScreen.INPUT_LOCK_SECONDS);
     }
 
-    @Test void theCueSpriteIsAnEightPixelTriangleEveryRowNarrowerThanTheOneAbove() throws Exception {
-        java.awt.image.BufferedImage png;
-        try (var in = IntroScreenTest.class.getClassLoader().getResourceAsStream("images/HUD/touch/cue.png")) { png = javax.imageio.ImageIO.read(in); }
-        assertEquals(IntroScreen.CUE_SIZE, png.getWidth());
-        assertEquals(IntroScreen.CUE_SIZE, png.getHeight());
-        int above = Integer.MAX_VALUE;
-        for (int y = 0; y < png.getHeight(); y++) {
-            int opaque = 0;
-            for (int x = 0; x < png.getWidth(); x++) if ((png.getRGB(x, y) >>> 24) != 0) opaque++;
-            assertTrue(opaque > 0, "row " + y + " has pixels: no negative or empty width");
-            assertTrue(opaque <= above, "row " + y + " is not wider than the row above");
-            above = opaque;
-        }
-        assertEquals(2, above, "the triangle ends in a point 2 px wide");
+    @Test void backShowsThePageBeforeWholeAndNotFromTheFirst() {
+        IntroScreen intro = reading(false);
+        settle(intro);
+        assertFalse(intro.turnBack(), "the first page has nothing before it");
+        assertEquals(0, intro.pageIndex());
+        assertTrue(intro.turn());
+        settle(intro);
+        assertEquals(1, intro.pageIndex());
+        assertTrue(intro.turnBack());
+        assertEquals(0, intro.pageIndex());
+        assertEquals(IntroScreen.Phase.WAIT, intro.phase(), "whole at once");
+        assertEquals(1f, intro.paragraphAlpha(0));
+        assertEquals(2, intro.reachedPages(), "a page seen stays told");
+    }
+
+    @Test void backIsSpentWhileTheInputLockRuns() {
+        IntroScreen intro = reading(false);
+        settle(intro);
+        intro.turn();
+        intro.update(IntroScreen.PAGE_TURN_SECONDS);
+        assertFalse(intro.turnBack(), "the page has only just started");
+        assertEquals(1, intro.pageIndex());
     }
 
     @Test void longFrameClampsFadeAndNewRunStartsFromBlackAgain() {
@@ -216,7 +225,7 @@ class IntroScreenTest {
 
     private static IntroScreen ending(boolean instant) {
         IntroPages pages = IntroPages.ofLeaves(IntroScreen.endingLeaves(ENDING), p -> 20f, IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
-        return new IntroScreen(ENDING, pages, null, instant, 640f, null, null, null, true);
+        return new IntroScreen(ENDING, pages, null, instant, null, null, null, true);
     }
 
     /** Reads the first spread and turns it: the arms' leaf has just started. */
@@ -404,7 +413,7 @@ class IntroScreenTest {
     private static IntroScreen book(boolean instant) {
         String[] leaves = {"a\n\nb", "c\n\nd", "e\n\nf", "g\n\nh"};
         IntroScreen intro = new IntroScreen(String.join("\n\n", leaves), IntroPages.ofLeaves(leaves, p -> 20f, IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP),
-            null, instant, 640f, null, null, null, true);
+            null, instant, null, null, null, true);
         intro.update(IntroScreen.FADE_IN_SECONDS);
         return intro;
     }
@@ -490,5 +499,28 @@ class IntroScreenTest {
         assertEquals(IntroScreen.Phase.TURN, intro.phase());
         intro.update(IntroScreen.PAGE_TURN_SECONDS);
         assertEquals(1, intro.pageIndex(), "on black the turn is the fade alone, as D77 has it");
+    }
+
+    /** #1212: the key is named for the pad before the keyboard, not at all on touch, and only the chosen mode's name is queued. */
+    @Test void theKeyNameFollowsTheInputModeAndTheDarkOfTheLastSpread() {
+        assertEquals(IntroScreen.SkipHint.NONE, IntroScreen.skipHintFor(true, true));
+        assertEquals(IntroScreen.SkipHint.NONE, IntroScreen.skipHintFor(true, false));
+        assertEquals(IntroScreen.SkipHint.GAMEPAD, IntroScreen.skipHintFor(false, true));
+        assertEquals(IntroScreen.SkipHint.KEYBOARD, IntroScreen.skipHintFor(false, false));
+    }
+
+    /** #1212: going back in the ending steps over the arms' leaf, which has no words. */
+    @Test void backInTheEndingStepsOverTheArmsLeaf() {
+        IntroScreen intro = atTheArms();
+        int arms = intro.pageIndex();
+        intro.update(30f);
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        intro.update(30f);
+        waitOutTheLock(intro);
+        while (intro.pageIndex() <= arms) { assertTrue(intro.turn()); intro.update(30f); waitOutTheLock(intro); }
+        assertEquals(arms + 1, intro.pageIndex());
+        assertTrue(intro.turnBack());
+        assertEquals(arms - 1, intro.pageIndex());
     }
 }

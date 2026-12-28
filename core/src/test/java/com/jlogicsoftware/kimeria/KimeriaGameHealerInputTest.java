@@ -147,6 +147,8 @@ class KimeriaGameHealerInputTest {
     private void release(int key) throws Exception { harness.held.remove(key); frame(); }
     private void tap(int key) throws Exception { press(key); release(key); }
 
+    private boolean padDpadLeft;
+
     /** A press of the pad's B: down for a frame, then up, so the next press is an edge of its own. */
     private void padB() throws Exception { padBack = true; frame(); frame(); }
 
@@ -173,13 +175,23 @@ class KimeriaGameHealerInputTest {
 
     // ---- #797: Back ----
 
-    @Test void backspaceStepsBackOneLineAndAnyOtherKeyStillAdvances() throws Exception {
+    @Test void thePadsLeftStepsBackOneLine() throws Exception {
+        open(farewell(), 2);
+        padDpadLeft = true;
+        frame();
+        assertLine(Msg.EDGARD_TALE_READY, "D-pad or stick left is back (#1212)");
+    }
+
+    @Test void backspaceAndLeftStepBackOneLineAndAnyOtherKeyStillAdvances() throws Exception {
         open(farewell(), 2);
         assertLine(Msg.HEALER_TALE_HEROES, "two presses in");
         tap(Input.Keys.BACKSPACE);
         assertLine(Msg.EDGARD_TALE_READY, "Backspace goes back");
         tap(Input.Keys.LEFT);
-        assertLine(Msg.HEALER_TALE_HEROES, "Left advances, as before");
+        assertLine(Msg.HEALER_TALE_PRAISE, "Left goes back too (#1212)");
+        tap(Input.Keys.SPACE);
+        tap(Input.Keys.SPACE);
+        assertLine(Msg.HEALER_TALE_HEROES, "forward again");
         tap(Input.Keys.A);
         assertLine(Msg.HEALER_TALE_BLESSING, "A advances, as before");
         tap(Input.Keys.BACKSPACE);
@@ -357,7 +369,7 @@ class KimeriaGameHealerInputTest {
         private final ControllerMapping mapping;
         StubPad(ControllerMapping mapping) { this.mapping = mapping; }
         @Override public boolean getButton(int buttonCode) {
-            return buttonCode == mapping.buttonB ? padBack : buttonCode == mapping.buttonStart && (padStart || startHeld);
+            return buttonCode == mapping.buttonDpadLeft ? padDpadLeft : buttonCode == mapping.buttonB ? padBack : buttonCode == mapping.buttonStart && (padStart || startHeld);
         }
         @Override public float getAxis(int axisCode) { return 0; }
         @Override public String getName() { return "stub"; }

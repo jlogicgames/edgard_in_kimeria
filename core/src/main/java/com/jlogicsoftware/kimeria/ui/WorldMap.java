@@ -140,6 +140,7 @@ public final class WorldMap {
 
     private final Road road;
     private final IntroBook book;
+    private final TextureRegion arrow;
     private final TextureRegion spread, figure;
     private final TextureRegion[] marks = new TextureRegion[MARKS.length];
     private final BitmapFontCache[] names = new BitmapFontCache[NAMES.length + 1];
@@ -155,6 +156,7 @@ public final class WorldMap {
     private WorldMap(Road road, Language language, Overlay overlay, Assets assets) {
         this.road = road;
         this.book = new IntroBook(assets);
+        this.arrow = BookNav.arrow(assets);
         this.spread = painted(assets, SPREAD_ART, 0, (int) SPREAD_WIDTH * SPREAD_IMAGE_SCALE, IntroBook.LEAF_HEIGHT * SPREAD_IMAGE_SCALE);
         this.figure = painted(assets, EDGARD_ART, 0, (int) FIGURE_WIDTH * MARK_SCALE, (int) FIGURE_HEIGHT * MARK_SCALE);
         for (Mark mark : MARKS) {
@@ -201,6 +203,7 @@ public final class WorldMap {
         batch.setColor(Color.WHITE);
         bossesInWalk(batch, walk);
         figureAndArms(batch);
+        BookNav.arrows(batch, arrow, false, walk.ready()); // a press leaves the map: "next" (#1212)
     }
 
     /** Whether the boss of the stop that {@link #drawStill} shows has been beaten, so that its figure is off the map. */

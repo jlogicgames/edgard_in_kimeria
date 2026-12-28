@@ -262,6 +262,21 @@ class WorldMapTest {
         assertStandsOn(from + 1, batch);
     }
 
+    @Test void theMapDrawsItsNextArrowOnlyOnceAPressWouldLeaveIt() {
+        harness.font = new MetricsFont(FontSizes.BODY);
+        WorldMap map = WorldMap.open(Language.ENGLISH, new Overlay(harness.assets(), 640, 360, null), harness.assets());
+        WorldMapWalk walk = new WorldMapWalk(0, 1, false);
+        for (float wait : new float[]{0f, WorldMapWalk.PRESS_LOCK_SECONDS}) {
+            walk.update(wait);
+            NoopBatch batch = new NoopBatch();
+            batch.record(DRAWS);
+            map.draw(batch, walk);
+            int arrows = 0;
+            for (int i = 0; i < batch.drawnCount(); i++) if (batch.drawnY(i) == BookNav.ARROW_TOP) arrows++;
+            assertEquals(wait > 0f ? 1 : 0, arrows, "after " + wait);
+        }
+    }
+
     @Test void theReadersMapShowsHimOnItsStop() {
         int stop = 3;
         harness.font = new MetricsFont(FontSizes.BODY);

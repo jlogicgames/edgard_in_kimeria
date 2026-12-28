@@ -261,7 +261,7 @@ class AudioSwitchTest {
         Overlay overlay = new Overlay(new Assets() {
             @Override public BitmapFont font(int size) { return new MetricsFont(size); }
         }, 640, 360, null);
-        IntroScreen story = IntroScreen.openEnding(Language.ENGLISH, overlay, harness.assets(), 640, false, null);
+        IntroScreen story = IntroScreen.openEnding(Language.ENGLISH, overlay, harness.assets(), false, null);
         story.update(2f); // faded in
         float faded = story.volume();
         assertTrue(faded > 0f);

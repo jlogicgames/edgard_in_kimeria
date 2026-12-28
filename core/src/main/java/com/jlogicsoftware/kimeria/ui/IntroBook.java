@@ -15,7 +15,7 @@ public final class IntroBook {
         TORN_ART = "images/ui/intro-torn-leaves.png";
     public static final int SCREEN_WIDTH = 640, SCREEN_HEIGHT = 360;
     /** A leaf: its top-left corner (the left leaf's x, the spine at {@link #SPINE_X}) and its size. */
-    /** The cover's bottom edge: the page-turn cue and the skip hint sit below it, on the black. */
+    /** The cover's bottom edge: the arrows sit below it, on the black. */
     public static final int COVER_BOTTOM = 326;
     public static final int LEAF_WIDTH = 290, LEAF_HEIGHT = 298, LEAF_TOP = 20, SPINE_X = 320;
     /** The text columns: left edge on each leaf and the wrap width (the 30 px story font, {@link FontSizes#STORY}). */

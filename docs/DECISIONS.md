@@ -1926,6 +1926,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Update (playtest 2, [#563](https://github.com/jlogicgames/edgard_in_kimeria/issues/563), 2026-11-21, [D116](#d116-second-external-playtest-findings-and-direction-563-2026-11-21)):** the intro shows a small skip hint, reversing "no new string" (author decision); [D118](#d118-the-intro-names-its-skip-key-534-2026-11-21) (issue [#534](https://github.com/jlogicgames/edgard_in_kimeria/issues/534)) revises it. The intro retold in tale formulae over six leaves on an open book is [D133](#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24): the opening is no longer one page cut by paragraph, but six leaves (three spreads) on a book; the ending is unchanged.
 
 - **Update (2026-12-04, [#772](https://github.com/jlogicgames/edgard_in_kimeria/issues/772), [D186](#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41)):** the opening these pages show is four leaves (two spreads), not twelve; a player who skips with Esc, Back, Start or the touch icon misses far less, because the book now carries only what a player needs to start. The static pages, the skip keys and hint, fresh-press paging and the Instant text option are unchanged.
+- **Update (2026-12-28, [#1212](https://github.com/jlogicgames/edgard_in_kimeria/issues/1212), [D320](#d320-the-book-has-one-pair-of-arrows-and-one-set-of-controls-1212-2026-12-28-amends-d77-d118-d196-d217)):** Left, Backspace, the pad's B and D-pad or stick left and a tap on the lower left third now turn back; other fresh presses still go on. The pad's B no longer leaves; Escape, the system Back, Start and the exit sign do. The pulsing triangle is the book's arrows, and the skip button shows on every device.
 
 ## D78. The dialogue is a codec-style storybook screen (playtest F3/F10, #337, 2026-11-16)
 
@@ -4212,6 +4213,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Connected pad:** on the web a pad counts as connected only after its first button press, so a web player sees "Esc: skip" until then; a desktop with a pad plugged in shows "Start: skip" at once, as the Controls screen's pad table does (`ControlsView.modeFor`, D135).
 - **Measured / not changed:** the page area and the page split are unchanged (the hint is outside it; `IntroPagesTest` passes in all five languages). The hint's rect is measured with the real QuestSquare-16 font in all five languages and both strings (`LocalizationLayoutTest.skipHintSitsInTheCornerClearOfThePageAndTheCue`): left of it right of the cue (x 324), bottom within 360 px, top (338) below the page bottom (304). Allocation (`AllocationBudgetTest`, the hint queued every frame): `pagedIntro` 0.0 B/frame, instant text off and on (ceiling 8; the harness's own input proxy, 120 B/frame, is subtracted as in D77); the ending scenario 0.0 B/frame (it does not set the hint, which is the same queued block). No threshold or tolerance changed.
 - **Checked in the running game** by the author, 2026-11-24 ([#534](https://github.com/jlogicgames/edgard_in_kimeria/issues/534)): the look on desktop, web and a real touch device, and that a pad's B skips on real hardware.
+- **Update (2026-12-28, [#1212](https://github.com/jlogicgames/edgard_in_kimeria/issues/1212), [D320](#d320-the-book-has-one-pair-of-arrows-and-one-set-of-controls-1212-2026-12-28-amends-d77-d118-d196-d217)):** the worded skip hint and its two strings are removed: the exit sign at the top right, with the key's name beside it on a keyboard or a pad, replaces them.
 
 ## D119. A stone passes through bodies; everyone sways bodies and bushes (amends D101)
 
@@ -7035,6 +7037,7 @@ points above are met where the text does not say, and what was added:
 - **Allocation:** the reader's frame is allocation free: `AllocationBudgetTest.taleReader` (30 copies of the opening's two spreads, turned both ways, with the skip button, Instant text off and on) measured 0.0 to 0.1 B/frame against the 8 B ceiling, after subtracting the harness's input proxy (120 B/frame) as the story scenario does. No ceiling raised.
 - **Not done yet:** the seams to come (Swamp, Steppe, Fortress) register in `TaleSpreads` when their regions exist, tracked in [#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805); the book's spread at the forest seam ([#776](https://github.com/jlogicgames/edgard_in_kimeria/issues/776), [D192](#d192-the-book-returns-at-the-seams-between-regions-one-spread-each-776-2026-12-04-amends-d186-d41)) is in the reader since [D200](#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199). The healer's short pieces ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), [D188](#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)) landed on `main` while this change was in review as dialogue screens and are not in the reader: whether a told piece becomes a short page there is open, and [#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775) tracks it (its reader box names the healer's pieces); the answer updates this entry, STORY.md and HEALER.md.
 - **Tests:** `TaleReaderTest` (registry, page list from a mask, navigation, fade, arrows, fit in five languages), `KimeriaGameTaleTest` (the item, open and leave, Restart and Exit after it, New Game, Continue, the ending, held and fresh input, the skip button, the halves, leaving the window), `SavedProgressTest`, `IntroScreenTest.reachedPagesCountsTheLeavesStartedSoFar`, `KimeriaGameBackTest` and `KimeriaGamePauseOnLeaveTest` (every `UiState` has a rule), `LocalizationLayoutTest`, `AllocationBudgetTest.taleReader`.
+- **Update (2026-12-28, [#1212](https://github.com/jlogicgames/edgard_in_kimeria/issues/1212), [D320](#d320-the-book-has-one-pair-of-arrows-and-one-set-of-controls-1212-2026-12-28-amends-d77-d118-d196-d217)):** in the reader a tap turns back on the lower left third only, Backspace turns back too, the exit sign is a cross shown on every device, and the small arrows are the book's arrows.
 
 ## D192. The book returns at the seams between regions, one spread each ([#776](https://github.com/jlogicgames/edgard_in_kimeria/issues/776), 2026-12-04, amends D186, D41)
 
@@ -7096,6 +7099,7 @@ points above are met where the text does not say, and what was added:
 - **Tests:** `HealerBackTest` (Back on line 2 shows line 1, instant; the first line, the opening, the choices, a finished tale, the boss-retry offer, the thread, the touch zone), `KimeriaGameHealerInputTest` (Backspace, B, the tap, held and returned presses, the choices, Esc and the system Back in a tale, at a choice and after a pause). The lists of buttons in `HealerDialogueTest` and `tools/text_style.json` take the new key.
 - **Allocation:** the Back path is field assignments and one queued, pre-built text block; `AllocationBudgetTest` stays green.
 - **Doc changes:** HEALER.md ("Dialogue and choices"), PLAYTEST_4.md (F3, F4), TEXT_STYLE.md (the button list), the `kimeria-dialogue` and `kimeria-input-flows` skills; update lines under D41 and D190.
+- **Update (2026-12-28, [#1212](https://github.com/jlogicgames/edgard_in_kimeria/issues/1212), [D320](#d320-the-book-has-one-pair-of-arrows-and-one-set-of-controls-1212-2026-12-28-amends-d77-d118-d196-d217)):** Left and the pad's D-pad left go back too (at the choices Left moves the choice), so "the arrows keep advancing" no longer holds for Left. The `< Back` and `Next >` words and `HEALER_HINT`, `HEALER_HINT_BACK` are removed for the book's arrows.
 
 ## D197. The leg-hold's resting picture shows two toothed jaw arcs ([#799](https://github.com/jlogicgames/edgard_in_kimeria/issues/799), 2026-12-05, amends D128)
 
@@ -7580,6 +7584,7 @@ points above are met where the text does not say, and what was added:
   - **Every build ships the cover (fixed after the review, 2026-12-10):** the book closes on `book-cover.png` after the ending, so the exclusion of that picture from the desktop and Android builds, made while only the web screens drew it, crashed their ending and was removed. A cover that cannot be loaded now closes the book to the title on the black. Gate: `check_sprite_art.py` fails a native build that leaves out a file `core/src/main/java` names (`tools/test_sprite_art_guard.py`).
   - **Changed test numbers:** the ending is three spreads, five leaves (was two, four) and the 12 px ending gap of stage 2 is gone (`IntroPagesTest`, `IntroScreenTest`). `AllocationBudgetTest.endingArms` reads to the closed book and asserts at least two closed books and the last page drawn, in place of three lightings of the sun; its ceiling is unchanged at 8 B a frame. No gate threshold was lowered and no allowlist entry added.
   - **Gate:** `ChildPagesTest`, `BookContrastTest`, `KimeriaGameDeathTimingTest`, `SavedProgressTest`, `AllocationBudgetTest` (`fifthDeathPage`, `endingArms`) and `tools/test_child_drawings.py`.
+- **Update (2026-12-28, [#1212](https://github.com/jlogicgames/edgard_in_kimeria/issues/1212), [D320](#d320-the-book-has-one-pair-of-arrows-and-one-set-of-controls-1212-2026-12-28-amends-d77-d118-d196-d217)):** one pair of arrows and one set of controls on every book screen; the words `Next >` and `< Back` under a healer scene are removed.
 
 ## D218. Ordinary rooms are short: 5 to 10 s mastered, about 12 a level (2026-12-10, amends D3, D19)
 
@@ -8686,3 +8691,19 @@ points above are met where the text does not say, and what was added:
   an ordinary creature of the Forest, as the howling wolf already stands there. The author chose an eagle owl on a stump from the
   previews, and for the Imp-tree figure drawing B, which bars the way (2026-12-26).
 - **Reverses:** in D318 the guardian is part of the painting.
+
+## D320. The book has one pair of arrows and one set of controls ([#1212](https://github.com/jlogicgames/edgard_in_kimeria/issues/1212), 2026-12-28, amends D77, D118, D196, D217)
+
+- **Status:** decided by the author, 2026-12-28 (in chat), on mock-ups over real frames. Built in #1212; the check in the running game by a
+  person is open there. Card: [ART_DIRECTION.md, "The book's arrows and exit sign"](ART_DIRECTION.md#the-books-arrows-and-exit-sign-d320-1212).
+- **Failure:** the book's screens were built one at a time. "Next" was an 8 px triangle on the opening, the words "Next >" in a healer
+  scene and two small turned triangles in the reader; "leave" was a small "Esc: skip" line or a touch button; "back" did not exist in the
+  opening.
+- **The change:** one solid triangle each way under the book, no words; one exit sign at the top right on every device; one set of
+  controls, with "back" in the opening, the chapters and the ending. Menus and choices keep their rows.
+- **Reverses:** D118's worded skip hint, grey at the bottom right: the exit sign with a key name replaces it. D77's "any fresh press turns" no longer covers Left, Backspace, the pad's B and D-pad left and the lower left of the
+  screen, which turn back; Escape and Start still leave a story, the pad's B no longer does. D196's "Left keeps advancing" is gone. In
+  the reader a tap turns back on the lower left third only, not on the whole left half (D217). `HEALER_HINT`, `HEALER_HINT_BACK`,
+  `INTRO_SKIP_KEYBOARD` and `INTRO_SKIP_GAMEPAD` are removed; key names beside the exit sign are written as printed on the keys, and none over the reader's map, whose night sky no
+  ink reads on. The tests of the removed words and small arrows went with them; `BookNavTest` and the arrow and control tests replace them.
+- **Rejected:** arrows with a shaft in gilt (fainter on black); dog-eared page corners (the page numbers stand there); words on every screen.

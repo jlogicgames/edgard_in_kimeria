@@ -83,7 +83,7 @@ public final class ControlsView {
         buttons[JUMP_BUTTON] = assets.region(ART + "jump.png", 0, 0, BASE_ART, BASE_ART);
     }
 
-    /** Touch first, then a connected pad, else the keyboard (the intro's skip hint picks its device the same way, D118). */
+    /** Touch first, then a connected pad, else the keyboard (the book's key name picks its device the same way, D118). */
     public static Mode modeFor(boolean touch, boolean padConnected) {
         return touch ? Mode.TOUCH : padConnected ? Mode.GAMEPAD : Mode.KEYBOARD;
     }

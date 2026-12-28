@@ -110,6 +110,7 @@ class CampaignFlowTest {
         Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class[]{Input.class},
             (p, m, a) -> switch (m.getName()) {
                 case "isKeyPressed" -> held.contains((int) a[0]);
+            case "isKeyJustPressed" -> (int) a[0] == Input.Keys.BACK && held.contains(Input.Keys.BACK);
                 case "isTouched" -> touching && (a == null || (int) a[0] == 0);
                 case "justTouched" -> justTouched;
                 case "getX" -> (int) touchX;
@@ -131,13 +132,13 @@ class CampaignFlowTest {
             @Override public float storyHeight(String text, float width) { return 100; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache storyBlock(String text, float x, float y, float width) { return null; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache pageNumberBlock(int leaf, boolean torn) { return null; }
-            @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache hintBlock(String text, float rightX, float y) { return null; }
             // the words of the ending's last page and closed book (#904): nothing is drawn here
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache textBlock(String text, float x, float y, float width, int align,
                                                                                      com.badlogic.gdx.graphics.Color color) { return null; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache headingBlock(String text, float x, float y, float width,
                                                                                         com.badlogic.gdx.graphics.Color color) { return null; }
         });
+        set("uiViewport", new com.badlogic.gdx.utils.viewport.Viewport() { @Override public com.badlogic.gdx.math.Vector2 unproject(com.badlogic.gdx.math.Vector2 v) { return v; } });
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class[]{Music.class}, (p, m, a) -> {
             switch (m.getName()) {
                 case "setVolume" -> musicVolume = (float) a[0];
@@ -641,6 +642,19 @@ class CampaignFlowTest {
         assertEquals(IntroScreen.Phase.WAIT, story.phase(), "locked again after the page is whole");
         update(IntroScreen.INPUT_LOCK_SECONDS + .01f); press(Input.Keys.ESCAPE);
         assertEquals(IntroScreen.State.FADE_OUT, story.state(), "Escape leaves from any page, even on the first");
+    }
+
+    /** #1212: Left goes back a page of the opening. */
+    @Test void leftTurnsTheOpeningBackOnePage() throws Exception {
+        call("newGame");
+        IntroScreen story = (IntroScreen) get("intro");
+        update(2);
+        for (int i = 0; i < 2; i++) { update(IntroScreen.INPUT_LOCK_SECONDS + .01f); press(Input.Keys.SPACE); update(20f); }
+        assertEquals(1, story.pageIndex());
+        update(IntroScreen.INPUT_LOCK_SECONDS + .01f);
+        press(Input.Keys.LEFT);
+        assertEquals(0, story.pageIndex());
+        assertEquals(IntroScreen.State.READING, story.state());
     }
 
     @Test void theSystemBackKeyLeavesTheStoryLikeEscapeInsteadOfTurningAPage() throws Exception {

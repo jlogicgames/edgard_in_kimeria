@@ -63,7 +63,7 @@ public class Overlay {
     private static final Color IDLE_FILL = new Color(0.10f, 0.10f, 0.14f, 0.92f);
     private static final Color HOVER_FILL = new Color(0.27f, 0.27f, 0.36f, 0.96f);
     private static final Color SELECTED_BORDER = new Color(1f, 0.82f, 0.3f, 1f);
-    /** The key list under the book and the intro's skip hint. */
+    /** The key list under the book and the key name beside the book's exit sign. */
     public static final Color HINT_GREY = new Color(0.8f, 0.8f, 0.8f, 1f);
     /** Space the menu hint leaves at the two sides of the screen together. */
     private static final float HINT_SIDE_ROOM = 32f;
@@ -356,17 +356,6 @@ public class Overlay {
         if (glyphs <= 0) return;
         blockQueue.add(block);
         blockGlyphs.add(glyphs);
-    }
-
-    /**
-     * Lays {@code text} out once in the small label font, grey and right-aligned at {@code rightX}, into a cache for
-     * {@link #queueBlock(BitmapFontCache, float)} (the intro's skip hint, D118). {@code yFromTop} is the top of the line.
-     */
-    public BitmapFontCache hintBlock(String text, float rightX, float yFromTop) {
-        GlyphLayout layout = new GlyphLayout(hintFont, text, HINT_GREY, 0f, Align.right, false);
-        BitmapFontCache block = new BitmapFontCache(hintFont, hintFont.usesIntegerPositions());
-        block.setText(layout, rightX, toTextY(yFromTop));
-        return block;
     }
 
     /**

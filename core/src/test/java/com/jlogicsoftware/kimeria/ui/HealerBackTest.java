@@ -172,13 +172,4 @@ class HealerBackTest {
         assertTrue(meeting.back(EN));
         assertEquals(0f, meeting.threadTied(), "not reached yet: nothing to keep");
     }
-
-    @Test void theTouchZoneIsTheLowerLeftOfTheScreen() {
-        float low = HealerDialogueView.BACK_ZONE_TOP + 20f;
-        assertTrue(HealerDialogueView.inBackZone(BookPage.LEFT + 5f, low));
-        assertTrue(HealerDialogueView.inBackZone(HealerDialogueView.HINT_BACK_X, HealerDialogueView.HINT_Y + 2f), "the < Back hint itself");
-        assertFalse(HealerDialogueView.inBackZone(HealerDialogueView.BACK_ZONE_W + 1f, low), "the rest of the screen advances");
-        assertFalse(HealerDialogueView.inBackZone(HealerDialogueView.HINT_NEXT_RIGHT - 5f, HealerDialogueView.HINT_Y + 2f), "the Next > hint advances");
-        assertFalse(HealerDialogueView.inBackZone(BookPage.LEFT + 5f, HealerDialogueView.BACK_ZONE_TOP - 5f), "above it a tap advances");
-    }
 }

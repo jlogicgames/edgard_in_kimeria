@@ -474,7 +474,7 @@ class TaleReaderTest {
     }
 
     private static IntroScreen opening(Overlay overlay, boolean instant) {
-        return IntroScreen.openBook(TaleSpreads.openingLeaves(Language.ENGLISH), TaleSpreads.firstLeafOfEntry(0), overlay, stubAssets(), 640, instant);
+        return IntroScreen.openBook(TaleSpreads.openingLeaves(Language.ENGLISH), TaleSpreads.firstLeafOfEntry(0), overlay, stubAssets(), instant);
     }
 
     /** Shows the open leaf whole and waits out the lock, then presses. */
@@ -513,7 +513,7 @@ class TaleReaderTest {
         Overlay overlay = overlay();
         int first = TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER);
         IntroScreen chapter = IntroScreen.openBook(TaleSpreads.entryLeaves(TaleSpreads.FOREST_CHAPTER, Language.ENGLISH), first, overlay,
-            stubAssets(), 640, true);
+            stubAssets(), true);
         chapter.update(IntroScreen.FADE_IN_SECONDS);
         assertEquals("13/18@1.0 14/18@1.0", shown(chapter, overlay), "not 1 and 2");
         TaleReader book = reader(TaleSpreads.ALL_MASK, true);
@@ -531,7 +531,7 @@ class TaleReaderTest {
     @Test void theToldChapterDrawsEachDrawingWithItsLeaf() {
         Overlay overlay = overlay();
         IntroScreen chapter = IntroScreen.openBook(TaleSpreads.entryLeaves(TaleSpreads.FOREST_CHAPTER, Language.ENGLISH),
-            TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER), overlay, stubAssets(), 640, true);
+            TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER), overlay, stubAssets(), true);
         chapter.update(IntroScreen.FADE_IN_SECONDS);
         int guardian = (int) chapter.mark(0).width, scribbles = (int) chapter.mark(1).width;
         assertEquals(1, drawnOfWidth(chapter, overlay, guardian), "the guardian with the first leaf");
@@ -652,34 +652,23 @@ class TaleReaderTest {
 
     // ---- the arrows ----
 
-    @Test void anArrowShowsOnlyWhereASpreadWaitsAndPointsThatWay() {
-        TaleReader reader = plain(true);
-        NoopBatch batch = new NoopBatch();
+    /** The arrows drawn by one render: the widths of the draws on the arrows' line, back's mirrored (negative). */
+    private List<Float> arrows(TaleReader reader, NoopBatch batch) {
+        batch.record(64);
         reader.render(batch, overlay());
-        assertEquals(2, batch.rotatedCount(), "the first spread: the map behind it and the next spread");
-        reader.previous();
-        batch.resetCounts();
-        reader.render(batch, overlay());
-        assertEquals(1, batch.rotatedCount(), "the map: only forward");
-        assertEquals(TaleReader.TURN_RIGHT_DEGREES, batch.rotationOf(0));
-        reader.next();
-        reader.next();
-        batch.resetCounts();
-        reader.render(batch, overlay());
-        assertEquals(2, batch.rotatedCount(), "in the middle: both");
-        assertEquals(TaleReader.TURN_LEFT_DEGREES, batch.rotationOf(0), "back first, then forward");
-        assertEquals(TaleReader.TURN_RIGHT_DEGREES, batch.rotationOf(1));
-        while (reader.next()) { }
-        batch.resetCounts();
-        reader.render(batch, overlay());
-        assertEquals(1, batch.rotatedCount(), "the last spread: only back");
-        assertEquals(TaleReader.TURN_LEFT_DEGREES, batch.rotationOf(0));
+        List<Float> widths = new ArrayList<>();
+        for (int i = 0; i < batch.drawnCount(); i++) if (batch.drawnY(i) == BookNav.ARROW_TOP) widths.add(batch.drawnWidth(i));
+        return widths;
     }
 
-    @Test void theArrowsSitUnderTheBookOnEitherSideOfTheSpine() {
-        assertTrue(TaleReader.ARROW_TOP >= IntroBook.COVER_BOTTOM, "on the black under the cover, as the opening's cue");
-        assertTrue(TaleReader.ARROW_TOP + IntroScreen.CUE_SIZE <= 360);
-        assertTrue(IntroBook.SPINE_X - TaleReader.ARROW_GAP - IntroScreen.CUE_SIZE / 2f > 0);
-        assertTrue(IntroBook.SPINE_X + TaleReader.ARROW_GAP + IntroScreen.CUE_SIZE / 2f < 640);
+    @Test void anArrowShowsOnlyWhereASpreadWaits() {
+        TaleReader reader = plain(true);
+        NoopBatch batch = new NoopBatch();
+        float back = -BookNav.ARROW_WIDTH, next = BookNav.ARROW_WIDTH;
+        assertEquals(List.of(back, next), arrows(reader, batch), "the first spread: the map behind it and the next spread");
+        reader.previous();
+        assertEquals(List.of(next), arrows(reader, batch), "the map: only forward");
+        while (reader.next()) { }
+        assertEquals(List.of(back), arrows(reader, batch), "the last spread: only back");
     }
 }

@@ -1,5 +1,7 @@
 package com.jlogicsoftware.kimeria;
 
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
@@ -4034,9 +4036,9 @@ class AllocationBudgetTest {
         for (boolean instant : new boolean[]{false, true}) {
             Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
             IntroScreen[] endings = new IntroScreen[ENDING_COPIES];
-            for (int i = 0; i < endings.length; i++) endings[i] = IntroScreen.openEnding(english, overlay, harness.assets(), 640, instant, arms);
+            for (int i = 0; i < endings.length; i++) endings[i] = IntroScreen.openEnding(english, overlay, harness.assets(), instant, arms);
             // One whole ending first, outside the measurement, so every state change (lit, last page, closed, done) has run once.
-            IntroScreen first = IntroScreen.openEnding(english, overlay, harness.assets(), 640, instant, arms);
+            IntroScreen first = IntroScreen.openEnding(english, overlay, harness.assets(), instant, arms);
             while (!first.done()) {
                 first.update(STEP);
                 // the lock paces the leaves; a press on the arms' leaf before the sun is lit would cut the lighting short
@@ -4100,7 +4102,7 @@ class AllocationBudgetTest {
         for (int i = 0; i < leaves.length; i++) leaves[i] = english.get("INTRO_LEAF_" + (i % 4 + 1));
         for (boolean instant : new boolean[]{false, true}) {
             Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
-            IntroScreen intro = IntroScreen.openBook(leaves, 0, overlay, harness.assets(), 640, instant);
+            IntroScreen intro = IntroScreen.openBook(leaves, 0, overlay, harness.assets(), instant);
             assertEquals(leaves.length, intro.pages().pageCount(), "one page per leaf");
             measurePagedStory("intro book", overlay, intro, instant);
         }
@@ -4129,7 +4131,7 @@ class AllocationBudgetTest {
             boolean[] back = new boolean[1];
             double bytes = AllocationProbe.bytesPerFrame(i -> {
                 touch.updateSkip();
-                touch.renderSkipButton(batch);
+                touch.renderExitButton(batch, true);
                 reader.update(STEP);
                 if (i % TALE_TURN_FRAMES == 0) { // to the last spread and back, again and again
                     if (back[0] ? reader.previous() : reader.next()) { turned[0]++; if (back[0]) backwards[0]++; }
@@ -4183,7 +4185,8 @@ class AllocationBudgetTest {
         });
         System.out.printf("ALLOCATION harness input polling alone: %.1f B/frame%n", harnessInput);
         // The skip hint (D118): both layouts cached at load and the mode set once here; render queues the keyboard block every frame.
-        intro.setSkipHints(overlay.hintBlock("Esc: skip", 628f, IntroScreen.SKIP_HINT_TOP), overlay.hintBlock("Start: skip", 628f, IntroScreen.SKIP_HINT_TOP));
+        intro.setSkipHints(overlay.textBlock("Esc", 528f, 18f, 60f, Align.right, Color.WHITE), overlay.textBlock("Start", 528f, 18f, 60f, Align.right, Color.WHITE),
+            overlay.textBlock("Esc", 528f, 18f, 60f, Align.right, Color.WHITE), overlay.textBlock("Start", 528f, 18f, 60f, Align.right, Color.WHITE));
         intro.skipHint(IntroScreen.SkipHint.KEYBOARD);
         // The touch skip button runs every story frame on a touch device: its pointer poll and its draw.
         TouchControls touch = new TouchControls(harness.assets(), harness.game(), new Viewport() { }, 640, 360, true);
@@ -4191,7 +4194,7 @@ class AllocationBudgetTest {
         float[] flown = new float[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             touch.updateSkip();
-            touch.renderSkipButton(batch);
+            touch.renderExitButton(batch, false);
             intro.update(STEP);
             if (intro.turn()) turned[0]++;
             if (intro.flight() > 0f) flown[0]++;

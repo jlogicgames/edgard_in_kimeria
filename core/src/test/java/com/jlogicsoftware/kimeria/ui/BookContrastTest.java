@@ -103,7 +103,7 @@ class BookContrastTest {
     }
 
     @Test void theKeyListAndPlayAreReadableOnTheBlack() {
-        for (Color text : new Color[]{Overlay.HINT_GREY, Color.WHITE, HealerDialogueView.HINT})
+        for (Color text : new Color[]{Overlay.HINT_GREY, Color.WHITE})
             assertTrue(contrast(luminance(text), luminance(Color.BLACK)) >= MINIMUM, text.toString());
     }
 
