@@ -247,7 +247,6 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private Language keyPromptLanguage;
     private final GameplayInput gameplayInput = new GameplayInput();
     private Carryable carried;
-    private final Vector2 carryHintAnchor = new Vector2();
     private final Vector2 carryHintCameraAnchor = new Vector2();
     private boolean carryHintVisible;
     private final Set<Boss> bossesHit = new HashSet<>();
@@ -1144,7 +1143,6 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (!canFight() || target == null || isAttacking || ladder != null) return;
         carried = target;
         gestureLeft = GESTURE_SECONDS;
-        carryHintAnchor.set(centerX(), getY() + HINT_PLAYER_OFFSET_Y);
         cameraTarget(cameraFocusX, verticalFollow.focus(position.y), carryHintCameraAnchor);
         carryHintVisible = true;
         carried.pickUp(this);
@@ -1318,7 +1316,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         return prompt(directionBinding(true, false), mechanismAction(mechanism).t(game.language()) + " - " + mechanismLabel(mechanism).t(game.language()));
     }
 
-    /** Mechanisms keep their local anchor even when the hero already carries another object. */
+    /** Mechanisms keep their local anchor even when the hero already carries another object; the carry label and the key prompts go with him (D333). */
     public void contextHintPosition(Vector2 out) {
         FireballRefill refill = fullFireballRefill();
         if (refill != null) {
@@ -1327,7 +1325,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         }
         LadderEntry entry = interactionHint().isEmpty() ? ladderEntry() : null;
         if (entry != null) { out.set(entry.ladder().centerX(), getY() + HINT_PLAYER_OFFSET_Y); return; }
-        if (carried != null && selectedMechanism() == null) { out.set(carryHintAnchor); return; }
+        if (carried != null && selectedMechanism() == null) { out.set(centerX(), getY() + HINT_PLAYER_OFFSET_Y); return; }
         InteractionTarget selection = selectedInteraction();
         Entity target = interactionFeedbackTarget(selection);
         out.set(target == null ? centerX() : target.centerX(),

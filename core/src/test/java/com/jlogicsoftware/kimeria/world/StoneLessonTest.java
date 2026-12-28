@@ -58,6 +58,7 @@ class StoneLessonTest {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
         @Override public BitmapFont font(int size) { return null; }
     };
+    private final com.jlogicsoftware.kimeria.ui.KeyCoach keyCoach = new com.jlogicsoftware.kimeria.ui.KeyCoach();
     private final GameContext game = (GameContext) Proxy.newProxyInstance(
         GameContext.class.getClassLoader(), new Class<?>[]{GameContext.class}, (proxy, method, args) -> switch (method.getName()) {
             case "logicalResolution" -> new Vector2(640, 360);
@@ -65,6 +66,7 @@ class StoneLessonTest {
             case "gamepad" -> pad;
             case "touch" -> touch;
             case "language" -> Language.ENGLISH;
+            case "keyCoach" -> keyCoach;
             case "isGameStarted" -> true;
             case "artifacts" -> artifacts;
             default -> method.getReturnType() == boolean.class ? false : method.getReturnType() == int.class ? 0 : null;
@@ -861,6 +863,83 @@ class StoneLessonTest {
                         "x=" + x + " y=" + standY + " carrying=" + carrying + " cameraY=" + cameraY + " " + context.replace('\n', '|') + " / " + zone);
             }
         assertTrue(both > 5, "label and message do share positions in this room: " + both);
+    }
+
+    /** What the label over a carried stone says in {@code l} on a keyboard, a gamepad and a touch screen: both lines until the camera scrolls, then the throw alone. */
+    private static String[] carryLabels(Language l, boolean both) {
+        String place = Msg.PUT_DOWN.t(l), toss = Msg.THROW.t(l);
+        String[] put = {"S: " + place, Msg.LEFT_STICK.t(l) + " " + Msg.DOWN.t(l) + ": " + place, place}, fling = {"L: " + toss, "Y: " + toss, toss};
+        String[] out = new String[3];
+        for (int i = 0; i < 3; i++) out[i] = both ? put[i] + "\n" + fling[i] : fling[i];
+        return out;
+    }
+
+    /** D333: from the pick-up to the throw the label stands over the hero, clear of the zone message, of him, of the lever and of the platform, in five languages and on three devices. */
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void theThrowLabelGoesWithTheHeroAndCoversNothing(boolean hopping) {
+        Level level = hopping ? freshRoom() : freshRoomWithStump(); // hopping blindly he would land on the stump
+        HintGeometry geometry = new HintGeometry();
+        Vector2 zoneAnchor = new Vector2(), anchor = new Vector2();
+        walkToStone(level); upAction(level);
+        float pickedAt = level.player.centerX(), worst = Float.NEGATIVE_INFINITY;
+        int both = 0, alone = 0;
+        while (bodyRight(level) < THROW_FROM) {
+            held.clear(); held.add(Input.Keys.D);
+            if (hopping) { held.add(Input.Keys.J); if (level.player.isOnGround()) pressed.add(Input.Keys.J); } // the highest jump, again from every landing
+            else jumpTheStump(level, true);
+            frame(level);
+            String label = level.player.contextHint();
+            assertTrue(label.contains("L: Throw"), "x=" + level.player.centerX() + ": " + label);
+            boolean twoLines = label.contains("Put down");
+            if (twoLines) both++; else alone++;
+            level.player.contextHintPosition(anchor);
+            assertEquals(level.player.centerX(), anchor.x, .001f, "over the hero");
+            assertEquals(level.player.getY() - 6, anchor.y, .001f, "over his head");
+            String zone = level.player.zoneHint();
+            if (zone.isEmpty()) continue;
+            level.player.zoneHintPosition(zoneAnchor);
+            Msg message = Msg.HINT_STONE_THROW;
+            for (Msg m : new Msg[]{Msg.HINT_STONE_THROW, Msg.HINT_STONE_STUMP, Msg.HINT_STONE_EXIT}) if (m.t(Language.ENGLISH).equals(zone)) message = m;
+            Rectangle hero = level.player.hitboxBounds(), lift = new Rectangle(platform(level).getX(), platform(level).getY(), 64, 16);
+            var lever = lever(level);
+            for (Language l : Language.values()) for (String text : carryLabels(l, twoLines)) for (float cameraY : new float[]{0, 8}) {
+                String where = "x=" + anchor.x + " y=" + level.player.getY() + " cameraY=" + cameraY + " " + l + " " + text.replace('\n', '|');
+                String said = message.t(l);
+                assertTrue(geometry.gap(anchor, text, zoneAnchor, said, cameraY) >= HintLayout.GAP - .001, where);
+                float overHero = geometry.heroOverlap(anchor, text, zoneAnchor, said, cameraY, hero.x, hero.x + hero.width, hero.y, hero.y + hero.height);
+                worst = Math.max(worst, overHero);
+                assertTrue(geometry.heroOverlap(anchor, text, zoneAnchor, said, cameraY, lever.getX(), lever.getX() + lever.getWidth(), lever.getY(), lever.getY() + lever.getHeight()) <= 0, where + " covers the lever");
+                assertTrue(geometry.heroOverlap(anchor, text, zoneAnchor, said, cameraY, lift.x, lift.x + lift.width, lift.y, lift.y + lift.height) <= 0, where + " covers the platform");
+            }
+        }
+        held.clear();
+        System.out.printf(java.util.Locale.ROOT, "throw label: %d frames with both lines, %d with the throw alone, %.0f px carried, hopping %b, over the hero at most %.1f px%n",
+            both, alone, level.player.centerX() - pickedAt, hopping, worst);
+        assertTrue(worst <= 0, "it never lies over him, in a jump either: " + worst);
+        assertTrue(both > 0 && alone > 0, "the route shows the carry label, then the key prompt: " + both + ", " + alone);
+        assertTrue(level.player.centerX() - pickedAt > 200, "the throw is made far from the pick-up");
+        throwNow(level);
+        assertNull(level.player.carriedObject());
+        for (int i = 0; i < 60; i++) { assertFalse(level.player.contextHint().contains("Throw"), "nothing in hand, nothing to throw"); frame(level); }
+    }
+
+    /** D333: a stone put down after the camera has scrolled takes the throw prompt with it, even inside the prompt's 3 s. */
+    @Test void theThrowLabelEndsWhenTheStoneIsPutDownOrTheRoomIsRetried() {
+        for (boolean retry : new boolean[]{false, true}) {
+            Level level = freshRoom();
+            walkToStone(level); upAction(level);
+            walkRightTo(level, () -> level.player.contextHint().equals("L: Throw"));
+            if (retry) level.resetCurrentRoom(new Player(assets, game, 0, 0));
+            else { held.clear(); frame(level); held.add(Input.Keys.S); pressed.add(Input.Keys.S); frame(level); held.clear(); frame(level); }
+            assertNull(level.player.carriedObject());
+            // He steps away from it: beside the stone "Pick up" holds the channel and would hide a prompt still held.
+            for (int i = 0; i < 40; i++) {
+                assertFalse(level.player.contextHint().contains("Throw"), "retry=" + retry + " frame " + i + ": " + level.player.contextHint());
+                held.clear(); if (!retry) held.add(Input.Keys.A); frame(level);
+            }
+            held.clear();
+            if (!retry) assertFalse(canPickUp(level), "he did step away from the stone");
+        }
     }
 
     @Test void masteredRouteTimeIsMeasured() {

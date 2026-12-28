@@ -84,6 +84,15 @@ class KeyCoachTest {
         assertNull(coach.update(z, 3700, true));
     }
 
+    @Test void theThrowIsNotHeldOnceTheHandIsEmpty() {
+        int z = zone(KeyCoach.Step.THROW);
+        assertEquals(KeyCoach.Step.THROW, coach.update(z, 3700, true));
+        assertNull(coach.update(z, 3700, false), "put down inside the hold (D333)");
+        assertEquals(KeyCoach.Step.THROW, coach.update(z, 3700, true), "picked up again, not thrown yet");
+        coach.done(KeyCoach.Step.THROW);
+        assertNull(coach.update(z, 3700, false), "thrown inside the hold");
+    }
+
     @Test void everyMapValueIsRecognisedAndATouchValueIsNot() {
         for (KeyCoach.Step step : KeyCoach.Step.values()) assertEquals(step, KeyCoach.Step.find(step.property()));
         assertNull(KeyCoach.Step.find("stick-drag"));
