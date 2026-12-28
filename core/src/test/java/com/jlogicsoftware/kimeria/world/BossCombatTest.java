@@ -1505,6 +1505,9 @@ class BossCombatTest {
             assertEquals(selected, dialogue.selected());
             var resume = KimeriaGame.class.getDeclaredMethod("resumeGame"); resume.setAccessible(true);
             resume.invoke(running);
+            assertEquals("PAUSED", state.get(running).toString(), "the page turns back into the conversation first (D326)");
+            var play = KimeriaGame.class.getDeclaredMethod("updatePlay", float.class, state.getType(), boolean.class); play.setAccessible(true);
+            play.invoke(running, com.jlogicsoftware.kimeria.ui.PauseBook.SECONDS, state.get(running), false);
             assertEquals("HEALER", state.get(running).toString());
             assertFalse(running.isGameStarted(), "Resume dialogue must not start the world simulation");
             assertFalse(origin.getBoolean(running));

@@ -76,7 +76,7 @@ class KimeriaGameRoomSaveTest {
 
     @BeforeEach void setUp() throws Exception {
         harness.setUp();
-        harness.font = new MetricsFont(FontSizes.BUTTON);
+        harness.font = new MetricsFont(FontSizes.BODY);
         boot();
         // The later seams' spreads are read already (D293): these tests walk the exits to check room saves, not the story (CampaignFlowTest).
         progress.setChapterTold(ChapterSeam.WOLVES, true);

@@ -58,7 +58,7 @@ Do not reintroduce coarse pixel scaling to these illustrations as a global style
   in the TeaVM development build as well: the stock null-data texture allocation
   previously failed there, even when other builds worked.
 - Shared shader uniforms must be set for every use, including disabled effects.
-  A prior frame's ripple or intensity must not leak into another draw.
+  A prior frame's ripple or video mode must not leak into another draw.
 - Optional video modes (D214, D321, `effects.VideoFilter`): the scene pass is `screen_effects.frag`, and the UI pass binds
   `ui_filter.frag` only while the text treatment is on. With every mode off the frame must stay as it was; check a changed pass
   with the modes off and on (F8 to F10 in debug mode). `VideoRenderTest` counts which shader each draw call of a whole frame
@@ -66,6 +66,8 @@ Do not reintroduce coarse pixel scaling to these illustrations as a global style
   CI always runs it).
 - Pause freezes simulation, not the presentation pass. Gameplay pause processes
   the frozen scene; healer pause processes the exact dialogue, never the world.
+  Both become the ink drawing of the pause page (D326, `KimeriaGame.renderPausePage`, `ui.PauseBook`, `pause_ink.frag`): the
+  scene buffer's alpha marks the hero there, so nothing else may read that alpha as transparency.
   HUD/menu ordering must preserve the crisp overlays described in README.
   Screen shake is a bounded render offset, not a change to physics or AI targets.
 
@@ -90,7 +92,7 @@ changes, check resize, letterboxing and high-DPI rendering. For shader/backend
 changes, check desktop and the relevant browser build; `buildWeb` alone does not
 exercise browser GL behavior. Fullscreen toggles are deferred outside drawing;
 recreate buffers before beginning the scene framebuffer/batch pass, as
-`ensureSceneBuffer` currently does inside render. Avoid resizing/recreating a
+`KimeriaGame.fitted` currently does inside render. Avoid resizing/recreating a
 framebuffer while that buffer or its drawing batch is active.
 
 Describe what was visually observed and what remains untested. Keep temporary

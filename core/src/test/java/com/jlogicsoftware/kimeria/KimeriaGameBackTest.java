@@ -29,6 +29,7 @@ import com.jlogicsoftware.kimeria.ui.Menu;
 import com.jlogicsoftware.kimeria.ui.ValueLabel;
 import com.jlogicsoftware.kimeria.ui.MenuItem;
 import com.jlogicsoftware.kimeria.ui.Overlay;
+import com.jlogicsoftware.kimeria.ui.PauseBook;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
@@ -120,7 +121,7 @@ class KimeriaGameBackTest {
             case "equals" -> p == args[0];
             default -> m.invoke(headless, args);
         });
-        harness.font = new MetricsFont(FontSizes.BUTTON);
+        harness.font = new MetricsFont(FontSizes.BODY);
         game = new KimeriaGame(true);
         Assets assets = harness.assets();
         OrthographicCamera camera = new OrthographicCamera();
@@ -187,6 +188,12 @@ class KimeriaGameBackTest {
 
     private void frames(int count) throws Exception { for (int i = 0; i < count; i++) frame(); }
 
+    /** The room comes back from the book before the game goes on (D326). */
+    private void wayBack() throws Exception {
+        assertEquals("PAUSED", state());
+        frames((int) Math.ceil(PauseBook.SECONDS / STEP) + 1);
+    }
+
     /** One press of Back as libGDX reports the key below API 33: just pressed for a frame, then held. */
     private void pressKey(int key) throws Exception {
         harness.held.add(key);
@@ -243,6 +250,7 @@ class KimeriaGameBackTest {
             String escape = press(screen.getKey(), Input.Keys.ESCAPE);
             String back = press(screen.getKey(), Input.Keys.BACK);
             assertEquals(escape, back, "Back and Esc from " + screen.getKey());
+            if (screen.getKey().equals("PAUSED")) wayBack();
             assertEquals(screen.getValue(), state(), "Back from " + screen.getKey());
             if (screen.getKey().equals("INTRO") || screen.getKey().equals("ENDING"))
                 assertEquals(IntroScreen.State.FADE_OUT, ((IntroScreen) get("intro")).state(), screen.getKey() + " is skipped");
@@ -259,6 +267,7 @@ class KimeriaGameBackTest {
             harness.pressed.add(Input.Keys.BACK);
             assertFalse(Gdx.input.isKeyPressed(Input.Keys.BACK));
             frame();
+            if (screen.getKey().equals("PAUSED")) wayBack();
             assertEquals(screen.getValue(), state(), "Back from " + screen.getKey());
             if (screen.getKey().equals("INTRO") || screen.getKey().equals("ENDING")) {
                 assertEquals(IntroScreen.State.FADE_OUT, ((IntroScreen) get("intro")).state(), screen.getKey() + " is skipped");

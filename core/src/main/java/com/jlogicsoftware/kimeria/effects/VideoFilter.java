@@ -90,8 +90,8 @@ public final class VideoFilter {
     }
 
     /** The palette's colours, or nothing to upload while it is off ({@code uCga} 0 keeps the shader from reading them). */
-    private static void colours(ShaderProgram shader, boolean modes) {
-        boolean on = modes && palette != VideoPalette.OFF;
+    private static void colours(ShaderProgram shader) {
+        boolean on = palette != VideoPalette.OFF;
         shader.setUniformf("uCga", on ? 1f : 0f);
         if (!on) return;
         float[] rgb = PALETTES[palette.index()];
@@ -99,33 +99,31 @@ public final class VideoFilter {
         shader.setUniform3fv("uPal", rgb, 0, rgb.length); // the web backend uploads the whole array, so offset 0 and the full length
     }
 
-    /**
-     * Every uniform of the scene pass, set on every frame so a mode that was switched off leaves nothing behind. With {@code modes}
-     * false the pass adds no video mode (a paused conversation, which took its text treatment while it was drawn).
-     */
-    public static void applyScene(ShaderProgram shader, int bufferW, int bufferH, boolean modes) {
+    /** What both passes share; {@code scale} is the size of one logical pixel in the picture's own. */
+    private static void apply(ShaderProgram shader, float scale) {
         shader.setUniformf("uRes", LOGICAL_W, LOGICAL_H);
-        shader.setUniformf("uPx", bufferW, bufferH);
-        shader.setUniformf("uCrt", modes && crt ? 1f : 0f);
-        colours(shader, modes);
+        shader.setUniformf("uCrt", crt ? 1f : 0f);
+        colours(shader);
         shader.setUniformf("uLift", lift());
-        shader.setUniformf("uDither", dither());
-        scanlines(shader, bufferW / LOGICAL_W);
-        shader.setUniformf("uMask", bufferW / LOGICAL_W >= MASK_MIN_SCALE ? MASK_STRENGTH : 0f);
-        shader.setUniformf("uBleed", BLEED_PX);
+        scanlines(shader, scale);
         shader.setUniformf("uVig", VIGNETTE);
+    }
+
+    /** Every uniform of the scene pass, set on every frame so a mode that was switched off leaves nothing behind. */
+    public static void applyScene(ShaderProgram shader, int bufferW, int bufferH) {
+        float scale = bufferW / LOGICAL_W;
+        apply(shader, scale);
+        shader.setUniformf("uPx", bufferW, bufferH);
+        shader.setUniformf("uDither", dither());
+        shader.setUniformf("uMask", scale >= MASK_MIN_SCALE ? MASK_STRENGTH : 0f);
+        shader.setUniformf("uBleed", BLEED_PX);
     }
 
     /** The UI pass: {@code originX}, {@code originY} and {@code scale} place the picture in the backbuffer. */
     public static void applyUi(ShaderProgram shader, float originX, float originY, float scale) {
-        shader.setUniformf("uRes", LOGICAL_W, LOGICAL_H);
+        apply(shader, scale);
         shader.setUniformf("uViewOrigin", originX, originY);
         shader.setUniformf("uViewScale", scale);
-        shader.setUniformf("uCrt", crt ? 1f : 0f);
-        colours(shader, true);
-        shader.setUniformf("uLift", lift());
-        scanlines(shader, scale);
-        shader.setUniformf("uVig", VIGNETTE);
         shader.setUniformi("uTextLevel", text.ordinal());
     }
 }

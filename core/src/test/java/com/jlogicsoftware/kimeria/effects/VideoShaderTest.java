@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * they declare. Headless, so no GLSL is compiled here (the stub GL accepts any source): compiling is checked in the running game.
  */
 class VideoShaderTest {
-    /** Marks the start of the video block in {@code screen_effects.frag}; the uniforms above it belong to the glitch and the ripple. */
+    /** Marks the start of the video block in {@code screen_effects.frag}; the uniforms above it belong to the ripple. */
     private static final String VIDEO_BLOCK = "#905 video modes: uniforms";
     private static final Pattern UNIFORM = Pattern.compile("^uniform\\s+\\w+\\s+(\\w+)", Pattern.MULTILINE);
 
@@ -69,7 +69,7 @@ class VideoShaderTest {
         ShaderProgram shader = Shaders.load("screen_effects.frag");
         gl.uniforms.clear();
         VideoFilter.set(VideoPalette.COLOURS_16, true, VideoText.OFF);
-        VideoFilter.applyScene(shader, 1920, 1080, true);
+        VideoFilter.applyScene(shader, 1920, 1080);
         assertEquals(declared("screen_effects.frag", VIDEO_BLOCK), new TreeSet<>(gl.uniforms));
     }
 

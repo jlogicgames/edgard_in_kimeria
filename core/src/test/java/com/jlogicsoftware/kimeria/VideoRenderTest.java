@@ -20,8 +20,10 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Overlay;
+import com.jlogicsoftware.kimeria.ui.PauseBook;
 import com.jlogicsoftware.kimeria.ui.WorldMapWalk;
 import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.RoomFade;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,7 +46,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class VideoRenderTest {
     /** Names only one shader declares, so each marks its own program. */
-    private static final String SCENE = "uRippleCenter", TEXT = "uTextLevel";
+    private static final String SCENE = "uRippleCenter", TEXT = "uTextLevel", INK = "uShade";
     private static final String[] PASSES = {SCENE, TEXT};
     private int width = 1280, height = 720;
     /** forest-1: no tutorial tale opens on a run there. */
@@ -293,8 +295,22 @@ class VideoRenderTest {
         assertScanlines(1920, 1300, 3f, 0.5f);   // scale 3, bars above and below
     }
 
-    /** The conversation takes its text treatment while it is drawn into the buffer; the scene pass over it adds no mode again. */
-    @Test void aPausedConversationTakesTheTextFilterAndNothingTwice() throws Exception {
+    private void still() { for (int i = 0; i < 40; i++) game.render(); }
+
+    /** The pause is a page of the book (D326): the drawing is made by its own shader and the page takes the modes like a menu's. */
+    @Test void theModesReachThePause() throws Exception {
+        play();
+        game.togglePause();
+        still();
+        assertPasses("pause");
+        VideoFilter.set(VideoPalette.CGA_1, true, VideoText.FULL);
+        frame();
+        assertModes(SCENE, true, true);
+        assertModes(TEXT, true, true);
+        assertEquals("PAUSED", get("uiState").toString());
+    }
+
+    private void pausedTalk() throws Exception {
         play();
         Method open = KimeriaGame.class.getDeclaredMethod("openScriptedHealer", HealerDialogue.class);
         open.setAccessible(true);
@@ -302,13 +318,91 @@ class VideoRenderTest {
         set("pausedHealer", true);
         Field state = KimeriaGame.class.getDeclaredField("uiState");
         for (Object value : state.getType().getEnumConstants()) if (value.toString().equals("PAUSED")) set("uiState", value);
+    }
+
+    /** The drawing of a conversation is part of the page: the page is filtered once, the conversation inside it not before. */
+    @Test void aPausedConversationIsFilteredOnceWithItsPage() throws Exception {
+        pausedTalk();
         VideoFilter.set(VideoPalette.CGA_1, true, VideoText.FULL);
-        int text = gl.bufferDraws(TEXT);
+        int text = gl.bufferDraws(TEXT), ink = gl.bufferDraws(INK);
         assertArrayEquals(new boolean[]{true, true}, frame());
         assertEquals("PAUSED", get("uiState").toString());
-        assertTrue(gl.bufferDraws(TEXT) > text, "the conversation is drawn through the text filter");
+        assertEquals(text, gl.bufferDraws(TEXT), "the words of the drawing are drawn as they are");
+        assertTrue(gl.bufferDraws(INK) > ink, "the drawing goes into the page that is filtered");
         assertModes(TEXT, true, true);
-        assertModes(SCENE, false, false);
+        assertModes(SCENE, true, true);
+    }
+
+    /** The hero is marked in the frame's alpha, which gives him his colours in the drawing, and colours are written again after it (D326). */
+    @Test void onlyTheHeroIsMarkedAndColoursAreWrittenAgain() throws Exception {
+        play();
+        game.togglePause();
+        int before = gl.alphaSprites();
+        game.render();
+        assertTrue(gl.alphaSprites() > before, "the room's hero");
+        assertTrue(gl.alphaSprites() - before < 10, "and not the room: " + (gl.alphaSprites() - before));
+        assertFalse(gl.coloursOff(), "the next draw writes colours");
+        pausedTalk();
+        ((HealerDialogue) get("healer")).update(1f); // the portraits' frames are open
+        before = gl.alphaSprites();
+        game.render();
+        assertTrue(gl.alphaSprites() > before, "his portrait in a conversation");
+        assertFalse(gl.coloursOff());
+    }
+
+    /** The rows are clipped to the uncovered part while the picture moves, and a black that lay over the room is still there at the start. */
+    @Test void thePageIsUncoveredAndAFadeLiftsWithTheDrawing() throws Exception {
+        play();
+        set("levelLoadDelay", -1f);
+        RoomFade fade = (RoomFade) get("deathFade");
+        fade.start();
+        for (int i = 0; i < 200 && fade.alpha() < 0.2f; i++) fade.update(HeadlessLevelHarness.STEP, () -> { });
+        assertTrue(fade.alpha() >= 0.2f);
+        game.togglePause();
+        int clips = gl.scissors();
+        game.render();
+        int moving = gl.scissors() - clips;
+        assertEquals(1f - fade.alpha(), gl.uniform(INK, "uShade"), 1e-4f);
+        for (int i = 0; i < 40; i++) game.render();
+        clips = gl.scissors();
+        game.render();
+        assertTrue(moving > gl.scissors() - clips, "the rows are clipped only while the picture moves");
+    }
+
+    /** The frame moves back in 0.4 s and comes back in 0.4 s; the inks follow it, and nothing of the pause is left in play. */
+    @Test void theFrameTurnsToInkAndBack() throws Exception {
+        play();
+        set("levelLoadDelay", -1f); // play() loaded the level by hand: the frames below must not load it again
+        game.togglePause();
+        game.render();
+        assertTrue(gl.uniform(INK, "uInk") < 0.1f, "it starts as the frame it was");
+        float last = 0f;
+        for (int i = 0; i < 40; i++) {
+            game.render();
+            assertTrue(gl.uniform(INK, "uInk") >= last, "it only goes on");
+            last = gl.uniform(INK, "uInk");
+        }
+        assertEquals(1f, last, 1e-4f);
+        call("resumeGame");
+        int frames = 0;
+        for (; frames < 60 && get("uiState").toString().equals("PAUSED"); frames++) game.render();
+        assertEquals("PLAYING", get("uiState").toString());
+        assertEquals(PauseBook.SECONDS, frames * HeadlessLevelHarness.STEP, 2 * HeadlessLevelHarness.STEP);
+        int ink = gl.draws(INK);
+        game.render();
+        assertEquals(ink, gl.draws(INK), "no drawing in play");
+    }
+
+    @Test void aRejectedInkShaderCostsTheDrawingAndNotTheGame() throws Exception {
+        gl.reject = INK;
+        play();
+        game.togglePause();
+        still();
+        assertEquals("PAUSED", get("uiState").toString());
+        assertEquals(0, gl.draws(INK));
+        call("resumeGame");
+        still();
+        assertEquals("PLAYING", get("uiState").toString());
     }
 
     /** #1167: the game hands the tablet piece's wave, guarded, to the scene pass with the modes off and on. */
@@ -332,7 +426,7 @@ class VideoRenderTest {
         gl.reject = SCENE;
         play();
         game.togglePause();
-        game.render(); // the pause glitch, every mode off
+        game.render(); // the pause, every mode off
         assertEquals("PAUSED", get("uiState").toString());
         game.togglePause();
         ((Level) get("level")).queueSpawn(new RippleEffect(0, 0, 10f, 120f, 12f, 60f, 30f)); // a coin's

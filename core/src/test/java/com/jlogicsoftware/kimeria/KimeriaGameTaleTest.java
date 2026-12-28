@@ -95,7 +95,7 @@ class KimeriaGameTaleTest {
             case "isTouched" -> touching && (args == null || (int) args[0] == 0);
             default -> m.invoke(scripted, args);
         });
-        harness.font = new MetricsFont(FontSizes.BUTTON);
+        harness.font = new MetricsFont(FontSizes.BODY);
         game = new KimeriaGame();
         Assets assets = harness.assets();
         OrthographicCamera camera = new OrthographicCamera();
@@ -236,6 +236,7 @@ class KimeriaGameTaleTest {
         assertEquals("PAUSED", state(), "the Esc that left did not also resume");
         pauseMenu().selected = RESUME_ROW;
         tap(Input.Keys.ENTER);
+        frames(SETTLE_FRAMES); // the room comes back from the book first (D326)
         assertEquals("PLAYING", state());
         assertTrue(running());
     }

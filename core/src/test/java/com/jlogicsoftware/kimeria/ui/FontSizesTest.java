@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** D70 (#335), D185 (#771): every size the views use is baked, no baked size is unused, and the face's own grid is kept. */
 class FontSizesTest {
     private static final int[] USED = {FontSizes.LABEL, FontSizes.BODY, FontSizes.DIALOGUE, FontSizes.ROTATE_PROMPT,
-        FontSizes.ZONE, FontSizes.BUTTON, FontSizes.COUNT, FontSizes.TITLE, FontSizes.STORY};
+        FontSizes.ZONE, FontSizes.COUNT, FontSizes.TITLE, FontSizes.STORY};
 
     @Test void everyUsedSizeIsBakedAndEveryBakedSizeIsUsed() {
         for (int size : USED) assertTrue(Arrays.stream(FontCharacters.SIZES).anyMatch(s -> s == size), "not baked: " + size);

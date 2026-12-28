@@ -67,6 +67,7 @@ import com.jlogicsoftware.kimeria.ui.Menu;
 import com.jlogicsoftware.kimeria.ui.MenuBackdrop;
 import com.jlogicsoftware.kimeria.ui.MenuItem;
 import com.jlogicsoftware.kimeria.ui.Overlay;
+import com.jlogicsoftware.kimeria.ui.PauseBook;
 import com.jlogicsoftware.kimeria.ui.ValueLabel;
 import com.jlogicsoftware.kimeria.world.Level;
 import com.jlogicsoftware.kimeria.world.LevelFacts;
@@ -96,13 +97,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private enum UiState {WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, INTRO, ENDING, ABOUT, OPTIONS, VIDEO, AUDIO, CONTROLS, ASSIST, LOADING, PLAYING, HEALER, PAUSED, TALE, MAP}
 
     private static final float LOGICAL_W = 640f, LOGICAL_H = 360f;
-    /** Clear space between the menus' key list and the level and room label under it (#902). */
-    static final float MENU_HINT_LABEL_GAP = 4f;
     /** The main menu's arms: three times their size, centred under the title. */
     private static final float MENU_ARMS_X = BookPage.LEFT + BookPage.WIDTH / 2f, MENU_ARMS_TOP = 130f;
     private static final int MENU_ARMS_SCALE = 3;
-    /** The pause menu's column: its least height, the title's band and drop, the foot under the buttons and where these start. */
-    private static final float PAUSE_MIN_H = 160f, PAUSE_TITLE_BAND = 44f, PAUSE_FOOT = 40f, PAUSE_TITLE_DROP = 30f, PAUSE_BUTTONS_DROP = 40f;
     /**
      * Sprites the batch holds before it flushes: the most libGDX allows (4 vertices each, vertex indices are shorts, so at most 32767 / 4 = 8191).
      * The parallax layers draw about 4 200 tile regions a frame (#236), which a 1000-sprite batch flushed five times.
@@ -372,9 +369,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final Overlay.SpreadArt menuPage = (batch, overlay, screen, shade) -> drawMenuPage(batch, screen);
     private Menu webStartMenu, mainMenu, aboutMenu, optionsMenu, videoMenu, audioMenu, controlsMenu, assistMenu, pauseMenu, confirmNewGameMenu;
 
-    /** Offscreen copy of the world, filled only while a post effect (pause glitch, coin ripple) is live. */
+    /** Offscreen copy of the world, filled only while the game is paused, a coin's ripple is live or a video mode is on. */
     private FrameBuffer sceneBuffer;
-    private float glitchTime = 0f;
+    /** The page of a pause under a video mode (D214): the drawing is made from {@link #sceneBuffer}, so the filter needs a second one. */
+    private FrameBuffer pageBuffer;
+    /** The pause as a page of the book (D326): the clock of its way in and back, and where the drawing lies. */
+    private PauseBook pauseBook = new PauseBook();
 
     @Override
     public void create() {
@@ -564,7 +564,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             new MenuItem(() -> Msg.BACK.t(language), this::backToOptions)
         ), this::backToOptions);
 
-        pauseMenu = new Menu(() -> Msg.PAUSE_MENU.t(language), null, List.of(
+        pauseMenu = new Menu(null, null, List.of(
             new MenuItem(() -> Msg.RESUME.t(language), this::resumeGame),
             new MenuItem(() -> Msg.RESTART_LEVEL.t(language), this::restartLevel),
             new MenuItem(() -> Msg.TALE_SO_FAR.t(language), this::openTale, () -> true, this::unreadPage), // always there: the whole book is in it (D200)
@@ -748,8 +748,15 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         return trapWarnings;
     }
 
+    /** Resume: the drawing becomes the room again and then the game goes on (D326), at once with Instant text. */
     private void resumeGame() {
         if (pauseMenu != null) pauseMenu.selected = 0; // the next pause opens on Resume, even after a visit to the reader
+        if (instantText) giveControlBack();
+        else pauseBook.close();
+    }
+
+    /** The room is whole: what is held now, the press that resumed too, counts as held and does nothing until it is pressed again. */
+    private void giveControlBack() {
         if (player != null) player.resetJumpInput();
         if (pausedHealer) {
             pausedHealer = false;
@@ -1575,7 +1582,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         gamepad.update(leftHanded);
         systemBack.update(dt, gamepad.backHeld());
         UiState stateAtFrameStart = uiState;
-        touchControls.update(stateAtFrameStart == UiState.PLAYING, stateAtFrameStart == UiState.PLAYING || stateAtFrameStart == UiState.HEALER);
+        touchControls.update(stateAtFrameStart == UiState.PLAYING, stateAtFrameStart == UiState.PLAYING || stateAtFrameStart == UiState.HEALER,
+            stateAtFrameStart == UiState.PAUSED && pauseBook.closing());
         if (stateAtFrameStart != UiState.PLAYING && gamepad.confirm()) {
             gamepad.suppressJumpUntilRelease();
         }
@@ -1595,9 +1603,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (uiState == UiState.HEALER && stateAtFrameStart == UiState.HEALER) updateHealer(dt);
 
         // The level (with the player, enemies, etc.) only runs/shows while
-        // actually playing/paused -- the menus lie on the book (#903) and Loading
+        // actually playing -- the menus and the pause lie on the book (#903, D326) and Loading
         // shows the fog and fireflies, never a live view of the level behind them.
-        boolean levelVisible = uiState == UiState.PLAYING || (uiState == UiState.PAUSED && !pausedHealer);
+        boolean levelVisible = uiState == UiState.PLAYING;
         boolean menuBackdropActive = menuBackdropActive(levelVisible);
         // Stay silent until the start screen has been dismissed: the click that dismisses it is
         // what lets the browser start the music. Loading is the start of a run, so fade it out.
@@ -1606,7 +1614,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         updatePlay(dt, stateAtFrameStart, levelVisible);
 
         // A victory exit can open dialogue inside Level.update on this frame.
-        levelVisible = uiState == UiState.PLAYING || (uiState == UiState.PAUSED && !pausedHealer);
+        levelVisible = uiState == UiState.PLAYING;
         menuBackdropActive = menuBackdropActive(levelVisible);
         menuBackdrop.update(dt);
         if (uiState != turnedTo) bookPage.stopTurn();
@@ -1616,7 +1624,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
         // Development hotkeys can replace the player and clear the level here.
         // Re-evaluate presentation ownership before rendering this same frame.
-        levelVisible = uiState == UiState.PLAYING || (uiState == UiState.PAUSED && !pausedHealer);
+        levelVisible = uiState == UiState.PLAYING;
         menuBackdropActive = menuBackdropActive(levelVisible);
 
         float shakeX = 0, shakeY = 0;
@@ -1631,7 +1639,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // The book lies on black. The Loading screen's backdrop is a dark scene so the fog and fireflies stand out; gameplay shows
         // the level's background (D92).
         float[] clear;
-        if (storyScreenActive() || uiState == UiState.TALE || uiState == UiState.HEALER || pausedHealer || onBook()) {
+        if (storyScreenActive() || uiState == UiState.TALE || uiState == UiState.HEALER || uiState == UiState.PAUSED || onBook()) {
             clear = BLACK_CLEAR;
         } else if (menuBackdropActive) {
             clear = BACKDROP_CLEAR;
@@ -1648,18 +1656,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         clearScreen(clear);
         if (framed) Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
 
-        boolean glitched = uiState == UiState.PAUSED && (pausedHealer || level != null);
         RippleEffect ripple = levelVisible && level != null ? level.activeRipple() : null;
-        if (glitched) {
-            glitchTime += dt;
-        } else {
-            glitchTime = 0f;
-        }
         boolean videoScene = videoScene(); // #905: with every mode off this is false and the frame is drawn as it always was
         boolean backdropInScene = videoScene && (menuBackdropActive || uiState == UiState.MAP); // the picture behind a menu, and the map, are part of what the video mode filters
         bookInScene = backdropInScene && onBook();
-        if (glitched || ripple != null || backdropInScene || videoScene && levelVisible && level != null) {
-            renderPostProcessedScene(glitched, ripple, backdropInScene);
+        if (uiState == UiState.PAUSED) {
+            renderPausePage();
+        } else if (ripple != null || backdropInScene || videoScene && levelVisible && level != null) {
+            renderPostProcessedScene(ripple, backdropInScene);
         } else if (levelVisible && level != null) {
             renderWorld();
         }
@@ -1778,6 +1782,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 }
             }
         }
+        if (uiState == UiState.PAUSED && pauseBook.update(dt)) giveControlBack(); // drawn whole in this frame, played from the next
         if (uiState == UiState.PLAYING && gameStarted && deathPage.active()) {
             // The child's page keeps real time with the death it covers (a paused game holds it), and never outlasts it.
             if (deathPage.update(dt) && playSounds()) playSound("page");
@@ -1799,7 +1804,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      */
     private boolean menuBackdropActive(boolean levelVisible) {
         return !levelVisible && !storyScreenActive() && uiState != UiState.HEALER && uiState != UiState.TALE && uiState != UiState.MAP
-            && !(uiState == UiState.PAUSED && pausedHealer);
+            && uiState != UiState.PAUSED;
     }
 
     /**
@@ -1844,9 +1849,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         batch.end();
     }
 
-    /** Whether the FPS counter and the level and room label may show: not over a fade, a story, the tale or a conversation. */
+    /** Whether the FPS counter and the level and room label may show: not over a fade (a pause shows no fade), a story, the tale or a conversation. */
     private boolean labelsShown() {
-        return !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.MAP && uiState != UiState.HEALER && !pausedHealer
+        return (uiState == UiState.PAUSED || !roomFade.active()) && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.MAP && uiState != UiState.HEALER && !pausedHealer
             && !(uiState == UiState.PLAYING && deathPage.showing());
     }
 
@@ -1860,12 +1865,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void renderHealerScene() {
         batch.setProjectionMatrix(screenCamera.combined);
         batch.begin();
-        // A conversation is text: paused, it keeps the text treatment it had (#905), drawn into a buffer that starts at (0, 0).
-        ShaderProgram uiFilter = beginVideoUi(0f, 0f);
         overlay.beginFrame();
         healerView.render(batch, overlay, healer, language, level, artifacts);
         overlay.flushText(batch);
-        if (uiFilter != null) batch.setShader(null);
         batch.end();
     }
 
@@ -1875,6 +1877,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (dialogueInput.keyPressed(Input.Keys.ESCAPE) || systemBackPressed() || gamepad.pausePressed() || touchControls.pausePressed()) { // the pad's Start too (D198)
             pausedHealer = true;
             uiState = UiState.PAUSED;
+            pauseBook.open(instantText);
             return;
         }
         healer.setInstantText(instantText);
@@ -1928,62 +1931,117 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /**
-     * Draws the current background (world or frozen healer dialogue) into an offscreen buffer
+     * The pause (D326): the open book, with the paused frame on its way to the left leaf or lying there as an ink drawing
+     * ({@link PauseBook}). The frame is drawn into the scene buffer without the HUD, and the buffer's alpha, which nothing else reads,
+     * marks the hero, who keeps his colours. A video mode (#905) filters the whole page as it does a menu's; the rows are written in
+     * the UI pass.
+     */
+    void renderPausePage() {
+        sceneBuffer = fitted(sceneBuffer);
+        beginBuffer(sceneBuffer, pausedHealer ? BLACK_CLEAR : worldClear());
+        if (pausedHealer) renderHealerScene();
+        else if (level != null) renderWorld();
+        markHero();
+        endBuffer(sceneBuffer);
+
+        boolean filtered = videoScene();
+        if (filtered) {
+            pageBuffer = fitted(pageBuffer);
+            beginBuffer(pageBuffer, BLACK_CLEAR);
+        }
+        Texture frame = sceneBuffer.getColorBufferTexture();
+        frame.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear); // one sample between four art pixels is their mean
+        float heroX = player == null ? LOGICAL_W / 2f : player.centerX() - cameraTarget.x;
+        float heroY = player == null ? LOGICAL_H / 2f : player.centerY() - cameraTarget.y;
+        batch.setProjectionMatrix(screenCamera.combined);
+        batch.begin();
+        bookPage.draw(batch);
+        pauseBook.draw(batch, Shaders.tryLoad("pause_ink.frag"), frame, heroX, heroY, pausedHealer,
+            pausedHealer ? 0f : Math.max(roomFade.alpha(), deathFade.alpha()));
+        batch.end();
+        frame.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        if (filtered) {
+            endBuffer(pageBuffer);
+            drawBuffer(pageBuffer, null);
+        }
+    }
+
+    /** Writes 1 into the scene buffer's alpha where the hero is drawn and 0 everywhere else; its colours stay. */
+    private void markHero() {
+        Gdx.gl.glColorMask(false, false, false, true);
+        Gdx.gl.glClearColor(0f, 0f, 0f, 0f);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        batch.setProjectionMatrix(pausedHealer ? screenCamera.combined : camera.combined);
+        batch.begin();
+        if (pausedHealer) healerView.renderHero(batch, healer);
+        else if (level != null) level.renderHero(batch);
+        batch.end();
+        Gdx.gl.glColorMask(true, true, true, true);
+    }
+
+    /**
+     * Draws the current background (the world, or the picture behind a menu) into an offscreen buffer
      * and blits it to the screen through
-     * {@code screen_effects.frag}, which applies the pause glitch and/or the coin ripple's
-     * scene distortion in one pass (ripple first, then the chroma shift). The HUD and pause
-     * menu draw afterwards in the regular UI pass, so the glitch and the ripple leave them crisp. A video mode (#905) takes this pass
+     * {@code screen_effects.frag}, which applies the coin ripple's
+     * scene distortion. The HUD and the menus' words
+     * draw afterwards in the regular UI pass, so the ripple leaves them crisp. A video mode (#905) takes this pass
      * too, with the picture behind the menu as the scene on menu screens. Only frames with a live effect or video mode pay for the extra pass;
      * otherwise the world renders straight to the screen.
      *
      * @param ripple the ripple to distort the scene with, or null for none
      */
-    void renderPostProcessedScene(boolean glitched, RippleEffect ripple, boolean backdrop) {
-        ensureSceneBuffer();
-        sceneBuffer.begin();
-        float[] world = pausedHealer ? BLACK_CLEAR : !backdrop ? worldClear() : onBook() ? BLACK_CLEAR : BACKDROP_CLEAR;
-        Gdx.gl.glClearColor(world[0], world[1], world[RGB_BLUE], 1f);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        if (pausedHealer) renderHealerScene();
-        else if (backdrop) renderMenuBackdrop();
+    void renderPostProcessedScene(RippleEffect ripple, boolean backdrop) {
+        sceneBuffer = fitted(sceneBuffer);
+        beginBuffer(sceneBuffer, !backdrop ? worldClear() : onBook() ? BLACK_CLEAR : BACKDROP_CLEAR);
+        if (backdrop) renderMenuBackdrop();
         else renderWorld();
-        sceneBuffer.end(); // resets the GL viewport to the whole window
-        uiViewport.apply();
+        endBuffer(sceneBuffer);
+        drawBuffer(sceneBuffer, ripple);
+    }
 
-        // A driver that rejects the shader gets the plain picture: pausing or taking a coin must not end the game.
+    private static void beginBuffer(FrameBuffer buffer, float[] clear) {
+        buffer.begin();
+        clearScreen(clear);
+    }
+
+    private void endBuffer(FrameBuffer buffer) {
+        buffer.end(); // resets the GL viewport to the whole window
+        uiViewport.apply();
+    }
+
+    /** Draws a filled buffer over the screen through {@code screen_effects.frag}. */
+    private void drawBuffer(FrameBuffer buffer, RippleEffect ripple) {
+        // A driver that rejects the shader gets the plain picture: taking a coin must not end the game.
         ShaderProgram shader = Shaders.tryLoad("screen_effects.frag");
         batch.setProjectionMatrix(screenCamera.combined);
         batch.disableBlending(); // straight copy: the buffer's alpha is not meaningful
         batch.begin();
         if (shader != null) {
             batch.setShader(shader);
-            // The shader is shared by both effects, so every uniform is set on every frame.
-            shader.setUniformf("uTime", glitchTime);
-            shader.setUniformf("uIntensity", glitched ? 1f : 0f);
+            // The shader is shared by the ripple and the video modes, so every uniform is set on every frame.
             if (ripple != null) {
                 ripple.apply(shader, cameraTarget.x, cameraTarget.y, LOGICAL_W, LOGICAL_H);
             } else {
                 RippleEffect.disable(shader);
             }
-            // Every frame, off or on. A paused conversation already took its text treatment, so the scene pass adds no video mode to it.
-            VideoFilter.applyScene(shader, sceneBuffer.getWidth(), sceneBuffer.getHeight(), !pausedHealer);
+            VideoFilter.applyScene(shader, buffer.getWidth(), buffer.getHeight());
         }
         // The buffer is filled by the same Y-down camera as the screen, so its
         // (bottom-up) texture already lands the right way up here -- no flip.
-        batch.draw(sceneBuffer.getColorBufferTexture(), 0, 0, LOGICAL_W, LOGICAL_H);
+        batch.draw(buffer.getColorBufferTexture(), 0, 0, LOGICAL_W, LOGICAL_H);
         batch.setShader(null);
         batch.end();
         batch.enableBlending();
     }
 
-    /** (Re)creates the offscreen buffer to match the on-screen game area, in backbuffer pixels. */
-    private void ensureSceneBuffer() {
-        float hdpi = Gdx.graphics.getBackBufferWidth() / (float) Math.max(1, Gdx.graphics.getWidth());
+    /** {@code buffer} if it matches the on-screen game area in backbuffer pixels, else a new one in its place. */
+    private FrameBuffer fitted(FrameBuffer buffer) {
+        float hdpi = backBufferPixels();
         int w = Math.max(1, Math.round(uiViewport.getScreenWidth() * hdpi));
         int h = Math.max(1, Math.round(uiViewport.getScreenHeight() * hdpi));
-        if (sceneBuffer != null && sceneBuffer.getWidth() == w && sceneBuffer.getHeight() == h) return;
-        if (sceneBuffer != null) sceneBuffer.dispose();
-        sceneBuffer = new PixmapBackedFrameBuffer(w, h);
+        if (buffer != null && buffer.getWidth() == w && buffer.getHeight() == h) return buffer;
+        if (buffer != null) buffer.dispose();
+        return new PixmapBackedFrameBuffer(w, h);
     }
 
     /**
@@ -2098,7 +2156,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      */
     void renderOverlay(Batch batch, boolean acceptActions) {
         // The last reader of the return frame ends it. The pause menu takes no input while the player is away or on that frame (D164).
-        boolean held = uiState == UiState.PAUSED && (away || justReturned);
+        // Nor while the drawing becomes the room again (D326).
+        boolean held = uiState == UiState.PAUSED && (away || justReturned || pauseBook.closing());
         justReturned = false;
         if (uiState == UiState.HEALER) {
             healerView.render(batch, overlay, healer, language, level, artifacts);
@@ -2118,10 +2177,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             worldMap.queueNames(overlay);
             return;
         }
-        // The level and room label is drawn here, with the menus' key list that steps up above it, so one cannot show without the other knowing (#902).
+        // The level and room label: over play at the foot of the screen, in a pause under the drawing of the room (D326).
         String roomText = roomLabelText();
-        boolean roomLabelShown = !roomText.isEmpty();
-        if (roomLabelShown) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
+        if (!roomText.isEmpty()) {
+            if (uiState != UiState.PAUSED) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
+            else if (pauseBook.still()) overlay.pageText(roomText, BookPage.LEFT, PauseBook.CODE_TOP, BookPage.WIDTH, Align.center); // under the drawing
+        }
         Vector2 mouse = mouseLogical();
         boolean clicked = Gdx.input.justTouched();
         // Up/down (and Tab/Shift+Tab) move along the rows; left/right cross to the other leaf
@@ -2158,7 +2219,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
         Menu menu = switch (uiState) {
             case WEB_START -> webStartMenu;
-            case PAUSED -> pauseMenu;
             default -> bookMenu(uiState);
         };
         if (uiState == UiState.LOADING) {
@@ -2183,31 +2243,28 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             overlay.startOnCover(menu, mouse, clicked, confirm, onActivate);
             return; // no menu hint: it mentions gamepad/Esc controls that do nothing here
         }
-        boolean paused = uiState == UiState.PAUSED; // read before a row's action can change the screen
-        if (paused) {
-            // The pause menu keeps its buttons over the held level, tinted.
-            overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, MENU_TINT_ALPHA);
-            float panelH = Math.max(PAUSE_MIN_H, PAUSE_TITLE_BAND + Overlay.buttonsHeight(menu) + PAUSE_FOOT);
-            float y = LOGICAL_H / 2f - panelH / 2f + PAUSE_TITLE_DROP;
-            overlay.title(menu.titleText(), cx, y);
-            overlay.buttons(batch, menu, cx, y + PAUSE_BUTTONS_DROP, mouse, clicked, confirm, back, onHover, onActivate);
-        } else {
-            drawBookMenu(batch, menu, mouse, clicked, confirm, back, navLeft, navRight, onHover, onActivate);
+        // Read before a row's action can change the screen. While the drawing moves, the page is uncovered from its right edge on, and a
+        // finger still on its way to a button of the game presses no row; keys and the pad do (D326).
+        boolean uncovering = uiState == UiState.PAUSED && !pauseBook.still();
+        if (uncovering) {
+            clicked = false;
+            overlay.clip(batch, pauseBook.right(pausedHealer), LOGICAL_W);
         }
+        drawBookMenu(batch, menu, mouse, clicked, confirm, back, navLeft, navRight, onHover, onActivate);
 
         Msg hint = menuHint(touchControls.isAvailable(), gamepad.isConnected());
         if (hint != null) {
             String keys = hint.t(language);
-            overlay.hint(keys, cx, menuHintBottom(roomLabelShown) - overlay.hintHeight(keys, cx),
-                paused ? Color.WHITE : Overlay.HINT_GREY);
+            overlay.hint(keys, cx, LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN - overlay.hintHeight(keys, cx), Overlay.HINT_GREY);
         }
+        if (uncovering) overlay.endClip(batch);
     }
 
-    /** The main menu and its sub-pages in the open book (#903, D217). While a leaf turns, the page under it answers already. */
+    /** The main menu, its sub-pages and the pause menu (D326) in the open book (#903, D217). While a leaf turns, the page under it answers already. */
     private void drawBookMenu(Batch batch, Menu menu, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
                               boolean navLeft, boolean navRight, Runnable onHover, Runnable onActivate) {
         boolean turning = pageTurning();
-        if (!bookInScene) bookPage.draw(batch);
+        if (!bookInScene && uiState != UiState.PAUSED) bookPage.draw(batch); // a pause's book is drawn with the drawing on it
         PageRows rows = placeRows(uiState, menu);
         if (navLeft || navRight) {
             int across = overlay.acrossLeaf(menu, rows.firstRows, rows.firstX, rows.firstTop, rows.columnX, rows.top, rows.rowH, navRight);
@@ -2230,7 +2287,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /** Whether a leaf is in the air between two menu pages. */
     private boolean pageTurning() {
-        return bookPage.turning() && uiState == turnedTo && bookMenu(turnedFrom) != null;
+        return uiState == turnedTo && bookMenu(turnedFrom) != null && bookPage.turning();
     }
 
     /** The leaf between two pages of the menus, with the words of both ({@link Overlay#turnPages}). */
@@ -2262,7 +2319,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             case AUDIO -> audioMenu;
             case CONTROLS -> controlsMenu;
             case ASSIST -> assistMenu;
-            case WEB_START, PAUSED, INTRO, ENDING, LOADING, PLAYING, HEALER, TALE, MAP -> null;
+            case PAUSED -> pauseMenu;
+            case WEB_START, INTRO, ENDING, LOADING, PLAYING, HEALER, TALE, MAP -> null;
         };
     }
 
@@ -2318,6 +2376,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 pageParagraph(Msg.ABOUT_RULES, BookPage.RIGHT, y);
             }
             case CONTROLS -> controlsView.draw(batch, ControlsView.modeFor(touchControls.isAvailable(), gamepad.isConnected()), language, leftHanded);
+            case PAUSED -> { } // the drawing and the room's code are its words
             case CONFIRM_NEW_GAME -> {
                 drawHeading(menu);
                 overlay.pageText(menu.bodyText(), BookPage.LEFT, BookPage.CONFIRM_TEXT_TOP, BookPage.WIDTH, Align.center);
@@ -2341,15 +2400,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /**
-     * Where the menus' key list ends, from the top of the picture. Over play (the pause menu) the level and room label sits in the same band
-     * (D208, {@link Hud#ROOM_LABEL_TOP}), so the key list ends {@link #MENU_HINT_LABEL_GAP} px above it and both stay readable (#902); with no label
-     * it ends where it always did, {@link Overlay#HINT_BOTTOM_MARGIN} above the bottom edge.
-     */
-    static float menuHintBottom(boolean roomLabelShown) {
-        return roomLabelShown ? Hud.ROOM_LABEL_TOP - MENU_HINT_LABEL_GAP : LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN;
-    }
-
-    /**
      * The menus' key list for this device, or null for none. A touch device has no keyboard: with a pad it names the pad's
      * controls only (#929), without one nothing is drawn (#767) and the band stays empty, so no button moves. Everywhere else
      * the list names the keys and the pad, as a desktop may have both.
@@ -2369,6 +2419,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         introMusic.dispose();
         fanfareMusic.dispose();
         if (sceneBuffer != null) sceneBuffer.dispose();
+        if (pageBuffer != null) pageBuffer.dispose();
         Shaders.dispose();
         SoftDot.dispose();
     }
@@ -2616,6 +2667,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     @Override
     public void pause() {
         away = true;
+        if (uiState == UiState.PAUSED && pauseBook.closing()) pauseBook.open(instantText); // they left while the room was coming back
         holdPlay();
     }
 
@@ -2642,6 +2694,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (player != null) player.resetJumpInput();
         gameStarted = !gameStarted;
         uiState = gameStarted ? UiState.PLAYING : UiState.PAUSED;
+        if (!gameStarted) pauseBook.open(instantText);
     }
 
     @Override

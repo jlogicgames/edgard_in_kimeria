@@ -284,11 +284,12 @@ script needs its own decision.
 ## The book tells the tale (D217)
 
 Whatever tells the story is told by the open book, in the middle of a level too: the menus, every healer scene, the opening, the
-chapters, the ending. While the player controls the hero there is no book on the screen: rooms, HUD, hints, the usual death and the
-pause menu are not the book, and neither is the loading between levels (fog and fireflies). The portraits stay in their frames as its illustrations. A new story screen goes on the book. The map of
+chapters, the ending. While the player controls the hero there is no book on the screen: rooms, HUD, hints and the usual death
+are not the book, and neither is the loading between levels (fog and fireflies). The pause is a page of it (D326): the paused frame becomes an ink drawing on the
+left leaf, Edgard in color (`ui.PauseBook`, `pause_ink.frag`), 0.4 s each way, and control returns only when the room is whole. The portraits stay in their frames as its illustrations. A new story screen goes on the book. The map of
 Kimeria is its front endpaper, painted, shown after each level, and the chapter spreads open on entering a room (`tale=chapter`, D318). Card:
 `docs/ART_DIRECTION.md`, "The book tells the tale"; built by [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), the child's marks by [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904). A menu page is drawn through `Overlay.pageRows`/`pageText` at the geometry of `ui.BookPage`
-(one shield and an ink underline on the chosen row, no button box); the pause menu keeps `Overlay.buttons`.
+(one shield and an ink underline on the chosen row, no button box), the pause menu's too.
 
 ## Side rooms are caves (D209)
 

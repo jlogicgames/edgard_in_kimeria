@@ -66,7 +66,20 @@ public final class StubGL20 implements GL20 {
         return at < 0 ? null : arrays[at];
     }
 
+    private boolean coloursOff;
+    private int alphaIndices, scissors;
+
+    /** Whether draws write no colour now, only alpha. */
+    public boolean coloursOff() { return coloursOff; }
+
+    /** Sprites drawn so far that wrote only alpha. */
+    public int alphaSprites() { return alphaIndices / 6; }
+
+    /** How often a clip rectangle was set so far. */
+    public int scissors() { return scissors; }
+
     private void countDraw(int indices) {
+        if (coloursOff) alphaIndices += indices;
         programDraws[program]++;
         if (frameBuffer == 0) return;
         programBufferDraws[program]++;
@@ -80,7 +93,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glClearColor(float a0, float a1, float a2, float a3) { }
     @Override public void glClearDepthf(float a0) { }
     @Override public void glClearStencil(int a0) { }
-    @Override public void glColorMask(boolean a0, boolean a1, boolean a2, boolean a3) { }
+    @Override public void glColorMask(boolean a0, boolean a1, boolean a2, boolean a3) { coloursOff = !(a0 && a1 && a2); }
     @Override public void glCompressedTexImage2D(int a0, int a1, int a2, int a3, int a4, int a5, int a6, Buffer a7) { }
     @Override public void glCompressedTexSubImage2D(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, Buffer a8) { }
     @Override public void glCopyTexImage2D(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7) { }
@@ -110,7 +123,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glPixelStorei(int a0, int a1) { }
     @Override public void glPolygonOffset(float a0, float a1) { }
     @Override public void glReadPixels(int a0, int a1, int a2, int a3, int a4, int a5, Buffer a6) { }
-    @Override public void glScissor(int a0, int a1, int a2, int a3) { }
+    @Override public void glScissor(int a0, int a1, int a2, int a3) { scissors++; }
     @Override public void glStencilFunc(int a0, int a1, int a2) { }
     @Override public void glStencilMask(int a0) { }
     @Override public void glStencilOp(int a0, int a1, int a2) { }

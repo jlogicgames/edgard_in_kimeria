@@ -14,6 +14,7 @@ import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.Overlay;
+import com.jlogicsoftware.kimeria.ui.PauseBook;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import com.jlogicsoftware.kimeria.world.Level;
 import com.jlogicsoftware.kimeria.world.RoomFade;
@@ -884,6 +885,8 @@ class KimeriaGameDeathTimingTest {
         harness.pressed.clear();
         assertEquals("PAUSED", state());
         call("resumeGame");
+        assertEquals("PAUSED", state(), "the page turns back into the conversation first (D326)");
+        frames((int) Math.ceil(PauseBook.SECONDS / step) + 1);
         assertEquals("HEALER", state());
         assertSame(offer, healer(), "the offer waits as it was");
         assertEquals(deaths, level().bossRetryOffers().deaths(), "the count was not touched by the pause");

@@ -76,7 +76,7 @@ class KimeriaGameHealerInputTest {
             case "isTouched" -> touching && (args == null || (int) args[0] == 0);
             default -> m.invoke(scripted, args);
         });
-        harness.font = new MetricsFont(FontSizes.BUTTON);
+        harness.font = new MetricsFont(FontSizes.BODY);
         game = new KimeriaGame();
         Assets assets = harness.assets();
         OrthographicCamera camera = new OrthographicCamera();
@@ -311,6 +311,19 @@ class KimeriaGameHealerInputTest {
         assertPausesAndResumesOnTheSameSpot(Input.Keys.ESCAPE);
     }
 
+    @Test void theEnterThatResumedAndIsStillHeldAnswersNothing() throws Exception {
+        open(farewell(), 1);
+        Msg line = healer().currentLine();
+        tap(Input.Keys.ESCAPE);
+        frames(SETTLE_FRAMES);
+        press(Input.Keys.ENTER); // Resume, held through the way back and on
+        frames(2 * SETTLE_FRAMES);
+        assertEquals("HEALER", state());
+        assertEquals(line, healer().currentLine());
+        release(Input.Keys.ENTER);
+        assertEquals(line, healer().currentLine());
+    }
+
     // ---- the controller's Start pauses a conversation too (D198) ----
 
     private void startPauses() throws Exception {
@@ -355,7 +368,7 @@ class KimeriaGameHealerInputTest {
         frames(2);
         assertEquals("PAUSED", state(), "releasing it does not resume");
         startHeld = true;
-        frame(); // a fresh press closes the menu
+        frames(SETTLE_FRAMES); // a fresh press closes the menu, and the hold goes on through the way back (D326)
         assertEquals("HEALER", state());
         assertEquals(line, healer().currentLine());
         frames(SETTLE_FRAMES);

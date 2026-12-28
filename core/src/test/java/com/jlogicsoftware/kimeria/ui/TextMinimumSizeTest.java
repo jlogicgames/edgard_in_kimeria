@@ -111,7 +111,7 @@ class TextMinimumSizeTest {
     /** The sizes every screen asks for: the text size of the face and its double. */
     private static Set<Integer> expectedSizes() {
         Set<Integer> sizes = new TreeSet<>();
-        for (int size : new int[]{FontSizes.LABEL, FontSizes.BODY, FontSizes.DIALOGUE, FontSizes.BUTTON, FontSizes.TITLE, FontSizes.STORY,
+        for (int size : new int[]{FontSizes.LABEL, FontSizes.BODY, FontSizes.DIALOGUE, FontSizes.TITLE, FontSizes.STORY,
             FontSizes.ZONE, FontSizes.COUNT}) sizes.add(size);
         return sizes;
     }
