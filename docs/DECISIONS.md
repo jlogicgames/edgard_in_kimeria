@@ -4412,12 +4412,18 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Level end, accepted as built (author, 2026-11-25, #605):** forest-1's final `Checkpoint` is at y 0 on the tree's crown, so the oval reaches 4 px above the room: its top is cut off
   by the screen edge and the top branch covers part of it. The author chose to leave it there. The author also accepted the running-game check on web frames of forest-0 and forest-1;
   it rests on that acceptance alone: no run with a new player and no desktop run is recorded, and the boss level's portal was not captured.
+  **No longer so (2026-12-28):** that exit now lies at y 32 to 64 and its oval covers y 24 to 64, inside the room.
 - **State and input (`PortalPerExitTest`):** a real room change (leave, fade, switch, fade-in), a retry and a restart end in the same room, kept pickups, inventory and hero with the effects as without; the hero goes
   into the portal only on a leave (`Level.leaving`, set by `beginLeaving` alone, reset by every room start) and is held back only on a forward entry (`heroUnseen`; a retry, a restart and a collection return draw him at once); a direction held through the pause carries him on when
   the room starts, and a jump key held through it needs a fresh press (the exit reset). Coins are counted by `KimeriaGame` (`GameContext.coinsCollected`, a game-level counter the harness does not keep), not reachable from `Level`, so they are not in that comparison; the room change code does not touch them.
 - **Licence:** `THIRD_PARTY_NOTICES.md` holds the pixelfx MIT licence and the Sprite Fusion credit; no pixelfx source is copied.
 - **Not verified:** how the pauses and the ripple feel to a player (the #606 build was checked frame by frame, two room changes on desktop and two on web, not played); a new player finding the exits of `forest-1-bramble` and `forest-1-climb` without help;
   the frame rate with a portal on the web build ([#552](https://github.com/jlogicgames/edgard_in_kimeria/issues/552) and [#553](https://github.com/jlogicgames/edgard_in_kimeria/issues/553) keep those boxes open).
+- **Update (2026-12-28, [#1244](https://github.com/jlogicgames/edgard_in_kimeria/issues/1244)): a portal stands on its floor.** The oval was centred on its rectangle, and it is never under 40 px tall, so a lower rectangle pushed it into the earth: 16 px in
+  `forest-gate`, `forest-entry` and `forest-weir` (8 px rectangles), 4 px on the five 32 px exits of `forest-1`. Now an oval taller than its rectangle stands on the bottom edge. Two rectangles were
+  wrong themselves: `forest-hollow`'s ended inside the step built under it later (32 px deep; y 256-272 now) and `forest-0-traps`' ended 16 px over the floor (y 256-304 now). The part of each trigger a hero can
+  reach is unchanged. With the exit of `forest-hollow` in its place the foreground gate saw that a tall fern hid the hero there: a low clump stands in its stead, as in `forest-gate`.
+  `PortalPerExitTest.everyPortalOfEveryShippedRoomStandsOnItsFloor` holds every exit, level end, decoy, cave exit and return portal to 0.01 px; the boss's portal, which opens after the kill, has its own test there.
 - **References:** [ART_DIRECTION.md](ART_DIRECTION.md) "Effects from pixelfx", D3, D19, D76, D116; review frames `docs/references/pixelfx/`.
 
 ## D124. The pickup halo and the fairy's glow become soft animated lights ([#544](https://github.com/jlogicgames/edgard_in_kimeria/issues/544), 2026-11-22)

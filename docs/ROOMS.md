@@ -118,9 +118,9 @@ coordinates, including any layer offset. In that layer:
   A `RoomExit` with the bool property `dormant` = true is a **gated exit** ([D206](DECISIONS.md#d206-a-rooms-exit-can-be-shut-until-a-lever-opens-it-852-2026-12-06-amends-d123-d72-d105)): its portal is not drawn and the exit does nothing until the room's one `Trigger` whose `target` is the exit's object id is pulled; when the lever's light arrives ([D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)) the portal grows over 1 s, and the exit goes live when it has grown. It is shut again on every entry of the room (a death, a restart, a collection return). Only a linear room may have one: a side room's dormant exit fails the load, and so does the last room's (it ends the level) and a dormant exit with no or with two lever `Trigger`s. `check_tiled_links.py` mirrors both checks (`check_gated_exits`).
 
 The game draws a portal on both kinds of way out; the map authors none ([D123](DECISIONS.md#d123-a-portal-marks-every-room-exit-and-a-ripple-marks-the-room-change-552-553-2026-11-22)).
-A violet one is centred on every `RoomExit`. An amber one marks the level end ([#605](https://github.com/jlogicgames/edgard_in_kimeria/issues/605)): in a level without
-a boss it is centred on the last room's `RoomExit`, so moving that object moves the portal. The oval is 40 to 56 px tall and reaches 4 px past each end of a 32 px
-rectangle, so one at the room's top edge loses the top of the oval (forest-1's does, accepted by the author). In a boss level the amber
+A violet one stands on every `RoomExit`. An amber one marks the level end ([#605](https://github.com/jlogicgames/edgard_in_kimeria/issues/605)): in a level without
+a boss it stands on the last room's `RoomExit`, so moving that object moves the portal. The oval is 40 to 56 px tall, centred on the rectangle; in one lower than itself it stands on the
+bottom edge and reaches over the top ([#1244](https://github.com/jlogicgames/edgard_in_kimeria/issues/1244)), so **a `RoomExit` ends on the floor or ledge under it** and is at most 56 px high: `PortalPerExitTest` fails a portal that is sunk or hangs, side rooms and decoys included. In a boss level the amber
 portal opens after the kill at the right end of the boss room, on the floor: its map's `RoomExit` stands there.
 
 A decoy portal and its side room ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), card in [TRAPS.md](TRAPS.md#decoy-portal-decoyportal))
@@ -137,7 +137,7 @@ A side room can be hard to leave, so it has a way back for a stuck player ([#872
 After **15 deaths in a row** in one stay (10 in a wolf den, the `returnAfterDeaths` property of its `SideRoom`, read by `SideRoomReturn.limit()`, D306) a return portal grows at the left of the room (`ReturnPortal`) and leads where the room's own `RoomExit` leads, with the
 same return rules. The count (`SideRoomReturn`) belongs to one stay and is run state only, never saved: it starts at 0 on entering, a death adds 1, and leaving by any
 portal, Restart Level (a new `Level`) and a new visit clear it. Once open the portal stays open until the hero leaves. Every side room carries exactly one
-`ReturnPortal` (a load error otherwise), a rectangle inside the room, flush with the left wall, like a `RoomExit` (the oval is centred on it). Place it at least 24 px
+`ReturnPortal` (a load error otherwise), a rectangle inside the room, flush with the left wall, like a `RoomExit` (the oval stands on its bottom edge). Place it at least 24 px
 from the start body, so a respawn never sends the hero back at once, and at least 96 px from every lethal object (the start's rule). `RoomChecks` and `tools/check_tiled_links.py`
 (`check_decoys`) check the 24 px and the room; the script also checks the 96 px. It is a standing place like the entrance and the exit: no trap's or monster's load check lets a danger area cover it. The card says where it stands (room x 16-24 in `forest-copse-den` and `forest-1-guard-cave`, 16-32 in `forest-fork-den`).
 

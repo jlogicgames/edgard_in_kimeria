@@ -524,7 +524,7 @@ class Forest1TreeTest {
             assertTrue(portal.placed() && portal.levelEnd(), "the amber portal marks the level's end");
             Rectangle room = level.ground.bounds();
             float top = portal.centreY() - OUTER_RHO * portal.radiusY();
-            level.player.position.set(portal.centreX() - 24, portal.centreY() + 16 - 40); // standing on the crown: feet at its top (y 64), 40 px figure
+            level.player.position.set(portal.centreX() - 24, portal.centreY() + portal.radiusY() - 40); // standing on the crown: feet at its top (y 64), 40 px figure
             Vector2 camera = level.player.roomCameraTarget();
             assertEquals(room.y, camera.y, 1e-3, "the highest camera top is the room's top");
             assertTrue(top >= camera.y + 4, "the portal's outermost motes (y " + top + ") stay at least 4 px under the screen top (y " + camera.y + ")");

@@ -16,3 +16,5 @@ lever rooms (`forest-0-stone` did not change), no other file. Runs that differ, 
 runner meets the lift elsewhere on its way). The proof that nothing else changed: with the wait taken out of `LeverMagic`, all 10,320 runs of the game were equal to the old record, frame by frame.
 
 **Three messages of `forest-0-stone` hang higher ([#1239](https://github.com/jlogicgames/edgard_in_kimeria/issues/1239), D333, 2026-12-28):** `textY` 112 on the stump, exit and across hints. Recorded anew on purpose: the digest of that room only; no collision, object position or trace changed.
+
+**The exit of `forest-0-traps` reaches the floor ([#1244](https://github.com/jlogicgames/edgard_in_kimeria/issues/1244), 2026-12-28):** its `RoomExit` is 48 px high, not 32, so its portal stands on the floor and no longer hangs over it. Recorded anew on purpose: the digest of that room only; every trace is as it was.
