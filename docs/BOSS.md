@@ -233,8 +233,8 @@ resupplied by the test); one who only walks in and swings dies. These are machin
 **Web run, 2026-11-28** (release build, the served `forest-2` reordered to start in the boss room, frames stepped by script):
 the root burls and then the columns, the blow's specks on the dome's rim, its flash and its yellow-green halo, and the
 rocks' falls, landings and cracked frames were all seen, with no console error; the new sound files load. It found one
-defect, fixed here: a root froze 1-2 px high when it killed. The rocks' ground shadow (the Forest stone's art) is faint on
-this room's dark floor. That run did not cover how the sounds are heard, the feel, fairness for a person or the desktop build.
+defect, fixed here: a root froze 1-2 px high when it killed. The rocks' ground shadow (the Forest stone's art) was faint on
+this room's dark floor; since D323 it lies on the floor's pale lip. That run did not cover how the sounds are heard, the feel, fairness for a person or the desktop build.
 
 **Author's check, 2026-11-28:** the author checked the fight in the running game and accepted it; no number changed ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)).
 

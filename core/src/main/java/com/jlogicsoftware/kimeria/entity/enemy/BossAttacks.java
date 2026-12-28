@@ -10,6 +10,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
+import com.jlogicsoftware.kimeria.entity.objects.GroundShadow;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.world.RoomFx;
 
@@ -60,7 +61,7 @@ public final class BossAttacks {
     private static final float ROCK_HALF = ROCK_SIZE * HALF, ROOT_HALF = EmberFissure.JET_WIDTH * HALF;
     /** The root's lips, where its soil hops from: this far over the floor line. */
     private static final float LIP_RISE = LanceRoot.LIP_RISE_PX;
-    private static final int SHADOW_FRAMES = 3, STONE_FRAMES = 2, STONE_WHOLE = 0, STONE_CRACKED = 1;
+    private static final int STONE_FRAMES = 2, STONE_WHOLE = 0, STONE_CRACKED = 1;
     private static final String ROCKS_SOUND = "boss_call", ROCK_IMPACT_SOUND = "stone_impact", ROOTS_SOUND = "root_creak",
         ROOTS_ACT_SOUND = "root_thrust", BLOW_SOUND = "boss_blow_charge", BLOW_LONG_SOUND = "boss_blow_charge_long",
         BLOW_ACT_SOUND = "boss_blow", STOMP_BLAST_SOUND = "boss_stomp_blast";
@@ -98,7 +99,7 @@ public final class BossAttacks {
         this.arena = arena;
         skin = FallingStone.skin(FallingStone.DEFAULT_SKIN);
         stoneFrames = skin.stone().row(assets, STONE_FRAMES);
-        shadowFrames = skin.shadow().row(assets, SHADOW_FRAMES);
+        shadowFrames = skin.shadow().row(assets, GroundShadow.FRAMES);
         rootFrames = SpriteSheets.TRAP_LANCE_ROOT.row(assets, EmberFissure.FRAMES);
         column = new EmberFissure.Column(assets, SpriteSheets.TRAP_LANCE_SHAFT);
     }
@@ -352,13 +353,10 @@ public final class BossAttacks {
     /** The ground shadows, drawn behind the boss. */
     public void renderUnder(Batch batch) {
         if (kind != Kind.ROCKS) return;
-        SpriteSheets.Sheet sheet = skin.shadow();
         for (int i = 0; i < launched; i++) {
             if (rockLanded[i]) continue;
             float progress = Math.min(1f, rockAge[i] / warning);
-            float width = sheet.width() * (FallingStone.SHADOW_START_SCALE + (1f - FallingStone.SHADOW_START_SCALE) * progress);
-            int frame = Math.min(SHADOW_FRAMES - 1, (int) (progress * SHADOW_FRAMES));
-            batch.draw(shadowFrames[frame], rockLeft[i] + ROCK_HALF - width * HALF, arena.floor() - sheet.height(), width, sheet.height());
+            GroundShadow.draw(batch, shadowFrames, progress, rockLeft[i] + ROCK_HALF, arena.floor(), arena.left(), arena.right());
         }
     }
 

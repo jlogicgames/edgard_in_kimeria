@@ -25,8 +25,8 @@ the player sees and what follows. At most two sentences and 60 EN characters. Fi
 
 | Kind | Form | Example |
 | --- | --- | --- |
-| Lever | "Use the lever to `<do X>` or `<undo it>`" ("Use" is the action label) | Use the lever to raise the wall or lower it |
-| Trap | "`<the cue>` `<what follows>`. `<how to get past>`", the cue named as [TRAPS.md](TRAPS.md) draws it | A shadow shows where a stone will fall. Step out of it |
+| Lever | "Use the lever to `<do X>` or `<undo it>`" ("Use" is the action label) | Use the lever to raise the wall or lower it. One exception (D323): `HINT_PLATFORM_LEVER` gives the reason first, "The exit is up high. Use the lever to start the platform" |
+| Trap | "`<the cue>` `<what follows>`. `<how to get past>`", the cue named as [TRAPS.md](TRAPS.md) draws it | The cracked stone above will fall. Step out of its shadow |
 | Exit | "Head for the exit ahead", one wording everywhere | Head for the exit ahead |
 | Touch walk (the one exception, D139) | "Drag the stick right to find the way out": one imperative naming the on-screen stick, with its purpose; shown instead of the walk message while the touch tutorial guides the player | Drag the stick right to find the way out |
 
@@ -92,7 +92,7 @@ in the English source is named in each translation (T1).
 | Fairy | fairy | фея | wróżka | Fee | фея | confirmed by [#338](https://github.com/jlogicgames/edgard_in_kimeria/issues/338) (D82): one fairy, the healer's gift |
 | Trap (a hazard the witch laid; in the witch tale and the store text, #796, D188, #868) | trap | пастка | pułapka | Falle | пастка | "gift" for a hazard (the earlier witch piece, #796: the healer's other gifts are the fire and the fairy, so one word named help and danger), "snare", "hazard". The one mechanic word a tale may use, and only for the witch's hazards (see section 1) |
 | Lever in the tale | old handle | руків'я | rękojeść | Griff | ручка | 'lever' in spoken lines |
-| platform (lever-driven, moving: the platform a lever starts and stops, D127) | platform | платформа | platforma | Plattform | платформа | "lift", "winda", "Aufzug", "підйомник", "пад'ёмнік" (the #589 lift wording, reverted). Falling supports (`FallingPlatform`, the cracked platform of `HINT_TRAP_PLATFORM`) share the English word; no row names them apart, so this row does not decide them |
+| platform (lever-driven, moving: the platform a lever starts and stops, D127) | platform | платформа | platforma | Plattform | платформа | "lift", "winda", "Aufzug", "підйомник", "пад'ёмнік" (the #589 lift wording, reverted). A falling support (`FallingPlatform`) is not one: `HINT_TRAP_PLATFORM` calls it the log it is drawn as (EN log, uk колода, pl kłoda, de Stamm, be калода, D323) |
 | Video menu (Options entry and title, #905, D214) | Video | Відео | Wideo | Video | Відэа | "Graphics" (the screen holds the window mode and the filters, not quality settings) |
 | Audio menu (Options entry and title, D216) | Audio | Аудіо | Audio | Audio | Аўдыё | "Sound" and its translations (that is the first row on the screen, beside Music) |
 | Accessibility menu (Options entry and title, #533, D116) | Accessibility | Доступність | Dostępność | Barrierefreiheit | Даступнасць | "Assist", "Допомога", "Ułatwienia", "Spielhilfen", "Дапамога" (the old label) |

@@ -1233,6 +1233,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D45. Falling traps: the position-triggered branch and stone
 
+- **Amended by [D323](#d323-the-landing-shadow-lies-on-the-floor-and-four-tutorial-hints-say-what-the-player-sees-1217-1219-2026-12-28-amends-d245-d97) (2026-12-28):** the stone's shadow lies on the floor line, not over it, and grows by its three frames (12, 18 and 24 px wide), not from 35 % of the frame.
 - **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** a walker through the branch zone is still not hit but no longer clears the column before the fall starts; the 0.15 s margin no longer holds.
 - **Amended by [D194](#d194-a-trap-acts-from-where-it-is-drawn-starting-with-the-falling-stone-792-2026-12-04-amends-d45-d131) (2026-12-04):** a stone starts where its lip is drawn (its y is the lip's top, no `lipTop`), at the room top, under a solid block or under a drawn tile row; the "room top" start below is that rule's old form.
 - **Status:** Implemented, 2026-11-05 ([#232](https://github.com/jlogicgames/edgard_in_kimeria/issues/232)); realises the "position" family of [D42](#d42-forest-trap-set-explosive-trap-choice-and-tutorial-plan). Not placed in any shipped level yet (the tutorial integration is #235).
@@ -3040,6 +3041,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   imperative and uses the fixed forms is a review rule (TEXT_STYLE §1; a script cannot tell an imperative reliably).
 - **Not verified:** native-speaker review of the translations ([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369))
   and the look in the running game ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
+- **Update (2026-12-28, [D323](#d323-the-landing-shadow-lies-on-the-floor-and-four-tutorial-hints-say-what-the-player-sees-1217-1219-2026-12-28-amends-d245-d97)):** `HINT_LEVER_EXIT` is now the one exit line and loses its own first sentence; `HINT_PLATFORM_LEVER` is one exception to the lever form (it gives the reason first); the falling platform of `HINT_TRAP_PLATFORM` is named a log, not a cracked platform.
 
 ## D98. Gravity and the jump launch are integrated per second, so the jump is as high at every frame rate (2026-11-17)
 
@@ -7837,6 +7839,7 @@ points above are met where the text does not say, and what was added:
 
 ## D245. The magpie's cone falls under the falling stone's shadow (2026-12-11, amends D221, D240)
 
+- **Amended by [D323](#d323-the-landing-shadow-lies-on-the-floor-and-four-tutorial-hints-say-what-the-player-sees-1217-1219-2026-12-28-amends-d245-d97)** (2026-12-28): still one dark shadow for both, but it lies on the floor's pale lip, grows by its frames and is measured by its own rule.
 - **Decided by the author:** the spot the cone will hit is marked by the same solid dark shadow the falling stone has, "so that the traps are not
   childishly simple". The pale rim of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) is gone.
 - **Built:** `Magpie.renderShadow` draws `trap-shadow.png` (`SpriteSheets.TRAP_SHADOW`) and grows it by the stone's own law
@@ -8739,6 +8742,34 @@ points above are met where the text does not say, and what was added:
   book filled with yellow dots. Then seen in the web build at 1280x720: the main menu and the first room of `forest-1`.
 - **Not done:** the attribute squares of the real machine (two colors per 8x8 cell). The hero would take the colors of what he passes.
 
+## D323. The landing shadow lies on the floor, and four tutorial hints say what the player sees (#1217, #1219, 2026-12-28, amends D245, D97)
+
+- **Status:** decided by the author, 2026-12-28, from frames of the real `Level` at 100 % (a desktop harness) and from the English texts with a Ukrainian
+  and a Russian gloss ([#1217](https://github.com/jlogicgames/edgard_in_kimeria/issues/1217), [#1219](https://github.com/jlogicgames/edgard_in_kimeria/issues/1219); the round is D330). Built; not yet checked in the running game: the web build has not been looked at; the author saw
+  the whole shadow of a stone past a floor's edge only in a composed picture ([#1217](https://github.com/jlogicgames/edgard_in_kimeria/issues/1217)).
+- **Why:** an external player looked for the falling stone's shadow and did not see it. It was a dark checker drawn over the floor line, so it lay on
+  the near-black forest and, at the end of the warning, under the runner's own feet.
+- **The shadow** (`trap-shadow.png`, `entity/objects/GroundShadow`): one dark ellipse with its **top edge on the floor line**, 75 % opaque, on the pale lip of
+  grass, stone or log. It grows by its three frames, 12, 18 and 24 px wide, and is no longer scaled from 35 %. It is cut to the floor it lies on: nothing hangs
+  over an edge or on a wall. A stone whose column has its centre at or past a floor's edge (three at the pit lips of `forest-roots-cave`, one in
+  `forest-logs-den`) shows it whole and full-grown from the first moment: cut, or small, it would leave 0 to 5 px on the lip. One class draws it for the falling stone, the boss's rocks, the magpie's cone and the stalactite's drop.
+  The warnings, the zones, the fall and every lethal box are unchanged.
+- **What stays of D245:** one dark shadow for all of them and no pale rim, "so that the traps are not childishly simple". Rejected again: a dark spot with a pale
+  outline, which reads as a sign and not as a shadow. Accepted with it: these traps are easier to notice than before.
+- **The gate:** D245 left the shadow unmeasured, because the active tier's outline (0.28) does not fit a dark shadow. It now has its own rule,
+  `check_ground_shadows` in `check_contrast.py`: the mean OKLab distance from the floor it covers is at least 0.16 (`SHADOW_BODY_MIN`), at every stone, every
+  measured landing of a cone or a drop and along the boss's floor. Measured: worst 0.215 (one stone of `forest-logs-den` that lands on a floor's very edge),
+  medians 0.41 to 0.49. A stone that is not measured, or a frame that shows nothing, is an error. The old picture measured 0.087 to 0.146 against what lay behind it, so it fails everywhere.
+- **The texts** (English approved first, D97): the stone's hint names the stone overhead, "The cracked stone above will fall. Step out of its shadow"; the falling
+  platform is called the log it is, "This log falls soon after you step on it. Cross quickly" (no "cracked": the crack is hard to see); the lever of
+  `forest-0-platform` says why this room needs it, "The exit is up high. Use the lever to start the platform"; `HINT_LEVER_EXIT` is the one exit line of D97, "Head for
+  the exit ahead", and loses the first sentence D97 had left it.
+  The lever line is an exception to D97's lever form ("to do X or undo it"): it names the reason and one direction, and the live label at the lever says which way it turns.
+  The uk, pl, de and be texts of the four are translated but not yet read by the author: an open box of [#1219](https://github.com/jlogicgames/edgard_in_kimeria/issues/1219).
+- **Tests:** `GroundShadowTest`, `FallingTrapsTest` (the stone's shadow on the floor line; every shipped stone's shadow has a floor under it and no wall over it),
+  `MagpieTest.theShadowIsTheFallingStonesAndLiesOnTheFloorAtTheSpotWhileItShows`, `test_check_contrast.py` (`GroundShadowTest`). The pins of `MonsterPinsTest`
+  were rewritten for the two lines "Magpie live": only the hash of the draws moved (the shadow); the states, the frames and every notice are the same.
+
 ## D324. The ladder and the lift are heard when they move ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218), 2026-12-28)
 
 - **Status:** that both are heard is the author's decision, 2026-12-28, after playtest 12 (a player saw the ladder move without a sound). The
@@ -8807,5 +8838,5 @@ points above are met where the text does not say, and what was added:
 - **The pause is a page of the book** (changes [#3](https://github.com/jlogicgames/edgard_in_kimeria/issues/3) and D217): the room becomes an ink drawing on the left leaf, Edgard alone in colour, and the menu stands on the right leaf; the glitch goes ([#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224), built: D326). Rejected: a dimmed still frame.
 - **The book:** both leaves of a spread appear as one wave of ink (changes D133, [#1226](https://github.com/jlogicgames/edgard_in_kimeria/issues/1226)); a torn page shows its stub and the next leaf (changes D200, [#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225)), rejected: a wide scrap with cut-off words; the healer's words are numbered pages that can be read again (changes D191, D200 and D215, [#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227)); dialogues and chapters carry a location code (extends D208, [#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)); the map waits for a press (changes D318, [#1220](https://github.com/jlogicgames/edgard_in_kimeria/issues/1220)).
 - **The mechanism is shown** (amends D87 for the wall): a rope and a counterweight join the lever to the wall, and the fairy does not glow on it while it moves ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)). Rejected: making it all magic, because the lever then has no purpose. The lift and the wall are redrawn in warm wood, rope and roots ([#1221](https://github.com/jlogicgames/edgard_in_kimeria/issues/1221)); the ladder and the lift are heard ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)).
-- **Readable at once:** Back on the right leaf of Controls ([#1215](https://github.com/jlogicgames/edgard_in_kimeria/issues/1215)), gamepad buttons in the hint only with a gamepad ([#1216](https://github.com/jlogicgames/edgard_in_kimeria/issues/1216)), a stone's shadow the player can see ([#1217](https://github.com/jlogicgames/edgard_in_kimeria/issues/1217)), three tutorial hints reworded ([#1219](https://github.com/jlogicgames/edgard_in_kimeria/issues/1219)).
+- **Readable at once:** Back on the right leaf of Controls ([#1215](https://github.com/jlogicgames/edgard_in_kimeria/issues/1215)), gamepad buttons in the hint only with a gamepad ([#1216](https://github.com/jlogicgames/edgard_in_kimeria/issues/1216)), a stone's shadow the player can see ([#1217](https://github.com/jlogicgames/edgard_in_kimeria/issues/1217)), three tutorial hints reworded ([#1219](https://github.com/jlogicgames/edgard_in_kimeria/issues/1219)); both built as D323.
 - **Kept:** the exit of the first room is open without the lever (D127), and the platform of `forest-0` room 4 rises above its ledge to give time to step off.

@@ -3,7 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
-import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
+import com.jlogicsoftware.kimeria.entity.objects.GroundShadow;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.items.Fireball;
@@ -826,10 +826,10 @@ class MagpieTest {
     }
 
     /**
-     * The shadow is the falling stone's own, dark and solid (D245), drawn on the floor line at the spot: its bottom edge on the surface
-     * (world Y grows downward), centred on the spot, growing from the commit until the cone lands as the stone's grows.
+     * The shadow is the falling stone's own, dark (D245), lying on the floor at the spot: its top edge on the surface line (world Y grows
+     * downward, D323), centred on the spot, from the commit until the cone lands. Its growth is GroundShadowTest's.
      */
-    @Test void theShadowIsTheFallingStonesAndGrowsOnTheFloorLineAtTheSpotWhileItShows() {
+    @Test void theShadowIsTheFallingStonesAndLiesOnTheFloorAtTheSpotWhileItShows() {
         assertEquals(SpriteSheets.TRAP_SHADOW.width(), Magpie.SHADOW_WIDTH);
         Run run = new Run("magpie-test", 330, true, 60, -1);
         NoopBatch batch = new NoopBatch();
@@ -837,21 +837,16 @@ class MagpieTest {
         run.magpie.render(batch);
         assertEquals(1, batch.drawnCount(), "before the commit only the bird is drawn");
         while (!run.commitSeen) run.step();
-        float first = 0, last = 0;
         while (run.magpie.shadowOn()) {
             batch.record(16);
             run.magpie.render(batch);
             int shadow = shadowDraw(batch);
             assertTrue(shadow >= 0, "the shadow is drawn from the commit");
             assertEquals(run.spotX, batch.drawnX(shadow) + batch.drawnWidth(shadow) / 2, .01f, "centred on the spot");
-            assertEquals(FLOOR, batch.drawnY(shadow) + batch.drawnHeight(shadow), .01f, "its bottom edge on the floor line, not under it");
-            assertTrue(batch.drawnWidth(shadow) >= last, "it only grows");
-            last = batch.drawnWidth(shadow);
-            if (first == 0) first = last;
+            assertEquals(FLOOR, batch.drawnY(shadow), .01f, "its top edge on the floor line, not over it");
+            assertEquals(GroundShadow.ALPHA, batch.drawnAlpha(shadow), .01f);
             run.step();
         }
-        assertEquals(Magpie.SHADOW_WIDTH * FallingStone.SHADOW_START_SCALE, first, 1.5f, "it starts as small as the stone's");
-        assertEquals(Magpie.SHADOW_WIDTH, last, 1.5f, "and is as wide as the stone's when the cone lands");
         batch.record(16);
         run.magpie.render(batch);
         assertEquals(-1, shadowDraw(batch), "no shadow once the cone is gone");
@@ -859,7 +854,7 @@ class MagpieTest {
 
     /** The index of the recorded draw that is the cone's shadow, or -1. */
     private static int shadowDraw(NoopBatch batch) {
-        for (int i = 0; i < batch.drawnCount(); i++) if (batch.drawnHeight(i) == Magpie.SHADOW_HEIGHT && batch.drawnY(i) + Magpie.SHADOW_HEIGHT == FLOOR) return i;
+        for (int i = 0; i < batch.drawnCount(); i++) if (batch.drawnHeight(i) == GroundShadow.HEIGHT && batch.drawnY(i) == FLOOR) return i;
         return -1;
     }
 

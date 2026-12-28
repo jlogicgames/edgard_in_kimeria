@@ -429,6 +429,55 @@ BRAMBLE_LEFT_X = 100.0
 BRAMBLE_RIGHT_X = 300.0
 
 
+# D323: a floor from x 100 at y 304 with a wall standing on it at x 300, and where a stone's object stands: in the open, over the floor's edge, by the wall.
+SHADOW_FLOOR = 304.0
+SHADOW_EDGE = 100.0
+SHADOW_WALL = 300.0
+STONE_OPEN = 200
+STONE_AT_EDGE = 98
+STONE_AT_WALL = 284
+STONE_OVER_EDGE = 88
+SHADOW_CELLS = 3  # small, medium, large
+STONE_HALF = 8.0
+FLOOR_COLOURED = (0x8a, 0x84, 0x6a, 255)  # the pale lip's own tone
+
+
+class GroundShadowTest(unittest.TestCase):
+    """D323: the shadow that shows where a thing lands differs from the floor it lies on, and lies on that floor only."""
+    MAP = ('<map width="40" height="23"><objectgroup name="Collisions"><object x="100" y="304" width="300" height="64"/><object x="300" y="240" width="16" height="64"/>'
+           '</objectgroup><objectgroup name="SpawnPoints">{}</objectgroup></map>')
+    STONE = '<object type="FallingStone" x="{}" y="48" width="16" height="16"/>'
+
+    def spots(self, x):
+        return gate.shadow_spots(ET.fromstring(self.MAP.format(self.STONE.format(x))), 'forest-9')
+
+    def test_it_is_cut_at_the_floors_edge_and_at_a_wall(self):
+        half = gate.SHADOW_FRAME[0] / 2
+        whole, edge, wall = (x + STONE_HALF for x in (STONE_OPEN, STONE_AT_EDGE, STONE_AT_WALL))
+        self.assertEqual(self.spots(STONE_OPEN), {('Shadow:stone', whole, SHADOW_FLOOR, whole - half, whole + half, 0)}, 'whole on open floor')
+        self.assertEqual(self.spots(STONE_AT_EDGE), {('Shadow:stone', edge, SHADOW_FLOOR, SHADOW_EDGE, edge + half, 0)}, 'nothing in the air left of the floor')
+        self.assertEqual(self.spots(STONE_AT_WALL), {('Shadow:stone', wall, SHADOW_FLOOR, wall - half, SHADOW_WALL, 0)}, 'nothing on the wall right of it')
+
+    def test_a_stone_past_the_floors_edge_is_measured_whole_and_full_grown(self):
+        half, over = gate.SHADOW_FRAME[0] / 2, STONE_OVER_EDGE + STONE_HALF
+        self.assertEqual(self.spots(STONE_OVER_EDGE), {('Shadow:stone', over, SHADOW_FLOOR, over - half, over + half, gate.SHADOW_LAST)})
+
+    def test_every_shipped_shadow_passes_and_a_shadow_like_the_floor_fails(self):
+        roots = {name: root for name, root in gate.map_roots().items() if name in ('forest-0-platform', 'forest-cones', 'forest-noose-den', 'forest-boss')}
+        scenes = {name: gate.Scene(name, root) for name, root in roots.items()}
+        errors, rows = gate.check_ground_shadows(scenes, roots)
+        self.assertEqual(errors, [])
+        self.assertEqual(set(rows), {'Shadow:stone', 'Shadow:cone', 'Shadow:drop', 'Shadow:rock'}, 'every user of the sheet is measured')
+        pale = Image.new('RGBA', (gate.SHADOW_FRAME[0] * SHADOW_CELLS, gate.SHADOW_FRAME[1]), FLOOR_COLOURED)
+        self.assertTrue(gate.check_ground_shadows(scenes, roots, pale)[0], 'a shadow of the floor\'s own colour does not pass')
+
+    def test_the_renderer_draws_it_over_the_floor_as_the_gate_does(self):
+        source = (gate.ROOT / gate.SHADOW_JAVA).read_text(encoding='utf-8')
+        self.assertIn('WIDTH, floorY, HEIGHT, from, to)', source, 'its top row on the floor line')
+        for user in ('enemy/BossAttacks', 'objects/AimedThrow', 'objects/FallingStone'):
+            self.assertIn('GroundShadow.draw(', (gate.ROOT / f'core/src/main/java/com/jlogicsoftware/kimeria/entity/{user}.java').read_text(encoding='utf-8'), user)
+
+
 class ClassificationTest(unittest.TestCase):
     def roots(self, objects):
         root = ET.fromstring('<map><objectgroup name="SpawnPoints">' + objects + '</objectgroup></map>')
@@ -571,7 +620,7 @@ class ClassificationTest(unittest.TestCase):
     def test_a_magpie_is_measured_at_its_perch_its_bough_and_its_cone(self):
         """#949 (D221): the bird and its bough where Magpie draws them, the cone on the floor in its sight, and its
         body on the floor under its perch; a magpie in a map is classified (no unclassified failure), never silenced by a bare row. The cone's
-        shadow is the falling stone's own sheet and is measured for neither (D245)."""
+        shadow is the falling stone's own sheet (D245): no tier, but the rule of GroundShadowTest (D323)."""
         root = ET.fromstring(f'<map><objectgroup name="Collisions"><object x="0" y="{MAGPIE_FLOOR}" width="1024" height="{FLOOR_DEPTH}"/>'
                              f'<object x="{MAGPIE_SLAB_X}" y="{MAGPIE_SLAB_Y}" width="64" height="16"/></objectgroup>'
                              f'<objectgroup name="SpawnPoints"><object type="Magpie" x="{MAGPIE_X}" y="{MAGPIE_Y}" width="32" height="24">'
@@ -580,7 +629,7 @@ class ClassificationTest(unittest.TestCase):
         found = [(key, x, y, w, h) for _, key, x, y, w, h in gate.placements(errors, {'forest-9': root})]
         self.assertEqual(errors, [])
         self.assertEqual({key for key, *_ in found}, {'Magpie', 'MagpieBough', 'Magpie:cone'})
-        self.assertFalse([row for row in gate.SPRITES.values() if row[1] == 'objects/trap-shadow.png'], 'nor the stone')
+        self.assertFalse([row for row in gate.SPRITES.values() if row[1] == 'objects/trap-shadow.png'], 'a ground shadow has its own rule')
         for source in (gate.MAGPIE_JAVA, 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/FallingStone.java'):
             self.assertIn('SpriteSheets.TRAP_SHADOW', (gate.ROOT / source).read_text(encoding='utf-8'), 'the two share one shadow sheet')
         n = lambda name: gate.java_number(gate.MAGPIE_JAVA, name)
@@ -669,7 +718,7 @@ class ClassificationTest(unittest.TestCase):
         """A BODY_SWEEP monster with a placement and no measured body is a gap, not a pass."""
         # Only run()'s own gap check is under test, so every measuring step is stubbed and no map is read.
         quiet = {'map_roots': {}, 'placements': [], 'flight_routes': [], 'body_sweep': iter(()), 'check_fairy': ([], {}),
-                 'check_boss_hud': ([], {}), 'check_trunk_soil': ([], {}), 'check_floor': ([], {}), 'tile_report': ({}, []),
+                 'check_boss_hud': ([], {}), 'check_trunk_soil': ([], {}), 'check_floor': ([], {}), 'check_ground_shadows': ([], {}), 'tile_report': ({}, []),
                  'placed_body_placements': {('Beetle:body', 'forest-0', BODY_OBJECT_INDEX)}}
         with contextlib.ExitStack() as stack:
             for name, value in quiet.items():
@@ -682,7 +731,7 @@ class ClassificationTest(unittest.TestCase):
         Stubbed so no map is read; serial (CONTRAST_JOBS=1) so the patches are seen where the measuring runs."""
         quiet = {'map_roots': {PLACED_MAP: object()}, 'placements': [(PLACED_MAP, PLACED_KEY, 0.0, 0.0, PLACED_SIZE, PLACED_SIZE)],
                  'measure_placement': [(0.0, 0.0, None)], 'flight_routes': [], 'body_sweep': iter(()), 'check_fairy': ([], {}),
-                 'check_boss_hud': ([], {}), 'check_trunk_soil': ([], {}), 'check_floor': ([], {}), 'tile_report': ({}, []),
+                 'check_boss_hud': ([], {}), 'check_trunk_soil': ([], {}), 'check_floor': ([], {}), 'check_ground_shadows': ([], {}), 'tile_report': ({}, []),
                  'placed_body_placements': set(), 'glow_layer': None, 'Scene': None}
         with contextlib.ExitStack() as stack:
             stack.enter_context(mock.patch.dict(os.environ, {'CONTRAST_JOBS': '1'}))

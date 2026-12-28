@@ -10,7 +10,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.Watch;
 import com.jlogicsoftware.kimeria.entity.objects.AimedThrow;
-import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
+import com.jlogicsoftware.kimeria.entity.objects.GroundShadow;
 import com.jlogicsoftware.kimeria.entity.objects.MagpieBough;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 
@@ -101,7 +101,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Throwe
     public static final float BURST_SECONDS = AimedThrow.BURST_SECONDS, BURST_HALF_WIDTH = AimedThrow.BURST_HALF_WIDTH, BURST_HEIGHT = AimedThrow.BURST_HEIGHT;
     public static final float SPOT_LEAD = AimedThrow.SPOT_LEAD, SPOT_MARGIN = AimedThrow.SPOT_MARGIN, LIP_INSET = AimedThrow.LIP_INSET,
         LIP_SEARCH = AimedThrow.LIP_SEARCH, LIP_STEP = AimedThrow.LIP_STEP;
-    public static final float SHADOW_WIDTH = AimedThrow.SHADOW_WIDTH, SHADOW_HEIGHT = AimedThrow.SHADOW_HEIGHT;
+    public static final float SHADOW_WIDTH = AimedThrow.SHADOW_WIDTH;
 
     /** The pivot, in the 32x24 frame facing right: the middle of the bottom of the lying body. */
     private static final float PIVOT_X = BODY_X + BODY_WIDTH / 2f;
@@ -135,7 +135,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Throwe
         this.trunkLeft = trunkLeft;
         hitbox = STANDING_HITBOX;
         coneFrames = SpriteSheets.MONSTER_MAGPIE.cells(assets, CONE_CELL, CONE_FRAMES, (int) CONE_DRAW);
-        cone = new AimedThrow(this, SpriteSheets.TRAP_SHADOW.row(assets, FallingStone.SHADOW_FRAMES));
+        cone = new AimedThrow(this, SpriteSheets.TRAP_SHADOW.row(assets, GroundShadow.FRAMES));
         facingRight = trunkLeft;
         current = State.PLAY;
     }

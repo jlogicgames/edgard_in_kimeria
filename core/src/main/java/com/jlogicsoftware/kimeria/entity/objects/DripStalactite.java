@@ -73,7 +73,7 @@ public class DripStalactite extends Entity implements AimedThrow.Thrower, AimedT
         drop = SpriteSheets.TRAP_DRIP.row(assets, DROP_FRAMES);
         groove = SpriteSheets.TRAP_DRIP_GROOVE.frame(assets);
         stain = SpriteSheets.TRAP_DRIP_STAIN.frame(assets);
-        shot = new AimedThrow(this, SpriteSheets.TRAP_SHADOW.row(assets, FallingStone.SHADOW_FRAMES));
+        shot = new AimedThrow(this, SpriteSheets.TRAP_SHADOW.row(assets, GroundShadow.FRAMES));
         Rectangle room = ground.bounds();
         grooveFrom = grooveFrom(x, room);
         grooveTo = grooveTo(x, room);
