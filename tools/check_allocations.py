@@ -483,7 +483,6 @@ HOT_METHODS = {
     ('ui/FairyGuide.java', 'nextAfterKey'): 'called from FairyGuide.offscreenTarget at each hop (D87 update (#434))',
     ('ui/FairyGuide.java', 'scanKeys'): 'called from FairyGuide.nextAfterKey (D87 update (#434))',
     ('ui/FairyGuide.java', 'edgePoint'): 'called from FairyGuide.update every frame an off-screen mechanism is marked',
-    ('ui/FairyGuide.java', 'changedStrength'): 'called from FairyGuide.renderBehind and renderFront for every marked mechanism',
     ('entity/player/Player.java', 'collectLinkedTargets'): 'called from FairyGuide.update every frame (D87)',
     ('entity/player/Player.java', 'selectedInteraction'): 'called every frame a target is selected, by the fairy guide and the hint text (D87: now a reused instance)',
     ('ui/Overlay.java', 'title'): 'called from KimeriaGame.renderOverlay every menu frame (#464)',
