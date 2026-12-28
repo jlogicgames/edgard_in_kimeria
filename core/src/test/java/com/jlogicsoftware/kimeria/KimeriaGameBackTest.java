@@ -32,6 +32,7 @@ import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
+import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -488,6 +489,17 @@ class KimeriaGameBackTest {
         }
     }
 
+    @Test void thePadsBOnTheFirstLeafNeverGoesOnWhenItsBackComesLater() throws Exception {
+        reach("INTRO");
+        assertEquals(0, story().pageIndex());
+        padEdge = padHeld = true;
+        frame();
+        pressKey(Input.Keys.BACK);
+        frames(SETTLE_FRAMES);
+        assertEquals(0, story().pageIndex());
+        assertEquals(IntroScreen.State.READING, story().state());
+    }
+
     @Test void everyBackControlTurnsTheStoryBack() throws Exception {
         for (String how : new String[]{"Left", "Backspace", "pad B", "pad left", "tap"}) {
             onTheSecondLeaf();
@@ -543,12 +555,25 @@ class KimeriaGameBackTest {
         assertEquals(List.of(back, next), arrows(), "a later leaf");
         call("exitToMainMenu");
         set("intro", null);
-        reach("HEALER");
+        load(LEVEL, false);
+        finishLoading();
+        frames(SETTLE_FRAMES);
+        harness.held.clear();
+        call("openScriptedHealer", new Class<?>[]{HealerDialogue.class}, HealerDialogue.tutorialEnd(true)); // several lines
         frames(SETTLE_FRAMES);
         pressKey(Input.Keys.SPACE); // the line is shown whole
         harness.held.clear();
         frames(SETTLE_FRAMES);
         assertEquals(List.of(next), arrows(), "the first line");
+        harness.held.clear();
+        frame();
+        pressKey(Input.Keys.SPACE); // the second line
+        harness.held.clear();
+        frame();
+        pressKey(Input.Keys.SPACE); // shown whole
+        harness.held.clear();
+        frames(SETTLE_FRAMES);
+        assertEquals(List.of(back, next), arrows(), "a later line");
     }
 
     @Test void inTheReaderBackspaceTurnsBackAndTheKeyIsNamedOnPaperOnly() throws Exception {
@@ -562,6 +587,19 @@ class KimeriaGameBackTest {
         arrows();
         BitmapFontCache[] keys = (BitmapFontCache[]) get("taleKeys");
         assertTrue(queued.contains(keys[0]), "Esc beside the sign");
+        set("taleMask", TaleSpreads.OPENING_MASK); // the later leaves are torn out
+        call("openTale");
+        frame();
+        reader = (TaleReader) get("tale");
+        while (reader.spread() < 0 || reader.leafHeld(reader.spread(), 1)) assertTrue(reader.next());
+        queued.clear();
+        arrows();
+        keys = (BitmapFontCache[]) get("taleKeys");
+        assertTrue(queued.contains(keys[2]), "the pale name on a torn leaf");
+        set("taleMask", TaleSpreads.ALL_MASK);
+        call("openTale");
+        frame();
+        reader = (TaleReader) get("tale");
         for (int from = reader.spread(); from > TaleReader.MAP_SPREAD; from--) { // the reader opens on the first unread page
             harness.held.clear();
             frame();

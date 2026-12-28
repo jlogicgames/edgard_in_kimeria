@@ -1,5 +1,15 @@
 package com.jlogicsoftware.kimeria.ui;
 
+import java.util.List;
+import java.util.ArrayList;
+import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
+import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.Assets;
+import com.badlogic.gdx.utils.GdxNativesLoader;
+import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.backends.headless.HeadlessFiles;
+import com.badlogic.gdx.Gdx;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -501,12 +511,48 @@ class IntroScreenTest {
         assertEquals(1, intro.pageIndex(), "on black the turn is the fade alone, as D77 has it");
     }
 
-    /** #1212: the key is named for the pad before the keyboard, not at all on touch, and only the chosen mode's name is queued. */
-    @Test void theKeyNameFollowsTheInputModeAndTheDarkOfTheLastSpread() {
+    /** #1212: the key is named for the pad before the keyboard and not at all on touch. */
+    @Test void theKeyNameFollowsTheInputMode() {
         assertEquals(IntroScreen.SkipHint.NONE, IntroScreen.skipHintFor(true, true));
         assertEquals(IntroScreen.SkipHint.NONE, IntroScreen.skipHintFor(true, false));
         assertEquals(IntroScreen.SkipHint.GAMEPAD, IntroScreen.skipHintFor(false, true));
         assertEquals(IntroScreen.SkipHint.KEYBOARD, IntroScreen.skipHintFor(false, false));
+    }
+
+    /** #1212: only the chosen mode's key name is queued, in the pale ink on the dark inside of the back cover. */
+    @Test void onlyTheChosenKeyNameIsQueuedAndInThePaleInkOnTheLastSpread() {
+        var previous = Gdx.files;
+        Gdx.files = new HeadlessFiles();
+        GdxNativesLoader.load();
+        try {
+            List<BitmapFontCache> queued = new ArrayList<>();
+            Overlay overlay = new Overlay(new Assets() {
+                @Override public BitmapFont font(int size) { return new MetricsFont(size); }
+            }, 640, 360, null) {
+                @Override public void queueBlock(BitmapFontCache block, float alpha) { if (alpha > 0f) queued.add(block); }
+            };
+            BitmapFontCache[] names = new BitmapFontCache[4];
+            for (int i = 0; i < names.length; i++) names[i] = overlay.storyBlock("x", 0f, 0f, 60f);
+            for (boolean last : new boolean[]{false, true}) {
+                IntroPages pages = IntroPages.ofLeaves(IntroScreen.endingLeaves(ENDING), p -> 20f, IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
+                BitmapFontCache[] blocks = new BitmapFontCache[pages.paragraphCount()];
+                for (int i = 0; i < blocks.length; i++) blocks[i] = overlay.storyBlock("x", IntroBook.COLUMN_LEFT, IntroPages.TEXT_TOP, IntroBook.COLUMN_WIDTH);
+                IntroScreen intro = new IntroScreen(ENDING, pages, blocks, true, null, null, null, true);
+                intro.setSkipHints(names[0], names[1], names[2], names[3]);
+                intro.update(IntroScreen.FADE_IN_SECONDS);
+                while (last && !intro.endpaperShown()) { intro.update(30f); waitOutTheLock(intro); assertTrue(intro.turn()); }
+                IntroScreen.SkipHint[] modes = {IntroScreen.SkipHint.NONE, IntroScreen.SkipHint.KEYBOARD, IntroScreen.SkipHint.GAMEPAD};
+                for (IntroScreen.SkipHint mode : modes) {
+                    queued.clear();
+                    intro.skipHint(mode);
+                    intro.render(new NoopBatch(), overlay);
+                    int expected = mode == IntroScreen.SkipHint.NONE ? -1 : (last ? 2 : 0) + (mode == IntroScreen.SkipHint.GAMEPAD ? 1 : 0);
+                    for (int i = 0; i < names.length; i++) assertEquals(i == expected, queued.contains(names[i]), mode + " last " + last + " name " + i);
+                }
+            }
+        } finally {
+            Gdx.files = previous;
+        }
     }
 
     /** #1212: going back in the ending steps over the arms' leaf, which has no words. */
