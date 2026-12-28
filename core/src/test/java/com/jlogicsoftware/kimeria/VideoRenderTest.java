@@ -196,7 +196,9 @@ class VideoRenderTest {
         game.render();
         assertEquals(0, whole[0] + part[0], "the open map has nothing over it");
         WorldMapWalk walk = (WorldMapWalk) get("mapWalk");
-        for (int i = 0; i < 600 && walk.close() == 0f; i++) game.render();
+        for (int i = 0; i < 600 && !walk.waiting(); i++) game.render();
+        walk.press();
+        game.render();
         assertEquals("MAP", get("uiState").toString(), "still open");
         whole[0] = part[0] = 0;
         game.render();

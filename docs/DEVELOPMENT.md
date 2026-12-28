@@ -269,7 +269,7 @@ Two different causes produce this same crash:
       authored, keeping the secured loot and the killed monsters; run state, never saved)
 - [x] Dev hotkeys: F1–F6 and F8–F10 (video modes) in debug mode (see [Controls](GAMEPLAY.md#controls)) and, under `./gradlew runDev` only, **F7** (hot restart,
       [Live editing](#live-editing-gradlew-rundev)); a release build ignores all of them. The one exception to "nothing
-is shown in release" is the level and room label ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869)), drawn in every build
+is shown in release" is the level and room label ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869)) and, on the book, the scene's location code ([#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)), drawn in every build
 - [x] Chromatic-aberration glitch post-process — applied to the frozen gameplay or dialogue screen while paused
       (the pause menu and HUD stay crisp); see Deviations below
 
@@ -1041,7 +1041,9 @@ The release entry point is `WebLauncher`; development uses a separate launcher.
 enabled for desktop `run`/`runDev` and the browser development target.
 **Update (2026-12-06, [#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), PR 881, [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06)):** the contract is
 unchanged for F1 to F6 and the FPS label (debug mode only), with one addition: a small level and room label (`ui.RoomLabel`, drawn by `KimeriaGame.renderOverlay`, with the menus' key list, which steps up above it over the pause menu, [#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902)) is
-drawn in every build, release web and desktop, so a tester can say where they were; it is hidden where the FPS label is hidden. Frames:
+drawn in every build, release web and desktop, so a tester can say where they were; it is hidden where the FPS label is hidden. In healer scenes, chapters,
+the opening and the ending, where the label is hidden, a location code stands in its place, also in every build (`KimeriaGame.queueSceneCode`,
+`ui.RoomLabel`, [#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)). Frames:
 `docs/references/room-label/`. The audit text above is the state of 2026-10-24 (FPS not shown).
 
 **Update (2026-12-11, [D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)):** every build handed out is a testers' build. While `KimeriaGame.TESTER_TOOLS` is true the web, Android and

@@ -2352,7 +2352,7 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 | Web start | the closed book: the cover with the shield and the title, "Play" under it | |
 | Main menu, New Game, Options, Audio | the title; the arms on the main menu, the question on New Game | the rows in the 24 px face, at least 36 to 44 px high; a setting's value on its own line under its name, at the right; on New Game, Cancel first |
 | Video, Accessibility | the title and the first two settings | the other settings and Back, from the same top (y 92): the rows do not fit one leaf |
-| Controls | the right hand, then Back at y 262 | the left hand, then Left-handed at y 238; the hand that is on is boxed in an ink frame |
+| Controls | the left hand, then Left-handed at y 238 | the right hand, then Back at y 262, where About has it ([#1215](https://github.com/jlogicgames/edgard_in_kimeria/issues/1215)); the hand that is on is boxed in an ink frame |
 | About | the title and two paragraphs | two paragraphs and Back |
 | A healer scene | both portraits in their frames, side by side, the names and the thread under them | the speaker's words, a page at a time |
 | The pre-boss choice | the three ingredients in a row under the thread | the healer's words, then in their place the choices |
@@ -2383,7 +2383,7 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 
 - **Arrows:** one solid white triangle, 14 x 16 (`art/hud/touch/book-arrow.grid`), under the book on black: "next" at x 587, "back"
   mirrored at x 83, tops at y 335. Steady, no words. An arrow is drawn only when a press on it acts: in a story and a healer scene once
-  the page is complete, in The tale so far where a spread waits, on the map once a press would leave it.
+  the page is complete, in The tale so far where a spread waits, on the map once it waits.
 - **Exit sign:** the round button at the top right (606, 22) on every device: the skip sign on the opening, the chapters and the ending,
   a cross (`close.grid`) on The tale so far. On a keyboard or a pad the key is named left of it, on the paper (`Esc`; `Start` for a story,
   `B` for the reader; none over the reader's map). A healer scene and the map have no sign.
@@ -2516,9 +2516,9 @@ decoration. It is native pixel art in the boss's own materials, hand-drawn in `a
 - **Boss figures ([D319](DECISIONS.md#d319-bosses-are-paper-figures-on-the-map-of-kimeria-2026-12-26-amends-d318)):** a land's boss is not painted into the map: it is a paper figure with a white cut edge, as Edgard (`map-<name>.png`, soft alpha, 3x, one `boss <stop> <name> x y` line of `route.txt`). The Forest's guardian, the Imp-tree, barring the way (the author's choice of the drawings, 2026-12-26): 48x64, drawn facing right, feet at (66,162), left of the `forest-4` stop and facing Edgard on it. It partly covers the eagle owl while it stands there. The painted Imp-tree oak gave way to an eagle owl on a stump (the author's choice).
   - **Put down** on the walk to `forest-4`: from 3.2 s, once Edgard stands, to 3.8 s, hopping in from the left edge (2 px hop, 4 degree tilt), then still.
   - **Taken off** on the walk that leaves `forest-4`, the guardian beaten: from 0.4 s to 1.0 s, out over the left edge, before Edgard sets out at 1.4 s; its end overlaps the start of the red road line (0.7 s).
-  - **The tale so far** shows it only while the level in play is `forest-4` and the guardian is not beaten. With Instant text each walk shows the end of the move; a press that skips leaves the map at once.
+  - **The tale so far** shows it only while the level in play is `forest-4` and the guardian is not beaten. With Instant text each walk shows the end of the move. A press during the walk finishes it, with the figure at the end of its move; the next press leaves.
 - **The road is not painted:** `route.txt` types the stops and the road's points by hand, so a later land can move its stops without a new painting.
-- **The walk (4.5 s):** the book comes up from black (0 to 0.4 s), the road to the next stop turns red (0.7 to 1.4), the figure is moved along it (1.4 to 3.2), stands (a boss's figure is put down then; it is taken off earlier, above), and the picture closes on his stop (4.1 to 4.5), then the loading screen or the ending. It ends by itself; any fresh key, button or tap after the first 0.3 s leaves it. With Instant text he stands on the new stop for 1.5 s.
+- **The walk (3.8 s), then the wait:** the book comes up from black (0 to 0.4 s), the road to the next stop turns red (0.7 to 1.4), the figure is moved along it (1.4 to 3.2), stands (a boss's figure is put down then, by 3.8; it is taken off earlier, above). Then the map waits for the player, with the "next" arrow, and never closes by itself ([#1220](https://github.com/jlogicgames/edgard_in_kimeria/issues/1220)): a fresh key, button or tap closes the picture on his stop (0.4 s), then the loading screen or the ending. A press during the walk, after its first 0.3 s, only finishes the walk. With Instant text he stands on the new stop at once and a press leaves without the closing.
 - **In The tale so far:** the spread before the first, with the walked road red and Edgard on the stop of the level in play, no walk and no page number.
 - **Video modes:** the map is the scene and its names take the text treatment, as on every page.
 

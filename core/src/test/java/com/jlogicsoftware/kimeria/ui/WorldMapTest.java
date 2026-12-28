@@ -262,18 +262,18 @@ class WorldMapTest {
         assertStandsOn(from + 1, batch);
     }
 
-    @Test void theMapDrawsItsNextArrowOnlyOnceAPressWouldLeaveIt() {
+    @Test void theMapDrawsItsNextArrowOnlyOnceItWaits() {
         harness.font = new MetricsFont(FontSizes.BODY);
         WorldMap map = WorldMap.open(Language.ENGLISH, new Overlay(harness.assets(), 640, 360, null), harness.assets());
         WorldMapWalk walk = new WorldMapWalk(0, 1, false);
-        for (float wait : new float[]{0f, WorldMapWalk.PRESS_LOCK_SECONDS}) {
+        for (float wait : new float[]{0f, WorldMapWalk.STAND_FROM, WorldMapWalk.WAIT_FROM}) {
             walk.update(wait);
             NoopBatch batch = new NoopBatch();
             batch.record(DRAWS);
             map.draw(batch, walk);
             int arrows = 0;
             for (int i = 0; i < batch.drawnCount(); i++) if (batch.drawnY(i) == BookNav.ARROW_TOP) arrows++;
-            assertEquals(wait > 0f ? 1 : 0, arrows, "after " + wait);
+            assertEquals(wait == WorldMapWalk.WAIT_FROM ? 1 : 0, arrows, "after " + wait);
         }
     }
 
@@ -352,8 +352,14 @@ class WorldMapTest {
         assertTrue(i >= 0 && hopping.rotatedX(i) < bossPlace().x, "carried in from the side");
         assertTrue(hopping.rotatedY(i) < bossPlace().y, "up in a hop");
         assertNotEquals(0f, hopping.rotationOf(i), "tilted");
-        assertTrue(WorldMapWalk.BOSS_ON_FROM + WorldMapWalk.BOSS_MOVE_SECONDS < WorldMapWalk.CLOSE_FROM, "seen standing before the picture closes");
-        assertBossStands(walked(map, from, WorldMapWalk.CLOSE_FROM, false));
+        assertBossStands(walked(map, from, WorldMapWalk.WAIT_FROM, false));
+        WorldMapWalk hurried = new WorldMapWalk(from, from + 1, false);
+        hurried.update(WorldMapWalk.PRESS_LOCK_SECONDS);
+        hurried.press();
+        NoopBatch batch = new NoopBatch();
+        batch.record(DRAWS);
+        map.draw(batch, hurried);
+        assertBossStands(batch); // a press that finishes the walk puts it down too
     }
 
     @Test void theBeatenGuardianIsTakenOffBeforeEdgardSetsOut() {
@@ -363,14 +369,14 @@ class WorldMapTest {
         assertTrue(hopping.rotatedX(bossDraw(hopping)) < bossPlace().x, "on its way off");
         assertTrue(WorldMapWalk.BOSS_OFF_FROM + WorldMapWalk.BOSS_MOVE_SECONDS < WorldMapWalk.WALK_FROM, "gone before he moves");
         assertEquals(-1, bossDraw(walked(map, BOSS_STOP, WorldMapWalk.BOSS_OFF_FROM + WorldMapWalk.BOSS_MOVE_SECONDS, false)));
-        assertEquals(-1, bossDraw(walked(map, BOSS_STOP, WorldMapWalk.SECONDS, false)));
+        assertEquals(-1, bossDraw(walked(map, BOSS_STOP, WorldMapWalk.WAIT_FROM, false)));
     }
 
     @Test void noOtherWalkShowsTheGuardianAndInstantTextShowsTheEndOfTheMove() {
         WorldMap map = wordless(harness);
         for (int from = 0; from < road.stopCount() - 1; from++) {
             if (from == BOSS_STOP || from + 1 == BOSS_STOP) continue;
-            for (float at = 0; at <= WorldMapWalk.SECONDS; at += .25f) assertEquals(-1, bossDraw(walked(map, from, at, false)), "from " + from);
+            for (float at = 0; at <= WorldMapWalk.WAIT_FROM; at += .25f) assertEquals(-1, bossDraw(walked(map, from, at, false)), "from " + from);
         }
         assertBossStands(walked(map, BOSS_STOP - 1, 0f, true));
         assertEquals(-1, bossDraw(walked(map, BOSS_STOP, 0f, true)));
@@ -393,7 +399,7 @@ class WorldMapTest {
         assertEquals(-1, bossDraw(batch), "beaten");
     }
 
-    @Test void theWalkGoesThroughItsPhasesAndEndsByItself() {
+    @Test void theWalkGoesThroughItsPhasesAndThenWaitsForAPress() {
         WorldMapWalk walk = new WorldMapWalk(0, 1, false);
         assertEquals(1f, walk.fade());
         assertEquals(0f, walk.road());
@@ -403,30 +409,54 @@ class WorldMapTest {
         assertEquals(0f, walk.walked(), .001f);
         walk.update(WorldMapWalk.STAND_FROM - WorldMapWalk.WALK_FROM);
         assertEquals(1f, walk.walked(), .001f);
+        assertFalse(walk.waiting(), "a boss's figure may still be on its way");
+        walk.update(LONG_WAIT);
+        assertTrue(walk.waiting());
+        assertFalse(walk.done(), "it never ends by itself (#1220)");
         assertEquals(0f, walk.close());
-        assertFalse(walk.done());
-        walk.update(WorldMapWalk.SECONDS);
+        walk.press();
+        assertFalse(walk.waiting(), "leaving");
+        assertFalse(walk.done(), "the picture closes first");
+        walk.update(WorldMapWalk.CLOSE_SECONDS / 2);
+        assertEquals(.5f, walk.close(), .001f);
+        walk.press();
+        assertEquals(.5f, walk.close(), .001f, "a second press changes nothing");
+        walk.update(WorldMapWalk.CLOSE_SECONDS);
         assertEquals(1f, walk.close(), .001f);
         assertTrue(walk.done());
     }
 
-    @Test void aPressLeavesItAtOnceButNotInItsFirstMoment() {
+    @Test void aPressDuringTheWalkFinishesItAndLeavesTheMapOpen() {
         WorldMapWalk walk = new WorldMapWalk(0, 1, false);
         walk.update(WorldMapWalk.PRESS_LOCK_SECONDS / 2);
-        assertFalse(walk.leave());
-        assertFalse(walk.done());
+        walk.press();
+        assertFalse(walk.waiting(), "not in its first moment");
         walk.update(WorldMapWalk.PRESS_LOCK_SECONDS);
-        assertTrue(walk.leave());
+        walk.press();
+        assertEquals(1f, walk.walked(), "he stands on the new stop");
+        assertTrue(walk.waiting());
+        walk.update(LONG_WAIT);
+        assertFalse(walk.done());
+        walk.press();
+        walk.update(WorldMapWalk.CLOSE_SECONDS);
         assertTrue(walk.done());
     }
 
-    @Test void withInstantTextThereIsNoWalkAndAShorterStay() {
+    @Test void withInstantTextThereIsNoWalkAndNoClosingAndItWaitsToo() {
         WorldMapWalk walk = new WorldMapWalk(0, 1, true);
         assertEquals(0f, walk.fade());
         assertEquals(1f, walk.road());
         assertEquals(1f, walk.walked());
-        assertEquals(0f, walk.close());
-        walk.update(WorldMapWalk.INSTANT_SECONDS);
+        walk.press();
+        assertFalse(walk.done(), "not in its first moment");
+        walk.update(LONG_WAIT);
+        assertTrue(walk.waiting());
+        assertFalse(walk.done());
+        walk.press();
         assertTrue(walk.done());
+        assertEquals(0f, walk.close());
     }
+
+    /** Seconds nobody presses anything. */
+    private static final float LONG_WAIT = 600f;
 }

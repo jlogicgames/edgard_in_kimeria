@@ -19,13 +19,17 @@ import com.jlogicsoftware.kimeria.ui.BookCover;
 import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
+import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
 import com.jlogicsoftware.kimeria.ui.Hud;
+import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.Menu;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
+import com.jlogicsoftware.kimeria.ui.RoomLabel;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
+import com.jlogicsoftware.kimeria.world.Level;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +42,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The menus' bottom key list: {@code Msg.MENU_HINT} without touch, {@code Msg.MENU_HINT_GAMEPAD} with touch and a pad (#929),
+ * The menus' bottom key list: {@code Msg.MENU_HINT} on a keyboard, {@code Msg.MENU_HINT_GAMEPAD} while a pad is connected (#929, #1216),
  * nothing on a touch-only device (#767). Every menu screen goes through the one call in {@code renderOverlay}.
  */
 class KimeriaGameMenuHintTest {
@@ -223,7 +227,14 @@ class KimeriaGameMenuHintTest {
         assertNull(KimeriaGame.menuHint(true, false), "touch only: no key list");
         assertEquals(Msg.MENU_HINT_GAMEPAD, KimeriaGame.menuHint(true, true), "touch with a pad: the pad's controls only");
         assertEquals(Msg.MENU_HINT, KimeriaGame.menuHint(false, false), "keyboard: the key list");
-        assertEquals(Msg.MENU_HINT, KimeriaGame.menuHint(false, true), "keyboard and pad: the key list");
+        assertEquals(Msg.MENU_HINT_GAMEPAD, KimeriaGame.menuHint(false, true), "keyboard with a pad: the pad's controls, as on the Controls page");
+    }
+
+    /** #1216: a keyboard player pressed the A and B the line named, and nothing happened. */
+    @Test void theKeyboardLineNamesNoPadButton() {
+        for (Language language : Language.values())
+            for (String word : Msg.MENU_HINT.t(language).split("[^\\p{L}]+"))
+                assertFalse(word.length() == 1, language + ": " + Msg.MENU_HINT.t(language));
     }
 
     @Test void aTouchOnlyDeviceDrawsNoKeyListOnAnyMenu() throws Exception {
@@ -236,7 +247,7 @@ class KimeriaGameMenuHintTest {
             configure(false, pad);
             for (String screen : MENU_SCREENS) {
                 assertEquals(1, drawn(screen), screen + " pad=" + pad);
-                assertEquals(Msg.MENU_HINT.t(Language.ENGLISH), hintText, screen + " pad=" + pad);
+                assertEquals((pad ? Msg.MENU_HINT_GAMEPAD : Msg.MENU_HINT).t(Language.ENGLISH), hintText, screen + " pad=" + pad);
             }
         }
     }
@@ -264,6 +275,13 @@ class KimeriaGameMenuHintTest {
             padConnected = false;
             assertEquals(0, drawn(screen), screen + ": removed");
         }
+        configure(false, false);
+        for (String screen : MENU_SCREENS)
+            for (boolean pad : new boolean[]{false, true, false}) {
+                padConnected = pad;
+                assertEquals(1, drawn(screen), screen);
+                assertEquals((pad ? Msg.MENU_HINT_GAMEPAD : Msg.MENU_HINT).t(Language.ENGLISH), hintText, screen + " on a keyboard, pad=" + pad);
+            }
     }
 
     /**
@@ -293,6 +311,40 @@ class KimeriaGameMenuHintTest {
                 assertTrue(wrapped > height, language + ": the doubled key list wraps");
                 assertTrue(KimeriaGame.menuHintBottom(true) - wrapped > buttonsEnd, language + ": two lines would still start under the buttons");
             }
+        }
+    }
+
+    /** #1222: the code of the scene on the book, asked of the frame the game draws. */
+    @Test void everySceneOnTheBookShowsItsCodeAndNoMenuPageDoes() throws Exception {
+        configure(false, false);
+        for (String screen : MENU_SCREENS) {
+            drawn(screen);
+            assertNull(label, screen);
+        }
+        Level level = harness.roomOf("forest-0", 0);
+        set("level", level);
+        String room = "forest-0 | room 1/" + level.linearRoomCount() + " | " + level.currentRoomName() + " | ";
+        for (Language language : Language.values()) {
+            set("language", language);
+            HealerDialogue tale = HealerDialogue.tutorialEnd(true);
+            tale.setInstantText(true);
+            set("healer", tale);
+            for (int press = 0; press < 3; press++) { // its first pages
+                drawn("HEALER");
+                assertEquals(room + "farewell", label, language + " page " + press);
+                assertEquals(Hud.ROOM_LABEL_TOP, labelTop);
+                tale.update(1f);
+                tale.interact(language, true, 0, false, -1);
+            }
+            set("intro", IntroScreen.openBook(new String[]{"a", "b"}, 0, overlay, harness.assets(), true));
+            drawn("INTRO");
+            assertEquals(RoomLabel.OPENING, label);
+            set("chapterBook", true);
+            drawn("INTRO");
+            assertEquals(room + RoomLabel.CHAPTER, label);
+            set("chapterBook", false);
+            drawn("ENDING");
+            assertEquals(RoomLabel.ENDING, label);
         }
     }
 

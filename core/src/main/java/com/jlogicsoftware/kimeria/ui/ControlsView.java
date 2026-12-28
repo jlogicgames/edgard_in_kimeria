@@ -12,10 +12,10 @@ import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
- * The Controls page (D135, #532; on the book since #903, D217): one hand's layout on each leaf, the right hand on the left leaf,
- * for the input mode in use. The hand in use is boxed in a ruled ink frame ({@link InkFrame}) and written in the darker ink, so
- * toggling Left-handed visibly moves the frame to the other leaf. The two rows (Left-handed, Back) belong to the menu and stand at the foot of the right leaf, from
- * {@link #ROWS_TOP}; this draws the headings and what is above them.
+ * The Controls page (D135, #532; on the book since #903, D217): one hand's layout on each leaf, each hand on its own side
+ * (#1215), for the input mode in use. The hand in use is boxed in a ruled ink frame ({@link InkFrame}) and written in the darker ink, so
+ * toggling Left-handed visibly moves the frame to the other leaf. The two rows belong to the menu: Left-handed at the foot of the left
+ * leaf from {@link #ROWS_TOP}, Back at the foot of the right one from {@link #BACK_TOP}; this draws the headings and what is above them.
  *
  * <p>Text is laid out once into {@link BitmapFontCache} blocks and rebuilt only when the mode, language or handedness
  * changes (a state change, never a frame), so {@link #draw} allocates nothing.
@@ -24,10 +24,10 @@ public final class ControlsView {
     /** What the table lists: the keyboard, a connected pad or the touch layout. */
     public enum Mode { KEYBOARD, GAMEPAD, TOUCH }
 
-    /** The table's top, and where the menu's two rows begin on the right leaf: the left hand's table ends above them. */
+    /** The table's top, and where the setting's row begins on the left leaf: the left hand's table, the shorter one, ends above it. */
     public static final float TOP = 76f, ROWS_TOP = 238f;
-    /** The setting stands at {@link #ROWS_TOP} at the foot of the right leaf, "Back" at this top at the foot of the left one. */
-    public static final float BACK_TOP = 262f;
+    /** "Back" stands at the foot of the right leaf, where the About page has it (#1215). */
+    public static final float BACK_TOP = BookPage.ABOUT_BACK_TOP;
     /** A table row's two columns: the action's label and the key or button, inside {@link BookPage#WIDTH}. */
     public static final float KEY_LABEL_W = 112f, KEY_VALUE_X = 116f, PAD_LABEL_W = 100f, PAD_VALUE_X = 104f;
     /** Row heights: a keyboard row is one line; a pad cell may wrap, line under line. */
@@ -114,9 +114,9 @@ public final class ControlsView {
             {Msg.PAUSE.t(l), "Start", "Start"}};
     }
 
-    /** The left edge of a hand's column: hand 0 (the right hand) on the left leaf, hand 1 on the right leaf. */
+    /** The left edge of a hand's column: hand 0 (the right hand) on the right leaf, hand 1 on the left leaf. */
     private static float column(int hand) {
-        return hand == 0 ? BookPage.LEFT : BookPage.RIGHT;
+        return hand == 0 ? BookPage.RIGHT : BookPage.LEFT;
     }
 
     private static float labelW(Mode mode) { return mode == Mode.GAMEPAD ? PAD_LABEL_W : KEY_LABEL_W; }
@@ -131,8 +131,8 @@ public final class ControlsView {
     }
 
     /**
-     * Where a hand's side of the page ends, in screen pixels; a test keeps the right hand's inside the page and the left hand's
-     * above the menu's rows. In touch mode the right hand's side carries the stick's hint under its preview.
+     * Where a hand's side of the page ends, in screen pixels; a test keeps the right hand's above "Back" and the left hand's
+     * above the setting. In touch mode the right hand's side carries the stick's hint under its preview.
      */
     public float bottom(Mode mode, Language l, int hand) {
         if (mode == Mode.TOUCH) {
@@ -169,7 +169,7 @@ public final class ControlsView {
             }
         }
         if (mode == Mode.TOUCH) {
-            blocks.add(overlay.textBlock(Msg.STICK_HINT.t(l), BookPage.LEFT, TOP + PHONE_H + HINT_GAP, BookPage.WIDTH, Align.center, BookPage.INK));
+            blocks.add(overlay.textBlock(Msg.STICK_HINT.t(l), column(0), TOP + PHONE_H + HINT_GAP, BookPage.WIDTH, Align.center, BookPage.INK));
         }
     }
 

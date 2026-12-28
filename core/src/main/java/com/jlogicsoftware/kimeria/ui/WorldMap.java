@@ -203,7 +203,7 @@ public final class WorldMap {
         batch.setColor(Color.WHITE);
         bossesInWalk(batch, walk);
         figureAndArms(batch);
-        BookNav.arrows(batch, arrow, false, walk.ready()); // a press leaves the map: "next" (#1212)
+        BookNav.arrows(batch, arrow, false, walk.waiting()); // the map waits for a press: "next" (#1212, #1220)
     }
 
     /** Whether the boss of the stop that {@link #drawStill} shows has been beaten, so that its figure is off the map. */

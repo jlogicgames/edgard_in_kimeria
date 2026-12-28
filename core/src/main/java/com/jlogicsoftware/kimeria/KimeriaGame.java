@@ -1317,11 +1317,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         uiState = UiState.MAP;
     }
 
-    /** One frame of the map: it ends by itself, and any fresh press leaves it (never the one that brought the player back, D164). */
+    /** One frame of the map: it waits for a fresh press (#1220), never the one that brought the player back (D164). */
     private void updateMap(float dt) {
         boolean pressed = introInput.skipPressed(Gdx.input) || gamepad.anyButtonPressed() || systemBackPressed();
         if (away || justReturned) return; // the map waits for the player
-        if (pressed) mapWalk.leave();
+        if (pressed) mapWalk.press();
         mapWalk.update(Math.min(dt, MAX_PLAY_STEP));
         if (mapWalk.done()) closeMap();
     }
@@ -1853,7 +1853,26 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** The level and room label of this frame, or empty. It is not debug-only (#869): drawn in every build wherever the FPS counter would be. */
     private String roomLabelText() {
         if (level == null || uiState != UiState.PLAYING && uiState != UiState.PAUSED || !labelsShown()) return "";
+        return currentRoomLabel();
+    }
+
+    private String currentRoomLabel() {
         return roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName());
+    }
+
+    /**
+     * The location code of the scene on the book (#1222, extends D208), so that a player can say which one they mean: a healer scene and a chapter
+     * carry their room's label and the scene's name, the opening and the ending a fixed code. It stays the same from the first page to the last.
+     */
+    private String sceneCodeText() {
+        if (uiState == UiState.ENDING) return RoomLabel.ENDING;
+        if (uiState == UiState.INTRO && !chapterBook) return RoomLabel.OPENING;
+        return roomLabel.scene(currentRoomLabel(), chapterBook ? RoomLabel.CHAPTER : healer.sceneCode());
+    }
+
+    /** The scene's code under the book, between its arrows, where the room label stands in play. */
+    private void queueSceneCode() {
+        overlay.topCenter(sceneCodeText(), LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
     }
 
     /** Render only: the paused background must not poll input or advance its text. */
@@ -2102,10 +2121,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         justReturned = false;
         if (uiState == UiState.HEALER) {
             healerView.render(batch, overlay, healer, language, level, artifacts);
+            queueSceneCode();
             return;
         }
         if (storyScreenActive()) {
             intro.render(batch, overlay);
+            queueSceneCode();
             return;
         }
         if (uiState == UiState.TALE) {
@@ -2283,10 +2304,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 rows.top = BookPage.ABOUT_BACK_TOP;
             }
             case CONTROLS -> {
-                rows.firstRows = 1; // the setting at the foot of the right leaf, Back at the foot of the left one
-                rows.firstX = BookPage.RIGHT;
+                rows.firstRows = 1; // the setting at the foot of the left leaf, Back at the foot of the right one (#1215)
                 rows.firstTop = ControlsView.ROWS_TOP;
-                rows.columnX = BookPage.LEFT;
                 rows.rowH = BookPage.ROW_FOOT_H;
                 rows.top = ControlsView.BACK_TOP;
             }
@@ -2350,13 +2369,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /**
-     * The menus' key list for this device, or null for none. A touch device has no keyboard: with a pad it names the pad's
-     * controls only (#929), without one nothing is drawn (#767) and the band stays empty, so no button moves. Everywhere else
-     * the list names the keys and the pad, as a desktop may have both.
+     * The menus' key list for this device, or null for none. While a pad is connected it names the pad's controls (#929, #1216), as the
+     * Controls page does; without one it names the keys, and never a pad's button. A touch device has no keyboard: without a pad nothing
+     * is drawn (#767) and the band stays empty, so no button moves.
      */
     static Msg menuHint(boolean touch, boolean padConnected) {
-        if (!touch) return Msg.MENU_HINT;
-        return padConnected ? Msg.MENU_HINT_GAMEPAD : null;
+        if (padConnected) return Msg.MENU_HINT_GAMEPAD;
+        return touch ? null : Msg.MENU_HINT;
     }
 
     @Override

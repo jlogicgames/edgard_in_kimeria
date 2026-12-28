@@ -87,15 +87,14 @@ class ControlsViewTest {
     }
 
     /**
-     * D185, #903: in every mode and language the right hand's side stays inside its leaf and the left hand's ends above the two
-     * rows of the menu under it.
+     * D185, #903, #1215: in every mode and language the right hand's side (right leaf) ends above "Back" and the left hand's (left leaf)
+     * above the setting.
      */
     @Test void everyModeFitsItsLeafAboveTheRowsInEveryLanguage() {
         for (Language language : Language.values())
             for (ControlsView.Mode mode : ControlsView.Mode.values()) {
                 String where = language.code() + " " + mode;
                 float right = view.bottom(mode, language, 0), left = view.bottom(mode, language, 1);
-                // Back stands under the right hand (left leaf), the setting's row under the left hand (right leaf).
                 assertTrue(right <= ControlsView.BACK_TOP, where + ": the right hand ends at " + right);
                 assertTrue(left <= ControlsView.ROWS_TOP, where + ": the left hand ends at " + left);
             }
@@ -131,7 +130,7 @@ class ControlsViewTest {
             overlay.beginFrame();
             view.draw(batch, ControlsView.Mode.KEYBOARD, Language.ENGLISH, leftHanded);
             assertEquals(FRAME_PIECES, batch.drawnCount(), "the nine pieces of one frame");
-            assertEquals((leftHanded ? BookPage.RIGHT : BookPage.LEFT) - ControlsView.FRAME_SIDE, batch.drawnX(0), "left handed " + leftHanded);
+            assertEquals((leftHanded ? BookPage.LEFT : BookPage.RIGHT) - ControlsView.FRAME_SIDE, batch.drawnX(0), "left handed " + leftHanded);
             assertEquals(ControlsView.FRAME_TOP, batch.drawnY(0));
         }
     }

@@ -69,7 +69,17 @@ public final class HealerDialogue {
     private final Kind kind;
 
     /** Which conversation this is; the scripted ones carry no checklist and end in {@link Choice#CONTINUE}, except {@code BOSS_RETRY}, which ends in a choice. */
-    public enum Kind { PRE_BOSS, VICTORY, TALE_FAIRY, TALE_WITCH, TALE_FIRE, TALE_DEN, TALE_TABLET, TUTORIAL_END, FIRST_DEATH, BOSS_RETRY }
+    public enum Kind {
+        PRE_BOSS("healer"), VICTORY("victory"), TALE_FAIRY("fairy"), TALE_WITCH("witch"), TALE_FIRE("fire"), TALE_DEN("den"), TALE_TABLET("tablet"),
+        TUTORIAL_END("farewell"), FIRST_DEATH("first-death"), BOSS_RETRY("retry");
+
+        /** The scene's name in its location code ({@link RoomLabel#scene}, #1222); each kind has its own. */
+        private final String code;
+
+        Kind(String code) { this.code = code; }
+    }
+    /** The name of the pre-boss meeting's second scene, after the payment. */
+    private static final String PAID_CODE = "healer-paid";
 
     /**
      * @param threadLine the line that ties the silver thread, {@link #NO_THREAD} for a scene told before the first death
@@ -136,6 +146,8 @@ public final class HealerDialogue {
     public boolean tiesThread() { return tiesThread; }
     public boolean postVictory() { return postVictory; }
     public Kind kind() { return kind; }
+    /** This scene's name in the location code under the book: the same on every page of it and in every language (#1222). */
+    public String sceneCode() { return paid ? PAID_CODE : kind.code; }
     /** True for every conversation that is a fixed script with no checklist (they end in CONTINUE; the boss-retry offer ends in a choice). */
     public boolean scripted() { return kind != Kind.PRE_BOSS; }
     /** The recipe checklist belongs to the pre-boss meeting only. */
