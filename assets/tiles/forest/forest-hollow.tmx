@@ -172,7 +172,7 @@
   <object id="606" name="forest-hollow" type="RoomStart" x="32" y="256">
    <point/>
   </object>
-  <object id="607" name="forest-hollow" type="RoomExit" x="1280" y="256" width="16" height="48"/>
+  <object id="607" name="forest-hollow" type="RoomExit" x="1280" y="256" width="16" height="16"/>
  </objectgroup>
  <objectgroup id="37" name="Hints">
   </objectgroup>
@@ -188,8 +188,8 @@
   <object id="9484" name="vine-curtain-top" gid="3250" x="44" y="8" width="352" height="32"/>
   <object id="9485" name="near-sprig" gid="3259" x="464" y="112" width="128" height="112"/>
   <object id="9486" name="near-sprig-top" gid="3260" x="432" y="8" width="192" height="32"/>
-  <object id="9487" name="rise-fern" gid="3240" x="1615" y="352" width="320" height="240"/>
-  <object id="9488" name="rise-fern-foot" gid="3252" x="1583" y="384" width="384" height="32"/>
+  <object id="9487" name="clump-mixed" gid="3233" x="1500" y="352" width="208" height="48"/>
+  <object id="9488" name="clump-mixed-foot" gid="3247" x="1468" y="384" width="272" height="32"/>
   <object id="9489" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
   <object id="9490" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
   <object id="9491" name="clump-mixed" gid="3233" x="451" y="352" width="208" height="48"/>

@@ -18,7 +18,7 @@ import com.badlogic.gdx.math.RandomXS128;
  * <p>One portal per {@code Level}, placed on the current room's exit by {@link #place}; it owns two fixed pools, {@link #light()}
  * (soft additive dots, {@link SoftDot}) and {@link #motes()} (1 and 2 px additive squares, {@link Shaders#whiteQuad()}), each with
  * its own seeded stream, so nothing is allocated after the constructor. Streams spawn at fixed rates from {@link #update}, so pause
- * freezes it. World Y grows downward; the oval is symmetric, so no sign matters here. Cosmetic: no collision, timing or route
+ * freezes it. World Y grows downward: {@code place} stands the oval on the rectangle's bottom edge, {@code y + h}. Cosmetic: no collision, timing or route
  * reads it, and it never shakes or flashes the screen.
  */
 public final class PortalFx {
@@ -144,7 +144,7 @@ public final class PortalFx {
         cx = x + w / 2f;
         ry = halfHeight(h);
         rx = ry * WIDTH_RATIO;
-        cy = y + h / 2f; // centred on the rectangle: a short one (32 px) lets the oval reach past it by a few pixels
+        cy = y + h - Math.max(ry, h / 2f); // centred on the rectangle, but an oval taller than it stands on its bottom edge (#1244) and reaches over its top: never into the floor
         placed = true;
     }
 
