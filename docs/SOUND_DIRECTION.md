@@ -74,6 +74,8 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `portal_open.wav` | synth, voice: a rising breathy "oo" to "ah" swell (#852, seed 8401) | 1.00 s | -12.7 / -19.0 | the lever of a gated exit is pulled, once, as the portal starts to grow (`Level.openGatedExit`, D206) | first version, not yet heard by the author ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852)); listen with `afplay assets/audio/portal_open.wav` |
 | `tablet_piece.wav` | synth, voice: a soft rising "oo-ah", 200 to 420 Hz (#994, seed 8601) | 2.70 s | -11.9 / -19.0 | the hero takes the piece of the tablet in the boss's victory scene (`Level.takePiece`, D308), once, with the screen wave | second version, listened to and liked by the author (2026-12-23): stretched to last as long as the longer wave ([#1167](https://github.com/jlogicgames/edgard_in_kimeria/issues/1167), closed without a listen on the author's word, 2026-12-22). The first (0.90 s) was accepted by the author unheard (2026-12-18, [#994](https://github.com/jlogicgames/edgard_in_kimeria/issues/994)); he saw the scene with it on 2026-12-19 and did not mention the sound |
 | `page.wav` | synth, noise: crinkle grains and dry ticks, no voice (#777) | 0.26 s | -10.1 / -24.0 | the hero picks up a lore page (`Collectable`, D199), once | first version, not yet heard by the author ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) |
+| `ladder_move.wav` | synth, noise and wood knocks, no voice (#1218) | 0.72 s | -9.9 / -21.0 | a lever lets a ladder down or draws it up, each pull (`MechanismCues.ladderMoved`) | accepted by the author from the file, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)) |
+| `lift_move.wav` | synth, noise and wood knocks, no voice (#1218) | 0.34 s | -10.9 / -22.0 | a lever starts or stops a lift; at 0.5 volume, a running lift turns at an end of its way on the screen (`MechanismCues`) | accepted by the author from the file, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing and once per frame however many swarms it strikes (`MosquitoSwarm.hitBySword`, `FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch; swarms killed in one frame sound once (`FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
@@ -579,6 +581,22 @@ One voice-synth sound in the hero set's recipe (`render_voice`, level by RMS): a
 - `tablet_piece` (2.70 s, RMS -19.0 dBFS, peak -11.9 dBFS): a soft, breathy /o/ opening to an /a/ ("oo-ah") while the pitch rises from 200 to 420 Hz, a 0.6 s attack so it swells, then rings out over the length of the screen wave (2.7 s, #1167) with a little shimmer, a 3.5 kHz low-pass.
 - Where it plays: once, the frame the hero stands on the piece and the wave starts, behind `playSounds()`. The wave is the only picture of the pickup: no sparks, no ring.
 - By ear: the author listened to the 2.70 s version and likes it (2026-12-23). The numbers check format, level and clicks, not the sound. The author accepted the first, 0.90 s version as built without playing (2026-12-18, D308): acceptance, not a heard result (`afplay assets/audio/tablet_piece.wav` plays it). The run of 2026-12-19 ([PLAYTEST_10.md](PLAYTEST_10.md)), with the first version, did not mention it.
+
+### The ladder and the lift (#1218, seeds 8801 and 8802, D324)
+
+Two sounds for what a lever moves, in wood and rope and never a machine: the `Haul` records `LADDER_HAUL` and `LIFT_HAUL` in
+`tools/audio/generate_sounds.py`, one recipe. No voice, as for `platform_crack`: nobody is there to make one. The rope is a wide band
+of noise whose loudness jumps in irregular 14 to 34 ms grains (stick and slip); a knock is two dull inharmonic tones with a 30 ms
+decay under a 12 ms dry tick; a tanh drive lowers the crest factor, a 3.2 kHz low-pass darkens it. Every other file stays byte-identical.
+
+- `ladder_move` (0.72 s, RMS -21.0 dBFS, peak -9.9 dBFS): six rungs knock one after another, about 95 ms apart, over the rasp of the
+  rope, then a deeper knock at 175 Hz. The tutorial's ladder travels 176 px in 1.1 s and the others 112 px in 0.7 s.
+- `lift_move` (0.34 s, RMS -22.0 dBFS, peak -10.9 dBFS): a 0.16 s rasp as the rope takes the weight, then two hollow knocks, 245 and 165 Hz.
+- Where they play: `world.MechanismCues`. A lever's pull always sounds. A running lift is heard at half volume as it turns at an end of
+  its way, only while it is in the camera's view, and at most once in 1.5 s in one room, a pull's lift sound included. It is silent as
+  it sets off when a room begins. `MechanismCuesTest` pins the pulls in the tutorial and `forest-1-lever`, and the turns in every room
+  and cave whose lift runs from the start.
+- By ear: accepted by the author from the files, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)), over a creaking variant of each with a voiced rope.
 
 ### Monster bodies (D101, seeds 6807-6808)
 

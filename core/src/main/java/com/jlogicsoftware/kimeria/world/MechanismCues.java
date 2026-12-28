@@ -1,0 +1,50 @@
+package com.jlogicsoftware.kimeria.world;
+
+import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.GameContext;
+import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+
+/**
+ * What the ladder and the lift are heard doing when they move (#1218). What the hero's own lever moves always sounds: he pulled it. A lift that runs by
+ * itself is heard only as it turns at an end of its way, softer, on the screen, and never twice within {@link #TURN_GAP_SECONDS} in one room, so it
+ * is no constant noise however short its way is or however many lifts the room has.
+ */
+final class MechanismCues {
+    static final String LADDER_SOUND = "ladder_move", LIFT_SOUND = "lift_move";
+    /** A turn's share of the lever's volume. */
+    static final float TURN_VOLUME = .5f;
+    /** Longer than the shortest way of a shipped lift (0.96 s, {@code forest-combs}), so that one is heard at one end only; shorter than the tutorial's (1.92 s). */
+    static final float TURN_GAP_SECONDS = 1.5f;
+
+    private final GameContext game;
+    private final RoomFx fx;
+    private final Rectangle box = new Rectangle();
+    /** Seconds until a lift's turn may sound again. */
+    private float quiet;
+
+    MechanismCues(GameContext game, RoomFx fx) {
+        this.game = game;
+        this.fx = fx;
+    }
+
+    /** A room is entered or begun again: every try sounds the same. */
+    void clear() { quiet = 0; }
+
+    void update(float dt) { quiet = Math.max(0, quiet - dt); }
+
+    /** A lever has let the ladder down or drawn it up. */
+    void ladderMoved() { fx.sounds.play(game, LADDER_SOUND); }
+
+    /** A lever has started or stopped a lift. */
+    void liftSwitched() {
+        fx.sounds.play(game, LIFT_SOUND);
+        quiet = TURN_GAP_SECONDS;
+    }
+
+    /** A running lift turns at an end of its way. */
+    void liftTurned(Escalator lift) {
+        if (quiet > 0 || !game.playSounds() || !fx.inCameraView(box.set(lift.getX(), lift.getY(), lift.getWidth(), lift.getHeight()))) return;
+        game.playSound(LIFT_SOUND, TURN_VOLUME);
+        quiet = TURN_GAP_SECONDS;
+    }
+}
