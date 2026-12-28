@@ -11,7 +11,9 @@ public enum VideoPalette {
     CGA_2(VideoFilter.CGA_PALETTE_0, Msg.PALETTE_CGA_2),
     /** Cyan, red, white. */
     CGA_3(VideoFilter.CGA_MODE_5, Msg.PALETTE_CGA_3),
-    COLOURS_16(VideoFilter.CGA_16, Msg.PALETTE_16);
+    COLOURS_16(VideoFilter.CGA_16, Msg.PALETTE_16),
+    /** The 15 colours of the ZX Spectrum: black, seven normal and seven bright. */
+    ZX_SPECTRUM(VideoFilter.ZX, Msg.PALETTE_ZX);
 
     private static final VideoPalette[] ALL = values();
     private final int index;

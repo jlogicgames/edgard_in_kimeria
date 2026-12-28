@@ -11,13 +11,15 @@ public final class VideoFilter {
     private static final int RGB = 3, GREEN = 1, BLUE = 2;
     private static final int BYTE_MASK = 0xFF, RED_SHIFT = 16, GREEN_SHIFT = 8;
     private static final float BYTE_MAX = 255f, SCAN_DEPTH = 0.25f, MASK_STRENGTH = 0.25f;
-    public static final int CGA_PALETTE_1 = 0, CGA_PALETTE_0 = 1, CGA_MODE_5 = 2, CGA_16 = 3;
+    public static final int CGA_PALETTE_1 = 0, CGA_PALETTE_0 = 1, CGA_MODE_5 = 2, CGA_16 = 3, ZX = 4;
     private static final int[][] PALETTE_HEX = {
         {0x000000, 0x55FFFF, 0xFF55FF, 0xFFFFFF},
         {0x000000, 0x55FF55, 0xFF5555, 0xFFFF55},
         {0x000000, 0x55FFFF, 0xFF5555, 0xFFFFFF},
         {0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xAA5500, 0xAAAAAA,
          0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF},
+        {0x000000, 0x0000D7, 0xD70000, 0xD700D7, 0x00D700, 0x00D7D7, 0xD7D700, 0xD7D7D7, // black is one colour, bright or not
+         0x0000FF, 0xFF0000, 0xFF00FF, 0x00FF00, 0x00FFFF, 0xFFFF00, 0xFFFFFF},
     };
     private static final float[][] PALETTES = new float[PALETTE_HEX.length][];
     static {
@@ -34,7 +36,7 @@ public final class VideoFilter {
     }
 
     private static final float LOGICAL_W = 640f, LOGICAL_H = 360f;
-    private static final float LIFT_4 = 0.6f, LIFT_16 = 0.8f, DITHER_4 = 0.5f, DITHER_16 = 0.15f, BLEED_PX = 0.5f, VIGNETTE = 0.35f;
+    private static final float LIFT_4 = 0.6f, LIFT_16 = 0.8f, DITHER_4 = 0.5f, DITHER_16 = 0.15f, DITHER_ZX = 0.3f, BLEED_PX = 0.5f, VIGNETTE = 0.35f;
     private static final float MASK_MIN_SCALE = 3f; // a triad needs three screen pixels per logical pixel
 
     private static final int MIN_SCAN_ROWS = 2; // a light row and a dark one
@@ -67,7 +69,9 @@ public final class VideoFilter {
 
     private static float lift() { return palette == VideoPalette.COLOURS_16 ? LIFT_16 : LIFT_4; }
 
-    private static float dither() { return palette == VideoPalette.COLOURS_16 ? DITHER_16 : DITHER_4; }
+    private static float dither() {
+        return palette == VideoPalette.COLOURS_16 ? DITHER_16 : palette == VideoPalette.ZX_SPECTRUM ? DITHER_ZX : DITHER_4;
+    }
 
     /**
      * Pixel rows per scanline at {@code scale} backbuffer pixels per logical pixel: one logical row in whole pixels, so every line is

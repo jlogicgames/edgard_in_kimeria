@@ -264,9 +264,9 @@ in five languages at these sizes (`LocalizationLayoutTest`). The touch buttons c
 portrait rotate hint is the one touch text left, measured in its own strip. A new face goes through the OFL rules in
 THIRD_PARTY_NOTICES.md (the baked files do not carry a Reserved Font Name).
 
-## Video modes (D214)
+## Video modes (D214, D321)
 
-CGA palettes and a CRT look are optional, chosen under Options, Video, and **off by default** (`effects.VideoFilter`,
+CGA palettes, a ZX Spectrum palette and a CRT look are optional, chosen under Options, Video, and **off by default** (`effects.VideoFilter`,
 `Settings.VIDEO_*`). With every mode off the picture is drawn as without them. The contrast, readability, parallax and text-size
 gates measure that default picture only: do not tune art for a mode and never turn one on by default (`VideoModeTest`). A new
 shader or pass is checked with the modes off and on (`VideoRenderTest`; on a menu page the book is the scene the modes filter and its rows and words take the text treatment, D217; `tools/test_shaders.py` compiles the GLSL in CI). Debug keys F8 to F10 step them and save nothing. Card:

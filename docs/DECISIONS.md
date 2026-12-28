@@ -8707,3 +8707,16 @@ points above are met where the text does not say, and what was added:
   `INTRO_SKIP_KEYBOARD` and `INTRO_SKIP_GAMEPAD` are removed; key names beside the exit sign are written as printed on the keys, and none over the reader's map, whose night sky no
   ink reads on. The tests of the removed words and small arrows went with them; `BookNavTest` and the arrow and control tests replace them.
 - **Rejected:** arrows with a shaft in gilt (fainter on black); dog-eared page corners (the page numbers stand there); words on every screen.
+
+## D321. A ZX Spectrum palette joins the video modes (2026-12-28, amends D214)
+
+- **Status:** built (`effects.VideoPalette.ZX_SPECTRUM`), asked for by the author on 2026-12-28.
+- **Decision:** the palette row of Options, Video has one more value after the CGA ones: the 15 colors of the ZX Spectrum (black, seven
+  normal at `d7`, seven bright at `ff`). It is off by default, saved, stepped by F8 and combined with the CRT look and the text filter
+  like the others; no gate measures it (D214).
+- **Menu text:** the row held only CGA palettes and was called "CGA colors". It now reads "Retro colors", and each value names its
+  computer: "CGA 1" to "CGA 3", "CGA 16", "ZX Spectrum" (the author's choice, 2026-12-28). The values are the same in every language.
+- **Numbers:** gamma 0.6 and dither 0.3. The values were chosen by running the filter's formula over the four store screenshots: at those of
+  CGA 16 (0.8 and 0.15) nearly the whole forest fell to black, because the Spectrum has no dark grey; at a dither of 0.5 the pages of the
+  book filled with yellow dots. Then seen in the web build at 1280x720: the main menu and the first room of `forest-1`.
+- **Not done:** the attribute squares of the real machine (two colors per 8x8 cell). The hero would take the colors of what he passes.

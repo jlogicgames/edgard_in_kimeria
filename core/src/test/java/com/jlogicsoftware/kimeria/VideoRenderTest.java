@@ -252,6 +252,12 @@ class VideoRenderTest {
             assertPalette(pass, 16, 0f, 0f, 2 / 3f);
         }
         assertEquals(VideoText.FULL.ordinal(), gl.uniform(TEXT, "uTextLevel"), where);
+        VideoFilter.set(VideoPalette.ZX_SPECTRUM, false, VideoText.LIGHT);
+        frame();
+        for (String pass : PASSES) {
+            assertModes(pass, true, false);
+            assertPalette(pass, 15, 0f, 0f, 215 / 255f);
+        }
         VideoFilter.set(VideoPalette.OFF, true, VideoText.MEDIUM);
         frame();
         for (String pass : PASSES) assertModes(pass, false, true);
