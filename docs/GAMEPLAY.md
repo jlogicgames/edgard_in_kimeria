@@ -81,7 +81,8 @@ out ([D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23
 is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `forest-2 | room 5/14 | forest-roost`,
 `forest-3 | side | forest-fork-den` in a side room, `forest-4 | room 19/19 | forest-boss` in the boss chamber
 ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); frames: `docs/references/room-label/`).
-It is hidden wherever the FPS label is hidden. Over the pause menu the menus' key list ends 4 px above it, so the two never overlap ([#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902)). Under `./gradlew runDev`
+It is hidden wherever the FPS label is hidden. Over the pause menu the menus' key list ends 4 px above it, so the two never overlap ([#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902)).
+On the book, a location code stands in the same place, under the book between its arrows ([#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)): a healer scene and a chapter show the room's label and the scene's name (`forest-1 | room 3/12 | forest-tree | chapter`), the opening `tale | opening`, the ending `tale | ending`. Under `./gradlew runDev`
 alone, F7 restarts the hosted game ([Live editing](DEVELOPMENT.md#live-editing-gradlew-rundev)); it is not a game key.
 
 No Forest map holds a portable torch or a linked light (the entrance practice objects

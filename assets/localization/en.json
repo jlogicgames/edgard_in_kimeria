@@ -21,7 +21,7 @@
   "WINDOWED": "Windowed",
   "SOUND_LABEL": "Sound",
   "MUSIC_LABEL": "Music",
-  "MENU_HINT": "Arrows/Tab to move - Enter/Space/A to confirm - Esc/B to go back",
+  "MENU_HINT": "Arrows/Tab to move - Enter/Space to confirm - Esc to go back",
   "MENU_HINT_GAMEPAD": "Stick/D-pad to move - A to confirm - B to go back",
   "LOADING": "Loading...",
   "INTRO_LEAF_1": "Hear my tale of Kimeria. Beyond the dark woods lay a kingdom, ruled by Rufardus the Wise.",

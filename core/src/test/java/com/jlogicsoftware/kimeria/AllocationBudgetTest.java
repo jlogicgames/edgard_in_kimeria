@@ -3579,7 +3579,7 @@ class AllocationBudgetTest {
     static final double PAGED_INTRO_CEILING = 8;
     /** The tale so far (#775, D191, D200): the pause menu's reader turning through its eight spreads of held and torn leaves, text fade, arrows and the skip button, instant text off and on. Measured 0.0 to 0.7 B/frame (2026-12-16, eight spreads) in the four books (every leaf held, all but the chapters, some pages held, the opening alone), instant text off and on, after subtracting the harness input proxy (up to 120 B/frame). */
     static final double TALE_READER_CEILING = 8;
-    private static final int MAP_WALKS = 16, MAP_LEGS = 5, MAP_WALK_FRAMES = 300;
+    private static final int MAP_WALKS = 16, MAP_LEGS = 5, MAP_WALK_FRAMES = 300, MAP_WAIT_FRAMES = 20;
     /** The walks measured first: to the boss's stop and from it, with its figure put down and taken off (D319). */
     private static final int MAP_FIRST_LEG = 3, MAP_BOSS_STOP = 4;
     static final int TALE_TURN_FRAMES = 20;
@@ -4160,10 +4160,11 @@ class AllocationBudgetTest {
                 com.jlogicsoftware.kimeria.localization.Language.ENGLISH, overlay, harness.assets());
             com.jlogicsoftware.kimeria.ui.WorldMapWalk[] walks = new com.jlogicsoftware.kimeria.ui.WorldMapWalk[MAP_WALKS];
             for (int i = 0; i < walks.length; i++) walks[i] = new com.jlogicsoftware.kimeria.ui.WorldMapWalk((i + MAP_FIRST_LEG) % MAP_LEGS, (i + MAP_FIRST_LEG) % MAP_LEGS + 1, instant);
-            int[] frames = new int[1], closing = new int[1];
+            int[] frames = new int[1], closing = new int[1], waited = new int[1];
             double bytes = AllocationProbe.bytesPerFrame(i -> {
                 com.jlogicsoftware.kimeria.ui.WorldMapWalk walk = walks[Math.min(walks.length - 1, frames[0]++ / MAP_WALK_FRAMES)];
                 walk.update(STEP);
+                if (walk.waiting() && ++waited[0] % MAP_WAIT_FRAMES == 0) walk.press(); // it waits, then closes
                 overlay.beginFrame();
                 map.draw(batch, walk);
                 if (walk.from() == MAP_BOSS_STOP) map.drawStill(batch, MAP_BOSS_STOP, 1f); // the reader's map with the boss's figure
@@ -4314,6 +4315,7 @@ class AllocationBudgetTest {
             String text = label.text("forest-2", room + 1, 13, room == 2, ids[room]);
             length[0] += text.length();
             overlay.beginFrame(); overlay.topCenter(text, 320f, Hud.ROOM_LABEL_TOP); overlay.flushText(batch);
+            overlay.beginFrame(); overlay.topCenter(label.scene(text, RoomLabel.CHAPTER), 320f, Hud.ROOM_LABEL_TOP); overlay.flushText(batch);
         }
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             int room = i / ROOM_LABEL_CHANGE_FRAMES % 3;
@@ -4325,6 +4327,13 @@ class AllocationBudgetTest {
         });
         assertTrue(length[0] > 0);
         assertWithinBudget("RoomLabel text and Overlay.topCenter", FPS_LABEL_CEILING, bytes);
+        double scene = AllocationProbe.bytesPerFrame(i -> { // a scene's code (#1222): a scene lasts longer than a room is crossed in
+            int room = i / ROOM_LABEL_CHANGE_FRAMES % 3;
+            overlay.beginFrame();
+            overlay.topCenter(label.scene(label.text("forest-2", room + 1, 13, room == 2, ids[room]), RoomLabel.CHAPTER), 320f, Hud.ROOM_LABEL_TOP);
+            overlay.flushText(batch);
+        });
+        assertWithinBudget("RoomLabel scene code and Overlay.topCenter", FPS_LABEL_CEILING, scene);
     }
     static final int ROOM_LABEL_CHANGE_FRAMES = 600;
 

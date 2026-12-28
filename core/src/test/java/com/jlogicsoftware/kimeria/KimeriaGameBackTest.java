@@ -84,7 +84,7 @@ class KimeriaGameBackTest {
         AFTER_BACK.put("HEALER", "PAUSED");
         AFTER_BACK.put("PAUSED", "PLAYING");
         AFTER_BACK.put("TALE", "PAUSED"); // leaves the reader; the pause menu stays
-        AFTER_BACK.put("MAP", "LOADING"); // any fresh press leaves the map (D318)
+        AFTER_BACK.put("MAP", "LOADING"); // any fresh press leaves the map that waits (D318, #1220)
     }
 
     @TempDir Path directory;
@@ -210,7 +210,14 @@ class KimeriaGameBackTest {
             case "HEALER" -> { load(KimeriaGame.levelNames().indexOf("forest-0"), true); finishLoading(); frame(); }
             case "PAUSED" -> { reach("PLAYING"); game.togglePause(); frame(); }
             case "TALE" -> { reach("PAUSED"); harness.held.clear(); set("taleMask", TaleSpreads.ALL_MASK); call("openTale"); frame(); }
-            case "MAP" -> { load(LEVEL, false); finishLoading(); call("openMap", new Class<?>[]{int.class}, LEVEL); frames(SETTLE_FRAMES); }
+            case "MAP" -> { // waiting for its press; with Instant text it leaves at once, the closing picture is CampaignFlowTest's
+                load(LEVEL, false);
+                finishLoading();
+                set("instantText", true);
+                call("openMap", new Class<?>[]{int.class}, LEVEL);
+                set("instantText", false);
+                frames(SETTLE_FRAMES);
+            }
             default -> { setState(screen); frame(); }
         }
         assertEquals(screen, state());
@@ -313,7 +320,7 @@ class KimeriaGameBackTest {
         int firstRows = state().equals("VIDEO") || state().equals("ASSIST") ? BookPage.SPREAD_LEFT_ROWS : controls ? 1 : 0;
         float height = controls ? BookPage.ROW_FOOT_H : rowH;
         boolean first = row < firstRows;
-        float x = firstRows == 0 || first == controls ? BookPage.RIGHT : BookPage.LEFT;
+        float x = first ? BookPage.LEFT : BookPage.RIGHT;
         float top = controls ? (first ? ControlsView.ROWS_TOP : ControlsView.BACK_TOP) : firstRows > 0 ? BookPage.SPREAD_ROWS_TOP
             : BookPage.centredTop(overlay.pageRowsHeight(menu, 0, height));
         float fromRow = overlay.pageRowsHeight(menu, row, height), own = fromRow - overlay.pageRowsHeight(menu, row + 1, height);
@@ -354,11 +361,11 @@ class KimeriaGameBackTest {
         assertAcross("assistMenu", 3, false, 1);
         assertAcross("assistMenu", 0, false, 0);
         assertAcross("assistMenu", 2, true, 2);
-        reach("CONTROLS"); // the setting stands on the right leaf, Back on the left one
-        assertAcross("controlsMenu", 0, false, 1);
-        assertAcross("controlsMenu", 1, true, 0);
-        assertAcross("controlsMenu", 0, true, 0);
-        assertAcross("controlsMenu", 1, false, 1);
+        reach("CONTROLS"); // the setting stands on the left leaf, Back on the right one, as on every page (#1215)
+        assertAcross("controlsMenu", 0, true, 1);
+        assertAcross("controlsMenu", 1, false, 0);
+        assertAcross("controlsMenu", 0, false, 0);
+        assertAcross("controlsMenu", 1, true, 1);
         reach("VIDEO");
         Menu video = menu("videoMenu");
         int back = video.items.size() - 1;

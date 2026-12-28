@@ -434,52 +434,73 @@ class CampaignFlowTest {
         assertEquals("MAP", state()); assertNull(get("level")); assertFalse(game.isGameStarted());
     }
 
-    @Test void theMapEndsByItselfAndNeedsNoPress() throws Exception {
-        openTheMapAfterForestOne();
+    /** The map's walk to its end, where it waits. */
+    private void walkTheMap() throws Exception {
         for (int frame = 0; frame < 80; frame++) map(.05f);
-        assertEquals("MAP", state(), "4 s in: the picture is still closing or he stands");
-        for (int frame = 0; frame < 12 && "MAP".equals(state()); frame++) map(.05f);
-        assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex"));
+        assertEquals("MAP", state());
     }
 
-    @Test void withInstantTextTheMapStandsShorter() throws Exception {
-        set("instantText", true);
+    /** One fresh Enter, and the frames in which the picture closes on the stop. */
+    private void pressAndClose() throws Exception {
+        held.clear(); map(.05f);
+        held.add(Input.Keys.ENTER); map(.05f);
+        for (int frame = 0; frame < 9 && "MAP".equals(state()); frame++) map(.05f);
+    }
+
+    @Test void theMapStaysUntilAPress() throws Exception {
+        for (boolean instant : new boolean[]{false, true}) {
+            set("instantText", instant);
+            openTheMapAfterForestOne();
+            for (int frame = 0; frame < 2400; frame++) map(.05f);
+            assertEquals("MAP", state(), "two minutes and no press, instant text " + instant);
+            pressAndClose();
+            assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex"));
+            held.clear();
+        }
+    }
+
+    @Test void aPressDuringTheWalkFinishesItAndTheNextOneLeaves() throws Exception {
         openTheMapAfterForestOne();
-        for (int frame = 0; frame < 31 && "MAP".equals(state()); frame++) map(.05f);
+        for (int frame = 0; frame < 10; frame++) map(.05f);
+        pressAndClose();
+        assertEquals("MAP", state(), "that press only finished the walk");
+        var walk = (com.jlogicsoftware.kimeria.ui.WorldMapWalk) get("mapWalk");
+        assertTrue(walk.waiting()); assertEquals(1f, walk.walked());
+        pressAndClose();
         assertEquals("LOADING", state());
     }
 
-    @Test void aHeldButtonNeverLeavesTheMapAndAFreshPressDoesAfterTheLock() throws Exception {
+    @Test void aHeldButtonNeverLeavesTheMapAndAFreshPressDoes() throws Exception {
         startNewGameOnForestOne();
         held.add(Input.Keys.K);
         game.loadNextLevel();
         // The press lock alone would swallow a held key too, so the snapshot taken as the map opens is asked directly.
         assertFalse(((com.jlogicsoftware.kimeria.input.IntroInput) get("introInput")).skipPressed(Gdx.input), "the key held from the level is no press");
-        for (int frame = 0; frame < 10; frame++) map(.05f);
+        walkTheMap();
+        for (int frame = 0; frame < 200; frame++) map(.05f);
         assertEquals("MAP", state(), "held from the level");
-        held.clear(); map(.05f);
-        held.add(Input.Keys.K); map(.05f);
-        assertEquals("LOADING", state(), "a fresh press leaves it at once");
+        assertEquals(0f, ((com.jlogicsoftware.kimeria.ui.WorldMapWalk) get("mapWalk")).close(), "and it closes nothing");
+        pressAndClose();
+        assertEquals("LOADING", state(), "a fresh press leaves it");
     }
 
     @Test void aPressInTheFirstMomentIsIgnored() throws Exception {
         openTheMapAfterForestOne();
         held.add(Input.Keys.ENTER); map(.05f); held.clear(); map(.05f);
         assertEquals("MAP", state());
-        for (int frame = 0; frame < 5; frame++) map(.05f);
-        held.add(Input.Keys.ENTER); map(.05f);
-        assertEquals("LOADING", state());
+        assertFalse(((com.jlogicsoftware.kimeria.ui.WorldMapWalk) get("mapWalk")).waiting(), "the walk goes on");
     }
 
     @Test void theMapWaitsWhileThePlayerIsAwayAndThePressThatBringsThemBackDoesNothing() throws Exception {
         openTheMapAfterForestOne();
-        for (int frame = 0; frame < 10; frame++) map(.05f); // past the press lock: only the player's absence holds it now
+        walkTheMap(); // a press would leave it now
         game.pause();
         for (int frame = 0; frame < 200; frame++) map(.05f);
         assertEquals("MAP", state());
         game.resume();
         held.add(Input.Keys.ENTER); map(.05f);
-        assertEquals("MAP", state(), "that press brought them back (D164)");
+        assertEquals("MAP", state());
+        assertTrue(((com.jlogicsoftware.kimeria.ui.WorldMapWalk) get("mapWalk")).waiting(), "that press brought them back (D164)");
     }
 
     @Test void theLastMapGoesOnToTheEndingAndLeavesTheSaveAsTheEndingWould() throws Exception {
