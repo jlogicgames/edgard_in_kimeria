@@ -15,8 +15,10 @@ LADDER_FRAME_SIZE = 16
 LADDER_FRAME_COUNT = 2
 WALL_FRAME_SIZE = (48, 96)
 PLATFORM_SIZE = (32, 16)
-# The escalator bar (#236): art/objects/escalator.grid, frame off -> GreyOff.png, on1..on8 -> GreyOn.png (one row).
+# The lift (#1221, D325): art/objects/escalator.grid, frame off -> GreyOff.png, on1..on8 -> GreyOn.png (one row); the 64 px lift is
+# escalator-wide.grid -> GreyOffWide.png, GreyOnWide.png.
 ESCALATOR_FRAME_SIZE = (32, 8)
+ESCALATOR_WIDE_FRAME_SIZE = (64, 8)
 ESCALATOR_ON_FRAMES = 8
 ITEM_FRAME_SIZE = 16
 ITEM_FRAME_COUNT = 2
@@ -47,6 +49,7 @@ WORLD_IMAGES = {**WORLD_FRAMES, 'lever': (LEVER_FRAME_SIZE * LEVER_FRAME_COUNT, 
                 'tablet-piece': TABLET_PIECE_SIZE,
                 'page': ITEM_STRIP_SIZE,  # the lore page (#777, D199): art/objects/page.grid, two registered 16x16 frames
                 'GreyOff': ESCALATOR_FRAME_SIZE, 'GreyOn': (ESCALATOR_FRAME_SIZE[0] * ESCALATOR_ON_FRAMES, ESCALATOR_FRAME_SIZE[1]),
+                'GreyOffWide': ESCALATOR_WIDE_FRAME_SIZE, 'GreyOnWide': (ESCALATOR_WIDE_FRAME_SIZE[0] * ESCALATOR_ON_FRAMES, ESCALATOR_WIDE_FRAME_SIZE[1]),
                 **{name: ITEM_STRIP_SIZE for name in ITEM_STRIPS}}
 # World objects retain transparent surroundings; alpha remains binary after export.
 OPAQUE_WORLD_IMAGES = set()

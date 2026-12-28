@@ -85,7 +85,7 @@ frame 0 (top)       frame 1 (middle)
 ## Moving brick wall (retired 2026-11-21)
 
 The generated brick master and its prompt were removed with the #236 art review: the lever-driven wall is now the
-hand-typed wooden gate `art/objects/wall-gate.grid` (no prompt; see `docs/ART_DIRECTION.md`, "Group artwork by meaning").
+hand-typed palisade `art/objects/wall-gate.grid` (warm wood and rope since D325; no prompt; see `docs/ART_DIRECTION.md`, "Group artwork by meaning").
 
 ## Static platform (2026-10-26)
 

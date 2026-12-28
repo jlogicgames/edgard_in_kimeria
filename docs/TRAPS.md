@@ -135,7 +135,7 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `Actionable` | mechanism | Levers, walls and other linked mechanisms; solid, never lethal. |
 | `Ladder` | mechanism | Climbable support. |
 | `BossLift` | mechanism | The forest boss's floating earth platforms (D174): one-way supports the boss lifts 32 px and lets down; never lethal. |
-| `Escalator` | mechanism | Moving platform; solid, never lethal. Straw top; running, straw chevrons move along its dark belt and the hub's blade turns, stopped it is plain steel (`art/objects/escalator.grid`, #236). |
+| `Escalator` | mechanism | Moving platform; solid, never lethal. Straw top; stopped, a log lashed with rope; running, a plank over a pale twisted rope that runs along it (`art/objects/escalator.grid`, D325). Half as thick as the rotten log, a trap, and never spotted with rot. |
 | `Decor` | scenery | Scenery, including the static look-alike mushrooms (#299); no hitbox. |
 | `HangingVine` | scenery | The harmless vine that sways when a stone lands; no hitbox (not `ThornVine`). |
 | `Bat` | enemy | Enemy: it never reacts to the hero, so its constant patrol is its warning (D173), not a trap card. |
@@ -395,7 +395,7 @@ means a smaller Y.
 | --- | --- |
 | Family | touch |
 | Visibility (D71) | VISIBLE |
-| At rest | frame `tied`: a dark bark log (24×10) hauled up on the far side and lashed to the bough with a pale cord, its two ropes slack under it, the log's underside at F-59 (31 px over the head of the D79 figure; about 20 px over the 39 px figure of D168); a pale, bone-coloured trip vine (`efe6c4`) stretched taut between two dark pegs across the floor, 16 px wide and 4 px high, at P.x-140 to P.x-124. No scenery is a horizontal log hung on ropes, and no scenery is pale at ankle height on a floor. A bare snag sticks down from the bough on the near side, its tip at P.x-40, 8 px under the bough: where the log will end |
+| At rest | frame `tied`: a dark bark log (24×10) hauled up on the far side and lashed to the bough with a pale cord, its two ropes slack under it, the log's underside at F-59 (31 px over the head of the D79 figure; about 20 px over the 39 px figure of D168); a pale, bone-coloured trip vine (`efe6c4`) stretched taut between two dark pegs across the floor, 16 px wide and 4 px high, at P.x-140 to P.x-124. No scenery is a horizontal log hung on ropes (the stopped lift, D325, is a lashed log too, but a mechanism: it has a straw top to stand on and hangs from no bough), and no scenery is pale at ankle height on a floor. A bare snag sticks down from the bough on the near side, its tip at P.x-40, 8 px under the bough: where the log will end |
 | At-rest cue | none needed: the log, the ropes and the vine are all drawn at rest |
 | Reads from | ~320 px: the tied log and the vine enter the screen together |
 | Trigger | the hero body box (14×28) overlaps the vine's box (x P.x-140 to P.x-124, y F-5 to F); a hero in the air above F-5 clears it. Either walking direction trips it. Nothing else trips it (no stone, no fireball): the answer is the hero's own feet |
