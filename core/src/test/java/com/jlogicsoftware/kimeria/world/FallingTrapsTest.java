@@ -26,6 +26,7 @@ import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.entity.objects.FallingBranch;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
+import com.jlogicsoftware.kimeria.entity.objects.GroundShadow;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.localization.Language;
@@ -498,28 +499,52 @@ class FallingTrapsTest {
         assertFalse(s.shadowVisible());
         assertFalse(s.stoneVisible());
         place(l, ZONE_STONE_LEFT - HeroBody.W + 1 + 40); // inside the zone, short of the column
-        float last = 0; int lastFrame = 0;
+        int lastFrame = 0;
         Set<Integer> frames = new HashSet<>();
         while (s.state() == FallingTrap.State.WARNING) {
             assertTrue(s.shadowVisible());
             assertFalse(s.stoneVisible(), "only the shadow warns");
-            assertTrue(s.shadowScale() >= last, "never shrinks");
-            assertTrue(s.shadowFrame() >= lastFrame);
-            last = s.shadowScale(); lastFrame = s.shadowFrame();
+            assertTrue(s.shadowFrame() >= lastFrame, "never shrinks");
+            lastFrame = s.shadowFrame();
             frames.add(s.shadowFrame());
             frame(l);
         }
         assertEquals(Set.of(0, 1, 2), frames);
-        assertTrue(last > 0.95f, "nearly full at the end of the warning: " + last);
-        assertEquals(FallingStone.SHADOW_START_SCALE, 0.35f, 0f);
+        assertEquals(2, lastFrame, "full at the end of the warning");
         assertTrue(s.stoneVisible());
-        assertEquals(1f, s.shadowScale(), 1e-6f);
+        assertEquals(2, s.shadowFrame(), "and while it falls");
         assertNotNull(s.lethalBounds());
         int flight = framesUntil(l, s, FallingTrap.State.SPENT, 300);
         assertEquals(FallingTrap.flightSeconds(320 - 16) / STEP, flight, 3);
         assertEquals(1, s.stoneFrame(), "cracked on impact");
         assertNull(s.lethalBounds());
         assertFalse(dead(l));
+    }
+
+    /**
+     * The shadow lies on the floor (D323): its top edge is the floor line (world Y grows downward), so it covers the pale lip of the ground
+     * and never the dark forest over it, centred on the column that will be hit; drawn translucent, and the batch keeps its own colour.
+     */
+    @Test void theStonesShadowLiesOnTheFloorUnderTheColumnItWillHit() {
+        Level l = level();
+        FallingStone s = stone(l);
+        place(l, ZONE_STONE_LEFT - HeroBody.W + 1 + 40);
+        var batch = new com.jlogicsoftware.kimeria.testsupport.NoopBatch();
+        assertEquals(FallingTrap.State.WARNING, s.state());
+        while (s.state() == FallingTrap.State.WARNING) {
+            batch.record(16);
+            batch.setColor(1, 1, 1, 1);
+            s.render(batch);
+            int shadow = -1;
+            for (int i = 0; i < batch.drawnCount(); i++) if (batch.drawnHeight(i) == GroundShadow.HEIGHT && batch.drawnY(i) >= s.landingBottom() - GroundShadow.HEIGHT) shadow = i;
+            assertTrue(shadow >= 0, "drawn through the whole warning");
+            assertEquals(s.landingBottom(), batch.drawnY(shadow), .01f, "its top edge on the floor line, the rest on the ground below");
+            assertEquals(s.centerX(), batch.drawnX(shadow) + batch.drawnWidth(shadow) / 2, .01f);
+            assertEquals(GroundShadow.WIDTH, batch.drawnWidth(shadow), .01f, "never scaled: its frames grow");
+            assertEquals(GroundShadow.ALPHA, batch.drawnAlpha(shadow), .01f);
+            assertEquals(1, batch.getColor().a, .01f, "and what is drawn next is not translucent");
+            frame(l);
+        }
     }
 
     @Test void aHeroWhoStandsUnderTheShadowDiesAndOneBesideItDoesNot() {
@@ -650,6 +675,21 @@ class FallingTrapsTest {
             assertEquals(Math.max(object, camera), s.lipBounds().y, 0f, where + ": the lip's top is the start y, lowered into view");
             if (object >= camera) assertEquals(object, s.lipBounds().y, 0f, where + ": the stone starts exactly at its lip's top");
             else assertTrue(s.lipBounds().y - object < 8 + 1e-3f, where + ": only the off-screen band (rooms are 8 px taller than the view) is hidden");
+            // D323: the shadow lies on the floor the stone lands on, never past its edge or up a wall.
+            // Its centre past the edge, it is drawn whole and full-grown from the start; its lip still catches 6 px or more of it.
+            int floored = 0;
+            for (float x = s.shadowFrom() + .5f; x < s.shadowTo(); x++) if (!Float.isNaN(l.ground.surfaceUnder(x, s.landingBottom() - .5f, s.landingBottom() + .5f))) floored++;
+            assertTrue(floored >= 6, where + ": some of its shadow has a floor: " + floored + " px");
+            if (s.offFloor()) {
+                assertEquals(GroundShadow.WIDTH, s.shadowTo() - s.shadowFrom(), .01f, where + ": whole");
+                assertEquals(GroundShadow.FRAMES - 1, s.shadowFrame(), where + ": full-grown at once");
+                continue;
+            }
+            assertTrue(s.shadowFrom() < s.centerX() && s.centerX() < s.shadowTo(), where);
+            for (float x = s.shadowFrom() + .5f; x < s.shadowTo(); x++) {
+                assertEquals(s.landingBottom(), l.ground.surfaceUnder(x, s.landingBottom() - .5f, s.landingBottom() + .5f), .01f, where + ": floor under its shadow at x " + x);
+                assertFalse(l.ground.blocksObject(new Rectangle(x, s.landingBottom() - 4, .25f, 3), false), where + ": no wall over its shadow at x " + x);
+            }
         }
         return stones;
     }

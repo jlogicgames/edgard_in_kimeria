@@ -45,10 +45,6 @@ public class FallingStone extends FallingTrap {
 
     /** Names accepted by the {@code skin} property. */
     public static java.util.Set<String> skinNames() { return SKINS.keySet(); }
-    /** The shadow starts at this fraction of its full width and grows linearly to full by the end of the warning. */
-    public static final float SHADOW_START_SCALE = 0.35f;
-    public static final int SHADOW_FRAMES = 3;
-    private static final int LAST_SHADOW_FRAME = SHADOW_FRAMES - 1;
     private static final int STONE_FRAMES = 2;
     /** Lip frames (#360): 0 loose (the crown wedged in, at rest and through the warning), 1 broken (the empty socket). */
     public static final int LIP_LOOSE = 0, LIP_BROKEN = 1;
@@ -79,7 +75,7 @@ public class FallingStone extends FallingTrap {
 
     private final Skin skin;
     private final TextureRegion[] stoneFrames = new TextureRegion[STONE_FRAMES];
-    private final TextureRegion[] shadowFrames = new TextureRegion[SHADOW_FRAMES];
+    private final TextureRegion[] shadowFrames = new TextureRegion[GroundShadow.FRAMES];
     private final TextureRegion[] lipFrames = new TextureRegion[LIP_FRAMES];
     private final TextureRegion shards;
     private final boolean ahead;
@@ -90,6 +86,10 @@ public class FallingStone extends FallingTrap {
      * taller than the view hide their top rows).
      */
     private final float lipTop;
+    /** The stretch of floor the shadow may cover. */
+    private float shadowFrom = Float.NEGATIVE_INFINITY, shadowTo = Float.POSITIVE_INFINITY;
+    /** Its column's centre hangs past the floor's edge: the shadow is full-grown at once, or the small one would lie in the pit alone (D323). */
+    private boolean offFloor;
     private float trickleClock;
     private int trickleEmitted, trickles;
 
@@ -110,11 +110,24 @@ public class FallingStone extends FallingTrap {
         this.ahead = ahead;
         this.lipTop = lipTop;
         for (int i = 0; i < STONE_FRAMES; i++) stoneFrames[i] = stoneSheet().frame(assets, i, 0);
-        for (int i = 0; i < SHADOW_FRAMES; i++) shadowFrames[i] = skin.shadow().frame(assets, i, 0);
+        for (int i = 0; i < GroundShadow.FRAMES; i++) shadowFrames[i] = skin.shadow().frame(assets, i, 0);
         for (int i = 0; i < LIP_FRAMES; i++) lipFrames[i] = lipSheet().frame(assets, i, 0);
         shards = ahead ? skin.shards().frame(assets, 0, 0) : null;
         grit = new KimeriaParticleSystem(GRIT_CAPACITY, (Float.floatToIntBits(body.x) * SEED_MIX) ^ Float.floatToIntBits(body.y));
     }
+
+    /** Cuts the shadow to the floor from {@code from} to {@code to}: at a floor's edge it does not hang in the air, at a wall it does not climb it (D323); {@code offFloor}: see the field. */
+    public FallingStone shadowOnFloor(float from, float to, boolean offFloor) {
+        this.offFloor = offFloor;
+        shadowFrom = from;
+        shadowTo = to;
+        return this;
+    }
+
+    public float shadowFrom() { return shadowFrom; }
+    public float shadowTo() { return shadowTo; }
+    public boolean offFloor() { return offFloor; }
+    private float shadowProgress() { return offFloor ? 1 : warningProgress(); }
 
     /** True when it strikes ahead of a runner (#945). */
     public boolean ahead() { return ahead; }
@@ -183,17 +196,8 @@ public class FallingStone extends FallingTrap {
     /** True while the ground shadow is drawn: through the warning and the fall, until the stone lands. */
     public boolean shadowVisible() { return state() == State.WARNING || state() == State.FALLING; }
 
-    /** Shadow width as a fraction of the sheet's frame width: grows through the warning, full while falling. */
-    public float shadowScale() { return shadowScale(warningProgress()); }
-
-    /** The shadow's width, as a fraction of its frame's, {@code progress} (0 to 1) through its growth; the magpie's cone has the same shadow (D245). */
-    public static float shadowScale(float progress) { return SHADOW_START_SCALE + (1f - SHADOW_START_SCALE) * progress; }
-
-    /** Shadow frame: 0 small, 1 medium, 2 large by thirds of the warning. */
-    public int shadowFrame() { return shadowFrame(warningProgress()); }
-
-    /** The shadow's frame, {@code progress} (0 to 1) through its growth (D245). */
-    public static int shadowFrame(float progress) { return Math.min(LAST_SHADOW_FRAME, (int) (progress * SHADOW_FRAMES)); }
+    /** Shadow frame: 0 small, 1 medium, 2 large by thirds of the warning, large while falling. */
+    public int shadowFrame() { return GroundShadow.frame(shadowProgress()); }
 
     /** The stone stays hidden above the screen of the room while only the shadow warns. */
     public boolean stoneVisible() { return state() == State.FALLING || state() == State.SPENT; }
@@ -206,11 +210,7 @@ public class FallingStone extends FallingTrap {
         SpriteSheets.Sheet lip = lipSheet();
         batch.draw(lipFrames[lipFrame()], centerX() - lip.width() / 2f, ahead ? lipTop - ROOTS_RISE_PX : lipTop, lip.width(), lip.height());
         if (grit.count() > 0) grit.render(batch, Shaders.whiteQuad());
-        if (shadowVisible()) {
-            SpriteSheets.Sheet sheet = skin.shadow();
-            float w = sheet.width() * shadowScale(), h = sheet.height();
-            batch.draw(shadowFrames[shadowFrame()], centerX() - w / 2f, landingBottom() - h, w, h);
-        }
+        if (shadowVisible()) GroundShadow.draw(batch, shadowFrames, shadowProgress(), centerX(), landingBottom(), shadowFrom, shadowTo);
         if (ahead) {
             SpriteSheets.Sheet bed = skin.shards();
             batch.draw(shards, centerX() - bed.width() / 2f, landingBottom() - bed.height(), bed.width(), bed.height());

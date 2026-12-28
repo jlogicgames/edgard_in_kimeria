@@ -26,6 +26,8 @@ the coin has no light, NO_HALO):
   chroma <= DECOR_CHROMA_MAX. D108: there is no absolute ink floor; decor is measured relative to the composited background.
 - floor decor (D177, the mushrooms and sticks of the `floor-decor` layer): the decor limits, every placed piece over what
   is drawn behind it;
+- ground shadows (D323, `trap-shadow.png` under a stone, a rock, a cone or a drop): dark, not outlined, so no tier; their mean
+  distance from the floor they cover is at least SHADOW_BODY_MIN;
 - trunk kinds (D130, the `Decor` kinds drawn behind the play tiles: trunk, snag): their mean OKLab distance from the nearest
   terrain colour (every colour of the terrain sheet but its decor-tier props) is at least TRUNK_SOIL_MIN, so a tree never reads
   as a pillar of ground.
@@ -59,6 +61,11 @@ ACTIVE_OUTLINE_MIN = 0.28
 # the art; the wall is large and moves, so it is seen without its outline. The one exemption of the active tier: (sprite key, map) pairs.
 OUTLINE_EXEMPT = frozenset({('BrambleChase', 'forest-4'), ('BrambleChase:pale', 'forest-4')})
 DECOR_OUTLINE_MAX = 0.20
+# D323: the shadow that shows where a stone, a boss's rock, a cone or a drop will land must differ this much from the floor it covers (the
+# mean OKLab distance, `measure`'s body). Measured on every spot of the shipped maps: the worst is 0.215 (one stone in forest-logs-den that
+# lands on a floor's very edge), the median 0.41 to 0.49; the checker of D245, drawn over the floor line, reached 0.146 at its best place, so it fails
+# everywhere and the number tells the two apart.
+SHADOW_BODY_MIN = 0.16
 DECOR_BODY_MIN, DECOR_BODY_MAX = 0.08, 0.20
 DECOR_CHROMA_MAX = 0.10
 # D130 (#555): a trunk stays one just-noticeable OKLab step (0.02, D76's step) from the ground's colours on average; the bark in
@@ -325,8 +332,8 @@ SPRITES = {
     'Hedgehog:body': ('active', 'objects/monster-hedgehog-body.png', (0, 0, 24, 16), 1, 'floor', FULL),
     # #949 (D221): the magpie is measured where Magpie draws it (magpie_parts): its eleven frames at its perch, its bough, the cone
     # (both wobble frames, cell 12) along the floor in its sight. A placement in a map is classified here, never silenced. The cone's
-    # shadow has no row (D245): it is the falling stone's own `trap-shadow.png`, a ground shadow, dark on the floor by the author's
-    # decision, which this gate measures for neither; the warning it measures is the bird's own wind-up frame.
+    # shadow has no row: it is the falling stone's own `trap-shadow.png` (D245), dark by the author's decision, which the active tier's
+    # outline does not fit; it is measured against the floor it lies on by its own rule, check_ground_shadows (D323).
     'Magpie': ('active', 'objects/monster-magpie.png', (0, 0, 32, 24), 11, 'top', FULL),
     'Magpie:cone': ('active', 'objects/monster-magpie.png', (384, 0, 10, 10), 2, 'top', FULL),
     'Magpie:body': ('active', 'objects/monster-magpie-body.png', (0, 0, 32, 24), 1, 'floor', FULL),  # D101, by BODY_SWEEP; D117
@@ -877,7 +884,7 @@ def drip_parts(root, x, y):
 def magpie_parts(root, x, y, props):
     """(key, left, top, w, h) for the magpie at its perch (the 32x24 frame at the object's corner, whatever its Tiled size), its bough
     (MagpieBough: ROOT_TO_BIRD from the bird, a RISE above its feet line), and, every MAGPIE_COLUMN_STEP across its sight
-    (Magpie.SIGHT_RANGE either way), the cone where it lands on the first floor under that column. Its shadow is the falling stone's and is not measured (D245)."""
+    (Magpie.SIGHT_RANGE either way), the cone where it lands on the first floor under that column. Its shadow is the falling stone's (check_ground_shadows, D323)."""
     n = lambda name: java_number(MAGPIE_JAVA, name)
     b = lambda name: java_number(MAGPIE_BOUGH_JAVA, name)
     fw, fh = n('FRAME_WIDTH'), n('FRAME_HEIGHT')
@@ -1844,6 +1851,111 @@ def check_boss_hud(scenes, roots):
     return errors, {BOSS_HUD_NAME: outline}
 
 
+SHADOW_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/GroundShadow.java'
+SHADOW_SHEET = 'objects/trap-shadow.png'
+SHADOW_STONE = 'Shadow:stone'
+SHADOW_ROWS = {'FallingStone': SHADOW_STONE, 'FallingStone:ahead': SHADOW_STONE, 'Magpie:cone': 'Shadow:cone', 'DripStalactite:drop': 'Shadow:drop'}
+SHADOW_ROCK = 'Shadow:rock'
+SHADOW_FRAME = (24, 8)
+SHADOW_LAST = 2  # the full-grown frame
+SHADOW_ROCK_STEP = 8   # px between the measured places of the boss's rocks
+
+
+def shadow_spots(root, name):
+    """{(row, centre x, floor y, left end, right end, first frame)} of every ground shadow the map can show, cut to its floor as the game cuts it: under
+    each falling stone (FallingTrapLayout; one whose centre hangs past the floor's edge is whole and full-grown from the start), at each measured landing of a cone and a drop (AimedThrow.fitShadow; the spot stands LIP_INSET px onto its
+    floor) and along the boss's floor (BossArena)."""
+    boxes, half = landings(root), SHADOW_FRAME[0] / 2
+    spots = set()
+
+    def add(row, left, right, floor, inset=0.0):
+        centre = (left + right) / 2
+        ends = [(max(bx, centre - half), min(bx + bw, centre + half)) for bx, by, bw, _ in boxes if by == floor and bx < centre + half and bx + bw > centre - half]
+        if not ends:
+            return
+        walls = [(bx, bx + bw) for bx, by, bw, bh in boxes if by < floor <= by + bh]
+        start = max([min(a for a, _ in ends), *(b for _, b in walls if b <= left)])
+        end = min([max(b for _, b in ends), *(a for a, _ in walls if a >= right)])
+        if row == SHADOW_STONE and not start < centre < end:
+            spots.add((row, centre, floor, centre - half, centre + half, SHADOW_LAST))
+        elif min(centre - start, end - centre) >= inset:   # a cone or a drop is never aimed nearer to an edge
+            spots.add((row, centre, floor, start, end, 0))
+
+    for _, key, x, y, w, h in placements([], {name: root}):
+        row = SHADOW_ROWS.get(key)
+        if key.startswith('FallingStone') and row:
+            floors = [by for bx, by, bw, _ in boxes if bx < x + w and bx + bw > x and by >= y + h]
+            add(row, x, x + w, min(floors))
+        elif row:
+            add(row, x + w / 2, x + w / 2, y + h, java_number(AIMED_JAVA, 'LIP_INSET'))
+    for boss, offset_y in ((o, float(g.get('offsety', '0'))) for g in root.findall('objectgroup') for o in g.findall('object') if o.get('type') == 'Boss'):
+        _, _, (_, _, rock, _), *_ = SPRITES['FallingStone']
+        floor = float(boss.get('y')) + offset_y + BOSS_FEET_BELOW_MARKER
+        room_x, _, room_w, _ = room_of(root, float(boss.get('x')), float(boss.get('y')))
+        walls = [(bx, bx + bw) for bx, by, bw, bh in boxes if by < floor <= by + bh]
+        left = max([room_x, *(b for _, b in walls if b < float(boss.get('x')))])
+        right = min([room_x + room_w, *(a for a, _ in walls if a > float(boss.get('x')))])
+        for at in _steps_every(left, right - rock, SHADOW_ROCK_STEP):
+            add(SHADOW_ROCK, at, at + rock, floor)
+    return spots
+
+
+def with_platforms(scene, root):
+    """The map's play layer with its one-way platforms on it, tiled over their width as StaticPlatform.render draws them."""
+    image = scene.play.copy()
+    for group in root.findall('objectgroup'):
+        for obj in group.findall('object') if group.get('name') == 'Collisions' else ():
+            key, kind = key_of('Collisions', obj, {p.get('name'): p.get('value') for p in obj.findall('properties/property')})
+            if kind != 'Platform':
+                continue
+            frame, left = frames(key)[0], int(float(obj.get('x')))
+            for step in range(int(float(obj.get('width')) // frame.width)):
+                image.alpha_composite(frame, (left + step * frame.width, int(float(obj.get('y')))))
+    return image
+
+
+def measure_shadows(scene, root, name, sheet, alpha):
+    """[(row, map, x, body)] of every frame of the ground shadow at every spot, as GroundShadow draws it: its top row on the floor line, `alpha`
+    of it over the ground, cut at the ends of its floor."""
+    spots = shadow_spots(root, name)
+    if not spots:
+        return []
+    ground = Image.new('RGBA', scene.size, scene.flat)
+    ground.alpha_composite(with_platforms(scene, root))
+    width, height = SHADOW_FRAME
+    rows = []
+    for row, centre, floor, start, end, first_frame in sorted(spots):
+        left, first, last = int(centre - width / 2), math.floor(start), math.ceil(end)
+        for index in range(first_frame, sheet.width // width):
+            cell = sheet.crop((index * width + first - left, 0, index * width + last - left, height))
+            under = ground.crop((first, int(floor), last, int(floor) + height))
+            drawn = Image.blend(under, Image.composite(cell, under, cell.getchannel('A')), alpha)
+            drawn.putalpha(cell.getchannel('A'))
+            body = measure(drawn, under, 0, 0)[1]
+            rows.append((row, name, centre, 0.0 if body is None else body))   # a frame of which nothing is drawn is not seen at all
+    return rows
+
+
+def check_ground_shadows(scenes, roots, sheet=None):
+    """(errors, {row: [(map, x, 0, body, None)]}): D323, every ground shadow differs from the floor it lies on by SHADOW_BODY_MIN or more."""
+    sheet = sheet or Image.open(ROOT / 'assets/images' / SHADOW_SHEET).convert('RGBA')
+    alpha, results = java_float(SHADOW_JAVA, 'ALPHA'), {}
+    for name, root in roots.items():
+        for row, where, x, body in measure_shadows(scenes[name], root, name, sheet, alpha):
+            results.setdefault(row, []).append((where, x, 0.0, body, None))
+    errors = [f'{row}: no spot was measured' for row in sorted({*SHADOW_ROWS.values(), SHADOW_ROCK} - set(results))]
+    for name, root in roots.items():   # a stone left out is a gap, not a pass
+        placed = sum(o.get('type') == 'FallingStone' for o in root.iter('object'))
+        found = len({x for where, x, *_ in results.get(SHADOW_STONE, ()) if where == name})
+        if found != placed:
+            errors.append(f'{SHADOW_STONE}: {name} places {placed} falling stones and {found} shadows were measured')
+    for row, rows in results.items():
+        where, x, _, body, _ = min(rows, key=lambda r: r[ROW_BODY])
+        if body < SHADOW_BODY_MIN:
+            errors.append(f'{row} (ground shadow): {body:.3f} from its floor < {SHADOW_BODY_MIN} in {where} x {x:g}')
+    return errors, results
+
+
 def tile_report(roots):
     """Report only (#831): mean outline and body of the tile scenery against each map's background colour. The categories are tile
     ids of the props in the play sheet (TILESET), so only the maps that draw that sheet are reported; the others are returned in `skipped`
@@ -2552,6 +2664,9 @@ def run(jobs=None):
             results[name] = [('sweep', 0, outline, 0.0, None)]
         trunk_errors, _ = check_trunk_soil()
         errors.extend(trunk_errors)
+        shadow_errors, shadows = check_ground_shadows(scenes, roots)
+        errors.extend(shadow_errors)
+        results.update(shadows)
         floor_errors, floor = check_floor(scenes, roots, pmap)
         errors.extend(floor_errors)
     results.update(floor)
@@ -2564,9 +2679,9 @@ def main(argv=None):
     results, errors, (tiles, skipped) = run(args.parse_args(argv).jobs)
     print(f'{"sprite":24} {"tier":7} {"outline min":>11} {"outline max":>11} {"body max":>8}')
     for key, rows in results.items():
-        tier = 'decor' if key.startswith(FLOOR_PREFIX) else SPRITES[key][0] if key in SPRITES else 'active'  # the fairy rows (#338) are active
+        tier = 'decor' if key.startswith(FLOOR_PREFIX) else 'shadow' if key.startswith('Shadow:') else SPRITES[key][0] if key in SPRITES else 'active'  # the fairy rows (#338) are active
         print(f'{key:24} {tier:7} {min(r[ROW_OUTLINE] for r in rows):11.3f} {max(r[ROW_OUTLINE] for r in rows):11.3f} '
-              f'{max(r[ROW_BODY] for r in rows):8.3f}')
+              f'{(min if tier == 'shadow' else max)(r[ROW_BODY] for r in rows):8.3f}')   # a ground shadow's rule is a minimum
     for key, distance in check_trunk_soil()[1].items():
         print(f'{key:24} trunk   from the terrain colours {distance:.3f} (min {TRUNK_SOIL_MIN})')
     print('tile scenery, report only (#831, background tier ceiling = decor ceiling):')

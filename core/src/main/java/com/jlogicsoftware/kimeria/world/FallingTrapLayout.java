@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.LoadMargin;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
+import com.jlogicsoftware.kimeria.entity.objects.GroundShadow;
 import com.jlogicsoftware.kimeria.entity.objects.RhythmProps;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
@@ -17,8 +18,8 @@ import com.jlogicsoftware.kimeria.tiled.TiledObject;
  * tools/check_tiled_links.py mirrors these rules for maps.
  */
 final class FallingTrapLayout {
-    /** A validated trap: where it hangs, its trigger zone, the y its bottom lands on; a stone also the top of its lip (#360, #792) and whether it strikes ahead (#945). */
-    record Spec(Rectangle body, Rectangle zone, float landing, boolean stone, FallingStone.Skin skin, float lipTop, boolean ahead) { }
+    /** A validated trap: where it hangs, its trigger zone, the y its bottom lands on; a stone also the top of its lip (#360, #792), whether it strikes ahead (#945) and the stretch its shadow is drawn on; {@code offFloor}: the column's centre hangs past the floor's edge (D323). */
+    record Spec(Rectangle body, Rectangle zone, float landing, boolean stone, FallingStone.Skin skin, float lipTop, boolean ahead, float shadowFrom, float shadowTo, boolean offFloor) { }
 
     /** Removed stone property (#360, #792): the stone's own y is where its lip hangs; a map that still carries it fails the load. */
     static final String LIP_TOP = "lipTop";
@@ -195,6 +196,28 @@ final class FallingTrapLayout {
             if (lipTop + skin.lipReach(ahead) > landing)
                 throw bad(o, "the lip (y " + lipTop + ", " + skin.lipReach(ahead) + " px) reaches below the floor it lands on (y " + landing + ")");
         }
-        return new Spec(body, zone, landing, stone, skin, lipTop, ahead);
+        float left = body.x + (body.width - GroundShadow.WIDTH) / 2f, right = left + GroundShadow.WIDTH;
+        float from = shadowFrom(left, right, body, landing, map), to = shadowTo(left, right, body, landing, map), centre = body.x + body.width / 2f;
+        // At a pit's lip the floor holds only a sliver of it, and none of the small frame: there it is drawn whole, over the edge too (as AimedThrow does).
+        boolean offFloor = centre <= from || centre >= to;
+        return new Spec(body, zone, landing, stone, skin, lipTop, ahead, offFloor ? left : from, offFloor ? right : to, offFloor);
     }
+
+    /** Where the floor at {@code landing} begins under a shadow from {@code left} to {@code right}, right of a wall that stands on it: a shadow never hangs in the air (D323). */
+    private static float shadowFrom(float left, float right, Rectangle body, float landing, RoomMap map) {
+        float from = right;
+        for (Rectangle c : map.floors()) if (c.y == landing && xOverlap(c.x, c.width, left, right - left)) from = Math.min(from, Math.max(left, c.x));
+        for (Rectangle c : map.solids()) if (wallAt(landing, c) && c.x + c.width <= body.x) from = Math.max(from, c.x + c.width);
+        return from;
+    }
+
+    /** Where that floor ends, or a wall on it begins. */
+    private static float shadowTo(float left, float right, Rectangle body, float landing, RoomMap map) {
+        float to = left;
+        for (Rectangle c : map.floors()) if (c.y == landing && xOverlap(c.x, c.width, left, right - left)) to = Math.max(to, Math.min(right, c.x + c.width));
+        for (Rectangle c : map.solids()) if (wallAt(landing, c) && c.x >= body.x + body.width) to = Math.min(to, c.x);
+        return to;
+    }
+
+    private static boolean wallAt(float landing, Rectangle c) { return c.y < landing && c.y + c.height >= landing; }
 }

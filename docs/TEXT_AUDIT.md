@@ -142,7 +142,7 @@ and `forest-2` has only a controls zone.
 Observations: three "exit ahead" lines (`HINT_LEVER_EXIT`, `HINT_LADDER_EXIT`, `HINT_STONE_ACROSS`)
 say the same thing in three ways; trap lines are the longest and run to two sentences; all are plain
 voice with no key names, as LOCALIZATION.md requires. The table records the texts of 2026-11-15; #373 rewrote 14 of
-them in one formula ([D97](DECISIONS.md#d97-zone-messages-follow-one-formula-the-cue-then-what-to-do-373-2026-11-17)), and the catalogs hold the current wording.
+them in one formula ([D97](DECISIONS.md#d97-zone-messages-follow-one-formula-the-cue-then-what-to-do-373-2026-11-17)), and the catalogs hold the current wording. [#1217](https://github.com/jlogicgames/edgard_in_kimeria/issues/1217) and [#1219](https://github.com/jlogicgames/edgard_in_kimeria/issues/1219) reworded `HINT_PLATFORM_STONE`, `HINT_PLATFORM_LEVER`, `HINT_TRAP_PLATFORM` and `HINT_LEVER_EXIT` again on 2026-12-28 (D323): the three exit lines are now the same words.
 
 ### 1.7 The label above the hero (continuous, inside `controls` zones)
 

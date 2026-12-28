@@ -498,9 +498,9 @@ class PlatformLessonTest {
         placeBodyRight(level, STONE_ZONE_X + 2);
         assertEquals(com.jlogicsoftware.kimeria.entity.objects.FallingTrap.State.WARNING, stone.state());
         assertTrue(stone.shadowVisible(), "the telegraph is visible during the warning");
-        float shadowAtStart = stone.shadowScale();
+        int shadowAtStart = stone.shadowFrame();
         for (int i = 0; i < 30; i++) step(level, true, false);
-        assertTrue(stone.shadowScale() >= shadowAtStart, "and grows");
+        assertTrue(stone.shadowFrame() > shadowAtStart, "and grows");
         for (int i = 0; i < 60 * 2; i++) { step(level, true, false); assertFalse(level.player.isGotHit(), "walking on died at " + level.player.position); }
         assertTrue(stone.isSpent(), "the stone has landed behind the hero");
         assertFalse(stone.shadowVisible());

@@ -14,8 +14,8 @@
 | First learning | not measured (#135) |
 | Retry cost | about 5.4 s at worst |
 | D26 | the pit is a retry, never a soft-lock (D40). It is 176 px, past any running or coyote jump (D166) |
-| Hints | platform, stump |
+| Hints | log ("This log falls soon after you step on it. Cross quickly"), stump |
 | Status | D72 audit 2026-11-16: keep. The map's `lesson` property is `falling-platform` (was `existing-traps`, renamed in [#377](https://github.com/jlogicgames/edgard_in_kimeria/issues/377)). |
-| Decisions | D40, D47 |
+| Decisions | D40, D47, D323 |
 
 Harmless `HoneyFungus` ([#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182), not in the sketch): id 1083 x 604, floor line y 304.

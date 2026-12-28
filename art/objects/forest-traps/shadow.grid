@@ -1,32 +1,31 @@
-# Falling-stone ground shadow, native 24x8 frames (left halves, mirrored): growing warning.
-# A dark/mid-dark checker (binary-alpha stand-in for a translucent shadow); readable on night and trunk tones.
+# Falling-stone ground shadow (D245, D323), native 24x8 frames (left halves, mirrored): growing warning, 12, 18 and 24 px wide.
+# One solid ink; the renderer draws it translucent (GroundShadow.ALPHA) with its top row on the floor line, over the pale lip.
 size 24 8
 color k 0b0814
-color d 34314a
 frame small mirror
+.......kkkkk
+......kkkkkk
+......kkkkkk
+.......kkkkk
 ............
 ............
-.........dkd
-........dkdk
-........kdkd
-.........kdk
 ............
 ............
 frame medium mirror
+....kkkkkkkk
+...kkkkkkkkk
+...kkkkkkkkk
+...kkkkkkkkk
+.....kkkkkkk
 ............
-........dkdk
-.....dkdkdkd
-....dkdkdkdk
-....kdkdkdkd
-.....kdkdkdk
-........kdkd
+............
 ............
 frame large mirror
-......kdkdkd
-...kdkdkdkdk
-.dkdkdkdkdkd
-dkdkdkdkdkdk
-kdkdkdkdkdkd
-.kdkdkdkdkdk
-...dkdkdkdkd
-......dkdkdk
+.kkkkkkkkkkk
+kkkkkkkkkkkk
+kkkkkkkkkkkk
+kkkkkkkkkkkk
+.kkkkkkkkkkk
+...kkkkkkkkk
+............
+............

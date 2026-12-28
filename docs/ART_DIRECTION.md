@@ -1908,7 +1908,7 @@ A black-and-white bird in the night palette: back and wings dark blue-violet (`2
 - **Sheet** `assets/images/objects/monster-magpie.png`, thirteen 32x24 cells in one strip, drawn in `art/objects/monster/magpie.grid`
   and exported by `tools/forest_trap_sprites.py monster:magpie`: `hold`, `toss1`, `toss2`, `catch` (the play: the cone is held in the beak, flicked up, and in `toss2` the code draws the one in the air), `cock`,
   `call` (the notice) and `rear` (the wind-up) with the cone in the beak, `throw`, `empty1`, `empty2` (the reload, the beak empty), `fall`, `dead` (on its back, legs up); cell 12 is the cone (two
-  10x10 tumble frames at its top-left). The shadow at the cone's spot is not on the sheet: it is the falling stone's `trap-shadow` ([D245](DECISIONS.md#d245-the-magpies-cone-falls-under-the-falling-stones-shadow-2026-12-11-amends-d221-d240)).
+  10x10 tumble frames at its top-left). The shadow at the cone's spot is not on the sheet: it is the falling stone's `trap-shadow` ([D245](DECISIONS.md#d245-the-magpies-cone-falls-under-the-falling-stones-shadow-2026-12-11-amends-d221-d240), lying on the floor since D323).
 - **Bough** `assets/images/objects/trap-magpie-bough.png`, 48x10, `art/objects/forest-traps/magpie-bough.grid`: a bark bough whose
   root is a dark bark collar (keys `1246`, kept out of the rim) over a trunk (D122), mirrored for a trunk on the right. It is its own
   entity (`MagpieBough`) and stays when the bird is gone.
@@ -2113,6 +2113,9 @@ optional [video modes](#video-modes-d214-905).
 | Active | hero, traps and their at-rest cues (D71), enemies and their bodies (D101, [D117](DECISIONS.md#d117-a-monster-body-keeps-its-live-palette-ink-and-moon-rim-the-pose-is-the-cue-571-2026-11-21)), collectables, mechanisms, terrain | outline at least 0.28 | ink contour `0b0814` (or the sheet's own near-black); the accent hues are reserved here |
 | Decor | `Decor` kinds (except the four flower kinds, which are measured in the active tier on purpose, D202), `HangingVine` | outline at most 0.20, body 0.08 to 0.20, p90 chroma at most 0.10, no ink pixel; a trunk kind (trunk, snag) at least 0.02 from the terrain colours (D130) | contour in its own darker hue, no ink, no accent hue, no idle animation (it may react to the hero or the world) |
 | Background | the level's flat `background` colour (D92), tile scenery, and the parallax layers with the sky, stars, moon and clouds (D108) | no louder than decor; the moon, the cloud edges and the stars are brighter by design (D108) | desaturated; moves only as the layers allow (parallax, clouds, ambient lights) |
+
+The one picture outside the tiers is the ground shadow where a thing will land (`trap-shadow`, [D323](DECISIONS.md#d323-the-landing-shadow-lies-on-the-floor-and-four-tutorial-hints-say-what-the-player-sees-1217-1219-2026-12-28-amends-d245-d97)): it is dark and
+flat, so the outline rule does not fit it. Its rule (`check_ground_shadows`) is a mean colour distance of at least 0.16 from the floor it covers.
 
 - **Outline** is the mean lightness difference between each silhouette pixel and the background pixel just outside it.
 - **Body** is the mean colour distance between each opaque pixel and the background under it.
@@ -2606,7 +2609,7 @@ by `validateSpriteArt`). Frame order is the order in the table.
 | `trap-rolling-trunk` | 48×48 | turn1, turn2, turn3, turn4 | rolling trunk (#951, D221): a thick cut log seen end on, its face offset up and right with the bark body as a crescent at the lower left so it reads as a heavy log, not a wheel; eccentric rings, notched bark rim, four cracks that turn 22.5° a frame while the light and the contour stay put; the moon rim on the up and side contour (`RIM_SHEETS`). Active tier (`check_contrast.py`, `RollingTrunk`) |
 | `trap-rolling-trunk-stake` | 8×24 | whole, strain, snapped | the stake that holds the resting trunk: whole, bent in the second half of the warning, snapped as it rolls; drawn for a trunk on its right and flipped in code for the other side (its rim light flips with it) |
 | `trap-rolling-trunk-lip` | 8×4 | left, right | the worn lips of the hollow a rolling trunk rolls over (#951, D221): drawn by the trunk itself, found at load, 1 px under the floor line over each top corner of a hollow, six columns over the floor and two over the hollow; the pale top row rounded off in the floor tiles' own colours (cream `e1cfa5`, moss `8e8a50`, earth), no rim |
-| `trap-shadow` | 24×8 | small, medium, large | near-black ground shadow (growing warning; the magpie's cone and the stalactite's drop use it too, D245, D313); the renderer may tint or scale |
+| `trap-shadow` | 24×8 | small, medium, large | near-black ground shadow, one ink, 12, 18 and 24 px wide (growing warning; the boss's rocks, the magpie's cone and the stalactite's drop use it too, D245, D313). `GroundShadow` draws it 75 % opaque with its top row on the floor line, over the pale lip, never scaled, cut to its floor (D323); measured by `check_ground_shadows` |
 | `trap-puffball` | 16×16 | idle1, idle2, swell1, swell2, burst, spent | spore puffball (#558, D125): a crimson, pear-shaped spore sac of the danger family (`2a0612`, `4a0c22`, `86101f`, rose `b85a80`, `c87896`) with a chimney mouth and veins in the lethal lime (`5fa02a`, `a6e04a`, `e6f26a`); two breaths, two swell steps, the torn `burst`, the empty `spent`; its spores are particles (`effects.PuffballFx`), not a sprite; 10 colours, 11 with the rim |
 | `trap-vine` | 24×40 | hang, swing-left, swing-right | anchored top centre; pendulum by swing frames or rotation; the left contour pixel of the stem and knot is the dim olive `4a4a18` in every row, not ink (a lit edge, #594; `swing-right` mirrors it, the game draws only `hang`), outline 0.350 at worst (was 0.300) |
 | `trap-log` | 32×16 | intact, crumble1, crumble2 | rotten log bridge, same footprint as `platform.png` |
@@ -2662,8 +2665,8 @@ cracks and heavy smoke on an intact stump, so the blast frames carry the explosi
 wind-up follows the same rule), thorn tuft, stone, puffball. Acceptable but rough, to be
 redrawn by a human artist: root (reads as a spike), blast (redrawn in #250 after the author disliked the first one: 12 frames, fire mushroom and brown smoke saucer in the spirit of an author-supplied reference, nothing copied; **the blast is 32×32
 and needs 2× nearest scaling to cover the 64×64 gameplay blast area**), spore clouds (cloud3 is
-now an irregular puff), shadow (a k/d checker standing in for translucency, readable on night,
-canopy and trunk backgrounds but unproven on the real floor), vine (thin stem, small thorns,
+now an irregular puff), shadow (a k/d checker standing in for translucency at first;
+one ink drawn translucent on the floor's lip since D323), vine (thin stem, small thorns,
 mechanical swing) and log.
 
 Run the sprite tests the way the project runs its tools tests:

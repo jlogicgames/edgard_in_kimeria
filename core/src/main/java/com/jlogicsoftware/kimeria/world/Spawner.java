@@ -396,6 +396,7 @@ final class Spawner {
         float x = spec.body().x + spec.body().width / 2f, floor = spec.landing(), width = spec.body().width;
         FallingTrap trap = spec.stone()
             ? new FallingStone(assets, spec.skin(), spec.ahead(), spec.body(), spec.zone(), floor, spec.lipTop(), game.trapWarnings(), this::fallingTrapHero, this::heroGrounded, this::kill)
+                .shadowOnFloor(spec.shadowFrom(), spec.shadowTo(), spec.offFloor())
             : new FallingBranch(assets, spec.body(), spec.zone(), floor, game.trapWarnings(), this::fallingTrapHero, this::heroGrounded, this::kill);
         trap.onImpact(spec.stone() ? () -> cues.stoneLanded(x, floor, width) : () -> cues.branchLanded(x, floor, width));
         add(o, trap);

@@ -4,7 +4,6 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Breakable;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -50,8 +49,10 @@ public final class AimedThrow {
     public static final float SPOT_LEAD = -3;
     /** The spot stays this far inside the room's sides; at a pit's lip it stands this far onto the floor; a pit's edge is searched this far. */
     public static final float SPOT_MARGIN = 16, LIP_INSET = 6, LIP_SEARCH = 192, LIP_STEP = 2;
-    /** The shadow on the floor at the spot is the falling stone's own (D245): this big at its full growth, its bottom edge on the surface line. */
-    public static final float SHADOW_WIDTH = SpriteSheets.TRAP_SHADOW.width(), SHADOW_HEIGHT = SpriteSheets.TRAP_SHADOW.height();
+    /** The shadow on the floor at the spot is the falling stone's own (D245, {@link GroundShadow}): this wide at its full growth. */
+    public static final float SHADOW_WIDTH = GroundShadow.WIDTH;
+    /** The floor must be free of solids this high over the shadow. */
+    private static final float SHADOW_CLEAR = 8;
     private static final float SHADOW_PROBE = .5f;
     /**
      * The surface under the spot is looked for from this far above the hero's feet: the height of a jump (the player's apex is 74
@@ -171,7 +172,7 @@ public final class AimedThrow {
     /** True when the spot's floor goes on in column {@code x}: a standing surface at its height, with nothing solid on it. */
     private boolean shadowFloorAt(float x) {
         return !Float.isNaN(ground.surfaceUnder(x, spotY - SHADOW_PROBE, spotY + SHADOW_PROBE))
-            && !ground.blocksObject(boxScratch.set(x - SHADOW_PROBE / 2, spotY - SHADOW_HEIGHT, SHADOW_PROBE, SHADOW_HEIGHT - 1), false);
+            && !ground.blocksObject(boxScratch.set(x - SHADOW_PROBE / 2, spotY - SHADOW_CLEAR, SHADOW_PROBE, SHADOW_CLEAR - 1), false);
     }
 
     /**
@@ -290,9 +291,7 @@ public final class AimedThrow {
      */
     public void renderShadow(Batch batch) {
         if (!shadowOn) return;
-        float progress = Math.min(1f, shadowClock / shadowTotal), full = SHADOW_WIDTH * FallingStone.shadowScale(progress);
-        TextureRegion frame = shadowFrames[FallingStone.shadowFrame(progress)];
-        floorStrip(batch, frame, spotX - full / 2f, full, spotY - SHADOW_HEIGHT, SHADOW_HEIGHT, shadowFrom, shadowTo);
+        GroundShadow.draw(batch, shadowFrames, Math.min(1f, shadowClock / shadowTotal), spotX, spotY, shadowFrom, shadowTo);
     }
 
     /** A flat picture from {@code left}, {@code full} wide, cut to what lies between {@code from} and {@code to}: nothing on a floor hangs past it. */

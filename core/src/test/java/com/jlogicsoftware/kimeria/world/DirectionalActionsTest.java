@@ -1568,7 +1568,7 @@ class DirectionalActionsTest {
         standAt(zone.bounds().x + zone.bounds().width + 64);
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HINT_LEVER_TORCH.t(game.language()), level.player.zoneHint(), "The next zone speaks next");
         level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); frames(2);
-        assertEquals("A cracked platform falls soon after you land. Cross quickly", level.player.zoneHint(), "Hints belong to their room's zones, not the whole level: the traps room speaks its own");
+        assertEquals("This log falls soon after you step on it. Cross quickly", level.player.zoneHint(), "Hints belong to their room's zones, not the whole level: the traps room speaks its own");
         level.resetCurrentRoom(player()); level.reloadAt("forest-0-lever", new Vector2(inside, 272)); frames(2);
         // Retry after death, restart, and a return to the room all rebuild the same authored hint.
         level.resetCurrentRoom(player()); frames(2);
