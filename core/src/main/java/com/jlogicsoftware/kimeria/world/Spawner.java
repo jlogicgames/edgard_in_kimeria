@@ -287,6 +287,7 @@ final class Spawner {
     private void escalator(TiledObject o) {
         Escalator escalator = new Escalator(assets, o.x, o.y, o.width, o.height, o.propBool("isVertical", false), RoomChecks.back(o), RoomChecks.ahead(o),
             checks.mechanismKey(o), o.propBool("running", true), o.propBool("startNeg", false));
+        escalator.setOnTurn(() -> level.mechanisms.liftTurned(escalator));
         level.ground.escalators.add(escalator);
         memory.owners.put(o.id, escalator);
     }

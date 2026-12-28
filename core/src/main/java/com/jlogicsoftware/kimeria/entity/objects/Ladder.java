@@ -50,6 +50,9 @@ public final class Ladder extends Entity implements Actionable, Restorable<Ladde
     public float topY() { return getY(); }
     public float bottomY() { return getY() + getHeight(); }
 
+    /** True for a ladder a lever moves; one without a lever or a way to go stands still. */
+    public boolean moves() { return !targetId.isEmpty() && raisedY != loweredY; }
+
     public boolean isLowered() { return lowered; }
 
     public record Snapshot(float y, boolean lowered) { }
@@ -66,7 +69,7 @@ public final class Ladder extends Entity implements Actionable, Restorable<Ladde
     @Override public String getTargetId() { return targetId; }
 
     @Override public void performAction() {
-        if (targetId.isEmpty() || raisedY == loweredY) return;
+        if (!moves()) return;
         lowered = !lowered;
     }
 

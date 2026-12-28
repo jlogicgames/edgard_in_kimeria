@@ -88,6 +88,8 @@ public class Level implements WorldObject {
     /** What monsters and thrown things know of the room: what is solid in it, and what they show there. They never take the level itself (#977). */
     public final RoomGround ground = new RoomGround(objects);
     public final RoomFx fx;
+    /** The sounds of the room's ladders and lifts (#1218). */
+    final MechanismCues mechanisms;
     /** Cosmetic scenery (#239): drawn right after the background, behind platforms, objects and the hero; no collision. */
     public final List<Decor> decor = new ArrayList<>();
     /** Scenery vines (#239 step 5): drawn with {@link #decor}, swaying when a falling stone lands within reach. */
@@ -631,7 +633,7 @@ public class Level implements WorldObject {
         memory.enter(room, revisit);
         if (!memory.comingBack) game.artifacts().resetRoom();
         objects.clear(); decor.clear(); vines.clear(); bossLifts.clear(); triggers.clear(); staticPlatforms.clear();
-        pendingSpawns.clear(); fx.clear(); pickupSparks.clear();
+        pendingSpawns.clear(); fx.clear(); pickupSparks.clear(); mechanisms.clear();
         enterMap();
         startLeaves();
         startWind();
@@ -754,6 +756,7 @@ public class Level implements WorldObject {
         denPit = new DenPitView(assets);
         this.game = game;
         fx = new RoomFx(() -> !game.screenShakeDisabled(), visibleWorldRect);
+        mechanisms = new MechanismCues(game, fx);
         fairy = new FairyGuide(assets);
         ParticleTextures.prepare(); // the shared particle textures, once at load, never on the first frame that draws one (#483)
         fairy.setView(visibleWorldRect);
@@ -1069,6 +1072,7 @@ public class Level implements WorldObject {
             Escalator escalator = ground.escalators.get(i);
             if (trigger.targetId.equals(escalator.getTargetId()) && markActivated(activated, escalator)) {
                 escalator.performAction();
+                mechanisms.liftSwitched();
             }
         }
         activated.clear();
@@ -1078,9 +1082,11 @@ public class Level implements WorldObject {
     /**
      * A vertically moving wall that really starts to travel shakes the screen for its move time, drops ceiling grit and
      * plays the rumble and the falling grit (#239). The shake obeys the Screen shake option; grit and sounds do not.
+     * A ladder that a lever moves is heard (#1218).
      */
     private void perform(Actionable actionable) {
         actionable.performAction();
+        if (actionable instanceof Ladder ladder && ladder.moves()) mechanisms.ladderMoved();
         if (actionable instanceof Wall wall && wall.movesVertically() && wall.isActive()) {
             fx.environment.shake().start(ScreenShake.LEVER_AMPLITUDE_PX, wall.moveDurationSeconds());
             fx.environment.ceilingGrit(wall.getX() + wall.getWidth() / 2f, wall.getWidth(), ground.bounds().y);
@@ -1287,6 +1293,7 @@ public class Level implements WorldObject {
         if (VisualFx.enabled) for (int i = 0; i < ambience.size(); i++) ambience.get(i).update(dt);
         fx.update(dt);
         pickupSparks.update(dt);
+        mechanisms.update(dt);
         portal.update(dt);
         if (exitOpenClock >= 0 && exitOpenClock < PortalFx.GROW_SECONDS) exitOpenClock += dt;
         decoyPortal.update(dt);

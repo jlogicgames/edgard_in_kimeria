@@ -37,6 +37,9 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
     private float rangeNeg, rangePos;
     private int moveDirection = 1;
     private boolean active = true;
+    /** Run in the frame it turns at an end of its way (#1218), but not when it only sets off from the end it was placed at. */
+    private Runnable onTurn = () -> { };
+    private boolean travelled;
 
     public Escalator(Assets assets, float x, float y, float w, float h,
                       boolean isVertical, float offNeg, float offPos, String targetId, boolean running) {
@@ -102,6 +105,8 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
         return vertical ? new Rectangle(x, y - back, w, h + length) : new Rectangle(x - back, y, w + length, h);
     }
 
+    public void setOnTurn(Runnable onTurn) { this.onTurn = onTurn; }
+
     public boolean isRunning() {
         return current == State.RUN;
     }
@@ -152,15 +157,18 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
     }
 
     private void moveVertically(float dt) {
+        int before = moveDirection;
         if (position.y >= rangePos) {
             moveDirection = -1;
         } else if (position.y <= rangeNeg) {
             moveDirection = 1;
         }
+        reportTurn(before);
         position.y += moveDirection * moveSpeed * dt;
     }
 
     private void moveHorizontally(float dt) {
+        int before = moveDirection;
         if (position.x >= rangePos) {
             moveDirection = -1;
             facingRight = !facingRight;
@@ -168,7 +176,13 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
             moveDirection = 1;
             facingRight = !facingRight;
         }
+        reportTurn(before);
         position.x += moveDirection * moveSpeed * dt;
+    }
+
+    private void reportTurn(int before) {
+        if (travelled && moveDirection != before) onTurn.run();
+        travelled = true;
     }
 
     @Override

@@ -8734,6 +8734,20 @@ points above are met where the text does not say, and what was added:
   book filled with yellow dots. Then seen in the web build at 1280x720: the main menu and the first room of `forest-1`.
 - **Not done:** the attribute squares of the real machine (two colors per 8x8 cell). The hero would take the colors of what he passes.
 
+## D324. The ladder and the lift are heard when they move ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218), 2026-12-28)
+
+- **Status:** that both are heard is the author's decision, 2026-12-28, after playtest 12 (a player saw the ladder move without a sound). The
+  numbers below are the builder's.
+- **Decision:** a lever's pull always sounds: the ladder at each pull, the lift as it starts and as it stops. A lift that runs by itself
+  sounds as it turns at an end of its way, where it stops and starts again: at half volume, only in the camera's view, and at most once in
+  1.5 s in one room, a pull's lift sound included (`world.MechanismCues`). It is silent as it sets off when a room begins, and every
+  try of a room sounds the same.
+- **Why 1.5 s:** the shipped lifts take 0.96 s (`forest-combs`, two of them) to 3.84 s from one end to the other. With the gap the shortest
+  are heard at one end only, about every 1.9 s; the tutorial's shortest way (1.92 s) is heard at both ends.
+- **Sound:** wood and rope, no voice and no machine, to suit the lift's planned look. Recipe: [SOUND_DIRECTION.md](SOUND_DIRECTION.md).
+- **By ear:** the author chose the dry variant of both, 2026-12-28.
+- **Rejected:** a loop while the lift runs (a constant noise); a creaking variant of each, its rope made with the voice synth.
+
 ## D327. A torn page shows the next leaf, and a spread is one wave of ink ([#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225), [#1226](https://github.com/jlogicgames/edgard_in_kimeria/issues/1226), 2026-12-28, amends D133, D200, D215)
 
 - **Status:** decided by the author, 2026-12-28 (playtest 12, notes of 2026-12-27 item 1.1 and of 2026-12-26 item 3, [#1223](https://github.com/jlogicgames/edgard_in_kimeria/issues/1223); variant A of the sketch). Built.
