@@ -9,6 +9,7 @@ import com.jlogicsoftware.kimeria.effects.RoomRippleFx;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import com.jlogicsoftware.kimeria.ui.FairyGuide;
 import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
 import com.jlogicsoftware.kimeria.localization.Msg;
@@ -238,6 +239,10 @@ class KimeriaGameDeathTimingTest {
         assertTrue(healer().tiesThread(), "a player who has not died hears the thread line in the first meeting");
         assertTrue(progress.firstDeathTold(), "written when the meeting opens");
         assertTrue((boolean) get("firstDeathTold"));
+        for (int told : new int[]{(int) get("taleMask"), progress.taleMask()}) { // #1227: the book holds the words heard here, and the save knows which
+            assertTrue(TaleSpreads.told(told, TaleSpreads.THREAD_BOSS));
+            assertFalse(TaleSpreads.told(told, TaleSpreads.THREAD), "not the first death's");
+        }
         Method choose = KimeriaGame.class.getDeclaredMethod("chooseHealer", HealerDialogue.Choice.class); choose.setAccessible(true);
         Player before = player();
         choose.invoke(game, HealerDialogue.Choice.RETURN);

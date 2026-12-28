@@ -56,7 +56,7 @@ class ChildDrawingsTest(unittest.TestCase):
 
     def test_the_endpaper_keeps_the_board_of_the_binding(self):
         shipped = Image.open(child_drawings.ENDPAPER_TARGET).convert('RGB')
-        board = book.torn_board().convert('RGB')
+        board = book.board().convert('RGB')
         left, top, _, bottom = (0, 0, ENDPAPER_POCKET[0], INTRO_BOOK_LEAF_SIZE[1])
         self.assertEqual(board.crop((left, top, ENDPAPER_POCKET[0], bottom)).tobytes(),
                          shipped.crop((left, top, ENDPAPER_POCKET[0], bottom)).tobytes())

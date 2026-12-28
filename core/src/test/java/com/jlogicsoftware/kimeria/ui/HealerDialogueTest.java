@@ -64,7 +64,8 @@ class HealerDialogueTest {
             assertNull(dialogue.advance(language));
             assertEquals(lines.get(press).t(language), dialogue.completeText(language), "after press " + press);
         }
-        assertEquals(HealerDialogue.Choice.CONTINUE, dialogue.advance(language)); // the 4th press leaves the last line
+        assertNull(dialogue.advance(language), "the blessing is two pages (#1227)");
+        assertEquals(HealerDialogue.Choice.CONTINUE, dialogue.advance(language)); // and its second page is the last
         assertNull(dialogue.advance(language), "a press after the end does nothing");
         assertEquals(Msg.HEALER_TALE_BLESSING.t(language), dialogue.completeText(language));
         for (HealerDialogue piece : new HealerDialogue[]{HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false), HealerDialogue.taleDen(false), HealerDialogue.taleTablet(false), HealerDialogue.firstDeath()}) {
@@ -610,8 +611,8 @@ class HealerDialogueTest {
         font.dispose();
     }
 
-    /** The most letters on one page, in any language (measured 2026-12-10, D217). */
-    private static final int LONGEST_PAGE = 153;
+    /** The most letters on one page, in any language (measured 2026-12-28, after the fairy's piece and the blessing became two pages each in English too, D328; 153 before it, D217). */
+    private static final int LONGEST_PAGE = 147;
 
     private static BitmapFont dialogueFont(int size) {
         var fontData = new BitmapFont.BitmapFontData(Gdx.files.internal("fonts/generated/KimeriaChip-" + size + ".fnt"), false);

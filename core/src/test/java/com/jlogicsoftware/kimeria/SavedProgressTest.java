@@ -177,6 +177,21 @@ class SavedProgressTest {
         assertEquals(TaleSpreads.OPENING_MASK, new SavedProgress(null, 3).taleMask(), "no backend at all");
     }
 
+    /** #1227: a piece the healer tells is added to the saved spreads at once; with no save there is nothing to add to. */
+    @Test
+    void whatTheHealerTellsIsAddedToTheSavedSpreadsAtOnce() {
+        Preferences prefs = preferences();
+        SavedProgress progress = new SavedProgress(prefs, 3);
+        progress.addTold(TaleSpreads.bit(TaleSpreads.FAIRY));
+        assertFalse(progress.exists(), "a tale alone is no save");
+        progress.save(1, TaleSpreads.OPENING_MASK);
+        progress.addTold(TaleSpreads.bit(TaleSpreads.WITCH));
+        assertEquals(TaleSpreads.OPENING_MASK | TaleSpreads.bit(TaleSpreads.WITCH), new SavedProgress(prefs, 3).taleMask());
+        assertTrue(progress.farewellTold(), "forest-1 lies past the tutorial");
+        progress.save(0, TaleSpreads.OPENING_MASK);
+        assertFalse(progress.farewellTold());
+    }
+
     @Test
     void aMalformedValueFallsBackToTheOpeningAndUnknownHighBitsAreDropped() {
         Preferences prefs = preferences();
@@ -188,7 +203,7 @@ class SavedProgressTest {
         assertEquals(TaleSpreads.OPENING_MASK, new SavedProgress(prefs, 3).taleMask(), "a boolean is not a mask");
         prefs.putInteger(Settings.KEY_TALE_UNLOCKED, -1);
         assertEquals(TaleSpreads.ALL_MASK, new SavedProgress(prefs, 3).taleMask(), "every bit set keeps only the spreads there are");
-        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 0b1 | (1 << 20));
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 0b1 | (1 << 21));
         assertEquals(0b1, new SavedProgress(prefs, 3).taleMask(), "a bit of a later build's spread is dropped");
         prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 0);
         assertEquals(0, new SavedProgress(prefs, 3).taleMask(), "a stored empty mask is empty, not the opening");
@@ -263,7 +278,7 @@ class SavedProgressTest {
         prefs.putInteger(Settings.KEY_TALE_UNLOCKED, before | chapter | TaleSpreads.spreadsOfPages(0b11000000));
         assertEquals(before | chapter | TaleSpreads.spreadsOfPages(0b11000000), new SavedProgress(prefs, 3).taleMask(), "pages 7 and 8 are kept, beside every bit an older build wrote");
         assertEquals(0b11000000 | 0b101010, TaleSpreads.pagesOf(new SavedProgress(prefs, 3).taleMask()), "and read back as pages");
-        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 1 << 13 | chapter);
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 1 << 21 | chapter);
         assertEquals(chapter, new SavedProgress(prefs, 3).taleMask(), "the bit after the last entry (a later build's entry) is dropped");
         prefs.putInteger(Settings.KEY_PAGES_READ, -1);
         assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "the chapter has no read bit: only the eight pages");

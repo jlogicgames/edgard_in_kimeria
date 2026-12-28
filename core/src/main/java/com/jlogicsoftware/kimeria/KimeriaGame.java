@@ -200,7 +200,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /** The tutorial level whose start and end carry the healer's tales (D41). */
-    private static final String TUTORIAL_LEVEL = "forest-0";
+    private static final String TUTORIAL_LEVEL = SavedProgress.TUTORIAL_LEVEL;
     /**
      * One-shot tutorial dialogues (D41). Run state only, never saved.
      * The fairy piece (#773) is pending for a New Game run and for a Continue in the tutorial's first room (D226), which tells it again; each is consumed the moment it opens, so
@@ -337,7 +337,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** The names of keys as they are printed on them, the same in every language. */
     private static final String ESCAPE_KEY = "Esc", PAD_START_KEY = "Start", PAD_BACK_KEY = "B";
     private static final float EXIT_KEY_WIDTH = 60f;
-    /** Where {@link #taleKeys} keeps the pad's name and the pale ones for a torn leaf. */
+    /** Where {@link #taleKeys} keeps the pad's name and the darker ones for a torn leaf. */
     private static final int PAD_KEY = 1, TORN_KEYS = 2;
     private BitmapFontCache[] taleKeys;
     private Music introMusic;
@@ -821,7 +821,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void continueGame() {
         if (!savedProgress.exists()) return;
         int saved = savedProgress.taleMask(); // exactly what the save knew: spreads told after the last save are not carried over
-        taleMask = (saved & ~TaleSpreads.PAGES_MASK) | chapterBits(); // a chapter told is read off its flag, which is written at once (D200)
+        taleMask = (saved & ~TaleSpreads.PAGES_MASK) | chapterBits() | healerBits(saved); // a chapter told is read off its flag, which is written at once (D200)
         pagesRead = savedProgress.pagesRead();
         String side = savedProgress.sideTrip(); // D205: the save left off in a side room, so the level opens beside its decoy
         RoomSave room = savedProgress.room();
@@ -851,6 +851,29 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         int bits = 0;
         for (ChapterSeam seam : ChapterSeam.ALL) if (savedProgress.chapterTold(seam)) bits |= TaleSpreads.bit(seam.entry);
         return bits;
+    }
+
+    /**
+     * The healer's pieces the saved run has heard, as bits of {@link TaleSpreads} (#1227, D328). A scene writes its bit the moment it opens ({@link #tell});
+     * this reads a save from before the pieces were pages, by the flags it has: every run began with the fairy, one past the tutorial has
+     * heard the farewell, and a thread told in an unknown way is the first death's, the way most runs hear it.
+     */
+    private int healerBits(int saved) {
+        int bits = TaleSpreads.bit(TaleSpreads.FAIRY);
+        if (savedProgress.farewellTold()) bits |= TaleSpreads.bit(TaleSpreads.FAREWELL);
+        if (savedProgress.witchTaleTold()) bits |= TaleSpreads.bit(TaleSpreads.WITCH);
+        if (savedProgress.fireTaleTold()) bits |= TaleSpreads.bit(TaleSpreads.FIRE);
+        if (savedProgress.denTaleTold()) bits |= TaleSpreads.bit(TaleSpreads.DEN);
+        if (savedProgress.tabletTaleTold()) bits |= TaleSpreads.bit(TaleSpreads.TABLET);
+        if (savedProgress.firstDeathTold() && !TaleSpreads.told(saved, TaleSpreads.THREAD_BOSS)) bits |= TaleSpreads.bit(TaleSpreads.THREAD);
+        return bits;
+    }
+
+    /** The book holds what this scene tells from here on, read or skipped (#1227), and the save knows it at once: a thread's words cannot be told from its flag. */
+    private void tell(HealerDialogue scene) {
+        int bits = scene.taleBits();
+        taleMask |= bits;
+        if (bits != 0 && savedProgress != null) savedProgress.addTold(bits);
     }
 
     private void requestNewGame() {
@@ -894,7 +917,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void startStory(IntroScreen screen, UiState state) {
         intro = screen;
         intro.setSkipHints(exitKey(ESCAPE_KEY, BookPage.INK), exitKey(PAD_START_KEY, BookPage.INK),
-            exitKey(ESCAPE_KEY, IntroBook.TORN_NUMBER_INK), exitKey(PAD_START_KEY, IntroBook.TORN_NUMBER_INK));
+            exitKey(ESCAPE_KEY, IntroBook.BOARD_INK), exitKey(PAD_START_KEY, IntroBook.BOARD_INK));
         introInput.reset(Gdx.input);
         uiState = state;
     }
@@ -987,7 +1010,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         markShownPageRead();
     }
 
-    /** The reader's key name beside its cross: in the pale ink over a torn-out leaf, in ink over paper. Touch names none. */
+    /** The reader's key name beside its cross: in the darker ink over a torn-out leaf. Touch names none. */
     private void queueTaleExitKey() {
         if (touchControls.isAvailable() || tale.spread() == TaleReader.MAP_SPREAD) return; // no ink reads on the painted night sky
         if (taleKeys == null) taleKeys = new BitmapFontCache[]{exitKey(ESCAPE_KEY, BookPage.INK), exitKey(PAD_BACK_KEY, BookPage.INK),
@@ -1161,6 +1184,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void openScriptedHealer(HealerDialogue dialogue) {
         deathPage.cancel(); // the healer's book takes over (the boss retry offer opens at the black)
         healer = dialogue;
+        tell(healer);
         healer.setInstantText(instantText); // before the first render, not one frame later
         dialogueInput.reset(Gdx.input);
         gameStarted = false;
@@ -1437,6 +1461,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             artifacts.hasIngredient(ItemType.MUSHROOM),
             level.priceMet(),
             level.canBrew(), paid, returning, firstDeathTold, level.canBuyFireballs(), resumed);
+        tell(healer);
         if (healer.tiesThread()) { // the first meeting of a player who has not died ties the thread: the first death is told (D188, #773)
             firstDeathTold = true; // consumed on opening, so a death in the boss fight opens no first-death line
             if (savedProgress != null) savedProgress.setFirstDeathTold(true);

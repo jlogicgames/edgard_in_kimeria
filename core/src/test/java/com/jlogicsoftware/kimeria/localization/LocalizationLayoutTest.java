@@ -60,6 +60,20 @@ class LocalizationLayoutTest {
         return new GlyphLayout(font, text, Color.WHITE, width, Align.center, true).runs.size;
     }
 
+    /** #1227, D328: a healer's line in the book fills the same number of leaves in every language, one for each page of the dialogue. */
+    @Test void everyPageOfTheHealersPiecesHasItsLeafInEveryLanguage() {
+        for (int entry = TaleSpreads.FAIRY; entry <= TaleSpreads.THREAD_BOSS; entry++)
+            for (Language language : Language.values()) {
+                String[] leaves = TaleSpreads.entryLeaves(entry, language);
+                StringBuilder told = new StringBuilder(), book = new StringBuilder();
+                for (Msg line : Msg.values()) if (TaleSpreads.entryOfLine(line) == entry) for (String page : line.t(language).split("\n\n")) told.append(page).append('|');
+                for (String leaf : leaves) book.append(leaf).append('|');
+                assertEquals(sorted(told), sorted(book), language.code() + " entry " + entry + ": the book has every page once");
+            }
+    }
+
+    private static List<String> sorted(StringBuilder pages) { return java.util.Arrays.stream(pages.toString().split("\\|")).sorted().toList(); }
+
     /** #920, D215: every numbered leaf of the book ends above its page number, in every language, with the real story font. */
     @Test void theTextOfANumberedLeafEndsAboveItsPageNumberInEveryLanguage() {
         var previous = Gdx.files;
@@ -71,9 +85,9 @@ class LocalizationLayoutTest {
             }, 640, 360, null);
             assertTrue(IntroPages.NUMBERED_BOTTOM < IntroBook.NUMBER_TOP);
             float lowest = 0f;
-            for (Language language : Language.values())
-                for (int leaf = 0; leaf < TaleSpreads.bookLeafCount(); leaf++) {
-                    IntroPages pages = IntroPages.ofLeaves(new String[]{TaleSpreads.bookLeaf(leaf).t(language)},
+            for (int mask : new int[]{TaleSpreads.ALL_MASK, TaleSpreads.ALL_MASK & ~TaleSpreads.bit(TaleSpreads.THREAD)}) // the thread's two ways
+                for (Language language : Language.values()) for (int leaf = 0; leaf < TaleSpreads.bookLeafCount(); leaf++) {
+                    IntroPages pages = IntroPages.ofLeaves(new String[]{TaleSpreads.leafText(mask, leaf, language)},
                         p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
                     lowest = Math.max(lowest, pages.bottom(0));
                     assertTrue(pages.bottom(0) <= IntroPages.NUMBERED_BOTTOM,

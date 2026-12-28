@@ -32,17 +32,13 @@ class IntroScreenTest {
     /** #775: the opening unlocks a spread of the tale the moment its first leaf has started, never earlier. */
     @Test void reachedPagesCountsTheLeavesStartedSoFar() {
         IntroScreen intro = book(false);
-        assertEquals(1, intro.reachedPages(), "the first leaf started at the end of the fade-in");
-        revealWhole(intro);
-        waitOutTheLock(intro);
-        assertTrue(intro.turn());
-        assertEquals(2, intro.reachedPages(), "the right leaf of the spread");
+        assertEquals(2, intro.reachedPages(), "both leaves of the first spread started at the end of the fade-in");
         revealWhole(intro);
         waitOutTheLock(intro);
         assertTrue(intro.turn());
         assertEquals(2, intro.reachedPages(), "the turn is under way: the next spread's leaf has not started");
         intro.update(IntroScreen.FLIP_SECONDS);
-        assertEquals(3, intro.reachedPages());
+        assertEquals(4, intro.reachedPages());
         IntroScreen fading = new IntroScreen(STORY, twoPages(), null, false, null);
         assertEquals(0, fading.reachedPages(), "nothing has been told while the story fades in");
         fading.skip();
@@ -242,11 +238,9 @@ class IntroScreenTest {
     private static IntroScreen atTheArms() {
         IntroScreen intro = ending(false);
         intro.update(IntroScreen.FADE_IN_SECONDS);
-        for (int leaf = 0; leaf < 2; leaf++) {
-            revealWhole(intro);
-            waitOutTheLock(intro);
-            assertTrue(intro.turn());
-        }
+        revealWhole(intro);
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
         intro.update(IntroScreen.FLIP_SECONDS);
         assertEquals(2, intro.pageIndex());
         return intro;
@@ -262,7 +256,7 @@ class IntroScreenTest {
         waitOutTheLock(intro);
         assertTrue(intro.turn());
         assertFalse(intro.armsShown());
-        assertEquals(1f, intro.paragraphAlpha(0), "the left leaf stays while the right one is read");
+        assertEquals(1f, intro.paragraphAlpha(0), "the words stay on the leaf that turns");
         assertTrue(atTheArms().armsShown());
     }
 
@@ -324,7 +318,8 @@ class IntroScreenTest {
     @Test void withInstantTextTheArmsAreLitAndTheirSpreadIsWholeAtOnce() {
         IntroScreen intro = ending(true);
         intro.update(IntroScreen.FADE_IN_SECONDS);
-        for (int leaf = 0; leaf < 2; leaf++) { waitOutTheLock(intro); assertTrue(intro.turn()); }
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
         assertEquals(3, intro.pageIndex(), "no wait on the arms' leaf");
         assertEquals(IntroScreen.Phase.WAIT, intro.phase());
         assertTrue(intro.armsShown());
@@ -398,10 +393,10 @@ class IntroScreenTest {
         assertTrue(intro.endpaperShown());
     }
 
-    @Test void withInstantTextOnePressOpensTheLastPageAndTheNextClosesTheBook() {
+    @Test void withInstantTextAPressASpreadOpensTheLastPageAndTheNextClosesTheBook() {
         IntroScreen intro = ending(true);
         intro.update(IntroScreen.FADE_IN_SECONDS);
-        for (int press = 0; press < 3; press++) { waitOutTheLock(intro); assertTrue(intro.turn()); }
+        for (int press = 0; press < 2; press++) { waitOutTheLock(intro); assertTrue(intro.turn()); }
         assertEquals(4, intro.pageIndex());
         assertTrue(intro.endpaperShown());
         waitOutTheLock(intro);
@@ -430,25 +425,55 @@ class IntroScreenTest {
 
     private static void revealWhole(IntroScreen intro) { intro.update(30f); }
 
-    @Test void aPressOnTheLeftLeafMovesToTheRightLeafAndTheLeftTextStays() {
+    /** #1226 (D327): the left leaf at once, the right one when the left is 15 % in, with no press between them. */
+    @Test void bothLeavesOfASpreadAppearAsOneWaveOfInk() {
         IntroScreen intro = book(false);
-        revealWhole(intro);
-        assertEquals(IntroScreen.Phase.WAIT, intro.phase());
-        waitOutTheLock(intro);
-        assertTrue(intro.turn());
-        assertEquals(1, intro.pageIndex(), "the right leaf of the same spread");
-        assertEquals(IntroScreen.Phase.REVEAL, intro.phase(), "no fade and no flight between the leaves of a spread");
-        assertEquals(1f, intro.paragraphAlpha(0), "the left leaf stays");
-        assertEquals(1f, intro.paragraphAlpha(1));
-        assertEquals(0f, intro.paragraphAlpha(2), "the right leaf starts from nothing");
-        assertEquals(-1f, intro.flight());
-        assertTrue(intro.locked(), "the input lock holds a held button from skipping the leaf");
-        assertFalse(intro.turn());
+        assertEquals(1, intro.pageIndex(), "both leaves have started");
+        assertEquals(0f, intro.paragraphAlpha(0));
+        intro.update(IntroScreen.WAVE_SECONDS);
+        assertEquals(0.15f, intro.paragraphAlpha(0), 0.001f);
+        assertEquals(0.15f, intro.paragraphAlpha(1), 0.001f, "a leaf of several paragraphs appears as one");
+        assertEquals(0f, intro.paragraphAlpha(2), 0.001f, "the right leaf begins now");
+        intro.update(IntroScreen.PARAGRAPH_FADE_SECONDS / 2f);
+        assertEquals(0.65f, intro.paragraphAlpha(0), 0.001f);
+        assertEquals(0.5f, intro.paragraphAlpha(2), 0.001f);
+        assertEquals(0.5f, intro.paragraphAlpha(3), 0.001f);
+        assertEquals(0f, intro.paragraphAlpha(4), "nothing of the next spread");
+        assertEquals(IntroScreen.Phase.REVEAL, intro.phase());
+        intro.update(IntroScreen.PARAGRAPH_FADE_SECONDS / 2f + 0.001f);
+        assertEquals(IntroScreen.Phase.WAIT, intro.phase(), "whole when the right leaf is");
+        for (int i = 0; i < 4; i++) assertEquals(1f, intro.paragraphAlpha(i));
     }
 
-    @Test void aPressOnTheRightLeafTurnsItWithItsWordsAndTheNextSpreadStarts() {
+    @Test void aPressWhileTheInkAppearsShowsTheWholeSpreadAndTheNextTurnsIt() {
         IntroScreen intro = book(false);
-        revealWhole(intro); waitOutTheLock(intro); intro.turn();
+        assertFalse(intro.turn(), "locked right after the spread starts");
+        waitOutTheLock(intro);
+        assertTrue(intro.paragraphAlpha(2) < 1f);
+        assertTrue(intro.turn());
+        for (int i = 0; i < 4; i++) assertEquals(1f, intro.paragraphAlpha(i));
+        assertEquals(1, intro.pageIndex());
+        assertFalse(intro.turn(), "locked again");
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        assertEquals(IntroScreen.Phase.TURN, intro.phase());
+    }
+
+    @Test void backShowsTheSpreadBeforeWhole() {
+        IntroScreen intro = book(false);
+        settle(intro);
+        assertFalse(intro.canTurnBack(), "nothing before the first spread");
+        assertTrue(intro.turn());
+        settle(intro);
+        assertEquals(3, intro.pageIndex());
+        assertTrue(intro.turnBack());
+        assertEquals(1, intro.pageIndex());
+        for (int i = 0; i < 4; i++) assertEquals(1f, intro.paragraphAlpha(i));
+        assertEquals(0f, intro.paragraphAlpha(4));
+    }
+
+    @Test void aPressTurnsTheSpreadWithItsWordsAndTheNextOneStarts() {
+        IntroScreen intro = book(false);
         revealWhole(intro); waitOutTheLock(intro);
         assertEquals(IntroScreen.Phase.WAIT, intro.phase());
         assertTrue(intro.turn());
@@ -461,7 +486,7 @@ class IntroScreenTest {
         assertEquals(0.5f, intro.flight(), 0.001f);
         assertFalse(intro.turn(), "no press during the turn");
         intro.update(IntroScreen.FLIP_SECONDS / 2f);
-        assertEquals(2, intro.pageIndex(), "the next spread's left leaf");
+        assertEquals(3, intro.pageIndex(), "the next spread");
         assertEquals(IntroScreen.Phase.REVEAL, intro.phase());
         assertEquals(-1f, intro.flight());
         assertEquals(0f, intro.paragraphAlpha(0), "the old spread is gone");
@@ -469,7 +494,6 @@ class IntroScreenTest {
 
     @Test void aSkipLeavesTheLeafInTheAirUnderTheFade() {
         IntroScreen intro = book(false);
-        revealWhole(intro); waitOutTheLock(intro); intro.turn();
         revealWhole(intro); waitOutTheLock(intro); intro.turn();
         intro.update(IntroScreen.FLIP_SECONDS / 2f);
         intro.skip();
@@ -479,21 +503,20 @@ class IntroScreenTest {
         assertEquals(-1f, intro.flight());
     }
 
-    @Test void instantTextTurnsEveryLeafAtOnceWithNoFadeAndNoFlight() {
+    @Test void instantTextTurnsEverySpreadAtOnceWithNoFadeAndNoFlight() {
         IntroScreen intro = book(true);
         assertEquals(IntroScreen.Phase.WAIT, intro.phase());
-        for (int leaf = 1; leaf < 4; leaf++) {
-            waitOutTheLock(intro);
-            assertTrue(intro.turn());
-            assertEquals(leaf, intro.pageIndex());
-            assertEquals(IntroScreen.Phase.WAIT, intro.phase());
-            assertEquals(-1f, intro.flight());
-        }
+        for (int i = 0; i < 4; i++) assertEquals(1f, intro.paragraphAlpha(i), "both leaves at once");
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        assertEquals(3, intro.pageIndex());
+        assertEquals(IntroScreen.Phase.WAIT, intro.phase());
+        assertEquals(-1f, intro.flight());
     }
 
     @Test void theLastLeafEndsTheStoryWithAFadeNotAFlightAndEscapeLeavesAtAnyTime() {
         IntroScreen intro = book(true);
-        for (int leaf = 1; leaf < 4; leaf++) { waitOutTheLock(intro); intro.turn(); }
+        waitOutTheLock(intro); intro.turn();
         waitOutTheLock(intro);
         assertTrue(intro.turn());
         assertEquals(IntroScreen.State.FADE_OUT, intro.state());

@@ -4109,9 +4109,9 @@ class AllocationBudgetTest {
     }
 
     /**
-     * The tale so far (#775, D191, D200): the whole book of nine spreads drawn with its arrows and the skip button, turned forward to the last
-     * spread (the owls' chapter) and back again, with every leaf held, with the chapters told and some pages held and some torn out, with
-     * everything held but the chapters torn out, and with nothing but the opening (seven torn spreads).
+     * The tale so far (#775, D191, D200): the whole book of seventeen spreads drawn with its arrows and the skip button, turned forward to the last
+     * spread (the tablet) and back again, with every leaf held, with the chapters told and some pages held and some torn out, with
+     * everything held but the chapters torn out, and with nothing but the opening (fifteen torn spreads).
      */
     @Test void taleReader() {
         harness.font = new MetricsFont(FontSizes.STORY);
