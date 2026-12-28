@@ -7513,6 +7513,7 @@ points above are met where the text does not say, and what was added:
 - **Gates:** the contrast tiers (D76, D120), trap visibility (D71), the parallax rules (D108) and the text minimum (D185) measure the default picture only; none of them reads the shaders. No threshold changed. `VideoModeTest` and `SettingsTest` fail if a mode is on by default.
 - **Allocation:** `AllocationBudgetTest.videoModes`, ceiling 8 B/frame (new), measured 0.1, 0.1 and 0.1 B/frame in 3 isolated runs.
 - **Web:** the release build compiles and draws both shaders in headless Chrome on WebGL2 and on forced WebGL1, with no GL error (2026-12-09). `screen_effects.frag` uses more fragment uniform vectors than the 16 WebGL1 guarantees; the machine used here offers 1024. The author then played both modes on desktop and on the web build on a phone and confirmed the running-game box of [#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905) (2026-12-10); no frame-rate numbers were recorded.
+- **Update (2026-12-28, [D321](#d321-a-zx-spectrum-palette-joins-the-video-modes-2026-12-28-amends-d214)):** the palette row is "Retro colors" with the values "CGA 1" to "CGA 3", "CGA 16" and "ZX Spectrum"; the ZX Spectrum palette is new.
 
 ## D215. Every leaf of the book carries its page number ([#920](https://github.com/jlogicgames/edgard_in_kimeria/issues/920), 2026-12-09, amends D200)
 
