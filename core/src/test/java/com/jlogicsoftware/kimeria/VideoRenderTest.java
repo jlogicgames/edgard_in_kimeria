@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria;
 import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Audio;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
@@ -16,11 +17,15 @@ import com.jlogicsoftware.kimeria.effects.VideoPalette;
 import com.jlogicsoftware.kimeria.effects.VideoText;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.StubGL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.PauseBook;
+import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
+import com.jlogicsoftware.kimeria.ui.TouchControls;
 import com.jlogicsoftware.kimeria.ui.WorldMapWalk;
 import com.jlogicsoftware.kimeria.world.Level;
 import com.jlogicsoftware.kimeria.world.RoomFade;
@@ -354,10 +359,7 @@ class VideoRenderTest {
     @Test void thePageIsUncoveredAndAFadeLiftsWithTheDrawing() throws Exception {
         play();
         set("levelLoadDelay", -1f);
-        RoomFade fade = (RoomFade) get("deathFade");
-        fade.start();
-        for (int i = 0; i < 200 && fade.alpha() < 0.2f; i++) fade.update(HeadlessLevelHarness.STEP, () -> { });
-        assertTrue(fade.alpha() >= 0.2f);
+        RoomFade fade = darkening("deathFade");
         game.togglePause();
         int clips = gl.scissors();
         game.render();
@@ -367,6 +369,65 @@ class VideoRenderTest {
         clips = gl.scissors();
         game.render();
         assertTrue(moving > gl.scissors() - clips, "the rows are clipped only while the picture moves");
+    }
+
+    /** Starts the fade held in {@code field} and stops it part of the way to black. */
+    private RoomFade darkening(String field) throws Exception {
+        RoomFade fade = (RoomFade) get(field);
+        fade.start();
+        for (int i = 0; i < 200 && fade.alpha() < 0.2f; i++) fade.update(HeadlessLevelHarness.STEP, () -> { });
+        assertTrue(fade.alpha() >= 0.2f);
+        return fade;
+    }
+
+    /** A pause in the black between two rooms: the drawing starts as dark as the frame was, and its code stands under it. */
+    @Test void aPauseDuringARoomChangeKeepsTheDarkAndTheCode() throws Exception {
+        play();
+        set("levelLoadDelay", -1f);
+        String[] written = new String[1];
+        Assets assets = (Assets) get("assets");
+        set("overlay", new Overlay(assets, 640, 360, new KimeriaArms(assets)) {
+            @Override public int pageText(String text, float leftX, float yFromTop, float width, int align) {
+                if (yFromTop == PauseBook.CODE_TOP) written[0] = text;
+                return super.pageText(text, leftX, yFromTop, width, align);
+            }
+        });
+        RoomFade fade = darkening("roomFade");
+        game.togglePause();
+        game.render();
+        assertEquals(1f - fade.alpha(), gl.uniform(INK, "uShade"), 1e-4f);
+        for (int i = 0; i < 40; i++) game.render();
+        assertTrue(fade.active(), "the change of rooms waits");
+        assertNotNull(written[0], "the room's code");
+        assertTrue(written[0].startsWith("forest-1 | room 1/"), written[0]);
+    }
+
+    /** On a phone the thumb goes to the stick while the room still comes back: the hero runs from the first frame of play (D326). */
+    @Test void aThumbPutOnTheStickOnTheWayBackSteersAtOnce() throws Exception {
+        play();
+        set("levelLoadDelay", -1f);
+        boolean[] down = new boolean[1];
+        Input scripted = Gdx.input;
+        Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> switch (method.getName()) {
+            case "isTouched" -> down[0] && (args == null || (int) args[0] == 0);
+            case "getX" -> 110; // right of the stick's middle at 80, 280
+            case "getY" -> 280;
+            default -> method.invoke(scripted, args);
+        });
+        PlayfieldViewport identity = new PlayfieldViewport(640, 360, new OrthographicCamera()) {
+            @Override public Vector2 unproject(Vector2 v) { return v; }
+        };
+        TouchControls controls = new TouchControls((Assets) get("assets"), game, identity, 640, 360, true);
+        set("touchControls", controls);
+        game.togglePause();
+        for (int i = 0; i < 40; i++) game.render();
+        call("resumeGame");
+        game.render();
+        down[0] = true;
+        for (int i = 0; i < 60 && get("uiState").toString().equals("PAUSED"); i++) game.render();
+        assertEquals("PLAYING", get("uiState").toString());
+        game.render();
+        assertEquals(1f, controls.horizontal());
     }
 
     /** The frame moves back in 0.4 s and comes back in 0.4 s; the inks follow it, and nothing of the pause is left in play. */

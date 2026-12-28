@@ -2359,7 +2359,7 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 | Fifth death in a room | "No! Not like that!" in red | the child's drawing of Edgard lying dead, in red pencil; then the right leaf turns back |
 | Ending | two spreads: two leaves of text, then the arms and the last paragraph | |
 | Endpaper | "The End" and the child's drawings | the inside of the cover with the library card in its pocket |
-| The pause (D326) | the paused room as an ink drawing, its code under it | Resume, Restart Level, The tale so far, Exit to Menu |
+| The pause (D326) | the paused room as an ink drawing, its code under it | Resume, Restart Level, Tale so far, Exit to Menu |
 | The map (the front endpaper, D318) | the healer's camp, the Forest and the Swamp | the Fortress and the Steppe, the title and the arms |
 
 - **Margins (author, 2026-12-09):** nothing on a page touches its edge. Menus and the pictures of a healer scene keep to a 224 px column (x 62 to 286 and 354 to 578), between y 36 and 304; the 24 px story text and the healer scenes' words keep the opening's 236 px column (D133).
