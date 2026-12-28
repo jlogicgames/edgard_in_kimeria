@@ -544,7 +544,13 @@ class KimeriaGamePauseOnLeaveTest {
         update.invoke(game, STEP);
         press(Input.Keys.ENTER);
         update.invoke(game, STEP);
-        assertEquals("PLAYING", state(), "a new press answers it: the fairy piece is one line (#773), so it closes");
+        assertEquals("HEALER", state(), "a new press answers it: the fairy piece is one line (#773) of two pages (#1227)");
+        update.invoke(game, LONG_ENOUGH);
+        harness.held.clear(); harness.pressed.clear();
+        update.invoke(game, STEP);
+        press(Input.Keys.ENTER);
+        update.invoke(game, STEP);
+        assertEquals("PLAYING", state(), "and the next closes it");
         assertNull(get("healer"));
     }
 
@@ -565,7 +571,7 @@ class KimeriaGamePauseOnLeaveTest {
             update.invoke(game, 0f);
             assertEquals(IntroScreen.State.READING, intro.state(), "not skipped by " + Input.Keys.toString(key));
             assertEquals(IntroScreen.Phase.WAIT, intro.phase(), "not turned by " + Input.Keys.toString(key));
-            assertEquals(0, intro.pageIndex(), Input.Keys.toString(key));
+            assertEquals(1, intro.pageIndex(), Input.Keys.toString(key));
             harness.held.clear();
             update.invoke(game, 0f);
         }
@@ -574,7 +580,7 @@ class KimeriaGamePauseOnLeaveTest {
         update.invoke(game, 0f);
         harness.pressed.clear();
         update.invoke(game, LONG_ENOUGH);
-        assertEquals(page + 1, intro.pageIndex(), "a new press turns the page");
+        assertEquals(page + 2, intro.pageIndex(), "a new press turns the spread");
     }
 
     /** Leaves and comes back without running a frame, so the next update is the return frame. */

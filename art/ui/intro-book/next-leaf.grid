@@ -1,0 +1,37 @@
+# Intro book, torn leaf (#1225, D327): the leaf one sees where a page was torn out, the next one of the book. The drawing of leaf.grid in its own
+# palette, about 20 % darker, as it lies deeper and in the shadow of the book; plain, with no words. Nine-patch, insets 8 px; the right leaf is the mirror.
+size 24 24
+color k 2a1d12
+color E a89877
+color F 726041
+color q 9e8c6a
+color p 93805e
+color r 85714f
+color s 726041
+color t 55452b
+frame left
+kkkkkkkkkkkkkkkkkkkkkkkk
+kEFqqqqqqqqqqqqqqqqqqrst
+kEFEqqqqqqqqqqqqqqqqprst
+kEFEFppppppppppppppprrst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrppppppppppppprrsst
+kEFEFrrrrrrrrrrrrrrrrsst
+kEFEFFFFFFFFFFFFFFFFFFst
+kEFEEEEEEEEEEEEEEEEEEEst
+kEFFFFFFFFFFFFFFFFFFFFFt
+kEEEEEEEEEEEEEEEEEEEEEEt
+kFFFFFFFFFFFFFFFFFFFFFFk
+kkkkkkkkkkkkkkkkkkkkkkkk
+frame right flip left

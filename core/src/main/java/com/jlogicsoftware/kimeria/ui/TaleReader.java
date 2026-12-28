@@ -11,7 +11,7 @@ import com.jlogicsoftware.kimeria.localization.Language;
  * The tale so far (#775, D191, D200): the pause menu's reader. It shows the whole book, always {@link TaleSpreads#bookSpreads} spreads of two
  * leaves, one open spread at a time, in book order, on the same book and with the same leaf layout as the opening ({@link IntroBook},
  * {@link IntroPages#ofLeaves}, the story font), so a page looks as it did when it was told. A leaf the run holds (an opening spread told,
- * a page found) carries its text; every other leaf is a torn-out leaf ({@link IntroBook#drawTorn}) with no text at all. Every leaf,
+ * a page found, a piece of the healer's heard) carries its text; every other leaf is a torn-out leaf ({@link IntroBook#drawTorn}) with no text at all. Every leaf,
  * held or torn, carries its page number (#920, D215). The text of a held leaf and the numbers are cut once, on open, from the mask alone.
  * <p>What is in the book has been told, so its spreads are whole at once and turn with their words on the leaf, forward and back
  * ({@link Overlay#turnPages}; no leaf flies with instant text). Only a lore page not read yet is new: its words fade in over
@@ -84,7 +84,7 @@ public final class TaleReader {
         for (int leaf = 0; leaf < leaves; leaf++) {
             numbers[leaf] = overlay.pageNumberBlock(leaf, !TaleSpreads.leafHeld(mask, leaf));
             if (!TaleSpreads.leafHeld(mask, leaf)) continue; // a torn leaf: no layout, no text
-            pages[leaf] = IntroPages.ofLeaves(new String[]{TaleSpreads.bookLeaf(leaf).t(language)}, p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH),
+            pages[leaf] = IntroPages.ofLeaves(new String[]{TaleSpreads.leafText(mask, leaf, language)}, p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH),
                 IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
             blocks[leaf] = new BitmapFontCache[pages[leaf].paragraphCount()];
             for (int j = 0; j < blocks[leaf].length; j++)
@@ -179,7 +179,7 @@ public final class TaleReader {
             float alpha = textAlpha(spread, side);
             if (book != null && !leafHeld(spread, side)) {
                 batch.setColor(shade, shade, shade, 1f);
-                if (shade < 1f) book.drawTornBoard(batch, IntroBook.isRight(side));
+                if (shade < 1f) book.drawTornLeaf(batch, IntroBook.isRight(side));
                 else book.drawTorn(batch, IntroBook.isRight(side));
                 batch.setColor(Color.WHITE);
             }

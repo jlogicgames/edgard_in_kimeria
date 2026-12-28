@@ -69,7 +69,17 @@ public final class HealerDialogue {
     private final Kind kind;
 
     /** Which conversation this is; the scripted ones carry no checklist and end in {@link Choice#CONTINUE}, except {@code BOSS_RETRY}, which ends in a choice. */
-    public enum Kind { PRE_BOSS, VICTORY, TALE_FAIRY, TALE_WITCH, TALE_FIRE, TALE_DEN, TALE_TABLET, TUTORIAL_END, FIRST_DEATH, BOSS_RETRY }
+    public enum Kind {
+        PRE_BOSS("healer"), VICTORY("victory"), TALE_FAIRY("fairy"), TALE_WITCH("witch"), TALE_FIRE("fire"), TALE_DEN("den"), TALE_TABLET("tablet"),
+        TUTORIAL_END("farewell"), FIRST_DEATH("first-death"), BOSS_RETRY("retry");
+
+        /** The scene's name in its location code ({@link RoomLabel#scene}, #1222); each kind has its own. */
+        private final String code;
+
+        Kind(String code) { this.code = code; }
+    }
+    /** The name of the pre-boss meeting's second scene, after the payment. */
+    private static final String PAID_CODE = "healer-paid";
 
     /**
      * @param threadLine the line that ties the silver thread, {@link #NO_THREAD} for a scene told before the first death
@@ -132,10 +142,21 @@ public final class HealerDialogue {
         return new HealerDialogue(Kind.BOSS_RETRY, List.of(Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER), firstDeathTold ? -1 : NO_THREAD);
     }
 
+    /** The entries of {@link TaleSpreads} this scene tells, as a mask: what the book holds from the moment it opens (#1227, D328); 0 for a scene that is no page. */
+    public int taleBits() {
+        int bits = 0;
+        for (Msg told : lines) if (TaleSpreads.entryOfLine(told) >= 0) bits |= TaleSpreads.bit(TaleSpreads.entryOfLine(told));
+        return bits;
+    }
+    /** The leaf of the book the page on screen stands on, or -1 when its line is no page of the tale. */
+    public int bookLeaf() { return TaleSpreads.leafOfLine(lines.get(line), page); }
+
     /** True for a pre-boss meeting that ties the thread on its own extra line: the host then marks the first death as told (saved at once). */
     public boolean tiesThread() { return tiesThread; }
     public boolean postVictory() { return postVictory; }
     public Kind kind() { return kind; }
+    /** This scene's name in the location code under the book: the same on every page of it and in every language (#1222). */
+    public String sceneCode() { return paid ? PAID_CODE : kind.code; }
     /** True for every conversation that is a fixed script with no checklist (they end in CONTINUE; the boss-retry offer ends in a choice). */
     public boolean scripted() { return kind != Kind.PRE_BOSS; }
     /** The recipe checklist belongs to the pre-boss meeting only. */

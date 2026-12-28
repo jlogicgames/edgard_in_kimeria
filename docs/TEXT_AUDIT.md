@@ -49,8 +49,8 @@ through the sleeping kingdom begins here."
 | `AUDIO`, `SOUND_LABEL`, `MUSIC_LABEL` | The Options row and Options > Audio screen (D216) | Occasional | Label |
 | `LANGUAGE_LABEL`, `DISPLAY_LABEL`, `FULLSCREEN`, `WINDOWED`, `LEFT_HANDED_LABEL`, `ASSIST`, `LONGER_TRAP_WARNINGS`, `SCREEN_SHAKE`, `ON`, `OFF` | Options and Accessibility | Occasional | Label |
 | `VIDEO`, `VIDEO_COLOURS`, `VIDEO_CRT`, `VIDEO_TEXT_FILTER`, `PALETTE_CGA_1` to `_3`, `PALETTE_16`, `PALETTE_ZX`, `TEXT_FILTER_LIGHT`, `_MEDIUM`, `_FULL` | Options > Video (#905), which also holds `DISPLAY_LABEL`, `FULLSCREEN` and `WINDOWED` | Rare | Label |
-| `MENU_HINT` | Bottom line of every menu and of the pause menu (`overlay.hint`) where there is no touch; not drawn on a touch-only device (touch available, no pad connected, #767: no keys to name, nothing replaces it) | Every menu screen on a desktop, with or without a pad | Plain, key list |
-| `MENU_HINT_GAMEPAD` | The same line where touch is available and a pad is connected: the pad's controls only (#929) | Every menu screen on a phone or tablet with a pad | Plain, key list |
+| `MENU_HINT` | Bottom line of every menu and of the pause menu (`overlay.hint`) where there is no touch and no pad is connected: keys only (#1216); not drawn on a touch-only device (touch available, no pad connected, #767: no keys to name, nothing replaces it) | Every menu screen on a desktop without a pad | Plain, key list |
+| `MENU_HINT_GAMEPAD` | The same line while a pad is connected: the pad's controls only (#929, #1216) | Every menu screen on any device with a pad | Plain, key list |
 | `CONTROLS` | Options entry and Controls title | Occasional | Label |
 | `ABOUT_GAME_STORY`, `ABOUT_GAME_PLAY`, `ABOUT_RULES`, `ABOUT_GAME_MORE` | About, the one page of the game and its rules (D135, #901) | Occasional | Plain, store description; names allowed in the three `ABOUT_GAME_*`; `ABOUT_RULES` terse |
 | `RIGHT_HAND`, `LEFT_HAND`, `MOVE`, `JUMP`, `PAUSE`, `PICK_UP_USE`, `THROW_FIREBALL`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_UP`, `KEY_DOWN`, `PAD_DPAD`, `STICK_HINT` | Options > Controls (D135) | Occasional | Label, key table |

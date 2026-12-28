@@ -369,16 +369,19 @@ public class Overlay {
 
     /**
      * The page number of leaf {@code leaf} of the book (0 is the first, #920, D215), cut once: "n / count" in the small size, in the
-     * outer corner of its side, in the story ink on a held leaf and in the pale one on a {@code torn} leaf. The three pieces are placed
+     * outer corner of its side, in the story ink on a held leaf and in the darker one on a {@code torn} leaf. The three pieces are placed
      * one by one, as the font's own space would split them too far apart. Draw it with {@link #queueBlock(BitmapFontCache, float)}.
      */
-    public BitmapFontCache pageNumberBlock(int leaf, boolean torn) {
+    public BitmapFontCache pageNumberBlock(int leaf, boolean torn) { return pageNumberBlock(leaf, torn, IntroBook.isRight(leaf)); }
+
+    /** As above in the outer corner of the {@code right} or the left leaf: a healer's scene has its words on the right one, whatever page they are (#1227). */
+    public BitmapFontCache pageNumberBlock(int leaf, boolean torn, boolean right) {
         Color ink = torn ? IntroBook.TORN_NUMBER_INK : STORY_INK;
         GlyphLayout number = new GlyphLayout(hintFont, Integer.toString(leaf + 1), ink, 0f, Align.left, false),
             slash = new GlyphLayout(hintFont, "/", ink, 0f, Align.left, false),
             count = new GlyphLayout(hintFont, Integer.toString(TaleSpreads.bookLeafCount()), ink, 0f, Align.left, false);
         float width = number.width + slash.width + count.width + 2f * IntroBook.NUMBER_SLASH_GAP;
-        float x = IntroBook.isRight(leaf) ? IntroBook.NUMBER_RIGHT - width : IntroBook.NUMBER_LEFT;
+        float x = right ? IntroBook.NUMBER_RIGHT - width : IntroBook.NUMBER_LEFT;
         float y = toTextY(IntroBook.NUMBER_TOP);
         BitmapFontCache block = new BitmapFontCache(hintFont, hintFont.usesIntegerPositions());
         block.addText(number, x, y);

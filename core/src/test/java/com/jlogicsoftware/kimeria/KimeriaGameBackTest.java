@@ -85,7 +85,7 @@ class KimeriaGameBackTest {
         AFTER_BACK.put("HEALER", "PAUSED");
         AFTER_BACK.put("PAUSED", "PLAYING");
         AFTER_BACK.put("TALE", "PAUSED"); // leaves the reader; the pause menu stays
-        AFTER_BACK.put("MAP", "LOADING"); // any fresh press leaves the map (D318)
+        AFTER_BACK.put("MAP", "LOADING"); // any fresh press leaves the map that waits (D318, #1220)
     }
 
     @TempDir Path directory;
@@ -217,7 +217,14 @@ class KimeriaGameBackTest {
             case "HEALER" -> { load(KimeriaGame.levelNames().indexOf("forest-0"), true); finishLoading(); frame(); }
             case "PAUSED" -> { reach("PLAYING"); game.togglePause(); frame(); }
             case "TALE" -> { reach("PAUSED"); harness.held.clear(); set("taleMask", TaleSpreads.ALL_MASK); call("openTale"); frame(); }
-            case "MAP" -> { load(LEVEL, false); finishLoading(); call("openMap", new Class<?>[]{int.class}, LEVEL); frames(SETTLE_FRAMES); }
+            case "MAP" -> { // waiting for its press; with Instant text it leaves at once, the closing picture is CampaignFlowTest's
+                load(LEVEL, false);
+                finishLoading();
+                set("instantText", true);
+                call("openMap", new Class<?>[]{int.class}, LEVEL);
+                set("instantText", false);
+                frames(SETTLE_FRAMES);
+            }
             default -> { setState(screen); frame(); }
         }
         assertEquals(screen, state());
@@ -322,7 +329,7 @@ class KimeriaGameBackTest {
         int firstRows = state().equals("VIDEO") || state().equals("ASSIST") ? BookPage.SPREAD_LEFT_ROWS : controls ? 1 : 0;
         float height = controls ? BookPage.ROW_FOOT_H : rowH;
         boolean first = row < firstRows;
-        float x = firstRows == 0 || first == controls ? BookPage.RIGHT : BookPage.LEFT;
+        float x = first ? BookPage.LEFT : BookPage.RIGHT;
         float top = controls ? (first ? ControlsView.ROWS_TOP : ControlsView.BACK_TOP) : firstRows > 0 ? BookPage.SPREAD_ROWS_TOP
             : BookPage.centredTop(overlay.pageRowsHeight(menu, 0, height));
         float fromRow = overlay.pageRowsHeight(menu, row, height), own = fromRow - overlay.pageRowsHeight(menu, row + 1, height);
@@ -363,11 +370,11 @@ class KimeriaGameBackTest {
         assertAcross("assistMenu", 3, false, 1);
         assertAcross("assistMenu", 0, false, 0);
         assertAcross("assistMenu", 2, true, 2);
-        reach("CONTROLS"); // the setting stands on the right leaf, Back on the left one
-        assertAcross("controlsMenu", 0, false, 1);
-        assertAcross("controlsMenu", 1, true, 0);
-        assertAcross("controlsMenu", 0, true, 0);
-        assertAcross("controlsMenu", 1, false, 1);
+        reach("CONTROLS"); // the setting stands on the left leaf, Back on the right one, as on every page (#1215)
+        assertAcross("controlsMenu", 0, true, 1);
+        assertAcross("controlsMenu", 1, false, 0);
+        assertAcross("controlsMenu", 0, false, 0);
+        assertAcross("controlsMenu", 1, true, 1);
         reach("VIDEO");
         Menu video = menu("videoMenu");
         int back = video.items.size() - 1;
@@ -476,42 +483,45 @@ class KimeriaGameBackTest {
 
     private IntroScreen story() throws Exception { return (IntroScreen) get("intro"); }
 
-    /** The opening on its second leaf, complete and past the input lock. */
-    private void onTheSecondLeaf() throws Exception {
+    /** {@code pageIndex} with a spread of the opening open: its right leaf. */
+    private static final int FIRST_SPREAD = 1, SECOND_SPREAD = 3;
+
+    /** The opening on its second spread, complete and past the input lock. */
+    private void onTheSecondSpread() throws Exception {
         reach("INTRO");
         assertTrue(story().turn());
         settleStory();
-        assertEquals(1, story().pageIndex());
+        assertEquals(SECOND_SPREAD, story().pageIndex());
     }
 
     @Test void thePadsBTurnsTheStoryBackAlsoWhenItsBackComesLater() throws Exception {
         for (boolean later : new boolean[]{false, true}) {
-            onTheSecondLeaf();
+            onTheSecondSpread();
             padEdge = padHeld = true;
             if (later) frame();
             pressKey(Input.Keys.BACK);
             frames(3);
             assertEquals(IntroScreen.State.READING, story().state(), "B never leaves the story, later=" + later);
-            assertEquals(0, story().pageIndex(), "one step back, later=" + later);
+            assertEquals(FIRST_SPREAD, story().pageIndex(), "one step back, later=" + later);
             padHeld = false;
             frames(PAD_WINDOW_FRAMES);
         }
     }
 
-    @Test void thePadsBOnTheFirstLeafNeverGoesOnWhenItsBackComesLater() throws Exception {
+    @Test void thePadsBOnTheFirstSpreadNeverGoesOnWhenItsBackComesLater() throws Exception {
         reach("INTRO");
-        assertEquals(0, story().pageIndex());
+        assertEquals(FIRST_SPREAD, story().pageIndex());
         padEdge = padHeld = true;
         frame();
         pressKey(Input.Keys.BACK);
         frames(SETTLE_FRAMES);
-        assertEquals(0, story().pageIndex());
+        assertEquals(FIRST_SPREAD, story().pageIndex());
         assertEquals(IntroScreen.State.READING, story().state());
     }
 
     @Test void everyBackControlTurnsTheStoryBack() throws Exception {
         for (String how : new String[]{"Left", "Backspace", "pad B", "pad left", "tap"}) {
-            onTheSecondLeaf();
+            onTheSecondSpread();
             switch (how) {
                 case "Left" -> pressKey(Input.Keys.LEFT);
                 case "Backspace" -> pressKey(Input.Keys.BACKSPACE);
@@ -519,23 +529,24 @@ class KimeriaGameBackTest {
                 case "pad left" -> { padLeft = true; frame(); }
                 default -> tap(BookNav.BACK_X, BookNav.ARROW_TOP);
             }
-            assertEquals(0, story().pageIndex(), how);
+            assertEquals(FIRST_SPREAD, story().pageIndex(), how);
             assertEquals(IntroScreen.State.READING, story().state(), how);
         }
     }
 
     @Test void thePadsRightGoesOnInTheStory() throws Exception {
-        onTheSecondLeaf();
+        reach("INTRO");
+        assertEquals(FIRST_SPREAD, story().pageIndex());
         padRight = true;
         for (int i = 0; i < SETTLE_FRAMES; i++) frame();
-        assertEquals(2, story().pageIndex());
+        assertEquals(SECOND_SPREAD, story().pageIndex());
     }
 
     @Test void aClickOnTheExitSignLeavesTheStoryAndTheReader() throws Exception {
-        onTheSecondLeaf();
+        onTheSecondSpread();
         tap(TouchControls.SKIP_X, TouchControls.SKIP_Y);
         assertEquals(IntroScreen.State.FADE_OUT, story().state());
-        assertEquals(1, story().pageIndex(), "it never also turns a page");
+        assertEquals(SECOND_SPREAD, story().pageIndex(), "it never also turns a page");
         call("exitToMainMenu");
         set("intro", null);
         reach("TALE");
@@ -558,10 +569,10 @@ class KimeriaGameBackTest {
     @Test void aStoryAndAHealerSceneDrawOnlyTheArrowsThatAct() throws Exception {
         float back = -BookNav.ARROW_WIDTH, next = BookNav.ARROW_WIDTH;
         reach("INTRO");
-        assertEquals(List.of(next), arrows(), "the first leaf");
+        assertEquals(List.of(next), arrows(), "the first spread");
         assertTrue(story().turn());
         settleStory();
-        assertEquals(List.of(back, next), arrows(), "a later leaf");
+        assertEquals(List.of(back, next), arrows(), "a later spread");
         call("exitToMainMenu");
         set("intro", null);
         load(LEVEL, false);

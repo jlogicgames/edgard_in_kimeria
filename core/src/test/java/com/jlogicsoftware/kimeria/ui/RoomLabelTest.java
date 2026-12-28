@@ -15,6 +15,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -91,6 +96,51 @@ class RoomLabelTest {
                     + left + ", " + right + "] x [" + top + ", " + bottom + "] meets the touch circle at (" + circles[i] + ", " + circles[i + 1] + ") radius " + circles[i + 2]);
             }
         }
+    }
+
+    /** Every name a scene in a room can have: each healer scene, the paid one and a chapter (#1222). */
+    private static List<String> sceneNames() {
+        List<HealerDialogue> scenes = List.of(new HealerDialogue(true, true, true, true, false, false, true), HealerDialogue.afterVictory(true),
+            HealerDialogue.taleFairy(true), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.taleDen(true),
+            HealerDialogue.taleTablet(true), HealerDialogue.tutorialEnd(true), HealerDialogue.firstDeath(), HealerDialogue.bossRetry(true));
+        List<String> names = new ArrayList<>(List.of(RoomLabel.CHAPTER, new HealerDialogue(true, true, true, true, true, false, true).sceneCode()));
+        EnumSet<HealerDialogue.Kind> kinds = EnumSet.allOf(HealerDialogue.Kind.class);
+        for (HealerDialogue scene : scenes) { names.add(scene.sceneCode()); kinds.remove(scene.kind()); }
+        assertTrue(kinds.isEmpty(), "a new kind of scene needs its line here: " + kinds);
+        return names;
+    }
+
+    @Test void everySceneHasACodeOfItsOwn() {
+        List<String> names = sceneNames();
+        assertEquals(names.size(), new HashSet<>(names).size(), "no two share one: " + names);
+        for (String name : names) assertFalse(name.isBlank());
+        assertNotEquals(RoomLabel.OPENING, RoomLabel.ENDING);
+        RoomLabel label = new RoomLabel();
+        String room = label.text("forest-1", 3, 12, false, "forest-tree"), chapter = label.scene(room, RoomLabel.CHAPTER);
+        assertEquals("forest-1 | room 3/12 | forest-tree | chapter", chapter);
+        assertSame(chapter, label.scene(room, RoomLabel.CHAPTER), "asking again builds nothing");
+        assertEquals(room + " | healer", label.scene(room, "healer"));
+    }
+
+    /** The code stands under the book on the black, between the two arrows, for the longest scene name in every room of every level. */
+    @Test void theSceneCodeStaysUnderTheBookBetweenItsArrows() {
+        BitmapFont font = new MetricsFont(FontSizes.LABEL);
+        GlyphLayout layout = new GlyphLayout();
+        List<String> codes = new ArrayList<>(List.of(RoomLabel.OPENING, RoomLabel.ENDING));
+        for (String map : KimeriaGame.levelNames()) {
+            RoomLayout rooms = new Level(harness.assets(), harness.game(), new Player(harness.assets(), harness.game(), 0, 0), map, () -> new Rectangle()).roomLayout;
+            for (int i = 0; i < rooms.rooms.size(); i++)
+                for (String name : sceneNames())
+                    codes.add(new RoomLabel().scene(new RoomLabel().text(map, i + 1, rooms.linearCount, rooms.isSide(i), rooms.rooms.get(i).id()), name));
+        }
+        assertEquals(codes.size(), new HashSet<>(codes).size(), "no two scenes share a code");
+        for (String code : codes) {
+            for (int c = 0; c < code.length(); c++) assertTrue(font.getData().hasGlyph(code.charAt(c)), code);
+            layout.setText(font, code, Color.WHITE, 0f, Align.left, false);
+            assertTrue(W / 2f - layout.width / 2f > BookNav.BACK_X + BookNav.ARROW_WIDTH && W / 2f + layout.width / 2f < BookNav.NEXT_X, code + ": " + layout.width);
+        }
+        assertTrue(Hud.ROOM_LABEL_TOP >= IntroBook.LEAF_TOP + IntroBook.LEAF_HEIGHT, "under the leaves");
+        assertTrue(Hud.ROOM_LABEL_TOP >= BookCover.Y + BookCover.HEIGHT, "under the closed book");
     }
 
     @Test void theLabelIsTheFaceAtItsOwnSize() {

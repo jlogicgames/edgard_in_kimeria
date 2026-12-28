@@ -20,7 +20,7 @@
   "WINDOWED": "Fenster",
   "SOUND_LABEL": "Ton",
   "MUSIC_LABEL": "Musik",
-  "MENU_HINT": "Pfeiltasten/Tab: wählen - Enter/Leertaste/A: bestätigen - Esc/B: zurück",
+  "MENU_HINT": "Pfeiltasten/Tab: wählen - Enter/Leertaste: bestätigen - Esc: zurück",
   "MENU_HINT_GAMEPAD": "Stick/Steuerkreuz: wählen - A: bestätigen - B: zurück",
   "LOADING": "Laden...",
   "INTRO_LEAF_1": "Höre meine Geschichte von Kimeria. Hinter dunklen Wäldern lag ein Königreich, das Rufardus der Weise regierte.",

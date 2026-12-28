@@ -132,6 +132,16 @@ public final class SavedProgress {
         }
     }
 
+    /** Adds what the healer has just told to the saved spreads (#1227), at once like the flags beside it; with no save yet the first room save writes it. */
+    public void addTold(int bits) {
+        if (preferences == null || !exists()) return;
+        preferences.putInteger(Settings.KEY_TALE_UNLOCKED, (taleMask() | bits) & TaleSpreads.ALL_MASK);
+        preferences.flush();
+    }
+
+    /** Whether the saved run is past the tutorial, whose end the healer's farewell is (#1227): its page is held even by a save from before it was one. */
+    public boolean farewellTold() { return past(TUTORIAL_LEVEL); }
+
     /** Marks that the hero is in the side room {@code side} of level {@code levelIndex} (D205); written at once. */
     public void setSideTrip(int levelIndex, String side) {
         if (preferences == null) return;
@@ -255,6 +265,8 @@ public final class SavedProgress {
      */
     private boolean past(ChapterSeam seam) { return past(seam.level); }
 
+    /** The level that ends with the healer's farewell. */
+    static final String TUTORIAL_LEVEL = "forest-0";
     /** The level holding the room that tells the dens' piece. */
     static final String DEN_TALE_LEVEL = "forest-3";
     /** The level holding the room that tells the tablet's piece. */

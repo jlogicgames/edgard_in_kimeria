@@ -25,6 +25,7 @@ import java.util.List;
 
 /**
  * The dialogue screen (D78, #337) as a spread of the book (#903, D217): the pictures on the left leaf, the words on the right.
+ * Words that are a page of the tale carry its number, the same as in "Tale so far" (#1227, D328).
  * Left: Edgard's and the healer's portraits in their frames side by side, their names under them, the silver thread under the
  * names once the healer has tied it (#495) and, in the meeting before the boss, the three ingredients. Both portraits are still,
  * the speaker lit and the listener dimmed, which with the name's ink says who speaks (D142). Right: the speaker's words at the
@@ -134,6 +135,8 @@ public final class HealerDialogueView {
     private String pendingSound;
     private final GlyphLayout layout = new GlyphLayout();
     private BitmapFontCache lineBlock, edgardName, healerName, paidBlock;
+    /** The page number under the words when they are a page of the tale (#1227), else null. */
+    private BitmapFontCache numberBlock;
     private final BitmapFontCache[] countBlocks = new BitmapFontCache[ROWS];
     private final BitmapFontCache[] choiceBlocks = new BitmapFontCache[MAX_CHOICES];
     private final float[] choiceWidth = new float[MAX_CHOICES];
@@ -220,7 +223,10 @@ public final class HealerDialogueView {
         rebuildBlocks(overlay, dialogue, lang, level, inventory);
         overlay.queueBlock(edgardName, 1f);
         overlay.queueBlock(healerName, 1f);
-        if (!dialogue.choosing()) overlay.queueBlock(lineBlock, glyphsFor(dialogue.visibleCharacters(lang)));
+        if (!dialogue.choosing()) {
+            overlay.queueBlock(lineBlock, glyphsFor(dialogue.visibleCharacters(lang)));
+            if (numberBlock != null) overlay.queueBlock(numberBlock, 1f); // printed on the page: whole at once
+        }
         if (dialogue.showsChecklist()) checklist(batch, overlay, dialogue);
         if (dialogue.choosing()) choices(batch, overlay, dialogue);
         else if (dialogue.fullyRevealed(lang)) BookNav.arrows(batch, arrow, dialogue.canGoBack(), true);
@@ -454,6 +460,8 @@ public final class HealerDialogueView {
             mapGlyphs(layout, text, start, lineGlyphSource);
             blockLine = dialogue.currentLine();
             blockPage = dialogue.page();
+            int leaf = dialogue.bookLeaf();
+            numberBlock = leaf < 0 ? null : overlay.pageNumberBlock(leaf, false, true);
         }
         boolean lit = dialogue.edgardSpeaking();
         if ((lit ? 1 : 0) != namesLit) {
@@ -515,6 +523,9 @@ public final class HealerDialogueView {
 
     /** A name's prebuilt block, for tests. */
     BitmapFontCache nameBlock(boolean edgardName) { return edgardName ? this.edgardName : healerName; }
+
+    /** The page number's prebuilt block, null when the line is no page of the tale; for tests. */
+    BitmapFontCache numberBlock() { return numberBlock; }
 
     /** The spoken line's prebuilt block, for tests. */
     BitmapFontCache lineBlock() { return lineBlock; }

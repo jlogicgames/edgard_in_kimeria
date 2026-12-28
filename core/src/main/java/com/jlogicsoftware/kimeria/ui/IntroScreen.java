@@ -13,10 +13,10 @@ import com.jlogicsoftware.kimeria.localization.Msg;
  * Real-time opening/ending story in logical pixels; independent of gameplay time scaling. Static pages (#336): after a
  * black fade-in the paragraphs of a page appear one after another, top to bottom, and stay; the player turns the page
  * and the last turn fades to black. With instant text (#342) a page appears whole and turns at once.
- * <p>The opening is read on an open book (#535, #536, D133): a page is a leaf, two leaves make a spread. The left leaf reads, a
- * press moves on to the right leaf (the left one stays), and the next press turns the spread: the right leaf flies over the spine
- * with its words on it ({@link Overlay#turnPages}) and the next spread's left leaf starts, its words appearing as they are told.
- * Instant text skips the flight. The leaves
+ * <p>The opening is read on an open book (#535, #536, D133): a page is a leaf, two leaves make a spread. Both leaves appear as one
+ * wave of ink (#1226, D327): the left one starts at once, the right one {@link #WAVE_SECONDS} later. A press shows the whole spread,
+ * the next one turns it: the right leaf flies over the spine with its words on it ({@link Overlay#turnPages}) and the next spread
+ * appears the same way. Instant text skips the flight. The leaves
  * of the opening and of a chapter are leaves of {@link TaleSpreads} and carry their page numbers (#920, D215); the ending's do not.
  * <p>The ending is on the same book (#903, D217), three spreads: two leaves of text; the Kimeria arms on a left leaf with the
  * paragraph that brings the light back beside them; and the last page, the closing word with the inside of the back cover
@@ -32,8 +32,10 @@ public final class IntroScreen {
     public static final float FADE_IN_SECONDS = 2f, FADE_OUT_SECONDS = 1f;
     /** The closed book lies whole this long before it fades; a fresh press or a skip cuts it short (#904, D217). */
     public static final float CLOSED_HOLD_SECONDS = 1f;
-    /** A paragraph fades in over {@code PARAGRAPH_FADE_SECONDS}; the next starts {@code PARAGRAPH_STAGGER_SECONDS} after it. */
+    /** A paragraph fades in over {@code PARAGRAPH_FADE_SECONDS}; on black the next starts {@code PARAGRAPH_STAGGER_SECONDS} after it. */
     public static final float PARAGRAPH_FADE_SECONDS = 0.9f, PARAGRAPH_STAGGER_SECONDS = 1.6f;
+    /** On the book a leaf's words appear together, and the right leaf's start this long after the left one's: 15 % of its fade (#1226, D327). */
+    public static final float WAVE_SECONDS = 0.15f * PARAGRAPH_FADE_SECONDS;
     /** A story on black fades a page out this long before the next one starts; the reader fades a new lore page in over it. */
     public static final float PAGE_TURN_SECONDS = 0.4f;
     /** On the book the turned leaf flies over the spine for this long (D133). */
@@ -89,7 +91,10 @@ public final class IntroScreen {
     private final Overlay.SpreadArt spreadArt = this::drawSpread;
     private State state = State.FADE_IN;
     private Phase phase = Phase.REVEAL;
+    /** The page being read; on a book the last leaf of the open spread that has started. */
     private int page, reached;
+    /** Both leaves of the open spread started together: the left one is not whole yet while they appear. */
+    private boolean wave;
     private float phaseTime, lock;
     private float visibility;
     private float fadeOutStart;
@@ -259,7 +264,7 @@ public final class IntroScreen {
                         lock = INPUT_LOCK_SECONDS;
                     } else skip();
                 }
-                else if (instant || leaving()) startPage(page + 1);
+                else if (instant) startPage(page + 1);
                 else { phase = Phase.TURN; phaseTime = 0f; }
             }
             case TURN -> { return false; }
@@ -270,18 +275,17 @@ public final class IntroScreen {
     /** True when the page is complete and waits for the button: the moment an arrow is drawn. */
     private boolean waiting() { return state == State.READING && phase == Phase.WAIT && lock <= 0f && !closed; }
 
-    /** The first leaf a press on "back" would show, or -1: the one before, never the arms' leaf, which has no words. */
-    private int previousPage() {
-        int previous = page - 1;
-        if (previous == sunPage) previous--;
-        return previous;
-    }
+    /** The page a press on "back" would show, or -1: the one before, on a book the right leaf of the spread before. */
+    private int previousPage() { return firstShown() - 1; }
+
+    /** The first page on the screen: on a book the left leaf of the open spread. */
+    private int firstShown() { return leaves && IntroBook.isRight(page) ? page - 1 : page; }
 
     /** Whether a press on "back" would act. */
     public boolean canTurnBack() { return state == State.READING && lock <= 0f && !closed && phase != Phase.TURN && previousPage() >= 0; }
 
     /**
-     * Back (#1212): the page before, whole at once. A press on the first page, during a turn, a fade, the input lock or on the
+     * Back (#1212): the page or the spread before, whole at once. A press on the first page, during a turn, a fade, the input lock or on the
      * closed book is spent without effect.
      * @return true if the press did something
      */
@@ -318,9 +322,6 @@ public final class IntroScreen {
         }
     }
 
-    /** On a book a press on a left leaf only moves the reading to the right leaf of its spread: no fade, no flight. */
-    private boolean leaving() { return leaves && !IntroBook.isRight(page); }
-
     /** On a book a turn is the leaf's flight, with the words on it; on black it is a fade. */
     private float turnSeconds() { return leaves ? FLIP_SECONDS : PAGE_TURN_SECONDS; }
 
@@ -335,6 +336,9 @@ public final class IntroScreen {
 
     private void startPage(int index) {
         if (instant && index == sunPage) index++; // lit at once: nothing to wait for on the arms' leaf
+        // The arms' leaf is told alone, and the last page stands alone; every other left leaf brings its right one with it.
+        wave = leaves && !IntroBook.isRight(index) && index != sunPage && index + 1 < pages.pageCount();
+        if (wave) index++;
         page = index;
         reached = Math.max(reached, index + 1);
         phaseTime = 0f;
@@ -351,20 +355,26 @@ public final class IntroScreen {
 
     private float revealSeconds() {
         if (page == sunPage) return TEXT_START_AT;
+        if (leaves) return (wave ? WAVE_SECONDS : 0f) + PARAGRAPH_FADE_SECONDS;
         return (pages.end(page) - pages.first(page) - 1) * PARAGRAPH_STAGGER_SECONDS + PARAGRAPH_FADE_SECONDS;
     }
 
-    /** Opacity (0 to 1) of paragraph {@code index}: zero outside the current page and before its turn to appear. */
+    /** Opacity (0 to 1) of paragraph {@code index}: zero outside the current page (on a book, the open spread) and before its turn to appear. */
     public float paragraphAlpha(int index) {
         if (state == State.FADE_IN || state == State.DONE) return 0f;
-        if (leaves && IntroBook.isRight(page) && index >= pages.first(page - 1) && index < pages.end(page - 1))
-            return phase == Phase.TURN ? turnFade() : 1f; // the left leaf stays while the right one is read, then goes with it
-        if (index < pages.first(page) || index >= pages.end(page)) return 0f;
+        if (index < pages.first(firstShown()) || index >= pages.end(page)) return 0f;
         return switch (phase) {
             case WAIT -> 1f;
             case TURN -> turnFade();
-            case REVEAL -> MathUtils.clamp((phaseTime - (index - pages.first(page)) * PARAGRAPH_STAGGER_SECONDS) / PARAGRAPH_FADE_SECONDS, 0f, 1f);
+            case REVEAL -> MathUtils.clamp((phaseTime - startOf(index)) / PARAGRAPH_FADE_SECONDS, 0f, 1f);
         };
+    }
+
+    /** When paragraph {@code index} of what is shown begins to appear, from the start of the page. */
+    private float startOf(int index) {
+        if (!leaves) return (index - pages.first(page)) * PARAGRAPH_STAGGER_SECONDS;
+        if (wave) return index < pages.first(page) ? 0f : WAVE_SECONDS;
+        return index < pages.first(page) ? -PARAGRAPH_FADE_SECONDS : 0f; // the arms' leaf beside the words has been told
     }
 
     /**
@@ -435,8 +445,7 @@ public final class IntroScreen {
         if (!coming && arms != null && armsShown()) arms.draw(batch, armsFrame(), ARMS_CENTER_X, ARMS_TOP, ARMS_SCALE, armsAlpha());
         if (!coming) drawMarks(batch);
         if (blocks == null) return;
-        int first = leaves && IntroBook.isRight(page) ? page - 1 : page; // the left leaf of the open spread
-        if (!coming) for (int i = pages.first(first); i < pages.end(page); i++) overlay.queueBlock(blocks[i], paragraphAlpha(i));
+        if (!coming) for (int i = pages.first(firstShown()); i < pages.end(page); i++) overlay.queueBlock(blocks[i], paragraphAlpha(i));
         else if (last) for (int i = pages.first(endPage); i < pages.end(endPage); i++) overlay.queueBlock(blocks[i], 1f);
         if (numbers != null) {
             int left = TaleSpreads.leafOf(spread, 0);
@@ -448,7 +457,7 @@ public final class IntroScreen {
     /** The drawings of the open spread (#1181), each with the words it stands under. */
     private void drawMarks(Batch batch) {
         if (marks == null) return;
-        for (int shown = IntroBook.isRight(page) ? page - 1 : page; shown <= page; shown++) {
+        for (int shown = firstShown(); shown <= page; shown++) {
             ChildMarks.Mark mark = mark(shown);
             float alpha = paragraphAlpha(pages.first(shown));
             if (mark != null && alpha > 0f) marks.draw(batch, mark, alpha);
@@ -462,6 +471,7 @@ public final class IntroScreen {
     public IntroPages pages() { return pages; }
     /** Index of the paragraph that lights the sun (see {@link #lightParagraph(IntroPages)}). */
     public int lightParagraph() { return lightParagraph; }
+    /** The page being read; on a book the last leaf of the open spread that has started. */
     public int pageIndex() { return page; }
     /**
      * How many pages have started so far: the highest started page plus one (zero while the story fades in). The opening's spreads

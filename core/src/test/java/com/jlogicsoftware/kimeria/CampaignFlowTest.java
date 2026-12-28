@@ -278,6 +278,40 @@ class CampaignFlowTest {
         assertEquals("forest-1", level().name);
     }
 
+    private boolean held(int entry) throws Exception { return TaleSpreads.told((int) get("taleMask"), entry); }
+
+    /** #1227, D328: a piece of the healer's is a page of the book from the moment its scene opens, read or skipped, and stays one after Continue. */
+    @Test void whatTheHealerTellsIsInTheBookFromTheMomentItOpensAndAfterContinue() throws Exception {
+        startNewGameOnTutorial();
+        assertEquals(HealerDialogue.Kind.TALE_FAIRY, healer().kind());
+        assertTrue(held(TaleSpreads.FAIRY), "held while it is still being told");
+        assertFalse(held(TaleSpreads.FAREWELL) || held(TaleSpreads.THREAD) || held(TaleSpreads.WITCH));
+        finishScripted(); game.loadNextLevel();
+        assertTrue(held(TaleSpreads.FAREWELL)); finishScripted(); leaveMap();
+        loadLevelAndPlay();
+        walkToChapterRoom("forest-1-tree");
+        finishStory();
+        assertTrue(held(TaleSpreads.WITCH) && held(TaleSpreads.FIRE), "both were told on the way");
+        var open = KimeriaGame.class.getDeclaredMethod("openScriptedHealer", HealerDialogue.class); open.setAccessible(true);
+        open.invoke(game, HealerDialogue.firstDeath());
+        progress.setFirstDeathTold(true); // as the reset of a first death does beside it
+        assertTrue(held(TaleSpreads.THREAD) && !held(TaleSpreads.THREAD_BOSS));
+        int told = (int) get("taleMask") & TaleSpreads.HEALER_MASK;
+        assertEquals(told, progress.taleMask() & TaleSpreads.HEALER_MASK, "the save knows each at once, with no scene finished");
+        call("exitToMainMenu"); call("continueGame");
+        assertEquals(told, (int) get("taleMask") & TaleSpreads.HEALER_MASK, "Continue brings back these and no other: the dens and the tablet stay torn");
+    }
+
+    /** #1227: a thread tied before the boss is the thread's page with the words heard there, and Continue does not turn them into the first death's. */
+    @Test void theThreadTiedBeforeTheBossStaysThatOneAfterContinue() throws Exception {
+        startNewGameOnForestOne();
+        progress.addTold(TaleSpreads.bit(TaleSpreads.THREAD_BOSS));
+        progress.setFirstDeathTold(true);
+        call("exitToMainMenu"); call("continueGame");
+        assertTrue(held(TaleSpreads.THREAD_BOSS));
+        assertFalse(held(TaleSpreads.THREAD));
+    }
+
     @Test void theChapterSpreadOpensOnEnteringItsRoomAndReturnsToTheSameRoom() throws Exception {
         startNewGameOnForestOne();
         assertFalse(progress.chapterTold(ChapterSeam.FOREST), "a New Game run has not heard it yet");
@@ -289,7 +323,7 @@ class CampaignFlowTest {
         assertNotNull(kept, "the level waits behind the book");
         int coins = game.coinsCollected(), stock = ((RangedStock) get("rangedStock")).count();
         assertTrue(progress.chapterTold(ChapterSeam.FOREST), "saved the moment it opens, so Continue never repeats it");
-        assertEquals(toldBefore | TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER), (int) get("taleMask"), "the book holds the chapter from the moment it opens (D200)");
+        assertEquals(toldBefore | TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER), (int) get("taleMask") & ~(TaleSpreads.bit(TaleSpreads.WITCH) | TaleSpreads.bit(TaleSpreads.FIRE)), "the book holds the chapter from the moment it opens (D200), beside the pieces told on the way");
         Language language = (Language) get("language");
         assertEquals(String.join("\n\n", Msg.CHAPTER_FOREST_LEAF_1.t(language), Msg.CHAPTER_FOREST_LEAF_2.t(language)), ((IntroScreen) get("intro")).text());
         assertEquals(2, ((IntroScreen) get("intro")).pages().pageCount(), "two leaves: one spread");
@@ -434,52 +468,73 @@ class CampaignFlowTest {
         assertEquals("MAP", state()); assertNull(get("level")); assertFalse(game.isGameStarted());
     }
 
-    @Test void theMapEndsByItselfAndNeedsNoPress() throws Exception {
-        openTheMapAfterForestOne();
+    /** The map's walk to its end, where it waits. */
+    private void walkTheMap() throws Exception {
         for (int frame = 0; frame < 80; frame++) map(.05f);
-        assertEquals("MAP", state(), "4 s in: the picture is still closing or he stands");
-        for (int frame = 0; frame < 12 && "MAP".equals(state()); frame++) map(.05f);
-        assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex"));
+        assertEquals("MAP", state());
     }
 
-    @Test void withInstantTextTheMapStandsShorter() throws Exception {
-        set("instantText", true);
+    /** One fresh Enter, and the frames in which the picture closes on the stop. */
+    private void pressAndClose() throws Exception {
+        held.clear(); map(.05f);
+        held.add(Input.Keys.ENTER); map(.05f);
+        for (int frame = 0; frame < 9 && "MAP".equals(state()); frame++) map(.05f);
+    }
+
+    @Test void theMapStaysUntilAPress() throws Exception {
+        for (boolean instant : new boolean[]{false, true}) {
+            set("instantText", instant);
+            openTheMapAfterForestOne();
+            for (int frame = 0; frame < 2400; frame++) map(.05f);
+            assertEquals("MAP", state(), "two minutes and no press, instant text " + instant);
+            pressAndClose();
+            assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex"));
+            held.clear();
+        }
+    }
+
+    @Test void aPressDuringTheWalkFinishesItAndTheNextOneLeaves() throws Exception {
         openTheMapAfterForestOne();
-        for (int frame = 0; frame < 31 && "MAP".equals(state()); frame++) map(.05f);
+        for (int frame = 0; frame < 10; frame++) map(.05f);
+        pressAndClose();
+        assertEquals("MAP", state(), "that press only finished the walk");
+        var walk = (com.jlogicsoftware.kimeria.ui.WorldMapWalk) get("mapWalk");
+        assertTrue(walk.waiting()); assertEquals(1f, walk.walked());
+        pressAndClose();
         assertEquals("LOADING", state());
     }
 
-    @Test void aHeldButtonNeverLeavesTheMapAndAFreshPressDoesAfterTheLock() throws Exception {
+    @Test void aHeldButtonNeverLeavesTheMapAndAFreshPressDoes() throws Exception {
         startNewGameOnForestOne();
         held.add(Input.Keys.K);
         game.loadNextLevel();
         // The press lock alone would swallow a held key too, so the snapshot taken as the map opens is asked directly.
         assertFalse(((com.jlogicsoftware.kimeria.input.IntroInput) get("introInput")).skipPressed(Gdx.input), "the key held from the level is no press");
-        for (int frame = 0; frame < 10; frame++) map(.05f);
+        walkTheMap();
+        for (int frame = 0; frame < 200; frame++) map(.05f);
         assertEquals("MAP", state(), "held from the level");
-        held.clear(); map(.05f);
-        held.add(Input.Keys.K); map(.05f);
-        assertEquals("LOADING", state(), "a fresh press leaves it at once");
+        assertEquals(0f, ((com.jlogicsoftware.kimeria.ui.WorldMapWalk) get("mapWalk")).close(), "and it closes nothing");
+        pressAndClose();
+        assertEquals("LOADING", state(), "a fresh press leaves it");
     }
 
     @Test void aPressInTheFirstMomentIsIgnored() throws Exception {
         openTheMapAfterForestOne();
         held.add(Input.Keys.ENTER); map(.05f); held.clear(); map(.05f);
         assertEquals("MAP", state());
-        for (int frame = 0; frame < 5; frame++) map(.05f);
-        held.add(Input.Keys.ENTER); map(.05f);
-        assertEquals("LOADING", state());
+        assertFalse(((com.jlogicsoftware.kimeria.ui.WorldMapWalk) get("mapWalk")).waiting(), "the walk goes on");
     }
 
     @Test void theMapWaitsWhileThePlayerIsAwayAndThePressThatBringsThemBackDoesNothing() throws Exception {
         openTheMapAfterForestOne();
-        for (int frame = 0; frame < 10; frame++) map(.05f); // past the press lock: only the player's absence holds it now
+        walkTheMap(); // a press would leave it now
         game.pause();
         for (int frame = 0; frame < 200; frame++) map(.05f);
         assertEquals("MAP", state());
         game.resume();
         held.add(Input.Keys.ENTER); map(.05f);
-        assertEquals("MAP", state(), "that press brought them back (D164)");
+        assertEquals("MAP", state());
+        assertTrue(((com.jlogicsoftware.kimeria.ui.WorldMapWalk) get("mapWalk")).waiting(), "that press brought them back (D164)");
     }
 
     @Test void theLastMapGoesOnToTheEndingAndLeavesTheSaveAsTheEndingWould() throws Exception {
@@ -644,16 +699,16 @@ class CampaignFlowTest {
         assertEquals(IntroScreen.State.FADE_OUT, story.state(), "Escape leaves from any page, even on the first");
     }
 
-    /** #1212: Left goes back a page of the opening. */
-    @Test void leftTurnsTheOpeningBackOnePage() throws Exception {
+    /** #1212: Left goes back a spread of the opening. */
+    @Test void leftTurnsTheOpeningBackOneSpread() throws Exception {
         call("newGame");
         IntroScreen story = (IntroScreen) get("intro");
         update(2);
         for (int i = 0; i < 2; i++) { update(IntroScreen.INPUT_LOCK_SECONDS + .01f); press(Input.Keys.SPACE); update(20f); }
-        assertEquals(1, story.pageIndex());
+        assertEquals(3, story.pageIndex(), "the second spread");
         update(IntroScreen.INPUT_LOCK_SECONDS + .01f);
         press(Input.Keys.LEFT);
-        assertEquals(0, story.pageIndex());
+        assertEquals(1, story.pageIndex(), "the first spread, both leaves");
         assertEquals(IntroScreen.State.READING, story.state());
     }
 
@@ -671,7 +726,7 @@ class CampaignFlowTest {
         tap(com.jlogicsoftware.kimeria.ui.TouchControls.SKIP_X, com.jlogicsoftware.kimeria.ui.TouchControls.SKIP_Y);
         assertEquals(IntroScreen.State.FADE_OUT, story.state());
         assertEquals(IntroScreen.Phase.REVEAL, story.phase(), "the tap on the button was not also a page turn");
-        assertEquals(0, story.pageIndex());
+        assertEquals(1, story.pageIndex(), "still the first spread");
     }
 
     @Test void touchShowsNoSkipHintText() throws Exception {

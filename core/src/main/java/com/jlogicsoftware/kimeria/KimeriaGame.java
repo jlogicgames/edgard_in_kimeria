@@ -197,7 +197,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /** The tutorial level whose start and end carry the healer's tales (D41). */
-    private static final String TUTORIAL_LEVEL = "forest-0";
+    private static final String TUTORIAL_LEVEL = SavedProgress.TUTORIAL_LEVEL;
     /**
      * One-shot tutorial dialogues (D41). Run state only, never saved.
      * The fairy piece (#773) is pending for a New Game run and for a Continue in the tutorial's first room (D226), which tells it again; each is consumed the moment it opens, so
@@ -334,7 +334,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** The names of keys as they are printed on them, the same in every language. */
     private static final String ESCAPE_KEY = "Esc", PAD_START_KEY = "Start", PAD_BACK_KEY = "B";
     private static final float EXIT_KEY_WIDTH = 60f;
-    /** Where {@link #taleKeys} keeps the pad's name and the pale ones for a torn leaf. */
+    /** Where {@link #taleKeys} keeps the pad's name and the darker ones for a torn leaf. */
     private static final int PAD_KEY = 1, TORN_KEYS = 2;
     private BitmapFontCache[] taleKeys;
     private Music introMusic;
@@ -828,7 +828,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void continueGame() {
         if (!savedProgress.exists()) return;
         int saved = savedProgress.taleMask(); // exactly what the save knew: spreads told after the last save are not carried over
-        taleMask = (saved & ~TaleSpreads.PAGES_MASK) | chapterBits(); // a chapter told is read off its flag, which is written at once (D200)
+        taleMask = (saved & ~TaleSpreads.PAGES_MASK) | chapterBits() | healerBits(saved); // a chapter told is read off its flag, which is written at once (D200)
         pagesRead = savedProgress.pagesRead();
         String side = savedProgress.sideTrip(); // D205: the save left off in a side room, so the level opens beside its decoy
         RoomSave room = savedProgress.room();
@@ -858,6 +858,29 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         int bits = 0;
         for (ChapterSeam seam : ChapterSeam.ALL) if (savedProgress.chapterTold(seam)) bits |= TaleSpreads.bit(seam.entry);
         return bits;
+    }
+
+    /**
+     * The healer's pieces the saved run has heard, as bits of {@link TaleSpreads} (#1227, D328). A scene writes its bit the moment it opens ({@link #tell});
+     * this reads a save from before the pieces were pages, by the flags it has: every run began with the fairy, one past the tutorial has
+     * heard the farewell, and a thread told in an unknown way is the first death's, the way most runs hear it.
+     */
+    private int healerBits(int saved) {
+        int bits = TaleSpreads.bit(TaleSpreads.FAIRY);
+        if (savedProgress.farewellTold()) bits |= TaleSpreads.bit(TaleSpreads.FAREWELL);
+        if (savedProgress.witchTaleTold()) bits |= TaleSpreads.bit(TaleSpreads.WITCH);
+        if (savedProgress.fireTaleTold()) bits |= TaleSpreads.bit(TaleSpreads.FIRE);
+        if (savedProgress.denTaleTold()) bits |= TaleSpreads.bit(TaleSpreads.DEN);
+        if (savedProgress.tabletTaleTold()) bits |= TaleSpreads.bit(TaleSpreads.TABLET);
+        if (savedProgress.firstDeathTold() && !TaleSpreads.told(saved, TaleSpreads.THREAD_BOSS)) bits |= TaleSpreads.bit(TaleSpreads.THREAD);
+        return bits;
+    }
+
+    /** The book holds what this scene tells from here on, read or skipped (#1227), and the save knows it at once: a thread's words cannot be told from its flag. */
+    private void tell(HealerDialogue scene) {
+        int bits = scene.taleBits();
+        taleMask |= bits;
+        if (bits != 0 && savedProgress != null) savedProgress.addTold(bits);
     }
 
     private void requestNewGame() {
@@ -901,7 +924,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void startStory(IntroScreen screen, UiState state) {
         intro = screen;
         intro.setSkipHints(exitKey(ESCAPE_KEY, BookPage.INK), exitKey(PAD_START_KEY, BookPage.INK),
-            exitKey(ESCAPE_KEY, IntroBook.TORN_NUMBER_INK), exitKey(PAD_START_KEY, IntroBook.TORN_NUMBER_INK));
+            exitKey(ESCAPE_KEY, IntroBook.BOARD_INK), exitKey(PAD_START_KEY, IntroBook.BOARD_INK));
         introInput.reset(Gdx.input);
         uiState = state;
     }
@@ -994,7 +1017,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         markShownPageRead();
     }
 
-    /** The reader's key name beside its cross: in the pale ink over a torn-out leaf, in ink over paper. Touch names none. */
+    /** The reader's key name beside its cross: in the darker ink over a torn-out leaf. Touch names none. */
     private void queueTaleExitKey() {
         if (touchControls.isAvailable() || tale.spread() == TaleReader.MAP_SPREAD) return; // no ink reads on the painted night sky
         if (taleKeys == null) taleKeys = new BitmapFontCache[]{exitKey(ESCAPE_KEY, BookPage.INK), exitKey(PAD_BACK_KEY, BookPage.INK),
@@ -1168,6 +1191,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void openScriptedHealer(HealerDialogue dialogue) {
         deathPage.cancel(); // the healer's book takes over (the boss retry offer opens at the black)
         healer = dialogue;
+        tell(healer);
         healer.setInstantText(instantText); // before the first render, not one frame later
         dialogueInput.reset(Gdx.input);
         gameStarted = false;
@@ -1324,11 +1348,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         uiState = UiState.MAP;
     }
 
-    /** One frame of the map: it ends by itself, and any fresh press leaves it (never the one that brought the player back, D164). */
+    /** One frame of the map: it waits for a fresh press (#1220), never the one that brought the player back (D164). */
     private void updateMap(float dt) {
         boolean pressed = introInput.skipPressed(Gdx.input) || gamepad.anyButtonPressed() || systemBackPressed();
         if (away || justReturned) return; // the map waits for the player
-        if (pressed) mapWalk.leave();
+        if (pressed) mapWalk.press();
         mapWalk.update(Math.min(dt, MAX_PLAY_STEP));
         if (mapWalk.done()) closeMap();
     }
@@ -1444,6 +1468,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             artifacts.hasIngredient(ItemType.MUSHROOM),
             level.priceMet(),
             level.canBrew(), paid, returning, firstDeathTold, level.canBuyFireballs(), resumed);
+        tell(healer);
         if (healer.tiesThread()) { // the first meeting of a player who has not died ties the thread: the first death is told (D188, #773)
             firstDeathTold = true; // consumed on opening, so a death in the boss fight opens no first-death line
             if (savedProgress != null) savedProgress.setFirstDeathTold(true);
@@ -1858,7 +1883,26 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** The level and room label of this frame, or empty. It is not debug-only (#869): drawn in every build wherever the FPS counter would be. */
     private String roomLabelText() {
         if (level == null || uiState != UiState.PLAYING && uiState != UiState.PAUSED || !labelsShown()) return "";
+        return currentRoomLabel();
+    }
+
+    private String currentRoomLabel() {
         return roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName());
+    }
+
+    /**
+     * The location code of the scene on the book (#1222, extends D208), so that a player can say which one they mean: a healer scene and a chapter
+     * carry their room's label and the scene's name, the opening and the ending a fixed code. It stays the same from the first page to the last.
+     */
+    private String sceneCodeText() {
+        if (uiState == UiState.ENDING) return RoomLabel.ENDING;
+        if (uiState == UiState.INTRO && !chapterBook) return RoomLabel.OPENING;
+        return roomLabel.scene(currentRoomLabel(), chapterBook ? RoomLabel.CHAPTER : healer.sceneCode());
+    }
+
+    /** The scene's code under the book, between its arrows, where the room label stands in play. */
+    private void queueSceneCode() {
+        overlay.topCenter(sceneCodeText(), LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
     }
 
     /** Render only: the paused background must not poll input or advance its text. */
@@ -2161,10 +2205,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         justReturned = false;
         if (uiState == UiState.HEALER) {
             healerView.render(batch, overlay, healer, language, level, artifacts);
+            queueSceneCode();
             return;
         }
         if (storyScreenActive()) {
             intro.render(batch, overlay);
+            queueSceneCode();
             return;
         }
         if (uiState == UiState.TALE) {
@@ -2341,10 +2387,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 rows.top = BookPage.ABOUT_BACK_TOP;
             }
             case CONTROLS -> {
-                rows.firstRows = 1; // the setting at the foot of the right leaf, Back at the foot of the left one
-                rows.firstX = BookPage.RIGHT;
+                rows.firstRows = 1; // the setting at the foot of the left leaf, Back at the foot of the right one (#1215)
                 rows.firstTop = ControlsView.ROWS_TOP;
-                rows.columnX = BookPage.LEFT;
                 rows.rowH = BookPage.ROW_FOOT_H;
                 rows.top = ControlsView.BACK_TOP;
             }
@@ -2400,13 +2444,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /**
-     * The menus' key list for this device, or null for none. A touch device has no keyboard: with a pad it names the pad's
-     * controls only (#929), without one nothing is drawn (#767) and the band stays empty, so no button moves. Everywhere else
-     * the list names the keys and the pad, as a desktop may have both.
+     * The menus' key list for this device, or null for none. While a pad is connected it names the pad's controls (#929, #1216), as the
+     * Controls page does; without one it names the keys, and never a pad's button. A touch device has no keyboard: without a pad nothing
+     * is drawn (#767) and the band stays empty, so no button moves.
      */
     static Msg menuHint(boolean touch, boolean padConnected) {
-        if (!touch) return Msg.MENU_HINT;
-        return padConnected ? Msg.MENU_HINT_GAMEPAD : null;
+        if (padConnected) return Msg.MENU_HINT_GAMEPAD;
+        return touch ? null : Msg.MENU_HINT;
     }
 
     @Override
