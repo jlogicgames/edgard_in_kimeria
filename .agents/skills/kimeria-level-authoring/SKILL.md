@@ -40,6 +40,8 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
 - Every walkable passage is at least 48 px (D167, [ROOMS.md](../../../docs/ROOMS.md#walkable-passages-d167)): a one-way
   platform over a floor stands with its top 64 px or more above it, stacked supports 64 px apart, and a moving one rests on
   the surface at its lower stop or leaves 48 px; `tools/check_tiled_links.py` (`check_passages`) fails a lower one.
+- A moving platform's whole way overlaps no solid block; to touch one (flush with a lip, resting on a floor) is right
+  (D331; the load and `check_platform_travel` in `tools/check_tiled_links.py` refuse the rest).
 - Coordinates are top-left, Y-down, including object-layer offsets. Do not flip
   rows or convert maps to Y-up. Preserve unrelated author art and geometry.
 - The list orders the rooms. A map has one Room rectangle, named as its file, with one same-named RoomStart

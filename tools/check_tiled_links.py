@@ -1781,6 +1781,25 @@ def moving_areas(o):
     return None
 
 
+def check_platform_travel(path):
+    """D331: a moving platform's whole way stays out of every solid block (RoomChecks.escalator); to touch one is no fault. A one-way
+    platform and quicksand are no solids. A map keeps its rooms apart, so every block of the map is compared."""
+    root = ET.parse(path).getroot()
+    apply_layer_offsets(root)
+    groups = layers(root)
+    solids = [c for c in groups.get('Collisions', []) if kind(c) not in ('QuickSand', 'Platform')]
+    errors = []
+    for o in groups.get('SpawnPoints', []):
+        if kind(o) != 'Escalator':
+            continue
+        x, y, w, h = moving_areas(o)
+        for c in solids:
+            cx, cy, cw, ch = _rect(c)
+            if x < cx + cw and x + w > cx and y < cy + ch and y + h > cy:
+                errors.append(f"{path.name}: Escalator {describe(o)}: its travel x {x:g}-{x + w:g}, y {y:g}-{y + h:g} runs into the solid {describe(c)} (D331)")
+    return errors
+
+
 def fall_column(o, collisions):
     """The column a FallingBranch or FallingStone drops through, from its top to the first solid below (RoomChecks.fallColumns), or None."""
     if kind(o) not in ('FallingBranch', 'FallingStone'):
@@ -2753,7 +2772,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     errors = [] if args.maps else layout_errors()
     errors += [e for name in ([] if args.maps or errors else tmx.level_names()) for e in check_level(name)]
-    errors += [e for m in (args.maps or tmx.map_files()) for e in check_map(m) + check_branch_roots(m) + check_passages(m)]
+    errors += [e for m in (args.maps or tmx.map_files()) for e in check_map(m) + check_branch_roots(m) + check_passages(m) + check_platform_travel(m)]
     for e in errors:
         print(e, file=sys.stderr)
     return 1 if errors else 0

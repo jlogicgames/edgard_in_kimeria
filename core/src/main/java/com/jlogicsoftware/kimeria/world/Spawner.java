@@ -104,7 +104,7 @@ final class Spawner {
         type("Trigger", RoomChecks::trigger, Spawner::trigger);
         type("Actionable", RoomChecks::actionable, Spawner::actionable);
         type("Ladder", RoomChecks::ladder, Spawner::ladder);
-        type("Escalator", NOTHING, Spawner::escalator);
+        type("Escalator", RoomChecks::escalator, Spawner::escalator); // D331
         type("BossLift", NOTHING, Spawner::bossLift);
         type("FallingPlatform", RoomChecks::fallingPlatform, Spawner::fallingPlatform); // D46, D80
 

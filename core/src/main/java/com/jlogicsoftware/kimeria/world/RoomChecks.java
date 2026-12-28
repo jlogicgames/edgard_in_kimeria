@@ -265,6 +265,19 @@ final class RoomChecks {
         if (!"Torch".equals(type) && !"Wall".equals(type)) require(o, "its property type is Torch or Wall, not '" + type + "'");
     }
 
+    /**
+     * A moving platform fails at load when its way runs into a solid (D331): it would be drawn over the earth, and the block would carry the hero, not
+     * the platform. To touch is no fault: it is flush with a lip or rests on a floor. A one-way platform and quicksand stop nothing and are not judged.
+     */
+    void escalator(TiledObject o) {
+        Rectangle travel = travel(o);
+        for (Rectangle solid : solids) if (travel.overlaps(solid)) require(o, "its travel " + travel + " runs into the solid " + solid + " (D331)");
+    }
+
+    private static Rectangle travel(TiledObject o) {
+        return Escalator.travel(o.x, o.y, o.width, o.height, o.propBool("isVertical", false), back(o), ahead(o));
+    }
+
     void checkpoint(TiledObject o) { if (o != map.checkpoint) require(o, "no map holds one: the exit of the last room ends the level"); }
 
     /** Which page of the tale a lore page is (#777, D199), the int property {@code page}; 0 for every other collectable. */
@@ -544,7 +557,7 @@ final class RoomChecks {
         List<Rectangle> areas = new ArrayList<>();
         for (TiledObject s : spawns) {
             switch (s.type) {
-                case "Escalator" -> areas.add(Escalator.travel(s.x, s.y, s.width, s.height, s.propBool("isVertical", false), back(s), ahead(s)));
+                case "Escalator" -> areas.add(travel(s));
                 case "FallingPlatform" -> areas.add(new Rectangle(s.x, s.y, s.width, s.height + FallingPlatform.FALL_DISTANCE));
                 case "Actionable" -> {
                     if ("Wall".equals(s.prop("type", "")) && "vertical".equals(s.prop("movement", "")))

@@ -18,7 +18,7 @@
   <object id="20" name="belt" type="Escalator" x="560" y="304" width="32" height="16">
    <properties><property name="offPos" type="float" value="3"/></properties>
   </object>
-  <object id="21" name="lift" type="Escalator" x="720" y="320" width="32" height="16">
+  <object id="21" name="lift" type="Escalator" x="720" y="304" width="32" height="16">
    <properties><property name="isVertical" type="bool" value="true"/><property name="offNeg" type="float" value="3"/></properties>
   </object>
 

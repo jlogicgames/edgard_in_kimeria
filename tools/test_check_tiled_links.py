@@ -877,6 +877,42 @@ class LadderClearanceTest(unittest.TestCase):
 
 
 
+class PlatformTravelTest(unittest.TestCase):
+    """D331: a moving platform's way never runs into a solid block."""
+
+    FLOORS = '<object id="1" x="0" y="304" width="576" height="64"/><object id="2" x="752" y="304" width="80" height="64"/>'
+
+    def travel(self, spawn, collisions=''):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'm.tmx'
+            path.write_text(tmx(spawn, self.FLOORS + collisions), encoding='utf-8')
+            return links.check_platform_travel(path)
+
+    @staticmethod
+    def platform(x, y, **values):
+        return (f'<object id="64" name="belt" type="Escalator" x="{x}" y="{y}" width="64" height="16"><properties>'
+                + ''.join(f'<property name="{k}" value="{v}"/>' for k, v in values.items()) + '</properties></object>')
+
+    def test_a_belt_from_lip_to_lip_of_a_pit_only_touches_the_floors(self):
+        self.assertEqual([], self.travel(self.platform(576, 304, offPos=3.5)))
+
+    def test_a_platform_parked_in_the_floor_or_running_into_it_at_either_end_fails(self):
+        self.assertIn("runs into the solid", self.travel(self.platform(512, 304))[0])
+        self.assertIn('x 576-753', self.travel(self.platform(576, 304, offPos=3.53125))[0])
+        self.assertIn('x 575-640', self.travel(self.platform(576, 304, offNeg=0.03125))[0])
+
+    def test_a_lift_may_rest_on_the_floor_but_not_sink_into_it(self):
+        self.assertEqual([], self.travel(self.platform(100, 192, isVertical='true', offPos=3)))
+        self.assertEqual(1, len(self.travel(self.platform(100, 192, isVertical='true', offPos=3.5))))
+
+    def test_quicksand_and_a_one_way_platform_are_no_solids(self):
+        for kind in ('QuickSand', 'Platform'):
+            self.assertEqual([], self.travel(self.platform(576, 304), f'<object id="3" type="{kind}" x="576" y="304" width="64" height="16"/>'))
+
+    def test_every_shipped_map_passes(self):
+        self.assertEqual([], [e for m in links.tmx.map_files() for e in links.check_platform_travel(m)])
+
+
 class PassageHeightTest(unittest.TestCase):
     """D167: every walkable passage is at least MIN_PASSAGE px high."""
 

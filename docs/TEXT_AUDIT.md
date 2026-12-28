@@ -130,9 +130,9 @@ and `forest-2` has only a controls zone.
 | `HINT_PLATFORM_STONE` | platform room, 2272-2560 | 75 | 67 (de) | Falling stone trap |
 | `HINT_PLATFORM_LEVER` | platform room, 2560-2718 | 49 | 57 (de) | Lever and platform |
 | `HINT_PLATFORM_RIDE` | platform room, 2718-3040 | 47 | 50 (de) | Ride |
-| `HINT_STONE_THROW` | stone room, 3072-3322 | 65 | 67 (de) | Carry and throw |
+| `HINT_STONE_THROW` | stone room, 3072-3322 | 65 | 67 (de) | Carry and throw (reworded by D331: carry it to the platform) |
 | `HINT_STONE_STUMP` | stone room, 3322-3576 | 77 | 89 (de) | Stump lit from afar |
-| `HINT_STONE_EXIT` | stone room, 3576-3712 | 59 | 64 (pl, de) | Hit lever, ride |
+| `HINT_STONE_EXIT` | stone room, 3576-3712 | 59 | 64 (pl, de) | Hit lever, ride (reworded by D331: throw from the platform) |
 | `HINT_STONE_ACROSS` | stone room, 3712-3776 | 22 | 31 (de) | Exit ahead |
 | `HINT_TRAP_PLATFORM` | trap room, 3808-4144 | 73 | 91 (de) | Falling platform |
 | `HINT_TRAP_STUMP` | trap room, 4144-4496 | 64 | 80 (de) | Exploding stump |

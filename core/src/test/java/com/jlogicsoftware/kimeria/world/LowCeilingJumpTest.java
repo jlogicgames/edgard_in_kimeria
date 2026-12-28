@@ -64,7 +64,7 @@ class LowCeilingJumpTest {
     }
 
     /**
-     * D167: a jump from a one-way platform under a roof 48 px above it (forest-0-stone's parked platform stands under one) stops
+     * D167: a jump from a one-way platform under a roof 48 px above it (forest-0-stone's platform passes under one) stops
      * about 20 px up and falls back over several frames, at every frame rate; the 24 px catch-up margin, which is for a rider on a
      * sinking platform, put him back on it in one frame.
      */
