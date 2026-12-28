@@ -158,16 +158,19 @@
   </object>
   <object id="84" name="forest-0-stone-stump" type="Hint" x="290" y="0" width="246" height="368">
    <properties>
+    <property name="textY" type="float" value="112"/>
     <property name="message" value="HINT_STONE_STUMP"/>
    </properties>
   </object>
   <object id="67" name="forest-0-stone-exit" type="Hint" x="536" y="0" width="216" height="368">
    <properties>
+    <property name="textY" type="float" value="112"/>
     <property name="message" value="HINT_STONE_EXIT"/>
    </properties>
   </object>
   <object id="71" name="forest-0-stone-across" type="Hint" x="752" y="0" width="80" height="368">
    <properties>
+    <property name="textY" type="float" value="112"/>
     <property name="message" value="HINT_STONE_ACROSS"/>
    </properties>
   </object>

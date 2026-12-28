@@ -92,8 +92,8 @@ including retries and collection returns. These labels are shown together with t
 status feedback, available at its pickup in every room and level.
 The earlier 320×144 rectangle, one-time and 50 px limits are superseded by
 [D24](DECISIONS.md#d24-the-whole-first-room-teaches-including-mechanisms-while-carrying).
-Carrying shows Put down and Throw at the pickup anchor until the camera begins
-scrolling, once per pickup. If a mechanism is
+Carrying shows Put down and Throw over the hero, going with him ([D333](DECISIONS.md#d333-the-label-of-a-carried-thing-goes-with-the-hero-1239-2026-12-28-amends-d24-d282-d284)), until the camera begins
+scrolling, once per pickup; in the stone room, on a keyboard or a gamepad, the key prompt "L: Throw" follows it while the stone is in hand, until the first throw. If a mechanism is
 usable while carrying, show its Up instruction first, followed by Put down
 and Throw while that reminder is active, anchored by the visible mechanism.
 After it expires, continue showing the mechanism instruction by itself.
@@ -366,6 +366,6 @@ the automated or physical-device checks recorded above.
 
 ## Key prompts at first use (#979, D282)
 
-On a keyboard or a gamepad the label above the hero names each of walk, jump, throw and sword where it is first used, until the action is done, at least 3 s once shown, and again after a retry, a restart or a re-entry of the room ([D284](DECISIONS.md#d284-key-prompts-follow-the-device-stay-long-enough-to-read-and-come-back-after-a-retry-979-2026-12-14-amends-d282)); before any key is used a connected gamepad is the first guess for the device
+On a keyboard or a gamepad the label above the hero names each of walk, jump, throw and sword where it is first used, until the action is done, at least 3 s once shown (the throw only while the stone is in hand, D333), and again after a retry, a restart or a re-entry of the room ([D284](DECISIONS.md#d284-key-prompts-follow-the-device-stay-long-enough-to-read-and-come-back-after-a-retry-979-2026-12-14-amends-d282)); before any key is used a connected gamepad is the first guess for the device
 ("A / D: Move", "J: Jump", "L: Throw", "K: Sword"; left-handed and gamepad names follow the device). Armed by the `coach` values `key-move`, `key-jump`, `key-throw` and
 `key-sword` of a `Hint`; a touch player sees the touch coach (D139) instead. `ui.KeyCoach`, [D282](DECISIONS.md#d282-each-key-is-shown-once-at-its-first-use-979-2026-12-13-amends-d97-details-d100-d138-d139-d273).

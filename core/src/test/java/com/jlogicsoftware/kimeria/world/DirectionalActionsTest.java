@@ -901,12 +901,15 @@ class DirectionalActionsTest {
         assertTrue(level.player.contextHint().contains(left ? "C: Throw" : "L: Throw"));
         assertTrue(level.player.contextHint().contains(Input.Keys.toString(down()) + ": Put down"));
         Vector2 anchor = new Vector2(); level.player.contextHintPosition(anchor);
+        float heroX = level.player.centerX();
         frames(120);
         held.add(left ? Input.Keys.RIGHT : Input.Keys.D); frames(35); held.clear();
         assertTrue(level.player.contextHint().contains("Put down"), "The old 50 px limit must not suppress in-zone practice");
         assertTrue(level.player.contextHint().contains("Throw"));
         Vector2 movedAnchor = new Vector2(); level.player.contextHintPosition(movedAnchor);
-        assertEquals(anchor, movedAnchor);
+        assertTrue(level.player.centerX() > heroX + 20, "he has walked away from the pick-up");
+        assertEquals(level.player.centerX() - heroX, movedAnchor.x - anchor.x, .001f, "the label goes with him (D333)");
+        assertEquals(anchor.y, movedAnchor.y, .001f);
         tap(down()); frames(1);
         assertNull(level.player.carriedObject());
         assertTrue(level.player.contextHint().contains("Pick up"));

@@ -14,3 +14,5 @@ moved by the room's old x and nothing else. The blind-runner report and the pinn
 **A lever's light runs to the thing before it starts ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228), D332, 2026-12-28):** a lift, ladder or wall sets off 7 to 17 frames after the pull. Recorded anew on purpose: the traces of four of the five
 lever rooms (`forest-0-stone` did not change), no other file. Runs that differ, of 120 each (another end; another end or frame): `forest-0-lever` 77 (1; 12), `forest-0-ladder` 36 (0; 0), `forest-0-wall` 85 (1; 5), `forest-0-platform` 81 (10; 65: a blind
 runner meets the lift elsewhere on its way). The proof that nothing else changed: with the wait taken out of `LeverMagic`, all 10,320 runs of the game were equal to the old record, frame by frame.
+
+**Three messages of `forest-0-stone` hang higher ([#1239](https://github.com/jlogicgames/edgard_in_kimeria/issues/1239), D333, 2026-12-28):** `textY` 112 on the stump, exit and across hints. Recorded anew on purpose: the digest of that room only; no collision, object position or trace changed.

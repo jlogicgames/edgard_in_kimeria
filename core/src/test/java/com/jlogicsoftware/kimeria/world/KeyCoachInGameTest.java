@@ -131,8 +131,7 @@ class KeyCoachInGameTest {
         h.held.clear();
         assertNull(level.player.carriedObject(), "thrown");
         assertTrue(h.keyCoach.over(KeyCoach.Step.THROW));
-        seconds(level, KeyCoach.MIN_SHOW_SECONDS);
-        assertFalse(level.player.contextHint().contains("Throw"), "nothing named once the stone is thrown and the hold is over");
+        assertFalse(level.player.contextHint().contains("Throw"), "nothing named once the stone is thrown");
     }
 
     @Test void swordIsNamedInTheFirstMonstersRoomAndEndsOnTheFirstSwing() {

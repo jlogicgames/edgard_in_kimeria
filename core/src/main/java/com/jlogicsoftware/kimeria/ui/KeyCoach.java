@@ -15,7 +15,7 @@ package com.jlogicsoftware.kimeria.ui;
  * <li>{@link Step#SWORD}: before the first monster, until the first swing.</li>
  * </ul>
  * A step that has been shown stays on for at least {@value #MIN_SHOW_SECONDS} s, even if the action is done at once or the hero runs out of its
- * zone, so a player who rushes in can still read it. The steps start again whenever a room starts, is retried or is entered again
+ * zone, so a player who rushes in can still read it; only the throw ends with the thing in hand (D333). The steps start again whenever a room starts, is retried or is entered again
  * ({@link #restart}): a player who forgot a key sees it again until the action is done. Nothing here allocates.
  */
 public final class KeyCoach {
@@ -89,7 +89,8 @@ public final class KeyCoach {
             return step;
         }
         // Nothing is armed now (the action is done or the hero has left the zone): the last step is held until it has been readable long enough.
-        if (shown != null && holdLeft > 0f) return shown;
+        // The throw is not held once the hand is empty (D333): the label goes with the hero and would name a throw he cannot make.
+        if (shown != null && holdLeft > 0f && (shown != Step.THROW || carrying)) return shown;
         shown = null;
         return null;
     }

@@ -76,8 +76,8 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `page.wav` | synth, noise: crinkle grains and dry ticks, no voice (#777) | 0.26 s | -10.1 / -24.0 | the hero picks up a lore page (`Collectable`, D199), once | first version, not yet heard by the author ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) |
 | `ladder_move.wav` | synth, noise and wood knocks, no voice (#1218) | 0.72 s | -9.9 / -21.0 | a lever lets a ladder down or draws it up, each pull (`MechanismCues.ladderMoved`) | accepted by the author from the file, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)) |
 | `lift_move.wav` | synth, noise and wood knocks, no voice (#1218) | 0.34 s | -10.9 / -22.0 | a lever starts or stops a lift; at 0.5 volume, a running lift turns at an end of its way on the screen (`MechanismCues`) | accepted by the author from the file, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)) |
-| `wall_creak.wav` | synth, creaking rope and logs under a quiet two-note tone, no voice (#1228) | 1.45 s | -9.0 / -21.8 | a lever's wall sets off, up or down (`MechanismCues.wallMoved`) | for the author's ear ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)) |
-| `wall_knock.wav` | synth, two dull wood knocks, no voice (#1228) | 0.34 s | -9.4 / -21.5 | that wall stops (`MechanismCues.wallStopped`) | for the author's ear ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)) |
+| `wall_creak.wav` | synth, creaking rope and logs under a quiet two-note tone, no voice (#1228) | 1.45 s | -9.0 / -21.8 | a lever's wall sets off, up or down (`MechanismCues.wallMoved`) | accepted by the author, 2026-12-28 ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)) |
+| `wall_knock.wav` | synth, two dull wood knocks, no voice (#1228) | 0.34 s | -9.4 / -21.5 | that wall stops (`MechanismCues.wallStopped`) | accepted by the author, 2026-12-28 ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing and once per frame however many swarms it strikes (`MosquitoSwarm.hitBySword`, `FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch; swarms killed in one frame sound once (`FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
@@ -601,7 +601,7 @@ decay under a 12 ms dry tick; a tanh drive lowers the crest factor, a 3.2 kHz lo
   its way, only while it is in the camera's view, and at most once in 1.5 s in one room, a pull's lift sound included. It is silent as
   it sets off when a room begins. `MechanismCuesTest` pins the pulls in the tutorial and `forest-1-lever`, and the turns in every room
   and cave whose lift runs from the start.
-- By ear: accepted by the author from the files, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)), over a creaking variant of each with a voiced rope.
+- By ear: accepted by the author from the files, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)), over a creaking variant of each with a voiced rope; heard in play and accepted by the author the same day.
 
 ### Monster bodies (D101, seeds 6807-6808)
 
