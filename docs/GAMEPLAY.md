@@ -94,7 +94,7 @@ labels. This replaces the earlier 320×144 rectangle, one-time and 50 px rules.
 While holding a stone or torch near a usable lever, show its Up instruction
 together with any active Put down/Throw reminder; carrying must never hide the mechanism lesson.
 This combined label stays near the lever, with Turn on/Turn off reflecting its state.
-Each new pickup arms a fixed-position Put down/Throw reminder. It fades out when
+Each new pickup arms a Put down/Throw reminder over the hero that goes with him (D333). It fades out when
 the camera begins scrolling (either way) after the hero leaves its dead zone, and stays hidden
 for the rest of that pickup. Stopping/returning does not revive it; picking up an
 object again in the first room does. A room-edge camera clamp does not dismiss it
