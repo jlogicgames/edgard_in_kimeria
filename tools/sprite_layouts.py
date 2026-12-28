@@ -44,7 +44,7 @@ WORLD_FRAMES = {'torch': (8, 16), 'stone': (8, 8), 'fireball': (16, 16)}
 SILVER_THREAD_SIZE = (6, 5)
 WORLD_IMAGES = {**WORLD_FRAMES, 'lever': (LEVER_FRAME_SIZE * LEVER_FRAME_COUNT, LEVER_FRAME_SIZE),
                 'ladder': (LADDER_FRAME_SIZE * LADDER_FRAME_COUNT, LADDER_FRAME_SIZE),
-                'wall-gate': WALL_FRAME_SIZE, 'platform': PLATFORM_SIZE,
+                'wall-gate': WALL_FRAME_SIZE, 'wall-gate-light': WALL_FRAME_SIZE, 'platform': PLATFORM_SIZE,
                 'den-pit': DEN_PIT_SIZE,
                 'tablet-piece': TABLET_PIECE_SIZE,
                 'page': ITEM_STRIP_SIZE,  # the lore page (#777, D199): art/objects/page.grid, two registered 16x16 frames

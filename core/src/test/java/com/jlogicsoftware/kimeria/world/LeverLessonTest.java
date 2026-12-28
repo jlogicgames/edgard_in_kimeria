@@ -158,17 +158,17 @@ class LeverLessonTest {
         walkToLever(level);
         Escalator lift = lift(level);
         Lever lever = lever(level);
-        assertFalse(lift.isRunning());
+        assertFalse(lift.isSwitchedOn());
         operate(level);
-        assertTrue(lift.isRunning()); assertTrue(lever.isUp());
+        assertTrue(lift.isSwitchedOn()); assertTrue(lever.isUp());
         // The effect is observable from the lever's position: the lift is on the same screen.
         assertTrue(Math.abs(lift.centerX() - level.player.centerX()) < 320);
         for (int i = 0; i < 60; i++) frame(level);
         assertTrue(lift.getY() < 256, "a running lift visibly rises from its rest at y 256: " + lift.getY());
         operate(level);
-        assertFalse(lift.isRunning()); assertFalse(lever.isUp());
+        assertFalse(lift.isSwitchedOn()); assertFalse(lever.isUp());
         operate(level);
-        assertTrue(lift.isRunning(), "The lever toggles; it never fires once and locks");
+        assertTrue(lift.isSwitchedOn(), "The lever toggles; it never fires once and locks");
     }
 
     @Test void exitIsReachableWithTheLiftStoppedRunningStoppedMidAirAndAfterRetryAndRestart() {
@@ -177,7 +177,7 @@ class LeverLessonTest {
 
         Level on = freshLevel();
         walkToLever(on); operate(on);
-        assertTrue(lift(on).isRunning());
+        assertTrue(lift(on).isSwitchedOn());
         walkToExit(on);
         // Stopped part-way up: it hangs above the walking line and never bars the floor (D26, D127).
         Level mid = freshLevel();
@@ -189,7 +189,7 @@ class LeverLessonTest {
         // Death / room retry: the room is not yet secured, so it returns to its authored (dark) state.
         Level retry = freshLevel();
         walkToLever(retry); operate(retry);
-        assertTrue(lift(retry).isRunning());
+        assertTrue(lift(retry).isSwitchedOn());
         retry.resetCurrentRoom(new Player(assets, game, 0, 0));
         assertFalse(lift(retry).isRunning(), "Retry restores the authored state");
         assertFalse(lever(retry).isUp());
@@ -210,7 +210,7 @@ class LeverLessonTest {
         for (int pass = 0; pass < 2; pass++) {
             for (boolean lit : new boolean[]{false, true}) {
                 for (float x = 24; x < 624; x += 8) {
-                    if (lift(level).isRunning() != lit) level.activateTrigger(level.triggers.get(0));
+                    if (lift(level).isSwitchedOn() != lit) level.activateTrigger(level.triggers.get(0));
                     level.player.position.set(x, 272);
                     for (int i = 0; i < 3; i++) frame(level);
                     String hint = level.player.contextHint(), zone = level.player.zoneHint();
@@ -244,7 +244,7 @@ class LeverLessonTest {
         float zoneFullSince = -1, firstZoneTop = -1, t = 0;
         int guard = 0, interacting = 0;
         while (interacting < 90) {
-            if (interacting == 30 && !lift(level).isRunning()) operate(level); // toggling must not disturb the message
+            if (interacting == 30 && !lift(level).isSwitchedOn()) operate(level); // toggling must not disturb the message
             else { held.clear(); if (!level.player.canInteract()) held.add(Input.Keys.D); frame(level); }
             t += STEP;
             String z = level.player.zoneHint(), c = level.player.contextHint();

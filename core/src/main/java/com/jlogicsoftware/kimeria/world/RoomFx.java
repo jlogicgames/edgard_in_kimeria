@@ -62,6 +62,9 @@ public final class RoomFx {
         this.view = view;
     }
 
+    /** What the camera shows of the world now; {@code null} or empty without a camera. */
+    Rectangle cameraView() { return view.get(); }
+
     /** True when {@code box} is within the camera's view: a cue that is heard only while it is on screen (D89, D90). */
     public boolean inCameraView(Rectangle box) {
         Rectangle seen = view.get();

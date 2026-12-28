@@ -79,7 +79,7 @@ class Forest1GuardTest {
     private static final float BUDGET = 20f;
     /** Pinned measurements (D68): scripted hero, 60 frames per second. A route may differ from these by at most this much (6 frames). */
     private static final float PIN_MARGIN = 0.1f;
-    private static final float MELEE_S = 8.77f, SHOT_S = 8.27f, ROOF_S = 9.77f;
+    private static final float MELEE_S = 8.77f, SHOT_S = 8.27f, ROOF_S = 9.87f;
     private static final int IMPATIENT_OK = 33;
     private static final int RUNS = 108;
 

@@ -181,6 +181,40 @@ public final class RoomGround {
         return false;
     }
 
+    /**
+     * The top of the ground at {@code x} nearest to the line {@code y}, no more than {@code reach} away and open to the air, or {@code NaN} over a pit: what the light
+     * of a lever runs along (D332). A wall, a ladder's top step and quicksand are no ground. No allocation.
+     */
+    float turfNear(float x, float y, float reach) { return turf(x, y, reach, reach); }
+
+    /** The first ground at {@code x} at or under the line {@code y}, or {@code NaN}: the grass under a thing in the air. */
+    float turfBelow(float x, float y) { return turf(x, y, FLOOR_SLACK, Float.MAX_VALUE); }
+
+    private float turf(float x, float y, float up, float down) {
+        float best = Float.NaN;
+        for (int i = 0; i < collisionBlocks.size(); i++) {
+            CollisionBlock block = collisionBlocks.get(i);
+            float top = block.getY();
+            if (!carriesTurf(block, x) || top < y - up || top > y + down || Math.abs(top - y) >= Math.abs(best - y)) continue; // false while best is NaN
+            if (!buried(x, top)) best = top;
+        }
+        return best;
+    }
+
+    private boolean carriesTurf(CollisionBlock block, float x) {
+        return block.isActive() && !block.isWall() && !block.isQuickSand() && block.getY() > bounds.y && x >= block.getX() && x < block.getX() + block.getWidth()
+            && !isLadderTop(block);
+    }
+
+    /** Another solid block lies on the top at ({@code x}, {@code top}). */
+    private boolean buried(float x, float top) {
+        for (int i = 0; i < collisionBlocks.size(); i++) {
+            CollisionBlock block = collisionBlocks.get(i);
+            if (carriesTurf(block, x) && !block.isPlatform() && block.getY() < top && block.getY() + block.getHeight() >= top) return true;
+        }
+        return false;
+    }
+
     /** The top of the highest solid block under the span {@code x} to {@code x + width} at or below {@code from} (larger Y is lower); {@code from} if there is none. */
     float floorBelow(float x, float width, float from) {
         float floor = Float.MAX_VALUE;

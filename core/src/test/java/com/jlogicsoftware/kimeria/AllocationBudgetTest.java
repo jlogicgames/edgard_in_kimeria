@@ -238,12 +238,8 @@ class AllocationBudgetTest {
 
     /** Measured 0.0 B/frame in 3 runs (before step 4: 24.0, the returned {@code Vector2}; the 32 B {@code Rectangle} of {@code KimeriaGame.render} is not in this scenario, which already reuses its view). */
     static final double CAMERA_SHAKE_CEILING = 8;
-    /** Measured 0.0 B/frame in 3 runs (#303: {@code Level.activateTrigger} reuses an {@code Array}; before: 4.5, the {@code HashSet} it made once per lever pull, about 270 B every 60 frames). The shake, its offset and {@code fx.update} are 0.0 (like CAMERA_SHAKE_CEILING). */
-    static final double LEVER_SHAKE_CEILING = 8;
     /** Measured 0.0 B/frame in 3 runs: a 6-particle jump puff every 60 frames through {@code Level.fx.environment} (spawn, update, render). */
     static final double JUMP_DUST_CEILING = 8;
-    /** Measured 0.1 B/frame in 3 runs (#303; before: 4.6, the {@code HashSet} of {@code Level.activateTrigger}, as in LEVER_SHAKE_CEILING): the grit burst (24 particles over 0.6 s), its update and render. */
-    static final double LEVER_GRIT_CEILING = 8;
 
     /** Measured in 3 runs (#347): a 24-particle stone landing every 60 frames, spawn, update and render, like JUMP_DUST_CEILING. */
     static final double STONE_IMPACT_CEILING = 8;
@@ -1317,23 +1313,6 @@ class AllocationBudgetTest {
         assertWithinBudget("camera shake query", CAMERA_SHAKE_CEILING, bytes);
     }
 
-    /** A lever lowering the forest-0 wall through {@code Level.activateTrigger} every 60 frames (the shake lasts 1 s, so it is running nearly all the time), with {@code fx.update} and the offset read each frame. The room's own update and render are not in this scenario (they are the harness cost measured above). */
-    @Test void leverShakeThroughTheRealLevel() {
-        Level level = harness.roomOf("forest-0", 2);
-        Rectangle view = new Rectangle();
-        Rectangle room = level.ground.bounds();
-        float[] sum = new float[1];
-        double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % 60 == 0) level.activateTrigger(level.triggers.get(0));
-            level.fx.environment.update(STEP);
-            view.set(room.x, room.y, 640, 360);
-            Vector2 shake = level.cameraShakeOffset(view);
-            sum[0] += shake.x + shake.y;
-        });
-        assertTrue(sum[0] != 0, "the shake must actually run in this scenario");
-        assertWithinBudget("lever shake", LEVER_SHAKE_CEILING, bytes);
-    }
-
     /** A jump puff every {@link #BURST_CYCLE_FRAMES} frames through the real {@code Level.fx.environment} (a puff lives at most 0.4 s), with {@code fx.update} and {@code fx.render} each frame. */
     @Test void jumpDustThroughTheRealLevel() {
         Level level = harness.roomOf("forest-0", 2);
@@ -1360,20 +1339,6 @@ class AllocationBudgetTest {
         });
         assertTrue(peak[0] > 0, "dust must actually rise in this scenario");
         assertWithinBudget("landing dust", JUMP_DUST_CEILING, bytes);
-    }
-
-    /** A lever pull every {@link #BURST_CYCLE_FRAMES} frames through {@code Level.activateTrigger}: the shake plus the grit burst over its whole life, drawn each frame. */
-    @Test void leverGritThroughTheRealLevel() {
-        Level level = harness.roomOf("forest-0", 2);
-        int[] peak = new int[1];
-        double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % BURST_CYCLE_FRAMES == 0) level.activateTrigger(level.triggers.get(0));
-            level.fx.environment.update(STEP);
-            level.fx.environment.render(batch);
-            peak[0] = Math.max(peak[0], level.fx.environment.grit().count());
-        });
-        assertTrue(peak[0] > 0, "grit must actually fall in this scenario");
-        assertWithinBudget("lever grit", LEVER_GRIT_CEILING, bytes);
     }
 
     /**

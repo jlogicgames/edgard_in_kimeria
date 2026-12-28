@@ -99,8 +99,8 @@ class LadderLessonTest {
         pressed.clear();
     }
 
-    /** Enough frames for the ladder to travel its 176 px at 160 px/s (1.1 s, D166). */
-    private static final int LADDER_TRAVEL_FRAMES = 72;
+    /** The ladder's 176 px at 160 px/s, after the 0.18 s in which the light of the pull runs to it (D332). */
+    private static final int LADDER_TRAVEL_FRAMES = 84;
     private static final float LEDGE_TOP = 176, LADDER_X = LADDER_ROOM_X + 768, LEDGE_X = LADDER_ROOM_X + 784;
     /** The thorn root (D48, first thing in the room, before the lever at 1280): footprint x 1040-1056, zone 88 px each side. */
     private static final float ROOT_X = LADDER_ROOM_X + 384, ROOT_RIGHT = LADDER_ROOM_X + 400, ROOT_ZONE_LEFT = LADDER_ROOM_X + 296;

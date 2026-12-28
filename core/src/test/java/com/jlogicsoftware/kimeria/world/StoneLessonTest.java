@@ -222,7 +222,7 @@ class StoneLessonTest {
     /** Waits for the platform to show the hit. */
     private int waitForPlatform(Level level, boolean running) {
         int frames = 0;
-        while (platform(level).isRunning() != running) {
+        while (platform(level).isSwitchedOn() != running) {
             frame(level);
             assertTrue(++frames < 90, "the platform never reached running=" + running);
         }
@@ -377,7 +377,7 @@ class StoneLessonTest {
                 for (float jumpAt = 0; jumpAt <= (PARKED_RIGHT + 48 - start) / Player.MOVE_SPEED; jumpAt += step) {
                     held.clear(); pressed.clear();
                     Level level = freshRoom(); place(level, start);
-                    assertFalse(platform(level).isRunning());
+                    assertFalse(platform(level).isSwitchedOn());
                     assertTrue(level.player.isOnGround(), "start must be supported");
                     if (start > LIP + HeroBody.W) assertSame(platform(level), level.player.currentEscalator(), "nothing but the platform is under him");
                     boolean jumped = false;
@@ -487,7 +487,7 @@ class StoneLessonTest {
             throwNow(level); rest(level);
             boolean hit = lever(level).isUp();
             log.append(hit ? 'H' : '.');
-            assertEquals(hit, platform(level).isRunning(), "the platform follows the lever, x=" + at);
+            assertEquals(hit, platform(level).isSwitchedOn(), "the platform follows the lever, x=" + at);
             if (hit) { if (Float.isNaN(first)) first = at; last = at; assertTrue(atHome(level), "a stone that hit comes home"); }
             assertRetrievable(level, "throw from " + at);
         }
@@ -565,7 +565,7 @@ class StoneLessonTest {
         Level level = freshRoom();
         solve(level);
         assertTrue(level.atRoomExit());
-        assertTrue(platform(level).isRunning());
+        assertTrue(platform(level).isSwitchedOn());
         assertTrue(lever(level).isUp(), "The lever shows the hit");
         assertTrue(atHome(level), "The stone that hit is back where it lay");
     }
@@ -629,7 +629,7 @@ class StoneLessonTest {
             settle(level, phase);
             throwNow(level); rest(level);
             String where = (left ? "left" : "right") + " jump throw phase " + phase + " from " + from;
-            assertEquals(lever(level).isUp(), platform(level).isRunning(), where);
+            assertEquals(lever(level).isUp(), platform(level).isSwitchedOn(), where);
             assertTrue(stone(level).available(), where);
             if (!lever(level).isUp() && alive(level)) assertRetrievable(level, where);
         }
@@ -708,11 +708,11 @@ class StoneLessonTest {
         solve(level);
         // The route ended at the exit; walk back to the lever on the far floor and use it.
         walkLeftTo(level, () -> level.player.canInteract());
-        boolean running = platform(level).isRunning();
+        boolean running = platform(level).isSwitchedOn();
         upAction(level);
-        assertEquals(!running, platform(level).isRunning(), "Up toggles the platform from the lever's side");
+        assertEquals(!running, platform(level).isSwitchedOn(), "Up toggles the platform from the lever's side");
         upAction(level);
-        assertEquals(running, platform(level).isRunning());
+        assertEquals(running, platform(level).isSwitchedOn());
     }
 
     @Test void deathRetryAndRestartPutEverythingBackAndNeverLeakTheStone() {
@@ -771,7 +771,7 @@ class StoneLessonTest {
         plain.triggers.get(0).throwActivated = false;
         giveStoneAt(plain, THROW_FROM);
         throwNow(plain); rest(plain);
-        assertFalse(lever(plain).isUp()); assertFalse(platform(plain).isRunning());
+        assertFalse(lever(plain).isUp()); assertFalse(platform(plain).isSwitchedOn());
     }
 
     @Test void lessonHintsCoverEveryStandingPositionInEveryStateAndSurviveRetry() {
@@ -1074,7 +1074,7 @@ class StoneLessonTest {
         level.resetCurrentRoom(new Player(assets, game, 0, 0));
         assertEquals(IDLE, stump(level).phase(), "retry makes the stump whole");
         assertTrue(atHome(level), "and the stone lies at home");
-        assertFalse(platform(level).isRunning());
+        assertFalse(platform(level).isSwitchedOn());
         float seconds = solve(level) * STEP;
         assertTrue(level.atRoomExit());
         System.out.printf(java.util.Locale.ROOT, "forest-0-stone retry after the stump: %.2f s from the entrance to the exit%n", seconds);

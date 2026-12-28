@@ -154,20 +154,21 @@ def export_item_strips():
 
 
 def export_gate_wall():
-    # The lever-driven wooden gate: the hand-typed grid art/objects/wall-gate.grid, one 48x96 frame, exported exactly.
-    size, colors, frames = grids.parse(ROOT / 'art/objects/wall-gate.grid')
-    if size != WALL_FRAME_SIZE or [name for name, _ in frames] != ['wall']:
-        raise ValueError(f'wall-gate.grid must be one {WALL_FRAME_SIZE} frame named wall')
-    if len(colors) > WORLD_PALETTE_SIZE - 1:  # '.' is one of the entries; the moon rim takes the last free one
-        raise ValueError('wall-gate.grid: too many colours to leave room for the moon rim')
-    rows = frames[0][1]
-    artwork = Image.new('RGBA', size)
-    artwork.putdata([colors[char] + (OPAQUE_ALPHA,) if colors[char] else (0, 0, 0, 0) for row in rows for char in row])
-    target = ROOT / 'assets/images/objects/wall-gate.png'
-    target.parent.mkdir(parents=True, exist_ok=True)
-    artwork.quantize(colors=WORLD_PALETTE_SIZE, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(
-        target, bits=WORLD_PALETTE_BITS)
-    print(target.relative_to(ROOT))
+    # The lever-driven wooden gate and the light in its grooves (D332): two hand-typed grids of one 48x96 frame, exported exactly.
+    for name, frame in (('wall-gate', 'wall'), ('wall-gate-light', 'light')):
+        size, colors, frames = grids.parse(ROOT / f'art/objects/{name}.grid')
+        if size != WALL_FRAME_SIZE or [title for title, _ in frames] != [frame]:
+            raise ValueError(f'{name}.grid must be one {WALL_FRAME_SIZE} frame named {frame}')
+        if len(colors) > WORLD_PALETTE_SIZE - 1:  # '.' is one of the entries; the gate's moon rim takes the last free one
+            raise ValueError(f'{name}.grid: too many colours to leave room for the moon rim')
+        rows = frames[0][1]
+        artwork = Image.new('RGBA', size)
+        artwork.putdata([colors[char] + (OPAQUE_ALPHA,) if colors[char] else (0, 0, 0, 0) for row in rows for char in row])
+        target = ROOT / f'assets/images/objects/{name}.png'
+        target.parent.mkdir(parents=True, exist_ok=True)
+        artwork.quantize(colors=WORLD_PALETTE_SIZE, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(
+            target, bits=WORLD_PALETTE_BITS)
+        print(target.relative_to(ROOT))
 
 
 def export_platform():

@@ -64,9 +64,9 @@ class MechanismCuesTest {
         assertEquals(List.of(), heard());
         for (int i = 0; i < 3; i++) {
             pull(level, level.triggers.get(0));
-            assertEquals(List.of(LADDER), heard(), "pull " + i);
+            assertEquals(List.of(), heard(), "the light is on its way");
             run(level, 2);
-            assertEquals(List.of(), heard(), "one sound for one pull");
+            assertEquals(List.of(LADDER), heard(), "pull " + i + ": one sound for one pull");
         }
     }
 
@@ -85,6 +85,7 @@ class MechanismCuesTest {
     @Test void aLeverThatMovesBothSoundsBoth() {
         Level level = room("forest-1", "forest-1-lever");
         pull(level, level.triggers.get(0));
+        run(level, LeverMagic.WAVE_MAX_SECONDS + STEP);
         assertEquals(List.of(LADDER, LIFT), heard());
     }
 

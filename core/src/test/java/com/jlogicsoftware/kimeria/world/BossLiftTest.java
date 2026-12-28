@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.files.FileHandle;
+import com.jlogicsoftware.kimeria.KimeriaGame;
 import com.jlogicsoftware.kimeria.Settings;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
@@ -336,6 +337,27 @@ class BossLiftTest {
         assertEquals(4, level.bossLifts().size());
         assertTops(0);
         assertTrue(level.bossLiftsAtRest());
+    }
+
+    /** The next level, Restart Level, the ending and the menu all drop the level; no pause comes before the developer's F4. The wall's own test until D332, when the rumble became the boss's alone. */
+    @Test void droppingTheLevelStopsTheRumble() throws Exception {
+        harness.invulnerable = true;
+        for (String drop : new String[]{"startLoadingLevel", "releaseGame"}) {
+            setUp();
+            harness.invulnerable = true;
+            assertEquals(Boss.State.LIFT, ready(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200, FLOOR));
+            frames(seconds(TrapWarnings.BOSS_LIFT_WARNING_SECONDS) + 5);
+            assertTrue(harness.loops.contains("wall_rumble"));
+            KimeriaGame running = new KimeriaGame();
+            var field = KimeriaGame.class.getDeclaredField("level");
+            field.setAccessible(true);
+            field.set(running, level);
+            var method = KimeriaGame.class.getDeclaredMethod(drop);
+            method.setAccessible(true);
+            method.invoke(running);
+            assertNull(field.get(running), drop);
+            assertFalse(harness.loops.contains("wall_rumble"), drop);
+        }
     }
 
     @Test void theBossesDefeatBringsRaisedPlatformsDown() {

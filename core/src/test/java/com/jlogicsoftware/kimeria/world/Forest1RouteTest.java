@@ -291,13 +291,13 @@ class Forest1RouteTest {
         int frames = walkToLeverPastTheSnail(level);
         frames += operate(level);
         frames += finishTheSnail(level);   // on to the snail while the ladder comes down, then back to the ladder
-        assertTrue(ladder(level).isLowered() && !lift(level).isRunning());
+        assertTrue(ladder(level).isLowered() && !lift(level).isSwitchedOn());
         frames += walkToLadder(level);
         frames += climb(level);
         frames += takeTheRefillAndDrop(level);
         frames += walkToLever(level);
         frames += operate(level);
-        assertTrue(!ladder(level).isLowered() && lift(level).isRunning());
+        assertTrue(!ladder(level).isLowered() && lift(level).isSwitchedOn());
         return frames;
     }
 
@@ -315,8 +315,8 @@ class Forest1RouteTest {
             held.clear(); settle(level, 5);
         }
         frames += walkToLever(level);
-        if (!lift(level).isRunning()) frames += operate(level);
-        assertTrue(lift(level).isRunning());
+        if (!lift(level).isSwitchedOn()) frames += operate(level);
+        assertTrue(lift(level).isSwitchedOn());
         return frames + rideToCheckpoint(level);
     }
 
@@ -386,7 +386,7 @@ class Forest1RouteTest {
             operate(level);
             boolean odd = pull % 2 == 1;
             assertEquals(odd, ladder(level).isLowered(), "pull " + pull + ": the ladder follows the lever");
-            assertEquals(!odd, lift(level).isRunning(), "pull " + pull + ": the lift is the opposite");
+            assertEquals(!odd, lift(level).isSwitchedOn(), "pull " + pull + ": the lift is the opposite");
             assertEquals(odd, lever(level).isUp(), "the lever shows the ladder");
             settle(level, 60);
         }
@@ -504,7 +504,7 @@ class Forest1RouteTest {
         walkToLever(level);
         settle(level, Math.round(delay * 60));
         operate(level); // stops the lift wherever it is
-        assertFalse(lift(level).isRunning());
+        assertFalse(lift(level).isSwitchedOn());
         settle(level, 60);
         return level;
     }
@@ -544,7 +544,7 @@ class Forest1RouteTest {
         assertTrue(won(level));
         assertEquals(0, stock.count(), "no charges used or needed");
         assertTrue(level.objects.stream().noneMatch(Fireball.class::isInstance));
-        assertTrue(lift(level).isRunning() && !ladder(level).isLowered(), "the lever was never touched");
+        assertTrue(lift(level).isSwitchedOn() && !ladder(level).isLowered(), "the lever was never touched");
         assertTrue(bat(level).isDefeated(), "the scripted hero beat the bat with the sword, no fireball");
         assertTrue(snail(level).isDefeated(), "and the snail under the slab (#500)");
         assertTrue(seconds <= 14f, "required route " + seconds + " s: the measured value plus the lift's schedule, well inside the 20 s budget");
@@ -637,9 +637,9 @@ class Forest1RouteTest {
         Level level = room();
         walkToLever(level);
         operate(level);
-        assertFalse(lift(level).isRunning(), "while the hero is on the ledge the lift is stopped: the way on is closed until the lever is pulled again");
+        assertFalse(lift(level).isSwitchedOn(), "while the hero is on the ledge the lift is stopped: the way on is closed until the lever is pulled again");
         walkToLadder(level); climb(level);
-        assertFalse(lift(level).isRunning());
+        assertFalse(lift(level).isSwitchedOn());
         assertTrue(ladder(level).isLowered());
     }
 
@@ -706,7 +706,7 @@ class Forest1RouteTest {
             assertTrue(feet(level) > FLOOR - 2, "back on the floor: " + level.player.position);
             walkToLever(level);
             assertTrue(level.player.canInteract());
-            if (!lift(level).isRunning()) operate(level);
+            if (!lift(level).isSwitchedOn()) operate(level);
             rideToCheckpoint(level);
             assertTrue(won(level));
         }
@@ -1013,7 +1013,7 @@ class Forest1RouteTest {
         assertTrue(level.ground.fallingPlatforms.isEmpty(), "the secured room keeps the step spent");
         assertFalse(refillGone(level), "the refill is still there, out of reach");
         assertTrue(ladder(level).isLowered(), "the ladder stays as left (D26)");
-        assertFalse(lift(level).isRunning(), "the lift stays stopped where it was");
+        assertFalse(lift(level).isSwitchedOn(), "the lift stays stopped where it was");
         assertEquals(liftStopped, lift(level).getY(), 1f);
         assertFalse(bat(level).isDefeated(), "the bat was never touched");
         level.player.position.set(SLAB_X, SLAB_TOP - 48);

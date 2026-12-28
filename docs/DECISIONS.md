@@ -1475,6 +1475,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D62. Screen shake: a manager, an Assist option and the lever-wall shake (#239 step 1)
 
+- **Update (2026-12-28, [D332](#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)):** the wall drops no grit any more, and its shake starts when the light has come.
 - **Status:** Implemented by [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239) step 1; plan approved by the author on 2026-11-12 (`docs/ART_DIRECTION.md`, "Environment effects plan (#239)"). Automated checks; the look in the running game was not seen (see Not verified).
 - **Decision:** `effects.EnvironmentFx` (owned by `Level`, `level.fx()`) holds `effects.ScreenShake`. `ScreenShake.start(amplitudePx, seconds)` keeps the stronger of the running and the new shake (an equal one restarts, as the boss attack always did); the offset is `amplitude * remaining/total * sin(age * 110 | 137)`, clamped to the room bounds as before. The boss shake moved out of `Level` into it with the same numbers (1.25 px, 0.18 s, frequencies 110 and 137) and the same public methods (`shakeAfterBossAttack`, `shakeAfterEmpoweredHit`, `clearCameraEffects`, `cameraShakeOffset`, still one reused `Vector2`). A lever that really moves a vertical `Wall` (`Level.activateTrigger`) starts a 1.5 px shake for that wall's move time (`Wall.moveDurationSeconds()`; forest-0's wall is authored at 1.5 s); a wall that cannot move starts none.
 - **New user-visible option (D11):** Options -> Assist -> "Screen shake: On/Off" (`Settings.SCREEN_SHAKE`, key `screen-shake`, `Msg.SCREEN_SHAKE` in en, uk, be, de, pl). Off gives a zero offset for **every** shake, the boss shake included, read live. **Default:** on on desktop; on the web it is `!prefers-reduced-motion: reduce` (`WebLauncher.prefersReducedMotion()`, a `@JSBody` `matchMedia` call, passed to `KimeriaGame` next to `hasTouchScreen`). `Settings.get(option, platformDefault)` applies the platform value only while the key is absent or unreadable; a saved choice always wins, and merely reading the default saves nothing.
@@ -1525,6 +1526,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D64. Feel fixes for the #239 environment effects: landing dust, bush trigger, looping wall rumble (2026-11-13)
 
+- **Update (2026-12-28, [D332](#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)):** the wall has no rumble any more; the loop is the boss's lifts' alone.
 - **Status:** Implemented after the author played the game; automated checks only, the look and sound were not judged by a human yet. *Amended by [D291](#d291-bodies-and-flowers-sway-so-that-the-player-sees-it-1055-2026-12-16-amends-d64-d101-d119-d202): the bush's three frames hold 0.25 s each.*
 - **Landing dust:** a smaller puff (4 particles, same dust) and the `dust_puff` sound at 0.6 volume on an airborne-to-grounded transition with a downward speed of at least `Player.LANDING_MIN_FALL_SPEED` = 140 px/s (about a 16 px fall). Ledge walk-offs, wall slides, ladder step-offs and quicksand do not puff. New `GameContext.playSound(name, volumeScale)` (default ignores the scale).
 - **Bush trigger:** the brush starts when the hero's body box overlaps the bush's visible body (rectangle inset 3 / 2 / 6 px left / right / top, measured on the art), not the rectangle widened by 6 px. `Decor.REACH` is removed.
@@ -2264,6 +2266,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D82. The fairy helper shows the interaction target instead of the corner brackets (playtest F4, F14, #338, 2026-11-16)
 
+- **Update (2026-12-28, [D332](#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)):** the forest's light replaces her glow on a mechanism in view after a pull.
 - **Status:** Accepted by the author, 2026-11-16 (Phase A proposal: glow and glints, the text as the third gift, the
   one-time appear twinkle, her look, this number; D81 is left to #341). Built.
 - **Story:** the healer gives Edgard a fairy of the wood, one of the little lights the night could not put out, as his
@@ -2504,6 +2507,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D87. The fairy points at a linked mechanism that is off screen, and the pulled lever's mechanisms stay marked (#419, 2026-11-17)
 
+- **Update (2026-12-28, [D332](#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)):** the in-view mark after a pull (decision 2, the 0.8 glow) is replaced by the forest's own light on the thing while it moves. The flight to the screen edge stays.
 - **Status:** built by [#419](https://github.com/jlogicgames/edgard_in_kimeria/issues/419); the three author decisions below are
   from 2026-11-17, the numbers and the selection rule are the agent's design, which the author kept after the play-through of 2026-11-17 (a general confirmation, "everything is clearly visible, everything is done", not an answer point by point). Automated
   tests, then the author's play-through of 2026-11-17: the author played the whole game on desktop and confirmed that everything is clearly visible.
@@ -4418,6 +4422,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D124. The pickup halo and the fairy's glow become soft animated lights ([#544](https://github.com/jlogicgames/edgard_in_kimeria/issues/544), 2026-11-22)
 
+- **Update (2026-12-28, [D332](#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)):** aqua is no longer the fairy's alone: the light a lever wakes in the grass shares it, as the same helping magic. The changed marks (0.8) are gone.
 - **Status:** Accepted (author, 2026-11-22: soft glows for pickups; for the fairy, brightened until every case clears 0.28). Amends **D76** (what the contrast gate measures) and **D82**
   (the fairy's glow and her own light). Playtest 2 finding F13: object highlights were too bright.
 - **Decision:** `pickup-glow.png` and `fairy-glow.png` (and their grids and layout rows) are removed. A `Collectable` (not the coin) carries a `SoftGlowFx.PICKUP`; the fairy
@@ -8861,7 +8866,7 @@ points above are met where the text does not say, and what was added:
 - **Status:** decided by the author, 2026-12-28, on the remarks of an external player of the web build ([PLAYTEST_12.md](PLAYTEST_12.md), umbrella [#1223](https://github.com/jlogicgames/edgard_in_kimeria/issues/1223)). This entry records the round and builds nothing itself. Merged on 2026-12-28: [PR 1229](https://github.com/jlogicgames/edgard_in_kimeria/pull/1229) (#1215, #1216, #1220, #1222), [PR 1230](https://github.com/jlogicgames/edgard_in_kimeria/pull/1230) (#1225, #1226, #1227; D327, D328), [PR 1232](https://github.com/jlogicgames/edgard_in_kimeria/pull/1232) (#1224; D326), [PR 1233](https://github.com/jlogicgames/edgard_in_kimeria/pull/1233) (#1218; D324) and [PR 1235](https://github.com/jlogicgames/edgard_in_kimeria/pull/1235) (#1217, #1219; D323). The rest is not in the build until its issue lands.
 - **The pause is a page of the book** (changes [#3](https://github.com/jlogicgames/edgard_in_kimeria/issues/3) and D217): the room becomes an ink drawing on the left leaf, Edgard alone in colour, and the menu stands on the right leaf; the glitch goes ([#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224), built: D326). Rejected: a dimmed still frame.
 - **The book:** both leaves of a spread appear as one wave of ink (changes D133, [#1226](https://github.com/jlogicgames/edgard_in_kimeria/issues/1226)); a torn page shows its stub and the next leaf (changes D200, [#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225)), rejected: a wide scrap with cut-off words; the healer's words are numbered pages that can be read again (changes D191, D200 and D215, [#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227)); dialogues and chapters carry a location code (extends D208, [#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)); the map waits for a press (changes D318, [#1220](https://github.com/jlogicgames/edgard_in_kimeria/issues/1220)).
-- **The mechanism is shown** (amends D87 for the wall): a rope and a counterweight join the lever to the wall, and the fairy does not glow on it while it moves ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)). Rejected: making it all magic, because the lever then has no purpose. The lift and the wall are redrawn in warm wood and rope ([#1221](https://github.com/jlogicgames/edgard_in_kimeria/issues/1221), built: D325); the ladder and the lift are heard ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218), built: D324).
+- **The mechanism is shown:** first decided as a rope and a counterweight between the lever and the wall; replaced by the author the same day with a wave of light in the grass, for everything a lever moves ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228), built: [D332](#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)). The lift and the wall are redrawn in warm wood and rope ([#1221](https://github.com/jlogicgames/edgard_in_kimeria/issues/1221), built: D325); the ladder and the lift are heard ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218), built: D324).
 - **Readable at once:** Back on the right leaf of Controls ([#1215](https://github.com/jlogicgames/edgard_in_kimeria/issues/1215)), gamepad buttons in the hint only with a gamepad ([#1216](https://github.com/jlogicgames/edgard_in_kimeria/issues/1216)), a stone's shadow the player can see ([#1217](https://github.com/jlogicgames/edgard_in_kimeria/issues/1217)), three tutorial hints reworded ([#1219](https://github.com/jlogicgames/edgard_in_kimeria/issues/1219)); both merged as D323.
 - **Kept:** the exit of the first room is open without the lever (D127), and the platform of `forest-0` room 4 rises above its ledge to give time to step off.
 
@@ -8878,3 +8883,30 @@ points above are met where the text does not say, and what was added:
 - **Known limit:** the floor behind the stump is short. A hero who comes back for the stone while the platform is away, jumps the whole stump again from its last 26 px and never lets go of the way runs into the pit, a retry; letting go once past the stump lands every take-off (`StoneLessonTest`). More floor there would need a longer room.
 - **Test maps:** `room-test/one`, `owl-lift` and `flying-beetle-lift` had a lift that sank into the floor; it now starts higher and rests on the floor at its lowest, its travel as long as before.
 - **Rule and gate:** a moving platform's whole way stays out of every solid block; to touch one (flush with a lip, resting on a floor) is right. The load refuses it (`RoomChecks.escalator`) and `tools/check_tiled_links.py` (`check_platform_travel`) names it for every map. This was the only room that broke it.
+
+## D332. The forest answers a lever: a wave of light in the grass ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228), 2026-12-28, amends D62, D64, D82, D87, D124, D330)
+
+- **Status:** the rule and the look are the author's decision, 2026-12-28, from an animated sketch of four rooms; the numbers below are the builder's. Seen in the
+  web build at 1280x720 and 844x390. The author heard the wall's two sounds the same day and accepted them.
+- **Problem:** a player of the web build saw the wall rise "as if a mechanism worked there" ([playtest 12](PLAYTEST_12.md), F16). Nothing showed what joins a lever to
+  the wall, the platforms, the ladders or the portal.
+- **Decision:** from a lever to what it moves there is always something to see, and each world has its own: in the Forest the forest's magic, in the Fortress
+  machines. A pulled lever sends a wave of aqua light through the grass to the thing; the thing sets off when the light arrives, glows while it moves and goes dark
+  when it stops. The force is the forest's; the fairy only shows the way. Card: [ART_DIRECTION.md](ART_DIRECTION.md), "The forest answers a lever".
+- **Brightness:** the first build was softer than the sketch (light on the turf only). The author, seeing it in the game, 2026-12-28: very pale, hardly seen, it was
+  magical and bright before. So the head is white hot, light stands in the air over the grass, the tail lasts 0.6 s, the sparks are more, larger and additive, and a
+  soft edge stands round every moving thing.
+- **The delay:** 800 px/s, at least 0.10 s and at most 0.30 s. The lever, its label, the room's memory and a save have the new state in the frame of the pull; only the
+  start of the thing waits. The sketch's 0.55 s made the lever feel slow.
+- **What the delay costs, measured:** with the wait taken out, all 10,320 recorded runs were equal to the old record, frame by frame, so nothing but the later start
+  changes play. With it, 555 runs in eight of the nine lever rooms of `forest-0` and `forest-1` differ (their list: `core/src/test/resources/baseline/<level>/README.md`).
+- **The wall** loses the rumble and the falling grit of D62 and D64 and gets a creak with a quiet tone and a knock; the shake stays. The boss's lifts keep all three (D174). The creak is
+  one 1.45 s sound, not a loop: a pause or a death right after the wall starts lets it end, as the ladder's does.
+- **The fairy (amends D87, D82):** the 0.8 mark on a mechanism in view after a pull is gone, because the forest's light is there; so is her passive mark while that light is on.
+  Her flight to the edge for a mechanism off the screen is unchanged. Aqua now means helping magic, hers and the grass's (amends D124).
+- **Tests changed:** the lesson and route tests that asked whether a lift "runs" in the frame of the pull now ask whether it is switched on, and those that wait for a ladder,
+  a lift or the portal wait up to 18 frames longer. The grit and rumble tests of the wall became tests of its creak and knock; the rumble's own test moved to
+  `BossLiftTest`. The allocation scenes of the lever's shake and grit gave way to `LeverMagicTest`'s whole pull in a room with a ladder and a lift and in
+  one with a wall (0.3 and 0.6 B a frame, ceiling 8). Its drawing tests fail when the turf, the air over it, the grooves, the edge or the line stay dark.
+- **Rejected:** a rope with a counterweight (it explains the wall, not the platforms and the portal); a glowing root in the earth (it cuts through the ground, nothing in the
+  Forest looks like it, and the roots a player knows are traps); the fairy carrying the light.

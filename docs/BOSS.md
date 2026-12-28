@@ -471,7 +471,7 @@ the same rumble and grit.
   due. No special, the lift included, starts while a summoned beetle is alive (D175); the summon may start while the
   platforms are up. Alternative: the lift as one more slot in that cycle (place, place, summon, lift).
 - **Wind-up:** 0.6 s, a new `TrapWarnings.BOSS_LIFT`, twice as long with the assist (D172). Wind-up sound a deep groan
-  (`boss_lift_call`, new); act sounds `wall_rumble` for exactly each move and `grit_fall`, as the wall door (#239).
+  (`boss_lift_call`, new); act sounds `wall_rumble` for exactly each move and `grit_fall` (#239); no lever's wall has them any more (D332).
 - **Timing:** rise 0.5 s, held 6.0 s, descent 0.5 s. The boss is busy for the wind-up and the rise (1.1 s, 1.7 s assisted),
   then recovers 0.3 s and fights on. The special clock (3 s) runs again from the end of the rise.
 - **Poise:** the whole wind-up and rise, like every special: one hit lands, no recoil, no counter.

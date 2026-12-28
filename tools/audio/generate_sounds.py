@@ -3234,6 +3234,33 @@ def lift_move() -> list[float]:
     return _haul(LIFT_HAUL)
 
 
+# The wall a lever moves (#1228, D332), in place of the rumble and the falling grit: the forest lifts it, so nothing grinds.
+# wall_creak: rope and logs creak for as long as the wall is on its way, and under them a quiet tone of magic, two notes a fifth apart that swell and
+# go. wall_knock: it stands; two dull knocks of a heavy log.
+WALL_HAUL = Haul(8803, 1.45, 1.42, (430.0, 640.0), 1.0, (), -21.5)
+WALL_KNOCK = Haul(8804, 0.34, 0.06, (700.0, 500.0), 0.25, ((0.02, 150.0, 1.0), (0.13, 118.0, 0.5)), -21.5)
+WALL_TONE_NOTES = ((392.0, 1.0), (587.3, 0.6))   # Hz and share of each
+WALL_TONE_GAIN = 0.16                            # against the creak's peak
+WALL_TONE_WAVER = (4.5, 0.006)                   # Hz and depth: a breath, not a siren
+
+
+def wall_creak() -> list[float]:
+    creak = _haul(WALL_HAUL)
+    n, peak = len(creak), max(abs(v) for v in creak)
+    rate, depth = WALL_TONE_WAVER
+    out, phase = [], 0.0
+    for i, v in enumerate(creak):
+        t = i / SAMPLE_RATE
+        phase += 2.0 * math.pi * (1.0 + depth * math.sin(2.0 * math.pi * rate * t)) / SAMPLE_RATE
+        tone = sum(share * math.sin(hz * phase) for hz, share in WALL_TONE_NOTES)
+        out.append(v + WALL_TONE_GAIN * peak * math.sin(math.pi * i / n) * tone)
+    return finish_rms(out, WALL_HAUL.rms_db, HAUL_PEAK_DB)
+
+
+def wall_knock() -> list[float]:
+    return _haul(WALL_KNOCK)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -3283,7 +3310,8 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "chase_rustle.wav": chase_rustle, "chase_rustle_long.wav": chase_rustle_long, "chase_creep.wav": chase_creep, "chase_lash.wav": chase_lash,
                "platform_crack.wav": platform_crack, "page.wav": page,
                "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open, "tablet_piece.wav": tablet_piece,
-               "ladder_move.wav": ladder_move, "lift_move.wav": lift_move}
+               "ladder_move.wav": ladder_move, "lift_move.wav": lift_move,
+               "wall_creak.wav": wall_creak, "wall_knock.wav": wall_knock}
 
 
 def generate(out_dir: Path) -> list[Path]:

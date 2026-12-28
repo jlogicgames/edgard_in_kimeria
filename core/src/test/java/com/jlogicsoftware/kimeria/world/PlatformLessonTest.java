@@ -179,8 +179,8 @@ class PlatformLessonTest {
     /** The whole taught route from a standing start; returns elapsed frames. */
     private int solve(Level level) {
         int frames = walkToLever(level);
-        if (!platform(level).isRunning()) frames += operate(level);
-        assertTrue(platform(level).isRunning());
+        if (!platform(level).isSwitchedOn()) frames += operate(level);
+        assertTrue(platform(level).isSwitchedOn());
         frames += rideToExit(level);
         return frames;
     }
@@ -208,12 +208,13 @@ class PlatformLessonTest {
         Level level = freshRoom();
         walkToLever(level);
         operate(level);
-        assertTrue(platform(level).isRunning()); assertTrue(lever(level).isUp());
-        settle(level, 60);
+        assertTrue(platform(level).isSwitchedOn()); assertTrue(lever(level).isUp());
+        settle(level, 60 + 17); // the light of the pull runs 216 px first (D332)
         float y = platform(level).getY();
         assertTrue(y < BOTTOM - 40, "Started: it rises 50 px/s, y=" + y);
         operate(level);
-        assertFalse(platform(level).isRunning()); assertFalse(lever(level).isUp());
+        assertFalse(platform(level).isSwitchedOn()); assertFalse(lever(level).isUp());
+        settle(level, 18); // the light of the pull runs 216 px (D332)
         float stopped = platform(level).getY();
         settle(level, 120);
         assertEquals(stopped, platform(level).getY(), 0.01f, "Stopping freezes it where it is; it does not return to an end");
@@ -246,7 +247,7 @@ class PlatformLessonTest {
         Level level = freshRoom();
         solve(level);
         assertTrue(level.atRoomExit());
-        assertTrue(platform(level).isRunning(), "The hero never needs to stop the platform");
+        assertTrue(platform(level).isSwitchedOn(), "The hero never needs to stop the platform");
     }
 
     @Test void theHeroIsCarriedUpAndDownByThePlatformAndNeverHurt() {
@@ -284,7 +285,7 @@ class PlatformLessonTest {
             assertTrue(riding(level), "boarded for stop height " + stopAt);
             platform(level).performAction();
             settle(level, 60);
-            assertFalse(platform(level).isRunning());
+            assertFalse(platform(level).isSwitchedOn());
             // Either the ledge is in reach from the platform, or the hero drops to the floor beside it and starts over.
             for (int i = 0; i < 60 * 40 && !level.atRoomExit(); i++) {
                 held.clear(); held.add(Input.Keys.D);
@@ -297,7 +298,7 @@ class PlatformLessonTest {
                     // Not on the ledge: leave the stopped platform to the left, walk back to the lever, start it, finish.
                     for (int i = 0; i < 60 * 10 && riding(level); i++) { held.clear(); held.add(Input.Keys.A); frame(level); checkAlive(level); }
                     walkBackToLever(level);
-                    if (!platform(level).isRunning()) operate(level);
+                    if (!platform(level).isSwitchedOn()) operate(level);
                     rideToExit(level);
                 } else {
                     held.clear(); held.add(Input.Keys.D);
@@ -323,7 +324,7 @@ class PlatformLessonTest {
         for (int i = 0; i < 60 * 10; i++) { held.clear(); held.add(Input.Keys.A); frame(level); checkAlive(level); }
         assertTrue(level.player.position.x < ROOM_X + 40, "back at the entrance wall: " + level.player.position);
         walkToLever(level);
-        if (!platform(level).isRunning()) operate(level);
+        if (!platform(level).isSwitchedOn()) operate(level);
         rideToExit(level);
         assertTrue(level.atRoomExit());
     }
@@ -333,7 +334,7 @@ class PlatformLessonTest {
         Level level = freshRoom();
         walkToLever(level);
         for (int i = 0; i < 4; i++) { operate(level); settle(level, 37 * (i + 1)); }
-        if (!platform(level).isRunning()) operate(level);
+        if (!platform(level).isSwitchedOn()) operate(level);
         solve(level);
         assertTrue(level.atRoomExit());
 
@@ -357,7 +358,7 @@ class PlatformLessonTest {
         // Retry with the platform stopped halfway up (platform saved mid-way, hero at the lever).
         Level mid = freshRoom();
         walkToLever(mid); operate(mid); settle(mid, 40); operate(mid);
-        assertFalse(platform(mid).isRunning()); assertTrue(platform(mid).getY() < BOTTOM);
+        assertFalse(platform(mid).isSwitchedOn()); assertTrue(platform(mid).getY() < BOTTOM);
         mid.resetCurrentRoom(new Player(assets, game, 0, 0));
         assertEquals(BOTTOM, platform(mid).getY(), 0.01f);
         solve(mid);
@@ -373,7 +374,7 @@ class PlatformLessonTest {
             Level level = freshRoom();
             walkToLever(level);
             for (int i = 0; i < 5; i++) { operate(level); settle(level, delay); }
-            if (!platform(level).isRunning()) operate(level);
+            if (!platform(level).isSwitchedOn()) operate(level);
             solve(level);
             assertTrue(level.atRoomExit(), "delay " + delay);
         }
@@ -390,7 +391,7 @@ class PlatformLessonTest {
         Vector2 zoneAnchor = new Vector2(), contextAnchor = new Vector2();
         int both = 0;
         for (boolean running : new boolean[]{false, true}) {
-            if (platform(level).isRunning() != running) platform(level).performAction();
+            if (platform(level).isSwitchedOn() != running) platform(level).performAction();
             for (float standY : new float[]{256, 256 - 77})
                 for (float x = ROOM_X + 24; x <= PLATFORM_X - 8; x += 4) {
                     level.player.position.set(x - 24, standY);
@@ -415,7 +416,7 @@ class PlatformLessonTest {
         for (int pass = 0; pass < 2; pass++) {
             for (boolean running : new boolean[]{false, true}) {
                 for (float x = ROOM_X + 24; x < ROOM_END - 16; x += 8) {
-                    if (platform(level).isRunning() != running) platform(level).performAction();
+                    if (platform(level).isSwitchedOn() != running) platform(level).performAction();
                     boolean onLedge = x > LEDGE_X + 8;
                     level.player.position.set(x - 24, onLedge ? LEDGE_TOP - 48 : 256);
                     for (int i = 0; i < 3; i++) frame(level);

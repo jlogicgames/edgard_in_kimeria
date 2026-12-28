@@ -1132,6 +1132,8 @@ class RoomTest {
         float savedLiftX = initialLift.getX();
         level.activateTrigger(level.triggers.stream().filter(t -> t.targetId.equals("approach")).findFirst().orElseThrow());
         assertTrue(initialDoor.isRemoved());
+        assertEquals(com.jlogicsoftware.kimeria.entity.objects.Escalator.State.RUN, initialLift.getState(), "it runs until the light has come (D332)");
+        level.magic.update(LeverMagic.WAVE_MAX_SECONDS);
         assertEquals(com.jlogicsoftware.kimeria.entity.objects.Escalator.State.IDLE, initialLift.getState());
         var expectedLiftSnapshot = initialLift.snapshot();
         initialFalling.collideWithActor(); initialFalling.update(2); initialFalling.update(2);
@@ -1153,6 +1155,7 @@ class RoomTest {
             assertEquals("approach", restoredLift.getTargetId());
             var beforeToggle = restoredLift.getState();
             level.activateTrigger(approachTrigger);
+            level.magic.update(LeverMagic.WAVE_MAX_SECONDS);
             assertNotEquals(beforeToggle, restoredLift.getState(), "The restored trigger must still toggle its linked lift");
             expectedLiftState = restoredLift.getState();
             restoredLift.update(.2f);
