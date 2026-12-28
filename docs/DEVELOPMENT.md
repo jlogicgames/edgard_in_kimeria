@@ -283,8 +283,8 @@ here with its issue; when an issue closes, the same change removes the line here
   graphics context on a device are not yet checked ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765), see [Android app](#android-app)). The text on the app was
   unreadable for a third outside player and the font is being replaced ([#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771)); F-Droid as an extra channel, not yet
   submitted, is [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774).
-- **Playtest changes seen only in the running game:** the ending page, German and Belarusian text on screen, and the desktop
-  build ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
+- **Playtest changes seen only in the running game:** the ending page and German and Belarusian text on screen
+  ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
 - **Released web build:** audio playback and load and frame times on the deployed Pages site are not measured
   ([#265](https://github.com/jlogicgames/edgard_in_kimeria/issues/265), see [Audit records](#audit-records)).
 - **Batch flushes on the web build** are not measured; the per-level texture atlas work covers them ([#284](https://github.com/jlogicgames/edgard_in_kimeria/issues/284), see "Why a

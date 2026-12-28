@@ -13,6 +13,7 @@ pocket, not in a room of its own. How to write a card and when:
 ([PLAYTEST_10.md](PLAYTEST_10.md)). So "not played" on the card of a room on the required route says how it stood when the
 card was written. No time or death was recorded by room, so the card's figures remain scripted, and which ordinary caves
 were entered is not recorded.
+**Update (2026-12-28):** the author has played `main` at 04b1b3e6 and seen it all; device and rooms not named, so the cards' figures stay scripted.
 
 `RoomCardsTest` (`:core:test`) reads this file, every card in `docs/rooms/` and the maps. It fails when a shipped room has no
 card, a card names no room, a card stands in two places or outside `docs/rooms/` (a file that is not `<room>.md` with `# <room>` as its first line, a card heading in this file, a second card in a file), a room is missing from the index below, a required field is empty, an element id is unknown, a Tiled type in a map is missing from the registry, the

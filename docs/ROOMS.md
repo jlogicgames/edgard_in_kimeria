@@ -604,7 +604,8 @@ three identical attempts each (`RoomReplayTest`):
 
 The leg-hold is first reached at 3.30 s. Moving only the exit's left side (x 704 to 712) did not lengthen the required route:
 the mastered hero reaches the exit from above, against the wall, so its fall into the exit sets the time. Not yet played in
-the running game since the move ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)).
+the running game since the move ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)). **Update (2026-12-28):** the author has played `main` at 04b1b3e6
+and seen it all; device and rooms not named.
 
 ## forest-entry second Bat removed (#716, D180)
 

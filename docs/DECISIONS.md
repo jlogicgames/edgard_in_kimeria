@@ -8591,6 +8591,7 @@ points above are met where the text does not say, and what was added:
 - **How the art was made (D21):** the pieces are typed pixel rows. In the first rounds, agents padded or realigned some rows with shell and Python edits, and the palettes' hex values were computed by a script and written as literals. No script draws a shape.
 - **Weak, seen in scripted frames and left:** the hanging thorns of `forest-thicket-cave` read more as looped vines than as bramble (the author chose to leave them), and, being the standing canes flipped (`flip`), they are lit from below, against D117, which is accepted with that look; the toadstools of `forest-ruts-cave` are faint; the bones of `forest-teeth-den` are faint and repeat. A `lintel` strip under the roof of `forest-weir-den` also shows; it comes from the roof's rule, which this entry did not change.
 - **Not verified:** nobody has played these caves with the new walls; no phone-size frame was taken. The check in the running game is still open ([#997](https://github.com/jlogicgames/edgard_in_kimeria/issues/997)).
+- **Update (2026-12-28):** the author has played `main` at 04b1b3e6 and seen it all; device and rooms not named. No phone-size frame of these walls is recorded.
 
 ## D313. The dripping stalactite: a running drop in the magpie's place (#1166, 2026-12-22)
 
@@ -8617,6 +8618,7 @@ points above are met where the text does not say, and what was added:
   - **Update ([#1181](https://github.com/jlogicgames/edgard_in_kimeria/issues/1181)):** built: the guardian at the foot of the chapter's first leaf and the scribbles at the foot of the second, where the book tells the chapter and in The tale so far, not on torn leaves. The guardian was made 3 rows shorter to clear the foot ornament, which the author accepted. The two leaves have not been looked at in the running game. [#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182) and [#1183](https://github.com/jlogicgames/edgard_in_kimeria/issues/1183) are not built by it.
 - **Accepted on desktop:** the crystal cave (D311), the dripping stalactite (D313) and the tablet's greater wave (D308); their web and phone checks stay in [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368); their sounds the author listened to and likes (2026-12-23). The caves' difficulty is right.
 - **Built, the fungi (2026-12-23, [#1182](https://github.com/jlogicgames/edgard_in_kimeria/issues/1182)):** 67 new harmless honey fungi, 69 in all, in 55 open forest rooms; 12 rooms have none, each with its reason in [TRAPS.md](TRAPS.md), "Placed", with the placement rules. They were placed around the flowers of #1183, which had landed first. `HoneyFungusTest` counted every mushroom trap in the rooms of `forest-1` to `forest-3`; it now counts the false ones, which is what it guards, and `HarmlessFungiTest` holds where the harmless ones may stand. `TutorialLevelTest` counts five harmless ones in `forest-0` (two before). The false ones did not move. The recorded runs of the changed rooms keep their end, frame and last position; only the frame hash differs. The author chose to merge it without a look in the running game; that check stays in [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
+- **Update (2026-12-28):** the author has played `main` at 04b1b3e6 and seen it all; device and rooms not named, the flowers, the fungi and the chapter's two leaves included. The two named flowers of `forest-watch` and whether a harmless fungus is taken for a dangerous one stay in [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
 
 ## D315. F-Droid: our own signature by a reproducible build, the version in a file, backup stays ([#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774), [#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765), 2026-12-23, amends D178)
 
@@ -8701,6 +8703,7 @@ points above are met where the text does not say, and what was added:
 - **Update (2026-12-28, playtest 12, [#1220](https://github.com/jlogicgames/edgard_in_kimeria/issues/1220)):** the author: the map never closes by itself. After the walk it waits, with the
   book's "next" arrow, until a fresh key, button or tap; the picture then closes on the stop in 0.4 s. A press during the walk only
   finishes the walk. With Instant text it waits too, and a press leaves at once. The 4.5 s and 1.5 s above are gone.
+- **Update (2026-12-28):** the author has played `main` at 04b1b3e6 and seen it all; device and rooms not named. The uk, pl, de and be strings still await approval; named behaviour (a skip, Instant text, no repeat of a chapter) and the phone check stay in [#1201](https://github.com/jlogicgames/edgard_in_kimeria/issues/1201).
 
 ## D319. Bosses are paper figures on the map of Kimeria (2026-12-26, amends D318)
 
@@ -8715,6 +8718,7 @@ points above are met where the text does not say, and what was added:
   an ordinary creature of the Forest, as the howling wolf already stands there. The author chose an eagle owl on a stump from the
   previews, and for the Imp-tree figure drawing B, which bars the way (2026-12-26).
 - **Reverses:** in D318 the guardian is part of the painting.
+- **Update (2026-12-28):** the author has played `main` at 04b1b3e6 and seen it all; device and rooms not named. A skip and Instant text for the boss figure were not named; [#1203](https://github.com/jlogicgames/edgard_in_kimeria/issues/1203) was closed with its running-game box unticked.
 
 ## D320. The book has one pair of arrows and one set of controls ([#1212](https://github.com/jlogicgames/edgard_in_kimeria/issues/1212), 2026-12-28, amends D77, D118, D196, D217)
 
@@ -8731,6 +8735,7 @@ points above are met where the text does not say, and what was added:
   `INTRO_SKIP_KEYBOARD` and `INTRO_SKIP_GAMEPAD` are removed; key names beside the exit sign are written as printed on the keys, and none over the reader's map, whose night sky no
   ink reads on. The tests of the removed words and small arrows went with them; `BookNavTest` and the arrow and control tests replace them.
 - **Rejected:** arrows with a shaft in gilt (fainter on black); dog-eared page corners (the page numbers stand there); words on every screen.
+- **Update (2026-12-28):** the author has played `main` at 04b1b3e6 and seen it all; device and rooms not named. The arrows are seen; the arrows on a phone, and Back and Next with keys, a pad and touch, stay in [#1212](https://github.com/jlogicgames/edgard_in_kimeria/issues/1212).
 
 ## D321. A ZX Spectrum palette joins the video modes (2026-12-28, amends D214)
 
@@ -8787,6 +8792,7 @@ points above are met where the text does not say, and what was added:
 - **Sound:** wood and rope, no voice and no machine, to suit the lift's planned look. Recipe: [SOUND_DIRECTION.md](SOUND_DIRECTION.md).
 - **By ear:** the author chose the dry variant of both, 2026-12-28.
 - **Rejected:** a loop while the lift runs (a constant noise); a creaking variant of each, its rope made with the voice synth.
+- **Update (2026-12-28):** the author has played `main` at 04b1b3e6 and seen it all; device and rooms not named. Asked about the sounds, the author said the same day that they heard the ladder and the lift in play and accept both.
 
 ## D325. The lift and the wall are warm wood and rope ([#1221](https://github.com/jlogicgames/edgard_in_kimeria/issues/1221), 2026-12-28)
 
@@ -8811,7 +8817,7 @@ points above are met where the text does not say, and what was added:
 
 ## D326. The pause is a page of the book: the room becomes an ink drawing ([#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224), 2026-12-28, amends D191, D208, D214, D217)
 
-- **Status:** decided by the author, 2026-12-28, on a sketch. Built in [#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224); the check by a person in the running game is open there.
+- **Status:** decided by the author, 2026-12-28, on a sketch. Built in [#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224); its check by a person in the running game was ticked on 2026-12-28 (the author played `main` at 04b1b3e6; device and rooms not named).
   Card: [ART_DIRECTION.md, "The pause: the room as an ink drawing"](ART_DIRECTION.md#the-pause-the-room-as-an-ink-drawing-d326-1224).
 - **Problem:** the pause was the last screen outside the book that is not play: buttons over a frozen room under a chromatic glitch, a
   look from before the book (D217) that nothing else in the game shares.
@@ -8859,7 +8865,8 @@ points above are met where the text does not say, and what was added:
 
 ## D330. Twelfth playtest: the pause is a page, the book reads as one, the mechanism is shown (#1215 to #1228, 2026-12-28)
 
-- **Status:** decided by the author, 2026-12-28, on the remarks of an external player of the web build ([PLAYTEST_12.md](PLAYTEST_12.md), umbrella [#1223](https://github.com/jlogicgames/edgard_in_kimeria/issues/1223)). This entry records the round and builds nothing itself. Merged on 2026-12-28: [PR 1229](https://github.com/jlogicgames/edgard_in_kimeria/pull/1229) (#1215, #1216, #1220, #1222), [PR 1230](https://github.com/jlogicgames/edgard_in_kimeria/pull/1230) (#1225, #1226, #1227; D327, D328), [PR 1232](https://github.com/jlogicgames/edgard_in_kimeria/pull/1232) (#1224; D326), [PR 1233](https://github.com/jlogicgames/edgard_in_kimeria/pull/1233) (#1218; D324) and [PR 1235](https://github.com/jlogicgames/edgard_in_kimeria/pull/1235) (#1217, #1219; D323). The rest is not in the build until its issue lands.
+- **Status:** decided by the author, 2026-12-28, on the remarks of an external player of the web build ([PLAYTEST_12.md](PLAYTEST_12.md), umbrella [#1223](https://github.com/jlogicgames/edgard_in_kimeria/issues/1223)). This entry records the round and builds nothing itself. Merged on 2026-12-28: [PR 1229](https://github.com/jlogicgames/edgard_in_kimeria/pull/1229) (#1215, #1216, #1220, #1222), [PR 1230](https://github.com/jlogicgames/edgard_in_kimeria/pull/1230) (#1225, #1226, #1227; D327, D328), [PR 1232](https://github.com/jlogicgames/edgard_in_kimeria/pull/1232) (#1224; D326), [PR 1233](https://github.com/jlogicgames/edgard_in_kimeria/pull/1233) (#1218; D324) and [PR 1235](https://github.com/jlogicgames/edgard_in_kimeria/pull/1235) (#1217, #1219; D323), then [PR 1240](https://github.com/jlogicgames/edgard_in_kimeria/pull/1240) (#1221; D325). Only [#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228) is not in the build. [PR 1238](https://github.com/jlogicgames/edgard_in_kimeria/pull/1238) ([#1236](https://github.com/jlogicgames/edgard_in_kimeria/issues/1236), D331) landed the same day.
+- **Update (2026-12-28):** the author has played `main` at 04b1b3e6 and seen it all; device and rooms not named. What is still unchecked stays in the issues under [#1223](https://github.com/jlogicgames/edgard_in_kimeria/issues/1223).
 - **The pause is a page of the book** (changes [#3](https://github.com/jlogicgames/edgard_in_kimeria/issues/3) and D217): the room becomes an ink drawing on the left leaf, Edgard alone in colour, and the menu stands on the right leaf; the glitch goes ([#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224), built: D326). Rejected: a dimmed still frame.
 - **The book:** both leaves of a spread appear as one wave of ink (changes D133, [#1226](https://github.com/jlogicgames/edgard_in_kimeria/issues/1226)); a torn page shows its stub and the next leaf (changes D200, [#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225)), rejected: a wide scrap with cut-off words; the healer's words are numbered pages that can be read again (changes D191, D200 and D215, [#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227)); dialogues and chapters carry a location code (extends D208, [#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)); the map waits for a press (changes D318, [#1220](https://github.com/jlogicgames/edgard_in_kimeria/issues/1220)).
 - **The mechanism is shown** (amends D87 for the wall): a rope and a counterweight join the lever to the wall, and the fairy does not glow on it while it moves ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)). Rejected: making it all magic, because the lever then has no purpose. The lift and the wall are redrawn in warm wood and rope ([#1221](https://github.com/jlogicgames/edgard_in_kimeria/issues/1221), built: D325); the ladder and the lift are heard ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218), built: D324).
