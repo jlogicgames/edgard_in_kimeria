@@ -16,7 +16,11 @@ class PortalFxTest {
         assertEquals(116f, p.centreX()); assertEquals(224f, p.centreY());
         assertEquals(24f, p.radiusY()); assertEquals(24f * PortalFx.WIDTH_RATIO, p.radiusX(), 1e-4f);
         p.place(100, 200, 32, 32);
-        assertEquals(PortalFx.MIN_HALF_HEIGHT, p.radiusY(), "a 32 px exit gets the minimum half height, which reaches a few pixels past it");
+        assertEquals(PortalFx.MIN_HALF_HEIGHT, p.radiusY(), "a 32 px exit gets the minimum half height, which reaches a few pixels over its top");
+        assertEquals(232f, p.centreY() + p.radiusY(), "and stands on its bottom edge (#1244), never under it");
+        p.placeDormant(100, 200, 16, 8);
+        assertEquals(PortalFx.MIN_HALF_HEIGHT, p.radiusY());
+        assertEquals(208f, p.centreY() + p.radiusY(), "a flat exit's oval stands on it too, not in the earth below");
         p.place(0, 0, 16, 200);
         assertEquals(PortalFx.MAX_HALF_HEIGHT, p.radiusY());
     }

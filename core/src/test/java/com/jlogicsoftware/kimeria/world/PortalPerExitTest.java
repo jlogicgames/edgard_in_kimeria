@@ -4,7 +4,11 @@ import com.jlogicsoftware.kimeria.effects.PortalFx;
 import com.jlogicsoftware.kimeria.effects.RoomRippleFx;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
+import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,7 +52,7 @@ class PortalPerExitTest {
                     var body = level.player;
                     float hx = body.size.x / 2, hy = body.size.y / 2;
                     body.position.set(level.portal().centreX() - hx, level.portal().centreY() - hy);
-                    assertTrue(level.atRoomExit(), map + " " + level.currentRoomName() + ": the portal's centre is inside the exit rectangle");
+                    assertTrue(level.atRoomExit(), map + " " + level.currentRoomName() + ": a hero at the portal's centre is at the exit");
                     level.enterNextRoom(new com.jlogicsoftware.kimeria.entity.player.Player(harness.assets(), harness.game(), 0, 0));
                 }
             } while (level.hasNextRoom());
@@ -57,6 +61,56 @@ class PortalPerExitTest {
         }
         assertEquals(java.util.Map.of("forest-0", 5, "forest-1", 11, "forest-2", 13, "forest-3", 15, "forest-4", 18), perMap, "exits per shipped map (a side room is not walked here, D205); a new room must bring its portal");
         assertEquals(1, gated, "one lever-gated exit, in forest-gate (#852)");
+    }
+
+    /**
+     * #1244: a portal stands on the floor under it, neither sunk into the earth nor hanging over it: every room exit, level end, side-room portal, way out of a side
+     * room and return portal of the shipped levels. World Y grows downward: the oval's lowest point is its centre plus its half height.
+     */
+    @Test void everyPortalOfEveryShippedRoomStandsOnItsFloor() {
+        List<String> off = new ArrayList<>();
+        int exits = 0, ends = 0, decoys = 0, sides = 0;
+        for (String map : MAPS) {
+            Level level = harness.roomOf(map, 0);
+            int rooms = level.roomLayout.linearCount;
+            for (int i = 0; i < rooms; i++) {
+                if (i > 0) level.enterNextRoom(freshHero());
+                if (level.portal().placed()) { if (level.portal().levelEnd()) ends++; else exits++; standsOnItsFloor(level, level.portal(), "exit", off); }
+                if (level.decoyPortal().placed()) { decoys++; standsOnItsFloor(level, level.decoyPortal(), "side-room portal", off); }
+            }
+            for (RoomLayout.Decoy decoy : level.roomLayout.decoys) {
+                Level side = harness.roomOf(map, decoy.longRoom());
+                if (decoy.den()) side.dropIntoDen(freshHero());
+                else {
+                    decoys--; // each was seen in its long room
+                    Player body = side.player;
+                    body.position.set(decoy.rect().x + (decoy.rect().width - body.size.x) / 2, decoy.rect().y + decoy.rect().height - body.size.y);
+                    side.beginLeaving();
+                    side.enterNextRoom(freshHero());
+                }
+                assertEquals(decoy.side(), side.currentRoomName());
+                sides++;
+                standsOnItsFloor(side, side.portal(), "way out", off);
+                PortalFx back = new PortalFx();
+                back.place(decoy.back().x, decoy.back().y, decoy.back().width, decoy.back().height); // it grows only after many deaths (#872)
+                standsOnItsFloor(side, back, "return portal", off);
+            }
+        }
+        assertEquals(List.of(), off);
+        assertEquals(62, exits, "room exits looked at, as many as the first test counts");
+        assertEquals(4, ends, "level ends looked at; the boss's portal opens after the kill (theBossLevelOpensItsAmberPortalWhenTheBossIsDead)");
+        assertEquals(0, decoys, "a side-room portal for every side room but the dens");
+        assertTrue(sides > 15, sides + " side rooms were looked at");
+    }
+
+    private Player freshHero() { return new Player(harness.assets(), harness.game(), 0, 0); }
+
+    private static void standsOnItsFloor(Level level, PortalFx portal, String what, List<String> off) {
+        float floor = Float.MAX_VALUE;
+        for (CollisionBlock block : level.ground.collisionBlocks)
+            if (block.getX() <= portal.centreX() && portal.centreX() < block.getX() + block.getWidth() && block.getY() + block.getHeight() > portal.centreY()) floor = Math.min(floor, block.getY());
+        float under = portal.centreY() + portal.radiusY() - floor;
+        if (Math.abs(under) > .01f) off.add(level.currentRoomName() + ", " + what + ": " + under + " px under its floor");
     }
 
     /** #605: the last room of a level without a boss shows the amber level-end portal on its Checkpoint; the room portals stay violet. */
@@ -70,7 +124,7 @@ class PortalPerExitTest {
             assertTrue(level.portal().placed() && level.portal().levelEnd(), map + ": the final room has the level-end portal");
             var cp = (com.jlogicsoftware.kimeria.entity.environment.Checkpoint) level.objects.stream().filter(o -> o instanceof com.jlogicsoftware.kimeria.entity.environment.Checkpoint).findFirst().orElseThrow();
             assertEquals(cp.position.x + cp.size.x / 2, level.portal().centreX(), 0.01f, map + ": on the Checkpoint");
-            assertEquals(cp.position.y + cp.size.y / 2, level.portal().centreY(), 0.01f);
+            assertEquals(cp.position.y + cp.size.y, level.portal().centreY() + level.portal().radiusY(), 0.01f, map + ": standing on its bottom edge (#1244)");
             level.resetCurrentRoom(new com.jlogicsoftware.kimeria.entity.player.Player(harness.assets(), harness.game(), 0, 0));
             assertTrue(level.portal().levelEnd(), map + ": a retry keeps it");
         }

@@ -126,7 +126,7 @@
   <object id="38" name="forest-0-traps" type="RoomStart" x="32" y="256">
    <point/>
   </object>
-  <object id="3" name="forest-0-traps" type="RoomExit" x="752" y="256" width="16" height="32"/>
+  <object id="3" name="forest-0-traps" type="RoomExit" x="752" y="256" width="16" height="48"/>
  </objectgroup>
  <objectgroup id="5" name="Hints">
   <object id="75" name="forest-0-traps-platform" type="Hint" x="16" y="0" width="408" height="368">
