@@ -103,6 +103,20 @@ final class GrassWave {
         return false;
     }
 
+    /** The brightest column of any wave, 0 to 1; for tests, as {@link #strongestCore}. */
+    float strongestLight() {
+        float most = 0;
+        for (int n = 0; n < WAVES; n++) if (waves[n].live) for (int i = 0; i < waves[n].columns; i++) most = Math.max(most, waves[n].light(i));
+        return most;
+    }
+
+    /** The whitest column of any wave, 0 to 1. */
+    float strongestCore() {
+        float most = 0;
+        for (int n = 0; n < WAVES; n++) if (waves[n].live) for (int i = 0; i < waves[n].columns; i++) most = Math.max(most, waves[n].core(i));
+        return most;
+    }
+
     /** A wave from the foot of a lever at ({@code fromX}, {@code footY}) that comes under {@code toX} after {@code seconds}; what is past {@code view} is not drawn. */
     void start(float fromX, float footY, float toX, float toY, float seconds, Rectangle view) {
         Wave w = waves[next];

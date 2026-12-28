@@ -285,7 +285,7 @@ class PlatformLessonTest {
             assertTrue(riding(level), "boarded for stop height " + stopAt);
             platform(level).performAction();
             settle(level, 60);
-            assertFalse(platform(level).isSwitchedOn());
+            assertFalse(platform(level).isRunning());
             // Either the ledge is in reach from the platform, or the hero drops to the floor beside it and starts over.
             for (int i = 0; i < 60 * 40 && !level.atRoomExit(); i++) {
                 held.clear(); held.add(Input.Keys.D);

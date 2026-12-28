@@ -163,7 +163,7 @@ class ForestGateTest extends Forest2RouteHero {
         assertFalse(level.portal().growing());
         level.resetCurrentRoom(freshPlayer());
         run(level, GROW_FRAMES * 2);
-        assertTrue(level.exitDormant() && !level.portal().growing() && !level.exitLive());
+        assertTrue(level.exitDormant() && level.portal().dormant() && !level.exitLive(), "no light comes from a pull the retry has undone");
     }
 
     @Test void aDeathDuringTheGrowDoesNotLeaveItHalfOpen() {

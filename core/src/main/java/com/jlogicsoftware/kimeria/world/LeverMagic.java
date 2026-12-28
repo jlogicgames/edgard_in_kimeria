@@ -64,8 +64,10 @@ final class LeverMagic {
         final LeverDriven driven;
         /** Seconds until the wave comes; below zero when none is on its way. */
         float wait = -1, strength, climbed, moteDue;
+        /** It was on its way in the last frame. */
+        boolean moved;
         /** A pull has reached it since the room was built: only then does the grass answer under it. */
-        boolean moved, called;
+        boolean called;
 
         Light(Entity thing, LeverDriven driven) {
             this.thing = thing;

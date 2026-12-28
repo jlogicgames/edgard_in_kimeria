@@ -8894,8 +8894,9 @@ points above are met where the text does not say, and what was added:
 
 ## D332. The forest answers a lever: a wave of light in the grass ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228), 2026-12-28, amends D62, D64, D82, D87, D124, D330)
 
-- **Status:** the rule and the look are the author's decision, 2026-12-28, from an animated sketch of four rooms; the numbers below are the builder's. Seen in the
-  web build at 1280x720 and 844x390. The author heard the wall's two sounds the same day and accepted them.
+- **Status:** the rule and the look are the author's decision, 2026-12-28, from an animated sketch of four rooms; the numbers below are the builder's. Agents looked at it
+  in the web build at 1280x720, 844x390 and 390x844. The author heard the wall's two sounds the same day and accepted them, refused the first, paler light and,
+  having seen the brighter one in frames and a clip of the web build, said to merge it.
 - **Problem:** a player of the web build saw the wall rise "as if a mechanism worked there" ([playtest 12](PLAYTEST_12.md), F16). Nothing showed what joins a lever to
   the wall, the platforms, the ladders or the portal.
 - **Decision:** from a lever to what it moves there is always something to see, and each world has its own: in the Forest the forest's magic, in the Fortress
@@ -8915,7 +8916,8 @@ points above are met where the text does not say, and what was added:
 - **Tests changed:** the lesson and route tests that asked whether a lift "runs" in the frame of the pull now ask whether it is switched on, and those that wait for a ladder,
   a lift or the portal wait up to 18 frames longer. The grit and rumble tests of the wall became tests of its creak and knock; the rumble's own test moved to
   `BossLiftTest`. The allocation scenes of the lever's shake and grit gave way to `LeverMagicTest`'s whole pull in a room with a ladder and a lift and in
-  one with a wall (0.3 and 0.6 B a frame, ceiling 8). Its drawing tests fail when the turf, the air over it, the grooves, the edge or the line stay dark.
+  one with a wall (0.0 to 0.6 B a frame, ceiling 8). Its drawing tests fail when the turf, the air over it, the grooves, the edge, the line, the white head or the
+  bright tail are gone.
 - **Rejected:** a rope with a counterweight (it explains the wall, not the platforms and the portal); a glowing root in the earth (it cuts through the ground, nothing in the
   Forest looks like it, and the roots a player knows are traps); the fairy carrying the light.
 

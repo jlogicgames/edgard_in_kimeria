@@ -232,8 +232,8 @@ The healer's fairy is an original pixel drawing in two sheets, from grids in `ar
   - appear ×2, 0.2 s each: the one-time twinkle after the fairy piece (the one-line tale at the start of `forest-0`, D188), looped for the twinkle at the screen edge toward an off-screen linked mechanism (D87).
   - Idle and fly are symmetric (grid `mirror`), so they need no facing.
 - **Her light and the target marks (D124, #544; replaced `fairy-glow.png`):** soft animated aqua lights, `SoftGlowFx.FAIRY_SELF` under her frame (a pool 28 px across at 0.6, no rim dots, no specks) and
-  `SoftGlowFx.FAIRY_TARGET` on each marked target (a pool, eight rim dots hugging the target's oval grown by 6 px, and specks); the strengths of D82 stay (selected 1.0, passive 0.3, changed
-  0.8 fading). Additive, on `KimeriaParticleSystem`'s `KIND_ORBIT`, not a sprite; aqua means helping magic, hers and the light a pulled lever wakes in the grass (D332): the pickup light is warm white (#345).
+  `SoftGlowFx.FAIRY_TARGET` on each marked target (a pool, eight rim dots hugging the target's oval grown by 6 px, and specks); the strengths of D82 stay (selected 1.0, passive 0.3; the
+  changed 0.8 went in D332). Additive, on `KimeriaParticleSystem`'s `KIND_ORBIT`, not a sprite; aqua means helping magic, hers and the light a pulled lever wakes in the grass (D332): the pickup light is warm white (#345).
   Since D332 a mechanism in view that a pull has set off carries that light and not her mark.
 - **`fairy-glint.png`, 5×5 ×2:** an aqua-white star with an ink edge lit on top, big and small, at the selected target's
   corners; the small star's side points stay ink (`K`, `RIM_KEEP`).
@@ -1606,7 +1606,7 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
   `Sound.stop(id)` exist in the desktop backend and in the web (Howler) backend `HowlSound`; the loop id is kept in
   `KimeriaGame` per sound name.
 - **Hooks.** Dust: in `EnvironmentFx.dustPuff`'s caller in `Player.playerJump`, beside the existing `jump` call. Rumble
-  and grit: in the `Level.activateTrigger` wall branch. All three sit behind `game.playSounds()` and play
+  and grit: in the `Level.activateTrigger` wall branch (since D332 in `Level.bossLiftMove` only). All three sit behind `game.playSounds()` and play
   only when the effect starts, so pause (no `update`) cannot replay them.
 - **Not verified.** Web playback latency of a sound that is created on its first use (`Assets.sound` is lazy), and
   that browsers play it after the start gesture; the existing `docs/PRE_RELEASE_TODO.md` already asks for a
@@ -1624,7 +1624,7 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
   linearly to 0 and is drawn in the normal-blend pass; `KIND_GLOW` and `KIND_SMOKE` results are unchanged.
 - **Allocation proof, not only array lengths.** New `AllocationBudgetTest` scenarios through the real
   `Level`: (a) a jump puff over its whole life, (b) a lever that lowers a wall: shake plus the grit burst over its
-  whole life. Ceilings are a few tens of bytes per frame or less, like the torch and blood ceilings after #285,
+  whole life (since D332 `LeverMagicTest`'s whole pull stands for (b)). Ceilings are a few tens of bytes per frame or less, like the torch and blood ceilings after #285,
   stated in the PR with the measured value. The new code also passes `tools/check_allocations.py`.
 - `WallLessonTest` additions: a lever that lowers the wall starts one shake, one grit burst and one rumble request (since [D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330) one shake, one creak and one knock); a
   non-moving wall (`setActive(false)`) starts none. A jump requests one dust sound; with `playSounds()` false none is requested.

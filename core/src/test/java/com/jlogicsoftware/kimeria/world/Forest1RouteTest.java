@@ -1013,7 +1013,7 @@ class Forest1RouteTest {
         assertTrue(level.ground.fallingPlatforms.isEmpty(), "the secured room keeps the step spent");
         assertFalse(refillGone(level), "the refill is still there, out of reach");
         assertTrue(ladder(level).isLowered(), "the ladder stays as left (D26)");
-        assertFalse(lift(level).isSwitchedOn(), "the lift stays stopped where it was");
+        assertFalse(lift(level).isRunning(), "the lift stays stopped where it was");
         assertEquals(liftStopped, lift(level).getY(), 1f);
         assertFalse(bat(level).isDefeated(), "the bat was never touched");
         level.player.position.set(SLAB_X, SLAB_TOP - 48);

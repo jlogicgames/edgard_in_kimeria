@@ -36,7 +36,7 @@ class LeverMagicTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** The longest the player waits for the light, written out so that a longer one in the game fails (#1228). */
     private static final float LONGEST_WAIT = .3f;
-    /** Measured 0.0 to 0.1 B/frame (2026-12-28); the ceiling is the 8 B of the other isolated effects. */
+    /** Measured 0.0 to 0.6 B/frame (2026-12-28); the ceiling is the 8 B of the other isolated effects. */
     private static final double CEILING = 8;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -276,6 +276,21 @@ class LeverMagicTest {
         assertArrayEquals(new float[] {10, 20, 4, 8, .25f, .6f, .3f, .7f}, drawn[0], 1e-6f, "the upper half: its top row at y");
         GrassWave.strip(batch, picture, 10, 20, 4, 8, 0, 1, .5f, 1);
         assertArrayEquals(new float[] {10, 20, 4, 8, .2f, .7f, .4f, .8f}, drawn[0], 1e-6f, "the lower half");
+    }
+
+    /** The light must be bright (D332): the first, softer build was refused as pale and hardly seen. */
+    @Test void theWaveIsWhiteHotAtItsHeadAndStaysBrightBehindIt() {
+        Level level = room("forest-0", "forest-0-wall");
+        level.activateTrigger(level.triggers.get(0));
+        run(level, 8 * STEP);
+        assertEquals(1, level.magic.wave().strongestCore(), .05f, "a white head");
+        run(level, LONGEST_WAIT - 8 * STEP + .4f);
+        assertTrue(level.magic.wave().running() && level.magic.wave().strongestLight() > .25f, "0.4 s after the head the grass is still lit: " + level.magic.wave().strongestLight());
+        Entity wall = driven(level, level.triggers.get(0)).get(0);
+        run(level, .4f);
+        assertFalse(level.magic.wave().running(), "the wave is over");
+        assertTrue(draws(batch -> level.magic.renderGround(batch, level.map(), view)).stream().anyMatch(d -> d[4] == 1 && d[1] == 304 && d[0] >= wall.getX() && d[0] < wall.getX() + wall.getWidth()),
+            "the grass under the wall on its way is lit");
     }
 
     @Test void theTurfIsFollowedOverStepsAndOffALedge() {

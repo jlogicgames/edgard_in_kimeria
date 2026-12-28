@@ -109,7 +109,8 @@ ammunition icons remain available throughout gameplay; there is no opaque banner
 The fairy guide marks the selected object itself ([D82](DECISIONS.md#d82-the-fairy-helper-shows-the-interaction-target-instead-of-the-corner-brackets-playtest-f4-f14-338-2026-11-16), replacing the gold corner
 brackets): an aqua glow behind it and four fairy-dust glints at its corners from the frame it is selected, while the
 fairy flies beside it and points. In-reach targets that are not selected, and the mechanisms a selected lever drives,
-get the same glow dimmed. After a pull the pulled lever's mechanisms glow clearly for 1.5 s, and one outside the view sends the
+get the same glow dimmed. After a pull a mechanism in view has the forest's own light while it moves in place of her mark
+([D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330)), and one outside the view sends the
 fairy to the screen edge to twinkle, and with several outside the view she visits each in turn ([D87](DECISIONS.md#d87-the-fairy-points-at-a-linked-mechanism-that-is-off-screen-and-the-pulled-levers-mechanisms-stay-marked-419-2026-11-17), #434). For Up, a visible
 lever is marked at its trigger zone and named Lever, with Turn on/Turn off matching
 its linked mechanism. Other mechanisms mark the nearest visible linked object rather
