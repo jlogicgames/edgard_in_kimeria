@@ -24,6 +24,9 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
      * the footprint's top by {@link #SURFACE_ROW}.
      */
     private static final float VISUAL_HEIGHT = 8f;
+    /** The sheets (tools/sprite_layouts.py): 32 px frames, 64 px ones for a wide lift, and the running rope's eight. */
+    private static final int FRAME = 32, WIDE_FRAME = 64, FRAME_HEIGHT = 8, RUN_FRAMES = 8;
+    private static final float FRAME_SECONDS = 0.05f;
     /**
      * The frame's row, from its top, of the plank's top face (the straw walk cue). It is drawn on the footprint's top, the
      * line a rider stands on, so the sprite starts this many px higher; centred in the footprint, the hero floated 6 px over it.
@@ -71,17 +74,16 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
             rangePos = x + offPos * TILE_SIZE;
         }
 
-        String offImage = "images/objects/GreyOff.png";
-        String onImage = "images/objects/GreyOn.png";
         // Filenames deliberately have no spaces or parentheses: the gdx-teavm
         // dev server 404s on percent-encoded paths, which broke the web build.
-        // Both sheets are 8px tall (GreyOff.png: 32x8, one frame; GreyOn.png:
-        // 256x8, 8 frames in a single row) -- not the 16px the
-        // original Dart code assumed, and without an explicit amountPerRow
-        // the default (>4 frames wraps at 4-per-row) would also have sliced
-        // the single-row "on" sheet into two bogus rows.
-        putAnimation(State.IDLE, assets.animation(offImage, 1, 0.05f, 32, 8, 0, 0, 1), true);
-        putAnimation(State.RUN, assets.animation(onImage, 8, 0.05f, 32, 8, 0, 0, 8), true);
+        // The sheets are 8px tall, one row (off: one frame, on: 8), not the 16px the
+        // original Dart code assumed. A 64 px lift has sheets of its own (D325): one log, not two end to end.
+        boolean wide = w == WIDE_FRAME;
+        int frameWidth = wide ? WIDE_FRAME : FRAME;
+        putAnimation(State.IDLE, assets.animation(wide ? "images/objects/GreyOffWide.png" : "images/objects/GreyOff.png",
+            1, FRAME_SECONDS, frameWidth, FRAME_HEIGHT, 0, 0, 1), true);
+        putAnimation(State.RUN, assets.animation(wide ? "images/objects/GreyOnWide.png" : "images/objects/GreyOn.png",
+            RUN_FRAMES, FRAME_SECONDS, frameWidth, FRAME_HEIGHT, 0, 0, RUN_FRAMES), true);
         setState(running ? State.RUN : State.IDLE);
     }
 
@@ -171,10 +173,10 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
         int before = moveDirection;
         if (position.x >= rangePos) {
             moveDirection = -1;
-            facingRight = !facingRight;
+            facingRight = false; // set, not flipped: a lift starts at one of its ends, where a flip mirrored it for good (D325)
         } else if (position.x <= rangeNeg) {
             moveDirection = 1;
-            facingRight = !facingRight;
+            facingRight = true;
         }
         reportTurn(before);
         position.x += moveDirection * moveSpeed * dt;
@@ -196,17 +198,7 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
         if (anim == null) return;
         TextureRegion frame = anim.getKeyFrame(stateTime);
         float drawY = position.y - SURFACE_ROW;
-        // The 64 px tutorial platform repeats the 32 px frame, keeping its pixels square.
-        if (size.x == TILE_SIZE * 2) {
-            float w = facingRight ? TILE_SIZE : -TILE_SIZE;
-            float x = facingRight ? position.x : position.x + size.x;
-            batch.draw(frame, x, drawY, w, VISUAL_HEIGHT);
-            batch.draw(frame, x + w, drawY, w, VISUAL_HEIGHT);
-        } else {
-            float w = facingRight ? size.x : -size.x;
-            float x = facingRight ? position.x : position.x + size.x;
-            batch.draw(frame, x, drawY, w, VISUAL_HEIGHT);
-        }
+        batch.draw(frame, facingRight ? position.x : position.x + size.x, drawY, facingRight ? size.x : -size.x, VISUAL_HEIGHT);
     }
 
     @Override

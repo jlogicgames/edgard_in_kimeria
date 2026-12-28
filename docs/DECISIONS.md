@@ -8787,6 +8787,27 @@ points above are met where the text does not say, and what was added:
 - **By ear:** the author chose the dry variant of both, 2026-12-28.
 - **Rejected:** a loop while the lift runs (a constant noise); a creaking variant of each, its rope made with the voice synth.
 
+## D325. The lift and the wall are warm wood and rope ([#1221](https://github.com/jlogicgames/edgard_in_kimeria/issues/1221), 2026-12-28)
+
+- **Status:** built. The author asked for warm wood, ropes and roots with no rivets, and chose sketch A, "logs and rope", of three on 2026-12-28.
+- **Failure:** both were meant as weathered grey wood (author, 2026-11-21), but a player of the web build read them as industrial
+  ([playtest 12](PLAYTEST_12.md), F13): the lift looked like steel with bolts and a hub, the wall had iron bands and rivets.
+- **The lift:** stopped, a log lashed with rope (twice on the 32 px lift, four times on the 64 px one); running, a lit plank over a pale twisted rope that runs along the plank, on a
+  horizontal lift the way it travels. The straw top row, the size on the screen, the number of frames and the collision do not change.
+- **A wide lift is one log:** the 64 px lifts drew the 32 px frame twice, and the moon rim made a pale post where the two met. They have a 64x8
+  sheet of their own now (`GreyOffWide.png`, `GreyOnWide.png`).
+- **A fault fixed on the way:** a horizontal lift that starts at its `offNeg` end was drawn mirrored (three lifts), so its belt ran against the
+  travel. `Escalator` now sets the side at each turn instead of flipping it; the motion is the same.
+  `RoomTest` had pinned the mirrored side after a turn to the left and now asks for the right one.
+  The recorded runs of `forest-swing` and `forest-gorge` were recorded anew: all 240 keep their end, frame and last position, and only the path
+  hash, which holds the lift's facing, differs.
+- **The wall:** a palisade of five round logs bound by two bands of rope, with a knot in the middle of the upper one. The 48x96 frame and the
+  collision do not change.
+- **Numbers:** the worst outline of the lift is 0.341 stopped and 0.328 running (at least 0.28 is asked), of the wall 0.595.
+- **Test made stricter:** `EscalatorSurfaceTest` allowed 4 px above the plank for the hub's cap; the hub is gone, so it allows none.
+- **Rejected:** a root with leaves that open (the leaves do not show on the lift at play scale); planks in a rope sling with log wheels (the ropes on
+  the wall read as something to climb, the wheels still as a machine).
+
 ## D326. The pause is a page of the book: the room becomes an ink drawing ([#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224), 2026-12-28, amends D191, D208, D214, D217)
 
 - **Status:** decided by the author, 2026-12-28, on a sketch. Built in [#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224); the check by a person in the running game is open there.
@@ -8840,7 +8861,7 @@ points above are met where the text does not say, and what was added:
 - **Status:** decided by the author, 2026-12-28, on the remarks of an external player of the web build ([PLAYTEST_12.md](PLAYTEST_12.md), umbrella [#1223](https://github.com/jlogicgames/edgard_in_kimeria/issues/1223)). This entry records the round and builds nothing itself. Merged on 2026-12-28: [PR 1229](https://github.com/jlogicgames/edgard_in_kimeria/pull/1229) (#1215, #1216, #1220, #1222), [PR 1230](https://github.com/jlogicgames/edgard_in_kimeria/pull/1230) (#1225, #1226, #1227; D327, D328), [PR 1232](https://github.com/jlogicgames/edgard_in_kimeria/pull/1232) (#1224; D326), [PR 1233](https://github.com/jlogicgames/edgard_in_kimeria/pull/1233) (#1218; D324) and [PR 1235](https://github.com/jlogicgames/edgard_in_kimeria/pull/1235) (#1217, #1219; D323). The rest is not in the build until its issue lands.
 - **The pause is a page of the book** (changes [#3](https://github.com/jlogicgames/edgard_in_kimeria/issues/3) and D217): the room becomes an ink drawing on the left leaf, Edgard alone in colour, and the menu stands on the right leaf; the glitch goes ([#1224](https://github.com/jlogicgames/edgard_in_kimeria/issues/1224), built: D326). Rejected: a dimmed still frame.
 - **The book:** both leaves of a spread appear as one wave of ink (changes D133, [#1226](https://github.com/jlogicgames/edgard_in_kimeria/issues/1226)); a torn page shows its stub and the next leaf (changes D200, [#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225)), rejected: a wide scrap with cut-off words; the healer's words are numbered pages that can be read again (changes D191, D200 and D215, [#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227)); dialogues and chapters carry a location code (extends D208, [#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)); the map waits for a press (changes D318, [#1220](https://github.com/jlogicgames/edgard_in_kimeria/issues/1220)).
-- **The mechanism is shown** (amends D87 for the wall): a rope and a counterweight join the lever to the wall, and the fairy does not glow on it while it moves ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)). Rejected: making it all magic, because the lever then has no purpose. The lift and the wall are redrawn in warm wood, rope and roots ([#1221](https://github.com/jlogicgames/edgard_in_kimeria/issues/1221)); the ladder and the lift are heard ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218), built: D324).
+- **The mechanism is shown** (amends D87 for the wall): a rope and a counterweight join the lever to the wall, and the fairy does not glow on it while it moves ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)). Rejected: making it all magic, because the lever then has no purpose. The lift and the wall are redrawn in warm wood and rope ([#1221](https://github.com/jlogicgames/edgard_in_kimeria/issues/1221), built: D325); the ladder and the lift are heard ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218), built: D324).
 - **Readable at once:** Back on the right leaf of Controls ([#1215](https://github.com/jlogicgames/edgard_in_kimeria/issues/1215)), gamepad buttons in the hint only with a gamepad ([#1216](https://github.com/jlogicgames/edgard_in_kimeria/issues/1216)), a stone's shadow the player can see ([#1217](https://github.com/jlogicgames/edgard_in_kimeria/issues/1217)), three tutorial hints reworded ([#1219](https://github.com/jlogicgames/edgard_in_kimeria/issues/1219)); both merged as D323.
 - **Kept:** the exit of the first room is open without the lever (D127), and the platform of `forest-0` room 4 rises above its ledge to give time to step off.
 

@@ -1128,7 +1128,7 @@ class RoomTest {
         initialLift.update(1.5f);
         initialLift.update(.01f);
         assertEquals(-1, initialLift.snapshot().direction());
-        assertTrue(initialLift.snapshot().facingRight());
+        assertFalse(initialLift.snapshot().facingRight(), "mirrored while it moves left (D325)");
         float savedLiftX = initialLift.getX();
         level.activateTrigger(level.triggers.stream().filter(t -> t.targetId.equals("approach")).findFirst().orElseThrow());
         assertTrue(initialDoor.isRemoved());

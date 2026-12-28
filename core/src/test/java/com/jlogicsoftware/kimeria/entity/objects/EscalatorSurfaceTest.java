@@ -2,13 +2,18 @@ package com.jlogicsoftware.kimeria.entity.objects;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
 import com.jlogicsoftware.kimeria.world.Level;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.Set;
+import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,10 +23,8 @@ class EscalatorSurfaceTest {
     private static final int FRAME_WIDTH = 32, ON_FRAMES = 8;
     /** The walk cue straw the plank's top face is drawn in (art/objects/escalator.grid), RGBA8888. */
     private static final int STRAW = 0xe1cfa5ff;
-    /** Straw px of the top face in one frame at least: the bar's 30 inner columns less the hub in the middle. */
+    /** Straw px of the top face in one frame at least: the bar's 30 inner columns less the two lashings. */
     private static final int PLANK_STRAW_MIN = 24;
-    /** The most px a row above the plank may hold: the hub's 4 px cap. */
-    private static final int CAP_WIDTH = 4;
     /** Frames that carry each lift through both of its turns: the longest authored travel is 128 px at 50 px/s. */
     private static final int RIDE_FRAMES = 420;
     /** The hero's frame x on a lift, px right of its left edge: the body stands in the middle of the 32 px plank. */
@@ -56,35 +59,36 @@ class EscalatorSurfaceTest {
     }
 
     @Test void theSurfaceRowIsThePlanksTopFaceInEveryFrame() {
-        assertPlankAt("images/objects/GreyOff.png", 1);
-        assertPlankAt("images/objects/GreyOn.png", ON_FRAMES);
+        assertPlankAt("images/objects/GreyOff.png", 1, FRAME_WIDTH);
+        assertPlankAt("images/objects/GreyOn.png", ON_FRAMES, FRAME_WIDTH);
+        assertPlankAt("images/objects/GreyOffWide.png", 1, FRAME_WIDTH * 2);
+        assertPlankAt("images/objects/GreyOnWide.png", ON_FRAMES, FRAME_WIDTH * 2);
     }
 
-    private static void assertPlankAt(String path, int frames) {
+    private static void assertPlankAt(String path, int frames, int width) {
         Pixmap sheet = new Pixmap(Gdx.files.internal(path));
         try {
-            assertEquals(frames * FRAME_WIDTH, sheet.getWidth(), path);
+            assertEquals(frames * width, sheet.getWidth(), path);
             for (int frame = 0; frame < frames; frame++) {
                 for (int row = 0; row < Escalator.SURFACE_ROW; row++) {
-                    assertTrue(opaque(sheet, frame, row) <= CAP_WIDTH, path + " frame " + frame + " row " + row + " is above the plank");
-                    assertEquals(0, straw(sheet, frame, row), path + " frame " + frame + " row " + row);
+                    assertEquals(0, opaque(sheet, width, frame, row), path + " frame " + frame + " row " + row + " is above the plank");
                 }
-                assertTrue(straw(sheet, frame, Escalator.SURFACE_ROW) >= PLANK_STRAW_MIN, path + " frame " + frame + " has no plank top");
+                assertTrue(straw(sheet, width, frame, Escalator.SURFACE_ROW) >= PLANK_STRAW_MIN * width / FRAME_WIDTH, path + " frame " + frame + " has no plank top");
             }
         } finally {
             sheet.dispose();
         }
     }
 
-    private static int opaque(Pixmap sheet, int frame, int row) {
+    private static int opaque(Pixmap sheet, int width, int frame, int row) {
         int count = 0;
-        for (int x = frame * FRAME_WIDTH; x < (frame + 1) * FRAME_WIDTH; x++) if ((sheet.getPixel(x, row) & 0xff) != 0) count++;
+        for (int x = frame * width; x < (frame + 1) * width; x++) if ((sheet.getPixel(x, row) & 0xff) != 0) count++;
         return count;
     }
 
-    private static int straw(Pixmap sheet, int frame, int row) {
+    private static int straw(Pixmap sheet, int width, int frame, int row) {
         int count = 0;
-        for (int x = frame * FRAME_WIDTH; x < (frame + 1) * FRAME_WIDTH; x++) if (sheet.getPixel(x, row) == STRAW) count++;
+        for (int x = frame * width; x < (frame + 1) * width; x++) if (sheet.getPixel(x, row) == STRAW) count++;
         return count;
     }
 
@@ -101,18 +105,47 @@ class EscalatorSurfaceTest {
         }
     }
 
-    @Test void aWidePlankRepeatsTheFrameWithoutStretchingInBothDirections() {
+    /** A 64 px lift is one frame of its own sheet (D325), unstretched, not the 32 px frame twice. */
+    @Test void aWidePlankIsOneFrameInBothDirections() {
         Escalator lift = new Escalator(harness.assets(), 320, 224, 64, 16, false, 0, 1, "", true);
         for (int i = 0; i < RIDE_FRAMES; i++) {
             lift.update(STEP);
             batch.record(2); lift.render(batch);
-            assertEquals(2, batch.drawnCount());
-            float firstWidth = batch.drawnWidth(0);
-            assertEquals(32, Math.abs(firstWidth), 0f);
-            assertEquals(firstWidth, batch.drawnWidth(1), 0f);
-            assertEquals(batch.drawnX(0) + firstWidth, batch.drawnX(1), 0f);
+            assertEquals(1, batch.drawnCount());
+            assertEquals(64, Math.abs(batch.drawnWidth(0)), 0f);
+            assertEquals(lift.getX(), Math.min(batch.drawnX(0), batch.drawnX(0) + batch.drawnWidth(0)), 0.001f);
             assertEquals(lift.getY(), batch.drawnY(0) + Escalator.SURFACE_ROW, 0f);
-            assertEquals(lift.getY(), batch.drawnY(1) + Escalator.SURFACE_ROW, 0f);
+        }
+    }
+
+    /** Each size cuts its frames from its own sheet, so neither is stretched to the other's width (D325). */
+    @Test void eachWidthReadsItsOwnSheets() {
+        for (int width : new int[]{FRAME_WIDTH, FRAME_WIDTH * 2}) {
+            Set<String> cut = new TreeSet<>();
+            Assets recording = new Assets() {
+                @Override public TextureRegion region(String path, float x, float y, float w, float h) {
+                    cut.add(path + " " + (int) w);
+                    return new TextureRegion();
+                }
+            };
+            new Escalator(recording, 320, 224, width, 16, false, 0, 1, "", true);
+            String wide = width == FRAME_WIDTH ? "" : "Wide";
+            assertEquals(Set.of("images/objects/GreyOff" + wide + ".png " + width, "images/objects/GreyOn" + wide + ".png " + width), cut);
+        }
+    }
+
+    /** The rope runs to the right in the frames, so a lift moving left is mirrored, wherever in its range it starts (D325). */
+    @Test void aHorizontalLiftIsMirroredExactlyWhileItMovesLeft() {
+        for (float offNeg : new float[]{0, 1}) {
+            for (boolean startNeg : new boolean[]{false, true}) {
+                Escalator lift = new Escalator(harness.assets(), 320, 224, 32, 16, false, offNeg, 1, "", true, startNeg);
+                for (int i = 0; i < RIDE_FRAMES; i++) {
+                    lift.update(STEP);
+                    batch.record(1); lift.render(batch);
+                    assertEquals(Math.signum(lift.riderVelocityX()), Math.signum(batch.drawnWidth(0)), 0f,
+                        "offNeg " + offNeg + " startNeg " + startNeg + " frame " + i);
+                }
+            }
         }
     }
 

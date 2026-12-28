@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 from sprite_layouts import (WORLD_FRAMES, WORLD_PALETTE_SIZE, HUD_PALETTE_SIZE,
     WORLD_PALETTE_BITS, HUD_PALETTE_BITS, ALPHA_THRESHOLD, OPAQUE_ALPHA,
     LEVER_FRAME_SIZE, LEVER_FRAME_COUNT, LADDER_FRAME_SIZE, LADDER_FRAME_COUNT,
-    WALL_FRAME_SIZE, PLATFORM_SIZE, HUD_ICON_SIZE, ESCALATOR_FRAME_SIZE, ESCALATOR_ON_FRAMES,
+    WALL_FRAME_SIZE, PLATFORM_SIZE, HUD_ICON_SIZE, ESCALATOR_FRAME_SIZE, ESCALATOR_WIDE_FRAME_SIZE, ESCALATOR_ON_FRAMES,
     ITEM_FRAME_SIZE, ITEM_STRIP_SIZE, ITEM_STRIPS, HUD_ICONS, RGB_CHANNELS, DEN_PIT_SIZE, TABLET_PIECE_SIZE)
 import forest_trap_sprites as grids
 from dialogue_frame_sprites import indexed
@@ -105,24 +105,26 @@ def export_tablet_piece():
 
 
 def export_escalators():
-    # The escalator bar (#236) is hand-drawn in art/objects/escalator.grid: frame off -> GreyOff.png, frames on1..on8 ->
-    # GreyOn.png in one row (Escalator.java's order). Exact export with the moon rim (D92); nothing merged.
-    size, colors, frames = grids.parse(ROOT / 'art/objects/escalator.grid')
+    # The lift (#1221, D325) is hand-drawn in art/objects/escalator.grid, the 64 px one in escalator-wide.grid: frame off ->
+    # GreyOff(Wide).png, frames on1..on8 -> GreyOn(Wide).png in one row (Escalator.java's order). Exact export with the moon rim
+    # (D92); nothing merged.
     on = tuple(f'on{n}' for n in range(1, ESCALATOR_ON_FRAMES + 1))
-    if size != ESCALATOR_FRAME_SIZE or tuple(name for name, _ in frames) != ('off', *on):
-        raise ValueError(f'escalator.grid must hold {ESCALATOR_FRAME_SIZE} frames: off, ' + ', '.join(on))
-    rows = dict(frames)
-    clear = bytes(RGB_CHANNELS + 1)  # one transparent RGBA pixel
-    for stem, names in (('GreyOff', ('off',)), ('GreyOn', on)):
-        data = b''.join(bytes(colors[char] + (OPAQUE_ALPHA,)) if colors[char] else clear
-                        for y in range(size[1]) for name in names for char in rows[name][y])
-        strip = moon_rim.rim(Image.frombytes('RGBA', (size[0] * len(names), size[1]), data), size)
-        target = ROOT / 'assets/images/objects' / f'{stem}.png'
-        indexed(strip, False).save(target, bits=WORLD_PALETTE_BITS, transparency=0)
-        with Image.open(target) as written:
-            if written.convert('RGBA').tobytes() != strip.tobytes():
-                raise ValueError(f'{stem}: the export changed pixels')
-        print(target.relative_to(ROOT), 'moon rim')
+    for source, suffix, expected in (('escalator', '', ESCALATOR_FRAME_SIZE), ('escalator-wide', 'Wide', ESCALATOR_WIDE_FRAME_SIZE)):
+        size, colors, frames = grids.parse(ROOT / f'art/objects/{source}.grid')
+        if size != expected or tuple(name for name, _ in frames) != ('off', *on):
+            raise ValueError(f'{source}.grid must hold {expected} frames: off, ' + ', '.join(on))
+        rows = dict(frames)
+        clear = bytes(RGB_CHANNELS + 1)  # one transparent RGBA pixel
+        for stem, names in ((f'GreyOff{suffix}', ('off',)), (f'GreyOn{suffix}', on)):
+            data = b''.join(bytes(colors[char] + (OPAQUE_ALPHA,)) if colors[char] else clear
+                            for y in range(size[1]) for name in names for char in rows[name][y])
+            strip = moon_rim.rim(Image.frombytes('RGBA', (size[0] * len(names), size[1]), data), size)
+            target = ROOT / 'assets/images/objects' / f'{stem}.png'
+            indexed(strip, False).save(target, bits=WORLD_PALETTE_BITS, transparency=0)
+            with Image.open(target) as written:
+                if written.convert('RGBA').tobytes() != strip.tobytes():
+                    raise ValueError(f'{stem}: the export changed pixels')
+            print(target.relative_to(ROOT), 'moon rim')
 
 
 def export_ladders():

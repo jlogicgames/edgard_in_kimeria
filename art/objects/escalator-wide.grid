@@ -1,0 +1,94 @@
+# The 64 px lift (Escalator.java): one 64x8 frame per state, the log and the rope of escalator.grid at twice the length, so no
+# end cap and no moon rim stands in the middle (#1221, D325). Same frames, rows and colours as there; exported by
+# tools/export_object_sprites.py (export_escalators): off is GreyOffWide.png, on1..on8 are GreyOnWide.png (one row).
+size 64 8
+color K 1c100a
+color d 55321b
+color b 704222
+color w 8c5a2c
+color W a46c38
+color h cc9c4c
+color S e1cfa5
+color s c4b07e
+color q 7d6238
+frame off
+................................................................
+................................................................
+.SSSSSSqSSSSSSSSSSSSSSSSqSSSSSSSSSSSSSSqSSSSSSSSSSSSSSSSqSSSSSS.
+KwwWWKsqsKWWWwwwWWWWWWKsqsKWwwwwwwwWWKsqsKWWWwwwWWWWWWKsqsKWwwwK
+KbwwwKqsqKwwwbbwwwwwwwKqsqKwbbwwwbwwwKqsqKwwwbbwwwwwwwKqsqKwbbwK
+KdbbbKsqsKbbbddbbbbbbbKsqsKbddbbbdbbbKsqsKbbbddbbbbbbbKsqsKbddbK
+.KKKKKqsqKKKKKKKKKKKKKKqsqKKKKKKKKKKKKqsqKKKKKKKKKKKKKKqsqKKKKK.
+......KKK..............KKK............KKK..............KKK......
+frame on1
+................................................................
+................................................................
+.SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+KWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWWWWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWK
+KSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSK
+KSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsK
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+................................................................
+frame on2
+................................................................
+................................................................
+.SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+KWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWWWWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWK
+KKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSK
+KSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSK
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+................................................................
+frame on3
+................................................................
+................................................................
+.SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+KWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWWWWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWK
+KsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKK
+KKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSK
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+................................................................
+frame on4
+................................................................
+................................................................
+.SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+KWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWWWWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWK
+KSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsK
+KsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKK
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+................................................................
+frame on5
+................................................................
+................................................................
+.SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+KWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWWWWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWK
+KSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSK
+KSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsK
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+................................................................
+frame on6
+................................................................
+................................................................
+.SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+KWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWWWWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWK
+KKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSK
+KSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSK
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+................................................................
+frame on7
+................................................................
+................................................................
+.SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+KWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWWWWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWK
+KsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKK
+KKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSK
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+................................................................
+frame on8
+................................................................
+................................................................
+.SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+KWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWWWWWhhWWWWwWWWhhWWWWWwwWWhhWWWWWK
+KSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsK
+KsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKSSsKK
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+................................................................
