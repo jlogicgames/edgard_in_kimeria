@@ -317,6 +317,21 @@ class WolfTest {
      * Outrunning is no answer: it commits at 72 px and the jaws outreach him. Since D170 (accepted by the author on 2026-11-30) that
      * holds with the assist too, whose 0.5 s wind-up is the one of before D170; the 0.75 s assist let a runner escape (D115).
      */
+    /** A clock set back gives a frame of no time (FrameTime): on the frame of its arrival it divided 0 by 0 and was lost for good. It may settle on a target half a pixel away. */
+    @Test void aFrameOfNoTimeNeverMovesIt() {
+        for (int right = 200; right <= 552; right += 4) {
+            Level level = level();
+            Wolf w = wolf(level);
+            place(level, right);
+            for (int f = 0; f < SECOND * 3 && alive(level); f++) {
+                frame(level);
+                float x = w.position.x;
+                level.update(0f);
+                assertEquals(x, w.position.x, .5f, "hero at " + right + ", frame " + f + ", " + w.state());
+            }
+        }
+    }
+
     @Test void aHeroWhoRunsFromTheCommitIsBittenWithAndWithoutTheAssist() throws Exception {
         for (boolean longer : new boolean[]{false, true})
             for (float gap : new float[]{1, 40, AT_BOX_EDGE})

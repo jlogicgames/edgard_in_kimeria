@@ -402,7 +402,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         float wanted = Math.min(CHASE_SPEED, (float) Math.sqrt(SIDES * BRAKING * distance));
         speed = speed < wanted ? Math.min(wanted, speed + ACCELERATION * dt) : Math.max(wanted, speed - BRAKING * dt);
         float step = speed * dt;
-        velocity.x = (facingRight ? 1 : -1) * (step >= distance ? distance / dt : speed);
+        velocity.x = (facingRight ? 1 : -1) * (dt > 0 && step >= distance ? distance / dt : speed); // a frame may take no time (FrameTime): 0 / 0 would lose the wolf for good
         gallop(dt);
     }
 

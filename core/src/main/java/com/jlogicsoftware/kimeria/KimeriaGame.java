@@ -1603,7 +1603,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             pendingFullscreenToggle = false;
             applyFullscreenToggle();
         }
-        float dt = Gdx.graphics.getDeltaTime();
+        float dt = FrameTime.seconds();
         gamepad.update(leftHanded);
         systemBack.update(dt, gamepad.backHeld());
         UiState stateAtFrameStart = uiState;
@@ -2784,7 +2784,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     @Override
     public void moveCameraTo(Vector2 target, float speed) {
         if (cameraPanning) return;
-        float dt = Gdx.graphics.getDeltaTime();
+        float dt = FrameTime.seconds();
         float maxStep = speed * dt;
         float dx = target.x - cameraTarget.x;
         float dy = target.y - cameraTarget.y;
