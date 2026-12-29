@@ -16,6 +16,7 @@ import com.badlogic.gdx.utils.TimeUtils;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.DisplayControl;
+import com.jlogicsoftware.kimeria.FrameTime;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.input.GameplayInput;
 import com.jlogicsoftware.kimeria.localization.Language;
@@ -364,7 +365,7 @@ public class TouchControls {
             coachSignals.clear();
             game.coachSignals(coachSignals);
             // No coach zone holds the hero: nothing is timed, so the frame time is not even read.
-            coach.update(coachSignals.zones == 0 ? 0f : Gdx.graphics.getDeltaTime(), true, stick, coachSignals);
+            coach.update(coachSignals.zones == 0 ? 0f : FrameTime.seconds(), true, stick, coachSignals);
         }
         pauseHeld = pause;
         pauseEdge = pause && !prevPause;

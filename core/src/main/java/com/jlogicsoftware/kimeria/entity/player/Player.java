@@ -8,6 +8,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
+import com.jlogicsoftware.kimeria.FrameTime;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
@@ -798,7 +799,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         }
         sidewaysPush = left || right || gamepad.sideways() + touch.sideways() != 0;
 
-        jumpBuffer.update(Gdx.graphics.getDeltaTime(), keys.jumpHeld(), gamepad.jumpHeld(), touch.jumpHeld());
+        jumpBuffer.update(FrameTime.seconds(), keys.jumpHeld(), gamepad.jumpHeld(), touch.jumpHeld());
 
         gameplayInput.update(game.leftHanded(), gamepad, touch);
         tickKeyCoach();
@@ -1244,7 +1245,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private void tickKeyCoach() {
         KeyCoach coach = game.keyCoach();
         if (coach == null) return;
-        coach.tick(Gdx.graphics.getDeltaTime());
+        coach.tick(FrameTime.seconds());
         if (gameplayInput.device() == GameplayInput.Device.KEYBOARD && gameplayInput.nonTouchMoved()) coach.keyboardSeen();
     }
 
@@ -1569,7 +1570,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private void handleRespawnPhase(float dt) {
         if (respawnPhase == RespawnPhase.DYING) {
             // Real time: the world is slowed, but the thread beat is a fixed length of it.
-            if (game.isGameStarted()) deathTimer += Math.min(Gdx.graphics.getDeltaTime(), MAX_REAL_STEP);
+            if (game.isGameStarted()) deathTimer += Math.min(FrameTime.seconds(), MAX_REAL_STEP);
             if (!diedUnderBook && deathTimer >= THREAD_DRAW_START && pullFrame == NO_PULL) {
                 // The thread appears: the hero turns away from the start, held by the back wrist.
                 facingRight = threadFacesRight;

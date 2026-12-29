@@ -50,6 +50,8 @@ API 26 and newer); no iOS (D61).
 
 ## Web build (TeaVM, not GWT)
 
+- Frame time: take `FrameTime.seconds()`, never `Gdx.graphics.getDeltaTime()` (the generic skills do); it can be exactly 0, so guard
+  a division by `dt` ([DEVELOPMENT.md](../../../docs/DEVELOPMENT.md) "Architecture").
 - The generic skills discuss GWT; the web build here is TeaVM (`web/build.gradle.kts`, gdx-teavm 1.6.2).
   Do not rely on reflection, threads (`Timer`, `AsyncExecutor`) or file APIs outside `Gdx.files` in
   `core` without a web check.

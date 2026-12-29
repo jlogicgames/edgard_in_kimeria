@@ -464,6 +464,9 @@ the next — invisible in an FPS counter but visible as jittery movement. `Playe
 steps physics once per rendered frame with that frame's own (clamped) delta. The whole of play takes the same step:
 `KimeriaGame.updatePlay` limits the frame time to 0.05 s before anything advances, so after a stall (a dragged window, a hidden
 tab, sleep) the world moves no further than the hero, and below 20 fps all of play slows down together (D160).
+Every reader of the frame time takes `FrameTime.seconds()`, which is never below zero: the web build measures a frame with the
+system clock, so a clock that is set back would otherwise run timers backwards. `KimeriaGameClockSetBackTest` fails a second
+reader of `getDeltaTime` in `core/src/main` or `web/src/main`. So `dt` can be exactly 0: guard a division by it.
 
 ### Per-frame allocation
 
