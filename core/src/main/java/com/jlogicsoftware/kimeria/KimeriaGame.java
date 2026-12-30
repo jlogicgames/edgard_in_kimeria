@@ -1001,7 +1001,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // Nothing answers while the player is away or on the frame that brought them back (D164): a pad is read in the background on desktop.
         if (!justReturned && !away) {
             Vector2 tap = bookTap();
-            if (leavesBook(tap) || introInput.keyPressed(Input.Keys.BACK) || gamepad.back()) {
+            if (leavesBook(tap) || introInput.keyPressed(Input.Keys.BACK) || systemBackPressed() || gamepad.back()) {
                 leaveTale();
                 return;
             }
@@ -1593,6 +1593,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         return true;
     }
 
+    /**
+     * The system's Back and how a browser's full screen ended (#1250, D335), once per frame: on an Esc it kept for itself, which counts as
+     * that press, or on the long hold the pause menu names, whose start has resumed the level.
+     */
+    private void updateSystemBack(float dt) {
+        systemBack.update(dt, gamepad.backHeld());
+        if (pageFullscreen == null) return;
+        if (pageFullscreen.takeEscape()) systemBack.press();
+        if (pageFullscreen.takeHeldEnd()) holdPlay();
+    }
+
     @Override
     public void render() {
         updateAudioKeepAlive();
@@ -1605,7 +1616,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         float dt = FrameTime.seconds();
         gamepad.update(leftHanded);
-        systemBack.update(dt, gamepad.backHeld());
+        updateSystemBack(dt);
         UiState stateAtFrameStart = uiState;
         touchControls.update(stateAtFrameStart == UiState.PLAYING, stateAtFrameStart == UiState.PLAYING || stateAtFrameStart == UiState.HEALER,
             stateAtFrameStart == UiState.PAUSED && pauseBook.closing());
@@ -2298,10 +2309,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         drawBookMenu(batch, menu, mouse, clicked, confirm, back, navLeft, navRight, onHover, onActivate);
 
-        Msg hint = menuHint(touchControls.isAvailable(), gamepad.isConnected());
+        boolean escapeHeld = pageFullscreen != null && pageFullscreen.holdsEscape();
+        Msg hint = menuHint(touchControls.isAvailable(), gamepad.isConnected(), escapeHeld);
         if (hint != null) {
             String keys = hint.t(language);
-            overlay.hint(keys, cx, LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN - overlay.hintHeight(keys, cx), Overlay.HINT_GREY);
+            float middle = escapeHeld ? BookPage.LONG_KEYS_X : cx;
+            overlay.hint(keys, middle, LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN - overlay.hintHeight(keys, middle), Overlay.HINT_GREY);
         }
         if (uncovering) overlay.endClip(batch);
     }
@@ -2446,10 +2459,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /**
      * The menus' key list for this device, or null for none. While a pad is connected it names the pad's controls (#929, #1216), as the
      * Controls page does; without one it names the keys, and never a pad's button. A touch device has no keyboard: without a pad nothing
-     * is drawn (#767) and the band stays empty, so no button moves.
+     * is drawn (#767) and the band stays empty, so no button moves. A browser that gave the game its Esc in full screen has a keyboard, and
+     * leaves full screen only on a long press of that key: the line ends with it ({@code escapeHeld}, D335), on a pad too.
      */
-    static Msg menuHint(boolean touch, boolean padConnected) {
-        if (padConnected) return Msg.MENU_HINT_GAMEPAD;
+    static Msg menuHint(boolean touch, boolean padConnected, boolean escapeHeld) {
+        if (padConnected) return escapeHeld ? Msg.MENU_HINT_GAMEPAD_FULLSCREEN : Msg.MENU_HINT_GAMEPAD;
+        if (escapeHeld) return Msg.MENU_HINT_FULLSCREEN;
         return touch ? null : Msg.MENU_HINT;
     }
 

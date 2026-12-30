@@ -21,6 +21,16 @@ class SystemBackTest {
         assertTrue(back.pressed(input), "the first frame of a run is not mistaken for a pad press");
     }
 
+    /** A browser that ends full screen on Esc keeps the key (#1250). */
+    @Test void aPressTheHostTookCountsForOneFrame() {
+        SystemBack back = new SystemBack();
+        back.update(1 / 60f, false);
+        back.press();
+        assertTrue(back.pressed(input));
+        back.update(1 / 60f, false);
+        assertFalse(back.pressed(input), "one press, one frame");
+    }
+
     @Test void aBackDuringOrRightAfterThePadsBIsThatPress() {
         SystemBack back = new SystemBack();
         justPressed = true;

@@ -327,7 +327,7 @@ here with its issue; when an issue closes, the same change removes the line here
   Chrome and desktop browsers do have the Fullscreen API and get a "Display" item under Options → Video. The wake
   lock needs iOS 16.4 or newer; before that the screen still auto-locks.
 - **Fullscreen:** desktop windows via Options → Video (LWJGL), browsers that have the Fullscreen API via
-  `DisplayControl` (web launcher). The [Android app](#android-app) is always full screen and offers no Display item
+  `DisplayControl` (web launcher, `PageFullscreen`; Esc there is [D335](DECISIONS.md#d335-one-esc-in-a-browsers-full-screen-1250-2026-12-30-amends-d53)). The [Android app](#android-app) is always full screen and offers no Display item
   ([D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61)). There is no iOS app ([D61](DECISIONS.md#d61-no-native-mobile-version-the-release-is-desktop-and-web)).
 - **Menus are hand-drawn immediate-mode UI**, not Scene2D, to avoid pulling in a full
   Scene2D skin for a handful of simple screens. A menu frame allocates nothing ([#464](https://github.com/jlogicgames/edgard_in_kimeria/issues/464)):

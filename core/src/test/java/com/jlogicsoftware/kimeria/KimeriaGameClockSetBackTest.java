@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 /**
@@ -50,6 +51,7 @@ class KimeriaGameClockSetBackTest {
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private Audio previousAudio;
     private KimeriaGame game;
+    private boolean hostEscape, heldEnd;
     private float delta = HeadlessLevelHarness.STEP;
 
     private static <T> T silent(Class<T> type) {
@@ -88,7 +90,13 @@ class KimeriaGameClockSetBackTest {
         Gdx.gl = Gdx.gl20 = new StubGL20();
         Shaders.forget();
         SoftDot.forget();
-        game = new KimeriaGame();
+        game = new KimeriaGame(false, false, new DisplayControl() {
+            @Override public boolean available() { return false; }
+            @Override public boolean active() { return false; }
+            @Override public void toggle() { }
+            @Override public boolean takeEscape() { boolean taken = hostEscape; hostEscape = false; return taken; }
+            @Override public boolean takeHeldEnd() { boolean taken = heldEnd; heldEnd = false; return taken; }
+        });
         game.create();
         game.resize(1280, 720);
         play();
@@ -136,6 +144,28 @@ class KimeriaGameClockSetBackTest {
     }
 
     private Player hero() throws Exception { return (Player) get("player"); }
+
+    /** Here because this class runs the real {@code render()}: it must ask the host for the Esc it kept (#1250, D335). */
+    @Test void theFrameTakesTheEscTheBrowserKept() throws Exception {
+        hostEscape = true;
+        game.render();
+        assertFalse(hostEscape, "read by the frame");
+        assertEquals("PAUSED", get("uiState").toString());
+    }
+
+    /** D335: the hold that leaves full screen from the pause has resumed the level with its first moment; its end pauses it again. */
+    @Test void leavingFullScreenByAHoldPausesTheLevelAndKeepsAPause() throws Exception {
+        frames(SETTLE_FRAMES); // play() loads by hand: the load it left waiting begins the level once more
+        for (String before : new String[]{"PLAYING", "PAUSED"}) {
+            assertEquals(before, get("uiState").toString());
+            heldEnd = true;
+            game.render();
+            assertFalse(heldEnd, "read by the frame");
+            assertEquals("PAUSED", get("uiState").toString(), "from " + before);
+        }
+        frames(SETTLE_FRAMES);
+        assertEquals("PAUSED", get("uiState").toString(), "it stays");
+    }
 
     @Test void theRoomIsDrawnAndStandsStillForThatFrame() throws Exception {
         Player hero = hero();

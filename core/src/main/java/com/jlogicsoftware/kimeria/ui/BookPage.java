@@ -15,6 +15,8 @@ public final class BookPage {
     public static final float LEFT = 62f, RIGHT = 354f, WIDTH = 224f;
     /** The band of a page text and rows keep to. */
     public static final float TOP = 36f, BOTTOM = 304f;
+    /** Middle of a key list too long to stand centred clear of the bookmark, whose tassel hangs under the cover up to this x (D335). */
+    public static final float LONG_KEYS_X = 346f, TASSEL_RIGHT = 67f;
     /** The top of a page's heading, and of the title on the main menu's page. */
     public static final float HEADING_TOP = 42f, TITLE_TOP = 60f;
     /** The New Game question's top; the About page's two texts, the gap between its paragraphs and the top of its Back row. */

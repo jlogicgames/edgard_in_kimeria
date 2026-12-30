@@ -15,6 +15,24 @@ public interface DisplayControl {
     void toggle();
 
     /**
+     * True once after full screen ended without {@link #toggle}: a browser that keeps Esc for that never shows the game the
+     * press (#1250), so the game does what Esc does; the browser's own button or gesture looks the same (D335). Read every frame, so an implementation allocates nothing.
+     */
+    default boolean takeEscape() { return false; }
+
+    /**
+     * Full screen is on and the game holds Esc, so only a long press of it, which the browser keeps for itself, leaves full
+     * screen (D335): the menus then say so. False on every host but a browser. Read every frame, so an implementation allocates nothing.
+     */
+    default boolean holdsEscape() { return false; }
+
+    /**
+     * True once after the player left full screen by that long press. Its first moment already acted as an Esc, which resumes a
+     * paused level, so the game pauses the level again (D335). Read every frame, so an implementation allocates nothing.
+     */
+    default boolean takeHeldEnd() { return false; }
+
+    /**
      * Backbuffer pixels per CSS pixel. The web build draws into a canvas of physical pixels (D57) and the Android app
      * (D178) into the physical screen, where this is the screen density: on a phone every game pixel count is 2 to 3
      * times the CSS size; sizes that must stay finger-sized (the pause button's hit circle) are given in CSS pixels and
