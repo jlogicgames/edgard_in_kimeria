@@ -1,0 +1,440 @@
+# The Swamp's black water (#781). deep-r is opaque and fills tile row r from the far bank down, a smooth gradient with no dither, repeated:
+# the reflection of the wood goes between it and the ripples. ripples: broken light on the surface, -a and -b form one seamless 512 px strip.
+# glimmer: the light of the gap, fixed on the screen.
+tile 16
+color a 1c332a
+color b 1b3229
+color c 1b3128
+color d 1a3027
+color e 192f27
+color f 182f26
+color g 172e25
+color h 162d24
+color i 152c23
+color j 142b22
+color k 132a22
+color l 122921
+color m 112820
+color n 11271f
+color o 10261e
+color p 0f251e
+color q 0e241d
+color r 0d231c
+color s 0c231b
+color t 0b221b
+color u 0b211a
+color v 0a2019
+color w 091f18
+color x 081f17
+color y 071e17
+color z 071d16
+color A 061c15
+color B 051b14
+color C 041a13
+color D 041912
+color E 031811
+color F 031711
+color G 021710
+color H 02160f
+color I 02150f
+color J 01150e
+color K 01140e
+color L 01130d
+color M 00130c
+color N 00120c
+color O 00120b
+color P 00110b
+color Q 00100a
+color R 001009
+color S 000f09
+color T 000e08
+color U 000d07
+color V 000c07
+color α 000c06
+color β 000b06
+color γ 000a05
+color δ 000905
+color ε 000904
+color ζ 000804
+color η 000703
+color θ 000603
+color ι 000602
+color κ 000502
+color W 27413470
+color X 1c372a70
+color Y 0a251980
+color Z 00060170
+
+piece deep-0 1 1
+aaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbb
+cccccccccccccccc
+dddddddddddddddd
+eeeeeeeeeeeeeeee
+ffffffffffffffff
+gggggggggggggggg
+hhhhhhhhhhhhhhhh
+iiiiiiiiiiiiiiii
+jjjjjjjjjjjjjjjj
+kkkkkkkkkkkkkkkk
+llllllllllllllll
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+oooooooooooooooo
+pppppppppppppppp
+
+piece deep-1 1 1
+qqqqqqqqqqqqqqqq
+rrrrrrrrrrrrrrrr
+ssssssssssssssss
+tttttttttttttttt
+uuuuuuuuuuuuuuuu
+vvvvvvvvvvvvvvvv
+wwwwwwwwwwwwwwww
+xxxxxxxxxxxxxxxx
+yyyyyyyyyyyyyyyy
+zzzzzzzzzzzzzzzz
+AAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCC
+DDDDDDDDDDDDDDDD
+EEEEEEEEEEEEEEEE
+
+piece deep-2 1 1
+FFFFFFFFFFFFFFFF
+GGGGGGGGGGGGGGGG
+HHHHHHHHHHHHHHHH
+IIIIIIIIIIIIIIII
+JJJJJJJJJJJJJJJJ
+KKKKKKKKKKKKKKKK
+LLLLLLLLLLLLLLLL
+MMMMMMMMMMMMMMMM
+NNNNNNNNNNNNNNNN
+OOOOOOOOOOOOOOOO
+PPPPPPPPPPPPPPPP
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+SSSSSSSSSSSSSSSS
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+
+piece deep-3 1 1
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+VVVVVVVVVVVVVVVV
+αααααααααααααααα
+αααααααααααααααα
+ββββββββββββββββ
+ββββββββββββββββ
+γγγγγγγγγγγγγγγγ
+γγγγγγγγγγγγγγγγ
+γγγγγγγγγγγγγγγγ
+δδδδδδδδδδδδδδδδ
+εεεεεεεεεεεεεεεε
+ζζζζζζζζζζζζζζζζ
+ζζζζζζζζζζζζζζζζ
+ζζζζζζζζζζζζζζζζ
+ηηηηηηηηηηηηηηηη
+
+piece deep-4 1 1
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+θθθθθθθθθθθθθθθθ
+θθθθθθθθθθθθθθθθ
+θθθθθθθθθθθθθθθθ
+θθθθθθθθθθθθθθθθ
+θθθθθθθθθθθθθθθθ
+θθθθθθθθθθθθθθθθ
+θθθθθθθθθθθθθθθθ
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+
+piece deep-5 1 1
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+
+piece deep-6 1 1
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+
+piece deep-7 1 1
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+
+piece ripples-a 16 5
+| 256.
+| 256.
+| 70. 21X 165.
+| 8. 34X 134. 16X 64.
+| 120. 27X 109.
+| 58. 21Z 135. 34X 8.
+| 2. 27Z 111. 34Z 82.
+| 150. 16X 74. 16Z
+| 34. 21X 145. 12Z 38. 6X
+| 92. 34X 130.
+| 190. 27X 39.
+| 160. 27Z 69.
+| 40. 34Z 182.
+| 74. 16Y 136. 27Y 3.
+| 14. 27Y 215.
+| 176. 21Y 59.
+| 112. 34Y 110.
+| 256.
+| 206. 34Z 16.
+| 98. 21Z 137.
+| 256.
+| 256.
+| 146. 12Y 98.
+| 28. 21Y 207.
+| 246. 10Y
+| 88. 27Y 141.
+| 184. 34Y 38.
+| 256.
+| 6. 34Z 216.
+| 126. 34Z 96.
+| 236. 20Z
+| 66. 27Z 163.
+| 196. 16Z 44.
+| 256.
+| 50. 12Y 194.
+| 166. 9Y 81.
+| 256.
+| 108. 21Y 127.
+| 256.
+| 210. 16Y 30.
+| 256.
+| 176. 27Z 53.
+| 20. 27Z 209.
+| 256.
+| 90. 34Z 132.
+| 256.
+| 256.
+| 226. 7Y 23.
+| 72. 9Y 175.
+| 256.
+| 256.
+| 148. 12Y 96.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 210. 5Y 41.
+| 256.
+| 32. 7Y 217.
+| 256.
+| 256.
+| 130. 9Y 117.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+
+piece ripples-b 16 5
+| 256.
+| 256.
+| 14. 21X 175. 27X 19.
+| 116. 34X 106.
+| 62. 27X 167.
+| 174. 16X 66.
+| 74. 21Z 135. 16Z 10.
+| 11Z 79. 21X 37. 34Z 74.
+| 6X 190. 16X 44.
+| 32. 34X 174. 12X 4.
+| 142. 27X 87.
+| 168. 16Z 72.
+| 60. 27Z 169.
+| 184. 21Y 51.
+| 84. 16Y 156.
+| 256.
+| 128. 27Y 101.
+| 26. 34Y 196.
+| 218. 34Y 4.
+| 256.
+| 112. 34Z 110.
+| 10. 21Z 169. 27Z 29.
+| 256.
+| 246. 9Y 1.
+| 6Y 88. 34Y 128.
+| 192. 27Y 37.
+| 256.
+| 154. 12Y 90.
+| 44. 21Y 191.
+| 256.
+| 14Z 200. 27Z 15.
+| 132. 34Z 90.
+| 256.
+| 66. 27Z 163.
+| 256.
+| 130. 16Y 110.
+| 20. 21Y 183. 21Y 11.
+| 256.
+| 80. 12Y 164.
+| 180. 9Y 67.
+| 256.
+| 256.
+| 218. 27Z 11.
+| 84. 21Z 151.
+| 256.
+| 34Z 222.
+| 144. 34Z 78.
+| 256.
+| 256.
+| 116. 9Y 131.
+| 244. 7Y 5.
+| 256.
+| 40. 16Y 200.
+| 190. 12Y 54.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 154. 7Y 95.
+| 256.
+| 256.
+| 62. 9Y 185.
+| 256.
+| 228. 5Y 23.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.
+
+piece glimmer 16 4
+| 92. 27W 137.
+| 40. 34W 112. 21W 49.
+| 132. 34W 90.
+| 14. 16W 226.
+| 66. 27W 63. 21W 79.
+| 104. 34W 68. 16W 34.
+| 256.
+| 54. 21W 59. 27W 95.
+| 88. 34W 134.
+| 30. 9W 139. 16W 62.
+| 256.
+| 74. 21W 57. 16W 88.
+| 112. 27W 117.
+| 256.
+| 60. 12X 58. 16X 110.
+| 90. 27X 139.
+| 164. 12X 80.
+| 256.
+| 100. 21X 135.
+| 138. 12X 106.
+| 74. 9X 173.
+| 256.
+| 110. 16X 130.
+| 142. 9X 105.
+| 256.
+| 92. 7X 157.
+| 256.
+| 116. 16X 124.
+| 148. 7X 101.
+| 256.
+| 256.
+| 104. 12X 140.
+| 256.
+| 130. 5X 121.
+| 256.
+| 256.
+| 96. 9X 151.
+| 256.
+| 256.
+| 120. 7X 129.
+| 256.
+| 256.
+| 98. 12Y 146.
+| 256.
+| 256.
+| 126. 5Y 125.
+| 256.
+| 256.
+| 256.
+| 108. 9Y 139.
+| 256.
+| 256.
+| 256.
+| 256.
+| 120. 3Y 133.
+| 256.
+| 256.
+| 256.
+| 102. 5Y 149.
+| 256.
+| 256.
+| 256.
+| 256.
+| 256.

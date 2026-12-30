@@ -1,0 +1,621 @@
+# The Swamp's sky (#781). One char = one pixel; `.` is transparent. Card: docs/ART_DIRECTION.md, "The look of the Swamp".
+# A smooth gradient with no dither: every row is one flat colour. band-r fills tile row r and repeats across the 42-tile screen.
+# shade-left and shade-right lie over the bands at the two sides of the screen, repeated down it: flat columns of one dark colour,
+# each a step stronger toward the edge. They frame the lighter gap in the middle. Factor 0: both are fixed on the screen.
+tile 16
+color a 132620
+color b 132721
+color c 142721
+color d 142821
+color e 142822
+color f 152922
+color g 152923
+color h 152a23
+color i 162a23
+color j 162b24
+color k 172c24
+color l 172c25
+color m 172d25
+color n 182d25
+color o 182d26
+color p 182e26
+color q 192e26
+color r 192e27
+color s 192f27
+color t 1a3027
+color u 1a3028
+color v 1a3128
+color w 1b3128
+color x 1b3129
+color y 1b3229
+color z 1c3229
+color A 1c322a
+color B 1c332a
+color C 1d342a
+color D 1d342b
+color E 1d352b
+color F 1e352b
+color G 1e352c
+color H 1e362c
+color I 1f362c
+color J 1f362d
+color K 1f372d
+color L 20382d
+color M 20382e
+color N 20392e
+color O 21392e
+color P 213a2e
+color Q 213a2f
+color R 223b2f
+color S 223c2f
+color T 233c2f
+color U 233d2f
+color V 243d2f
+color α 243e2f
+color β 253f2f
+color γ 25402f
+color δ 26402f
+color ε 26412f
+color ζ 27412f
+color η 27422f
+color θ 28422f
+color ι 28432f
+color κ 28442f
+color λ 29442f
+color μ 27422e
+color ν 26412e
+color ξ 25402d
+color ο 253f2d
+color π 243e2c
+color ρ 233e2c
+color ς 233d2b
+color σ 223c2b
+color τ 213b2a
+color υ 213a2a
+color φ 203929
+color χ 1f3828
+color ψ 1e3728
+color ω 1e3628
+color А 1d3527
+color Б 1c3426
+color В 1b3326
+color Г 1b3225
+color Д 1a3225
+color Е 1a3124
+color Ж 193024
+color З 192f23
+color И 182e23
+color Й 172d22
+color К 162c21
+color Л 152b20
+color М 142a1f
+color Н 13291e
+color О 12281d
+color П 11271d
+color Р 10261c
+color С 0f251b
+color Т 0f241a
+color У 0e2319
+color Ф 0d2218
+color Х 0c2117
+color Ц 0b2017
+color Ч 0a1f16
+color Ш 091d15
+color Щ 081c14
+color Ъ 071b13
+color Ы 071a12
+color Ь 061912
+color Э 051811
+color Ю 051710
+color Я 04160f
+color а 04150e
+color б 03140e
+color в 03140d
+color г 02130c
+color д 02120b
+color е 01110a
+color ж 01100a
+color з 010f09
+color и 010e08
+color й 000d07
+color к 000c07
+color л 000b06
+color м 000a06
+color н 000905
+color о 000805
+color п 000804
+color р 000704
+color с 000604
+color т 000603
+color у 000503
+color ф 000403
+color х 000402
+color ц 000302
+color ч 000301
+color ш 000201
+color щ 00050302
+color ъ 00050304
+color ы 00050306
+color ь 00050308
+color э 0005030a
+color ю 0005030c
+color я 0005030e
+color À 00050310
+color Á 00050312
+color Â 00050314
+color Ã 00050316
+color Ä 00050318
+color Å 0005031a
+color Æ 0005031c
+color Ç 0005031e
+color È 00050320
+color É 00050322
+color Ê 00050324
+color Ë 00050326
+color Ì 00050328
+color Í 0005032a
+color Î 0005032c
+color Ï 0005032e
+color Ð 00050330
+color Ñ 00050332
+color Ò 00050334
+color Ó 00050336
+color Ô 00050338
+color Õ 0005033a
+color Ö 0005033c
+color Ø 0005033e
+color Ù 00050340
+color Ú 00050342
+color Û 00050344
+color Ü 00050346
+color Ý 00050348
+
+piece band-0 1 1
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+cccccccccccccccc
+cccccccccccccccc
+dddddddddddddddd
+dddddddddddddddd
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+ffffffffffffffff
+ffffffffffffffff
+ffffffffffffffff
+
+piece band-1 1 1
+gggggggggggggggg
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+llllllllllllllll
+llllllllllllllll
+llllllllllllllll
+
+piece band-2 1 1
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+oooooooooooooooo
+oooooooooooooooo
+pppppppppppppppp
+pppppppppppppppp
+pppppppppppppppp
+qqqqqqqqqqqqqqqq
+rrrrrrrrrrrrrrrr
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+tttttttttttttttt
+
+piece band-3 1 1
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+wwwwwwwwwwwwwwww
+xxxxxxxxxxxxxxxx
+xxxxxxxxxxxxxxxx
+yyyyyyyyyyyyyyyy
+yyyyyyyyyyyyyyyy
+yyyyyyyyyyyyyyyy
+zzzzzzzzzzzzzzzz
+AAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+piece band-4 1 1
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCC
+DDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDD
+EEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEE
+FFFFFFFFFFFFFFFF
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+IIIIIIIIIIIIIIII
+JJJJJJJJJJJJJJJJ
+
+piece band-5 1 1
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+LLLLLLLLLLLLLLLL
+MMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMM
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+
+piece band-6 1 1
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+PPPPPPPPPPPPPPPP
+PPPPPPPPPPPPPPPP
+PPPPPPPPPPPPPPPP
+PPPPPPPPPPPPPPPP
+PPPPPPPPPPPPPPPP
+PPPPPPPPPPPPPPPP
+PPPPPPPPPPPPPPPP
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+
+piece band-7 1 1
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+
+piece band-8 1 1
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+αααααααααααααααα
+αααααααααααααααα
+
+piece band-9 1 1
+αααααααααααααααα
+αααααααααααααααα
+αααααααααααααααα
+αααααααααααααααα
+αααααααααααααααα
+αααααααααααααααα
+αααααααααααααααα
+αααααααααααααααα
+αααααααααααααααα
+ββββββββββββββββ
+ββββββββββββββββ
+ββββββββββββββββ
+ββββββββββββββββ
+ββββββββββββββββ
+ββββββββββββββββ
+ββββββββββββββββ
+
+piece band-10 1 1
+ββββββββββββββββ
+ββββββββββββββββ
+ββββββββββββββββ
+ββββββββββββββββ
+γγγγγγγγγγγγγγγγ
+γγγγγγγγγγγγγγγγ
+δδδδδδδδδδδδδδδδ
+δδδδδδδδδδδδδδδδ
+δδδδδδδδδδδδδδδδ
+δδδδδδδδδδδδδδδδ
+δδδδδδδδδδδδδδδδ
+δδδδδδδδδδδδδδδδ
+δδδδδδδδδδδδδδδδ
+δδδδδδδδδδδδδδδδ
+δδδδδδδδδδδδδδδδ
+δδδδδδδδδδδδδδδδ
+
+piece band-11 1 1
+δδδδδδδδδδδδδδδδ
+εεεεεεεεεεεεεεεε
+εεεεεεεεεεεεεεεε
+εεεεεεεεεεεεεεεε
+εεεεεεεεεεεεεεεε
+εεεεεεεεεεεεεεεε
+εεεεεεεεεεεεεεεε
+εεεεεεεεεεεεεεεε
+εεεεεεεεεεεεεεεε
+εεεεεεεεεεεεεεεε
+ζζζζζζζζζζζζζζζζ
+ζζζζζζζζζζζζζζζζ
+ζζζζζζζζζζζζζζζζ
+ζζζζζζζζζζζζζζζζ
+ζζζζζζζζζζζζζζζζ
+ζζζζζζζζζζζζζζζζ
+
+piece band-12 1 1
+ζζζζζζζζζζζζζζζζ
+ζζζζζζζζζζζζζζζζ
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+
+piece band-13 1 1
+ηηηηηηηηηηηηηηηη
+ηηηηηηηηηηηηηηηη
+θθθθθθθθθθθθθθθθ
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+
+piece band-14 1 1
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+ιιιιιιιιιιιιιιιι
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+κκκκκκκκκκκκκκκκ
+λλλλλλλλλλλλλλλλ
+λλλλλλλλλλλλλλλλ
+λλλλλλλλλλλλλλλλ
+λλλλλλλλλλλλλλλλ
+ιιιιιιιιιιιιιιιι
+μμμμμμμμμμμμμμμμ
+μμμμμμμμμμμμμμμμ
+νννννννννννννννν
+
+piece band-15 1 1
+ξξξξξξξξξξξξξξξξ
+οοοοοοοοοοοοοοοο
+ππππππππππππππππ
+ρρρρρρρρρρρρρρρρ
+ςςςςςςςςςςςςςςςς
+σσσσσσσσσσσσσσσσ
+ττττττττττττττττ
+υυυυυυυυυυυυυυυυ
+φφφφφφφφφφφφφφφφ
+φφφφφφφφφφφφφφφφ
+χχχχχχχχχχχχχχχχ
+ψψψψψψψψψψψψψψψψ
+ωωωωωωωωωωωωωωωω
+АААААААААААААААА
+АААААААААААААААА
+ББББББББББББББББ
+
+piece band-16 1 1
+ВВВВВВВВВВВВВВВВ
+ГГГГГГГГГГГГГГГГ
+ДДДДДДДДДДДДДДДД
+ЕЕЕЕЕЕЕЕЕЕЕЕЕЕЕЕ
+ЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖ
+ЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗ
+ИИИИИИИИИИИИИИИИ
+ЙЙЙЙЙЙЙЙЙЙЙЙЙЙЙЙ
+КККККККККККККККК
+ЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛ
+ММММММММММММММММ
+НННННННННННННННН
+ОООООООООООООООО
+ПППППППППППППППП
+РРРРРРРРРРРРРРРР
+СССССССССССССССС
+
+piece band-17 1 1
+ТТТТТТТТТТТТТТТТ
+УУУУУУУУУУУУУУУУ
+ФФФФФФФФФФФФФФФФ
+ХХХХХХХХХХХХХХХХ
+ЦЦЦЦЦЦЦЦЦЦЦЦЦЦЦЦ
+ЧЧЧЧЧЧЧЧЧЧЧЧЧЧЧЧ
+ШШШШШШШШШШШШШШШШ
+ЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩ
+ЪЪЪЪЪЪЪЪЪЪЪЪЪЪЪЪ
+ЫЫЫЫЫЫЫЫЫЫЫЫЫЫЫЫ
+ЬЬЬЬЬЬЬЬЬЬЬЬЬЬЬЬ
+ЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭ
+ЮЮЮЮЮЮЮЮЮЮЮЮЮЮЮЮ
+ЯЯЯЯЯЯЯЯЯЯЯЯЯЯЯЯ
+аааааааааааааааа
+бббббббббббббббб
+
+piece band-18 1 1
+вввввввввввввввв
+гггггггггггггггг
+дддддддддддддддд
+ееееееееееееееее
+жжжжжжжжжжжжжжжж
+зззззззззззззззз
+ииииииииииииииии
+йййййййййййййййй
+кккккккккккккккк
+лллллллллллллллл
+мммммммммммммммм
+нннннннннннннннн
+оооооооооооооооо
+оооооооооооооооо
+пппппппппппппппп
+пппппппппппппппп
+
+piece band-19 1 1
+пппппппппппппппп
+пппппппппппппппп
+рррррррррррррррр
+рррррррррррррррр
+рррррррррррррррр
+рррррррррррррррр
+рррррррррррррррр
+рррррррррррррррр
+рррррррррррррррр
+рррррррррррррррр
+сссссссссссссссс
+сссссссссссссссс
+тттттттттттттттт
+тттттттттттттттт
+тттттттттттттттт
+тттттттттттттттт
+
+piece band-20 1 1
+тттттттттттттттт
+тттттттттттттттт
+уууууууууууууууу
+уууууууууууууууу
+уууууууууууууууу
+уууууууууууууууу
+уууууууууууууууу
+уууууууууууууууу
+уууууууууууууууу
+уууууууууууууууу
+уууууууууууууууу
+уууууууууууууууу
+фффффффффффффффф
+хххххххххххххххх
+хххххххххххххххх
+хххххххххххххххх
+
+piece band-21 1 1
+хххххххххххххххх
+хххххххххххххххх
+хххххххххххххххх
+хххххххххххххххх
+хххххххххххххххх
+хххххххххххххххх
+хххххххххххххххх
+цццццццццццццццц
+цццццццццццццццц
+цццццццццццццццц
+цццццццццццццццц
+цццццццццццццццц
+цццццццццццццццц
+цццццццццццццццц
+цццццццццццццццц
+цццццццццццццццц
+
+piece band-22 1 1
+цццццццццццццццц
+цццццццццццццццц
+цццццццццццццццц
+чччччччччччччччч
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+шшшшшшшшшшшшшшшш
+
+piece shade-left 14 1
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+| 6Ý 6Ü 6Û 6Ú 6Ù 6Ø 6Ö 6Õ 6Ô 6Ó 6Ò 6Ñ 6Ð 6Ï 6Î 6Í 6Ì 6Ë 6Ê 6É 6È 6Ç 6Æ 6Å 6Ä 6Ã 6Â 6Á 6À 6я 6ю 6э 6ь 6ы 6ъ 6щ 8.
+
+piece shade-right 14 1
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
+| 8. 6щ 6ъ 6ы 6ь 6э 6ю 6я 6À 6Á 6Â 6Ã 6Ä 6Å 6Æ 6Ç 6È 6É 6Ê 6Ë 6Ì 6Í 6Î 6Ï 6Ð 6Ñ 6Ò 6Ó 6Ô 6Õ 6Ö 6Ø 6Ù 6Ú 6Û 6Ü 6Ý
