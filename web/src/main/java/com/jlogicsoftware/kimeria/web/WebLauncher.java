@@ -1,7 +1,6 @@
 package com.jlogicsoftware.kimeria.web;
 
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplicationConfiguration;
-import com.jlogicsoftware.kimeria.DisplayControl;
 import com.jlogicsoftware.kimeria.KimeriaGame;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.browser.Window;
@@ -87,34 +86,6 @@ public class WebLauncher {
     /** The visitor asked their system or browser for less motion; only the default of the Screen shake option follows it. */
     @JSBody(script = "return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);")
     private static native boolean prefersReducedMotion();
-
-    /** The browser's Fullscreen API on the whole page; absent on iPhone Safari, where {@link #available()} is false. */
-    private static final class PageFullscreen implements DisplayControl {
-        @Override public boolean available() { return fullscreenAvailable(); }
-        @Override public boolean active() { return fullscreenActive(); }
-        @Override public void toggle() { toggleFullscreen(); }
-        @Override public float pixelRatio() { return (float) Math.max(1, devicePixelRatio()); }
-    }
-
-    /** The same ratio the backend sizes the canvas with ({@code devicePixelRatio || 1}). */
-    @JSBody(script = "return window.devicePixelRatio || 1;")
-    private static native double devicePixelRatio();
-
-    @JSBody(script = "var d = document, e = d.documentElement;"
-        + "return !!((d.fullscreenEnabled && e.requestFullscreen) || (d.webkitFullscreenEnabled && e.webkitRequestFullscreen));")
-    private static native boolean fullscreenAvailable();
-
-    @JSBody(script = "var d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement);")
-    private static native boolean fullscreenActive();
-
-    @JSBody(script = "var d = document, e = d.documentElement;"
-        + "if (d.fullscreenElement || d.webkitFullscreenElement) {"
-        + "  (d.exitFullscreen || d.webkitExitFullscreen).call(d);"
-        + "} else {"
-        + "  var r = (e.requestFullscreen || e.webkitRequestFullscreen).call(e);"
-        + "  if (r && r.catch) r.catch(function () {});"
-        + "}")
-    private static native void toggleFullscreen();
 
     /**
      * Page-level setup for phones (#226). Everything is feature-checked and failure-tolerant, so a browser without

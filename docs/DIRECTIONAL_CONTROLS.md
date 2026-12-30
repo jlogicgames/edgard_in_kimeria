@@ -84,7 +84,9 @@ camera follows the hero and the room clamp only ([D154](DECISIONS.md#d154-the-ca
 The same table is shown in the game on Options > Controls (D135, `ui.ControlsView`), both hands side by side for the input mode in use (touch, then a connected pad, else the keyboard), and Left-handed is switched there; `ControlsViewTest` checks the keyboard rows against `KeyBindings`. About no longer lists bindings.
 
 The mirrored action D-pad is never also a movement direction. Start/Esc and menu
-bindings are unchanged. The touch Action button shows the sword pictogram; the hover labels distinguish pickup, placement, blocked
+bindings are unchanged. One press of Esc must do in a browser's full screen what it does in a window
+(checked by the author in Chrome and Safari; Edge, Firefox, the long press that leaves full screen and the deployed page are still to be checked, [#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250);
+[D335](DECISIONS.md#d335-one-esc-in-a-browsers-full-screen-1250-2026-12-30-amends-d53)). The touch Action button shows the sword pictogram; the hover labels distinguish pickup, placement, blocked
 placement, mechanism, throw, fireball and empty stock. All contextual teaching uses
 the map's `controls` hint zone (today the entire first `forest-2` room, to move into `forest-0`'s
 lesson rooms; [D33](DECISIONS.md#d33-the-forest-0-tutorial-level-and-map-authored-hints)), at every position and height,

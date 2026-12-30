@@ -14,7 +14,6 @@ import com.jlogicsoftware.kimeria.ui.TaleReader;
 import com.jlogicsoftware.kimeria.ui.BookNav;
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
-import com.jlogicsoftware.kimeria.input.SystemBack;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
 import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
@@ -90,7 +89,7 @@ class KimeriaGameBackTest {
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
-    private boolean padEdge, padHeld, padLeft, padRight;
+    private boolean padEdge, padHeld, padLeft, padRight, hostEscape;
     private int exits;
     private KimeriaGame game;
     private Overlay overlay;
@@ -122,7 +121,12 @@ class KimeriaGameBackTest {
             default -> m.invoke(headless, args);
         });
         harness.font = new MetricsFont(FontSizes.BODY);
-        game = new KimeriaGame(true);
+        game = new KimeriaGame(true, false, new DisplayControl() {
+            @Override public boolean available() { return false; }
+            @Override public boolean active() { return false; }
+            @Override public void toggle() { }
+            @Override public boolean takeEscape() { boolean taken = hostEscape; hostEscape = false; return taken; }
+        });
         Assets assets = harness.assets();
         OrthographicCamera camera = new OrthographicCamera();
         camera.setToOrtho(true, 640, 360);
@@ -167,8 +171,7 @@ class KimeriaGameBackTest {
 
     /** The updates of {@code render()}, in its order; the world and the story are not drawn. */
     private void frame() throws Exception {
-        GamepadInput pad = (GamepadInput) get("gamepad");
-        ((SystemBack) get("systemBack")).update(STEP, pad.backHeld());
+        call("updateSystemBack", new Class<?>[]{float.class}, STEP);
         Object atStart = get("uiState");
         String start = atStart.toString();
         if (start.equals("INTRO") || start.equals("ENDING")) call("updateStory", new Class<?>[]{float.class}, STEP);
@@ -282,6 +285,28 @@ class KimeriaGameBackTest {
                 frames(SETTLE_FRAMES);
                 assertEquals(screen.getValue(), state(), "one press from " + screen.getKey());
             }
+        }
+        assertEquals(0, exits);
+    }
+
+    /** A browser that ends full screen on Esc keeps the key; the end is one fresh Esc on every screen (#1250). */
+    @Test void aFullScreenTheBrowserEndedIsOneEsc() throws Exception {
+        for (Map.Entry<String, String> screen : AFTER_BACK.entrySet()) {
+            String escape = press(screen.getKey(), Input.Keys.ESCAPE);
+            ((SavedProgress) get("savedProgress")).clear(); // as press() does
+            call("exitToMainMenu");
+            set("intro", null);
+            reach(screen.getKey());
+            hostEscape = true;
+            frame();
+            assertEquals(escape, outcome(), "full screen ended on " + screen.getKey());
+            assertFalse(hostEscape, "read by the frame");
+            if (screen.getKey().equals("PAUSED")) wayBack();
+            assertEquals(screen.getValue(), state(), "full screen ended on " + screen.getKey());
+            frame(); // the press lives for one frame
+            if (screen.getKey().equals("INTRO") || screen.getKey().equals("ENDING") || screen.getKey().equals("LOADING")) continue;
+            frames(SETTLE_FRAMES);
+            assertEquals(screen.getValue(), state(), "once on " + screen.getKey());
         }
         assertEquals(0, exits);
     }

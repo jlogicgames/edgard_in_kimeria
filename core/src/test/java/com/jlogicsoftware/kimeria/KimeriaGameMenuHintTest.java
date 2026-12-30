@@ -56,10 +56,10 @@ class KimeriaGameMenuHintTest {
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private KimeriaGame game;
     private int hints;
-    private float hintRequestedTop;
+    private float hintRequestedTop, hintX;
     /** The last key list the frame drew, or null. */
     private String hintText;
-    private boolean padConnected;
+    private boolean padConnected, escapeHeld;
     /** The level and room label the frame drew, or null. */
     private String label;
     private float labelTop;
@@ -97,10 +97,15 @@ class KimeriaGameMenuHintTest {
     @BeforeEach void setUp() throws Exception {
         harness.setUp();
         harness.font = new MetricsFont(FontSizes.BODY);
-        game = new KimeriaGame(false);
+        game = new KimeriaGame(false, false, new DisplayControl() {
+            @Override public boolean available() { return true; }
+            @Override public boolean active() { return escapeHeld; }
+            @Override public void toggle() { }
+            @Override public boolean holdsEscape() { return escapeHeld; }
+        });
         overlay = new Overlay(harness.assets(), 640, 360, new KimeriaArms(harness.assets())) {
             @Override public void title(String text, float centerX, float yFromTop) { large = text; largeTop = yFromTop; super.title(text, centerX, yFromTop); }
-            @Override public void hint(String text, float centerX, float yFromTop, Color color) { hints++; hintText = text; hintRequestedTop = yFromTop; super.hint(text, centerX, yFromTop, color); }
+            @Override public void hint(String text, float centerX, float yFromTop, Color color) { hints++; hintX = centerX; hintText = text; hintRequestedTop = yFromTop; super.hint(text, centerX, yFromTop, color); }
             @Override public void topCenter(String text, float centerX, float yFromTop) { label = text; labelTop = yFromTop; super.topCenter(text, centerX, yFromTop); }
             @Override public int pageText(String text, float leftX, float yFromTop, float width, int align) { code = text; codeTop = yFromTop; return super.pageText(text, leftX, yFromTop, width, align); }
         };
@@ -226,10 +231,38 @@ class KimeriaGameMenuHintTest {
     }
 
     @Test void eachDeviceGetsItsOwnKeyList() {
-        assertNull(KimeriaGame.menuHint(true, false), "touch only: no key list");
-        assertEquals(Msg.MENU_HINT_GAMEPAD, KimeriaGame.menuHint(true, true), "touch with a pad: the pad's controls only");
-        assertEquals(Msg.MENU_HINT, KimeriaGame.menuHint(false, false), "keyboard: the key list");
-        assertEquals(Msg.MENU_HINT_GAMEPAD, KimeriaGame.menuHint(false, true), "keyboard with a pad: the pad's controls, as on the Controls page");
+        assertNull(KimeriaGame.menuHint(true, false, false), "touch only: no key list");
+        assertEquals(Msg.MENU_HINT_GAMEPAD, KimeriaGame.menuHint(true, true, false), "touch with a pad: the pad's controls only");
+        assertEquals(Msg.MENU_HINT, KimeriaGame.menuHint(false, false, false), "keyboard: the key list");
+        assertEquals(Msg.MENU_HINT_GAMEPAD, KimeriaGame.menuHint(false, true, false), "keyboard with a pad: the pad's controls, as on the Controls page");
+    }
+
+    /** So the full screen's line names no pad button either, and a player finds the keys where they stood. */
+    @Test void theFullScreenLineIsThePlainOneWithTheWayOut() {
+        for (Language language : Language.values()) {
+            assertTrue(Msg.MENU_HINT_FULLSCREEN.t(language).startsWith(Msg.MENU_HINT.t(language) + " - "), language.toString());
+            assertTrue(Msg.MENU_HINT_GAMEPAD_FULLSCREEN.t(language).startsWith(Msg.MENU_HINT_GAMEPAD.t(language) + " - "), language.toString());
+        }
+    }
+
+    /** D335: a browser that gave the game its Esc leaves full screen on a long press only, so every menu says so, and only then. */
+    @Test void aFullScreenThatHoldsEscNamesTheWayOutOnEveryMenu() throws Exception {
+        for (boolean[] devices : new boolean[][]{{false, false}, {true, false}, {false, true}, {true, true}}) { // a laptop may have a touch screen
+            configure(devices[0], devices[1]);
+            Msg plain = KimeriaGame.menuHint(devices[0], devices[1], false);
+            for (Language language : Language.values()) {
+                set("language", language);
+                for (String screen : MENU_SCREENS) {
+                    escapeHeld = true;
+                    assertEquals(1, drawn(screen), language + " " + screen);
+                    assertEquals((devices[1] ? Msg.MENU_HINT_GAMEPAD_FULLSCREEN : Msg.MENU_HINT_FULLSCREEN).t(language), hintText, language + " " + screen);
+                    assertEquals(BookPage.LONG_KEYS_X, hintX, "clear of the bookmark");
+                    escapeHeld = false;
+                    assertEquals(plain == null ? 0 : 1, drawn(screen), language + " " + screen + ": in a window");
+                    assertEquals(plain == null ? null : plain.t(language), hintText, language + " " + screen + ": in a window");
+                }
+            }
+        }
     }
 
     /** #1216: a keyboard player pressed the A and B the line named, and nothing happened. */
