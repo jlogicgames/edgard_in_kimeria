@@ -8940,3 +8940,16 @@ points above are met where the text does not say, and what was added:
 - **The messages of the room hang higher:** the label is kept 24 px under the zone message (`HintLayout.GAP`), so a hero who jumped under a message at the usual 45 % rose through his own label, and it lay over his face (seen in the web build, in the jump over the stump and on the platform). The stump, exit and across messages of `forest-0-stone` now take `textY` 112 (D181), the height its first message already had: all four stand at one height.
 - **Measured (`StoneLessonTest.theThrowLabelGoesWithTheHeroAndCoversNothing`):** over the 346 px from the stone to the end of the platform, walking and in the highest jumps from every landing, in five languages with the words of a keyboard, a gamepad and a touch screen, the label keeps the 24 px under the zone message and covers neither the lever, the platform nor the hero (16 px over his hitbox at the least).
 - **Changed tests:** `DirectionalActionsTest.trainingRoomRepeatsPickupPlaceAndThrow` asked for a fixed anchor and now asks that it moves by exactly the hero's way; `KeyCoachInGameTest` no longer waits 3 s after the throw. No tolerance raised.
+
+## D334. Thirteenth playtest: one Esc, a short label, one fireball at the start (#1250 to #1257, 2026-12-30)
+
+- **Status:** decided by the author, 2026-12-30, on the remarks of an external player of the web build ([PLAYTEST_13.md](PLAYTEST_13.md)). This entry records the round and builds nothing itself; each issue brings its own decision when it lands.
+- **Esc:** one press in a browser's full screen pauses or goes back, as in a window ([#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250)).
+- **The book:** the healer's words in `forest-0` follow the opening's pages (will change the order of D328, [#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251)).
+- **The label:** short, and at the bottom of the screen in the pause too (will change D208 and D326, [#1252](https://github.com/jlogicgames/edgard_in_kimeria/issues/1252)).
+- **The goblin** of `forest-entry` must reach the hero ([#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253)).
+- **Art:** the lore page and the leg-hold are redrawn (will change D197), the cracked stone loses its face ([#1254](https://github.com/jlogicgames/edgard_in_kimeria/issues/1254)).
+- **Fireballs:** a new game starts with one, the capacity stays three (will change D27, [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255)). Rejected: none at the start, since the fire is the healer's own gift.
+- **The bonus portal** of `forest-verge` gets a place of its own, unlike that of `forest-burrow` ([#1257](https://github.com/jlogicgames/edgard_in_kimeria/issues/1257)).
+- **An idea, not planned for now:** counting kills, and the healer's word on a clean sword ([#1256](https://github.com/jlogicgames/edgard_in_kimeria/issues/1256)).
+- **Kept:** the two styles of the book and the game (D217), the coin counter, the fireball in the first cave, the child's drawings in the middle of the page, the snail that dies of a stomp (D101).
