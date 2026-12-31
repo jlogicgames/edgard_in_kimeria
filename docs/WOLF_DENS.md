@@ -104,7 +104,7 @@ then the five catalogs follow (`kimeria-game-text`), taken from the old leaves' 
 
 Both are under the limit of 300 EN characters (TEXT_STYLE.md, section 3).
 
-**Place in the book.** The pages keep the order of the tale, so the leaves read: opening, opening, 1 and 2, 3 and 4, **7 and 5, 8 and 6**, then the chapters.
+**Place in the book.** The pages keep the order of the tale, so the leaves read: opening, opening, 1 and 2, 3 and 4, **7 and 5, 8 and 6**, then the chapters (the healer's pieces joined them later; the order now: D337).
 The two new pages take **new bits** at the end of the mask (the saved bits of pages 1 to 6 and of the chapters keep their meaning, so no saved game is misread) and the book places
 them by a table of leaf positions, not by bit order (`TaleSpreads.leafOfPage`). The leaf count `n / N` grows by two; D215 and D200 are amended in
 their layout line. The pages are names of the tale, not of the order they are found in; a torn leaf is still the page's own place. `ForestPagesOnceTest` is extended to pages 7 and 8, `TaleReaderTest` and
