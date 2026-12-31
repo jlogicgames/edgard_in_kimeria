@@ -97,7 +97,7 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 
 ### `forest-verge-den` (`forest-2`): the jaws; where can I stand at all? ![draft](references/soft-caves/draft-verge-den.png)
 
-**Built, 2026-12-11** (the card has what changed): 12.2 to 13.8 % get out; the leg-holds come in pairs; the portal stands at the end of `forest-verge`; the route is 21.35 s, which the author allows. It leaves with the longer warnings too ([#1147](https://github.com/jlogicgames/edgard_in_kimeria/issues/1147)).
+**Built, 2026-12-11** (the card has what changed): 12.2 to 13.8 % get out; the leg-holds come in pairs; the portal hangs over the last pit of `forest-verge` ([D341](DECISIONS.md#d341-the-portal-of-forest-verge-hangs-over-the-last-pit-1257-2026-12-31-details-d205)); the route is 21.35 s, which the author allows. It leaves with the longer warnings too ([#1147](https://github.com/jlogicgames/edgard_in_kimeria/issues/1147)).
 
 **Since [#1103](https://github.com/jlogicgames/edgard_in_kimeria/issues/1103) and [#1104](https://github.com/jlogicgames/edgard_in_kimeria/issues/1104) (D300):** 8 bats, 8 swarms and 6 stones; 12.6 to 15.4 % get out.
 
