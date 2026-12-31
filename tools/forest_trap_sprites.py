@@ -50,7 +50,7 @@ RIM_SHEETS = frozenset({'ahead-roots', 'ahead-stone', 'bomb', 'bramble', 'branch
 # root edge, which lies on a trunk's bark at the frame's edge: a rim there would draw a pale cut across the joint. D130: the root's
 # ramp into the trunk's bark (keys `1` to `7`, typed in each grid) is kept whole, so the joint shows no pale line.
 RIM_KEEP = {'ahead-roots': '1234K', 'ahead-stone': 'K', 'fairy:glint': 'K', 'perch': '1234567', 'hive': '123467', 'deadfall-bough': '1246', 'rotten-perch': '1234567',
-            'branch': '1234567', 'magpie-bough': '1246', 'chase-cane': 'K', 'owl-bough': '1246'}  # D221: the bough's root as the deadfall's; D250: the owl's bough root as the deadfall's
+            'branch': '1234567', 'magpie-bough': '1246', 'chase-cane': 'K', 'owl-bough': '1246', 'leghold': 'bBoLldg'}  # D221: the bough's root as the deadfall's; D250: the owl's bough root as the deadfall's
 # The fairy (#338, D82, #236) is no moon-rimmed trap: she carries her own light. Her contour is lit from above in her lantern
 # white `f2fff4` (already in her palette, so no new entry), and only from above, so her sides and underside keep the ink:
 # half light, half dark reads both on the near-black play band (lifted by her own glow) and over the moon and the clouds.
@@ -62,6 +62,7 @@ FAIRY_RIM = (0xf2, 0xff, 0xf4)
 # its left edge too (key `K` in its grids: RIM_KEEP), since each step's top would take a rim of its own.
 UP_RIGHT = ((0, -1), (1, 0))
 RIM_STYLE = {'ahead-roots': (moon_rim.RIM, UP_RIGHT), 'ahead-stone': (moon_rim.RIM, UP_RIGHT),
+             'leghold': (moon_rim.RIM, moon_rim.UP_SIDE),  # #1254: a rim on the sides too drew a white box round it
              'chase-cane': (moon_rim.RIM, moon_rim.UP_SIDE), 'chase-earth': (moon_rim.RIM, moon_rim.UP_SIDE),  # #957: the canes lie over each other, so a rim on their sides would draw a pale net
              'fairy:body': (FAIRY_RIM, moon_rim.UP_SIDE), 'fairy:glint': (FAIRY_RIM, moon_rim.UP_SIDE)}
 BACKGROUNDS = ((0x0c, 0x0a, 0x1e), (0x3a, 0x12, 0x4e), (0x16, 0x3c, 0x44))  # night, canopy, trunk

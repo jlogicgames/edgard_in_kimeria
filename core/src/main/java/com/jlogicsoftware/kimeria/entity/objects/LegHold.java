@@ -16,8 +16,8 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * The leg-hold trap (#561, D128), a DISGUISED touch trap (D71): a hunter's trap of hardwood jaws and bone teeth lying flat on the
- * ground under leaf litter, its always-drawn cue two iron jaw arcs with bone teeth (D197), a sinew-wrapped hinge at each end and a peg with its cord. It replaces the forest's bomb (D51): the bomb goes to the Fortress.
+ * The leg-hold trap (#561, D128), a DISGUISED touch trap (D71): a hunter's trap of iron jaws and bone teeth lying flat on the
+ * ground under leaf litter, its always-drawn cue a row of big bone teeth on an iron jaw (D340) and a chain to a low stake. It replaces the forest's bomb (D51): the bomb goes to the Fortress.
  *
  * <p>Sequence: {@code OPEN} -> {@code WARNING} -> {@code SNAP} -> {@code SHUT} -> {@code REARM} -> {@code OPEN}.
  * <ul>
@@ -37,7 +37,7 @@ public class LegHold extends Entity implements LethalHazard {
     public enum Phase { OPEN, WARNING, SNAP, SHUT, REARM }
 
     public static final float WIDTH = 32f, HEIGHT = 16f;
-    /** The open jaws under their leaf litter: this wide, centred, and this tall on the floor line (the litter and the two tooth tips, as drawn); the snapped arch is {@link #SNAP_HEIGHT} tall. */
+    /** The open jaws under their leaf litter: this wide, centred, and this tall on the floor line (the litter and the teeth, as drawn); the snapped arch is {@link #SNAP_HEIGHT} tall. */
     public static final float OPEN_INSET = 4f, OPEN_WIDTH = 24f, OPEN_HEIGHT = 6f, SNAP_HEIGHT = 14f;
     public static final float DEFAULT_ZONE = 24f, MIN_ZONE = 16f, MAX_ZONE = 64f, ZONE_HEIGHT = 32f;
     public static final float DEFAULT_WINDOW_SECONDS = 2f, MIN_WINDOW_SECONDS = 1f, MAX_WINDOW_SECONDS = 3f;
