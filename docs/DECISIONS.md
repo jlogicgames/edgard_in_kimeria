@@ -8731,6 +8731,7 @@ points above are met where the text does not say, and what was added:
   book's "next" arrow, until a fresh key, button or tap; the picture then closes on the stop in 0.4 s. A press during the walk only
   finishes the walk. With Instant text it waits too, and a press leaves at once. The 4.5 s and 1.5 s above are gone.
 - **Update (2026-12-28):** the author has played `main` at 04b1b3e6 and seen it all; device and rooms not named. The uk, pl, de and be strings still await approval; named behaviour (a skip, Instant text, no repeat of a chapter) and the phone check stay in [#1201](https://github.com/jlogicgames/edgard_in_kimeria/issues/1201).
+- **Update (2026-12-31):** the author approved the names of the four lands on the map (`MAP_FOREST`, `MAP_SWAMP`, `MAP_STEPPE`, `MAP_FORTRESS`) in uk, pl, de and be. The map's title and the two reworded leaves still await approval in these languages.
 
 ## D319. Bosses are paper figures on the map of Kimeria (2026-12-26, amends D318)
 
