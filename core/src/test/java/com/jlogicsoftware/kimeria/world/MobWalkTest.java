@@ -31,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class MobWalkTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float MOB_X = Forest1MobTest.ROOM_X + 256, RANGE_LEFT = Forest1MobTest.ROOM_X + 192, RANGE_RIGHT = Forest1MobTest.ROOM_X + 304, LOG_RIGHT = Forest1MobTest.ROOM_X + 240, BODY_LEFT = 6;
-    /** Hero frame positions on the floor: far from every range, and behind the log inside it. */
-    private static final float FAR = Forest1MobTest.ROOM_X + 32, POCKET = Forest1MobTest.ROOM_X + 182, HERO_Y = 256;
+    /** Hero frame positions on the floor: far from every range, and short of the log inside it, where a chase reaches him (D336). */
+    private static final float FAR = Forest1MobTest.ROOM_X + 32, IN_RANGE = Forest1MobTest.ROOM_X + 182, HERO_Y = 256;
     private static final int THIRTY_SECONDS = 1800;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -99,7 +99,7 @@ class MobWalkTest {
     @Test void aLivingMobComesBackCalmAtItsSpawnOnARevisit() {
         mobRoom();
         for (int f = 0; f < 300; f++) frame(FAR);
-        frame(POCKET);
+        frame(IN_RANGE);
         mob.revisit(level.player);
         assertEquals(MOB_X, mob.position.x, 0f);
         assertEquals(WalkingMob.Mood.CALM, mob.mood());
@@ -145,14 +145,14 @@ class MobWalkTest {
                 h.game().trapWarnings().toggle(new Settings(preferences));
             }
             mobRoom();
-            frame(POCKET);
+            frame(IN_RANGE);
             assertEquals(WalkingMob.Mood.NOTICING, mob.mood());
             assertEquals(RedMob.State.NOTICE, mob.getState());
             assertFalse(mob.facingRight, "it turns to the hero");
             float x = mob.position.x;
             int frames = 1;
             while (mob.mood() == WalkingMob.Mood.NOTICING && frames < 120) {
-                frame(POCKET);
+                frame(IN_RANGE);
                 if (mob.mood() == WalkingMob.Mood.NOTICING) { assertEquals(x, mob.position.x, 0f, "it stands while it notices"); frames++; }
             }
             assertEquals(WalkingMob.NOTICE_SECONDS, frames * STEP, 2 * STEP, "assist " + assisted);
@@ -164,11 +164,11 @@ class MobWalkTest {
 
     @Test void losingTheHeroItStaysAlertForASecondAndOnlyThenIsCalmAgain() {
         mobRoom();
-        for (int f = 0; f < 60; f++) frame(POCKET);
+        for (int f = 0; f < 60; f++) frame(IN_RANGE);
         for (int f = 0; f < 30; f++) frame(FAR);
         assertEquals(WalkingMob.Mood.ALERT, mob.mood());
         assertEquals(0, mob.velocity.x, 0f, "it stands");
-        frame(POCKET);
+        frame(IN_RANGE);
         assertEquals(WalkingMob.Mood.CHASING, mob.mood(), "back within the second: it runs at once");
         assertEquals(1, cues("red_mob_notice"), "with no new notice");
         int alert = 0;
@@ -176,7 +176,7 @@ class MobWalkTest {
         while (mob.mood() == WalkingMob.Mood.ALERT && alert < 200) { frame(FAR); alert++; }
         assertEquals(WalkingMob.ALERT_SECONDS, alert * STEP, 2 * STEP);
         assertEquals(WalkingMob.Mood.CALM, mob.mood());
-        frame(POCKET);
+        frame(IN_RANGE);
         assertEquals(WalkingMob.Mood.NOTICING, mob.mood(), "forgotten: it notices anew");
         assertEquals(2, cues("red_mob_notice"));
     }
@@ -201,7 +201,7 @@ class MobWalkTest {
 
     @Test void theWhipCutsTheNoticeShortAndIsHeardWindingUp() {
         mobRoom();
-        frame(POCKET);
+        frame(IN_RANGE);
         assertEquals(WalkingMob.Mood.NOTICING, mob.mood());
         Rectangle whip = mob.attackBounds(), body = level.player.hitboxBoundsInto(new Rectangle());
         float x = level.player.position.x + whip.x + whip.width - body.width - body.x; // facing left: from the whip's far side
@@ -218,11 +218,11 @@ class MobWalkTest {
         mob.collidedWithActor(true);
         assertTrue(mob.isDefeated());
         mobRoom();
-        frame(POCKET);
+        frame(IN_RANGE);
         mob.collidedWithActor(true);
         assertTrue(mob.isDefeated());
         int calls = cues("red_mob_notice");
-        for (int f = 0; f < 120; f++) frame(POCKET);
+        for (int f = 0; f < 120; f++) frame(IN_RANGE);
         assertEquals(calls, cues("red_mob_notice"), "a body calls no more");
     }
 
@@ -254,9 +254,115 @@ class MobWalkTest {
     /** #1081 review: the load check asks for floor under the body's feet (x 6 to 26 of the frame, 32 px down), not under the 48 px frame. */
     @Test void aMobNeedsFloorUnderItsOwnFeetWhereItStarts() {
         List<Rectangle> floors = List.of(new Rectangle(752, 304, 128, 16), new Rectangle(928, 304, 64, 16));   // the thicket's: a pit x 880 to 928
-        for (float stands : new float[]{752, 848, 873, 903, 940}) assertNull(WalkingMob.problem(stands, 272, floors), "x " + stands);
-        for (float falls : new float[]{726, 874, 880, 902}) assertNotNull(WalkingMob.problem(falls, 272, floors), "x " + falls);
-        assertNull(WalkingMob.problem(848, 272.5f, floors), "half a pixel off is still its floor");
-        for (float y : new float[]{256, 271, 273, 288}) assertNotNull(WalkingMob.problem(848, y, floors), "y " + y + ": its feet are not on that floor");
+        for (float stands : new float[]{752, 848, 873, 903, 940}) assertNull(WalkingMob.problem(stands, 272, 0, 0, floors, List.of()), "x " + stands);
+        for (float falls : new float[]{726, 874, 880, 902}) assertNotNull(WalkingMob.problem(falls, 272, 0, 0, floors, List.of()), "x " + falls);
+        assertNull(WalkingMob.problem(848, 272.5f, 0, 0, floors, List.of()), "half a pixel off is still its floor");
+        for (float y : new float[]{256, 271, 273, 288}) assertNotNull(WalkingMob.problem(848, y, 0, 0, floors, List.of()), "y " + y + ": its feet are not on that floor");
+    }
+
+    /** D336: a mob that runs at a hero behind a solid 16 px high hops over it in one smooth arc and touches him; it does not stop there (#1253). */
+    @Test void aChaseHopsOverABlockInAnArc() {
+        mobRoom();
+        float floor = mob.position.y, highest = floor, before = floor;
+        boolean reached = false;
+        for (int f = 0; f < 180 && !reached; f++) {
+            frame(IN_RANGE);
+            assertTrue(Math.abs(mob.position.y - before) <= 153f * STEP + .01f, "no leap in one frame, at " + f);
+            before = mob.position.y;
+            highest = Math.min(highest, before);
+            reached = mob.isAttackActive();
+        }
+        assertTrue(reached, "it comes over the log and whips");
+        assertTrue(floor - highest > 16 && floor - highest < 24, "a hop, just over the log: " + (floor - highest));
+    }
+
+    /** D336: a mob that lost the hero past the block or on it walks and hops back to its own floor; it is not left on the block. */
+    @Test void aMobThatLostTheHeroComesHomeToItsOwnFloor() {
+        homeAgain("forest-2", "forest-entry", 300, 0);   // it runs through him (the cheat is on) to the end of its range, past the block
+        for (int stepBack = 30; stepBack <= 140; stepBack += 2) {   // he steps back in time: the mob stops short of the block, over it or on it
+            if (stepBack <= 100) homeAgain("forest-2", "forest-entry", stepBack, 0);   // later he is hit already, only the cheat keeps him
+            homeAgain("forest-1", "forest-1-mob", stepBack, 0);
+        }
+        homeAgain("forest-1", "forest-1-mob", 60, 5);   // he draws it on to the block, crosses to the far side and leaves: it is running off the edge
+        homeAgain("forest-2", "forest-entry", 80, 2);
+    }
+
+    /** The hero stands a pixel inside the range for {@code frames}, then {@code across} frames at its far end, then he is gone: within 30 s the mob stands on its spawn's floor inside its range, and stays there. */
+    private void homeAgain(String map, String room, int frames, int across) {
+        level = h.room(map, room);
+        WalkingMob<?> lost = mobsOf(level).get(0);
+        float centre = level.player.centerX() - level.player.position.x, floor = lost.position.y;
+        for (int f = 0; f < frames; f++) frame(lost.rangeLeft() + 1 - centre);
+        for (int f = 0; f < across; f++) frame(lost.rangeRight() - 1 - centre);
+        String from = room + " after " + frames + " frames, from " + lost.position;
+        boolean goesHome = false;
+        int still = 0;
+        com.badlogic.gdx.math.Rectangle middle = new com.badlogic.gdx.math.Rectangle();
+        for (int f = 0; f < THIRTY_SECONDS; f++) {
+            boolean faced = lost.facingRight;
+            frame(lost.rangeRight() + 300);
+            if (goesHome && lost.velocity.y != 0) assertEquals(faced, lost.facingRight, from + ": it does not turn in the air, at " + lost.position + " in frame " + f);
+            boolean away = lost.position.x < lost.rangeLeft() || Math.abs(lost.position.y - floor) > 1;
+            if (f > 0 && away && lost.velocity.x == 0 && lost.velocity.y == 0) { // frame 0 is the one that loses him
+                assertFalse(goesHome, from + ": it does not stop on its way, at " + lost.position);
+                var body = lost.hitboxBounds();
+                assertTrue(level.ground.spiderFloorAt(middle.set(body.x + body.width / 2, body.y + body.height + 1, 1, 1)),
+                    from + ": it stands with its middle over the block, not in the air beside it, at " + lost.position + " in frame " + f);
+            }
+            still = away && lost.mood() == WalkingMob.Mood.CALM && lost.velocity.x == 0 && lost.velocity.y == 0 ? still + 1 : 0;
+            assertTrue(still <= 1, from + ": calm again, it sets off for home at once, at " + lost.position + " in frame " + f);
+            goesHome = away && (goesHome || lost.mood() == WalkingMob.Mood.CALM && lost.velocity.x != 0);
+        }
+        for (int f = 0; f < THIRTY_SECONDS; f++) {
+            frame(lost.rangeRight() + 300);
+            assertEquals(floor, lost.position.y, .01f, from + ": on its own floor, not at " + lost.position);
+            assertTrue(lost.position.x >= lost.rangeLeft() && lost.position.x <= lost.rangeRight(), from + ": inside its range, not at " + lost.position);
+        }
+    }
+
+    /** #1253: a mob that notices the hero is a threat to him: whoever stands still anywhere in the range of any mob of a level's main rooms is hit; a cave's mob is held by the load check alone. */
+    @Test void everyMobReachesAHeroWhoStandsAnywhereInItsRange() throws java.io.IOException {
+        h.invulnerable = false;
+        int mobs = 0;
+        for (String name : List.of("forest-0", "forest-1", "forest-2", "forest-3", "forest-4"))
+            for (String room : roomsOf(name))
+                for (int i = 0; i < mobsOf(h.room(name, room)).size(); i++) {
+                    mobs++;
+                    for (int px = 1; standsStill(name, room, i, px); px += 8) { /* every 8 px of the range */ }
+                }
+        assertTrue(mobs >= 20, "the levels hold their mobs: " + mobs);
+    }
+
+    /** The main rooms of a level in play order. */
+    private List<String> roomsOf(String name) {
+        List<String> rooms = new ArrayList<>();
+        Level walked = h.roomOf(name, 0);
+        rooms.add(walked.currentRoomName());
+        while (walked.hasNextRoom()) {
+            walked.enterNextRoom(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0));
+            rooms.add(walked.currentRoomName());
+        }
+        return rooms;
+    }
+
+    private static List<WalkingMob<?>> mobsOf(Level level) {
+        List<WalkingMob<?>> mobs = new ArrayList<>();
+        for (var o : level.objects) if (o instanceof WalkingMob<?> m) mobs.add(m);
+        return mobs;
+    }
+
+    /** False past the range's end; else the hero stands {@code px} into the range, on the highest floor from the mob's head down, and is hit within 3 s. */
+    private boolean standsStill(String name, String room, int index, int px) {
+        level = h.room(name, room);
+        WalkingMob<?> target = mobsOf(level).get(index);
+        float centre = target.rangeLeft() + px, half = 7, top = Float.MAX_VALUE, head = target.hitboxBounds().y;
+        if (centre > target.rangeRight()) return false;
+        for (var b : level.ground.collisionBlocks)
+            if (!b.isWall() && b.getX() < centre + half && b.getX() + b.getWidth() > centre - half && b.getY() >= head) top = Math.min(top, b.getY());
+        level.objects.removeIf(o -> o != target && o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>);
+        hero(centre - level.player.getWidth() / 2, top - level.player.getHeight());
+        for (int f = 0; f < 180; f++) { level.update(STEP); if (level.player.isGotHit()) return true; }
+        fail(room + ": " + target.getClass().getSimpleName() + " never reaches a hero who stands at " + centre + ", it is at " + target.position.x);
+        return false;
     }
 }

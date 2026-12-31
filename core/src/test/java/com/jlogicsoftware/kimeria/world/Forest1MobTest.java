@@ -25,7 +25,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * forest-1's first room (#375, D72, reworked under #500 for D105 and under #973 for D271): the first RedMob held behind a fallen log, a
+ * forest-1's first room (#375, D72, reworked under #500 for D105 and under #973 for D271): the first RedMob behind a fallen log it hops over (D336), a
  * pit, a second pit with a falling branch over its landing, a 32 px ledge and an exploding stump (both met in forest-0), then the refill.
  * The room starts at x {@link #ROOM_X}, is 1184 px wide (#973) and is
  * first in the Rooms list, which sets the play order. Y grows downward: floor top y 304.
@@ -80,7 +80,8 @@ class Forest1MobTest {
         assertEquals(2.08f, standAt(ROOM_X + 210), 0.1f, "on the log, inside the whip");
         assertEquals(-1f, standAt(ROOM_X + 225), 0.0f, "on the middle of the log: he comes down on the mob");
         assertEquals(8.00f, standAt(ROOM_X + 1024), 0.1f, "beside the stump when it blows");
-        assertEquals(-1f, standAt(ROOM_X + 180), 0.0f, "short of the log nothing reaches him");
+        assertEquals(3.02f, standAt(ROOM_X + 180), 0.1f, "short of the log but inside the range: the mob hops over the log (D336)");
+        assertEquals(-1f, standAt(ROOM_X + 160), 0.0f, "short of the range nothing reaches him");
     }
     /** The card's "same 8.45 s for a hero who never swings": he jumps the log and the stump and is never hit. */
     @Test void aHeroWhoNeverSwingsStillReachesTheExitInTheMasteredTime() {
@@ -122,9 +123,9 @@ class Forest1MobTest {
         assertEquals(6, watch.required(solids, floorTraps), "jumps");
     }
 
-    /** The log is cover only (#375): from any spot on the floor short of it the sword stops short of the mob held at its far face, so the hero must go over it. */
-    @Test void fromTheFloorShortOfTheLogTheSwordNeverReachesTheMob() {
-        for (float stopX = ROOM_X + 120; stopX <= ROOM_X + 174; stopX += 2) {
+    /** From any spot on the floor short of the mob's range the sword stops short of it and it does not come (D336: inside the range it hops over the log). */
+    @Test void fromTheFloorShortOfTheRangeTheSwordNeverReachesTheMob() {
+        for (float stopX = ROOM_X + 120; stopX <= ROOM_X + 164; stopX += 2) {
             Level l = room(0);
             for (int f = 0; f < 60 * 8; f++) {
                 held.clear(); pressed.clear();
@@ -135,7 +136,7 @@ class Forest1MobTest {
             Rectangle me = l.player.hitboxBounds();
             assertTrue(me.x + me.width <= ROOM_X + 208, "short of the log at " + stopX);
             assertFalse(l.player.isGotHit(), "the whip does not reach him at " + stopX);
-            assertFalse(mob(l).isDefeated(), "the sword reached the mob from cover at " + stopX);
+            assertFalse(mob(l).isDefeated(), "the sword reached the mob from outside its range at " + stopX);
         }
     }
     private float centerX(Level l) { Rectangle b = l.player.hitboxBounds(); return b.x + b.width / 2; }

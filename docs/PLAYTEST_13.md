@@ -1,6 +1,6 @@
 # Thirteenth playtest: an external player in the Forest on the web
 
-**Status:** decided by the author on 2026-12-30; the work is in the issues [#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250) to [#1257](https://github.com/jlogicgames/edgard_in_kimeria/issues/1257) ([D334](DECISIONS.md#d334-thirteenth-playtest-one-esc-a-short-label-one-fireball-at-the-start-1250-to-1257-2026-12-30)). The fix for Esc in full screen is built ([D335](DECISIONS.md#d335-one-esc-in-a-browsers-full-screen-1250-2026-12-30-amends-d53)); [#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250) stays open. One written list of 2026-12-29 from an external player of the web build.
+**Status:** decided by the author on 2026-12-30; the work is in the issues [#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250) to [#1257](https://github.com/jlogicgames/edgard_in_kimeria/issues/1257) ([D334](DECISIONS.md#d334-thirteenth-playtest-one-esc-a-short-label-one-fireball-at-the-start-1250-to-1257-2026-12-30)). The fix for Esc in full screen is built ([D335](DECISIONS.md#d335-one-esc-in-a-browsers-full-screen-1250-2026-12-30-amends-d53)); [#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250) stays open. The goblin's fix is built ([D336](DECISIONS.md#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)); the author has not played it. One written list of 2026-12-29 from an external player of the web build.
 
 ## Session
 
@@ -60,7 +60,7 @@ The numbers after each finding are the player's own.
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| F13 | 7.1, room 1/14: "The monster (a goblin?) does not attack the hero." | Confirmed on frames: it notices him, runs, stops at a 16 px block and turns away. | Fix, and look at two rooms with a like block. | [#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253) |
+| F13 | 7.1, room 1/14: "The monster (a goblin?) does not attack the hero." | Confirmed on frames: it notices him, runs, stops at a 16 px block and turns away. | Fix, and look at two rooms with a like block. Built ([D336](DECISIONS.md#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)): a chasing mob hops over a block, in `forest-entry` and `forest-1-mob`; `forest-canopy` was in order by a test. The author has not played it. | [#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253) |
 | F14 | 7.2: "It would be interesting if the game counted kills too, not only coins." | The level end counts pages and coins (D274). | Kept as an idea, not planned for now. | [#1256](https://github.com/jlogicgames/edgard_in_kimeria/issues/1256) |
 | F15 | 7.3: "And if one could finish as a pacifist, and the healer said at the end how clean the sword is." | The boss must be defeated to go on. | As F14. | [#1256](https://github.com/jlogicgames/edgard_in_kimeria/issues/1256) |
 | F16 | 7.4: "What is the first trap meant to be? I did not recognise it." | The leg-hold under its leaves. The second round to say so, after playtest 4 (D197). | Redraw its resting picture. | [#1254](https://github.com/jlogicgames/edgard_in_kimeria/issues/1254) |

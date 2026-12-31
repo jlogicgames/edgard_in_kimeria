@@ -125,7 +125,7 @@ class RoomReplayTest {
     @Test void forestOneEscalatorsRoomRequiredRouteFitsTwentySeconds() {
         assertEquals(ESCALATORS_S, measure("forest-1-escalators", 2, EscalatorStretch.JUMPS), PIN_MARGIN, "the card's beat time (D105)");
     }
-    /** #375, reworked under #500 (D105): the RedMob held behind a log, a falling branch, an exploding stump, then the refill; the route jumps the log, coming down on the mob, pit one (#946), pit two, the ledge and the stump (D271, #973: `Forest1MobTest.JUMPS`). */
+    /** #375, reworked under #500 (D105): the RedMob behind a log, a falling branch, an exploding stump, then the refill; the route jumps the log, coming down on the mob, pit one (#946), pit two, the ledge and the stump (D271, #973: `Forest1MobTest.JUMPS`). */
     @Test void forestOneMobRoomRequiredRouteFitsTwentySeconds() {
         assertEquals(MOB_S, measure("forest-1-mob", 0, Forest1MobTest.JUMPS), PIN_MARGIN, "the card's beat time (D105)");
     }

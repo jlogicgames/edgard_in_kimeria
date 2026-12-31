@@ -454,7 +454,7 @@ final class RoomChecks {
     }
 
     /** The red and the yellow mob fail at load over nothing: they would fall out of the room before the hero comes (#977). */
-    void walkingMob(TiledObject o) { require(o, WalkingMob.problem(o.x, o.y, floors)); }
+    void walkingMob(TiledObject o) { require(o, WalkingMob.problem(o.x, o.y, back(o), ahead(o), floors, solids)); }
 
     /** The beetle (D100) fails at load when its range and blast leave the room, its floor has a gap, or a burst could cover a standing place. */
     void beetle(TiledObject o) { require(o, Beetle.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, bounds, standing)); }

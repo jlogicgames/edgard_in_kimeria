@@ -1554,6 +1554,25 @@ class AllocationBudgetTest {
         assertWithinBudget("walking mobs", WALKING_MOB_CEILING, bytes);
     }
 
+    /** D336: the YellowMob of forest-entry hops over the block after the hero and comes home over it when he is gone. */
+    @Test void aMobHoppingOverABlockAndHome() {
+        Level level = harness.room("forest-2", "forest-entry");
+        YellowMob mob = level.objects.stream().filter(YellowMob.class::isInstance).map(YellowMob.class::cast).findFirst().orElseThrow();
+        float past = mob.rangeLeft() + 1 - (level.player.centerX() - level.player.position.x), floor = mob.position.y, start = mob.spawnX();
+        int[] seen = new int[2];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            boolean near = i % HOP_CYCLE_FRAMES < HOP_NEAR_FRAMES;
+            level.player.position.set(near ? past : start + HERO_FAR_X, floor - 16);
+            mob.update(STEP);
+            mob.render(batch);
+            if (mob.position.y < floor - 16) seen[near ? 0 : 1]++;
+        });
+        assertTrue(seen[0] > 0 && seen[1] > 0, "it hopped out and home: " + seen[0] + ", " + seen[1]);
+        assertWithinBudget("a hopping mob", WALKING_MOB_CEILING, bytes);
+    }
+
+    private static final int HOP_CYCLE_FRAMES = 1200, HOP_NEAR_FRAMES = 200;
+
     /**
      * The three inherited monsters in turn through the real {@code Level} of bat-test.tmx (#478, D101): the bat, the red mob and
      * the yellow mob, each alive for a moment, killed as a fireball would at frame {@value #BODY_KILL_FRAME}, falling while the
