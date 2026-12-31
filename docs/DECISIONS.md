@@ -7561,6 +7561,7 @@ points above are met where the text does not say, and what was added:
 - **Update (2026-12-18, [D306](#d306-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d296-d199-d200-d215-d188-d261)):** the count is `n / 18` (two lore pages more); the child's knight stands 27 px in from the corner (`ChildMarks.KNIGHT_INSET`).
 - **Update (2026-12-28, [#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225), [D327](#d327-a-torn-page-shows-the-next-leaf-and-a-spread-is-one-wave-of-ink-1225-1226-2026-12-28-amends-d133-d200-d215)):** a torn leaf's number stands on the next leaf's darker parchment in the ink `1a0e07` (`IntroBook.TORN_NUMBER_INK`), 4.61:1 at worst; the pale ink (`IntroBook.BOARD_INK`) is left only on the dark inside of the back cover.
 - **Update (2026-12-28, [#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227), [D328](#d328-the-healers-words-are-numbered-pages-of-the-book-1227-2026-12-28-amends-d191-d200-d215)):** the count is `n / 34`, and a healer scene that is a page shows its number while it is told. The trade before the boss, the offer after repeated deaths and the victory's words have none. The chapters are now pages 25 to 28 and 31 to 32, no longer 13 to 18.
+- **Update (2026-12-31, [#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251), [D337](#d337-the-healers-tutorial-words-follow-the-opening-in-the-book-1251-2026-12-31-amends-d215-d328)):** the lore pages are 15 to 22, so their numbers have two digits: the child's witch stands 11 px and the sun 18 px in from the corner.
 
 ## D216. Sound and Music have their own Audio screen (2026-12-09, amends D141 and D214)
 
@@ -8878,7 +8879,8 @@ points above are met where the text does not say, and what was added:
 - **Status:** decided by the author, 2026-12-28 (playtest 12, notes of 2026-12-26 item 4, [#1223](https://github.com/jlogicgames/edgard_in_kimeria/issues/1223)). Built; the order below is the card put to the author.
 - **Why:** the healer's scenes are drawn on the open book, but had no number and could never be read again.
 - **The book, 34 pages:** 1 to 4 the opening; 5 to 12 the lore pages; 13 and 14 the fairy; 15 and 16 the silver thread; 17 to 21 the farewell after the tutorial; 22 the witch; 23 and 24 the fire; 25 and 26 the guardian's chapter; 27 and 28 the wolves' chapter; 29 and 30 the dens; 31 and 32 the owls' chapter; 33 and 34 the tablet. A piece fills one leaf for each page of its dialogue, so its words stand as they were heard.
-- **The thread** is tied at the first death or, for a player who has not died, before the boss. Both fill pages 15 and 16, with the words the player heard.
+- **Update (2026-12-31, [#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251), [D337](#d337-the-healers-tutorial-words-follow-the-opening-in-the-book-1251-2026-12-31-amends-d215-d328)):** the order of pages 5 to 22 changed: the fairy 5 and 6, the thread 7 and 8, the farewell 9 to 13, the witch 14, the lore pages 15 to 22. Pages 1 to 4 and 23 to 34 stand as above.
+- **The thread** is tied at the first death or, for a player who has not died, before the boss. Both fill the same two pages (7 and 8 since D337), with the words the player heard.
 - **Not pages:** the trade before the boss (its words change with the purse) and the offer after repeated deaths. `HEALER_VICTORY` is not one either: the ending closes the run and its save right after it, so its leaf could never be read again and would always look torn. It comes with the next land ([#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805)).
 - **Held from the moment the scene opens,** read or skipped, and written to the save at once (`SavedProgress.addTold`). A piece not told yet is a torn-out leaf that shows none of its words. The healer's pieces are never "new": no mark on the pause menu.
 - **Saves:** bits 13 to 20 of the mask are new and every older bit keeps its meaning. A save from before this change gets its pieces from the flags it has (`KimeriaGame.healerBits`); a thread told in an unknown way is the first death's.
@@ -8957,7 +8959,7 @@ points above are met where the text does not say, and what was added:
 
 - **Status:** decided by the author, 2026-12-30, on the remarks of an external player of the web build ([PLAYTEST_13.md](PLAYTEST_13.md)). This entry records the round and builds nothing itself; each issue brings its own decision when it lands.
 - **Esc:** one press in a browser's full screen pauses or goes back, as in a window ([#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250), built as [D335](#d335-one-esc-in-a-browsers-full-screen-1250-2026-12-30-amends-d53); the issue stays open for Edge, Firefox, the long press and the deployed page).
-- **The book:** the healer's words in `forest-0` follow the opening's pages (will change the order of D328, [#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251)).
+- **The book:** the healer's words in `forest-0` follow the opening's pages ([#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251), built as [D337](#d337-the-healers-tutorial-words-follow-the-opening-in-the-book-1251-2026-12-31-amends-d215-d328)).
 - **The label:** short, and at the bottom of the screen in the pause too (will change D208 and D326, [#1252](https://github.com/jlogicgames/edgard_in_kimeria/issues/1252)).
 - **The goblin** of `forest-entry` must reach the hero ([#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), built as [D336](#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)).
 - **Art:** the lore page and the leg-hold are redrawn (will change D197), the cracked stone loses its face ([#1254](https://github.com/jlogicgames/edgard_in_kimeria/issues/1254)).
@@ -8987,6 +8989,17 @@ points above are met where the text does not say, and what was added:
 - **The first meeting** of both moves from behind the block to short of the range: he watches the mob walk, and one step in shows him the notice and the run, with time to step back out (the hero is faster, and the mob lets him go at the end of its range).
 - **Rejected:** the goblin alone (the same oddity would stay with the first mob of the game); a range that ends at the block (the mob would still not attack a hero who stands behind it).
 - **Gates:** `MobWalkTest.everyMobReachesAHeroWhoStandsAnywhereInItsRange` (main rooms, every 8 px, within 3 s), the load check `WalkingMob.problem` with its mirror in `tools/check_tiled_links.py` (a solid in the range higher than the hop is refused, the caves' maps too), `FirstMeetingPocketTest.mobPocket`. The maps, the mastered routes and their times did not change; blind runs pass `forest-entry` 3 times in 100 and `forest-1-mob` 0.
+
+## D337. The healer's tutorial words follow the opening in the book ([#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251), 2026-12-31, amends D215, D328)
+
+- **Status:** decided by the author, 2026-12-30, after a player read page 14/34 right after 2/34 (playtest 13, F2); the full order is the proposal in the issue, which the author asked to have built on 2026-12-31.
+- **Before:** the eight lore pages lay between the opening and the healer's first words, so a new game read 1 to 4, then 13 and 14. None of the lore pages can have been found by then: the first lies in `forest-1`.
+- **The order:** 1 to 4 the opening; 5 and 6 the fairy; 7 and 8 the silver thread; 9 to 13 the farewell; 14 the witch; 15 to 22 the lore pages, in the order they had; from 23, the fire, as in D328.
+- **The witch moves along** though she speaks in `forest-1`: the three pieces of `forest-0` fill nine leaves, and with her ten, so every lore page keeps its side with its child's drawing, and every chapter still begins on a left leaf.
+- **What still jumps:** a player who finishes the tutorial without a death has not heard the thread, so for them 9 follows 6; its two leaves stay torn until it is told. The fire (23) still follows the witch (14) past the lore pages.
+- **Saves:** the registry and its bits did not change, only `TaleSpreads.BOOK_ORDER`. An old save keeps every page, under its new number.
+- **The child's drawings:** the lore pages' numbers now have two digits, and the longer number ran 3 px into the witch. She stands 11 px in from the corner (was 4) and the sun 18 px (was 11); 4 px stay clear, as before. No tolerance changed. The author has not judged the new places yet.
+- **Tests:** `TaleReaderTest`, `HealerDialogueViewTest` (every number in five languages), `KimeriaGameTaleTest`, `ChildPagesTest`; `SavedProgressTest` unchanged.
 
 ## D338. The Swamp and its first level: what is chosen (2026-12-31, details D104, D129, D151, D332)
 
