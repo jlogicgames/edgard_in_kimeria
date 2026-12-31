@@ -845,7 +845,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             artifacts.restoreSecured(room.earlierPickups());
             for (ArtifactInventory.Pickup p : room.levelPickups())
                 if (p.type() == ItemType.PAGE) pages &= ~(1 << (p.page() - 1)); // this level's own: loadLevel brings them, Restart Level drops them
-        }
+        } else rangedStock.restore(RangedStock.CAPACITY); // a save whose room text is missing or broken does not say what it held: a full stock, never the new game's one (D339)
         artifacts.restorePages(pages);
     }
 

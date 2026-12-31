@@ -116,13 +116,12 @@ Pickup requires contact within a 3 px tolerance;
 the touch buttons show a pictogram for the sword and, on the Ranged button, for throw,
 fireball and empty (D138); the labels above the hero distinguish pickup, put-down, mechanism and climb.
 On a touch screen the first rooms of the forest tutorial also show a hand dragging the stick, a hand pushing it up at the lever and a ring round the Ranged button while a stone is carried (D139); a keyboard or gamepad player never sees them.
-A new/continued run starts with three charges, the maximum held at once. Stock
-persists between the two Forest levels and restores to room
+A new game starts with one charge of the three that can be held at once ([D339](DECISIONS.md#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27)); Continue brings back the stock of the save. Stock
+persists between the Forest levels and restores to room
 entry stock on death. Sword and fireballs can damage the boss. Full behavior, target
 selection, recovery, test evidence and the explicit **#99 ladder dependency** are in
-[Directional actions](DIRECTIONAL_CONTROLS.md). Two rare pickups each restore one
-charge automatically on contact: before the Forest boss entrance and above a moving
-platform in level two. Full stock leaves the pickup in place and shows a local
+[Directional actions](DIRECTIONAL_CONTROLS.md). Five rare pickups in the Forest each restore one
+charge automatically on contact. Full stock leaves the pickup in place and shows a local
 “Fireball inventory full” hint using the mechanism hint fade/slide system in every
 room. Steppe double jump remains separate work. Ladders are implemented ([D28](DECISIONS.md#d28-vertical-ladders)):
 Up takes hold beside rungs, Down from a top surface, Jump lets go; see [Ladders](DIRECTIONAL_CONTROLS.md#ladders-99).

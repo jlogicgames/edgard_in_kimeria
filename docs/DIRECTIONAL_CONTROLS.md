@@ -199,6 +199,7 @@ environmental puzzles and wider recovery/device acceptance remain separate below
 
 ## Fireball refills (#98)
 
+A new game starts with **one** charge ([D339](DECISIONS.md#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27), author, 2026-12-31; three before it), so the first refills are a reward; a save keeps the stock it was written with.
 Author decisions, 2026-10-25: maximum **three held charges** (four from the healer's fireball purchase until the boss is
 defeated, [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227): `RangedStock.capacity()`, so a refill pickup fills to the capacity of the moment), auto-pickup on body
 contact, +1 per pickup. A full stock leaves the world sprite untouched and shows
@@ -210,12 +211,16 @@ The HUD has three permanent 32×32 icons, 4 px apart (a fourth, to the left of t
 spent charges use 25% RGB brightness. There is no ammunition number. The existing
 separate illustrated HUD texture and native 16×16 world sprite are reused.
 
-| Map / owner | Authored refill | Position | Purpose |
+The five refills, in the order of play. Positions are room coordinates in the room's own map
+(`assets/tiles/forest/<room>.tmx`); where the `SpawnPoints` layer has a -16 px offset, the world position is given too.
+
+| Level / room | Authored refill | Position | Purpose |
 | --- | --- | --- | --- |
-| `forest-2` / `forest-canopy` | 121 | TMX (1712, 128), world (1712, 112) after layer offset (1696 before the walls room grew 16 px, #794) | Before the exit to the healer/boss chamber |
-| `forest-1` / `forest-1-mob` (room 1, #375, [D85](DECISIONS.md#d85-forest-1-opens-with-the-first-redmob-alone-in-a-room-of-its-own-375-2026-11-17)) | 25 | (4208, 272) | On the walk to the exit, after the first RedMob: it gives back a charge spent on the mob (moved from (312, 176) in `forest-1-traps`) |
-| `forest-1` / `forest-1-route` (room 3) | 51 | (1712, 96) | Optional pad above a one-shot falling step, reached by lowering a ladder with the lever (which also stops the lift that is the mandatory way); spending the step loses it until Restart Level ([D67](DECISIONS.md#d67-forest-1-grows-a-route-room-one-lever-two-supports-in-opposite-states-and-a-one-shot-step-to-the-refill-187-2026-11-15)) |
-| `forest-1` / `forest-1-guard` (room 4, #104) | 76 | (2640, 176) | Optional, on the far part of the roof above a tunnel with a RedMob and a spore puffball (the roof is lowered by the lever and nothing threatens it); a hero below a full stock wins a charge, one at a full stock gains nothing ([D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15)) |
+| `forest-1` / `forest-1-mob` (room 1, #375, [D85](DECISIONS.md#d85-forest-1-opens-with-the-first-redmob-alone-in-a-room-of-its-own-375-2026-11-17)) | 25 | (1104, 272) | On the walk to the exit, after the first RedMob: it is the new game's second charge, or gives back one spent on the mob |
+| `forest-1` / `forest-1-route` (room 9) | 51 | (432, 96) | Optional pad above a one-shot falling step, reached by lowering a ladder with the lever (which also stops the lift that is the mandatory way); spending the step loses it until Restart Level ([D67](DECISIONS.md#d67-forest-1-grows-a-route-room-one-lever-two-supports-in-opposite-states-and-a-one-shot-step-to-the-refill-187-2026-11-15)) |
+| `forest-1` / `forest-1-guard-cave` (the cave of `forest-1-guard`, room 10, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) | 76 | (316, 206) | Optional, over the pit of the cave, taken by the learned jump; it lay on the guard room's roof before the cave. A hero below a full stock wins a charge, one at a full stock gains nothing: since D339 a new game's hero has room for it unless he took both refills before it and never shot |
+| `forest-2` / `forest-canopy` (room 9) | 121 | TMX (416, 128), world (416, 112) | Optional, above the floor between the second branch and the first rotten log of the climb to the coin |
+| `forest-3` / `forest-copse` (room 8, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) | 3037 | TMX (560, 304), world (560, 288) | Optional, on the floor between the first burl and the snail |
 
 `RoomMemory.pending` / `kept` track the authored map IDs, separately from
 recipe artifacts. Full-stock contact records nothing. Death restores room-entry stock

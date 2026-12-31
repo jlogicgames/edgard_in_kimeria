@@ -46,13 +46,13 @@ The numbers after each finding are the player's own.
 | F6 | 5.2: "The labels are too long; better something like f-1-2." | `forest-1 \| room 2/12 \| forest-1-deadfall` (D208). | A short code. | [#1252](https://github.com/jlogicgames/edgard_in_kimeria/issues/1252) |
 | F7 | 5.3, `forest-1` room 2/12: "What is the thing at the top left meant to be?" | Most likely the rolled lore page on its ledge; on a frame it reads as a boot or a sheep. | Redraw it. | [#1254](https://github.com/jlogicgames/edgard_in_kimeria/issues/1254) |
 | F8 | 5.4: "The coin counter could go, or show other items too." | Ingredients already stand beside the coins once found; the lore pages are in the book only. | No change. | - |
-| F9 | 5.5: "It would be better to start with no fireballs." | A new game starts with three (D27). | Start with one, since the fire is the healer's gift; the capacity stays three. | [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255) |
+| F9 | 5.5: "It would be better to start with no fireballs." | A new game starts with three (D27). | Start with one, since the fire is the healer's gift; the capacity stays three. Built ([D339](DECISIONS.md#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27)). | [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255) |
 
 ### The first cave
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| F10 | 6.1: "It holds a fireball, which is no reward with three already; better something more important, a coin for example." | True with a full stock. | The fireball stays: with F9 it is a reward. | [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255) |
+| F10 | 6.1: "It holds a fireball, which is no reward with three already; better something more important, a coin for example." | True with a full stock. | The fireball stays: with F9 it is a reward, unless the hero took both refills before it and never shot ([D339](DECISIONS.md#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27)). | [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255) |
 | F11 | 6.2: "All falling stones have a smiley; I would make that rare, or a single one in the game." | No face was meant: the cracks of the landed stone look like an eye and a mouth. | Move the cracks. | [#1254](https://github.com/jlogicgames/edgard_in_kimeria/issues/1254) |
 | F12 | 6.3: "At the end, where the book is, the child's drawings stand strictly in the middle; a child draws anyhow, askew across the page." | True for the two drawings of the forest chapter; the lore pages' are in the corners. | Not adopted: children differ. | - |
 

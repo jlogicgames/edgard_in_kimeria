@@ -230,13 +230,65 @@ class KimeriaGameRoomSaveTest {
         }
     }
 
-    @Test void aNewGameIsSavedInItsFirstRoomAndTellsTheFairyPieceAgain() throws Exception {
+    private void startNewGame() throws Exception {
         Method start = KimeriaGame.class.getDeclaredMethod("startGame", Class.forName("com.jlogicsoftware.kimeria.KimeriaGame$StartData"));
         start.setAccessible(true);
         var data = Class.forName("com.jlogicsoftware.kimeria.KimeriaGame$StartData").getDeclaredConstructors()[0];
         data.setAccessible(true);
         start.invoke(game, data.newInstance(0, 0, true));
         play();
+    }
+
+    /** One fireball of three (D339): a Continue, a death and Restart Level bring back that one, and what is found on the road adds to it. */
+    @Test void aNewGameStartsWithOneFireballAndKeepsWhatItFinds() throws Exception {
+        startAt(FOREST_4); // the run played before it held a full stock
+        assertEquals(RangedStock.CAPACITY, stock().count());
+        startNewGame();
+        assertEquals(1, stock().count());
+        assertEquals(3, stock().capacity());
+        assertEquals(1, progress.room().ammo());
+        assertEquals(1, progress.room().levelAmmo());
+        quitAndContinue();
+        assertEquals(1, stock().count());
+        assertTrue(stock().spend());
+        die();
+        assertEquals(1, stock().count(), "a death gives the spent one back");
+        assertTrue(stock().spend());
+        call("restartLevel");
+        play();
+        assertEquals(1, stock().count(), "Restart Level too");
+        while (level().hasNextRoom()) walkOn();
+        set("tutorialOutroShown", true); // the farewell is read
+        finishLevel();
+        play();
+        assertEquals("forest-1-mob", room());
+        assertEquals(1, stock().count(), "the tutorial holds no refill");
+        level().objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::isInstance)
+            .map(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::cast).findFirst().orElseThrow().collideWithPlayer();
+        assertEquals(2, stock().count());
+        walkOn();
+        quitAndContinue();
+        assertEquals(2, stock().count(), "secured by the next room");
+        call("restartLevel");
+        play();
+        assertEquals(1, stock().count(), "the level began with one");
+    }
+
+    /** A save written while a new game began with three (before D339) keeps what it held, in the tutorial too. */
+    @Test void aSaveFromBeforeTheSingleFireballKeepsItsThree() throws Exception {
+        progress.save(0, 0, 0, RoomSave.levelStart("forest-0", 0, 3, List.of()));
+        quitAndContinue();
+        assertEquals(3, stock().count());
+        walkOn();
+        quitAndContinue();
+        assertEquals(3, stock().count());
+        call("restartLevel");
+        play();
+        assertEquals(3, stock().count(), "its level began with three");
+    }
+
+    @Test void aNewGameIsSavedInItsFirstRoomAndTellsTheFairyPieceAgain() throws Exception {
+        startNewGame();
         assertEquals(0, progress.nextLevelIndex());
         quitAndContinue();
         assertEquals(1, level().currentRoomNumber());

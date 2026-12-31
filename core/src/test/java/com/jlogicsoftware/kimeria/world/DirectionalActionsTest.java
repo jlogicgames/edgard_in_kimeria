@@ -725,13 +725,13 @@ class DirectionalActionsTest {
     }
 
     @Test void rangedStockCrossesLevelsAndRestartRestoresLevelEntryRatherThanRefilling() {
-        var stock = new com.jlogicsoftware.kimeria.RangedStock();
+        var stock = com.jlogicsoftware.kimeria.RangedStock.full();
         stock.spend(); stock.beginLevel(); stock.spend();
         assertEquals(1, stock.count());
         stock.restartLevel(); assertEquals(2, stock.count());
         var nextLevel = new Level(assets, game, player(), "room-test", Rectangle::new, stock);
         assertEquals(2, nextLevel.player.ammunition());
-        stock.reset(); assertEquals(3, stock.count());
+        stock.reset(); assertEquals(com.jlogicsoftware.kimeria.RangedStock.START, stock.count(), "a new game");
     }
 
     @Test void fullRefillUsesTheLocalHintOutsideTutorialAndAutomaticallyCollectsWhenSpaceOpens() {

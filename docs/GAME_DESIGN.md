@@ -224,7 +224,7 @@ versus reversible":** levers stay reversible, the one-shot is a support that gua
 reward. Remote or throw activation is not used here. The mastered route is about 11 s, the refill
 detour brings the whole room to about 17 s (since D166). A **Bat** (author's request) patrols the floor stretch before the lift: the
 sword, a hop or a fireball from afar deals with it, so zero fireballs are enough, but a hero who
-shoots it can take the refill back; that gives the refill a use even at a full stock. The #104 room that
+shoots it can take the refill back; that gives the refill a use even at a full stock (since D339 a hero on his first way through holds two at most). The #104 room that
 follows offers a fireball as another optional choice (built, next paragraph). The room has
 no hint and no hazard.
 
@@ -415,8 +415,8 @@ and the forest wolf (a stomp kills it only while it recovers, and otherwise boun
   effects from a mechanism interaction.
 
 **Fireball stock (D27, #98):** Capacity is three held charges, not three total
-shots per stage. A new/continued test run starts full; the next level carries the
-remaining stock. Two optional authored pickups restore one charge on contact. At
+shots per stage. A new game starts with one ([D339](DECISIONS.md#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27)); the next level carries the
+remaining stock. Five optional authored pickups restore one charge each on contact. At
 capacity the pickup stays available and a local hint says the inventory is full.
 Three fixed HUD icons (a fourth only while the healer's fireball is bought) show available/spent charges without a number. Room death
 rolls back provisional pickups and stock together; secured pickup identities prevent
@@ -525,9 +525,8 @@ objects in Katana Zero.
 
 The accepted limit is **three held charges**, with rare +1 contact refills (D27,
 2026-10-25). This supersedes the earlier “three uses per entire stage” hypothesis.
-A new/continued test run starts with three; moving between levels carries the
-remainder rather than refilling. The test campaign has one authored refill before
-the first boss entrance and another above a moving platform after that boss.
+A new game starts with one ([D339](DECISIONS.md#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27), 2026-12-31; three before it); moving between levels carries the
+remainder rather than refilling. The Forest has five authored refills ([the table](DIRECTIONAL_CONTROLS.md#fireball-refills-98)).
 Full stock retains the pickup and shows a local hint; the HUD uses three icons
 with missing charges darkened (a fourth while the healer's fireball is held, [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227)). Validate campaign supply and prices on real levels.
 

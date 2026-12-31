@@ -4,12 +4,25 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The fireball stock (D27) and the fourth fireball the healer sells for the boss fight (D304). */
+/** The fireball stock (D27), the one fireball a new game starts with (D339) and the fourth fireball the healer sells for the boss fight (D304). */
 class RangedStockTest {
-    @Test void aNewStockHoldsThreeAtMostAndRefillsOneAtATimeToThat() {
+    @Test void aNewGameStartsWithOneOfThreeAndTheRefillsFillItUp() {
         RangedStock stock = new RangedStock();
+        assertEquals(1, stock.count(), "the healer's own gift (D339)");
+        assertEquals(1, stock.levelEntry());
+        assertEquals(3, stock.capacity());
+        assertTrue(stock.refill());
+        assertEquals(2, stock.count());
+        assertTrue(stock.refill());
+        assertEquals(3, stock.count());
+        assertFalse(stock.refill());
+    }
+
+    @Test void aFullStockHoldsThreeAtMostAndRefillsOneAtATimeToThat() {
+        RangedStock stock = RangedStock.full();
         assertEquals(3, stock.capacity());
         assertEquals(3, stock.count());
+        assertEquals(3, stock.levelEntry());
         assertTrue(stock.isFull());
         assertFalse(stock.refill(), "a full stock takes no refill");
         stock.spend();
@@ -71,8 +84,9 @@ class RangedStockTest {
         stock.buyBonus();
         stock.reset();
         assertFalse(stock.bonus());
-        assertEquals(3, stock.count());
-        assertEquals(3, stock.levelEntry());
+        assertEquals(3, stock.capacity());
+        assertEquals(1, stock.count(), "a new game, whatever the last one held (D339)");
+        assertEquals(1, stock.levelEntry());
     }
 
     /** D304: a purchase that stood when the level began (the way back across levels) is kept by Restart Level, as the coins held then are. */

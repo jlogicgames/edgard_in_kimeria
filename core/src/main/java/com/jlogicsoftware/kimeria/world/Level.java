@@ -752,7 +752,7 @@ public class Level implements WorldObject {
     public PickupSparksFx pickupSparks() { return pickupSparks; }
     public Level(Assets assets, GameContext game, Player player, String levelName,
                  Supplier<Rectangle> visibleWorldRect) {
-        this(assets, game, player, levelName, visibleWorldRect, new RangedStock());
+        this(assets, game, player, levelName, visibleWorldRect, RangedStock.full());
     }
 
     public Level(Assets assets, GameContext game, Player player, String levelName,

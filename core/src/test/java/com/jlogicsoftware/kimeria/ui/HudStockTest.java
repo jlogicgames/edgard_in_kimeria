@@ -71,6 +71,16 @@ class HudStockTest {
         assertEquals(4, counts[1], "an empty stock still shows its four places");
     }
 
+    /** A new game (D339): one lit and two dark, in three places. */
+    @Test void aNewGameShowsOneLitFireballAndTwoDarkOnes() {
+        Hud hud = new Hud(harness.assets(), harness.game(), W, H);
+        Level level = harness.roomOf("forest-1", 0);
+        level.rangedStock.reset();
+        assertArrayEquals(new int[]{1, 2}, bright(hud, level));
+        assertTrue(level.rangedStock.refill());
+        assertArrayEquals(new int[]{2, 1}, bright(hud, level), "a refill lights the next");
+    }
+
     /** Draws the HUD and counts the fireball icons drawn at full brightness and those dimmed (the HUD dims by the RGB of the tint, not by alpha). */
     private int[] bright(Hud hud, Level level) {
         batch.record(64);
