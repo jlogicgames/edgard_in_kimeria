@@ -74,7 +74,7 @@
   "HEALER_BUY_FIREBALLS": "Pay for the fire",
   "HEALER_VICTORY": "Edgard, the forest guardian has fallen, and the old wood breathes again. You carry the first piece of my tablet, and the road lies open.",
   "EDGARD_DARKNESS": "Yet darkness still lies over all Kimeria, old man.",
-  "HEALER_GUIDE": "Then your tale is not over, Edgard, and I will be your guide in it. Go on: we will meet again.",
+  "HEALER_GUIDE": "Then your tale is not over, Edgard, and I will be your guide in it. Beyond the wood lies the Swamp: the second piece is there.\n\nThe ground there is greedy and will not hold one who stands still. Tread lightly, as on thin ice, and do not stop to look back. Go on.",
   "HEALER_FIGHT": "Face the forest guardian",
   "PAID": "Paid - elixir drunk",
   "ABOUT_RULES": "Retry from this room; new pickups roll back, secured ones stay kept. Tap jump for each jump. Carry one object; the sword stays usable, and a throw costs no fireball. Accessibility extends warnings.",
