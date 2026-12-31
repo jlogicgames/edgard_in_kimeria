@@ -78,11 +78,11 @@ Esc/B/Start resumes the pause menu. Debug keys F1 colliders, F2 invulnerability,
 F3 effects, F4 next level, F5 checkpoint, F6 next room work only in a developer run or a debug APK, not in the builds handed
 out ([D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)), and so does the FPS counter. There F8, F9 and F10 step the
 [video modes](ART_DIRECTION.md#video-modes-d214-905): palette, CRT and text treatment; they never change the saved choice, and the Video screen shows the saved one (the keys do nothing there). What stays in the public release
-is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `forest-2 | room 5/14 | forest-roost`,
-`forest-3 | side | forest-fork-den` in a side room, `forest-4 | room 19/19 | forest-boss` in the boss chamber
-([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); frames: `docs/references/room-label/`).
-It is hidden wherever the FPS label is hidden. In a pause it stands under the drawing of the room on the book's left leaf ([D326](DECISIONS.md#d326-the-pause-is-a-page-of-the-book-the-room-becomes-an-ink-drawing-1224-2026-12-28-amends-d191-d208-d214-d217)).
-On the book, a location code stands in the same place, under the book between its arrows ([#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)): a healer scene and a chapter show the room's label and the scene's name (`forest-1 | room 3/12 | forest-tree | chapter`), the opening `tale | opening`, the ending `tale | ending`. Under `./gradlew runDev`
+is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `f-2-5` for room 5 of `forest-2`,
+`f-3-12-cave` in the side room of room 12, `f-4-19` in the boss chamber ([D342](DECISIONS.md#d342-a-short-room-label-at-the-foot-of-the-screen-in-the-pause-too-1252-2026-12-31-amends-d208-d326);
+[#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); frames with the longer label of that time: `docs/references/room-label/`).
+It is hidden wherever the FPS label is hidden. In a pause it keeps its place and the key list stands just above it.
+On the book, a location code stands in the same place, under the book between its arrows ([#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)): a healer scene and a chapter show the room's label and the scene's name (`f-1-12-chapter`), also while paused, the opening `opening`, the ending `ending`. Under `./gradlew runDev`
 alone, F7 restarts the hosted game ([Live editing](DEVELOPMENT.md#live-editing-gradlew-rundev)); it is not a game key.
 
 No Forest map holds a portable torch or a linked light (the entrance practice objects

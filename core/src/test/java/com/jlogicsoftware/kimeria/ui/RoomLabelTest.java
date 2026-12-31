@@ -33,30 +33,53 @@ class RoomLabelTest {
     @BeforeEach void setUp() { harness.setUp(); harness.font = new MetricsFont(FontSizes.LABEL); }
     @AfterEach void tearDown() { harness.restoreGlobals(); }
 
-    @Test void theTextNamesTheLevelThePlaceAndTheRoom() {
+    @Test void theTextIsAShortCodeOfTheLevelAndTheRoom() {
         RoomLabel label = new RoomLabel();
-        assertEquals("forest-2 | room 5/13 | forest-roost", label.text("forest-2", 5, 13, false, "forest-roost"));
-        assertEquals("forest-2 | side | forest-fork-den", label.text("forest-2", 12, 13, true, "forest-fork-den"), "a side room says side, not a place");
-        assertEquals("forest-2 | room 13/13 | forest-boss", label.text("forest-2", 13, 13, false, "forest-boss"));
+        assertEquals("f-1-2", label.text("forest-1", 2, false));
+        assertEquals("f-2-14-cave", label.text("forest-2", 14, true), "a side room carries the number of the room it hangs off");
+        assertEquals("f-4-19", label.text("forest-4", 19, false));
+    }
+
+    /** Forest and Fortress, Swamp and Steppe begin alike; a level of a world with no short name keeps its whole name. */
+    @Test void noTwoWorldsShareACode() {
+        List<String> codes = new ArrayList<>();
+        for (String world : List.of("forest", "swamp", "steppe", "fortress", "forestry", "f0")) codes.add(new RoomLabel().text(world + "-1", 2, false));
+        assertEquals(List.of("f-1-2", "sw-1-2", "st-1-2", "ft-1-2", "forestry-1-2", "f0-1-2"), codes);
+        assertEquals("trial-2", new RoomLabel().text("trial", 2, false), "a level without a number");
     }
 
     @Test void theTextIsRebuiltOnlyWhenTheRoomChanges() {
         RoomLabel label = new RoomLabel();
-        String first = label.text("forest-2", 5, 13, false, "forest-roost");
-        assertSame(first, label.text("forest-2", 5, 13, false, "forest-roost"), "asking again builds nothing");
-        assertNotSame(first, label.text("forest-2", 6, 13, false, "forest-hollow"));
+        String first = label.text("forest-2", 5, false);
+        assertSame(first, label.text("forest-2", 5, false), "asking again builds nothing");
+        assertNotEquals(first, label.text("forest-2", 6, false));
+        assertNotEquals(label.text("forest-2", 6, false), label.text("forest-3", 6, false));
+        assertNotEquals(label.text("forest-3", 6, false), label.text("forest-3", 6, true));
     }
 
-    @Test void theLabelOfTheRealLevelsMatchesTheirRooms() {
-        Level level = new Level(harness.assets(), harness.game(), new Player(harness.assets(), harness.game(), 0, 0), "forest-2", () -> new Rectangle());
-        RoomLabel label = new RoomLabel();
-        assertEquals("forest-2", level.name);
-        assertEquals(level.roomLayout.linearCount, level.linearRoomCount());
-        assertEquals(1, level.currentRoomNumber());
-        assertEquals("forest-2 | room 1/" + level.linearRoomCount() + " | forest-entry",
-            label.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName()));
-        RoomLayout rooms = level.roomLayout;
-        assertEquals("forest-verge", rooms.rooms.get(rooms.linearCount - 1).id(), "the last room of forest-2 is the verge (#952)");
+    /** Where the hero is, asked of the level itself: a room of the route, its cave, and the room again. */
+    @Test void theLabelOfARealLevelFollowsTheHeroIntoACaveAndBack() {
+        Level second = harness.roomOf("forest-2", 0);
+        assertEquals("f-2-1", labelOf(second));
+        assertEquals(second.roomLayout.linearCount, second.linearRoomCount());
+        assertEquals("forest-verge", second.roomLayout.rooms.get(second.linearRoomCount() - 1).id(), "the last room of forest-2 is the verge (#952)");
+        Level level = harness.room("forest-1", "forest-1-guard");
+        assertEquals("f-1-10", labelOf(level), "the tenth room line of forest-1.level");
+        Rectangle portal = level.roomLayout.decoyNamed("forest-1-guard-cave").rect();
+        level.player.position.set(portal.x + portal.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, portal.y + portal.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+        level.beginLeaving();
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        assertEquals("forest-1-guard-cave", level.currentRoomName());
+        assertEquals("f-1-10-cave", labelOf(level));
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        assertEquals("f-1-10", labelOf(level));
+    }
+
+    private static String labelOf(Level level) { return new RoomLabel().text(level.name, level.currentRoomNumber(), level.inSideRoom()); }
+
+    /** The label of location {@code i} of {@code rooms}, as {@link Level#currentRoomNumber} counts it. */
+    private static String labelOf(String map, RoomLayout rooms, int i) {
+        return new RoomLabel().text(map, (rooms.isSide(i) ? rooms.decoyTo(i).longRoom() : i) + 1, rooms.isSide(i));
     }
 
     /**
@@ -79,7 +102,7 @@ class RoomLabelTest {
             Level level = new Level(harness.assets(), harness.game(), new Player(harness.assets(), harness.game(), 0, 0), map, () -> new Rectangle());
             RoomLayout rooms = level.roomLayout;
             for (int i = 0; i < rooms.rooms.size(); i++) {
-                String text = new RoomLabel().text(map, i + 1, rooms.linearCount, rooms.isSide(i), rooms.rooms.get(i).id());
+                String text = labelOf(map, rooms, i);
                 for (int c = 0; c < text.length(); c++) assertTrue(font.getData().hasGlyph(text.charAt(c)), "'" + text.charAt(c) + "' of " + text + " has no glyph in the baked font");
                 layout.setText(font, text, Color.WHITE, 0f, Align.left, false);
                 if (layout.width > widest) { widest = layout.width; widestText = text; }
@@ -116,10 +139,10 @@ class RoomLabelTest {
         for (String name : names) assertFalse(name.isBlank());
         assertNotEquals(RoomLabel.OPENING, RoomLabel.ENDING);
         RoomLabel label = new RoomLabel();
-        String room = label.text("forest-1", 3, 12, false, "forest-tree"), chapter = label.scene(room, RoomLabel.CHAPTER);
-        assertEquals("forest-1 | room 3/12 | forest-tree | chapter", chapter);
+        String room = label.text("forest-1", 12, false), chapter = label.scene(room, RoomLabel.CHAPTER);
+        assertEquals("f-1-12-chapter", chapter);
         assertSame(chapter, label.scene(room, RoomLabel.CHAPTER), "asking again builds nothing");
-        assertEquals(room + " | healer", label.scene(room, "healer"));
+        assertEquals(room + "-healer", label.scene(room, "healer"));
     }
 
     /** The code stands under the book on the black, between the two arrows, for the longest scene name in every room of every level. */
@@ -129,11 +152,12 @@ class RoomLabelTest {
         List<String> codes = new ArrayList<>(List.of(RoomLabel.OPENING, RoomLabel.ENDING));
         for (String map : KimeriaGame.levelNames()) {
             RoomLayout rooms = new Level(harness.assets(), harness.game(), new Player(harness.assets(), harness.game(), 0, 0), map, () -> new Rectangle()).roomLayout;
-            for (int i = 0; i < rooms.rooms.size(); i++)
-                for (String name : sceneNames())
-                    codes.add(new RoomLabel().scene(new RoomLabel().text(map, i + 1, rooms.linearCount, rooms.isSide(i), rooms.rooms.get(i).id()), name));
+            for (int i = 0; i < rooms.rooms.size(); i++) {
+                codes.add(labelOf(map, rooms, i));
+                for (String name : sceneNames()) codes.add(new RoomLabel().scene(labelOf(map, rooms, i), name));
+            }
         }
-        assertEquals(codes.size(), new HashSet<>(codes).size(), "no two scenes share a code");
+        assertEquals(codes.size(), new HashSet<>(codes).size(), "no two places or scenes share a code");
         for (String code : codes) {
             for (int c = 0; c < code.length(); c++) assertTrue(font.getData().hasGlyph(code.charAt(c)), code);
             layout.setText(font, code, Color.WHITE, 0f, Align.left, false);

@@ -4289,18 +4289,17 @@ class AllocationBudgetTest {
         harness.font = new MetricsFont(FontSizes.LABEL);
         RoomLabel label = new RoomLabel();
         Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
-        String[] ids = {"forest-entry", "forest-walls", "forest-fork-den"};
         int[] length = new int[1];
         // The JVM links each string-concatenation call site on its first use, a one-off of tens of kilobytes: use both forms (a room, a side room) first.
         for (int room = 0; room < 3; room++) {
-            String text = label.text("forest-2", room + 1, 13, room == 2, ids[room]);
+            String text = label.text("forest-2", room + 1, room == 2);
             length[0] += text.length();
             overlay.beginFrame(); overlay.topCenter(text, 320f, Hud.ROOM_LABEL_TOP); overlay.flushText(batch);
             overlay.beginFrame(); overlay.topCenter(label.scene(text, RoomLabel.CHAPTER), 320f, Hud.ROOM_LABEL_TOP); overlay.flushText(batch);
         }
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             int room = i / ROOM_LABEL_CHANGE_FRAMES % 3;
-            String text = label.text("forest-2", room + 1, 13, room == 2, ids[room]);
+            String text = label.text("forest-2", room + 1, room == 2);
             length[0] += text.length();
             overlay.beginFrame();
             overlay.topCenter(text, 320f, Hud.ROOM_LABEL_TOP);
@@ -4311,7 +4310,7 @@ class AllocationBudgetTest {
         double scene = AllocationProbe.bytesPerFrame(i -> { // a scene's code (#1222): a scene lasts longer than a room is crossed in
             int room = i / ROOM_LABEL_CHANGE_FRAMES % 3;
             overlay.beginFrame();
-            overlay.topCenter(label.scene(label.text("forest-2", room + 1, 13, room == 2, ids[room]), RoomLabel.CHAPTER), 320f, Hud.ROOM_LABEL_TOP);
+            overlay.topCenter(label.scene(label.text("forest-2", room + 1, room == 2), RoomLabel.CHAPTER), 320f, Hud.ROOM_LABEL_TOP);
             overlay.flushText(batch);
         });
         assertWithinBudget("RoomLabel scene code and Overlay.topCenter", FPS_LABEL_CEILING, scene);
