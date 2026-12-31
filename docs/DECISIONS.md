@@ -8966,7 +8966,7 @@ points above are met where the text does not say, and what was added:
 - **Art:** the lore page and the leg-hold are redrawn (will change D197), the cracked stone loses its face ([#1254](https://github.com/jlogicgames/edgard_in_kimeria/issues/1254)).
 - **Fireballs:** a new game starts with one, the capacity stays three (changes D27, [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255), built as [D339](#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27)). Rejected: none at the start, since the fire is the healer's own gift.
 - **The bonus portal** of `forest-verge` gets a place of its own, unlike that of `forest-burrow` ([#1257](https://github.com/jlogicgames/edgard_in_kimeria/issues/1257)).
-- **An idea, not planned for now:** counting kills, and the healer's word on a clean sword ([#1256](https://github.com/jlogicgames/edgard_in_kimeria/issues/1256)).
+- **Rejected (the author, 2026-12-31):** counting kills, and the healer's word on a clean sword ([#1256](https://github.com/jlogicgames/edgard_in_kimeria/issues/1256)). It pulls the game in a strange direction. The Forest is not built to be passed without killing: in `forest-teeth` a scripted hero who does not cut the first bat dies at every start (0 of 300), and the guardian has to fall. Making room for such a run would mean reworking much of it, into what could become another game.
 - **Kept:** the two styles of the book and the game (D217), the coin counter, the fireball in the first cave, the child's drawings in the middle of the page, the snail that dies of a stomp (D101).
 
 ## D335. One Esc in a browser's full screen ([#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250), 2026-12-30, amends D53)
