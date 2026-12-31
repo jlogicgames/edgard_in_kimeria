@@ -25,6 +25,10 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
     public static final float NOTICE_SECONDS = .5f, ALERT_SECONDS = 1f;
     /** A walking mob also notices a hero this close to its body, so a calm walk never runs into him unnoticed. */
     public static final float BUMP_REACH = 16f;
+    /** A solid this high over its feet is no cover from a chase: it hops on to it (D336, one tile). */
+    public static final float STEP_HEIGHT = 16f;
+    /** The hop: its launch, about 20 px up under the common gravity, and how far ahead of a running body the solid is when it leaves the ground. */
+    private static final float HOP_SPEED = 153f, HOP_REACH = 12f;
     /** Where the two notice frames change: the first pose, the second, the first, the second. */
     private static final float POSE_2 = .15f, POSE_3 = .25f, POSE_4 = .4f;
     /** The body of both mobs in their 48x32 frame, its bottom on the feet: a pixel or more round the art, easy to hit and to stomp (D10). */
@@ -54,7 +58,7 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
     private final boolean[] looksBack = new boolean[BEATS];
     private final Rectangle probe = new Rectangle(), reach = new Rectangle();
     private Mood mood = Mood.CALM;
-    private boolean standing, looked;
+    private boolean standing, looked, hopping;
     private int beat;
     private float clock, heading;
     /** The way it runs or means to; {@link #moveDirection} follows it and turns the drawing. */
@@ -112,7 +116,7 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
 
     private void calmAtSpawn() {
         mood = Mood.CALM;
-        standing = looked = false;
+        standing = looked = hopping = false;
         beat = 0;
         clock = 0;
         heading = walks() ? headings[0] : -1;
@@ -123,17 +127,28 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
 
     /**
      * The load check (#977): some floor under its feet where it starts, or it falls out of its room before the hero comes. Half over
-     * an edge it stands, and its walk never steps off. {@code floors}: every collision box it can stand on. Null when fine, else what is wrong.
+     * an edge it stands, and its walk never steps off. And no solid it cannot hop on to in its range (D336), or a hero behind it is
+     * noticed and never reached. {@code floors}: every collision box it can stand on; {@code solids}: those that stop a body.
+     * Null when fine, else what is wrong.
      */
-    public static String problem(float x, float y, List<Rectangle> floors) {
+    public static String problem(float x, float y, float offNeg, float offPos, List<Rectangle> floors, List<Rectangle> solids) {
         float left = x + BODY_X, feet = y + BODY_Y + BODY_HEIGHT;
-        for (Rectangle f : floors) if (Math.abs(f.y - feet) < FLOOR_SLACK && f.x < left + BODY_WIDTH && f.x + f.width > left) return null;
-        return "has no floor under its feet where it starts";
+        boolean stands = false;
+        for (Rectangle f : floors) stands |= Math.abs(f.y - feet) < FLOOR_SLACK && f.x < left + BODY_WIDTH && f.x + f.width > left;
+        if (!stands) return "has no floor under its feet where it starts";
+        float from = x - offNeg * TILE_SIZE, to = x + offPos * TILE_SIZE; // where the hero's centre is noticed: a wall past it cuts nothing
+        for (Rectangle s : solids)
+            if (s.x < to && s.x + s.width > from && s.y < feet - STEP_HEIGHT - FLOOR_SLACK && s.y + s.height > feet - BODY_HEIGHT)
+                return "has a solid in its range that is higher than the " + (int) STEP_HEIGHT + " px it can hop";
+        return null;
     }
 
     public Mood mood() { return mood; }
     /** Where the level placed it: what names a mob once it has walked. */
     public float spawnX() { return spawnX; }
+    /** The ends of its range, for the hero's centre and its own place. */
+    public float rangeLeft() { return rangeNeg; }
+    public float rangeRight() { return rangePos; }
     public int beat() { return beat; }
     public float beatWalkSeconds(int i) { return walkSeconds[i]; }
     public float beatStandSeconds(int i) { return standSeconds[i]; }
@@ -158,6 +173,7 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
     /** One frame of behaviour while no attack is under way: sets {@code velocity.x}, moves, and picks the state. */
     protected void live(float dt) {
         velocity.x = 0;
+        if (grounded()) hopping = false;
         if (mood == Mood.CALM) {
             if (noticesHero()) startNotice();
             else calm(dt);
@@ -166,6 +182,7 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
             if (clock >= NOTICE_SECONDS - TIME_SLACK) enter(playerInRange() ? Mood.CHASING : Mood.ALERT);
         } else if (mood == Mood.ALERT) {
             if (playerInRange()) enter(Mood.CHASING);
+            else if (hopping || offEdge(dt)) runOn(dt); // the hero is gone in mid-hop or half off a block: it does not stop in the air
             else wait(dt);
         } else if (!playerInRange()) {
             enter(Mood.ALERT);
@@ -173,7 +190,7 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
         if (mood == Mood.CHASING) chase(dt);
         moveDirection = MathUtils.lerp(moveDirection, targetDirection, TURN_BLEND);
         setState(mood == Mood.NOTICING ? noticeState : velocity.x == 0 ? idleState
-            : mood == Mood.CHASING ? runState : walkState);
+            : mood == Mood.CALM ? walkState : runState);
     }
 
     /** Called when an attack ends: it runs on at once if the hero is still in range, else it stays alert (D173). */
@@ -208,18 +225,60 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
 
     private void chase(float dt) {
         targetDirection = directionToPlayer(targetDirection);
+        if (stepAhead(targetDirection, HOP_REACH)) hop();
+        runOn(dt);
+    }
+
+    private void runOn(float dt) {
         velocity.x = targetDirection * RUN_SPEED;
         position.x += velocity.x * dt;
     }
 
-    /** Alert and standing, facing where the hero went; after {@value #ALERT_SECONDS} s, calm again with the next pause. */
+    /** Standing, not merely last seen on a floor: {@code isOnGround} stays true for a mob that ran off an edge. */
+    private boolean grounded() { return isOnGround() && velocity.y == 0; }
+
+    /** True when a solid stops the body within {@code far} px that way and the body fits over it, {@value #STEP_HEIGHT} px higher. */
+    private boolean stepAhead(float way, float far) {
+        if (ground == null || !grounded()) return false;
+        Rectangle body = hitboxBoundsInto(bodyScratch);
+        probe.set(way > 0 ? body.x + body.width : body.x - far, body.y, far, body.height - 1);
+        if (!ground.blocksObject(probe, false)) return false;
+        probe.y -= STEP_HEIGHT;
+        return !ground.blocksObject(probe, false);
+    }
+
+    private boolean away() { return position.x < rangeNeg || position.x > rangePos || Math.abs(position.y - spawnY) > FLOOR_SLACK; }
+
+    /** True when the floor that way lies one step lower and nothing stands before the body: it may walk down on its way home. */
+    private boolean stepBelow(float way, float dt) {
+        if (ground == null || !grounded()) return false;
+        Rectangle body = hitboxBoundsInto(bodyScratch);
+        float edge = way > 0 ? body.x + body.width + way * WALK_SPEED * dt : body.x + way * WALK_SPEED * dt - 1;
+        return !ground.blocksObject(probe.set(edge, body.y, 1, body.height + STEP_HEIGHT - 1), false)
+            && ground.spiderFloorAt(probe.set(edge, body.y + body.height + STEP_HEIGHT + 1, 1, 1));
+    }
+
+    /** More than half off a block it is leaving, with the floor one step lower. */
+    private boolean offEdge(float dt) {
+        if (!stepBelow(targetDirection, dt)) return false;
+        Rectangle body = hitboxBoundsInto(bodyScratch);
+        return !ground.spiderFloorAt(probe.set(body.x + body.width * HALF, body.y + body.height + 1, 1, 1));
+    }
+
+    private void hop() {
+        hopping = true;
+        velocity.y = -HOP_SPEED;
+        setOnGround(false);
+    }
+
+    /** Alert and standing, facing where the hero went; after {@value #ALERT_SECONDS} s, calm again with the next pause, or on its way home. */
     private void wait(float dt) {
         if (walks() && player != null) faceHero();
         clock += dt;
         if (clock < ALERT_SECONDS - TIME_SLACK) return;
         enter(Mood.CALM);
         beat = (beat + 1) % BEATS;
-        standing = true;
+        standing = !away(); // on a block it does not linger: it goes home
         looked = true; // it has just looked
         heading = facingRight ? 1 : -1;
     }
@@ -239,8 +298,9 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
                 heading = headings[beat];
             }
         } else {
-            if (isOnGround()) step(dt);
-            if (clock >= walkSeconds[beat]) {
+            if (hopping) walkOn(dt);
+            else if (grounded()) step(dt); // falling off a block it neither walks nor turns
+            if (!hopping && !away() && clock >= walkSeconds[beat]) { // no pause on the way home: half off a block it would stand in the air
                 standing = true;
                 looked = false;
                 clock = 0;
@@ -252,13 +312,18 @@ public abstract class WalkingMob<S extends Enum<S>> extends FallenEnemy<S> {
 
     /** One step of the walk; at the end of its ground it turns, and with no way either side it stays. */
     private void step(float dt) {
-        // A chase may have left it outside its range: walk back in first.
-        if (position.x < rangeNeg) heading = 1;
-        else if (position.x > rangePos) heading = -1;
-        if (!canStep(heading, dt)) {
+        // A chase may have left it outside its range or on a block: walk home first, over the block and down off it (D336).
+        boolean away = away();
+        if (away) heading = position.x < spawnX ? 1 : -1;
+        if (away && stepAhead(heading, HOP_REACH * WALK_SPEED / RUN_SPEED)) hop(); // slower, so from nearer, or it falls short
+        else if (!canStep(heading, dt) && !(away && stepBelow(heading, dt))) {
             if (!canStep(-heading, dt)) return;
             heading = -heading;
         }
+        walkOn(dt);
+    }
+
+    private void walkOn(float dt) {
         velocity.x = heading * WALK_SPEED;
         position.x += velocity.x * dt;
     }

@@ -69,8 +69,8 @@ public final class ChildMarks {
     private static final int WITCH_SCALE = 3, MARGIN_SCALE = 2, ENDING_SCALE = 3, DEAD_SCALE = 4, CHAPTER_SCALE = 3;
     /** The witch stands this much lower, into the foot of the page: at the foot her hat touched the German words (2026-12-10). */
     public static final float WITCH_DROP = 8f;
-    /** The drawings on right leaves (the sun, the witch, and since #995 the knight, whose page 5 lies after page 7) step in from the corner, so that 4 px or more stay between them and the page number (#920). */
-    public static final float WITCH_INSET = 4f, SUN_INSET = 11f, KNIGHT_INSET = 27f;
+    /** The drawings on right leaves (the sun, the witch, and since #995 the knight, whose page 5 lies after page 7) step in from the corner, so that 4 px or more stay between them and the page number (#920), which has two digits on their pages since #1251 (D337). */
+    public static final float WITCH_INSET = 11f, SUN_INSET = 18f, KNIGHT_INSET = 27f;
     private static final Mark WITCH = Mark.margin(Drawing.WITCH, WITCH_PAGE, WITCH_SCALE, WITCH_DROP, WITCH_INSET),
         SUN = Mark.margin(Drawing.SUN, SUN_PAGE, MARGIN_SCALE, 0f, SUN_INSET),
         KNIGHT = Mark.margin(Drawing.KNIGHT_SMALL, KNIGHT_PAGE, MARGIN_SCALE, 0f, KNIGHT_INSET);

@@ -25,7 +25,7 @@ strikes ahead is written *leading stone*.
 | `forest-4` | 18 and the boss | 18 | 3 | about 4 min 15 s (the cards' routes, 258 s since D301; planned 5 min) | owl, snare, bramble chase; healer and boss; its caves and dens are built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) |
 
 A clean run of all of it was planned at about 12 minutes, three times the first build's; built, the cards of `forest-4` add up to about 4 minutes, not 5. 37 new rooms; the plan had four new soft caves and, in `forest-4`, two hard dens; what was built is in the status above. The Forest grows from 29 rooms and the boss to 66 and the boss.
-It is the shortest stage: the Swamp, the Steppe and the Fortress have five, six and seven levels (D219).
+It is the shortest stage: the Swamp has four levels too, with slightly more rooms (D338), the Steppe and the Fortress six and seven levels (D219).
 
 Built so far (2026-12-13; `forest-3` reworked to the jump and shape rules on 2026-12-12, [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975), the times of its table are the reworked ones): `forest-4` holds all eighteen rooms of its table ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958), measured with a scripted hero) and the healer, the boss and both ingredients
 ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959), D262; the way back across levels and the silver thread are built too, see the plan's meeting with older rules, line 1); `forest-3` holds all sixteen rooms of its table (today's four reworked, and nest, perch, burr, quill, tumble, ruts, cones, teeth, chimes, wolfrun, thicket and brow of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954), measured) and the two dens;

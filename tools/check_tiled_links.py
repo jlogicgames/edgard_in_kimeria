@@ -1280,15 +1280,21 @@ def hedgehog_problems(o, collisions, room, standing):
 
 
 def walking_mob_problems(o, collisions):
-    """Mirror of WalkingMob.problem (#977), for the red and the yellow mob: some floor under the feet where it starts."""
+    """Mirror of WalkingMob.problem (#977, D336), for the red and the yellow mob: some floor under the feet where it starts, and no
+    solid in its range that is higher than it can hop."""
     java = ENEMY_JAVA / 'WalkingMob.java'
     left, top, width, height = (java_constant(java, n) for n in ('BODY_X', 'BODY_Y', 'BODY_WIDTH', 'BODY_HEIGHT'))
     x, y, _, _ = box(o)
     left, feet = x + left, y + top + height
-    for fx, fy, fw, _ in (box(b) for b in collisions if kind(b) != 'QuickSand'):   # RoomMap.floors: a one-way platform is a floor
-        if abs(fy - feet) < 1.0 and fx < left + width and fx + fw > left:
-            return []
-    return ['has no floor under its feet where it starts']
+    if not any(abs(fy - feet) < 1.0 and fx < left + width and fx + fw > left
+               for fx, fy, fw, _ in (box(b) for b in collisions if kind(b) != 'QuickSand')):   # RoomMap.floors: a one-way platform is a floor
+        return ['has no floor under its feet where it starts']
+    step = java_constant(java, 'STEP_HEIGHT')
+    start, end = x - 16 * float(prop(o, 'offNeg') or 0), x + 16 * float(prop(o, 'offPos') or 0)   # where the hero's centre is noticed
+    if any(sx < end and sx + sw > start and sy < feet - step - 1.0 and sy + sh > feet - height
+           for sx, sy, sw, sh in (box(b) for b in collisions if kind(b) not in ('QuickSand', 'Platform'))):   # RoomMap.solids
+        return [f'has a solid in its range that is higher than the {int(step)} px it can hop']
+    return []
 
 
 def thorn_room(root, o):

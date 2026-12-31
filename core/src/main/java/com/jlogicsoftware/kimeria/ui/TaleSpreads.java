@@ -8,8 +8,8 @@ import com.jlogicsoftware.kimeria.localization.Msg;
  * spreads, the eight lore pages (#777, D199, #995), the three chapters of the forest (#776, D192, D293) and the healer's pieces (#1227, D328).
  * An entry is one or more leaves (each a catalog key of the tale voice, or a page of one). The book of the pause menu's reader ({@link TaleReader})
  * is the leaves of the entries in the order of {@link #BOOK_ORDER}, two to a spread, so it always has {@link #bookSpreads} spreads of two leaves:
- * the opening's four, then pages 1 and 2, 3 and 4, 7 and 5, 8 and 6, each page at its fixed place whatever order it was found in, then the
- * healer's pieces and the chapters in the order of the story.
+ * the opening's four, then what the healer says up to the witch, then pages 1 and 2, 3 and 4, 7 and 5, 8 and 6, each page at its fixed place
+ * whatever order it was found in, then the healer's later pieces and the chapters in the order of the story.
  * The opening is cut from this list ({@link #openingLeaves}), so there is one source for what the book says.
  * <p>What a run has been told is an {@code int} bitmask over this list (bit {@code i} is entry {@code i}); it is run state,
  * kept with the level save ({@code SavedProgress}). A leaf whose entry is not in the mask is drawn torn out and carries no text.
@@ -43,15 +43,16 @@ public final class TaleSpreads {
     };
     /**
      * The entries in the order the leaves lie in the book (#995): the registry above keeps every entry at its saved bit, the book reads in
-     * the order of the tale, so pages 7 and 8, which were found last, lie after pages 4 and 5: opening, opening, 1 and 2, 3 and 4, 7 and 5, 8 and 6;
-     * then what the healer says and the chapters, as the forest tells them (#1227, D328): the fairy, the thread, the farewell, the witch, the fire,
-     * the guardian's chapter, the wolves', the dens, the owls', the tablet. {@link #THREAD_BOSS} has no place of its own: it lies on the thread's leaves.
+     * the order of the tale. The opening, then at once what the healer says in the tutorial (#1251, D337): the fairy, the thread, the farewell;
+     * the witch with them, for those three fill nine leaves and a page must keep its side; then the lore pages 1 and 2, 3 and 4, 7 and 5, 8 and 6
+     * (7 and 8 were found last); then the healer's later pieces and the chapters, as the forest tells them (#1227, D328): the fire, the guardian's
+     * chapter, the wolves', the dens, the owls', the tablet. {@link #THREAD_BOSS} has no place of its own: it lies on the thread's leaves.
      */
-    private static final int[] BOOK_ORDER = {0, 1, 2, 3, 4, 5, 11, 6, 12, 7, 13, 14, 15, 16, 17, 8, 9, 18, 10, 19};
+    private static final int[] BOOK_ORDER = {0, 1, 13, 14, 15, 16, 2, 3, 4, 5, 11, 6, 12, 7, 17, 8, 9, 18, 10, 19};
     /** How many spreads the opening has: they come first in {@link #SPREADS}. */
     private static final int OPENING_SPREADS = 2;
     /**
-     * The lore pages (#777, D199, #995) are one entry of one leaf each: pages 1 to 6 follow the opening, page {@code n} is entry
+     * The lore pages (#777, D199, #995) are one entry of one leaf each: pages 1 to 6 follow the opening in the registry, page {@code n} is entry
      * {@code PAGE_FIRST + n - 1}; pages 7 and 8 were added last and take the last two bits, {@code LATE_PAGE_FIRST} and the next, so no
      * saved mask changes its meaning. The book reads them in the order of the tale ({@code BOOK_ORDER}) whatever order they were found in.
      */

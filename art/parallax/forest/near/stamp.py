@@ -8,7 +8,7 @@ a soft (partial-alpha) edge character that lands on an opaque shape becomes that
 is (i, j) instead of punching a see-through hole in it. Then the canvas is sliced into the piece and its `-top` / `-foot` (D111).
 It draws no shape, adds no noise and applies no filter.
 
-    python3 art/parallax/forest/near/stamp.py SPEC [SPEC ...]   # grid text on stdout: the pieces that end fg.grid
+    python3 art/parallax/forest/near/stamp.py SPEC [SPEC ...]   # grid text on stdout: the pieces that end fg.grid, or those of swamp/plants.grid
 
 SPEC lines (file names relative to the spec):
     canvas W H X0 Y0            the canvas, its column 0 at piece x X0 and its row 0 at piece y Y0 (room for the -top and -foot)

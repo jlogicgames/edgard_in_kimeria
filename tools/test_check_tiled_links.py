@@ -2457,6 +2457,20 @@ class WalkingMobProblemsTest(unittest.TestCase):
         self.assertEqual([], self.problems(800, 272, '<object type="Platform" x="752" y="304" width="128" height="16"/>'))
         self.assertNotEqual([], self.problems(800, 272, '<object type="QuickSand" x="752" y="304" width="128" height="16"/>'))
 
+    def test_a_solid_in_its_range_is_at_most_one_hop_high(self):
+        """D336: the hero's centre is noticed from x 768 to 848; a wall past that cuts nothing."""
+        def ranged(solid):
+            mob = ET.fromstring('<object type="RedMob" x="800" y="272" width="48" height="32"><properties><property name="offNeg" value="2"/>'
+                                '<property name="offPos" value="3"/></properties></object>')
+            return links.walking_mob_problems(mob, [ET.fromstring(s) for s in (self.FLOOR, solid)])
+        high = ['has a solid in its range that is higher than the 16 px it can hop']
+        self.assertEqual([], ranged('<object x="840" y="288" width="16" height="16"/>'), 'one tile is hopped')
+        self.assertEqual(high, ranged('<object x="840" y="272" width="16" height="32"/>'))
+        self.assertEqual(high, ranged('<object type="Wall" x="752" y="0" width="17" height="304"/>'))
+        self.assertEqual([], ranged('<object type="Wall" x="752" y="0" width="16" height="304"/>'), 'it ends where the range starts')
+        self.assertEqual([], ranged('<object x="752" y="240" width="128" height="16"/>'), 'over its head')
+        self.assertEqual([], ranged('<object type="Platform" x="840" y="272" width="16" height="16"/>'), 'a one-way platform stops nobody')
+
     def test_a_map_with_one_fails_the_whole_check(self):
         errors = check(f'<map><objectgroup name="Collisions">{self.FLOOR}</objectgroup><objectgroup name="SpawnPoints">'
                        '<object id="7" type="YellowMob" x="880" y="272" width="48" height="32"/></objectgroup></map>')

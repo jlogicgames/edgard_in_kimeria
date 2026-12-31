@@ -1,11 +1,11 @@
 Blind runner: 100 seeded runs per room, hold right, random jumps, 25 s; x is room-relative, columns of 32 px
 
-forest-1/forest-1-mob: passes 11, deaths 89, stuck 0 (threat objects in the room: 3)
-  deaths at x 544..575: 36, nearest pit
-  deaths at x 768..799: 22, nearest pit
+forest-1/forest-1-mob: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 416..447: 22, nearest ThornRoot#6235 Thorn Root
+  deaths at x 192..223: 21, nearest RedMob#11 RedMob
   deaths at x 224..255: 14, nearest RedMob#11 RedMob
-  deaths at x 256..287: 12, nearest RedMob#11 RedMob
-  deaths at x 1024..1055: 5, nearest ExplosiveStump#178 Exploding Stump
+  deaths at x 448..479: 14, nearest ThornRoot#6235 Thorn Root
+  deaths at x 576..607: 14, nearest pit
 forest-1/forest-1-deadfall: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
   deaths at x 192..223: 35, nearest Deadfall#115 Deadfall
   deaths at x 384..415: 34, nearest pit
@@ -60,12 +60,12 @@ forest-1/forest-1-hive: passes 0, deaths 100, stuck 0 (threat objects in the roo
   deaths at x 736..767: 8, nearest pit
 forest-1/forest-1-tree: passes 0, deaths 0, stuck 100 (threat objects in the room: 0)
   stuck at x 608..639: 100
-forest-2/forest-entry: passes 5, deaths 95, stuck 0 (threat objects in the room: 4)
-  deaths at x 288..319: 32, nearest pit
-  deaths at x 480..511: 32, nearest LegHold#54 Leg-hold
-  deaths at x 320..351: 14, nearest Bat#41 Bat
+forest-2/forest-entry: passes 3, deaths 97, stuck 0 (threat objects in the room: 4)
+  deaths at x 480..511: 27, nearest LegHold#54 Leg-hold
+  deaths at x 288..319: 21, nearest pit
+  deaths at x 96..127: 20, nearest YellowMob#50 YellowMob
+  deaths at x 320..351: 12, nearest Bat#41 Bat
   deaths at x 576..607: 7, nearest pit
-  deaths at x 512..543: 6, nearest LegHold#54 Leg-hold
 forest-2/forest-walls: passes 0, deaths 0, stuck 100 (threat objects in the room: 3)
   stuck at x 128..159: 100
 forest-2/forest-fissure: passes 5, deaths 84, stuck 11 (threat objects in the room: 3)

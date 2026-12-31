@@ -3,7 +3,8 @@
 
 `art/parallax/<set>/<tileset>.grid` is one tileset (`forest`: sky, far, grove, mid, the floor decor (D177), the cave of the side
 rooms (#873), the burrow of the wolf dens (#995) and the foreground fg (pixel
-defocus, exported as a Tiled collection of images: every piece a sub-rectangle of one packed sheet, so the game binds one texture, placed as tile objects); `shared`: stars, moon and clouds, used by every world): pieces (modular stamps) of
+defocus, exported as a Tiled collection of images: every piece a sub-rectangle of one packed sheet, so the game binds one texture, placed as tile objects); `shared`: stars, moon and clouds, used by every world; `swamp`: the water plants, sky, mist, water, and the shared moon and clouds in its own colours through `base`, the foreground fg, a collection like the forest's, the floor decor, and the trees and
+mossy boughs, drawn elsewhere, #781): pieces (modular stamps) of
 whole 16 px tiles, one character per pixel (the drawing itself, like an artist's file). This module only parses, packs the
 pieces into a sheet and writes files; it contains no drawing logic and no ImageDraw/putpixel calls. Soft edges (the
 foreground's, the moon's glow) are drawn in the grid as flat colours with a straight alpha, never computed: no filter is applied (the giant near
@@ -27,9 +28,11 @@ PARALLAX = ROOT / 'art/parallax'
 DIR = PARALLAX / 'forest'
 TILESETS = ('forest/sky', 'forest/far', 'forest/grove', 'forest/mid', 'forest/fg', 'shared/stars',
             'shared/moon', 'shared/clouds', 'forest/floor', 'forest/cave', 'forest/den', 'forest/cave-hive', 'forest/den-teeth', 'forest/den-midges',
-            'forest/cave-tree', 'forest/cave-combs', 'forest/cave-pale', 'forest/cave-roots', 'forest/cave-ruts', 'forest/cave-thicket', 'forest/cave-tumble', 'forest/cave-burrow', 'forest/cave-copse', 'forest/cave-fork', 'forest/cave-logs', 'forest/cave-noose', 'forest/cave-scar', 'forest/cave-verge', 'forest/cave-weir')   # appended last: an earlier tileset keeps its gids
+            'forest/cave-tree', 'forest/cave-combs', 'forest/cave-pale', 'forest/cave-roots', 'forest/cave-ruts', 'forest/cave-thicket', 'forest/cave-tumble', 'forest/cave-burrow', 'forest/cave-copse', 'forest/cave-fork', 'forest/cave-logs', 'forest/cave-noose', 'forest/cave-scar', 'forest/cave-verge', 'forest/cave-weir',
+            'swamp/plants', 'swamp/sky', 'swamp/moon', 'swamp/clouds-high', 'swamp/clouds-mid', 'swamp/clouds-low', 'swamp/mist', 'swamp/water',
+            'swamp/fg', 'swamp/floor')   # appended last: an earlier tileset keeps its gids
 SHEET_COLUMNS = 16
-COLLECTIONS = ('forest/fg',)   # tilesets exported as a Tiled collection of images over ONE packed sheet (a sub-rectangle per piece), placed as tile objects
+COLLECTIONS = ('forest/fg', 'swamp/boughs', 'swamp/fg')   # tilesets exported as a Tiled collection of images over ONE packed sheet (a sub-rectangle per piece), placed as tile objects
 COLLECTION_COLUMNS = 56        # tiles across the packed sheet of a collection: its pieces are wider than SHEET_COLUMNS
 RGBA = 4
 OPAQUE = 255

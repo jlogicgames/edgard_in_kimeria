@@ -12,6 +12,9 @@ Project-owned. Each recipe worked on the date given; when one fails, correct it 
 - `./gradlew buildWeb` (some minutes: run it in the background), then serve a **copy** of `web/build/dist/js/release/webapp` from
   the scratchpad with `python3 -m http.server <port> --bind 127.0.0.1`. Every edit below goes into that copy, never into `assets/`.
 - Not `runWeb`: look at the release build, the one that ships.
+- To build beside a check that is running in the worktree, copy it without `.git`, `build` and `.gradle` into the scratchpad and run
+  `./gradlew buildWeb -x validateAllocations -x validateNamedParameters -x validateCopies` there (2026-12-31). The skipped gates
+  stay for `:core:check`.
 - No free port: Playwright's `page.route('http://kimeria.test/**')` with `route.fulfill({path})` serves the folder without a server.
 - Headless Playwright: about 6 s to the menu, click Play, then Continue, about 14 s to the room. Playwright MCP
   leaves a `.playwright-mcp` folder in the **main** checkout, also when you work in a worktree: delete it there.
@@ -23,6 +26,7 @@ Project-owned. Each recipe worked on the date given; when one fails, correct it 
   `page.evaluate`, reload (the game reads them at its start), then Play, Continue.
 - Room: in the served copy put its `room <name>` line first in `assets/tiles/<level>.level` (D286), and start that level. The line at the bottom
   of the HUD names the level and the room: it proves where you are (both recipes 2026-12-17).
+- Elsewhere in a level's first room: rewrite the `RoomStart` x of the served map with `page.route`, without editing the `.level` (2026-12-30).
 - Cave: a cave cannot be a room line. In the served copy put its host room first in the `.level` file and move the host's `DecoyPortal`
   onto its `RoomStart` (x = start x - 8, same y); the hero enters the cave at once. To see further along, move the cave's `RoomStart`
   and empty its `SpawnPoints` (keep the collectables), or the load check rejects the start (2026-12-22).
@@ -33,6 +37,9 @@ Project-owned. Each recipe worked on the date given; when one fails, correct it 
   `fireballPrice` to 1 in the `.level` file; 9 presses reach them.
 - Language: `localStorage` `pref:app:edgard-in-kimeria:languages` = `POLISH` or `GERMAN`; instant text:
   `pref:app:edgard-in-kimeria:instant-textb` = `true`. Enter passes Play and Continue at any viewport (2026-12-23).
+- Seeded save (2026-12-31): set to `false` every told flag you do not mean as heard (`pref:app:edgard-in-kimeria:<key>b`), since
+  a missing flag mostly counts as told: `first-death-told`, `witch-tale-told`, `fire-tale-told`, `den-tale-told`,
+  `tablet-tale-told`, `forest-chapter-told`, `wolves-chapter-told`, `owls-chapter-told` (`Settings`, `SavedProgress`).
 - A level that stays on "Loading..." was rejected by a load check: the reason is one line in the browser console.
 
 ## Keys and time

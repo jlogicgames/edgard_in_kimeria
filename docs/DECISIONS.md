@@ -1359,7 +1359,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 - **Why top-aligned, not centred:** the free space is then one block under the picture where both thumbs rest, instead of two bars. Cost: the picture sits against the top edge, and the pause button (top centre of the picture) is a reach for a thumb.
 - **Pause button (D52):** stays in the picture at logical (320, 19) in every layout. In portrait its hit circle grows from radius 26 to **40 units** (about 48 px across on a 390 px phone; at 26 it was about 32 px). Drawn size is unchanged.
 - **Rotate hint:** a one-line `ROTATE_HINT` (en, de, pl, uk, be) is drawn at the top of the strip in portrait, in menus too. It is text only; the game does not lock or force orientation (browsers cannot lock it outside fullscreen / installed mode anyway). **Revised by [D140](#d140-the-portrait-strip-shows-a-large-rotate-the-phone-prompt-493-2026-11-25):** the hint is now a large prompt, a turning phone pictogram over two lines of 30 px text, in play too; it is still not a lock.
-- **Fullscreen:** `DisplayControl` (core) is implemented by the web launcher with the browser Fullscreen API on the whole page, and adds the same "Display: Fullscreen / Windowed" Options item the desktop build has, **only where `document.fullscreenEnabled` is true** (Android Chrome, desktop browsers). **iPhone Safari has no page Fullscreen API** (it exists on iPad), so the item is not offered there: iOS cannot be made fullscreen from a page. The only iOS route is Add to Home Screen (next point).
+- **Fullscreen:** `DisplayControl` (core) is implemented by the web launcher with the browser Fullscreen API on the whole page, and adds the same "Display: Fullscreen / Windowed" Options item the desktop build has, **only where `document.fullscreenEnabled` is true** (Android Chrome, desktop browsers). **iPhone Safari has no page Fullscreen API** (it exists on iPad), so the item is not offered there: iOS cannot be made fullscreen from a page. The only iOS route is Add to Home Screen (next point). **Revised by [D335](#d335-one-esc-in-a-browsers-full-screen-1250-2026-12-30-amends-d53):** Esc in full screen.
 - **Home-screen app:** the release `index.html` gets `apple-mobile-web-app-capable`, `mobile-web-app-capable`, status bar style `black` (not `black-translucent`, which would draw the picture under the notch), title, theme colour, `manifest.webmanifest` (`display: fullscreen`, falling back to `standalone`), a 180 px `apple-touch-icon.png` and a 512 px icon. The icons were the 32 px hero favicon enlarged with nearest-neighbour on a dark square (an author decision whether to commission real icon art); since 2026-12-04 they are the Kimeria shield with the sun ([D187](#d187-the-app-icon-is-the-kimeria-shield-with-the-sun-on-every-platform-785-2026-12-04-amends-d53)). Launched from the home screen the page has no Safari toolbars, which is the closest thing to fullscreen on an iPhone. `tools/check_web_release_artifact.py` now requires these files and tags.
 - **Landscape fit:** the generated page used `height: 100vh`, which on iOS Safari is the *large* viewport (under the toolbars), so the bottom of the canvas was cut off. The release build now adds `height: 100dvh` (and the launcher injects the same at runtime for the dev server), blocks page scroll / rubber-band / pinch-zoom (`maximum-scale=1, user-scalable=no`, `touch-action: none`, `overscroll-behavior: none`), and re-sends a `resize` after `orientationchange` and visual-viewport changes. **In a normal Safari tab the browser toolbars still take space and cannot be hidden by a page**: landscape in Safari shows the whole picture, but smaller. Only the home-screen app removes the toolbars.
 - **Screen wake lock:** the launcher requests `navigator.wakeLock.request('screen')` on the first touch / click / key, re-requests it on `visibilitychange` (the browser drops it whenever the page is hidden), and ignores failure. It is held while the page is visible, **including menus and pause**, not only during play: simpler, and a paused phone is usually about to be picked up again; the cost is that a forgotten open tab keeps the screen on until it is closed or hidden. Unsupported browsers (iOS before 16.4 in Safari, older Chrome) keep auto-locking as before. The auto-lock timeout the author saw was not measured.
@@ -2832,7 +2832,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   author on 2026-11-17: (1) the removal, the map property and the gate switch (PR 455); (2) the moon rim tool, every flag
   off (PR 456); (3) **the night**: every forest map's `background` is `2c3f66`, with the moon rim, the decor night
   palettes and the honey fungus breath (`FungusTrap.GLOW_MIN` 0.55 to 0.80, a change to D63) in the same change, because
-  the gate cannot pass on night with day sprites, nor on day with rimmed ones. Swamp weather: part 2 of #430, parked.
+  the gate cannot pass on night with day sprites, nor on day with rimmed ones. Swamp weather: part 2 of #430, parked;
+  since 2026-12-30 it is a light drizzle ([D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332), [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
 - **Night sky (update, [D108](#d108-the-forest-parallax-layers-are-read-and-drawn-by-the-game-scenery-apart-from-the-play-layer-a-foreground-per-room-236),
   [#451](https://github.com/jlogicgames/edgard_in_kimeria/issues/451)).** Open levels show a night sky (the castle shows night
   through its windows; author, 2026-11-17). The flat night is no longer all there is behind the forest: its maps draw the
@@ -3574,6 +3575,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Kept:** `CollisionBlock.quickSand`, the `CollideBody` sink branch and D98's sink speed, and the load checks that skip
   `QuickSand`, because the Swamp reuses them. The physics stays covered on the test map `practice-test.tmx`
   (`JumpFrameRateTest`, `RoomTest`).
+- **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** quicksand returns in `swamp-1` as the **mire**, with rules of its own: it always pulls, and a jump frees the hero. The mire
+  reuses the code kept here; what it does not use, the slow sinking of D98 included, is deleted when it lands ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)). Until then `main` holds the code described above.
 
 ## D105. Rooms are dense: one beat about every 3 s, and a first meeting gets a safe pocket, not a room of its own (#499)
 
@@ -3724,6 +3727,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Not verified:** how dense rooms feel to a first-time player and what they do to first learning (#135); the 96 px and
   the 6 s are authoring numbers, not measured on players.
 - **Update (playtest 2, [#563](https://github.com/jlogicgames/edgard_in_kimeria/issues/563), 2026-11-21, [D116](#d116-second-external-playtest-findings-and-direction-563-2026-11-21)):** the wall jump is no longer a skill example of this rule; it was removed ([D121](#d121-the-wall-jump-is-removed-walls-are-solid-and-cannot-be-grabbed-546-2026-11-21)), and the branch climb is the skill the rule still names.
+- **Update (2026-12-30, [#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), [D336](#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)):** a block no longer holds a mob in a chase, so the first meetings of `forest-entry` and `forest-1-mob` are watched from short of the mob's range.
 
 ## D106. The forest snail: it looks ahead, holds a line and spits a slow gob; cross its ground in the reload (#329, #240, #398)
 
@@ -4579,6 +4583,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   (0.069), and the pale edge carries it. Contrast at the placed roots: burl 0.449, shaft 0.529, tip 0.482 at worst (the burl has the moon rim; the repeating tile has none).
   Particles: soil specks hop from the lips in the warning, six bark chips fall as the root sinks (`KIND_GRIT`), every thrust, hit or miss (D93). Sounds: `root_creak` (warning), `root_thrust` (the thrust), voice-synth, seeds 7403 and 7404.
 - **Allocation (`AllocationBudgetTest.lanceRootsCycle`, four roots, 3 isolated runs):** 1.1, 1.1 and 1.2 B/frame against the ceiling 8, unchanged (the ember fissure's own figure is 1.1).
+- **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** the return is decided: the fire geyser is one of the five traps of `swamp-1`, the kept `EmberFissure` with its clock. No room places it so far ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
 
 ## D130. Decor trees and bushes are solid and calm, and a trunk is apart from the ground (amends D76 and D120, [#555](https://github.com/jlogicgames/edgard_in_kimeria/issues/555), 2026-11-24)
 
@@ -5169,6 +5174,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   room's pins to the card's new figures, the blind walk under the rising swarm now counted over start delays (51 of 145 die)
   instead of one death at 5.98 s.
 - **Applies to:** the Swamp swarm ([#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)) keeps this behaviour.
+  **Update (2026-12-30, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** in `swamp-1` as it is; from `swamp-2` a swarm near a lit fern flower leaves its line and gathers at the light. It still never notices the hero.
 
 ## D152. The false honey fungus bursts as sparks and a ring, not a swirl (#608, amends D63)
 
@@ -6474,6 +6480,7 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
   by its spawn, since it has walked by the time it is looked for. No tolerance was widened.
 - **Rejected:** true randomness; new walk frames; a notice before a whip that already reaches; a notice beat for the boss.
 - **Tracked in:** [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)
+- **Update (2026-12-30, [#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), [D336](#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)):** a chasing mob hops over a solid up to 16 px high, and on its way home it may walk down off one and does not pause.
 
 ## D174. The forest boss becomes an ancient treant at twice the size, with drawn attacks and a platform lift ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699), 2026-12-01, amends D4, D13, D157)
 
@@ -7458,6 +7465,8 @@ points above are met where the text does not say, and what was added:
   with no failure; the sword read 2.0, the fork den 0.3 and the copse den 0.1 B/frame in every one of them. 60 more runs on
   Temurin 25.0.3 passed (sword 1.6 or 2.0, the dens the same). A deliberate 24 B allocation fails each test 10 of 10: in `Player.update` on swing frames (13 to 14 B/frame),
   in each bat of the fork den (48.3) and on half of the bat updates of the copse den (24.1).
+- **Update 2026-12-31:** `touchCoachFedAndDrawnEveryFrame` (9.7 to 12.6 B/frame in CI) and `silverThreadBeat` (8.1) failed the same way and take the
+  median of 9 pairs too, against the harness's proxies alone; the coach's three steps are now measured each by itself. Their ceilings stay 8 B/frame.
 
 ## D211. Flying monsters are measured over their whole route (2026-12-07, amends D176)
 
@@ -7552,6 +7561,7 @@ points above are met where the text does not say, and what was added:
 - **Update (2026-12-18, [D306](#d306-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d296-d199-d200-d215-d188-d261)):** the count is `n / 18` (two lore pages more); the child's knight stands 27 px in from the corner (`ChildMarks.KNIGHT_INSET`).
 - **Update (2026-12-28, [#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225), [D327](#d327-a-torn-page-shows-the-next-leaf-and-a-spread-is-one-wave-of-ink-1225-1226-2026-12-28-amends-d133-d200-d215)):** a torn leaf's number stands on the next leaf's darker parchment in the ink `1a0e07` (`IntroBook.TORN_NUMBER_INK`), 4.61:1 at worst; the pale ink (`IntroBook.BOARD_INK`) is left only on the dark inside of the back cover.
 - **Update (2026-12-28, [#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227), [D328](#d328-the-healers-words-are-numbered-pages-of-the-book-1227-2026-12-28-amends-d191-d200-d215)):** the count is `n / 34`, and a healer scene that is a page shows its number while it is told. The trade before the boss, the offer after repeated deaths and the victory's words have none. The chapters are now pages 25 to 28 and 31 to 32, no longer 13 to 18.
+- **Update (2026-12-31, [#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251), [D337](#d337-the-healers-tutorial-words-follow-the-opening-in-the-book-1251-2026-12-31-amends-d215-d328)):** the lore pages are 15 to 22, so their numbers have two digits: the child's witch stands 11 px and the sun 18 px in from the corner.
 
 ## D216. Sound and Music have their own Audio screen (2026-12-09, amends D141 and D214)
 
@@ -7664,6 +7674,8 @@ points above are met where the text does not say, and what was added:
     levels, 15 a level; at the same 15 the campaign would be about 336 rooms with the tutorial, and at D218's unmeasured 60 s a room and 2 minutes of
     boss and story a level **a little over 6 hours**, beyond the target of 4 to 5. The rooms of each later stage are decided with its own plan, and the
     first new-player times ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) settle whether the target or the rooms give way.
+    **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** the Swamp has **4 levels, not 5**, and slightly more rooms than the Forest, growing from level to level as the
+    Forest's do. That makes 21 levels and the tutorial; the order of the stages by length, the Steppe's six levels and the Fortress's seven stand.
 - **The figures and the plan (approved by the author, 2026-12-11):**
 
   | Level | Rooms | Knots a room (D220) | Blind-run passes of 100 | A clean room |
@@ -8867,7 +8879,8 @@ points above are met where the text does not say, and what was added:
 - **Status:** decided by the author, 2026-12-28 (playtest 12, notes of 2026-12-26 item 4, [#1223](https://github.com/jlogicgames/edgard_in_kimeria/issues/1223)). Built; the order below is the card put to the author.
 - **Why:** the healer's scenes are drawn on the open book, but had no number and could never be read again.
 - **The book, 34 pages:** 1 to 4 the opening; 5 to 12 the lore pages; 13 and 14 the fairy; 15 and 16 the silver thread; 17 to 21 the farewell after the tutorial; 22 the witch; 23 and 24 the fire; 25 and 26 the guardian's chapter; 27 and 28 the wolves' chapter; 29 and 30 the dens; 31 and 32 the owls' chapter; 33 and 34 the tablet. A piece fills one leaf for each page of its dialogue, so its words stand as they were heard.
-- **The thread** is tied at the first death or, for a player who has not died, before the boss. Both fill pages 15 and 16, with the words the player heard.
+- **Update (2026-12-31, [#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251), [D337](#d337-the-healers-tutorial-words-follow-the-opening-in-the-book-1251-2026-12-31-amends-d215-d328)):** the order of pages 5 to 22 changed: the fairy 5 and 6, the thread 7 and 8, the farewell 9 to 13, the witch 14, the lore pages 15 to 22. Pages 1 to 4 and 23 to 34 stand as above.
+- **The thread** is tied at the first death or, for a player who has not died, before the boss. Both fill the same two pages (7 and 8 since D337), with the words the player heard.
 - **Not pages:** the trade before the boss (its words change with the purse) and the offer after repeated deaths. `HEALER_VICTORY` is not one either: the ending closes the run and its save right after it, so its leaf could never be read again and would always look torn. It comes with the next land ([#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805)).
 - **Held from the moment the scene opens,** read or skipped, and written to the save at once (`SavedProgress.addTold`). A piece not told yet is a torn-out leaf that shows none of its words. The healer's pieces are never "new": no mark on the pause menu.
 - **Saves:** bits 13 to 20 of the mask are new and every older bit keeps its meaning. A save from before this change gets its pieces from the flags it has (`KimeriaGame.healerBits`); a thread told in an unknown way is the first death's.
@@ -8927,6 +8940,7 @@ points above are met where the text does not say, and what was added:
   `BossLiftTest`. The allocation scenes of the lever's shake and grit gave way to `LeverMagicTest`'s whole pull in a room with a ladder and a lift and in
   one with a wall (0.0 to 0.6 B a frame, ceiling 8). Its drawing tests fail when the turf, the air over it, the grooves, the edge, the line, the white head or the
   bright tail are gone.
+- **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** the Swamp's answer is the fairy's own magic. She enters a fern bud, the flower lights and wakes what is joined to it; there are no levers in `swamp-1`.
 - **Rejected:** a rope with a counterweight (it explains the wall, not the platforms and the portal); a glowing root in the earth (it cuts through the ground, nothing in the
   Forest looks like it, and the roots a player knows are traps); the fairy carrying the light.
 
@@ -8940,3 +8954,86 @@ points above are met where the text does not say, and what was added:
 - **The messages of the room hang higher:** the label is kept 24 px under the zone message (`HintLayout.GAP`), so a hero who jumped under a message at the usual 45 % rose through his own label, and it lay over his face (seen in the web build, in the jump over the stump and on the platform). The stump, exit and across messages of `forest-0-stone` now take `textY` 112 (D181), the height its first message already had: all four stand at one height.
 - **Measured (`StoneLessonTest.theThrowLabelGoesWithTheHeroAndCoversNothing`):** over the 346 px from the stone to the end of the platform, walking and in the highest jumps from every landing, in five languages with the words of a keyboard, a gamepad and a touch screen, the label keeps the 24 px under the zone message and covers neither the lever, the platform nor the hero (16 px over his hitbox at the least).
 - **Changed tests:** `DirectionalActionsTest.trainingRoomRepeatsPickupPlaceAndThrow` asked for a fixed anchor and now asks that it moves by exactly the hero's way; `KeyCoachInGameTest` no longer waits 3 s after the throw. No tolerance raised.
+
+## D334. Thirteenth playtest: one Esc, a short label, one fireball at the start (#1250 to #1257, 2026-12-30)
+
+- **Status:** decided by the author, 2026-12-30, on the remarks of an external player of the web build ([PLAYTEST_13.md](PLAYTEST_13.md)). This entry records the round and builds nothing itself; each issue brings its own decision when it lands.
+- **Esc:** one press in a browser's full screen pauses or goes back, as in a window ([#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250), built as [D335](#d335-one-esc-in-a-browsers-full-screen-1250-2026-12-30-amends-d53); the issue stays open for Edge, Firefox, the long press and the deployed page).
+- **The book:** the healer's words in `forest-0` follow the opening's pages ([#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251), built as [D337](#d337-the-healers-tutorial-words-follow-the-opening-in-the-book-1251-2026-12-31-amends-d215-d328)).
+- **The label:** short, and at the bottom of the screen in the pause too (will change D208 and D326, [#1252](https://github.com/jlogicgames/edgard_in_kimeria/issues/1252)).
+- **The goblin** of `forest-entry` must reach the hero ([#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), built as [D336](#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)).
+- **Art:** the lore page and the leg-hold are redrawn (will change D197), the cracked stone loses its face ([#1254](https://github.com/jlogicgames/edgard_in_kimeria/issues/1254)).
+- **Fireballs:** a new game starts with one, the capacity stays three (will change D27, [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255)). Rejected: none at the start, since the fire is the healer's own gift.
+- **The bonus portal** of `forest-verge` gets a place of its own, unlike that of `forest-burrow` ([#1257](https://github.com/jlogicgames/edgard_in_kimeria/issues/1257)).
+- **An idea, not planned for now:** counting kills, and the healer's word on a clean sword ([#1256](https://github.com/jlogicgames/edgard_in_kimeria/issues/1256)).
+- **Kept:** the two styles of the book and the game (D217), the coin counter, the fireball in the first cave, the child's drawings in the middle of the page, the snail that dies of a stomp (D101).
+
+## D335. One Esc in a browser's full screen ([#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250), 2026-12-30, amends D53)
+
+- **Status:** decided by the author, 2026-12-30 (D334), built the same day. Before it the browser took the first Esc in full screen for itself and the game never saw the press.
+- **Rule:** one press of Esc does in full screen what it does in a window: it pauses, goes back one page or leaves the story, once.
+- **Chrome and Edge:** `PageFullscreen` locks the key (`navigator.keyboard.lock(['Escape'])`) each time the page enters full screen, so the game gets the press and full screen stays. The way out is Options, Video, Display, or holding Esc, which the browser keeps for itself.
+- **Firefox, Safari and a refused lock:** a full screen that ends without the game asking for it is one Esc. The page notes it, the game reads it once per frame (`DisplayControl.takeEscape`) and it goes the way of Android's Back (`input.SystemBack`, D178), so no screen needs a rule of its own. The browser does not say why full screen ended, so its own button or gesture counts as well.
+- **Never twice:** an end within 1.5 s of an Esc the page was given, or while that key is down, is that same press; a keydown within 0.12 s after a counted end, or a repeat of a key whose press the page never saw or lost with the focus, is kept from the game, while a quick second press passes. An end in a hidden page or one without the focus is no Esc, since leaving pauses already (D164). The rules are `web.EscapeWatch`, tested without a browser (`EscapeWatchTest`).
+- **Found by the test:** the reader of the tale asked for the Back key itself and not `systemBackPressed()`; it asks both now. `KimeriaGameBackTest.aFullScreenTheBrowserEndedIsOneEsc` walks every `UiState`.
+- **The way out is written (author, 2026-12-30):** with Esc held by the game it was not clear how to leave full screen. The key list under the book ends with "Hold Esc to leave full screen" in every menu and the pause, on a keyboard and a pad, only while the browser has granted the key (`DisplayControl.holdsEscape`): never on the desktop, on Android, in a window or in Safari. It is part of the one line: a second one does not fit between the book (y 326) and the 12 px margin. The line stands 26 px right of the middle (`BookPage.LONG_KEYS_X`), clear of the bookmark's tassel, which a first try ran into in the running game.
+- **Leaving by the hold pauses (author, 2026-12-30):** the first moment of a hold is an Esc like any other, so from the pause it resumes the level. When the hold then ends full screen, the level pauses again (`DisplayControl.takeHeldEnd`), as it does when the player leaves the window (D164). For the second or so of the hold itself the level runs; accepted.
+- **Checked by the author on real keys, 2026-12-30 (before that line was added):** in Chrome Esc acts and full screen stays; in Safari one press leaves full screen and acts, in Options, the opening and play.
+- **Seen in Chrome 159 on macOS (release build on localhost, keys sent by a script):** the lock is granted with no prompt; in play Esc pauses and a second one resumes, full screen stays; an end the game did not ask for pauses once, or goes from Video to Options once; the Display row does neither. With Esc held in the pause and full screen ended from outside, the level resumes and is paused again. A script's key does not pass through the browser's own handling of Esc. Edge, Firefox and the long press in Chrome are still to be checked on real keys, and nothing is checked on the deployed page ([#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250)).
+
+## D336. A chasing mob hops over a block ([#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), 2026-12-30, amends D105, D173)
+
+- **Status:** decided by the author, 2026-12-30, after a player wrote that the goblin of `forest-entry` does not attack (playtest 13, F13).
+- **Before:** a mob that had noticed the hero ran against a 16 px block inside its range and stood there. Measured over the main rooms of all levels, a hero who stands still in a mob's range was safe in two: `forest-entry` and `forest-1-mob`, where the block was put as cover for the first meeting (D105). `forest-canopy`, named in the issue, is in order: its mob stands on the block.
+- **Rule:** a mob that has noticed the hero is a threat to him. A RedMob or YellowMob in a chase hops over a solid up to 16 px high (`WalkingMob.STEP_HEIGHT`), one arc of about 20 px. A calm one still turns at a block. When a chase left it past the block or on it, it first goes home: it hops over or walks down, back to the floor it started on. It never stands in the air beside the block: a hop or a run off the edge is finished though the hero is gone, and there is no pause on the way home.
+- **The first meeting** of both moves from behind the block to short of the range: he watches the mob walk, and one step in shows him the notice and the run, with time to step back out (the hero is faster, and the mob lets him go at the end of its range).
+- **Rejected:** the goblin alone (the same oddity would stay with the first mob of the game); a range that ends at the block (the mob would still not attack a hero who stands behind it).
+- **Gates:** `MobWalkTest.everyMobReachesAHeroWhoStandsAnywhereInItsRange` (main rooms, every 8 px, within 3 s), the load check `WalkingMob.problem` with its mirror in `tools/check_tiled_links.py` (a solid in the range higher than the hop is refused, the caves' maps too), `FirstMeetingPocketTest.mobPocket`. The maps, the mastered routes and their times did not change; blind runs pass `forest-entry` 3 times in 100 and `forest-1-mob` 0.
+
+## D337. The healer's tutorial words follow the opening in the book ([#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251), 2026-12-31, amends D215, D328)
+
+- **Status:** decided by the author, 2026-12-30, after a player read page 14/34 right after 2/34 (playtest 13, F2); the full order is the proposal in the issue, which the author asked to have built on 2026-12-31.
+- **Before:** the eight lore pages lay between the opening and the healer's first words, so a new game read 1 to 4, then 13 and 14. None of the lore pages can have been found by then: the first lies in `forest-1`.
+- **The order:** 1 to 4 the opening; 5 and 6 the fairy; 7 and 8 the silver thread; 9 to 13 the farewell; 14 the witch; 15 to 22 the lore pages, in the order they had; from 23, the fire, as in D328.
+- **The witch moves along** though she speaks in `forest-1`: the three pieces of `forest-0` fill nine leaves, and with her ten, so every lore page keeps its side with its child's drawing, and every chapter still begins on a left leaf.
+- **What still jumps:** a player who finishes the tutorial without a death has not heard the thread, so for them 9 follows 6; its two leaves stay torn until it is told. The fire (23) still follows the witch (14) past the lore pages.
+- **Saves:** the registry and its bits did not change, only `TaleSpreads.BOOK_ORDER`. An old save keeps every page, under its new number.
+- **The child's drawings:** the lore pages' numbers now have two digits, and the longer number ran 3 px into the witch. She stands 11 px in from the corner (was 4) and the sun 18 px (was 11); 4 px stay clear, as before. No tolerance changed. The author has not judged the new places yet.
+- **Tests:** `TaleReaderTest`, `HealerDialogueViewTest` (every number in five languages), `KimeriaGameTaleTest`, `ChildPagesTest`; `SavedProgressTest` unchanged.
+
+## D338. The Swamp and its first level: what is chosen (2026-12-31, details D104, D129, D151, D332)
+
+- **Status:** decided by the author, 2026-12-28 to 2026-12-31. This entry records the direction and builds nothing. On `main` there is only art, which no map uses ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). The ground, the frog
+  and the leech stand in six trial rooms on a branch. The card of the level, `docs/SWAMP_1.md`, comes with that branch and holds the numbers. The level is built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
+- **The world:**
+  - The genre stays look, learn, act. The ground only nudges the player to move.
+  - Difficulty grows smoothly from the Forest: `swamp-1` is about `forest-3`, `swamp-2` is harder than `forest-4`.
+  - Dead ends inside a room are allowed: dying restarts the room. D26 stands, since it speaks of secured states: no exit may secure a spoilt room.
+  - Every monster and trap kills in one hit (D2), and there is no new button. The player answers with what the Forest taught; about half of the threats are Forest mechanics with a new look.
+    A new look is still no novelty for a room card (D72).
+- **The ground of `swamp-1`** (the author played its four trial rooms on 2026-12-29 and accepted it):
+
+  | Ground | Rule |
+  | --- | --- |
+  | Black water | The hero falls through it and dies under the screen, as in a pit |
+  | Mire | It always pulls; a jump frees him |
+  | Crust | It breaks behind a runner and holds one crossing |
+  | Hummock | A post that sinks under weight and rises when empty |
+
+- **Monsters of `swamp-1`:** the drowned man (`RedMob`, new look), the slime (`YellowMob`, new look), the mosquito swarm (D151), the frog and the leech. The frog and the leech are new;
+  the author accepted them on 2026-12-31.
+- **Traps of `swamp-1`:** the sharp reed, the toothed lily, the fire geyser (D129), the old footbridge and the gas mushroom. The last two were added on 2026-12-31, when the author also approved what
+  each of the 12 rooms introduces.
+- **No levers: the fairy's magic.** She enters a fern bud, the flower lights and wakes what is joined to it. In the Forest the force is the forest's (D332); here it is hers.
+- **From `swamp-2`** the lit flower draws mosquitoes (2026-12-30, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)). The carried torch and creatures that fear light stay with the Fortress ([#112](https://github.com/jlogicgames/edgard_in_kimeria/issues/112)).
+- **The look:** bottle green under pale mist, and a light drizzle in place of the Forest's falling leaves. The drizzle is ambience only ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
+- **The boss** is a vodyanoy, agreed in principle; his fight is not designed ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
+- **Left for later levels** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)): a flower that changes the water level (instead of a sluice), the pair of hummocks, the stone as a weight, bubbles.
+- **Length** (the author, 2026-12-31): four levels, as the Forest has beside its tutorial, with slightly more rooms than the Forest and growing gradually as the Forest's levels do. `swamp-1` has 12 rooms. It replaces
+  the five levels of D219; the rooms of `swamp-2` to `swamp-4` are decided with their own plans.
+- **Rejected:**
+  - weight as the leading mechanic, with floating hummocks: a support stands in the water, and the ground only nudges;
+  - a boss fought by breaking pots of souls: a boss stays an arcade fight with hits on the boss himself;
+  - the goblin, the rat, the walking mushroom and the skeleton as bog monsters: they came from reference pictures, not from the place;
+  - mirror reflections: the author found them strange;
+  - an olive grey palette, in which the background and the earth run together, and black water with turquoise mist, too near the Forest and to the aqua of the magic.

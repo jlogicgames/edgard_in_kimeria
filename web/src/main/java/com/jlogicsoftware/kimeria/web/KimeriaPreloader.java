@@ -20,6 +20,7 @@ import com.github.xpenatan.gdx.teavm.backends.web.assetloader.AssetLoaderListene
 import com.github.xpenatan.gdx.teavm.backends.web.assetloader.AssetType;
 import com.github.xpenatan.gdx.teavm.backends.web.assetloader.WebBlob;
 import com.jlogicsoftware.kimeria.DisplayControl;
+import com.jlogicsoftware.kimeria.FrameTime;
 import com.jlogicsoftware.kimeria.Settings;
 import com.jlogicsoftware.kimeria.localization.Catalog;
 import com.jlogicsoftware.kimeria.localization.Language;
@@ -179,7 +180,7 @@ final class KimeriaPreloader extends ApplicationAdapter {
     @Override
     public void render() {
         clear();
-        float delta = Gdx.graphics.getDeltaTime();
+        float delta = FrameTime.seconds();
         float target = 0f;
         if (queued == 0 && assetsCount >= 0) {
             target = assetsCount == 0 ? 1f : (float) (assetsCount - assetLoader.getQueue()) / assetsCount;

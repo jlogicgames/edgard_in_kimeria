@@ -40,9 +40,9 @@ Work from the repository root. The substance is in the docs; this skill is the o
 5. **First meetings (D105):** for each introduced element that counts as a beat, a safe pocket in view of it, no other
    lethal danger zone within 96 px of it, among the first two beats (or a retry of at most 6 s), not combined on first
    sight; for a monster the danger zone is its whole reach, hearing included. Record `pocket at x N` and pin it with a
-   `FirstMeetingPocketTest` method (hero there, never hit, the element seen acting). An enemy that waits idle until the
-   hero is in reach shows nothing from a pocket: stop it behind a 32 px solid log (it cannot climb a block; the sword
-   would reach across a 16 px one) so it charges and is stopped inside its range, as in `forest-1-mob`. A touch trap
+   `FirstMeetingPocketTest` method (hero there, never hit, the element seen acting). A mob (`WalkingMob`) is met from short of
+   its range, where he watches it walk (`mobPocket`, as in `forest-1-mob`): a block 16 px high does not hold it, a chase hops over it (D336),
+   and the load check refuses a higher solid inside the range. A touch trap
    shows nothing from a pocket unless its trigger lies **outside** its lethal band (D109): then the trigger reaches at least 16 px,
    a body width, past the band and the pocket stands at least that clear of it (`FirstMeetingPocketTest.tripAndStand`). The deadfall's vine
    (D88) and the false honey fungus's zone (D63) use it today, and the thorn root and tuft meet it too; the exploding stump and root and the
