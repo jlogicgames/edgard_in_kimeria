@@ -1,4 +1,4 @@
-# The Swamp's sky (#781). One char = one pixel; `.` is transparent. Card: docs/ART_DIRECTION.md, "The look of the Swamp".
+# The Swamp's sky (#781). One char = one pixel; `.` is transparent.
 # A smooth gradient with no dither: every row is one flat colour. band-r fills tile row r and repeats across the 42-tile screen.
 # shade-left and shade-right lie over the bands at the two sides of the screen, repeated down it: flat columns of one dark colour,
 # each a step stronger toward the edge. They frame the lighter gap in the middle. Factor 0: both are fixed on the screen.
