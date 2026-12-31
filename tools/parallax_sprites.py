@@ -4,7 +4,7 @@
 `art/parallax/<set>/<tileset>.grid` is one tileset (`forest`: sky, far, grove, mid, the floor decor (D177), the cave of the side
 rooms (#873), the burrow of the wolf dens (#995) and the foreground fg (pixel
 defocus, exported as a Tiled collection of images: every piece a sub-rectangle of one packed sheet, so the game binds one texture, placed as tile objects); `shared`: stars, moon and clouds, used by every world; `swamp`, #781: the water plants, the foreground fg, a collection like the
-forest's, and the floor decor): pieces (modular stamps) of
+forest's, the floor decor, and the trees and mossy boughs, drawn elsewhere): pieces (modular stamps) of
 whole 16 px tiles, one character per pixel (the drawing itself, like an artist's file). This module only parses, packs the
 pieces into a sheet and writes files; it contains no drawing logic and no ImageDraw/putpixel calls. Soft edges (the
 foreground's, the moon's glow) are drawn in the grid as flat colours with a straight alpha, never computed: no filter is applied (the giant near
