@@ -385,8 +385,8 @@ in the five `assets/localization/*.json` catalogs, addressed by typed `Msg` keys
 no quest or explanation of the darkness is added; the Swamp is the one destination named.
 
 A fresh final advance emits CONTINUE once. KimeriaGame then performs its existing
-level completion: secures pickups, and, as `forest-4` is the last level, opens the ending
-scroll instead of wrapping. No save is written at dialogue entry,
+level completion: secures pickups, and, as `forest-4` is the last level, opens the map, where Edgard walks to the Swamp, and then
+the ending instead of wrapping ([D318](DECISIONS.md#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)). No save is written at dialogue entry,
 and no dialogue/checkpoint flag is persisted; see [MVP.md](MVP.md).
 Paused Restart Level still restarts the
 outgoing level; Exit leaves its existing save untouched. Continue after exit follows

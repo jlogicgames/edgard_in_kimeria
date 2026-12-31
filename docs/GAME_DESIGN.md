@@ -249,9 +249,10 @@ simple, lethal, organic hazards on the ground and overhead, grouped by trigger f
 between detonating it from afar and a riskier bypass; the required route never needs
 ammunition (D26). The tablet gate is not decided there; see #136 and #139.
 
-**Author's working structure:** the Forest has four levels and the tutorial, the Swamp five, the Steppe six, the Fortress seven.
+**Author's working structure:** the Forest has four levels and the tutorial, the Swamp four, the Steppe six, the Fortress seven.
 Levels grow within a stage, and **every stage is somewhat longer than the one before it**: Forest, then Swamp, Steppe and Fortress, the longest
 (the author, 2026-12-11, [D219](DECISIONS.md#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218)). The Forest is planned at 66 rooms.
+The Swamp has as many levels as the Forest, with slightly more rooms (the author, 2026-12-31, [D338](DECISIONS.md#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)).
 Validate this planning model with authored levels. Distribution of new elements,
 boss roster and boss placement remain open.
 
@@ -297,8 +298,8 @@ bosses included, about the main story of Katana Zero. A level then takes about 1
 ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
 
 The table's equal stages are D218's. Since [D219](DECISIONS.md#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218)
-the Forest is planned at 66 rooms and every later stage is longer, by a level each: 22 levels and the
-tutorial. At the Forest's 15 rooms a level that is about 336 rooms: by the same arithmetic a little over 6 hours.
+the Forest is planned at 66 rooms and every later stage is longer: the Swamp by rooms (D338), the Steppe and the
+Fortress by levels, 21 levels and the tutorial. At the Forest's 15 rooms a level that is about 321 rooms: by the same arithmetic about 6 hours.
 
 This is arithmetic, not a duration promise. Add separate dialogue, exploration,
 optional routes and fights only when room timings have not already included them.

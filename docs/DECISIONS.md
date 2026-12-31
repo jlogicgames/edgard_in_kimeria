@@ -492,6 +492,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
   has been replaced by D19's 20-second replay / 60-second first-learning hypothesis.
   D18 subsequently accepts the coin-spending choice and double jump from the Steppe;
   crystals, higher jumps and faster sword combos remain unselected.
+- **Update (2026-12-31, [D219](#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218), [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** "five levels per stage" above no longer holds: the Forest has four levels and the tutorial, the Swamp four, the Steppe six, the Fortress seven.
 - **Why:** Preserve cheap experimentation while expanding the original's adventure,
   with environmental mechanics and alternative combat/traversal solutions.
 - **Details:** [Campaign](GAME_DESIGN.md#campaign-structure),

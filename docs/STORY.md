@@ -74,7 +74,7 @@ For the expanded campaign, the author has now selected Forest → Swamp → Step
 Fortress, one required tablet fragment per stage, and optional ingredients/coins
 for the healer's boss elixirs (2026-10-20). This explicitly revises the DOS route
 and the remedy's mandatory story role. It does not add those regions or pickups
-to the current two-level build. See [full game design](GAME_DESIGN.md#campaign-structure)
+to the current build, which ends after the Forest. See [full game design](GAME_DESIGN.md#campaign-structure)
 and [D16](DECISIONS.md#d16-expanded-campaign-wind-ladders-and-carried-objects);
 future implementation is tracked separately from this narrative decision.
 
@@ -232,8 +232,8 @@ falls, what bursts) stand before the healer's three gifts (thread, spark, fairy)
 **Decided 2026-12-09 ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** the ending moves onto the book's last spreads and is followed by the endpaper. The two spreads are built ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)): the road on two leaves, then the arms and the last paragraph; then the endpaper ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)): "The End" and the child's drawings, and the library card in the back cover, after which a press closes the book.
 
 The playable MVP is finite: the Forest's five levels, `forest-0` to `forest-4`, with the
-boss's level `forest-4` last. The forest guide scene follows the boss. After
-it, the ending plays as spreads of the book, with the same music.
+boss's level `forest-4` last. The forest guide scene follows the boss, then the map, where Edgard walks to the Swamp ([D318](DECISIONS.md#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)). After
+them, the ending plays as spreads of the book, with the same music.
 Its localized text establishes that Edgard defeated every enemy, cleared the kingdom of
 monsters and brought light back to the world. This outcome is now agreed; no new account
 of L'Kardina's fate or the mechanism of dispelling darkness is added.
