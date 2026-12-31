@@ -125,3 +125,14 @@ the stone are kept in [SWAMP_WEIGHT.md](SWAMP_WEIGHT.md).
 - No new button: the flower is lit with the same Up.
 - The carried torch and creatures that fear light stay with the Fortress ([#112](https://github.com/jlogicgames/edgard_in_kimeria/issues/112)).
 - It is a new behaviour of the swarm, so its card and a D-number come before the code.
+
+**For `swamp-2`: the sleeping beast, better left alone** (accepted by the author, 2026-12-31; [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)). A riddle for one room: no score, nothing saved, no rule for
+the rest of the game, no reward and no word from the healer about it.
+
+- What looks like one more hummock is the mossy back of a beast asleep in the black water. A hummock sinks under the hero; the back holds him.
+- **Do not strike it.** The sword, a fireball or a stone wakes it; walking and jumping on it do not. There is no quiet step and no new button.
+- Woken, it opens its eye, sighs and dives, and the support is gone. The hero has about half a second to jump off. The beast itself hurts nobody; the black water kills.
+- Seen before the first step (D71): the back breathes slowly, a closed eye shows under the water, bubbles rise beside it.
+- **The temptation:** a leech crawls onto the back or a frog lands on it. A swing there wakes the beast, so the hero waits, or strikes the monster from the bank. Without it the player would not notice that he had a choice.
+- A death puts the beast back to sleep in its place.
+- Not chosen: which beast it is (proposed: an old catfish or a bog turtle), and the exact times. Its card and a D-number come before the code.
