@@ -96,7 +96,8 @@ future implementation is tracked separately from this narrative decision.
    dialogue screen before the next playable level. The conversation acknowledges the
    victory and establishes his continuing role as guide. Reuse the character's portrait,
    visual identity and dialogue presentation from #84. The author approved the three-line meaning on 2026-10-19: victory opens the path,
-   darkness remains, and the healer will guide Edgard onward. No destination is named.
+   darkness remains, and the healer will guide Edgard onward. Since [D340](DECISIONS.md#d340-the-tale-goes-on-into-the-swamp-805-2026-12-31-amends-d199-d308) he names
+   one destination, the Swamp, where the second piece of his tablet is.
 
 ### Consequences for future decisions
 
@@ -131,7 +132,7 @@ that L'Kardina's curse put out, held against the eternal night.
 ### Not yet decided
 
 The healer's personal name, origin, motives, relationship to the boss, exact knowledge of
-Kimeria, later destinations and quests are not established. Neither are
+Kimeria, quests and what waits in the lands after the Swamp are not established. Neither are
 specific later appearances beyond the opening and agreed forest encounters. Propose these explicitly
 when extending the story; do not treat an implementation placeholder as accepted lore.
 
@@ -154,7 +155,7 @@ See [art direction](ART_DIRECTION.md) and [current portrait review](PORTRAITS.md
 remains in [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md#dialogue-and-localization).
 The post-boss guide scene is implemented by #86 after the automatic exit and before
 normal next-level loading. It reuses the pre-boss portrait/dialogue presentation and
-introduces no new quest, destination or persistent checkpoint. See [HEALER.md](HEALER.md).
+introduces no new quest or persistent checkpoint; the Swamp is the one destination it names ([D340](DECISIONS.md#d340-the-tale-goes-on-into-the-swamp-805-2026-12-31-amends-d199-d308)). See [HEALER.md](HEALER.md).
 
 
 ## The fairy helper — accepted 2026-11-16 ([#338](https://github.com/jlogicgames/edgard_in_kimeria/issues/338), playtest F4, F14)
@@ -242,7 +243,7 @@ the leaf arrives and lights up, and the paragraph that brings the light back fol
 
 **Told by the healer (2026-11-17, [#372](https://github.com/jlogicgames/edgard_in_kimeria/issues/372)).** The healer who
 opens the game also closes it, so the frame closes: "Hear how my tale ends." He tells that from the forest Edgard walked a
-long road with the healer as his guide (which keeps the guide scene's "we will meet again"), defeated every enemy and left
+long road with the healer as his guide (which keeps the guide scene's "I will be your guide"), defeated every enemy and left
 no monster in Kimeria; then the sun shone again and the sleeping kingdom woke to the light (the sleep of the opening is
 the curse's image, ended by the light). The accepted outcome above is unchanged. The light has its own paragraph in every
 language, before the closing line, for the arms on the ending page (#416).
@@ -331,6 +332,20 @@ No new lore: the guardian keeps the road (`HEALER_GREETING`) and the wood breath
 **Behaviour.** A spread opens on entering its room (`tale=chapter` on the `Room` marker), after the room is saved, on the same book as the opening; the level waits behind it. It is skippable like the opening (Escape, the system Back, Start, the exit sign) and turns back like it, and reading or skipping returns to the room's start. A run that finishes the level without having entered that room (a save already past it) gets the chapter in the book without opening it. Each is told once per New Game: its flag (`forest-chapter-told`, `wolves-chapter-told`, `owls-chapter-told`) is written false by a New Game and true the moment the spread opens, so Continue, Restart Level, a death retry and a collection return never repeat it. A save from before the guardian's spread counts it as told. A save from before the wolves' or the owls' spread counts it as told only when the run is already past its level (the saved level is later, or the run remembers leaving the seam's level); a run still before that point hears it, and its leaves stay torn out until then. The spreads are also in "The tale so far" ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775), D200), pages 25 to 28 and 31 to 32, which read the same keys.
 
 **Later seams.** Every later region (Swamp, Steppe, Fortress) gets one chapter spread by the same rule, written when that region is built: its card, its text and the room that tells it come to the author first. Tracked in [#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805); the forest spreads are already registered in "The tale so far" (`TaleSpreads`, D200), and a later chapter registers there by appending a two-leaf row at the end of `SPREADS` and placing it in `BOOK_ORDER` where the story has it, beginning on a left leaf (the steps are in the `TaleSpreads` class comment; [D328](DECISIONS.md#d328-the-healers-words-are-numbered-pages-of-the-book-1227-2026-12-28-amends-d191-d200-d215)); when a region lands, this table gets its row and the issue's boxes for that seam are ticked.
+
+## The tale goes on into the Swamp (D340)
+
+**Approved by the author, 2026-12-31 (texts in five languages, and the places below), [D340](DECISIONS.md#d340-the-tale-goes-on-into-the-swamp-805-2026-12-31-amends-d199-d308).** Only the healer's parting words are in the game. The chapter and the two pages wait for `swamp-1`, and so does the victory as a numbered page of the book, because the run still ends after the Forest (tracked in [#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805)). Their translations are kept in [LOCALIZATION.md](LOCALIZATION.md#approved-texts-of-the-swamp-not-in-the-catalogs-yet).
+
+| Beat | Where it is told | Key | Text (EN source) | Fact it keeps |
+| --- | --- | --- | --- | --- |
+| The healer's parting words | The last line of the victory scene, then the map; no scene of its own, so two texts are never stacked | `HEALER_GUIDE` | "Then your tale is not over, Edgard, and I will be your guide in it. Beyond the wood lies the Swamp: the second piece is there." / "The ground there is greedy and will not hold one who stands still. Tread lightly, as on thin ice, and do not stop to look back. Go on." | He stays the guide; one piece of the tablet lies in each land; the bog does not hold one who stands still |
+| The Swamp's chapter | On entering room 4 of `swamp-1`, where the fern flower grows | `CHAPTER_SWAMP_LEAF_1` | "Beyond the old wood the road sank into black water. A thin rain fell there, and the ground would not bear a man for long." | The place: black water, drizzle, ground that gives way |
+| | | `CHAPTER_SWAMP_LEAF_2` | "There the old vodyanoy was master. What sank in his water he kept, and he gave nothing back." | **New:** who the vodyanoy is |
+| A found page, the coins | `swamp-1`, its room not chosen yet | `LORE_PAGE_9` | "Every coin of Kimeria bore a golden sun. When the sun in the sky went out, only the coins remembered it." | The gold sun on every coin ("Kingdom heraldry") |
+| A found page, the tablet | `swamp-1`, its room not chosen yet | `LORE_PAGE_10` | "The tablet told how to lift the curse. The witch feared that someone would read it, so she hid its pieces at the four ends of the land." | **New to the remake's tale**, from [the original](ORIGINAL_DOS.md): the witch's fear, and the four ends of the land |
+
+**The vodyanoy** is the old master of the swamp. The witch did not enchant him: he keeps whatever sinks in his water, and so he has the piece. How he met the witch, and what becomes of him, is not told; anything more needs the author's yes.
 
 ## The map at the seams (D318)
 

@@ -345,10 +345,12 @@ class BossCombatTest {
         assertEquals("", dialogue.text(com.jlogicsoftware.kimeria.localization.Language.ENGLISH),
             "Held fight and movement inputs cannot reveal the opening line");
         held.clear(); update.invoke(running, 0f);
-        for (int i = 0; i < 6; i++) {
+        int presses = 8; // four pages, each revealed and then turned: the victory, Edgard's answer, the parting words' two (D340)
+        for (int i = 0; i < presses; i++) {
+            assertSame(dialogue, healerField.get(running), "the scene stays open until the last press");
             held.add(Input.Keys.K); update.invoke(running, 0f);
             held.clear();
-            if (i < 5) update.invoke(running, 0f);
+            if (i < presses - 1) update.invoke(running, 0f);
         }
         assertNull(healerField.get(running));
         assertEquals(1, progress.nextLevelIndex(), "First-level boss must lead to the single-room second level");

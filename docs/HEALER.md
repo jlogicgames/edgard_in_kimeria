@@ -378,9 +378,11 @@ recipe/payment UI and fight/return choices are absent.
 
 The three lines acknowledge the guardian's defeat and name the piece of the tablet he carries (`HEALER_VICTORY`, one line, [D308](DECISIONS.md#d308-the-guardian-leaves-a-piece-of-the-healers-tablet-and-the-tale-tells-why-994-2026-12-18-amends-d199-d123): "You carry the first piece of my tablet, and the road lies open."), Edgard notes
 that darkness still hangs over the kingdom, and the healer promises to guide him
-as the journey continues. The author approved this meaning on 2026-10-19. Text lives
+as the journey continues. The author approved this meaning on 2026-10-19. Since [D340](DECISIONS.md#d340-the-tale-goes-on-into-the-swamp-805-2026-12-31-amends-d199-d308) (2026-12-31) his last line, `HEALER_GUIDE`,
+is also his parting words before the Swamp, two pages: the second piece is there, and its ground does not hold one who stands still.
+They end this scene instead of opening one of their own, so the map follows with no second text. Text lives
 in the five `assets/localization/*.json` catalogs, addressed by typed `Msg` keys;
-no new destination, quest or explanation of the darkness is added.
+no quest or explanation of the darkness is added; the Swamp is the one destination named.
 
 A fresh final advance emits CONTINUE once. KimeriaGame then performs its existing
 level completion: secures pickups, and, as `forest-4` is the last level, opens the ending
