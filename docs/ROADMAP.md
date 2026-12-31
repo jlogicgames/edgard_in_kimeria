@@ -185,13 +185,21 @@ material for testing and development without requiring immediate total rebuildin
 
 ### 1.3. Swamp
 
-- [ ] [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105) Select a leading mechanic distinct from Forest: quicksand, unreliable
-  footing, changing a traversable route or a combination.
+**Chosen** by the author, 2026-12-28 to 2026-12-31 ([D338](DECISIONS.md#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)), for `swamp-1`: the ground (black water, mire, crust, hummock), five monsters, five traps, what each of the 12 rooms
+introduces, and the fairy's fern flower in place of levers. The trial rooms of the ground were played and accepted.
+**On trial**, on a branch and not on `main`: the ground's code, the frog and the leech; the last two wait for the author's verdict ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
+**On `main`:** the Swamp's art, which no map uses ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
+**Open:** the length of the Swamp against the Forest ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)) and the fight of its boss, the vodyanoy ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
+
+- [ ] [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105) Select a leading mechanic distinct from Forest. Chosen: ground that nudges the hero to move on.
+  The box waits for the card of the level, `docs/SWAMP_1.md`, to reach `main`.
 - [ ] [#106](https://github.com/jlogicgames/edgard_in_kimeria/issues/106) Test a short route-preparation problem and a route-execution problem.
 - [ ] [#107](https://github.com/jlogicgames/edgard_in_kimeria/issues/107) Check retries after falls, disappearing supports and linked-object
-  changes: the puzzle must always become solvable again.
-- [ ] [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399) Pick Swamp effects (quicksand, water, gas) once #105 chooses the mechanic.
-- [ ] [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646) Develop the Forest's mosquito swarm ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) in Swamp rooms once #105 chooses the mechanic.
+  changes: every retry must start from a solvable room. A dead end inside an attempt is allowed.
+- [ ] [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399) Pick Swamp effects for the chosen ground and traps: water, mire, gas, geyser.
+- [ ] [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646) Develop the Forest's mosquito swarm ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) in Swamp rooms; from `swamp-2` the lit flower draws it.
+
+Supporting tasks: the mire [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782); the drizzle and the scenery [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781).
 
 **Output:** Swamp has its own kind of solution. Changing forest art and switch
 appearance alone does not count as a new mechanic.
@@ -218,7 +226,8 @@ Fortress authoring. The wall jump existed when this was written; it was removed 
 - [ ] [#113](https://github.com/jlogicgames/edgard_in_kimeria/issues/113) Check taking a torch from the wall, carrying, placing and throwing it ahead.
 - [ ] [#114](https://github.com/jlogicgames/edgard_in_kimeria/issues/114) Check path/danger visibility under different light placement.
 - [ ] [#115](https://github.com/jlogicgames/edgard_in_kimeria/issues/115) Add one meaningful creature response, such as repelling spiders or
-  attracting insects. Choose one for the prototype; both are not required immediately.
+  attracting insects. Choose one for the prototype; both are not required immediately. Since [D338](DECISIONS.md#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332) the Swamp's
+  lit flower draws mosquitoes, so attracting insects is no longer new here; creatures that fear light stay with the Fortress.
 - [ ] [#116](https://github.com/jlogicgames/edgard_in_kimeria/issues/116) Combine light with mastered movement, combat or double jump.
 - [ ] [#401](https://github.com/jlogicgames/edgard_in_kimeria/issues/401) Pick Fortress effects: torch flame, light shafts, plate dust, cutters.
 
@@ -338,7 +347,7 @@ for the remaining stages.
   Forest built by [D304](DECISIONS.md#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227) (#1118): the eleven coins buy the elixir (6) and a fourth fireball (5); accepted by the author unplayed on 2026-12-18 (headless frames only); the box stays open until #137 closes.
 - [ ] [#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138) Design/add bosses, their stage placement and the final encounter.
   Check elixir and unaided paths; do not extend play through endless retries or
-  simply adding identical required hits.
+  simply adding identical required hits. The Swamp's boss is a vodyanoy, agreed in principle ([D338](DECISIONS.md#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)); his fight is not designed.
 - [ ] [#139](https://github.com/jlogicgames/edgard_in_kimeria/issues/139) Write healer meetings and the tablet story's conclusion. Preserve
   established character roles and obtain agreement on new narrative decisions.
 
