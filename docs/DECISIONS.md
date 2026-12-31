@@ -9048,3 +9048,19 @@ points above are met where the text does not say, and what was added:
 - **The water answers too:** what floats is moved by a wave, never by a passer. A hummock loaded or left, or a body falling in, strikes the water (`world.WaterStir`).
 - **The plain Swamp bush is gone:** `decor-swamp-bush` was on no map; the wild rosemary is the same drawing with umbels and a slightly darker lit green, and takes its place.
 - **Gates:** `check_decor` and `check_bog_decor` (`DecorLinksTest`), `validateContrast` (six rows in the decor tier), `SwampDecorTest`, `AllocationBudgetTest.swampDecorThroughTheRealLevel`. No tolerance changed.
+
+## D345. In the Swamp a tall fern stands in the corners or over a quiet run ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2026-12-31, amends D153)
+
+- **Status:** decided by the author, 2026-12-31, on frames of `swamp-mire` in the running game: the fern covered half the screen, right in the middle. The fern itself is fine: it belongs in the corners of
+  the screen, and it may cross the middle on a long run, a corridor where the hero only runs and nothing happens. Built in the three rooms of `swamp-1`.
+- **Why it stood there:** D153 asks a long room for a tall rising piece every 480 foreground px. In the Swamp the only one is `rise-fern`, 320x240 px of a 640x360 view, and at factor 1.6 it crosses the
+  middle of the screen. The gate counts how long it hides the hero, not how much of the view it takes.
+- **Decision:** in a room on the Swamp's sheet a `rise-*` piece stands in one of two places. **In a corner**, at a room's end, with at most 160 px of it (`CORNER`, a quarter of the view) in the picture at
+  any camera: at the start it leaves to the left as the hero walks, at the end it comes in from the right. **Over a quiet run**: at every camera where more of it shows, nothing happens behind it or in the
+  middle half of the view, where the hero runs: no trap, monster (with its whole patrol), water, mire, hummock, mechanism, pickup or pit. For `rise-fern` that is a run of about 720 px. The gate allows it
+  there and does not ask for it. A block or a step is not counted as something that happens.
+- **Low clumps** (`clump-fern`, `clump-grass`, `clump-leaves`, `clump-mixed`, top y 304), which stay under the walk line, hold the 480 px of D153. The leaves and moss from above, 96 px of open sky and
+  every other limit are as before; the Forest's rooms are unchanged.
+- **Built:** a fern at each end of the three rooms, as far in as the hero at the start and the exit allows (85 to 97 px at the start, 109 to 116 px at the exit). None of the three has a quiet run long enough.
+- **Also taken out, for the same reason:** the `roots-curtain` of `swamp-shore` (240x304 px, over the middle of the view); a hanging fern takes its place. No gate bars that piece.
+- **Gate:** `parallax_mock.check_middle` (`rising_tables`, `over_a_quiet_run`) in `validateParallax`; `test_parallax_game.MiddleCheckTest`. No limit was changed. Measured: at most 275 px without a low piece.

@@ -1,13 +1,31 @@
 # What each picture in masters/ becomes (import_trees.py). OKLab ranges: docs/ART_DIRECTION.md, "The look of the Swamp".
+note hills Swamp, the wooded hills behind every trunk (#781). Made by trees/import_trees.py from trees/masters: edit trees/trees.spec, not this file.
+note hills Every hill stands on its piece's bottom row and thins out to nothing at both ends: two layers of them, half a turn apart, close the sky down to the water.
+ramp hills hills 0.262 0.262 0.036 157 1
+tree hills twin hills.png 1 104 hills
+tree hills high hills.png 2 118 hills
+tree hills low hills.png 3 80 hills
+
 note haze Swamp, the farthest trunks in the mist (#781). Made by trees/import_trees.py from trees/masters: edit trees/trees.spec, not this file.
 note haze Every tree stands on its piece's bottom row; one 272 px high is cut by the top of the picture and must reach above the view.
-ramp haze haze 0.249 0.277 0.032 155 4
+ramp haze haze 0.232 0.258 0.032 158 4
 tree haze pole-tall-a haze.png 1 272 haze
 tree haze stump haze.png 2 70 haze
 tree haze pole-a haze.png 3 214 haze
 tree haze pole-b haze.png 4 147 haze flip
 tree haze pole-tall-b haze.png 5 272 haze flip
 tree haze pole-c haze.png 6 175 haze
+
+note thicket Swamp, dense stands of thin dead trees between the hills and the far wood (#781). Made by trees/import_trees.py from trees/masters: edit trees/trees.spec, not this file.
+note thicket Every stand grows from one strip of mud on its piece's bottom row.
+ramp thicket thicket 0.196 0.232 0.028 160 4
+tree thicket stand-a thicket-1.png 1 112 thicket
+tree thicket stand-b thicket-1.png 2 158 thicket
+tree thicket stand-c thicket-1.png 3 96 thicket
+tree thicket stand-d thicket-1.png 4 130 thicket
+tree thicket birches-a thicket-2.png 1 152 thicket
+tree thicket birches-b thicket-2.png 2 160 thicket
+tree thicket birches-c thicket-2.png 3 140 thicket
 
 note far Swamp, the dead trunks behind the middle wood (#781). Made by trees/import_trees.py from trees/masters: edit trees/trees.spec, not this file.
 note far Every tree stands on its piece's bottom row; one 272 px high is cut by the top of the picture and must reach above the view.

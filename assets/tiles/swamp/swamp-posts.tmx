@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="76" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="10" nextobjectid="52">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="76" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="10" nextobjectid="58">
  <properties>
   <property name="backdropx" type="int" value="2368"/>
   <property name="fireflies" type="int" value="0"/>
@@ -240,17 +240,23 @@
   <object id="42" name="bough-long" gid="1100" x="1099" y="80" width="256" height="96"/>
   <object id="43" name="bough-droop" gid="1103" x="989" y="160" width="96" height="176"/>
   <object id="44" name="moss-bough-left" gid="1108" x="1451" y="80" width="224" height="96"/>
-  <object id="45" name="rise-fern" gid="1012" x="1446" y="352" width="320" height="240"/>
-  <object id="46" name="rise-fern-foot" gid="1013" x="1414" y="384" width="384" height="32"/>
-  <object id="47" name="rise-fern" gid="1012" x="-223" y="352" width="320" height="240"/>
-  <object id="48" name="rise-fern-foot" gid="1013" x="-255" y="384" width="384" height="32"/>
+  <object id="45" name="clump-fern" gid="1004" x="693" y="352" width="176" height="48"/>
+  <object id="46" name="clump-fern-foot" gid="1005" x="661" y="384" width="240" height="32"/>
+  <object id="47" name="clump-grass" gid="1006" x="274" y="352" width="144" height="48"/>
+  <object id="48" name="clump-grass-foot" gid="1007" x="242" y="384" width="208" height="32"/>
+  <object id="49" name="clump-leaves" gid="1002" x="1119" y="352" width="192" height="48"/>
+  <object id="50" name="clump-leaves-foot" gid="1003" x="1087" y="384" width="256" height="32"/>
+  <object id="51" name="rise-fern" gid="1012" x="-223" y="352" width="320" height="240"/>
+  <object id="52" name="rise-fern-foot" gid="1013" x="-255" y="384" width="384" height="32"/>
+  <object id="53" name="rise-fern" gid="1012" x="1446" y="352" width="320" height="240"/>
+  <object id="54" name="rise-fern-foot" gid="1013" x="1414" y="384" width="384" height="32"/>
  </objectgroup>
  <objectgroup id="9" name="foreground-near-swamp-posts" parallaxx="2.2" parallaxy="2.2">
   <properties>
    <property name="roomx" type="float" value="0.0"/>
   </properties>
-  <object id="49" name="edge-giant-left" gid="1024" x="-205" y="400" width="208" height="352"/>
-  <object id="50" name="edge-giant-low-a" gid="1026" x="-80" y="392" width="144" height="112"/>
-  <object id="51" name="edge-giant-right" gid="1025" x="1857" y="478" width="240" height="288"/>
+  <object id="55" name="edge-giant-left" gid="1024" x="-205" y="400" width="208" height="352"/>
+  <object id="56" name="edge-giant-low-a" gid="1026" x="-80" y="392" width="144" height="112"/>
+  <object id="57" name="edge-giant-right" gid="1025" x="1857" y="478" width="240" height="288"/>
  </objectgroup>
 </map>

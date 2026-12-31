@@ -140,6 +140,10 @@ HANGING = {'near-sprig': (0,), 'near-fern': (0,), 'near-canopy': (0,), 'vine-cur
                                             'bough-long-left', 'moss-long', 'moss-long-left')}}
 RISING = {'rise-reeds': (130,), 'rise-fern': (112,)}   # the tall pieces standing on the bottom, and their top y
 RISING_UNASKED = {'rise-trunk': (112,)}   # counts as a tall rising piece but is never asked for: the near tier's trunks are #635's
+# In the Swamp a tall piece stands at a room's ends, CORNER px of the view at most, or over a long quiet run (D345: the author, 2026-12-31, saw the fern cover half the screen in the middle); low clumps on the bottom, under the walk line, fill the rest.
+CORNER = VIEW[0] // 4
+QUIET_TYPES = frozenset((None, 'Player', 'Decor', 'HangingVine', 'Hint', 'Room', 'SideRoom', 'RoomStart', 'RoomExit', 'Wall'))   # nothing happens at these
+SWAMP_RISING = {piece: (304,) for piece in ('clump-fern', 'clump-grass', 'clump-leaves', 'clump-mixed')}
 SKETCH_ONLY = ('hang-leaves-l', 'trunk-near')   # drawn for a sketch's top-left corner (cut at its side): not counted, not asked for
 HANG_BARE_MAX = 320                     # the longest stretch with no hanging piece, where one would fit
 RISE_BARE_MAX = 480                     # the longest stretch with no tall rising piece, where one would fit
@@ -897,7 +901,7 @@ BOX_TOP = 1                             # a PIL bbox is (left, top, right, botto
 BOX_BOTTOM = 3
 STRIP_LAYERS = ('sky', 'far', 'grove', 'mid')   # the layers whose art runs on to the bottom of the view; stars, moon and clouds are free pieces
 SWAMP_STRIPS = ('sky', 'water')   # the Swamp's trees stand on the far bank, before its water
-SWAMP_LAYERS = ('sky', 'moon', 'clouds-low', 'clouds-mid', 'clouds-high', 'shade', 'haze', 'mist-far', 'far', 'mist-near', 'water', 'glimmer', 'ripples', 'pads',
+SWAMP_LAYERS = ('sky', 'moon', 'clouds-low', 'clouds-mid', 'clouds-high', 'hills-back', 'hills', 'shade', 'thicket-back', 'haze', 'mist-far', 'thicket', 'far', 'mist-near', 'water', 'glimmer', 'ripples', 'pads',
                 'fallen', 'mid', 'mist-water', 'reeds', 'play-above', 'Background')
 
 
@@ -1319,22 +1323,57 @@ def fitting_piece(scene, groups, pieces, candidates, stretch, mask, hanging):
     return None
 
 
+def rising_tables(scene):
+    """(what they are called, the pieces that count as rising, those that may be asked for) in this room's world."""
+    if tmx.play_sheet(scene.root) == SWAMP_SHEET:
+        return 'low rising', SWAMP_RISING, SWAMP_RISING
+    return 'tall rising', {**RISING, **RISING_UNASKED}, RISING
+
+
+def happenings(scene):
+    """The room columns (x0, x1) where something happens to a running hero: every object but the QUIET_TYPES with its whole reach, and every open pit."""
+    found = [(x, x + width) for x, width in pits(scene)]
+    for obj in scene.root.iter('object'):
+        if obj.get('type') in QUIET_TYPES or obj.get('gid') is not None:   # (a gid: a foreground piece)
+            continue
+        props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+        x, w = float(obj.get('x', 0)) - scene.x, float(obj.get('width', 0))
+        x0, x1 = reach(obj, props, x, w or HERO_BOX[0], obj.find('polyline'))
+        found.append((min(x0, x), max(x1, x + w)))
+    return found
+
+
+def over_a_quiet_run(scene, x, width):
+    """Whether nothing happens (`happenings`) while more than CORNER px of the foreground piece at x is in view: neither behind it nor in the middle half of the view, where the hero runs."""
+    events = happenings(scene)
+    for cam in range(scene.cameras[0], scene.cameras[-1] + 1):
+        left = x - jround(FG_FACTOR * cam)
+        if min(left + width, VIEW[0]) - max(left, 0) <= CORNER:
+            continue
+        spans = ((cam + left, cam + left + width), (cam + CORNER, cam + VIEW[0] - CORNER))
+        if any(x0 < end and start < x1 for x0, x1 in events for start, end in spans):
+            return False
+    return True
+
+
 def check_middle(scene, groups, pieces, out=print):
     """The middle of one room (D153): a room with a stone takes no STONE_BARRED piece (D113); every hanging or tall rising piece
     stands at a top y its table allows; a long room (LONG_ROOM) has no stretch over HANG_BARE_MAX without a hanging piece, nor
-    over RISE_BARE_MAX without a tall rising one, unless no such piece fits it (fitting_piece), and every camera's view keeps
+    over RISE_BARE_MAX without a rising one (`rising_tables`: a low one in the Swamp, where a tall one stands only in a corner or over a quiet run, D345), unless no such piece fits it (fitting_piece), and every camera's view keeps
     SKY_MIN of open sky between its hanging pieces."""
     name = f'{scene.mock.name} {groups[0].get("name")}'
     failures = []
     stone = any(kind in STONE_TYPES and 0 <= x < scene.width for kind, _, x, *_ in room_objects(scene))
     if stone and any(piece in STONE_BARRED for piece, *_ in sharp_pieces(groups, pieces)):
         failures.append(f'{", ".join(STONE_BARRED)} in a room with a stone (D113)')
-    rising = {**RISING, **RISING_UNASKED}
-    placements = {**HANGING, **rising}
+    rising_name, rising, rising_asked = rising_tables(scene)
+    placements = {**HANGING, **RISING, **RISING_UNASKED, **rising}
     spots = foreground_gids(scene.root)[1]
     for piece, x, top, _ in sharp_pieces(groups, pieces):
         if piece in placements and top not in placements[piece]:
             failures.append(f'{piece} at x {x} has its top at y {top}, not at {" or ".join(str(t) for t in placements[piece])}')
+        if piece in placements and piece not in {**HANGING, **rising} and not over_a_quiet_run(scene, x, spots[piece][SPOT_W] * TILE):
+            failures.append(f'{piece} at x {x} comes over {CORNER} px into the view where something happens: in the Swamp a tall piece stands in the corners at the room ends or over a quiet run (D345)')
     if scene.width < LONG_ROOM:
         report = f'a room under {LONG_ROOM} px, no limit on its bare stretches'
     else:
@@ -1342,7 +1381,7 @@ def check_middle(scene, groups, pieces, out=print):
         mask = None
         report = []
         for what, counted, limit, candidates in (('hanging', HANGING, HANG_BARE_MAX, HANGING),
-                                                 ('tall rising', rising, RISE_BARE_MAX, RISING)):
+                                                 (rising_name, rising, RISE_BARE_MAX, rising_asked)):
             allowed = {k: v for k, v in candidates.items() if k in spots and not (stone and k in STONE_BARRED)}
             stretches = bare_stretches(span, piece_extents(groups, pieces, counted))
             full = 0

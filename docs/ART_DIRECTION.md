@@ -406,7 +406,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   0.083 to 0.198.
   The installer (`tools/parallax_game.py --floor ROOM`) measures each piece as the contrast gate does; where one would leave the decor tier it tries the next piece of the pattern, and leaves the place empty when none fits ([D281](DECISIONS.md)).
 - **Shared sky objects (author, 2026-11-19).** One moon and one set of clouds serve every world (Forest, Swamp, Steppe, Castle); in the
-  Castle they are seen through the windows. Their shapes are shared; the Swamp recolours them through `base` (`art/parallax/swamp/`, the clouds in three sheets; no map yet, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
+  Castle they are seen through the windows. Their shapes are shared; the Swamp recolours them through `base` (`art/parallax/swamp/`, the clouds in three sheets; on the screen in `swamp/backdrop.tmx`, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
   at the same screen position in every room. The clouds drift continuously over time at a constant speed per cloud layer, independent of
   the hero and the camera, and wrap at `wrapx`; the sketch uses 3 px/s. The drift is not snapped to whole pixels, so the clouds glide.
 - **Grass on every open top ([D295](DECISIONS.md#d295-grass-on-every-open-top-of-the-forest-1092-2026-12-17), [#1092](https://github.com/jlogicgames/edgard_in_kimeria/issues/1092), author 2026-12-17).**
@@ -437,7 +437,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   ([DEVELOPMENT.md](DEVELOPMENT.md#scenery-layers-and-the-foreground-parallax-236), D108). `python3 tools/parallax_game.py` copies the sheets
   into `assets/` and lays the drawn layers of every room map from the sketch pieces (the world's distant layers, `forest/backdrop.tmx`, it never touches, D286); their play tileset is the terrain sketch (`assets/tiles/ForestTerrain.tsx`,
   `assets/images/Tileset/ForestTerrain.png`); the third-party `Tileset.png` and `Forest.tsx` are deleted (D112). It also installs the
-  Swamp's play tileset (`art/terrain/swamp/terrain.grid` to `SwampTerrain.png` and `SwampTerrain.tsx`, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)), which no map uses.
+  Swamp's play tileset (`art/terrain/swamp/terrain.grid` to `SwampTerrain.png` and `SwampTerrain.tsx`, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)), which the maps of `assets/tiles/swamp/` draw.
 - **Offset.** `x * (1 - factor)` from the camera, **not snapped** to whole pixels on either axis
   ([D154](DECISIONS.md#d154-the-camera-eases-up-and-down-with-slack-above-the-hero-678-2026-11-27-amends-d24-d111)): the camera moves by
   fractions of a pixel, and a snapped offset stepped every layer back and forth while it did. To match what Tiled shows, use the view centre measured from
@@ -485,8 +485,8 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   allowed partial alpha, drawn by hand in the grid as flat stepped tones and an ordered-dither fringe (no Gaussian blur: the author found blurred smudges clash with
   the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target). The background strips carry gradients and mist and may use as
   many colours as the dither needs. `tools/sprite_layouts.py` registers the two categories and `check_sprite_art.py` (`validateSpriteArt`)
-  checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, swamp-plants, swamp-floor, stars, clouds, the Swamp's three cloud sheets: indexed, binary alpha, native
-  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, `swamp-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-mist` and `swamp-water`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
+  checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, swamp-plants, swamp-floor, swamp-haze, swamp-far, swamp-mid, swamp-mirror, swamp-hills, swamp-thicket, stars, clouds, the Swamp's three cloud sheets: indexed, binary alpha, native
+  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, `swamp-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-mist`, `swamp-water` and `swamp-boughs`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
   header, not the pixels). A PNG there that is in neither fails.
 - **The cave sheet's shade and light** ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)). The grain, cracks, stones and far rock of a cave side room are translucent
   shade and light, so that one drawing takes the value of whatever gradient band it lies on; opaque colours would need a copy per band or
@@ -588,7 +588,9 @@ These are the only limits on the layers.
   fit. A longer stretch passes only where no piece passes rule B, the cover time, the giant leaves' share and (hanging) the open
   sky at any x of it, **64 px** clear of the pieces at its ends and, at an end of the room's foreground, with at least **0.3** of
   its width in view. In most long rooms that is so for the tall stems: only a few of their stretches are free of traps for the
-  whole sweep of a piece at factor 1.6, so several rooms take a stem partly out of view at an end.
+  whole sweep of a piece at factor 1.6, so several rooms take a stem partly out of view at an end. In a Swamp room a tall piece
+  stands in the corners at the room's ends, 160 px of it in view at most, or over a long run where nothing happens, and low clumps
+  under the walk line hold the 480 px ([D345](DECISIONS.md#d345-in-the-swamp-a-tall-fern-stands-in-the-corners-or-over-a-quiet-run-781-2026-12-31-amends-d153)).
 - **Bleed (vertical parallax).** `python3 tools/parallax_mock.py --check` (also `--game`) runs `check_bleed`: at every camera top from
   0 to 8, the range the camera moves in (D111), no layer shows a cut edge, with a margin of 2 (1 + f) px for the screen shake (conservative:
   the shake is clamped to the room). Every layer of the map must be present (`play-above`, and `play-below` in the game map); a tile
@@ -1070,23 +1072,25 @@ roots of `forest-1-escalators` and `forest-1-lever` stay as they are, hanging fr
 ## The look of the Swamp ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), accepted as a sketch, 2026-12-30)
 
 The author accepted a one-screen animated sketch: the palette on 2026-12-29, the drizzle and the trees on 2026-12-30. The sketch was drawn by a throwaway script and none of it goes into
-the game. Every layer was authored anew (D21) and is on `main` (PRs 1260 to 1263); no map uses them, and what is left is to assemble them ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). Contents of the level: [SWAMP_1.md](SWAMP_1.md).
+the game. Every layer was authored anew (D21; PRs 1260 to 1263) and is assembled in `assets/tiles/swamp/backdrop.tmx`, with hills and dead stands added ("As built", below; [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). Contents of the level: [SWAMP_1.md](SWAMP_1.md).
 
-**Mood.** Bottle green under pale mist, far from the Forest's blue night: a lighter gap in the middle, dark frames at the sides, thin dead trunks in the haze, the wood mirrored in black water with
+**Mood.** Bottle green under a dim mist, far from the Forest's blue night: a lighter gap in the middle, dark frames at the sides, wooded hills and many thin dead trunks in the haze, the wood mirrored in black water with
 duckweed on it, nearly black earth with a green edge. The sky has far more clouds than the Forest's: the shared clouds and moon in this palette. No warm lanterns: fire has a meaning in the game.
 Rejected: an olive grey palette (background and earth run together) and black water with turquoise mist (too near the Forest, and the aqua of the magic could be lost in it).
 
-**Palette** (OKLab lightness, chroma, hue in degrees; a layer runs from its dark to its light lightness). Depth follows D120's order: the farther, the lighter.
+**Palette** (OKLab lightness, chroma, hue in degrees; a layer runs from its dark to its light lightness). Depth follows D120's order: the farther, the lighter. From the sky down to the middle wood the values are those of the grids as built, 2026-12-31 (before a layer's opacity in the map), with the sketch's in brackets where they differ.
 
 | Part | Lightness | Chroma | Hue |
 | --- | --- | --- | --- |
-| Sky, from the top: y 0 / 90 / 170 / 235 | 0.25 / 0.32 / 0.345 / 0.358 (the sketch: 0.36 and 0.38 for the last two; darkened to help the jumping hero) | 0.028 / 0.036 / 0.044 / 0.050 | 172 / 165 / 155 / 150 |
-| Sky behind the water: y 262 / 300 / 367 | 0.28 / 0.12 / 0.07 | 0.036 / 0.026 / 0.018 | 160 / 170 / 175 |
-| Clouds | 0.22 to 0.52 | 0.028 | 165 |
-| Moon | 0.58 | 0.050 | 145 |
-| Mist | 0.41 | 0.046 | 152 |
-| Haze, the farthest trunks | 0.295 to 0.33 | 0.040 | 155 |
-| Far wood | 0.225 to 0.27 | 0.036 | 160 |
+| Sky, from the top: y 0 / 90 / 170 / 235 | 0.213 / 0.290 / 0.348 / 0.337 (sketch: 0.25 / 0.32 / 0.36 / 0.38) | 0.027 / 0.037 / 0.046 / 0.046 | 170 / 160 / 152 / 151 |
+| Sky behind the water: y 262 / 300 / 367 | 0.235 / 0.109 / 0.061 (sketch: 0.28 / 0.12 / 0.07) | 0.027 / 0.021 / 0.010 | 162 / 175 / 195 |
+| Clouds | 0.17 to 0.37 (sketch: 0.22 to 0.52) | 0.022 | 165 |
+| Moon | 0.374, its marks down to 0.351 (sketch: 0.58) | 0.045 | 142 |
+| Mist, one colour in four strengths of alpha | 0.366 (sketch: 0.41) | 0.048 | 152 |
+| Wooded hills, behind every trunk | 0.263, one flat colour (not in the sketch) | 0.037 | 156 |
+| Haze, the farthest trunks | 0.232 to 0.258 (sketch: 0.295 to 0.33) | 0.032 | 158 |
+| Dead stands | 0.196 to 0.230 (not in the sketch) | 0.028 | 160 |
+| Far wood | 0.180 to 0.214 (sketch: 0.225 to 0.27) | 0.025 | 162 |
 | Middle wood | 0.155 to 0.265; a fallen trunk to 0.345 | 0.032 | 165 |
 | Near reeds | 0.09 to 0.19 | 0.034 | 155 |
 | Foreground | 0.045 to 0.125 | 0.026 | 160 |
@@ -1096,10 +1100,15 @@ Rejected: an olive grey palette (background and earth run together) and black wa
 | Earth | the Forest's, darkened to 0.62 | 0.022 | 95 |
 | Grass edge | the Forest's | 0.095 | 128 |
 
-**As built, 2026-12-31** (`assets/tiles/swamp/backdrop.tmx`): the sky, the clouds and the mist are the table's colours darkened to 0.75, the haze to 0.75, the far wood to 0.65 and the moon
-to 0.5, because the hero high in a jump did not stand out from them. Over the built layers his outline is at worst 0.312 standing in the air and 0.296 rising; falling it is 0.254 (the Forest: 0.300, 0.281
-and 0.256). The wood is dense, as in the sketch: two rows of haze, two of far trunks and two of middle trees, each paler than the one before it, with sedge on the far shore and the middle trees mirrored in
-the water (`mirror.grid`). What stands lower in the picture is nearer and is drawn later, so a fallen trunk lies over the giants behind it (`SwampBackdropTest`).
+**As built, 2026-12-31** (`assets/tiles/swamp/backdrop.tmx`). The author found the distance empty, chose the dark version over one with an open light horizon and asked for no bare horizon: hills at the back and many dead
+trees, as in photographs of swamps on Wikipedia; they approved the result the same day. Two rows of wooded hills (`hills.grid`, half a turn of their 1280 px loop apart) close the sky down to the water. In front of them
+the wood is dense: two rows each of haze, dead stands (`thicket.grid`), far trunks and middle trees, with sedge on the far shore and the middle trees mirrored in the water (`mirror.grid`). The clouds are raised, so the dim
+moon shows low between the trunks. What stands lower in the picture is nearer and is drawn later, so a fallen trunk lies over the giants behind it (`SwampBackdropTest`).
+
+**The hero over the built layers**, two measurements that are not one series. Over this backdrop, by a scratch script over many camera places in the three rooms (mean OKLab lightness difference of his outline to what is
+behind it, floor 0.28): standing 0.355 at worst; jumping under 0.28 in at most 1 % of places, 0.271 at worst; falling in at most 9 %, 0.231 at worst. Over the earlier backdrop, without the hills, measured another way:
+0.312 standing in the air, 0.296 rising and 0.254 falling (the Forest: 0.300, 0.281 and 0.256). An agent looked at `swamp-shore` in the web build; the other two rooms were seen only in pictures composed from the layers,
+and the author has not played it.
 
 **Trees.** The Forest's straight trunks and round crowns are not used here. From the author's references and photographs of real swamps:
 
@@ -1141,7 +1150,7 @@ foreign colour, tells it from firm ground: the cap overhangs and the neck is eat
 `post`, 48x40. Its outline is 0.322 at worst over the six hummocks of `swamp-posts` (floor 0.28; `tools/check_contrast.py`, 2026-12-31), reached with the moss and the lit edge: the peat was not bleached and the gate was not changed. An agent saw it in the running
 web build, standing and sinking under the hero (2026-12-31).
 
-**Open, tracked in [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781):** the hero high in a jump is under the floor and must reach it on the real layers; the aqua of the fairy and of
+**Open, tracked in [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781):** the hero, jumping or falling, is still under the outline floor in some places over the real layers and must reach it; the aqua of the fairy and of
 the magic was never seen on this background.
 
 ### The Swamp's living decor ([D344](DECISIONS.md#d344-the-swamps-living-decor-781-2026-12-31-details-d64-d202-d291))

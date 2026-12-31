@@ -582,6 +582,31 @@ class MiddleCheckTest(unittest.TestCase):
         passed, report = self.middle('forest-1-spider')   # validateParallax holds every other room to the same check
         self.assertTrue(passed, report)
 
+    def test_a_swamp_room_takes_low_clumps_and_a_tall_piece_in_its_corners_or_over_a_quiet_run(self):
+        """D345: the fern covered half the screen."""
+        passed, report = self.middle('swamp-mire')
+        self.assertTrue(passed, report)
+        width, span = 20 * pm.TILE, 1510   # the fern's, and the foreground the room's cameras show
+        for x, fits in ((125, False), (pm.CORNER - width, True), (pm.CORNER - width + 1, False), (span - pm.CORNER, True), (span - pm.CORNER - 1, False)):
+            with self.subTest(x=x):
+                passed, report = self.middle('swamp-mire', add=(('rise-fern', x, 112),))
+                self.assertEqual(fits, passed, report)
+                self.assertEqual(not fits, f'rise-fern at x {x} comes over 160 px into the view' in report)
+        scene = GameCheckTest.scene_groups('swamp-mire')[0]
+        events = pm.happenings(scene)
+        self.assertIn((832, 896), events, 'a mire')
+        original = pm.happenings
+        self.addCleanup(setattr, pm, 'happenings', original)
+        # the fern at x 600 is more than a corner of the view at cameras 76 to 474: behind it x 316 to 874, the hero's half of the view x 236 to 954
+        for calm, fits in (((236, 954), True), ((237, 954), False), ((236, 953), False)):
+            pm.happenings = lambda _, calm=calm: [(0, calm[0]), (calm[1], scene.width)]
+            with self.subTest(calm=calm):
+                self.assertEqual(fits, pm.over_a_quiet_run(scene, 600, width))
+        pm.happenings = original
+        passed, report = self.middle('swamp-mire', drop=(('clump-fern', 667), ('clump-grass', 261), ('clump-leaves', 1080)))
+        self.assertFalse(passed)
+        self.assertIn('without a low rising piece (limit 480): clump-', report)
+
     def test_the_limits_are_those_of_the_decision(self):
         """D153: a changed limit is a changed decision, never a quiet way to make a room pass."""
         self.assertEqual((736, 320, 480, 96, 64, 0.3),

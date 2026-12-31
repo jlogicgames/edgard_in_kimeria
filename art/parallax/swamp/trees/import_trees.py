@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""The Swamp's trees and boughs (#781): image generator masters -> the grids `haze`, `far`, `mid`, `mirror` and `boughs` of this world.
+"""The Swamp's trees and boughs (#781): image generator masters -> the grids `hills`, `haze`, `thicket`, `far`, `mid`, `mirror` and `boughs` of this world.
 
 The drawing is in `masters/*.png` (untouched, prompts in `generation-prompts.md`); `trees.spec` is the typed table of what goes where. This script
 only copies: it keys out the faint halo, takes one tree of the picture, crops it, scales it to its native height, quantizes its lightness to the
 flat shades of its layer's ramp and writes them as grid rows. It draws no shape, adds no pixel and drops what the scaling left unjoined.
 
-    python3 art/parallax/swamp/trees/import_trees.py      # writes ../<grid>.grid; then python3 tools/parallax_sprites.py swamp/haze swamp/far swamp/mid swamp/mirror swamp/boughs
+    python3 art/parallax/swamp/trees/import_trees.py      # writes ../<grid>.grid; then python3 tools/parallax_sprites.py swamp/hills swamp/haze swamp/thicket swamp/far swamp/mid swamp/mirror swamp/boughs
 
-The four sheets are named on that command line, not in its TILESETS: whatever stands there is installed into assets/ by tools/parallax_game.py, and these
+The seven sheets are named on that command line, not in its TILESETS: whatever stands there is installed into assets/ by tools/parallax_game.py, and these
 sheets join it with their entries in tools/sprite_layouts.py when the Swamp's layers are put together (#781).
 
 SPEC lines:

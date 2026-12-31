@@ -364,7 +364,7 @@ PARALLAX_IMAGE_DIR = 'assets/images/parallax'
 # Scenery layers: indexed, binary alpha; the dithered gradients use as many colours as they need.
 PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'forest-grove': (256, 912), 'forest-mid': (256, 1600),
                          'forest-floor': (256, 64),
-                         'swamp-plants': (256, 80), 'swamp-floor': (256, 64), 'swamp-haze': (256, 448), 'swamp-far': (256, 1088), 'swamp-mid': (256, 2048), 'swamp-mirror': (256, 448),
+                         'swamp-plants': (256, 80), 'swamp-floor': (256, 64), 'swamp-haze': (256, 448), 'swamp-far': (256, 1088), 'swamp-mid': (256, 2048), 'swamp-mirror': (256, 448), 'swamp-hills': (256, 640), 'swamp-thicket': (256, 976),
                          'shared-stars': (256, 624), 'shared-clouds': (256, 192),
                          'swamp-clouds-high': (256, 192), 'swamp-clouds-mid': (256, 192), 'swamp-clouds-low': (256, 192)}
 # Depth of field and light, not objects: 8-bit RGBA with partial alpha (the foreground's fringe, the moon's glow,

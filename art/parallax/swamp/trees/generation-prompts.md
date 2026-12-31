@@ -5,6 +5,7 @@ untouched originals with a faint generated halo, which `import_trees.py` keys ou
 
 Attached: "scene" is the approved sketch of the Swamp at twice its size, for mood, light and pixel scale only; "trees" is `giant-bare.png`, then `crooked.png`; "bough" is `bough-long.png`, then `crooked.png`; "poles" is `haze.png`, then
 `crooked.png`. The two `-bare` masters are what the mossy ones were edited from (the author asked for more moss, 2026-12-30).
+"scene2" is a frame of the built room, then `far-3.png`; the hills and the thicket were made on 2026-12-31, after the author asked for hills and many dead trees behind the wood.
 
 | Master | Attached | Prompt | Codex thread |
 | --- | --- | --- | --- |
@@ -26,6 +27,9 @@ Attached: "scene" is the approved sketch of the Swamp at twice its size, for moo
 | `moss-beard.png` | bough | moss3 | `01a2c689-4963-70f1-b699-42af343e9939` |
 | `giant.png` | `giant-bare.png` | mossy | `01a2c689-4986-7e23-9c5e-db73914d94bf` |
 | `leaning.png` | `leaning-bare.png` | mossy | `01a2c689-4976-77a1-a295-4f87ba544492` |
+| `hills.png` | scene2 | hills | `01a2cbd0-de1c-74d2-a9dc-51ab6b70625e` |
+| `thicket-1.png` | scene2 | thicket-1 | `01a2cbd0-de1c-74b0-b1c4-bfea2e6828eb` |
+| `thicket-2.png` | scene2 | thicket-2 | `01a2cbd0-de1c-74d3-9104-9adc4df3d06c` |
 
 Every prompt started with the usual instruction (one image, highest quality, a real transparent background, the references in order, no shell, no code, no API key).
 
@@ -96,3 +100,15 @@ Every prompt started with the usual instruction (one image, highest quality, a r
 ## mossy
 
 > Keep this picture exactly as it is: the same trunk, the same branches, the same bank, the same size and place, the same pixel size and shades. Change only: more hanging moss on the branches: ragged beards of different lengths in clusters, growing only from the underside of the existing branches, thicker near the trunk and none on the finest twig ends. No moss on the trunk, no new branches, nothing floating, no other colours, no halo, no glow.
+
+## hills
+
+> Three separate far wooded hills behind a swamp, in ONE row on one common flat base line, with an empty transparent gap between neighbours so that no two touch. Each is a high broad hill about three times wider than high, with a calm rounded asymmetrical back and long slopes that come down to the base line at both ends; one has two unequal humps. The hill is covered with a far old wood, so its outline is slightly ragged: tiny uneven treetops, and among them many tiny thin bare dead tree tips that stand up a little like bristles; not bushes, not clouds, not big round crowns, no firs, no rocks, no peaks. The body of the hill is one completely flat colour, a quiet silhouette in one single shade of dark bottle green, without any inner detail or texture. The bottom is one flat level cut. The three differ clearly in height, length and shape. Style: hand-made 16-bit era pixel art for a side-scrolling game background, big square pixels, hard edges, no antialiasing, no glow, no halo, no text, no frame. No pure black, no outline. Seen exactly from the side, no perspective from above. Transparent everywhere else: no sky, no water, no ground plane, no shadow, no mist.
+
+## thicket-1
+
+> Four separate groups of standing dead trees of a drowned forest, in ONE row on one common flat base line, with a wide empty transparent gap between the groups so that no two groups touch. Each group is a dense stand of eight to twelve thin dead trunks close together, of very different heights and thicknesses: tall slender ones with bare upswept twigs at the top, short ones snapped off with splintered ends, a few leaning on their neighbours at a steep angle, branch stubs on the sides; between the trunks one still sees through. All trunks of one group grow from one shared low flat strip of mud with sedge, which joins them all. The groups differ clearly in outline, each about one and a half times wider than high. Every branch is thinner than the wood it leaves and tapers; no leaves, no crowns, no zigzag. Nothing floats. Only four flat shades of one dark bottle green, very little inner detail. Style: hand-made 16-bit era pixel art for a side-scrolling game background, big square pixels, hard edges, no antialiasing, no glow, no halo, no text, no frame. No pure black, no outline. Seen exactly from the side, no perspective from above. Transparent everywhere else: no sky, no water, no ground plane, no shadow, no mist.
+
+## thicket-2
+
+> Three separate groups of standing dead trees in a flooded swamp, like drowned birches, in ONE row on one common flat base line, with a wide empty transparent gap between the groups so that no two groups touch. Each group is a long thicket about two and a half times wider than high: some fifteen very thin nearly straight dead trunks standing close together at uneven distances, of many different heights, most with fine bare twigs and short stubs, several broken off, two or three leaning, one fallen and caught by the others; one sees through between them. All trunks of one group grow from one shared low flat strip of mud with sedge, which joins them all. The three outlines are ragged and clearly different. Every branch is thinner than the wood it leaves and tapers; no leaves, no crowns, no zigzag. Nothing floats. Only four flat shades of one dark bottle green, very little inner detail. Style: hand-made 16-bit era pixel art for a side-scrolling game background, big square pixels, hard edges, no antialiasing, no glow, no halo, no text, no frame. No pure black, no outline. Seen exactly from the side, no perspective from above. Transparent everywhere else: no sky, no water, no ground plane, no shadow, no mist.
