@@ -375,8 +375,8 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
 |---|---|---|---|---|---|
 | Sky | 0 | smooth gradient | one dithered 16 px column per tile row (`forest-sky`), repeated | back | layer `sky`, `parallaxx` and `parallaxy` 0 |
 | Stars | 0 (x and y) | sparse small stars | five 128x208 pieces side by side, `art/parallax/shared/` | back | layer `stars`; fixed on screen, shared by every world |
-| Moon | 0 (x and y) | the moon and its stepped glow | one 128 px piece, `art/parallax/shared/` | back | layer `moon`; **fixed on screen, the same position in every world** |
-| Clouds | 0, plus drift | cumulus | pieces in one 1024 px loop, `art/parallax/shared/` | back | layer `clouds`, properties `driftx` (px/s) and `wrapx` (px) |
+| Moon | 0 (x and y) | the moon and its stepped glow | one 128 px piece, `art/parallax/shared/`; recoloured in `swamp/` | back | layer `moon`; **fixed on screen, the same position in every world** |
+| Clouds | 0, plus drift | cumulus | pieces in one 1024 px loop, `art/parallax/shared/`; recoloured in `swamp/` | back | layer `clouds`, properties `driftx` (px/s) and `wrapx` (px) |
 | Far ridge | 0.15 | two rows of small spruces, valley mist | one seamless 512 px strip (four pieces in order) | back | layer `far`, `parallaxx` and `parallaxy` 0.15; `offsety` -16 (raised with the floor, D144), a repeated last row still runs 16 px past the room bottom (bleed, D111) |
 | Grove | 0.25 | nearer spruces, mist at their foot | one seamless 768 px strip (three pieces in order) | back | layer `grove`, `parallaxx` and `parallaxy` 0.25, `offsety` -16 (D144); 16 px of bleed past the room bottom (D111) |
 | Mid forest | 0.4 | trunks, branches, leaf masses, undergrowth | one seamless 1024 px strip (four full-height pieces in order) | back | layer `mid`, `parallaxx` and `parallaxy` 0.4, `offsety` -32: the strip starts 32 px over the room top (drawn, not mirrored: each canopy mass the room top cut closes in its own lumpy crown, a lone trunk carries on along its slope), so its grass stands on the floor line (D144), and runs 16 px past the bottom (D111) |
@@ -406,7 +406,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   0.083 to 0.198.
   The installer (`tools/parallax_game.py --floor ROOM`) measures each piece as the contrast gate does; where one would leave the decor tier it tries the next piece of the pattern, and leaves the place empty when none fits ([D281](DECISIONS.md)).
 - **Shared sky objects (author, 2026-11-19).** One moon and one set of clouds serve every world (Forest, Swamp, Steppe, Castle); in the
-  Castle they are seen through the windows. The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
+  Castle they are seen through the windows. Their shapes are shared; the Swamp recolours them through `base` (`art/parallax/swamp/`, the clouds in three sheets; no map yet, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
   at the same screen position in every room. The clouds drift continuously over time at a constant speed per cloud layer, independent of
   the hero and the camera, and wrap at `wrapx`; the sketch uses 3 px/s. The drift is not snapped to whole pixels, so the clouds glide.
 - **Grass on every open top ([D295](DECISIONS.md#d295-grass-on-every-open-top-of-the-forest-1092-2026-12-17), [#1092](https://github.com/jlogicgames/edgard_in_kimeria/issues/1092), author 2026-12-17).**
@@ -420,7 +420,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   `grove` and `mid` layers rose by the same 16 px (`offsety`), so the grass stands on the floor line and the spruces show as deep as
   before; every standing foreground piece rose with them. The y positions in the colour and value tables of this section are the
   layers' art rows and measurements from before the raise: `far`, `grove` and `mid` are now drawn 16 px higher.
-- **Sketch files.** `art/parallax/forest/*.grid` and `art/parallax/shared/*.grid` (one char per pixel, colours `RRGGBB` or `RRGGBBAA`)
+- **Sketch files.** `art/parallax/forest/*.grid`, `art/parallax/shared/*.grid` and `art/parallax/swamp/*.grid` (one char per pixel, colours `RRGGBB` or `RRGGBBAA`)
   are the drawing; soft edges are drawn there as flat colours with alpha, the exporter applies no filter; `tools/parallax_sprites.py` exports the sheets and `.tsx` files; `tools/parallax_game.py` installs them into the game (`assets/` and the drawn layers of every room map); `tools/parallax_mock.py` builds
   `mock.tmx` over the first room of forest-1, renders previews at cameras 0, 320 and 640 and checks the
   foreground (section 3); `--room calm` does the same for the calm room (`mock-calm.tmx`, terrain sketch, `preview-calm-{a,b,c}.png`
@@ -480,12 +480,12 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
 - **Web.** Each layer texture at most 2048 px wide; NPOT is fine with clamp and Nearest. Soft-alpha art is drawn 1:1 at integer
   offsets with Nearest, never scaled.
 - **Pixel defocus is a new category, argued on its merits.** The foreground carries depth of field and the moon's glow
-  carries light, not objects: no outline, no tier to be loud in, nothing to interact with. They and the cave wall sheets (below) are the art
+  carries light, not objects: no outline, no tier to be loud in, nothing to interact with. They, the cave wall sheets (below) and the Swamp's sky, moon, mist and water are the art
   allowed partial alpha, drawn by hand in the grid as flat stepped tones and an ordered-dither fringe (no Gaussian blur: the author found blurred smudges clash with
   the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target). The background strips carry gradients and mist and may use as
   many colours as the dither needs. `tools/sprite_layouts.py` registers the two categories and `check_sprite_art.py` (`validateSpriteArt`)
-  checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, stars, clouds: indexed, binary alpha, native
-  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, the moon and the cave and den wall sheets `forest-cave*` and `forest-den*`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
+  checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, stars, clouds, the Swamp's three cloud sheets: indexed, binary alpha, native
+  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-mist` and `swamp-water`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
   header, not the pixels). A PNG there that is in neither fails.
 - **The cave sheet's shade and light** ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)). The grain, cracks, stones and far rock of a cave side room are translucent
   shade and light, so that one drawing takes the value of whatever gradient band it lies on; opaque colours would need a copy per band or
