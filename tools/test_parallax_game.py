@@ -251,15 +251,18 @@ class InstalledMapTest(unittest.TestCase):
         self.assertEqual([23, game.INNER_ULR, 23], game.retile(lone)[1], 'a one-tile column: moss on both sides')
 
     def test_the_new_tiles_never_carry_the_walk_edge(self):
-        """The straw `e1cfa5` means "stand here" (D112): only a top (its caps and the pillar's) may show it."""
-        sheet, (columns, tile) = terrain_sprites.sheet(), (game.SHEET_COLUMNS, pm.TILE)
-        walk_edge = terrain_sprites.parse(terrain_sprites.DIR / 'terrain.grid')[1]['S']
+        """The pale line (the Forest's straw `e1cfa5`, the Swamp's `c1d293`, #781) means "stand here" (D112): only a top (its caps and the pillar's) may show it."""
+        columns, tile = game.SHEET_COLUMNS, pm.TILE
         tops = set(game.GROUND[0]) | {game.PILLAR_TOP}
-        for gid in [g for g, kind in game.KIND.items() if kind] + [game.PILLAR_TOP]:
-            x, y = (gid - 1) % columns * tile, (gid - 1) // columns * tile
-            straw = sum(1 for p in sheet.crop((x, y, x + tile, y + tile)).getdata() if p[3] and p[:3] == walk_edge[:3])
-            with self.subTest(gid=gid):
-                self.assertEqual(gid in tops, straw > 0)
+        for world in terrain_sprites.WORLDS:
+            sheet = terrain_sprites.sheet(world)
+            walk_edge = terrain_sprites.parse(terrain_sprites.TERRAIN / world / 'terrain.grid')[1]['S']
+            swamp = world == 'swamp'
+            for gid in [g for g, kind in game.KIND.items() if kind] + list(tops) + (sorted(game.SWAMP_TOPS | game.SWAMP_BODIES) if swamp else []):
+                x, y = (gid - 1) % columns * tile, (gid - 1) // columns * tile
+                straw = sum(1 for p in sheet.crop((x, y, x + tile, y + tile)).getdata() if p[3] and p[:3] == walk_edge[:3])
+                with self.subTest(world=world, gid=gid):
+                    self.assertEqual(gid in tops or swamp and gid in game.SWAMP_TOPS, straw > 0)
 
     def test_variants_break_the_repeat_and_are_fixed_by_place(self):
         field = [[43] * 24 for _ in range(10)]
@@ -271,6 +274,23 @@ class InstalledMapTest(unittest.TestCase):
         self.assertEqual(out, game.retile(out), 'a reinstall picks the same tiles')
         others = [[game.BODY_VARIANTS[(r + c) % 4] for c in range(24)] for r in range(10)]
         self.assertEqual(others, game.retile(others), 'variants that are right already stay')
+
+    def test_the_swamps_moss_and_peat_run_across_the_tiles_and_come_back(self):
+        """#781: `swamp_rows` lays the Swamp's moss strips and its peat bank by the cell's place; a root starts at the moss and ends; a reinstall changes nothing."""
+        out = game.swamp_rows(game.retile([[0] * 60] + [[23] * 60] + [[43] * 60 for _ in range(8)]))
+        on, end = game.SWAMP_ROOT_ON, game.SWAMP_ROOT_END
+        self.assertEqual({gid for strip in game.SWAMP_MOSS for gid in strip}, set(out[1]), 'both strips are used')
+        for r, row in enumerate(out[2:], 2):
+            for c, gid in enumerate(row):
+                self.assertIn(gid, [bank[r % 3][c % 4] for bank in (game.SWAMP_PEAT,) + game.SWAMP_DETAILS] + [on[r % 3], end[r % 3]], f'the peat of row {r}, column {c}')
+                self.assertEqual(gid in on + end, out[r - 1][c] in on + (game.SWAMP_MOSS[0][game.SWAMP_ROOT_COLUMN],), f'a root at row {r}, column {c}')
+        self.assertFalse(set(on) & set(out[-1]), 'no root is cut by the map')
+        self.assertLessEqual({gid for bank in game.SWAMP_DETAILS for row in bank for gid in row}, {gid for row in out for gid in row}, 'every detail is used')
+        roots = [''.join('+' if row[c] in on else '.' if row[c] in end else ' ' for row in out).split() for c in range(60)]
+        self.assertEqual({1, 2, game.SWAMP_ROOT_TILES}, {len(root) for column in roots for root in column}, 'the length of a root')
+        wall = [[0] * 60] + [[0] * 20 + [43] * 12 + [0] * 28 for _ in range(3)] + [[23] * 60] + [[43] * 60 for _ in range(4)]
+        out = game.swamp_rows(game.retile(wall))
+        self.assertEqual(out, game.swamp_rows(game.retile(game.swamp_plain(out))), 'a reinstall picks the same tiles')
 
     def test_retile_never_changes_which_cells_are_drawn(self):
         for path in tmx.map_files():

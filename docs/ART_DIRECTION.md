@@ -436,7 +436,8 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   scenery in `Level.render` before `renderBackground` and the room's foreground after `fairy.renderFront`; the HUD stays its own later pass
   ([DEVELOPMENT.md](DEVELOPMENT.md#scenery-layers-and-the-foreground-parallax-236), D108). `python3 tools/parallax_game.py` copies the sheets
   into `assets/` and lays the drawn layers of every room map from the sketch pieces (the world's distant layers, `forest/backdrop.tmx`, it never touches, D286); their play tileset is the terrain sketch (`assets/tiles/ForestTerrain.tsx`,
-  `assets/images/Tileset/ForestTerrain.png`); the third-party `Tileset.png` and `Forest.tsx` are deleted (D112).
+  `assets/images/Tileset/ForestTerrain.png`); the third-party `Tileset.png` and `Forest.tsx` are deleted (D112). It also installs the
+  Swamp's play tileset (`art/terrain/swamp/terrain.grid` to `SwampTerrain.png` and `SwampTerrain.tsx`, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)), which no map uses.
 - **Offset.** `x * (1 - factor)` from the camera, **not snapped** to whole pixels on either axis
   ([D154](DECISIONS.md#d154-the-camera-eases-up-and-down-with-slack-above-the-hero-678-2026-11-27-amends-d24-d111)): the camera moves by
   fractions of a pixel, and a snapped offset stepped every layer back and forth while it did. To match what Tiled shows, use the view centre measured from
@@ -484,8 +485,8 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   allowed partial alpha, drawn by hand in the grid as flat stepped tones and an ordered-dither fringe (no Gaussian blur: the author found blurred smudges clash with
   the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target). The background strips carry gradients and mist and may use as
   many colours as the dither needs. `tools/sprite_layouts.py` registers the two categories and `check_sprite_art.py` (`validateSpriteArt`)
-  checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, swamp-plants, stars, clouds, the Swamp's three cloud sheets: indexed, binary alpha, native
-  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-mist` and `swamp-water`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
+  checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, swamp-plants, swamp-floor, stars, clouds, the Swamp's three cloud sheets: indexed, binary alpha, native
+  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, `swamp-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-mist` and `swamp-water`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
   header, not the pixels). A PNG there that is in neither fails.
 - **The cave sheet's shade and light** ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)). The grain, cracks, stones and far rock of a cave side room are translucent
   shade and light, so that one drawing takes the value of whatever gradient band it lies on; opaque colours would need a copy per band or
