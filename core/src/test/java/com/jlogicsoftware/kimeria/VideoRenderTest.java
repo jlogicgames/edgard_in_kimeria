@@ -21,6 +21,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
+import com.jlogicsoftware.kimeria.ui.Hud;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.PauseBook;
@@ -382,16 +383,16 @@ class VideoRenderTest {
         return fade;
     }
 
-    /** A pause in the black between two rooms: the drawing starts as dark as the frame was, and its code stands under it. */
+    /** A pause in the black between two rooms: the drawing starts as dark as the frame was, and the room label keeps its place under the book. */
     @Test void aPauseDuringARoomChangeKeepsTheDarkAndTheCode() throws Exception {
         play();
         set("levelLoadDelay", -1f);
         String[] written = new String[1];
         Assets assets = (Assets) get("assets");
         set("overlay", new Overlay(assets, 640, 360, new KimeriaArms(assets)) {
-            @Override public int pageText(String text, float leftX, float yFromTop, float width, int align) {
-                if (yFromTop == PauseBook.CODE_TOP) written[0] = text;
-                return super.pageText(text, leftX, yFromTop, width, align);
+            @Override public void topCenter(String text, float centerX, float yFromTop) {
+                if (yFromTop == Hud.ROOM_LABEL_TOP) written[0] = text;
+                super.topCenter(text, centerX, yFromTop);
             }
         });
         RoomFade fade = darkening("roomFade");
@@ -400,8 +401,7 @@ class VideoRenderTest {
         assertEquals(1f - fade.alpha(), gl.uniform(INK, "uShade"), 1e-4f);
         for (int i = 0; i < 40; i++) game.render();
         assertTrue(fade.active(), "the change of rooms waits");
-        assertNotNull(written[0], "the room's code");
-        assertTrue(written[0].startsWith("forest-1 | room 1/"), written[0]);
+        assertEquals("f-1-1", written[0], "the room's code");
     }
 
     /** On a phone the thumb goes to the stick while the room still comes back: the hero runs from the first frame of play (D326). */

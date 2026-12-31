@@ -272,9 +272,9 @@ SPRITES = {
     'LanceRoot:tip': ('active', 'objects/trap-lance-shaft.png', (16, 0, 8, 8), 2, 'top', FULL),
     # #561 (D128): every frame of the leg-hold (open, rattle1, rattle2, snap, shut, rearm), bottom on the object's bottom edge.
     'LegHold': ('active', 'objects/trap-leghold.png', (0, 0, 32, 16), 6, 'floor', FULL),
-    # D128, D197: the leg-hold's cue on its own: each bone tooth tip with the top row of its jaw arc under it (rows 6-11 of columns 9-11 and 20-22) in the rest frame, placed at the object's top + 6.
-    'LegHold:tip': ('active', 'objects/trap-leghold.png', (9, 6, 3, 6), 1, 'top', FULL),
-    'LegHold:tip2': ('active', 'objects/trap-leghold.png', (20, 6, 3, 6), 1, 'top', FULL),
+    # D128, D343: the leg-hold's cue on its own: the first and the last big tooth's top two rows (rows 6-11 of columns 5-7 and 25-27) in the rest frame, placed at the object's top + 6.
+    'LegHold:tip': ('active', 'objects/trap-leghold.png', (5, 6, 3, 6), 1, 'top', FULL),
+    'LegHold:tip2': ('active', 'objects/trap-leghold.png', (25, 6, 3, 6), 1, 'top', FULL),
     # #956 (D251): the snare's frames as Snare draws them at the object: rest (40x48, the loop in its bottom six rows), the tree whipping and sprung (24x120), the cut and the empty stub, the ring.
     'Snare': ('active', 'objects/trap-snare.png', (0, 0, 40, 48), 1, 'floor', FULL),
     'Snare:whip': ('active', 'objects/trap-snare-tree.png', (0, 0, 24, 120), 1, 'floor', FULL),
@@ -997,8 +997,8 @@ FISSURE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/Emb
 
 
 LEGHOLD_FRAME = (32, 16)         # LegHold.WIDTH, LegHold.HEIGHT: the sprite's frame, drawn at the object
-LEGHOLD_TIP_BOX = (3, 6)         # width and height of the crop of one bone tooth tip with the top row of its jaw arc under it
-LEGHOLD_TIPS = (('LegHold:tip', 9, 6), ('LegHold:tip2', 20, 6))   # key, column and row of each tip's crop in the frame
+LEGHOLD_TIP_BOX = (3, 6)         # width and height of the crop of one tooth's top two rows
+LEGHOLD_TIPS = (('LegHold:tip', 5, 6), ('LegHold:tip2', 25, 6))   # key, column and row of each tip's crop in the frame
 
 
 SNARE_REST = (40, 48)   # Snare.REST_WIDTH, REST_HEIGHT: the rest picture, centred on the 24 px loop (8 px outside it on each side)

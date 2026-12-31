@@ -63,10 +63,9 @@ class PauseBookTest {
         assertEquals(0, book.progress(), EPS);
     }
 
-    @Test void theDrawingAndTheRoomCodeKeepToTheLeaf() {
+    @Test void theDrawingKeepsToTheLeaf() {
         assertTrue(PauseBook.X >= BookPage.LEFT - 8 && PauseBook.X + PauseBook.WIDTH <= BookPage.LEFT + BookPage.WIDTH + 8);
-        assertTrue(PauseBook.Y >= BookPage.TOP && PauseBook.Y + PauseBook.HEIGHT < PauseBook.CODE_TOP);
-        assertTrue(PauseBook.CODE_TOP + 2 * FontSizes.LARGE_LINE <= BookPage.BOTTOM, "a code of two lines still ends on the page");
+        assertTrue(PauseBook.Y >= BookPage.TOP && PauseBook.Y + PauseBook.HEIGHT <= BookPage.BOTTOM);
     }
 
     private static void assertRect(PauseBook book, float x, float y, float width, float height) {

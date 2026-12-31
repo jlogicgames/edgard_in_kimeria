@@ -402,8 +402,8 @@ public class Level implements WorldObject {
     /** Every room's own objects, under the indices of {@link #roomLayout}; read at load. */
     public List<RoomMap> roomMaps() { return rooms; }
     public String currentRoomName() { return room().room.id(); }
-    /** The current room's place in the level's straight list, counted from 1 (the label of #869); in a side room, the number of the room it hangs off is not meaningful. */
-    public int currentRoomNumber() { return memory.room + 1; }
+    /** The current room's place in the level's straight list, counted from 1 (the label of #869); in a side room, that of the room it hangs off. */
+    public int currentRoomNumber() { return (inSideRoom() ? roomLayout.decoyTo(memory.room).longRoom() : memory.room) + 1; }
     /** The current location's index in {@link RoomLayout#rooms}: a room of the straight list or a side room (cave), each its own (D276). */
     public int currentRoomIndex() { return memory.room; }
     /** How many locations the level holds, side rooms counted. */
@@ -769,7 +769,7 @@ public class Level implements WorldObject {
     public PickupSparksFx pickupSparks() { return pickupSparks; }
     public Level(Assets assets, GameContext game, Player player, String levelName,
                  Supplier<Rectangle> visibleWorldRect) {
-        this(assets, game, player, levelName, visibleWorldRect, new RangedStock());
+        this(assets, game, player, levelName, visibleWorldRect, RangedStock.full());
     }
 
     public Level(Assets assets, GameContext game, Player player, String levelName,

@@ -217,8 +217,8 @@
   <object id="9504" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
   <object id="9505" name="clump-fern" gid="3231" x="549" y="352" width="176" height="48"/>
   <object id="9506" name="clump-fern-foot" gid="3245" x="517" y="384" width="240" height="32"/>
-  <object id="9507" name="clump-mixed" gid="3233" x="1701" y="352" width="208" height="48"/>
-  <object id="9508" name="clump-mixed-foot" gid="3247" x="1669" y="384" width="272" height="32"/>
+  <object id="9507" name="clump-mixed" gid="3233" x="1709" y="352" width="208" height="48"/>
+  <object id="9508" name="clump-mixed-foot" gid="3247" x="1677" y="384" width="272" height="32"/>
   <object id="9702" name="near-sprig" gid="3259" x="887" y="112" width="128" height="112"/>
   <object id="9703" name="near-sprig-top" gid="3260" x="855" y="8" width="192" height="32"/>
   <object id="9704" name="near-sprig" gid="3259" x="561" y="112" width="128" height="112"/>

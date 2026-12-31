@@ -197,9 +197,17 @@ class Forest1MobTest {
         assertTrue(l.player.position.x + 48 >= EXIT_X, "at the exit");
     }
 
-    /** A hero who spent a charge (a run starts with three) gets it back from the refill on the walk to the exit; the mob is taken as a secured kill would be. */
-    @Test void theRefillGivesASpentChargeBackOnTheWalkToTheExit() {
-        Level l = room(2);
+    /**
+     * A hero short of a full stock takes the refill on the walk to the exit: the one with the new game's single charge (D339) leaves with two, one who
+     * spent a charge of three gets it back. The mob is taken as a secured kill would be.
+     */
+    @Test void theRefillAddsAChargeOnTheWalkToTheExit() {
+        for (int charges : new int[]{RangedStock.START, RangedStock.CAPACITY - 1}) walkOverTheRefill(charges);
+    }
+
+    private void walkOverTheRefill(int charges) {
+        nextJump = 0;
+        Level l = room(charges);
         mob(l).collidedWithActor(true);
         for (int f = 0; f < 60 * 20 && !l.atRoomExit(); f++) {
             held.clear(); pressed.clear();
@@ -209,7 +217,7 @@ class Forest1MobTest {
             assertFalse(l.player.isGotHit());
         }
         assertTrue(l.atRoomExit());
-        assertEquals(3, l.rangedStock.count(), "the refill returned the charge");
+        assertEquals(charges + 1, l.rangedStock.count(), "the refill added its charge");
         assertTrue(refill(l) == null || refill(l).isRemoved(), "the refill is taken");
     }
 
