@@ -33,14 +33,14 @@ import check_contrast
 import floor_decor
 import parallax_mock as pm
 import parallax_sprites as sprites
+import terrain_sprites
 import tmx
 
 ROOT = Path(__file__).resolve().parents[1]
 TILES = ROOT / 'assets/tiles'
 IMAGES = ROOT / 'assets/images/parallax'
-TERRAIN_FROM = ROOT / 'art/terrain/forest/out/ForestTerrain.png'
-TERRAIN_TO = ROOT / 'assets/images/Tileset/ForestTerrain.png'
-TERRAIN_TSX = TILES / 'ForestTerrain.tsx'   # the play tileset of every forest map: the terrain sketch
+TERRAIN_IMAGES = ROOT / 'assets/images/Tileset'
+TERRAINS = {world: f'{name}Terrain' for world, name in terrain_sprites.WORLDS.items()}   # world -> the play tileset of its maps, the terrain sketch: `<name>.tsx`, `<name>.png`
 FOREST_FIRST_GID, FOREST_TILES = 1, 160          # ForestTerrain.tsx: the play tileset, the first of the map
 SHEET_COLUMNS = 20                                # tiles per row of ForestTerrain.png (320 px)
 # the ground tiles of the play tileset: (left, middle, right) of its top, body, bottom and buried bottom rows (D111)
@@ -94,6 +94,20 @@ KIND.update({gid: 1 for gid in DEN_FOOT + DEN_EARTH + DEN_HEAD + DEN_WALL_RIGHT 
 KIND[DEN_DEEP] = 3
 
 
+# The Swamp's own ground (#781, art/terrain/swamp/terrain.grid): the ids of the plain ground, the faces, the rock, the slab, the boulder and the slope are the Forest's; its floor is one of two
+# moss strips four tiles long and its earth a peat bank of 4 by 3 tiles, laid by the cell's place so the drawing runs across the tiles; details break its repeat. A root leaves the moss in the strip's second column.
+# These tiles stand on ids that carry props, the ruin, the hanging root and the cave and den ceilings on the Forest's sheet: a Swamp map has none of those yet.
+SWAMP_MOSS = ((113, 114, 115, 116), (121, 122, 123, 124))
+SWAMP_PEAT = ((109, 110, 111, 112), (129, 130, 131, 132), (149, 150, 151, 152))
+SWAMP_DETAILS = (((45, 46, 47, 48), (49, 50, 51, 91), (92, 93, 94, 95)), ((96, 99, 100, 117), (118, 119, 120, 125), (126, 127, 128, 97)))   # the same tiles with a pit, a rootlet, stones
+SWAMP_PLAIN_IN = 4   # of this many peat tiles two stay plain and one takes each of the two details
+SWAMP_ROOT_ON, SWAMP_ROOT_END, SWAMP_ROOT_COLUMN = (133, 134, 135), (136, 137, 138), 1   # by the peat's row
+SWAMP_ROOT_TILES = 3   # the longest root
+SWAMP_TOPS = {GROUND[0][1]} | {gid for strip in SWAMP_MOSS for gid in strip}
+SWAMP_BODIES = {GROUND[1][1], *BODY_VARIANTS, *SWAMP_ROOT_ON, *SWAMP_ROOT_END} | {gid for bank in (SWAMP_PEAT,) + SWAMP_DETAILS for row in bank for gid in row}
+SWAMP_PLAIN = {gid: GROUND[0][1] for gid in SWAMP_TOPS} | {gid: GROUND[1][1] for gid in SWAMP_BODIES}
+
+
 class Kit(NamedTuple):
     """The tiles a cave room is built of: the lip, the feet, the floor body, the course below it, the ceiling's underside, the wall heads, all wall faces and those
     with air on the left."""
@@ -109,9 +123,9 @@ class Kit(NamedTuple):
 
 STONE_KIT = Kit(CAVE_LIP, CAVE_FOOT, CAVE_STONE, CAVE_DEEP, CEILING_UNDER, CAVE_HEAD, ROCK_RIGHT + ROCK_LEFT + CAVE_HEAD, ROCK_LEFT + CAVE_HEAD[1:])
 EARTH_KIT = Kit(DEN_LIP, DEN_FOOT, DEN_EARTH, DEN_DEEP, DEN_CEILING, DEN_HEAD, DEN_WALL_RIGHT + DEN_WALL_LEFT + DEN_HEAD, DEN_WALL_LEFT + DEN_HEAD[1:])
-TERRAIN_TSX_TEXT = ('<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1.10" tiledversion="1.11.2" name="ForestTerrain" '
+TERRAIN_TSX_TEXT = ('<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1.10" tiledversion="1.11.2" name="{name}" '
                     'tilewidth="16" tileheight="16" tilecount="160" columns="20">\n'
-                    ' <image source="../images/Tileset/ForestTerrain.png" width="320" height="128"/>\n</tileset>\n')
+                    ' <image source="../images/Tileset/{name}.png" width="320" height="128"/>\n</tileset>\n')
 CAVE_LAYERS = ('cave', 'cave-grain', 'cave-far', 'cave-face', 'cave-rock')
 
 
@@ -128,13 +142,40 @@ def install_assets():
         (TILES / 'parallax' / f'{label(key)}.tsx').write_text(text.replace('source="out/', 'source="../../images/parallax/'), encoding='utf-8')
         IMAGES.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(folder / 'out' / f'{label(key)}.png', IMAGES / f'{label(key)}.png')
-    shutil.copyfile(TERRAIN_FROM, TERRAIN_TO)
-    TERRAIN_TSX.write_text(TERRAIN_TSX_TEXT, encoding='utf-8')
+    for world, name in TERRAINS.items():
+        shutil.copyfile(terrain_sprites.TERRAIN / world / 'out' / f'{name}.png', TERRAIN_IMAGES / f'{name}.png')
+        (TILES / f'{name}.tsx').write_text(TERRAIN_TSX_TEXT.format(name=name), encoding='utf-8')
 
 
 def pick(r, c, options, drawn):
     """One of `options` for the cell: the tile already `drawn` there when it is one of them, else the one `variant` fixes."""
     return drawn[r][c] if drawn[r][c] in options else options[variant(r, c, len(options))]
+
+
+def swamp_rows(rows):
+    """The rows `retile` laid, with the Swamp's moss and peat for each floor top and soil body, fixed by the cell's place. Under every second strip of moss
+    or so a root runs down, one to `SWAMP_ROOT_TILES` tiles long. `swamp_plain` takes them back before `retile` lays a map again."""
+    plain, rows = [[SWAMP_PLAIN.get(gid) for gid in row] for row in rows], [list(row) for row in rows]
+    top, body = GROUND[0][1], GROUND[1][1]
+    length = [0] * len(rows[0])   # of the root in each column so far
+    for r, row in enumerate(rows):
+        for c in range(len(row)):
+            if plain[r][c] == top:
+                row[c] = SWAMP_MOSS[variant(r, c // 4, 2)][c % 4]
+            elif plain[r][c] == body:
+                detail = variant(r, c, SWAMP_PLAIN_IN)
+                row[c] = (SWAMP_DETAILS[detail] if detail < len(SWAMP_DETAILS) else SWAMP_PEAT)[r % 3][c % 4]
+                above = rows[r - 1][c] if r else 0
+                if above in SWAMP_ROOT_ON or above == SWAMP_MOSS[0][SWAMP_ROOT_COLUMN]:   # the longest tuft, where a root may come out
+                    room = r + 1 < len(rows) and plain[r + 1][c] == body
+                    length[c] = length[c] + 1 if above in SWAMP_ROOT_ON else 1
+                    row[c] = (SWAMP_ROOT_ON if room and length[c] < SWAMP_ROOT_TILES and variant(r, c, 3) else SWAMP_ROOT_END)[r % 3]
+    return rows
+
+
+def swamp_plain(rows):
+    """The rows with every Swamp variant back to the plain top or body `retile` knows."""
+    return [[SWAMP_PLAIN.get(gid, gid) for gid in row] for row in rows]
 
 
 def background_rows(text):
