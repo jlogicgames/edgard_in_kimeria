@@ -122,12 +122,15 @@ class HealerDialogueTest {
             for (Msg line : java.util.List.of(Msg.HEALER_VICTORY, Msg.EDGARD_DARKNESS, Msg.HEALER_GUIDE)) {
                 assertEquals(line.t(language), dialogue.completeText(language));
                 assertEquals(line == Msg.EDGARD_DARKNESS, dialogue.edgardSpeaking());
-                assertEquals("", dialogue.text(language));
-                assertNull(dialogue.interact(language, false, 0, false, -1));
-                assertNull(dialogue.advance(language));
-                assertEquals(line.t(language), dialogue.text(language));
-                assertEquals(line == Msg.HEALER_GUIDE ? HealerDialogue.Choice.CONTINUE : null,
-                    dialogue.advance(language));
+                String[] pages = line.t(language).split("\n\n");
+                assertEquals(line == Msg.HEALER_GUIDE ? 2 : 1, pages.length, language + " " + line + ": expected page count (the parting words are two, D340)");
+                for (int page = 0; page < pages.length; page++) {
+                    assertEquals("", dialogue.text(language));
+                    assertNull(dialogue.interact(language, false, 0, false, -1));
+                    assertNull(dialogue.advance(language));
+                    assertEquals(pages[page], dialogue.text(language));
+                    assertEquals(line == Msg.HEALER_GUIDE && page == pages.length - 1 ? HealerDialogue.Choice.CONTINUE : null, dialogue.advance(language));
+                }
                 assertFalse(dialogue.choosing()); assertTrue(dialogue.choices().isEmpty());
             }
             assertNull(dialogue.advance(language));

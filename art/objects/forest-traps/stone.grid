@@ -1,5 +1,5 @@
 # Falling stone, native 16x16 frames: stone, cracked (impact): split into two halves with a gap. No crack lies on a face of the stone: marks
-# there read as an eye and a mouth (#1254, D340).
+# there read as an eye and a mouth (#1254, D343).
 size 16 16
 color k 0b0814
 color d 34314a

@@ -261,7 +261,7 @@ SPRITES = {
     'LanceRoot:tip': ('active', 'objects/trap-lance-shaft.png', (16, 0, 8, 8), 2, 'top', FULL),
     # #561 (D128): every frame of the leg-hold (open, rattle1, rattle2, snap, shut, rearm), bottom on the object's bottom edge.
     'LegHold': ('active', 'objects/trap-leghold.png', (0, 0, 32, 16), 6, 'floor', FULL),
-    # D128, D340: the leg-hold's cue on its own: the first and the last big tooth's top two rows (rows 6-11 of columns 5-7 and 25-27) in the rest frame, placed at the object's top + 6.
+    # D128, D343: the leg-hold's cue on its own: the first and the last big tooth's top two rows (rows 6-11 of columns 5-7 and 25-27) in the rest frame, placed at the object's top + 6.
     'LegHold:tip': ('active', 'objects/trap-leghold.png', (5, 6, 3, 6), 1, 'top', FULL),
     'LegHold:tip2': ('active', 'objects/trap-leghold.png', (25, 6, 3, 6), 1, 'top', FULL),
     # #956 (D251): the snare's frames as Snare draws them at the object: rest (40x48, the loop in its bottom six rows), the tree whipping and sprung (24x120), the cut and the empty stub, the ring.

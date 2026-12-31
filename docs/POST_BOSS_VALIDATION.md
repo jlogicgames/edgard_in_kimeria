@@ -19,6 +19,7 @@ record their rendering coverage and device review limits separately (the native-
 The author approved the proposed three-line meaning during implementation: the forest
 guardian is defeated and the path is open; darkness remains over the kingdom; the healer
 will guide Edgard onward and meet him again. EN/UK wording adds no destination or quest.
+Since [D340](DECISIONS.md#d340-the-tale-goes-on-into-the-swamp-805-2026-12-31-amends-d199-d308) (2026-12-31) his last line names the Swamp and no longer says that they will meet again.
 The author has since reviewed the typography and voice in play and accepted them for the
 test version (2026-10-20); the portraits remain temporary placeholders.
 

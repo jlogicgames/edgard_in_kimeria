@@ -1,4 +1,4 @@
-# Leg-hold trap (#561, D128, #799, #1254, D340), native 32x16, bottom row on the floor line. DISGUISED (D71): a leg-hold lies on the ground under leaves.
+# Leg-hold trap (#561, D128, #799, #1254, D343), native 32x16, bottom row on the floor line. DISGUISED (D71): a leg-hold lies on the ground under leaves.
 # open (at rest): a row of five big bone teeth (three rows tall, tips `t` on columns 6, 10, 18, 22, 26; the middle one is lower, beside the heap of leaves)
 # stands on an iron jaw `I` that runs the whole lethal span (columns 4-27, x + 4 to x + 28); dry leaves lie over it: a heap in the middle, single
 # leaves on the iron, a bed under it. A short iron chain on the ground (`IiI`) ties it to a low stake (columns 30-31). The cue that never changes: the

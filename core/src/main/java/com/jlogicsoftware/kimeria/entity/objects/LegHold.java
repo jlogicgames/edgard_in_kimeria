@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /**
  * The leg-hold trap (#561, D128), a DISGUISED touch trap (D71): a hunter's trap of iron jaws and bone teeth lying flat on the
- * ground under leaf litter, its always-drawn cue a row of big bone teeth on an iron jaw (D340) and a chain to a low stake. It replaces the forest's bomb (D51): the bomb goes to the Fortress.
+ * ground under leaf litter, its always-drawn cue a row of big bone teeth on an iron jaw (D343) and a chain to a low stake. It replaces the forest's bomb (D51): the bomb goes to the Fortress.
  *
  * <p>Sequence: {@code OPEN} -> {@code WARNING} -> {@code SNAP} -> {@code SHUT} -> {@code REARM} -> {@code OPEN}.
  * <ul>
