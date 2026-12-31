@@ -20,7 +20,7 @@
 | Repeats | falling-stone |
 | Hints | none |
 | Landmark | two islets no wider than two steps, the dead wood mirrored between them |
-| Status | new, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267) (card approved by the author 2026-12-31; built and measured with a scripted hero, not yet played by a person). Change from the approved card: 48 px wider (1136 to 1184), because a reed needs 64 px of floor on both sides (`ThornTrap`): the third bank is 144 px, not 96, with 64 px behind the reed instead of 32, so the hop over it still has to be cut short. The boughs and the swarms were added and approved on 2026-12-31. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). |
+| Status | new, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267) (card approved by the author 2026-12-31; built and measured with a scripted hero; played by the author on desktop, 2026-12-31: "I played, I like everything" (translated)). Change from the approved card: 48 px wider (1136 to 1184), because a reed needs 64 px of floor on both sides (`ThornTrap`): the third bank is 144 px, not 96, with 64 px behind the reed instead of 32, so the hop over it still has to be cut short. The boughs and the swarms were added and approved on 2026-12-31. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). |
 | Decisions | D71, D72, D105, D167, D220, D271, D272 |
 
 The drowned man is the `RedMob` and the sharp reed the `ThornRoot` in a Swamp look: a reskin, so the card claims no introduction for them (D72).

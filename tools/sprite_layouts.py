@@ -129,7 +129,7 @@ FOREST_TRAP_SHEETS = {
     # #562 (D129): the lance root (a burl on the floor line) and its shaft, a tile repeated up the column under a tip (top1/top2 use the upper 8 rows).
     'lance-root': ((16, 12), ('rest1', 'rest2', 'warn1', 'warn2', 'vent', 'spent')),
     'lance-shaft': ((8, 16), ('shaft1', 'shaft2', 'top1', 'top2')),
-    # The Swamp's ground on trial (docs/SWAMP_1.md): a piece of crust, a hummock, and the opaque surface and deep of the black water and the mire.
+    # The Swamp's ground (docs/SWAMP_1.md): a piece of crust, a hummock, and the opaque surface and deep of the black water and the mire.
     'bog-crust': ((16, 16), ('intact', 'crack1', 'crack2')),
     'bog-hummock': ((48, 40), ('post',)),
     # D348: the falling stone as a rotten bough: at its root (the lip's frames first, then the two halves of the warning), off its tree, and the chips where a leading one lands.
@@ -210,7 +210,7 @@ MONSTER_SHEETS = {
     'wolf': ((48, 24), ('stand', 'trot1', 'trot2', 'alert', 'hackle', 'scrape', 'run1', 'run2', 'run3', 'run4', 'skid', 'crouch',
                      'lunge', 'bite', 'shake', 'bay', 'dead', 'read', 'coil', 'leap')),  # #331 (D115); read, coil, leap #525 (D158)
     'wolf-body': ((48, 24), ('body',)),  # D101: the wolf's dead frame, on its side; live palette and rim (D117)
-    # The Swamp's frog and leech on trial (docs/SWAMP_1.md); tongue: two 8x8 cells, the strap and the tip.
+    # The Swamp's frog and leech (docs/SWAMP_1.md); tongue: two 8x8 cells, the strap and the tip.
     'frog': ((24, 16), ('sit', 'swell', 'gape', 'lash', 'stun', 'rise', 'fall', 'dead', 'tongue')),
     'frog-body': ((24, 16), ('body',)),
     'leech': ((16, 8), ('crawl1', 'crawl2', 'dead')),

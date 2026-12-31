@@ -109,7 +109,7 @@ final class Spawner {
         type("Escalator", RoomChecks::escalator, Spawner::escalator); // D331
         type("BossLift", NOTHING, Spawner::bossLift);
         type("FallingPlatform", RoomChecks::fallingPlatform, Spawner::fallingPlatform); // D46, D80
-        type("Hummock", RoomChecks::hummock, Spawner::hummock); // the Swamp's ground on trial, docs/SWAMP_1.md
+        type("Hummock", RoomChecks::hummock, Spawner::hummock); // the Swamp's ground, docs/SWAMP_1.md
         type("BlackWater", RoomChecks::blackWater, Spawner::blackWater);
 
         type("Bat", NOTHING, Spawner::bat);

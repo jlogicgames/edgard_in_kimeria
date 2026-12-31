@@ -2,9 +2,9 @@
 
 **Status (2026-12-31).** The direction is the author's (2026-12-28 to 2026-12-31): the ground, the five monsters, the five traps, the fern flower lit by the fairy, and what each of the 12 rooms introduces.
 Played and accepted: the four trial rooms of the ground alone (2026-12-29). Accepted from their trial rooms (2026-12-31): the frog and the leech. Every other number is a proposal until its room is
-played, and each room card is approved before its map. The build is tracked in [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), the mire in [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782).
+played, and each room card is approved before its map. Played by the author on desktop (2026-12-31): rooms 1 to 3, "I played, I like everything" (translated); their difficulty stays. The build is tracked in [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), the mire in [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782).
 
-**On trial:** six rooms on Forest art, a test fixture in `core/src/test/resources/tiles/swamp-trial`: the frog, the leech, then the ground alone (mire, hummocks, crust, all together; the author
+**Trial rooms:** six rooms on Forest art, a test fixture in `core/src/test/resources/tiles/swamp-trial`: the frog, the leech, then the ground alone (mire, hummocks, crust, all together; the author
 played these four on 2026-12-29 and accepted them). Play them with `./gradlew :lwjgl3:runSwampTrial` and choose Continue; the save of that run is its own. `SwampTrialTest` holds the numbers and a way through each room.
 
 Difficulty: about `forest-3` (author): after the peak of `forest-4` the new world begins lower, and climbs again ([D347](DECISIONS.md#d347-difficulty-rises-and-falls-back-after-a-peak-781-2026-12-31-amends-d105)). Every monster and trap kills in one hit, as in the Forest. The hero learns no new button.
@@ -72,7 +72,7 @@ Both were drawn in the danger colours, with the effects of the snail, before the
 | Old footbridge | planks that give way under the feet | `FallingPlatform`, new look |
 | Gas mushroom | a poisonous cloud by the clock | `Puffball`, new look |
 
-The footbridge and the gas mushroom were added by the author on 2026-12-31. The falling platform is already a rotten log, a rotten branch and, on trial, a piece of crust; the footbridge brings planks
+The footbridge and the gas mushroom were added by the author on 2026-12-31. The falling platform is already a rotten log, a rotten branch and, in the trial rooms, a piece of crust; the footbridge brings planks
 back as one more look, for the Swamp only. [TRAPS.md](TRAPS.md), which records that the Forest's plank look was removed, is amended with a D-number in the change that builds it ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
 
 ## The fern flower: the fairy's work
@@ -88,7 +88,8 @@ accepted it in a sketch, 2026-12-30, with the palette and the trees ([ART_DIRECT
 
 - **Few drops:** about 25 on the screen at once. It has only begun to rain; the storm belongs to the Steppe ([#1249](https://github.com/jlogicgames/edgard_in_kimeria/issues/1249)).
 - **Fast:** a near drop falls 570 to 670 px/s with a 13 px streak, one in front of the big leaves 670 px/s with 14 px, a far one 400 px/s with 8 px. At 110 to 170 px/s they looked unnaturally slow.
-- **They land:** a near drop falls to the first solid thing under it (the hero, a monster, a hummock, the ground, a big leaf) and splashes in 2 or 3 pixels for 0.24 s; on water it opens a ring for 0.42 s.
+- **They land:** a near drop falls to the first solid thing under it (the hero, a monster the sword can stop, a hummock or crust, the ground) and splashes in 2 or 3 pixels for 0.24 s; on water or mire it opens a ring for 0.42 s. The big leaves stop no drop.
+  Known gap ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)): by the review's estimate about 65 % of the near drops land on the room's invisible ceiling and never reach the room.
 - **Drips:** now and then a heavy drop swells on a mossy bough for 0.8 s and falls with 890 px/s². Not built yet ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
 
 Built 2026-12-31: `effects.RainFx`, asked for by the `rain` property of the world's `backdrop.tmx` (drops for one screen of width), with `world.RainGround` naming what a drop meets.
@@ -116,9 +117,29 @@ New elements and what they stand with: approved by the author, 2026-12-31. Rooms
 | 11 | - | crust, geyser, mosquitoes | yes | bumps |
 | 12 | - | hummocks, frog, leech, gas mushroom | yes | climb |
 
+## Side rooms: the beaver's lodge and the bubble
+
+Chosen by the author, 2026-12-31, in place of the Forest's stone caves and wolf dens. What stays from the caves: nobody has to go in, it is hard, and a page waits at the end. The place and the main threat change.
+The rules below are the proposal the choice was made on. No card, map or code exists; the cards and a D-number come first, since D209 says that every side room is a cave (the bubble also amends D306).
+
+**The beaver's lodge, the ordinary side room** ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)). A cramped room of branches, clay and roots.
+
+- **New:** the black water inside rises slowly, so standing still is no answer. A cave of the Forest presses with a crowd; the lodge hurries. It must leave time to look around first (look, study, act).
+- **Known threats:** mosquitoes, leeches and rotten boughs from the roof.
+- A death puts the water back to its lowest level.
+- Proposed: one or two in `swamp-1`, and one trial lodge first, to find the speed of the water in play.
+
+**The bubble in the mire, the rare and hardest one, in place of a wolf den** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)). At one spot the mire bubbles heavily. Elsewhere it drowns; here it draws the hero down into a hollow under the bog.
+
+- The spot is seen from the bank and differs at a glance from plain mire (D71): jumping in is the player's choice, never a trap.
+- As in a den (D306), the hero falls in, and a death inside does not repeat the fall.
+- Proposed: one a level, from `swamp-2` on.
+
+**In reserve, not chosen:** a climb inside a hollow dead giant, with rotten shelves that break; a sunken hut with its roof above the water, dark inside, for one special place in the tale.
+
 ## Left for later levels
 
-A flower that changes the water level (in place of a sluice), the pair of hummocks, the stone as a weight, and bubbles. The rules and trial rooms proposed for the pair and
+A flower that changes the water level (in place of a sluice), the pair of hummocks, the stone as a weight, and bubbles (an idea apart from the bubble side room above). The rules and trial rooms proposed for the pair and
 the stone are kept in [SWAMP_WEIGHT.md](SWAMP_WEIGHT.md).
 
 **The boss of the Swamp** is a vodyanoy, agreed in principle; his fight is not designed ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).

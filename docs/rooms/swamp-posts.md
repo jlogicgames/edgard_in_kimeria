@@ -21,7 +21,7 @@
 | Repeats | falling-stone |
 | Hints | none |
 | Landmark | three hummocks in a row under a swarm that patrols them |
-| Status | new, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646) (card approved by the author 2026-12-31; built and measured with a scripted hero, not yet played by a person). 48 px wider than the approved card (1216 to 1264): the second bank is 144 px, not 96, so that its boughs hang clear of the pocket of the first hummock (D105); the boughs and the swarms off the way were added and approved on 2026-12-31. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). |
+| Status | new, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646) (card approved by the author 2026-12-31; built and measured with a scripted hero; played by the author on desktop, 2026-12-31: "I played, I like everything" (translated)). 48 px wider than the approved card (1216 to 1264): the second bank is 144 px, not 96, so that its boughs hang clear of the pocket of the first hummock (D105); the boughs and the swarms off the way were added and approved on 2026-12-31. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). |
 | Decisions | D71, D72, D105, D151, D173, D220, D271, D272 |
 
 Sketch (bank top y 304, hummock tops y 288, water surface y 320; one character is 16 px; `HHH` a hummock, `:` the line of a swarm, `~` black water, `E` the exit):

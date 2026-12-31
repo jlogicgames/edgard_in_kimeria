@@ -14,7 +14,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Hummock;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 
 /**
- * The Swamp's leech, on trial (docs/SWAMP_1.md). It crawls round and round one {@link Hummock}: up its left side, over its top, down its right side and back under the water, always
+ * The Swamp's leech (docs/SWAMP_1.md). It crawls round and round one {@link Hummock}: up its left side, over its top, down its right side and back under the water, always
  * at one speed, and rides the post as it sinks and rises. It never reacts to the hero: its round is the warning (D173). Its touch kills, from above too, on its next frame, so a
  * weapon that reaches it in the same frame wins; under the water it neither hurts nor is hurt. The sword, a fireball or a stone kills it; its soft body lies still (D291).
  * World Y grows downward: it climbs to a smaller y.

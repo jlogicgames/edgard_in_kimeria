@@ -3098,6 +3098,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   uneven browser patterns to 0.1 px, the air time to 0.9 s at 60 Hz and to it within one frame of the coarser rate at
   every pattern, the quicksand sink speed to 9.8 ± 0.2 px/s for the hero and an enemy, and rides the reported lift to the
   ledge at each pattern.
+- **Update (2026-12-31, [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)):** quicksand is now the Swamp's mire and sinks a body 16 px/s at every frame rate (`CollideBody.QUICKSAND_SINK_SPEED`, pinned by `JumpFrameRateTest`), not 9.8 px/s.
 
 ## D99. Blood comes only from the sword; a fireball hit sprays none (#397, 2026-11-18)
 
@@ -3579,6 +3580,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   (`JumpFrameRateTest`, `RoomTest`).
 - **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** quicksand returns in `swamp-1` as the **mire**, with rules of its own: it always pulls, and a jump frees the hero. The mire
   reuses the code kept here; what it does not use, the slow sinking of D98 included, is deleted when it lands ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)). Until then `main` holds the code described above.
+- **Update (2026-12-31, [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)):** the mire has landed with `swamp-mire`. The old run and jump factor (0.1) and the 9.8 px/s sink are gone: run 0.5, jump 0.55, sink 16 px/s, no jump deeper than 24 px, drowned at 28 px ([SWAMP_1.md](SWAMP_1.md), "The ground").
 
 ## D105. Rooms are dense: one beat about every 3 s, and a first meeting gets a safe pocket, not a room of its own (#499)
 
@@ -9010,8 +9012,8 @@ points above are met where the text does not say, and what was added:
 
 ## D338. The Swamp and its first level: what is chosen (2026-12-31, details D104, D129, D151, D332)
 
-- **Status:** decided by the author, 2026-12-28 to 2026-12-31. This entry records the direction and builds nothing. On `main` there is only art, which no map uses ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). The ground, the frog
-  and the leech stand in six trial rooms on a branch. The card of the level, `docs/SWAMP_1.md`, comes with that branch and holds the numbers. The level is built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
+- **Status:** decided by the author, 2026-12-28 to 2026-12-31. This entry records the direction and builds nothing by itself. When it was written `main` held only art, which no map used ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)), and the ground, the frog
+  and the leech stood in six trial rooms on a branch; what was built since is in the updates below. The card of the level, [SWAMP_1.md](SWAMP_1.md), holds the numbers. The level is built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
 - **The world:**
   - The genre stays look, learn, act. The ground only nudges the player to move.
   - Difficulty grows smoothly from the Forest: `swamp-1` is about `forest-3`, `swamp-2` is harder than `forest-4`.
@@ -9046,8 +9048,10 @@ points above are met where the text does not say, and what was added:
   - mirror reflections: the author found them strange;
   - an olive grey palette, in which the background and the earth run together, and black water with turquoise mist, too near the Forest and to the aqua of the magic.
 - **Update (2026-12-31, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)):** the author found the distance empty. They chose the dark backdrop over one with an open light horizon and asked for no bare
-  horizon: wooded hills at the back and many dead trees. They approved the result the same day; it is built in `assets/tiles/swamp/backdrop.tmx`. The author has not played it yet. Colours and measurements:
+  horizon: wooded hills at the back and many dead trees. They approved the result the same day; it is built in `assets/tiles/swamp/backdrop.tmx`. Colours and measurements:
   [ART_DIRECTION.md](ART_DIRECTION.md), "The look of the Swamp".
+- **Update (2026-12-31, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)):** the ground, the frog, the leech and rooms 1 to 3 of `swamp-1` are built (the frog, the leech and the crust only in the trial rooms). The author played the three rooms on desktop the same day:
+  "I played, I like everything" (translated). No campaign reaches them yet ([#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126)).
 
 ## D339. A new game starts with one fireball ([#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255), 2026-12-31, amends D27)
 
@@ -9110,7 +9114,7 @@ points above are met where the text does not say, and what was added:
 
 ## D344. The Swamp's living decor ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2026-12-31, details D64, D202, D291)
 
-- **Status:** the four kinds were chosen by the author, 2026-12-31, from five sketches. Built and seen by an agent in the real engine on a copy of `swamp-posts`; the author saw the frames and approved the commit (2026-12-31). The first three rooms of `swamp-1` place it, seen by an agent in the running web build (2026-12-31); it was not played by the author yet.
+- **Status:** the four kinds were chosen by the author, 2026-12-31, from five sketches. Built and seen by an agent in the real engine on a copy of `swamp-posts`; the author saw the frames and approved the commit (2026-12-31). The first three rooms of `swamp-1` place it, seen by an agent in the running web build (2026-12-31); the author played the three rooms on desktop (2026-12-31) and said "I played, I like everything" (translated).
 - **Decided:** cattail, cotton grass, wild rosemary, and lily pads with duckweed. Hanging moss was the fifth sketch and is left out. The card is in
   [ART_DIRECTION.md](ART_DIRECTION.md#the-swamps-living-decor-d344), "The Swamp's living decor".
 - **Quiet, unlike the Forest's flowers:** D202 made the flowers loud because they are decoys. These are no decoys: all six kinds keep the decor tier, because the fern flower is the level's one bright flower.
@@ -9161,6 +9165,6 @@ points above are met where the text does not say, and what was added:
 - **Shown at rest:** the pale split at its root, always drawn, and crumbs of bark. Then it cracks (`platform_crack`), sags, sheds its moss and falls.
 - **Load checks:** `trunk` is required for a bough and refused elsewhere; its lower edge is 112 px or more over the floor, out of a full jump's reach; the rule that a stone hangs under rock does not hold for it, `check_branch_roots` does.
 - **Swarms off the way:** a mosquito swarm over the road or high in the air that asks nothing of the mastered route is no beat, as in the caves (D300).
-- **Measured, 2026-12-31** (`RoomDifficultyTest`, 1000 tries on each of four seeds, the share of an imprecise player's tries that pass; the Forest's numbers are of 2026-12-18): `swamp-shore` 56 % (52 % while its first bough hung at the entrance), `swamp-mire` 57 %, `swamp-posts` 62 %; the rooms of `forest-3` 35 to 93 %, 73 % on average; of `forest-4` 63 % on average. So the three stand inside the range of `forest-3`, below its average, and the first is the hardest of them. Nothing was changed for this: the author decides.
+- **Measured, 2026-12-31** (`RoomDifficultyTest`, 1000 tries on each of four seeds, the share of an imprecise player's tries that pass; the Forest's numbers are of 2026-12-18): `swamp-shore` 56 % (52 % while its first bough hung at the entrance), `swamp-mire` 57 %, `swamp-posts` 62 %; the rooms of `forest-3` 35 to 93 %, 73 % on average; of `forest-4` 63 % on average. So the three stand inside the range of `forest-3`, below its average, and the first is the hardest of them. The author played the three rooms on desktop (2026-12-31) and said "I played, I like everything" (translated): the difficulty stays.
 - **Gates:** `FallingTrapsTest`, `RoomChecksTest`, `TrapCuesTest`, `AllocationBudgetTest`, `tools/check_tiled_links.py`, `tools/check_contrast.py`.
 

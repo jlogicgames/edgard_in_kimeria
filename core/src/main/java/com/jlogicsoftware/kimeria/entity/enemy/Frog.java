@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Swamp's frog, on trial (docs/SWAMP_1.md). It leaps along its authored route, there and back, and sits a moment at every landing; a {@link Hummock} goes down under it as
+ * The Swamp's frog (docs/SWAMP_1.md). It leaps along its authored route, there and back, and sits a moment at every landing; a {@link Hummock} goes down under it as
  * under the hero, and one that is gone under the water leaves it swimming there. It looks only the way it is going. A hero ahead makes it swell its throat and croak once
  * (the notice, not scaled by the assist), then it gapes for the shared warning ({@link TrapWarnings}), specks marking the line, and its tongue lashes out straight and level:
  * once for each landing. Only the tongue kills, on the frog's next frame, so a weapon that cuts it in the same frame wins ({@link Breakable}). Cut, the frog sits stunned.

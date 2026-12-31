@@ -1196,7 +1196,7 @@ def spider_snap() -> list[float]:
     return finish_rms(out, SPIDER_SNAP_RMS_DB, REMAINS_PEAK_DB)
 
 
-# ---------------------------------------------------------------- the Swamp's frog, on trial (docs/SWAMP_1.md)
+# ---------------------------------------------------------------- the Swamp's frog (docs/SWAMP_1.md)
 # Croaks: a low rough voice chopped fast and evenly, where the snail hums and gurgles. Seeds 9101 to 9106.
 FROG_NOTICE_DURATION = 0.32
 FROG_CROAK_VOICE = Voice(9101, 0.14, (105.0, 150.0), FORMANTS_AA, FORMANTS_O, -19.0, asp_len=0.006, asp_level=0.2,

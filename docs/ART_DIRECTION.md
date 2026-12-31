@@ -1113,8 +1113,8 @@ moon shows low between the trunks. What stands lower in the picture is nearer an
 
 **The hero over the built layers**, two measurements that are not one series. Over this backdrop, by a scratch script over many camera places in the three rooms (mean OKLab lightness difference of his outline to what is
 behind it, floor 0.28): standing 0.355 at worst; jumping under 0.28 in at most 1 % of places, 0.271 at worst; falling in at most 9 %, 0.231 at worst. Over the earlier backdrop, without the hills, measured another way:
-0.312 standing in the air, 0.296 rising and 0.254 falling (the Forest: 0.300, 0.281 and 0.256). An agent looked at `swamp-shore` in the web build; the other two rooms were seen only in pictures composed from the layers,
-and the author has not played it.
+0.312 standing in the air, 0.296 rising and 0.254 falling (the Forest: 0.300, 0.281 and 0.256). An agent saw all three rooms in the web build (2026-12-31), and the author played them on desktop the same day and said
+"I played, I like everything" (translated).
 
 **Trees.** The Forest's straight trunks and round crowns are not used here. From the author's references and photographs of real swamps:
 
