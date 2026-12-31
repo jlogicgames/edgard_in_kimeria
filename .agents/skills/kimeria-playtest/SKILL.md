@@ -28,9 +28,12 @@ Project-owned. Each recipe worked on the date given; when one fails, correct it 
   of the HUD (`f-1-2`: room 2 of `forest-1`, D342) counts the lines of that file, so a room put first reads `f-1-1` whatever it is: tell the room
   by its look (both recipes 2026-12-17, the label 2026-12-31).
 - Elsewhere in a level's first room: rewrite the `RoomStart` x of the served map with `page.route`, without editing the `.level` (2026-12-30).
+  A start moved beside a swarm or a thorn root is rejected at load: remove those spawns in the served copy and say so with the frame (2026-12-31).
 - Cave: a cave cannot be a room line. In the served copy put its host room first in the `.level` file and move the host's `DecoyPortal`
   onto its `RoomStart` (x = start x - 8, same y); the hero enters the cave at once. To see further along, move the cave's `RoomStart`
   and empty its `SpawnPoints` (keep the collectables), or the load check rejects the start (2026-12-22).
+  To come back out, leave the spawns in: the cave's return portal opens after 15 deaths (10 in a wolf den). In `forest-weir-den` hold D
+  until then, and walk left (2026-12-31).
 - Healer before the boss (2026-12-23): in the served copy cut `assets/tiles/forest-4.level` to the rooms `forest-flight` and `forest-boss`
   (boss last, properties kept); in `forest-flight.tmx` remove the `tale` property, empty `SpawnPoints` and move `RoomStart` to x 1552, y 64.
   Hold D briefly, then press Enter once per line or page: 6 presses reach the two choices in Polish and German.
