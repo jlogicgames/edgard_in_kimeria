@@ -271,7 +271,7 @@ class InstalledMapTest(unittest.TestCase):
             sheet = terrain_sprites.sheet(world)
             walk_edge = terrain_sprites.parse(terrain_sprites.TERRAIN / world / 'terrain.grid')[1]['S']
             swamp = world == 'swamp'
-            for gid in [g for g, kind in game.KIND.items() if kind] + list(tops) + (sorted(game.SWAMP_TOPS | game.SWAMP_BODIES) if swamp else []):
+            for gid in [g for g, kind in game.KIND.items() if kind] + list(tops) + (sorted(game.SWAMP_PLAIN) if swamp else []):
                 x, y = (gid - 1) % columns * tile, (gid - 1) // columns * tile
                 straw = sum(1 for p in sheet.crop((x, y, x + tile, y + tile)).getdata() if p[3] and p[:3] == walk_edge[:3])
                 with self.subTest(world=world, gid=gid):
@@ -304,6 +304,29 @@ class InstalledMapTest(unittest.TestCase):
         wall = [[0] * 60] + [[0] * 20 + [43] * 12 + [0] * 28 for _ in range(3)] + [[23] * 60] + [[43] * 60 for _ in range(4)]
         out = game.swamp_rows(game.retile(wall))
         self.assertEqual(out, game.swamp_rows(game.retile(game.swamp_plain(out))), 'a reinstall picks the same tiles')
+
+    def test_a_swamp_wall_is_the_floors_peat(self):
+        """#781: an end wall and a high step wear the wall tiles, a pit's bank its faces; a wall ends in moss on a floor and on a ledge; no Forest rock, whose ids the wall takes."""
+        height, last, foot = 40, 29, game.ROCK_FOOT
+        rows = [[43] + [0] * (last - 1) + [43] for _ in range(height)]
+        for top, bottom, left, right in ((10, 12, 1, 5), (20, 36, 12, 18), (36, height, 1, 22), (36, height, 25, last)):   # a ledge, a high step, the floor and a pit in it
+            for r in range(top, bottom):
+                rows[r][left:right] = [43] * (right - left)
+        solid, edges = frozenset((r, c) for r, row in enumerate(rows) for c, gid in enumerate(row) if gid), {0: 1, last: -1}
+        out = game.swamp_rows(game.retile(rows, solid, edges))
+        for column, side, spans in ((0, 0, ((0, 9), (12, 35))), (17, 0, ((21, 35),)), (12, 1, ((21, 35),)), (last, 1, ((0, 35),))):
+            for start, end in spans:
+                with self.subTest(column=column, start=start):
+                    self.assertEqual([game.swamp_wall(r, column, side) for r in range(start, end)], [out[r][column] for r in range(start, end)])
+                    self.assertEqual(foot[side], out[end][column], 'the foot')
+        for column, side in ((21, 1), (25, 0)):   # FACES: left, right
+            self.assertLessEqual({out[r][column] for r in range(37, height)}, set(game.FACES[side]), 'the bank of a pit')
+        self.assertEqual({gid for wall in game.SWAMP_WALL for gid in wall}, {row[c] for row in out for c in (0, last)} & {gid for wall in game.SWAMP_WALL for gid in wall}, 'every wall tile is used')
+        for order in game.SWAMP_ORDERS:   # the folds that cross a joint
+            self.assertEqual((0, 5, 2), (order[0], order[-1], order[order.index(1) + 1]))
+        self.assertEqual(out, game.swamp_rows(game.retile(game.swamp_plain(out), solid, edges)), 'a reinstall picks the same tiles')
+        above = game.swamp_above([[2] * (last + 1)], out)[0]
+        self.assertEqual([game.SWAMP_WALL[0][5], game.SWAMP_WALL[1][5]], [above[0], above[last]], 'the wall goes on over the room')
 
     def test_retile_never_changes_which_cells_are_drawn(self):
         for path in tmx.map_files():
@@ -339,6 +362,72 @@ class InstalledMapTest(unittest.TestCase):
 
     def test_rounding_is_half_up_as_javas_math_round(self):
         self.assertEqual([1, 0, 3, -1], [pm.jround(v) for v in (0.5, -0.5, 2.5, -1.5)])
+
+
+class SwampBackdropTest(unittest.TestCase):
+    """The Swamp's wood stands on one water (#781): what stands lower in the picture is nearer, so it is drawn later. The two fallen trunks were first drawn
+    behind the giants they lie in front of."""
+    FLAT = ('sky', 'moon', 'clouds-low', 'clouds-mid', 'clouds-high', 'shade', 'mist-far', 'mist-near', 'mist-water', 'water', 'glimmer', 'ripples', 'mirror')
+
+    def test_what_stands_nearer_is_drawn_over_what_stands_farther(self):
+        root, sets, _ = pm.tile_images(game.ROOT / 'assets/tiles/swamp/backdrop.tmx')
+        standing = []
+        for layer in root.findall('layer'):
+            if layer.get('name') in self.FLAT:
+                continue
+            foot = pm.render_layer(layer, sets).getbbox()[-1] + int(float(layer.get('offsety', 0)))
+            standing.append((layer.get('name'), foot, float(layer.get('parallaxx'))))
+        self.assertIn('fallen', [name for name, *_ in standing])
+        for (back, far_foot, far_factor), (front, foot, factor) in itertools.pairwise(standing):
+            self.assertLessEqual(far_foot, foot, f'{back} stands nearer than {front} and is drawn behind it')
+            self.assertLessEqual(far_factor, factor, f'{back} moves faster than {front} and is drawn behind it')
+
+
+class TwinTreesTest(unittest.TestCase):
+    """The same tree never stands twice close together in the Swamp (D346)."""
+    def setUp(self):
+        self.scene = next(s for s in pm.game_scenes() if s.room == 'swamp-mire')
+
+    def said(self, trees):
+        lines = []
+        with mock.patch.object(pm, 'standing_trees', return_value=trees):
+            ok = pm.check_twins(self.scene, lambda *words: lines.append(' '.join(map(str, words))))
+        return ok, lines
+
+    def test_every_tree_of_the_rows_is_read_back(self):
+        trees = pm.standing_trees(ET.parse(self.scene.backdrop).getroot())
+        self.assertEqual({('swamp-mid', 12), ('swamp-far', 32)}, {(sheet, sum(t[0] == sheet for t in trees)) for sheet in pm.TWIN_MIN})
+
+    def test_a_mirrored_piece_is_the_same_tree_and_another_of_its_master_is_not(self):
+        trees = pm.swamp_trees()
+        self.assertEqual(trees['crooked'], trees['crooked-r'])
+        self.assertNotEqual(trees['snapped-a'], trees['snapped-b'])
+
+    def test_two_rows_that_bring_one_tree_together_fail(self):
+        """The author, 2026-12-31: the crooked tree stood in two rows side by side."""
+        x = 0.4 * self.scene.backdrop_x + 200
+        near = x - 0.1 * self.scene.backdrop_x + 100
+        ok, lines = self.said([('swamp-mid', ('crooked.png', '1'), x, 128, 0.4, 1664), ('swamp-mid', ('crooked.png', '1'), near, 128, 0.3, 1664)])
+        self.assertFalse(ok)
+        self.assertIn('FAIL', lines[0])
+
+    def test_two_different_trees_may_stand_together(self):
+        x = 0.4 * self.scene.backdrop_x + 200
+        self.assertTrue(self.said([('swamp-mid', (name, '1'), x, 128, 0.4, 1664) for name in ('crooked.png', 'giant.png')])[0])
+
+    def test_two_masters_that_look_alike_are_one_tree(self):
+        """The author, 2026-12-31, on the giants of swamp-mire and swamp-posts: the picture cuts their tops, so the eye cannot tell them apart."""
+        x = 0.4 * self.scene.backdrop_x + 200
+        for one, other in itertools.combinations(pm.LOOK_ALIKE['thick trunk'], pm.PAIR):
+            ok, lines = self.said([('swamp-mid', (name, '1'), x, 256, 0.4, 1664) for name in (one, other)])
+            self.assertFalse(ok, (one, other))
+            self.assertIn('thick trunk', lines[0])
+
+    def test_a_leaning_tree_is_measured_at_its_trunk(self):
+        x, trunk = 0.4 * self.scene.backdrop_x + 400, pm.LOOK_ALIKE['thick trunk']['leaning.png']
+        for apart, good in ((pm.TWIN_MIN['swamp-mid'] + 1, True), (pm.TWIN_MIN['swamp-mid'] - 1, False)):
+            trees = [('swamp-mid', ('leaning.png', '1'), x, 320, 0.4, 1664), ('swamp-mid', ('giant.png', '1'), x + trunk - apart, 256, 0.4, 1664)]
+            self.assertEqual(good, self.said(trees)[0], apart)
 
 
 class SketchCheckTest(unittest.TestCase):
@@ -544,14 +633,39 @@ class MiddleCheckTest(unittest.TestCase):
 
     def test_every_hanging_and_rising_piece_of_the_sheet_is_counted_or_set_aside(self):
         """A new variant must join a list, or the gate would not see it."""
-        spots = sprites.layout('forest/fg')[0]
+        spots, boughs = sprites.layout('forest/fg')[0], sprites.layout('swamp/boughs')[0]   # the Swamp's boughs are cut by their top row and have no `-top` piece
         own = [n for n in spots if not n.endswith(('-top', '-foot')) and not n.startswith(pm.GIANT)]
-        self.assertEqual({n for n in own if f'{n}-top' in spots}, set(pm.HANGING) | set(pm.SKETCH_ONLY))
+        self.assertEqual({n for n in own if f'{n}-top' in spots} | set(boughs), set(pm.HANGING) | set(pm.SKETCH_ONLY))
         self.assertEqual({n for n in own if n.startswith('rise-')}, set(pm.RISING) | set(pm.RISING_UNASKED))
 
     def test_a_filled_room_passes(self):
         passed, report = self.middle('forest-1-spider')   # validateParallax holds every other room to the same check
         self.assertTrue(passed, report)
+
+    def test_a_swamp_room_takes_low_clumps_and_a_tall_piece_in_its_corners_or_over_a_quiet_run(self):
+        """D345: the fern covered half the screen."""
+        passed, report = self.middle('swamp-mire')
+        self.assertTrue(passed, report)
+        width, span = 20 * pm.TILE, pm.fg_span(GameCheckTest.scene_groups('swamp-mire')[0])   # the fern's, and the foreground the room's cameras show
+        for x, fits in ((125, False), (pm.CORNER - width, True), (pm.CORNER - width + 1, False), (span - pm.CORNER, True), (span - pm.CORNER - 1, False)):
+            with self.subTest(x=x):
+                passed, report = self.middle('swamp-mire', add=(('rise-fern', x, 112),))
+                self.assertEqual(fits, passed, report)
+                self.assertEqual(not fits, f'rise-fern at x {x} comes over 160 px into the view' in report)
+        scene = GameCheckTest.scene_groups('swamp-mire')[0]
+        events = pm.happenings(scene)
+        self.assertIn((832, 896), events, 'a mire')
+        original = pm.happenings
+        self.addCleanup(setattr, pm, 'happenings', original)
+        # the fern at x 600 is more than a corner of the view at cameras 76 to 474: behind it x 316 to 874, the hero's half of the view x 236 to 954
+        for calm, fits in (((236, 954), True), ((237, 954), False), ((236, 953), False)):
+            pm.happenings = lambda _, calm=calm: [(0, calm[0]), (calm[1], scene.width)]
+            with self.subTest(calm=calm):
+                self.assertEqual(fits, pm.over_a_quiet_run(scene, 600, width))
+        pm.happenings = original
+        passed, report = self.middle('swamp-mire', drop=(('clump-leaves', 697), ('clump-mixed', 244), ('clump-fern', 1150)))
+        self.assertFalse(passed)
+        self.assertIn('without a low rising piece (limit 480): clump-', report)
 
     def test_the_limits_are_those_of_the_decision(self):
         """D153: a changed limit is a changed decision, never a quiet way to make a room pass."""

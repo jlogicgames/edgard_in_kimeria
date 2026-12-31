@@ -1196,6 +1196,61 @@ def spider_snap() -> list[float]:
     return finish_rms(out, SPIDER_SNAP_RMS_DB, REMAINS_PEAK_DB)
 
 
+# ---------------------------------------------------------------- the Swamp's frog (docs/SWAMP_1.md)
+# Croaks: a low rough voice chopped fast and evenly, where the snail hums and gurgles. Seeds 9101 to 9106.
+FROG_NOTICE_DURATION = 0.32
+FROG_CROAK_VOICE = Voice(9101, 0.14, (105.0, 150.0), FORMANTS_AA, FORMANTS_O, -19.0, asp_len=0.006, asp_level=0.2,
+                         attack=0.012, tau=0.12, release=0.030, jitter=0.05, rough=0.8, rough_start=0.0, lowpass=1700.0)
+FROG_CROAK_TIMES = (0.0, 0.17)                    # s, "ribb-it": two croaks
+FROG_CROAK_CHOP = 46.0                            # Hz, the rattle of the throat
+FROG_CROAK_DEPTH = 0.85
+FROG_NOTICE_RMS_DB = -19.0
+# Wind-up: one long croak that rises as the mouth opens.
+FROG_WINDUP_VOICES = {0.4: Voice(9102, 0.40, (75.0, 165.0), FORMANTS_U, FORMANTS_AA, -19.4, asp_len=0.010, asp_level=0.2,
+                                 attack=0.10, tau=1.0, release=0.030, jitter=0.05, rough=0.7, rough_start=0.0, lowpass=1600.0),
+                      0.8: Voice(9103, 0.80, (75.0, 165.0), FORMANTS_U, FORMANTS_AA, -19.4, asp_len=0.010, asp_level=0.2,
+                                 attack=0.20, tau=2.0, release=0.030, jitter=0.05, rough=0.7, rough_start=0.0, lowpass=1600.0)}
+FROG_WINDUP_RMS_DB = -19.4
+# Lash: a wet lip-pop and a short whip of air.
+FROG_LASH_SEED = 9104
+FROG_LASH_DURATION = 0.16
+FROG_POP_LEN, FROG_POP_BAND, FROG_POP_GAIN = 0.014, (520.0, 420.0), 1.0
+FROG_WHIP_START, FROG_WHIP_LEN, FROG_WHIP_BAND, FROG_WHIP_GAIN = 0.010, 0.09, (1900.0, 1500.0), 0.6
+FROG_YAP_VOICE = Voice(9105, 0.10, (190.0, 110.0), FORMANTS_AA, FORMANTS_U, -18.0, asp_len=0.006, asp_level=0.5,
+                       attack=0.005, tau=0.04, release=0.020, jitter=0.05, lowpass=1700.0)
+FROG_LASH_RMS_DB = -18.0
+
+
+def _chopped(x: list[float]) -> list[float]:
+    """The rattle of a croaking throat laid over a voice."""
+    step = 2 * math.pi * FROG_CROAK_CHOP / SAMPLE_RATE
+    return [v * (1.0 - FROG_CROAK_DEPTH * (0.5 - 0.5 * math.cos(step * i))) for i, v in enumerate(x)]
+
+
+def frog_notice() -> list[float]:
+    out = [0.0] * n_samples(FROG_NOTICE_DURATION)
+    for start in FROG_CROAK_TIMES:
+        _add_at(out, n_samples(start), _chopped(render_voice(FROG_CROAK_VOICE)), 1.0)
+    return finish_rms(out, FROG_NOTICE_RMS_DB)
+
+
+def frog_windup() -> list[float]:
+    return finish_rms(_chopped(render_voice(FROG_WINDUP_VOICES[0.4])), FROG_WINDUP_RMS_DB)
+
+
+def frog_windup_long() -> list[float]:
+    return finish_rms(_chopped(render_voice(FROG_WINDUP_VOICES[0.8])), FROG_WINDUP_RMS_DB)
+
+
+def frog_lash() -> list[float]:
+    rng = random.Random(FROG_LASH_SEED)
+    out = [0.0] * n_samples(FROG_LASH_DURATION)
+    _add_at(out, n_samples(FROG_WHIP_START), render_voice(FROG_YAP_VOICE), 1.0)
+    _add_tick(rng, out, 0, n_samples(FROG_POP_LEN), FROG_POP_BAND, FROG_POP_GAIN)
+    _add_tick(rng, out, n_samples(FROG_WHIP_START), n_samples(FROG_WHIP_LEN), FROG_WHIP_BAND, FROG_WHIP_GAIN)
+    return finish_rms(out, FROG_LASH_RMS_DB)
+
+
 # ---------------------------------------------------------------- forest snail (#329, D106)
 # Wet and low, so it never sounds like the spider's dry ticks, the beetle's clicks or hive_buzz. Seeds 7001 to 7009.
 # Notice (snail_notice): its own call, a soft wet lip-pop and then a short nasal hum that rises like a question, "mm?".
@@ -3281,6 +3336,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "spider_drop.wav": spider_drop, "spider_reel.wav": spider_reel, "spider_snap.wav": spider_snap,
                "snail_notice.wav": snail_notice, "snail_windup.wav": snail_windup, "snail_windup_long.wav": snail_windup_long,
                "snail_spit.wav": snail_spit, "snail_splat.wav": snail_splat,
+               "frog_notice.wav": frog_notice, "frog_windup.wav": frog_windup, "frog_windup_long.wav": frog_windup_long, "frog_lash.wav": frog_lash,
                "trunk_rumble.wav": trunk_rumble, "trunk_break.wav": trunk_break,
                "hedgehog_notice.wav": hedgehog_notice, "hedgehog_roll.wav": hedgehog_roll, "hedgehog_roll_long.wav": hedgehog_roll_long,
                "hedgehog_clink.wav": hedgehog_clink,

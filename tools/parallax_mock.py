@@ -50,7 +50,9 @@ whole pixels, with offsets rounded half up; the game snaps neither offset (D154)
 one. `--room calm` also writes `preview-calm-walk.gif`.
 """
 import functools
+import itertools
 import math
+import operator
 from collections import namedtuple
 import re
 import sys
@@ -134,12 +136,30 @@ FG_PAD = 640                            # px of canvas left of x 0 for foregroun
 # between the pieces at its ends. Bare lengths are foreground px (x as authored), between sheet rectangles of the sharp pieces.
 LONG_ROOM = VIEW[0] + 6 * TILE
 # piece: the top y it may hang at. A suggestion names the first that fits, so the lighter pieces come first.
-HANGING = {'near-sprig': (0,), 'near-fern': (0,), 'near-canopy': (0,), 'vine-curtain': (0, -TILE), 'roots-curtain': (0, -TILE)}
+HANGING = {'near-sprig': (0,), 'near-fern': (0,), 'near-canopy': (0,), 'vine-curtain': (0, -TILE), 'roots-curtain': (0, -TILE),
+           # the Swamp's mossy boughs (#781): cut by their top row, so they start over the view and carry no `-top` piece
+           **{piece: (-TILE,) for piece in ('moss-tuft', 'moss-beard', 'moss-bough', 'moss-bough-left', 'bough-droop', 'bough-droop-left', 'bough-fork', 'bough-long',
+                                            'bough-long-left', 'moss-long', 'moss-long-left')}}
 RISING = {'rise-reeds': (130,), 'rise-fern': (112,)}   # the tall pieces standing on the bottom, and their top y
 RISING_UNASKED = {'rise-trunk': (112,)}   # counts as a tall rising piece but is never asked for: the near tier's trunks are #635's
+# In the Swamp a tall piece stands at a room's ends, CORNER px of the view at most, or over a long quiet run (D345: the author, 2026-12-31, saw the fern cover half the screen in the middle); low clumps on the bottom, under the walk line, fill the rest.
+CORNER = VIEW[0] // 4
+QUIET_TYPES = frozenset((None, 'Player', 'Decor', 'HangingVine', 'Hint', 'Room', 'SideRoom', 'RoomStart', 'RoomExit', 'Wall'))   # nothing happens at these
+SWAMP_RISING = {piece: (304,) for piece in ('clump-fern', 'clump-grass', 'clump-leaves', 'clump-mixed')}
 SKETCH_ONLY = ('hang-leaves-l', 'trunk-near')   # drawn for a sketch's top-left corner (cut at its side): not counted, not asked for
 HANG_BARE_MAX = 320                     # the longest stretch with no hanging piece, where one would fit
 RISE_BARE_MAX = 480                     # the longest stretch with no tall rising piece, where one would fit
+# In the Swamp the same tree never stands twice close together (D346): the least px between the middles of two drawings of one tree (mirrored or not, whatever row
+# they stand in) at every camera that shows TWIN_SEEN px or more of both. {tileset: px}: the middle trees are big and known at a glance, the far ones pale and thin.
+TWIN_MIN = {'swamp-mid': 480, 'swamp-far': 320}
+TWIN_SEEN = TILE
+# Trees of different masters that the eye takes for one, because the picture cuts their tops: they are one tree for the rule. {look: {master: how far right of its
+# drawing's middle its trunk stands, px}}: the leaning tree is wide and rests on a trunk like the giant's.
+LOOK_ALIKE = {'thick trunk': {'giant.png': 0, 'giant-stub.png': 0, 'leaning.png': 75}}
+PAIR = 2                                # two drawings of a tree; also the half of a width
+CUT_ROWS = 2                            # a tall tree may start this many rows over its layer, which cuts it there
+TREE_WORDS = 5                          # `tree GRID PIECE MASTER NTH` in trees.spec
+STAMP_SHOWN = 0.8                       # a tree is read back from a row when this share of its cells is there (a neighbour may lie over the rest)
 SKY_MIN = 96                            # open sky between hanging pieces in every camera's view: never a continuous band
 FIT_CLEAR = 64                          # px a piece that would break a bare stretch keeps from the pieces at its two ends
 END_SEEN = 0.3                          # a piece at an end of the span may overhang it, this share of its width staying in view (D113's 0.3)
@@ -153,6 +173,7 @@ EXCLUDED_TYPES = {key.split(':')[0] for key, row in contrast.SPRITES.items() if 
 REQUIRED_TYPES = {'HangingHive', 'Deadfall', 'Bat', 'Bramble', 'Collectable', 'FireballRefill', 'Stone', 'Ladder', 'Spider', 'Beetle',
                   'RedMob', 'Escalator', 'Trigger'}
 assert REQUIRED_TYPES <= EXCLUDED_TYPES, REQUIRED_TYPES - EXCLUDED_TYPES
+SWAMP_SHEET = 'SwampTerrain'
 FUNGUS_TILES = {127, 128, 129}         # the honey fungus is drawn by play-layer tiles, not an object
 CLOUD_DRIFT = 3
 CLOUD_WRAP = 1024
@@ -882,7 +903,7 @@ def exclusions(scene, unique=False):
             continue   # the sprite of an object already listed
         if contrast.SPRITES[key][0] == 'active':
             rects.append((key, x, y, x + w, y + h))
-    for r, row in enumerate(play_rows(scene)):
+    for r, row in enumerate(play_rows(scene) if tmx.play_sheet(scene.root) != SWAMP_SHEET else ()):   # the Swamp's sheet has peat on these ids
         for c, gid in enumerate(row[:scene.play_columns]):
             if gid in FUNGUS_TILES:
                 rects.append(('honey fungus', c * TILE, r * TILE, c * TILE + TILE, r * TILE + TILE))
@@ -892,6 +913,9 @@ def exclusions(scene, unique=False):
 BOX_TOP = 1                             # a PIL bbox is (left, top, right, bottom)
 BOX_BOTTOM = 3
 STRIP_LAYERS = ('sky', 'far', 'grove', 'mid')   # the layers whose art runs on to the bottom of the view; stars, moon and clouds are free pieces
+SWAMP_STRIPS = ('sky', 'water')   # the Swamp's trees stand on the far bank, before its water
+SWAMP_LAYERS = ('sky', 'moon', 'clouds-low', 'clouds-mid', 'clouds-high', 'hills-back', 'hills', 'shade', 'thicket-back', 'haze', 'mist-far', 'thicket', 'far', 'mist-near', 'water', 'glimmer', 'ripples', 'pads',
+                'fallen', 'mid', 'mist-water', 'reeds', 'play-above', 'Background')
 
 
 def drawn_rows(image):
@@ -938,7 +962,8 @@ def check_bleed(scene, out=print):
                 fail(f'{label}: its last drawn row ends at screen y {bottom:g} at camera top {cam_top} (needs {VIEW[1] + margin} or more)')
                 break
     present = {d.element.get('name') for d in layers.layers}
-    for name in [layer[0] for layer in LAYERS] + ['play-above'] + (['play-below'] if scene.game else []):
+    swamp = tmx.play_sheet(scene.root) == SWAMP_SHEET
+    for name in list(SWAMP_LAYERS if swamp else [layer[0] for layer in LAYERS]) + ['play-above'] + (['play-below'] if scene.game else []):
         if name not in present and name != 'foreground':
             fail(f'layer {name} is missing')
     play = [d for d in layers.layers if d.element.get('name') in ('play-above', 'Background', 'play-below')]
@@ -949,8 +974,8 @@ def check_bleed(scene, out=print):
     for d in layers.layers:
         if d.element.tag == 'layer' and d.element.get('name') not in ('play-above', 'Background', 'play-below'):
             rows = drawn_rows(d.image) or (0, 0)
-            edges(d.element.get('name'), d.oy, rows, d.py, rows[0] == 0, d.element.get('name') in STRIP_LAYERS)
-    spots = sprites.layout('forest/fg')[0]
+            edges(d.element.get('name'), d.oy, rows, d.py, rows[0] == 0, d.element.get('name') in (SWAMP_STRIPS if swamp else STRIP_LAYERS))
+    spots = foreground_gids(scene.root)[1]
     _, _, pieces = tile_images(scene.mock)
     for d in layers.layers:
         if d.element.tag != 'objectgroup':
@@ -986,6 +1011,7 @@ def check(scene):
         ok &= check_giant(scene, groups, pieces)
         ok &= check_share(scene, groups, pieces)
         ok &= check_middle(scene, groups, pieces)
+        ok &= check_twins(scene)
     return ok
 
 
@@ -1247,10 +1273,14 @@ def clears(mask, image, x, y):
 
 
 def foreground_gids(root):
-    """{piece name: its gid in this map} and {piece name: its sheet spot} of the foreground collection."""
-    first = next(int(t.get('firstgid')) for t in root.findall('tileset') if t.get('source').endswith('forest-fg.tsx'))
-    spots = sprites.layout('forest/fg')[0]
-    return {name: first + spot[0] for name, spot in spots.items()}, spots
+    """{piece name: its gid in this map} and {piece name: its sheet spot} of the map's foreground collections (the Swamp's boughs are one of their own)."""
+    gids, spots = {}, {}
+    for key in sprites.COLLECTIONS:
+        first = next((int(t.get('firstgid')) for t in root.findall('tileset') if Path(t.get('source')).stem == key.replace('/', '-')), None)
+        if first is not None:
+            spots.update(sprites.layout(key)[0])
+            gids.update({name: first + spot[0] for name, spot in sprites.layout(key)[0].items()})
+    return gids, spots
 
 
 def placed_group(group, root, placed):
@@ -1307,21 +1337,120 @@ def fitting_piece(scene, groups, pieces, candidates, stretch, mask, hanging):
     return None
 
 
+def rising_tables(scene):
+    """(what they are called, the pieces that count as rising, those that may be asked for) in this room's world."""
+    if tmx.play_sheet(scene.root) == SWAMP_SHEET:
+        return 'low rising', SWAMP_RISING, SWAMP_RISING
+    return 'tall rising', {**RISING, **RISING_UNASKED}, RISING
+
+
+def happenings(scene):
+    """The room columns (x0, x1) where something happens to a running hero: every object but the QUIET_TYPES with its whole reach, and every open pit."""
+    found = [(x, x + width) for x, width in pits(scene)]
+    for obj in scene.root.iter('object'):
+        if obj.get('type') in QUIET_TYPES or obj.get('gid') is not None:   # (a gid: a foreground piece)
+            continue
+        props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+        x, w = float(obj.get('x', 0)) - scene.x, float(obj.get('width', 0))
+        x0, x1 = reach(obj, props, x, w or HERO_BOX[0], obj.find('polyline'))
+        found.append((min(x0, x), max(x1, x + w)))
+    return found
+
+
+def over_a_quiet_run(scene, x, width):
+    """Whether nothing happens (`happenings`) while more than CORNER px of the foreground piece at x is in view: neither behind it nor in the middle half of the view, where the hero runs."""
+    events = happenings(scene)
+    for cam in range(scene.cameras[0], scene.cameras[-1] + 1):
+        left = x - jround(FG_FACTOR * cam)
+        if min(left + width, VIEW[0]) - max(left, 0) <= CORNER:
+            continue
+        spans = ((cam + left, cam + left + width), (cam + CORNER, cam + VIEW[0] - CORNER))
+        if any(x0 < end and start < x1 for x0, x1 in events for start, end in spans):
+            return False
+    return True
+
+
+def swamp_trees():
+    """{piece of the Swamp's tree sheets: the tree it draws}, a tree being a master and its place in it (art/parallax/swamp/trees/trees.spec), so a mirrored piece is the same tree."""
+    rows = (line.split() for line in (ROOT / 'art/parallax/swamp/trees/trees.spec').read_text(encoding='utf-8').splitlines())
+    named = (row[1:TREE_WORDS] for row in rows if row and row[0] == 'tree')
+    return {piece: (master, nth) for grid, piece, master, nth in named if f'swamp-{grid}' in TWIN_MIN}
+
+
+def look_of(tree):
+    """(the look of `tree`, how far right of its drawing's middle its trunk stands): a tree that is like no other is its own look."""
+    return next(((look, masters[tree[0]]) for look, masters in LOOK_ALIKE.items() if tree[0] in masters), (' '.join(tree), 0))
+
+
+def standing_trees(backdrop):
+    """[(tileset, tree, middle x, width, factor, loop)] of every tree in the rows of `backdrop`, a map's root; x and loop in px of the layer."""
+    trees, found = swamp_trees(), []
+    first = {Path(t.get('source')).stem: int(t.get('firstgid')) for t in backdrop.findall('tileset')}
+    for layer in backdrop.findall('layer'):
+        cells = [[int(v) for v in line.split(',') if v] for line in layer.find('data').text.strip().splitlines()]
+        columns, loop = len(cells[0]), prop(layer, 'wrapx')
+        for sheet in TWIN_MIN:
+            key = sheet.replace('-', '/', 1)
+            spots, blank = sprites.layout(key)[0], sprites.blank_ids(key)
+            for name, (col, row, w, h) in spots.items():
+                halves = name not in trees   # a tree wider than a sheet is two pieces, -a and -b
+                if halves and not name.endswith('-a'):
+                    continue
+                tree = trees[name.removesuffix('-a') if halves else name]
+                width = w + spots[name.removesuffix('-a') + '-b'][SPOT_W] if halves else w
+                want = [(i, j, first[sheet] + tile) for j in range(h) for i in range(w) if (tile := (row + j) * SHEET_COLUMNS + col + i) not in blank]
+                for top in range(-CUT_ROWS, len(cells) - h + 1):
+                    for left in range(columns - w + 1):
+                        if sum(top + j >= 0 and cells[top + j][left + i] == gid for i, j, gid in want) >= STAMP_SHOWN * len(want):
+                            found.append((sheet, tree, (left + width / PAIR) * TILE, width * TILE, float(layer.get('parallaxx')), loop))
+    return found
+
+
+def check_twins(scene, out=print):
+    """The same tree, or two that look alike, never stand close together in one view of a Swamp room (D346, TWIN_MIN)."""
+    if tmx.play_sheet(scene.root) != SWAMP_SHEET:
+        return True
+    cams, ok = numpy.array(scene.cameras) + scene.backdrop_x, True
+    seen = {}   # (sheet, look) -> the screen x of the trunk of each of its drawings at every camera, NaN where it is not in view
+    for sheet, tree, middle, width, factor, loop in standing_trees(ET.parse(scene.backdrop).getroot()):
+        look, aside = look_of(tree)
+        for turn in (0, 1):   # a loop is wider than the view, so two turns of it are all that can be seen
+            x = (middle + width / PAIR - factor * cams) % loop - width / PAIR + turn * loop   # its right edge is in 0..loop
+            shown = (x + width / PAIR >= TWIN_SEEN) & (x - width / PAIR <= VIEW[0] - TWIN_SEEN)
+            seen.setdefault((sheet, look), []).append(numpy.where(shown, x + aside, numpy.nan))
+    for sheet, limit in TWIN_MIN.items():
+        near = (math.inf, None, 0)
+        for (where, look), places in seen.items():
+            for a, b in itertools.combinations(places, PAIR) if where == sheet else ():
+                gap = numpy.abs(a - b)
+                if not numpy.isnan(gap).all():
+                    near = min(near, (float(numpy.nanmin(gap)), look, scene.cameras[int(numpy.nanargmin(gap))]), key=operator.itemgetter(0))
+        gap, look, camera = near
+        good = gap >= limit
+        what = f'{gap:.0f} px at least between two of the same look ({look}, camera {camera})' if look else 'no tree twice in one view'
+        out(f'{scene.source.name} {sheet}: {what} (limit {limit}): ' + ('ok' if good else 'FAIL'))
+        ok &= good
+    return ok
+
+
 def check_middle(scene, groups, pieces, out=print):
     """The middle of one room (D153): a room with a stone takes no STONE_BARRED piece (D113); every hanging or tall rising piece
     stands at a top y its table allows; a long room (LONG_ROOM) has no stretch over HANG_BARE_MAX without a hanging piece, nor
-    over RISE_BARE_MAX without a tall rising one, unless no such piece fits it (fitting_piece), and every camera's view keeps
+    over RISE_BARE_MAX without a rising one (`rising_tables`: a low one in the Swamp, where a tall one stands only in a corner or over a quiet run, D345), unless no such piece fits it (fitting_piece), and every camera's view keeps
     SKY_MIN of open sky between its hanging pieces."""
     name = f'{scene.mock.name} {groups[0].get("name")}'
     failures = []
     stone = any(kind in STONE_TYPES and 0 <= x < scene.width for kind, _, x, *_ in room_objects(scene))
     if stone and any(piece in STONE_BARRED for piece, *_ in sharp_pieces(groups, pieces)):
         failures.append(f'{", ".join(STONE_BARRED)} in a room with a stone (D113)')
-    rising = {**RISING, **RISING_UNASKED}
-    placements = {**HANGING, **rising}
+    rising_name, rising, rising_asked = rising_tables(scene)
+    placements = {**HANGING, **RISING, **RISING_UNASKED, **rising}
+    spots = foreground_gids(scene.root)[1]
     for piece, x, top, _ in sharp_pieces(groups, pieces):
         if piece in placements and top not in placements[piece]:
             failures.append(f'{piece} at x {x} has its top at y {top}, not at {" or ".join(str(t) for t in placements[piece])}')
+        if piece in placements and piece not in {**HANGING, **rising} and not over_a_quiet_run(scene, x, spots[piece][SPOT_W] * TILE):
+            failures.append(f'{piece} at x {x} comes over {CORNER} px into the view where something happens: in the Swamp a tall piece stands in the corners at the room ends or over a quiet run (D345)')
     if scene.width < LONG_ROOM:
         report = f'a room under {LONG_ROOM} px, no limit on its bare stretches'
     else:
@@ -1329,8 +1458,8 @@ def check_middle(scene, groups, pieces, out=print):
         mask = None
         report = []
         for what, counted, limit, candidates in (('hanging', HANGING, HANG_BARE_MAX, HANGING),
-                                                 ('tall rising', rising, RISE_BARE_MAX, RISING)):
-            allowed = {k: v for k, v in candidates.items() if not (stone and k in STONE_BARRED)}
+                                                 (rising_name, rising, RISE_BARE_MAX, rising_asked)):
+            allowed = {k: v for k, v in candidates.items() if k in spots and not (stone and k in STONE_BARRED)}
             stretches = bare_stretches(span, piece_extents(groups, pieces, counted))
             full = 0
             for start, length in stretches:

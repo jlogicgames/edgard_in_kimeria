@@ -129,6 +129,15 @@ FOREST_TRAP_SHEETS = {
     # #562 (D129): the lance root (a burl on the floor line) and its shaft, a tile repeated up the column under a tip (top1/top2 use the upper 8 rows).
     'lance-root': ((16, 12), ('rest1', 'rest2', 'warn1', 'warn2', 'vent', 'spent')),
     'lance-shaft': ((8, 16), ('shaft1', 'shaft2', 'top1', 'top2')),
+    # The Swamp's ground (docs/SWAMP_1.md): a piece of crust, a hummock, and the opaque surface and deep of the black water and the mire.
+    'bog-crust': ((16, 16), ('intact', 'crack1', 'crack2')),
+    'bog-hummock': ((48, 40), ('post',)),
+    # D348: the falling stone as a rotten bough: at its root (the lip's frames first, then the two halves of the warning), off its tree, and the chips where a leading one lands.
+    'bough-joint': ((32, 16), ('rest', 'stub', 'crack', 'sag')),
+    'bough': ((32, 16), ('fall', 'broken')),
+    'bough-chips': ((32, 8), ('chips',)),
+    'bog-water': ((16, 16), ('surface1', 'surface2', 'deep')),
+    'bog-mire': ((16, 16), ('surface1', 'surface2', 'deep')),
 }
 FOREST_TRAP_FRAME_COUNTS = {name: len(frames) for name, (_, frames) in FOREST_TRAP_SHEETS.items()}
 # Runtime exports are `assets/images/objects/trap-<name>.png`, one horizontal strip each.
@@ -137,7 +146,12 @@ WORLD_IMAGES.update({f'trap-{name}': (size[0] * len(frames), size[1])
 # Decor sheets (#239 step 4): name -> (frame size, ordered frame names); runtime export `decor-<name>.png`, one horizontal strip.
 DECOR_SHEETS = {
     'bush': ((32, 24), ('idle', 'brush1', 'brush2', 'settle')),
-    'swamp-bush': ((32, 24), ('idle', 'brush1', 'brush2', 'settle')),  # #781: the Forest's bush in the Swamp's palette
+    'ledum': ((32, 24), ('idle', 'brush1', 'brush2', 'settle')),  # #781: the Swamp's bush, wild rosemary: the Forest's bush in the Swamp's palette, with umbels
+    'cattail': ((32, 44), ('idle',)),  # #781: leans by entity.Sway, so one frame each
+    'cotton-grass': ((28, 26), ('idle',)),
+    'lily-pad': ((20, 4), ('flat',)),  # #781: what lies on the black water and rocks when it is struck
+    'lily-pad-small': ((12, 3), ('flat',)),
+    'duckweed': ((24, 2), ('flat',)),
     'flowers': ((24, 16), ('idle', 'brush1', 'brush2', 'settle')),  # #833: the harmless flower decoy, a honey-and-bone clump
     'flower-one': ((12, 16), ('idle', 'brush1', 'brush2', 'settle')),  # #840: one honey flower, beside the clump
     'flower-tall': ((12, 24), ('idle', 'brush1', 'brush2', 'settle')),  # #840: one tall bone flower on a long stem
@@ -145,6 +159,7 @@ DECOR_SHEETS = {
     'vine': ((8, 40), ('hang',)),  # #239 step 5: the stone-linked HangingVine
     'lookalike': ((24, 16), ('static',)),  # #299: the static look-alike, one frame, never animated
     'trunk': ((28, 288), ('trunk',)),  # #349 (D80): the tree trunk behind the branches, one frame; 28 wide since D122
+    'bog-snag': ((28, 200), ('bog-snag',)),  # D348: the Swamp's dead tree, the snag in the Swamp's bark, for the rotten boughs
     'snag': ((28, 200), ('snag',)),  # D122: a dead tree's snapped trunk, for a branch whose tree must stop below the moon
     'crown-droop': ((208, 160), ('crown-droop',)),  # #635: the weeping crown, a curtain of strands longest at the sides
     'crown-broad': ((224, 128), ('crown-broad',)),  # #635: the broad dome, the trunk parting into limbs under it
@@ -195,6 +210,11 @@ MONSTER_SHEETS = {
     'wolf': ((48, 24), ('stand', 'trot1', 'trot2', 'alert', 'hackle', 'scrape', 'run1', 'run2', 'run3', 'run4', 'skid', 'crouch',
                      'lunge', 'bite', 'shake', 'bay', 'dead', 'read', 'coil', 'leap')),  # #331 (D115); read, coil, leap #525 (D158)
     'wolf-body': ((48, 24), ('body',)),  # D101: the wolf's dead frame, on its side; live palette and rim (D117)
+    # The Swamp's frog and leech (docs/SWAMP_1.md); tongue: two 8x8 cells, the strap and the tip.
+    'frog': ((24, 16), ('sit', 'swell', 'gape', 'lash', 'stun', 'rise', 'fall', 'dead', 'tongue')),
+    'frog-body': ((24, 16), ('body',)),
+    'leech': ((16, 8), ('crawl1', 'crawl2', 'dead')),
+    'leech-body': ((16, 8), ('body',)),
     'mosquito': ((2, 1), ('dark1', 'dark2', 'fed1', 'fed2', 'dead', 'ember')),  # #645 (D151): one mosquito, a 1-2 px dot
 }
 WORLD_IMAGES.update({f'monster-{name}': (size[0] * len(frames), size[1]) for name, (size, frames) in MONSTER_SHEETS.items()})
@@ -349,7 +369,7 @@ PARALLAX_IMAGE_DIR = 'assets/images/parallax'
 # Scenery layers: indexed, binary alpha; the dithered gradients use as many colours as they need.
 PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'forest-grove': (256, 912), 'forest-mid': (256, 1600),
                          'forest-floor': (256, 64),
-                         'swamp-plants': (256, 80), 'swamp-floor': (256, 64),
+                         'swamp-plants': (256, 80), 'swamp-floor': (256, 64), 'swamp-haze': (256, 448), 'swamp-far': (256, 1088), 'swamp-mid': (256, 2048), 'swamp-mirror': (256, 448), 'swamp-hills': (256, 640), 'swamp-thicket': (256, 976),
                          'shared-stars': (256, 624), 'shared-clouds': (256, 192),
                          'swamp-clouds-high': (256, 192), 'swamp-clouds-mid': (256, 192), 'swamp-clouds-low': (256, 192)}
 # Depth of field and light, not objects: 8-bit RGBA with partial alpha (the foreground's fringe, the moon's glow,
@@ -357,7 +377,7 @@ PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'for
 # so that one drawing takes the value of the height it lies at; its pixels stay crisp, nothing is blurred; the Swamp's shade over its sky,
 # its mist, and the ripples on its water).
 PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'swamp-fg': (896, 1408), 'shared-moon': (256, 128), 'forest-cave': (256, 784), 'forest-cave-hive': (256, 832), 'forest-cave-burrow': (256, 800), 'forest-cave-combs': (256, 800), 'forest-cave-copse': (256, 848), 'forest-cave-fork': (256, 800), 'forest-cave-logs': (256, 800), 'forest-cave-noose': (256, 864), 'forest-cave-pale': (256, 800), 'forest-cave-roots': (256, 800), 'forest-cave-ruts': (256, 816), 'forest-cave-scar': (256, 864), 'forest-cave-thicket': (256, 880), 'forest-cave-tree': (256, 864), 'forest-cave-tumble': (256, 800), 'forest-cave-verge': (256, 800), 'forest-cave-weir': (256, 896), 'forest-den': (256, 320), 'forest-den-midges': (256, 512), 'forest-den-teeth': (256, 368),
-                        'swamp-sky': (256, 64), 'swamp-moon': (256, 128), 'swamp-mist': (256, 288), 'swamp-water': (256, 240)}
+                        'swamp-sky': (256, 64), 'swamp-moon': (256, 128), 'swamp-mist': (256, 288), 'swamp-water': (256, 240), 'swamp-boughs': (896, 624)}
 PARALLAX_MAX_SIDE = 2048  # a texture the web build can hold
 
 # The map of Kimeria in the book (D318), exported by tools/world_map.py. The spread is the painting multiplied over the book's two

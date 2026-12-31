@@ -64,6 +64,12 @@ class SpriteSheetContractsTest {
         matches(SpriteSheets.DECOR_FLOWER_ONE, 4, 1); // #840: one flower, the same four frames
         matches(SpriteSheets.DECOR_FLOWER_TALL, 4, 1); // #840: one tall flower
         matches(SpriteSheets.DECOR_FLOWER_TWO, 4, 1); // #840: two flowers
+        matches(SpriteSheets.DECOR_LEDUM, 4, 1); // D344: the Swamp's living decor
+        matches(SpriteSheets.DECOR_CATTAIL, 1, 1);
+        matches(SpriteSheets.DECOR_COTTON_GRASS, 1, 1);
+        matches(SpriteSheets.DECOR_LILY_PAD, 1, 1);
+        matches(SpriteSheets.DECOR_LILY_PAD_SMALL, 1, 1);
+        matches(SpriteSheets.DECOR_DUCKWEED, 1, 1);
         matches(SpriteSheets.DECOR_VINE, 1, 1); // #239 step 5: hang
         matches(SpriteSheets.DECOR_LOOKALIKE, 1, 1); // #299: static
         matches(SpriteSheets.DECOR_TRUNK, 1, 1); // #349: the tree trunk

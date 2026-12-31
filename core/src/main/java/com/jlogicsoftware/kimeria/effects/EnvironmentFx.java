@@ -67,6 +67,13 @@ public final class EnvironmentFx {
     /** Bark browns of the deadfall's bough: dark, mid, light (`4a2e1c`, `8a5a30`, `c08a4c`). */
     private static final float[] BARK_COLORS = {.290f, .180f, .110f, .541f, .353f, .188f, .753f, .541f, .298f};
 
+    /** Down out of a shaken cattail (#781): two specks from each of its three heads, always the same ones; muted, one pixel each. */
+    private static final float DOWN_SECONDS = 2.2f, DOWN_SECONDS_STEP = .15f, DOWN_DRIFT_PX = 16, DOWN_DRIFT_STEP_PX = 5, DOWN_FALL_PX = 14, DOWN_SIZE_PX = 1;
+    private static final float DOWN_RED = .52f, DOWN_GREEN = .51f, DOWN_BLUE = .42f;
+    /** Where each speck starts, pairs of x from the plant's middle and y under its top: the three heads of cattail.grid. */
+    private static final float[] DOWN_FROM = {1, 5, 2, 10, 9, 13, 10, 17, -8, 16, -7, 20};
+    private static final int DOWN_STRIDE = 2;
+
     /** The thorn root breaks through its mound (#446): a few dark soil specks thrown up and out, then fading. */
     public static final int THORN_SPECKS = 3;
     private static final int THORN_SPECK_SIDES = 2;
@@ -208,6 +215,15 @@ public final class EnvironmentFx {
             grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, y, startX + away * BARK_DRIFT_PX * random.nextFloat(),
                 y + range(random, BARK_FALL_MIN, BARK_FALL_MAX), life, range(random, BARK_SIZE_MIN, BARK_SIZE_MAX),
                 BARK_COLORS[c], BARK_COLORS[c + GREEN], BARK_COLORS[c + BLUE]);
+        }
+    }
+
+    /** Down leaves the heads of a cattail whose middle is {@code x} and whose top is {@code topY}, the way it was brushed ({@code way}: +1 right, -1 left), and sinks. */
+    public void cattailDown(float x, float topY, float way) {
+        for (int i = 0; i < DOWN_FROM.length; i += DOWN_STRIDE) {
+            float startX = x + DOWN_FROM[i], startY = topY + DOWN_FROM[i + 1], step = i / (float) DOWN_STRIDE;
+            grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, startY, startX + way * (DOWN_DRIFT_PX + step * DOWN_DRIFT_STEP_PX), startY + DOWN_FALL_PX,
+                DOWN_SECONDS - step * DOWN_SECONDS_STEP, DOWN_SIZE_PX, DOWN_RED, DOWN_GREEN, DOWN_BLUE);
         }
     }
 

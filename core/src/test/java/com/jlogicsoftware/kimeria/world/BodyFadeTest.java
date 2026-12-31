@@ -1,6 +1,8 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.enemy.Leech;
+import com.jlogicsoftware.kimeria.entity.enemy.Frog;
 import com.jlogicsoftware.kimeria.entity.enemy.BodyEnemy;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
@@ -43,7 +45,8 @@ class BodyFadeTest {
         new Mon("Beetle", "beetle-test", Beetle.class, false), new Mon("Hedgehog", "hedgehog-test", Hedgehog.class, false),
         new Mon("Snail", "snail-test", Snail.class, false), new Mon("Owl", "owl-test", Owl.class, true),
         new Mon("Magpie", "magpie-test", Magpie.class, true), new Mon("FlyingBeetle", "flying-beetle-test", FlyingBeetle.class, false),
-        new Mon("Spider", "spider-test", Spider.class, false), new Mon("Wolf", "wolf-test", Wolf.class, false));
+        new Mon("Spider", "spider-test", Spider.class, false), new Mon("Wolf", "wolf-test", Wolf.class, false),
+        new Mon("Frog", "frog-test", Frog.class, false), new Mon("Leech", "leech-test", Leech.class, false));
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private final DrawLog log = new DrawLog();

@@ -406,7 +406,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   0.083 to 0.198.
   The installer (`tools/parallax_game.py --floor ROOM`) measures each piece as the contrast gate does; where one would leave the decor tier it tries the next piece of the pattern, and leaves the place empty when none fits ([D281](DECISIONS.md)).
 - **Shared sky objects (author, 2026-11-19).** One moon and one set of clouds serve every world (Forest, Swamp, Steppe, Castle); in the
-  Castle they are seen through the windows. Their shapes are shared; the Swamp recolours them through `base` (`art/parallax/swamp/`, the clouds in three sheets; no map yet, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
+  Castle they are seen through the windows. Their shapes are shared; the Swamp recolours them through `base` (`art/parallax/swamp/`, the clouds in three sheets; on the screen in `swamp/backdrop.tmx`, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
   at the same screen position in every room. The clouds drift continuously over time at a constant speed per cloud layer, independent of
   the hero and the camera, and wrap at `wrapx`; the sketch uses 3 px/s. The drift is not snapped to whole pixels, so the clouds glide.
 - **Grass on every open top ([D295](DECISIONS.md#d295-grass-on-every-open-top-of-the-forest-1092-2026-12-17), [#1092](https://github.com/jlogicgames/edgard_in_kimeria/issues/1092), author 2026-12-17).**
@@ -437,7 +437,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   ([DEVELOPMENT.md](DEVELOPMENT.md#scenery-layers-and-the-foreground-parallax-236), D108). `python3 tools/parallax_game.py` copies the sheets
   into `assets/` and lays the drawn layers of every room map from the sketch pieces (the world's distant layers, `forest/backdrop.tmx`, it never touches, D286); their play tileset is the terrain sketch (`assets/tiles/ForestTerrain.tsx`,
   `assets/images/Tileset/ForestTerrain.png`); the third-party `Tileset.png` and `Forest.tsx` are deleted (D112). It also installs the
-  Swamp's play tileset (`art/terrain/swamp/terrain.grid` to `SwampTerrain.png` and `SwampTerrain.tsx`, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)), which no map uses.
+  Swamp's play tileset (`art/terrain/swamp/terrain.grid` to `SwampTerrain.png` and `SwampTerrain.tsx`, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)), which the maps of `assets/tiles/swamp/` draw.
 - **Offset.** `x * (1 - factor)` from the camera, **not snapped** to whole pixels on either axis
   ([D154](DECISIONS.md#d154-the-camera-eases-up-and-down-with-slack-above-the-hero-678-2026-11-27-amends-d24-d111)): the camera moves by
   fractions of a pixel, and a snapped offset stepped every layer back and forth while it did. To match what Tiled shows, use the view centre measured from
@@ -485,8 +485,8 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   allowed partial alpha, drawn by hand in the grid as flat stepped tones and an ordered-dither fringe (no Gaussian blur: the author found blurred smudges clash with
   the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target). The background strips carry gradients and mist and may use as
   many colours as the dither needs. `tools/sprite_layouts.py` registers the two categories and `check_sprite_art.py` (`validateSpriteArt`)
-  checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, swamp-plants, swamp-floor, stars, clouds, the Swamp's three cloud sheets: indexed, binary alpha, native
-  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, `swamp-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-mist` and `swamp-water`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
+  checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, swamp-plants, swamp-floor, swamp-haze, swamp-far, swamp-mid, swamp-mirror, swamp-hills, swamp-thicket, stars, clouds, the Swamp's three cloud sheets: indexed, binary alpha, native
+  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, `swamp-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-mist`, `swamp-water` and `swamp-boughs`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
   header, not the pixels). A PNG there that is in neither fails.
 - **The cave sheet's shade and light** ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)). The grain, cracks, stones and far rock of a cave side room are translucent
   shade and light, so that one drawing takes the value of whatever gradient band it lies on; opaque colours would need a copy per band or
@@ -588,7 +588,9 @@ These are the only limits on the layers.
   fit. A longer stretch passes only where no piece passes rule B, the cover time, the giant leaves' share and (hanging) the open
   sky at any x of it, **64 px** clear of the pieces at its ends and, at an end of the room's foreground, with at least **0.3** of
   its width in view. In most long rooms that is so for the tall stems: only a few of their stretches are free of traps for the
-  whole sweep of a piece at factor 1.6, so several rooms take a stem partly out of view at an end.
+  whole sweep of a piece at factor 1.6, so several rooms take a stem partly out of view at an end. In a Swamp room a tall piece
+  stands in the corners at the room's ends, 160 px of it in view at most, or over a long run where nothing happens, and low clumps
+  under the walk line hold the 480 px ([D345](DECISIONS.md#d345-in-the-swamp-a-tall-fern-stands-in-the-corners-or-over-a-quiet-run-781-2026-12-31-amends-d153)).
 - **Bleed (vertical parallax).** `python3 tools/parallax_mock.py --check` (also `--game`) runs `check_bleed`: at every camera top from
   0 to 8, the range the camera moves in (D111), no layer shows a cut edge, with a margin of 2 (1 + f) px for the screen shake (conservative:
   the shake is clamped to the room). Every layer of the map must be present (`play-above`, and `play-below` in the game map); a tile
@@ -1067,6 +1069,124 @@ overhang's underside, so its three upper roots enter the soil, and the root's ob
 below it); `hanging_roots` reads the root's `y`, `lay_overhangs` lays the soil above. The author accepted this look without playing the room (2026-12-18: "I will not play it, it is OK for me"), and the
 roots of `forest-1-escalators` and `forest-1-lever` stay as they are, hanging from the room top: the same verdict leaves them unchanged ([#1009](https://github.com/jlogicgames/edgard_in_kimeria/issues/1009)).
 
+## The look of the Swamp ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), accepted as a sketch, 2026-12-30)
+
+The author accepted a one-screen animated sketch: the palette on 2026-12-29, the drizzle and the trees on 2026-12-30. The sketch was drawn by a throwaway script and none of it goes into
+the game. Every layer was authored anew (D21; PRs 1260 to 1263) and is assembled in `assets/tiles/swamp/backdrop.tmx`, with hills and dead stands added ("As built", below; [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). Contents of the level: [SWAMP_1.md](SWAMP_1.md).
+
+**Mood.** Bottle green under a dim mist, far from the Forest's blue night: a lighter gap in the middle, dark frames at the sides, wooded hills and many thin dead trunks in the haze, the wood mirrored in black water with
+duckweed on it, nearly black earth with a green edge. The sky has far more clouds than the Forest's: the shared clouds and moon in this palette. No warm lanterns: fire has a meaning in the game.
+Rejected: an olive grey palette (background and earth run together) and black water with turquoise mist (too near the Forest, and the aqua of the magic could be lost in it).
+
+**Palette** (OKLab lightness, chroma, hue in degrees; a layer runs from its dark to its light lightness). Depth follows D120's order: the farther, the lighter. From the sky down to the middle wood the values are those of the grids as built, 2026-12-31 (before a layer's opacity in the map), with the sketch's in brackets where they differ.
+
+| Part | Lightness | Chroma | Hue |
+| --- | --- | --- | --- |
+| Sky, from the top: y 0 / 90 / 170 / 235 | 0.213 / 0.290 / 0.348 / 0.337 (sketch: 0.25 / 0.32 / 0.36 / 0.38) | 0.027 / 0.037 / 0.046 / 0.046 | 170 / 160 / 152 / 151 |
+| Sky behind the water: y 262 / 300 / 367 | 0.235 / 0.109 / 0.061 (sketch: 0.28 / 0.12 / 0.07) | 0.027 / 0.021 / 0.010 | 162 / 175 / 195 |
+| Clouds | 0.17 to 0.37 (sketch: 0.22 to 0.52) | 0.022 | 165 |
+| Moon | 0.374, its marks down to 0.351 (sketch: 0.58) | 0.045 | 142 |
+| Mist, one colour in four strengths of alpha | 0.366 (sketch: 0.41) | 0.048 | 152 |
+| Wooded hills, behind every trunk | 0.263, one flat colour (not in the sketch) | 0.037 | 156 |
+| Haze, the farthest trunks | 0.232 to 0.258 (sketch: 0.295 to 0.33) | 0.032 | 158 |
+| Dead stands | 0.196 to 0.230 (not in the sketch) | 0.028 | 160 |
+| Far wood | 0.180 to 0.214 (sketch: 0.225 to 0.27) | 0.025 | 162 |
+| Middle wood | 0.155 to 0.265; a fallen trunk to 0.345 | 0.032 | 165 |
+| Near reeds | 0.09 to 0.19 | 0.034 | 155 |
+| Foreground, leaves and ferns (`fg.grid`) | bodies 0.09 to 0.29, the rim 0.35 and 0.46 (until 2026-12-31: 0.045 to 0.165, the rim to 0.30) | 0.018 to 0.050 | 132 to 138 |
+| Foreground, mossy boughs (`boughs.grid`) | 0.080 to 0.380 (until 2026-12-31: 0.045 to 0.125) | 0.056 | 128 |
+| The moon's edge (added 2026-12-31) | boughs 0.53 (a thin twig 0.40), leaves 0.53, middle trees 0.39 (0.30), fallen trunks 0.43 (0.34) | 0.034 | 150; middle trees and fallen trunks 158 |
+| Water | 0.10 to 0.30 | 0.032 | 170 |
+| Duckweed and lily pads | 0.26 to 0.47 | 0.085 | 130 |
+| Drizzle | 0.80 | 0.020 | 170 |
+| Earth | the Forest's, darkened to 0.62 | 0.022 | 95 |
+| Grass edge | the Forest's | 0.095 | 128 |
+
+**The moon's edge and no twins (the author, 2026-12-31).** As in the Forest, what faces the moon, up and right, carries a pale line one pixel wide: the mossy boughs, the leaves and the middle trees. `trees/import_trees.py`
+(`rim` in `trees.spec`) changes the colour of edge pixels that exist, as `tools/moon_rim.py` does, and adds none; the row a tree is cut by at the top is left. The same tree, mirrored or not, never stands twice close
+together: 480 px at least between two middle trees and 320 px between two far ones at every camera ([D346](DECISIONS.md#d346-the-same-tree-never-stands-twice-close-together-in-the-swamp-781-2026-12-31)).
+
+**As built, 2026-12-31** (`assets/tiles/swamp/backdrop.tmx`). The author found the distance empty, chose the dark version over one with an open light horizon and asked for no bare horizon: hills at the back and many dead
+trees, as in photographs of swamps on Wikipedia; they approved the result the same day. Two rows of wooded hills (`hills.grid`, half a turn of their 1280 px loop apart) close the sky down to the water. In front of them
+the wood is dense: two rows each of haze, dead stands (`thicket.grid`), far trunks and middle trees, with sedge on the far shore and the middle trees mirrored in the water (`mirror.grid`). The clouds are raised, so the dim
+moon shows low between the trunks. What stands lower in the picture is nearer and is drawn later, so a fallen trunk lies over the giants behind it (`SwampBackdropTest`).
+
+**The hero over the built layers**, two measurements that are not one series. Over this backdrop, by a scratch script over many camera places in the three rooms (mean OKLab lightness difference of his outline to what is
+behind it, floor 0.28): standing 0.355 at worst; jumping under 0.28 in at most 1 % of places, 0.271 at worst; falling in at most 9 %, 0.231 at worst. Over the earlier backdrop, without the hills, measured another way:
+0.312 standing in the air, 0.296 rising and 0.254 falling (the Forest: 0.300, 0.281 and 0.256). An agent saw all three rooms in the web build (2026-12-31), and the author played them on desktop the same day and said
+"I played, I like everything" (translated).
+
+**Trees.** The Forest's straight trunks and round crowns are not used here. From the author's references and photographs of real swamps:
+
+- Most trunks are tall and nearly straight and many leave the top of the picture. One or two in a view are crooked, with one or two smooth bends, never a zigzag.
+- A trunk widens smoothly to its foot, often to twice its width, and the ridges of the bark run on into the roots. Roots begin only there, never higher on the trunk.
+- A tree stands on a bank or an islet with sedge, not on bare water. Low root knees stand near the giants.
+- Behind the giants stand many thin dead trunks of different heights, some broken, paler with the distance.
+- Some trees have fallen: half sunk with the root plate up, or leaning on a neighbour.
+- A branch is thinner than its trunk, comes out from behind the bark and tapers. Moss hangs only from wood. Nothing hangs in the air: wood at the top of the picture enters from its edge.
+
+**Ground and walls** (the author approved the look on stills, 2026-12-31). The floor is moss cushions over a bank of cut peat (`art/terrain/swamp/terrain.grid`). An end wall, and any face taller than three tiles (a high
+step, above and below a ledge), is the side of that same bank: six tiles a side, in one of four orders by the cell's place (`swamp_rows`, `tools/parallax_game.py`); a pit's bank of up to three tiles keeps the face tiles.
+A face that looks right is lit by the moon, one that looks left is in shadow with a wet edge; the edge is uneven, with moss and roots standing out, and a wall that stands on a floor or a ledge ends in the floor's moss
+climbing it. Grey stone is the boulder, the slope and small stones in the peat, never a wall beside peat. The authored ground differs from the sketch's "Earth" and "Grass edge" rows: the peat runs from
+L 0.15 to 0.31 (chroma 0.011 to 0.028, hue 76 to 125), and the moss's main greens are at hue 121 to 138.
+
+**The top of the frame is filled** (the author, 2026-12-30): root-vines, leaves and moss hang from above in the foreground, as in the Forest, so that the picture is lush. Each runs off the top edge
+or grows from a bough, never from mid-air, and the Forest's foreground rules hold (rule B, 96 px of open sky between hanging pieces, D153).
+
+**Reused from the Forest in this palette** (the author, 2026-12-30): the big and giant leaves, ferns, grass tufts, hanging vines, roots and leaves, the bush (as the wild rosemary, [below](#the-swamps-living-decor-d344)), the floor sticks, stumps and mushrooms, the clouds and
+the moon. Not reused: straight trunks, round crowns, the foreground reeds, the look-alike mushroom, the bright flowers (they would compete with the fern flower).
+
+**Outline contrast in the sketch** (`tools/check_contrast.py` formula, floor 0.28):
+
+| Figure | In its place | Worst place on the screen |
+| --- | --- | --- |
+| Hero on the ground | 0.39 | 0.37 |
+| Hero 40 / 80 / 110 px up | 0.31 / 0.26 / 0.27 | 0.29 / 0.23 / 0.25 |
+| Frog | 0.45 | 0.37 |
+| Leech | 0.37 | 0.36 |
+| Hummock | 0.31 | 0.277 |
+
+**Measured later, on the composed sketch and not on a map:** over the authored backdrop with the sketch's trees the hero is at worst 0.377 on the ground and 0.278 / 0.260 / 0.275 at 40 / 80 / 110 px up
+(PR 1262); on the authored ground, where they stand, the hero has 0.396, the frog 0.506, the leech 0.371 and the hummock 0.268, so the hummock needed a lighter edge (PR 1263).
+
+**The hummock, redrawn** (the author approved the look, 2026-12-31; the one before was rejected: it looked like a cement block). A cushion of the ground's moss with uneven tufts overhangs a worn neck
+of the ground's dark peat, darker toward the water, on bare roots; the colours are those of `art/terrain/swamp/terrain.grid`, the left edge is wet and the moon lights the right one. The shape, not a
+foreign colour, tells it from firm ground: the cap overhangs and the neck is eaten away. As it sinks, the roots go under first, then the neck, and last only the moss cushion shows. It is one frame,
+`post`, 48x40. Its outline is 0.322 at worst over the six hummocks of `swamp-posts` (floor 0.28; `tools/check_contrast.py`, 2026-12-31), reached with the moss and the lit edge: the peat was not bleached and the gate was not changed. An agent saw it in the running
+web build, standing and sinking under the hero (2026-12-31).
+
+**Open, tracked in [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781):** the hero, jumping or falling, is still under the outline floor in some places over the real layers and must reach it; the aqua of the fairy and of
+the magic was never seen on this background.
+
+### The Swamp's living decor ([D344](DECISIONS.md#d344-the-swamps-living-decor-781-2026-12-31-details-d64-d202-d291))
+
+The Swamp's answer to the Forest's bush and flowers, chosen by the author from five sketches (2026-12-31). All are `Decor` kinds: harmless, no collision, still until something passes or
+the water is struck, nothing random. Sources `art/objects/decor/<kind>.grid`, sheets `assets/images/objects/decor-<kind>.png`.
+
+| Kind | Size | What it is, where it stands | How it moves | Taken for |
+| --- | --- | --- | --- | --- |
+| `cattail` | 32×44 | Cattail with brown heads, on the bank by the water | Leans its whole height as the clump of flowers does, the full swing of `entity.Sway` (3.5 s); shaken out of its rest it lets six specks of down go, 1.45 to 2.2 s | The sharp reed (its Swamp look is not drawn yet, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)): planned pale and pointed, out of the ground. 48 px apart |
+| `cotton-grass` | 28×26 | Cotton grass, on the edge of a mire and on wet banks | Leans, 0.6 of the swing | The sharp reed, 48 px apart; the fern flower: its wool is a matt grey green and never lit |
+| `ledum` | 32×24 | Wild rosemary with dull cream umbels, the Swamp's one bush, on the drier bank | The bush's three brush frames, 0.75 s | - |
+| `lily-pad`, `lily-pad-small` | 20×4, 12×3 | Lily pads on black water, seen from the side | A wave tilts them about their middle, away from where the water was struck | The toothed lily (`LegHold`), 48 px apart; a support: they are at most 4 px thin, without flower or teeth |
+| `duckweed` | 24×2 | Duckweed on black water | A wave carries it aside and back, about 3 px for a full wave, under 5 px where waves add | - |
+
+**The wave** (`world.WaterStir`). The water is struck when a hummock takes a weight or loses it, and when the hero or a monster falls through the surface (60 px/s or faster). The wave runs at 90 px/s,
+so the nearer leaf rocks first, fades to nothing at 160 px and stays in its own water. It is a picture only.
+
+The dead tree `bog-snag` (28×200, D348) is not of this family: it is a still trunk, `snag` of the Forest in the Swamp's bark, and the rotten boughs grow from it ([TRAPS.md](TRAPS.md#the-rotten-bough-of-the-swamp)).
+
+**Placing.** What stands has its bottom edge on a floor; what floats has its bottom edge on the top edge of a `BlackWater`, whole within it, and never over a hummock (`check_decor`,
+`check_bog_decor` in `tools/check_tiled_links.py`). Keep plants off the mushrooms and sticks of the floor decor: they hide each other. The still cattails, reeds and sedge of the scenery layers stay
+still: those behind the water are nearly black, these in front are lighter.
+
+**Contrast** (decor tier: outline at most 0.20, body 0.08 to 0.20), measured on the 38 pieces of the three rooms that place them, `swamp-shore`, `swamp-mire` and `swamp-posts`: cattail 0.122 to 0.184, cotton grass 0.140 to 0.193,
+wild rosemary 0.159 to 0.199, lily pads 0.159 to 0.183, duckweed 0.168 to 0.186; bodies 0.115 to 0.197. Cotton grass and wild rosemary pass only in some places, the cattail in all measured ones; the floor decor keeps off all three (`STANDING_DECOR`, `tools/floor_decor.py`). `validateContrast` measures each one where a room places it.
+
+**Left out:** hanging moss that swings (it needs a low bough over the way, and no room has one), the plumed reed (too near the sharp reed), fern and white water lily (they compete with the fern
+flower), sundew and puffball (they look like traps).
+
 ## Environment effects (author checklist, 2026-11-05, [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239))
 
 A checklist of ideas, not implemented rules:
@@ -1230,8 +1350,8 @@ depends on it.
   `kind` accepts `bush` here; the class is written so that a new kind is one sheet and one table entry (`lookalike` was added by #299, below).
 - **Other kinds.** The planned shrub, fern and decor mushroom are dropped ([#833](https://github.com/jlogicgames/edgard_in_kimeria/issues/833),
   [D202](DECISIONS.md#d202-flowers-a-bright-harmless-decoy-decor-kind-833-2026-12-05-amends-d76)): the foreground and scenery layers already
-  carry ferns, grass and reeds (D108), the floor decor carries mushrooms and sticks (D177), and a shrub would be a small bush. The kinds
-  built beyond the bush and the look-alike are the flowers, below.
+  carry ferns, grass and reeds (D108), the floor decor carries mushrooms and sticks (D177), and a shrub would be a small bush. The flowers
+  are below; the Swamp's six kinds are in [The Swamp's living decor](#the-swamps-living-decor-d344).
 - **Flowers (`decor-flowers`, `decor-flower-one`, `decor-flower-tall`, `decor-flower-two`; D202, #833, #840).** A harmless decoy in four
   kinds, all **active** `Decor` kinds like the bush, four frames each (`idle`, `brush1`, `brush2`, `settle`; the game draws `idle` only since D291), sheets
   `assets/images/objects/decor-<kind>.png`, sources `art/objects/decor/<kind>.grid` (`flowers.grid` for the clump), previews
@@ -1705,7 +1825,7 @@ A plan agreed with the author; the built effects are listed below. [patch-gg/pix
 | --- | --- | --- |
 | Forest, existing objects | [#397](https://github.com/jlogicgames/edgard_in_kimeria/issues/397) | fireball done; bomb, stump and root blasts, stone and branch landing, spores kept as they are; falling leaves: **built** (see Falling leaves); boss strike, counter and death → [#474](https://github.com/jlogicgames/edgard_in_kimeria/issues/474) |
 | Forest monsters | [#398](https://github.com/jlogicgames/edgard_in_kimeria/issues/398) | beetle: **built** (see Forest beetle, D100), with its body's crumble and burn (D101); spider: **built** (see Forest spider, D102), its bite and silk, and its climb and silk drop (D103); snail: **built** (see Forest snail, D106), its specks, gob and splat; hedgehog: **built** (see Forest hedgehog, D221), its roll-up specks, clink sparks and death poof; wolf: **built** (see Forest wolf, D115), its breath streaks, skid and bite dust, jaw glints and death poof; flying beetle: **built** (see Forest flying beetle, D145), its dive line, gathering ring and burst on `BeetleFx`; the notice is body language in each monster's own frames, no "!" pop (D100) |
-| Swamp | [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399) | quicksand surface and bubbles, splashes and ripples, swamp gas |
+| Swamp | [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399) | the mire's surface and bubbles, splashes and ripples, swamp gas, the fire geyser |
 | Steppe | [#400](https://github.com/jlogicgames/edgard_in_kimeria/issues/400) | wind and gust streaks, double-jump puff, arrow impact and deflection, lightning |
 | Fortress | [#401](https://github.com/jlogicgames/edgard_in_kimeria/issues/401) | torch flame and light shafts, plate dust, cutters, incendiary fire |
 | All worlds | [#402](https://github.com/jlogicgames/edgard_in_kimeria/issues/402) | pickup sparks and ring: **done** (see Pickup cue). The other items of #402 are not applicable or belong elsewhere: lost heart, no hearts exist (D2/D6); respawn beam, the silver thread already covers respawn (D81); the room-change ripple: **built** (D123, see Portal and ripple); level transitions belong to [#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126) (D3) |

@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.BuiltLevels;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.KimeriaGame;
 import com.jlogicsoftware.kimeria.RoomObject;
@@ -159,7 +160,7 @@ class RoomFillTest {
      */
     @Test void aRoomEnteredAgainHasAllItHadWhateverBecameOfItsMonsters() {
         int boughs = 0, rooms = 0;
-        for (String name : KimeriaGame.levelNames()) {
+        for (String name : BuiltLevels.names()) {
             Level level = harness.roomOf(name, 0), continued = harness.roomOf(name, 0);
             for (int room = 0; room < level.roomCount(); room++) {
                 level.memory.room = room;

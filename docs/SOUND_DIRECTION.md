@@ -372,6 +372,14 @@ Four voice-synth sounds for the wall of thorns, generated 2026-12-11: the creepi
 - `chase_creep` (0.30 s, RMS -25.0 dBFS, seed 8703): one heave of the coming wall, a drag of earth around 240 Hz under sixteen snaps. The game repeats it by distance: every 0.8, 0.6, 0.45 and 0.35 s at 30, 50, 75 and 100 % volume (beyond 320 px, 200, 100 and nearer).
 - `chase_lash` (0.30 s, RMS -20.5 dBFS, seed 8704): it catches him (D93): a heavy lash swept 600 to 2800 Hz closing on a 105 Hz wooden knock.
 
+### The Swamp's frog ([SWAMP_1.md](SWAMP_1.md), seeds 9101-9105)
+
+Croaks: a low rough voice chopped 46 times a second, where the snail hums and gurgles. Not yet heard by the author ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)). Constants: `FROG_*`.
+
+- `frog_notice` (0.32 s, RMS -19.0 dBFS): two short croaks, 105 to 150 Hz.
+- `frog_windup` (0.40 s) and `frog_windup_long` (0.80 s, the assist), RMS -19.4 dBFS: one long croak rising 75 to 165 Hz as the mouth opens.
+- `frog_lash` (0.16 s, RMS -18.0 dBFS): a wet lip-pop, a short whip of air and a clipped yap. The cut tongue plays `snail_splat`. The leech is silent.
+
 ### Forest snail (#329, seeds 7001-7008, [D106](DECISIONS.md#d106-the-forest-snail-it-looks-ahead-holds-a-line-and-spits-a-slow-gob-cross-its-ground-in-the-reload-329-240-398))
 
 Five voice-synth sounds for the snail, generated 2026-11-19 from the names and roles the author approved with the card; the

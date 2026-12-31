@@ -45,7 +45,8 @@ class MonsterStripTest {
         new Strip("beetle-test", Beetle.class, SpriteSheets.MONSTER_BEETLE, 0), new Strip("hedgehog-test", Hedgehog.class, SpriteSheets.MONSTER_HEDGEHOG, 0),
         new Strip("snail-test", Snail.class, SpriteSheets.MONSTER_SNAIL, 1), new Strip("owl-test", Owl.class, SpriteSheets.MONSTER_OWL, 0),
         new Strip("magpie-test", Magpie.class, SpriteSheets.MONSTER_MAGPIE, 1), new Strip("flying-beetle-test", FlyingBeetle.class, SpriteSheets.MONSTER_FLYING_BEETLE, 0),
-        new Strip("spider-test", Spider.class, SpriteSheets.MONSTER_SPIDER, 0), new Strip("wolf-test", Wolf.class, SpriteSheets.MONSTER_WOLF, 0));
+        new Strip("spider-test", Spider.class, SpriteSheets.MONSTER_SPIDER, 0), new Strip("wolf-test", Wolf.class, SpriteSheets.MONSTER_WOLF, 0),
+        new Strip("frog-test", Frog.class, SpriteSheets.MONSTER_FROG, 1), new Strip("leech-test", Leech.class, SpriteSheets.MONSTER_LEECH, 0));
 
     @Test void everyMonsterTakesItsWholeStrip() {
         for (Strip strip : STRIPS) {

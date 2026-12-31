@@ -1226,7 +1226,7 @@ class TrunkSoilTest(unittest.TestCase):
     def test_shipped_trunks_are_apart_from_the_ground(self):
         errors, distances = gate.check_trunk_soil()
         self.assertEqual(errors, [])
-        self.assertEqual(set(distances), {'Decor:trunk', 'Decor:trunk-knot', 'Decor:snag'})
+        self.assertEqual(set(distances), {'Decor:trunk', 'Decor:trunk-knot', 'Decor:snag', 'Decor:bog-snag'})
 
 
 FAIRY_SPRITE = 32
@@ -1447,7 +1447,9 @@ class SceneryCompositeTest(unittest.TestCase):
     def test_the_tile_scenery_report_skips_a_map_with_a_different_sheet(self):
         roots = gate.map_roots()
         reported, skipped = gate.tile_report(roots)
-        self.assertEqual(skipped, {}, 'every forest map draws the terrain sheet that carries the props (#236)')
+        self.assertEqual({name: sheet for name, sheet in skipped.items() if sheet != 'SwampTerrain.png'}, {},
+                         'every forest map draws the terrain sheet that carries the props (#236); only the Swamp has a sheet of its own, with no prop on it')
+        self.assertTrue(all(name.startswith('swamp-') for name in skipped), 'no forest map draws the sheet of the Swamp')
         self.assertTrue(reported)
         other = ET.fromstring('<map width="1" height="1"><tileset firstgid="1" source="parallax/forest-sky.tsx"/></map>')
         _, skipped = gate.tile_report({'other': other})

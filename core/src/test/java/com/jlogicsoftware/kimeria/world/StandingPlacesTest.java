@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.BuiltLevels;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -76,7 +77,7 @@ class StandingPlacesTest {
     @Test void everyStartAndEveryDoorOfEveryRoomIsAPlaceToStand() {
         List<String> wrong = new ArrayList<>();
         int rooms = 0, starts = 0, doors = 0;
-        for (String map : KimeriaGame.levelNames()) {
+        for (String map : BuiltLevels.names()) {
             for (RoomMap own : h.roomOf(map, 0).roomMaps()) {
                 rooms++;
                 Ground ground = Ground.of(own);
@@ -115,7 +116,7 @@ class StandingPlacesTest {
     }
 
     @Test void theHeroStaysWhereEveryRoomPutsHim() {
-        for (String map : KimeriaGame.levelNames()) {
+        for (String map : BuiltLevels.names()) {
             Level level = h.roomOf(map, 0);
             for (int i = 0; ; i++) {
                 RoomLayout.Room room = level.roomLayout.rooms.get(i);
@@ -153,7 +154,7 @@ class StandingPlacesTest {
     /** Both ways a hero comes to a cave's return point (D205), and a step to either side of it: half a second of walking hurts nobody. */
     @Test void theHeroStaysWhereEveryCavePutsHimBackAndCanStepEitherWay() {
         int caves = 0;
-        for (String map : KimeriaGame.levelNames()) {
+        for (String map : BuiltLevels.names()) {
             for (RoomLayout.Decoy decoy : h.roomOf(map, 0).roomLayout.decoys) {
                 caves++;
                 String where = map + "/" + decoy.side();

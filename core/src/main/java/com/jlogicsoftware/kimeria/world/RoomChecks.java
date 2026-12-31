@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.BossArena;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.enemy.Frog;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.objects.Crystal;
@@ -29,7 +30,9 @@ import com.jlogicsoftware.kimeria.entity.objects.DripStalactite;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
+import com.jlogicsoftware.kimeria.entity.objects.BogSurface;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
+import com.jlogicsoftware.kimeria.entity.objects.Hummock;
 import com.jlogicsoftware.kimeria.entity.objects.FungusTrap;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.HangingVine;
@@ -319,6 +322,15 @@ final class RoomChecks {
             FallingPlatform.Skin.fromMap(o.prop("skin", "")), o.propBool("mirror", false)));
     }
 
+    /** The Swamp's peat post: its {@code water} property says how far under its top the black water lies (px). */
+    Hummock hummock(TiledObject o) {
+        return built(o, () -> new Hummock(assets, o.x, o.y, o.width, o.height, o.y + o.propFloat("water", 0), warnings));
+    }
+
+    void blackWater(TiledObject o) { bog(o, false); }
+
+    BogSurface bog(TiledObject o, boolean mire) { return built(o, () -> new BogSurface(assets, o.x, o.y, o.width, o.height, mire)); }
+
     /** Rotten tree branches (D80) fail at load above a sound branch (D69) or when they are the only way up (D26). */
     private void branch(TiledObject o) {
         List<Rectangle> goals = map.boxes(RoomMap.SPAWN_POINTS, other -> "Checkpoint".equals(other.type));
@@ -481,7 +493,24 @@ final class RoomChecks {
         blockers.addAll(spiderBlockers());
         blockers.addAll(movingAreas());
         blockers.addAll(fallColumns());
-        require(o, MosquitoSwarm.problem(o.x, o.y, o.width, o.height, o.propBool("isVertical", false), back(o), ahead(o), floors, blockers, bounds, cameraTop(), standing));
+        require(o, MosquitoSwarm.problem(o.x, o.y, o.width, o.height, o.propBool("isVertical", false), back(o), ahead(o), swarmWays(), blockers, bounds, cameraTop(), standing));
+    }
+
+    /**
+     * What a hero passes a swarm on (D151): the floors, and in the Swamp the crust he runs over, the mire he wades and hops through, water with hummocks, crossed from one to
+     * the next and so measured from their tops, and open water between two banks of one height, crossed by a jump and so measured from the banks.
+     */
+    private List<Rectangle> swarmWays() {
+        List<Rectangle> ways = new ArrayList<>(floors);
+        ways.addAll(map.boxes(RoomMap.COLLISIONS, c -> "QuickSand".equals(c.type)));
+        for (TiledObject other : spawns) if ("FallingPlatform".equals(other.type) && "crust".equals(other.prop("skin", ""))) ways.add(RoomLayout.rect(other));
+        for (TiledObject water : spawns) if ("BlackWater".equals(water.type)) {
+            for (TiledObject post : spawns)
+                if ("Hummock".equals(post.type) && post.x < water.x + water.width && water.x < post.x + post.width) ways.add(new Rectangle(water.x, post.y, water.width, post.height));
+            for (Rectangle left : floors) for (Rectangle right : floors)
+                if (left.x + left.width == water.x && right.x == water.x + water.width && left.y == right.y) ways.add(new Rectangle(water.x, left.y, water.width, water.height));
+        }
+        return ways;
     }
 
     /**
@@ -500,6 +529,18 @@ final class RoomChecks {
      * crosses a standing place.
      */
     void snail(TiledObject o) { require(o, Snail.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, solids, bounds, cameraTop(), standing)); }
+
+    private List<Rectangle> hummocks() { return map.boxes(RoomMap.SPAWN_POINTS, o -> "Hummock".equals(o.type)); }
+
+    /** The Swamp's frog fails at load when it has no place to land, when a hop is too long or runs into a solid, or when it or its tongue crosses a standing place. */
+    void frog(TiledObject o) { require(o, Frog.problem(o.polyline, floors, hummocks(), solids, bounds, standing)); }
+
+    /** The Swamp's leech fails at load without a hummock to crawl round, or with a {@code phase} that is no part of a round. */
+    void leech(TiledObject o) {
+        float phase = o.propFloat("phase", 0);
+        if (!(phase >= 0 && phase < 1)) require(o, "its phase is a part of its round, from 0 to less than 1");
+        if (hummocks().stream().noneMatch(post -> post.contains(o.x, o.y))) require(o, "stands on no Hummock of its room");
+    }
 
     /**
      * The hedgehog (D221) fails at load when its range leaves the room or has a gap under it, when its body would stand in a solid, or

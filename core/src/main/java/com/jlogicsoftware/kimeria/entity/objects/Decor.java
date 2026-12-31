@@ -26,6 +26,10 @@ import java.util.Locale;
  * roots as wide as they are: turned, these would dig into the floor on one side and hang over it on the other, so they lean instead (a shear:
  * the floor line stays where it is, the tops go as far as the turn would take them) and take {@link #WIDE_SWAY} of the swing.
  * <p>
+ * The Swamp (#781, D344): {@code ledum} is its bush and brushes as the bush does; {@code cattail} and {@code cotton-grass} lean like the clump, and the
+ * cattail lets a little down go ({@link #takeDown}). The lily pads and the duckweed <b>float</b>: no passer moves them, only a wave of the black water
+ * they lie on ({@link #rock}); a pad tilts about its middle, the duckweed is carried aside and back.
+ * <p>
  * A {@code still} kind (#299) has one frame, ignores {@link #notice} and {@link #update}, and so never moves.
  * <p>
  * Frame 0 is the rest pose; the bush's frames 1.. play at {@link #FPS} and it returns to frame 0. It restarts only when
@@ -62,6 +66,16 @@ public final class Decor extends Entity {
     public static final float FLOWER_ONE_INSET_LEFT = 1f, FLOWER_ONE_INSET_RIGHT = 0f, FLOWER_ONE_INSET_TOP = 1f;
     public static final float FLOWER_TALL_INSET_LEFT = 1f, FLOWER_TALL_INSET_RIGHT = 0f, FLOWER_TALL_INSET_TOP = 1f;
     public static final float FLOWER_TWO_INSET_LEFT = 0f, FLOWER_TWO_INSET_RIGHT = 0f, FLOWER_TWO_INSET_TOP = 1f;
+    /** The visible bodies of the Swamp's two leaning plants, measured on their sheets: the cattail's 32x44 (x 1..31), the cotton grass's 28x26 (x 2..27). */
+    public static final float CATTAIL_INSET_LEFT = 1f, CATTAIL_INSET_RIGHT = 1f, COTTON_INSET_LEFT = 2f, COTTON_INSET_RIGHT = 1f;
+    /** The share of the swing a wave gives what floats: the first peak of a full wave tilts a pad by about 14 degrees, 2 px at the edge of the large one. */
+    private static final float FLOAT_SWAY = .55f;
+    /** The drawing lies this deep (px) under the water's top edge, where the surface is painted. */
+    private static final float FLOAT_SINK = 2f;
+    /** The duckweed goes this far aside for a degree of its swing. */
+    private static final float ADRIFT_PX_PER_DEGREE = .25f;
+    /** How fast a wave runs over the water, px/s: the nearer leaf rocks first. */
+    public static final float WAVE_SPEED = 90f;
     /** Horizontal hero speed (px/s) below which the hero counts as standing. */
     public static final float MIN_SPEED = 1f;
     /**
@@ -72,14 +86,23 @@ public final class Decor extends Entity {
      * that {@code hangs} (a crown, #421, #635) is attached by its top edge, not its bottom; read only by tools/check_tiled_links.py.
      * {@code sway} is the share of the {@link Sway} a brushing kind takes, 0 for one that plays its frames instead (the bush); one that
      * {@code leans} is sheared, not turned. A kind drawn {@code behindTiles} (the trunk, D122) is drawn before the play tiles, so a tree passes behind a ledge.
+     * A kind that {@code floats} lies on black water: its {@code sway} answers waves, not passers, and with {@code leans} it is carried aside instead of tilted.
      */
     private record Kind(SpriteSheets.Sheet sheet, int frames, boolean brushes, boolean still, boolean hangs, boolean behindTiles,
-                        float insetLeft, float insetRight, float insetTop, float sway, boolean leans) {
+                        float insetLeft, float insetRight, float insetTop, float sway, boolean leans, boolean floats) {
         /** A kind that does not brush needs no body: its insets are never read. */
         Kind(SpriteSheets.Sheet sheet, int frames, boolean brushes, boolean still, boolean hangs, boolean behindTiles) {
             this(sheet, frames, brushes, still, hangs, behindTiles, 0f, 0f, 0f, 0f, false);
         }
+
+        /** A kind that stands on the ground or hangs. */
+        Kind(SpriteSheets.Sheet sheet, int frames, boolean brushes, boolean still, boolean hangs, boolean behindTiles,
+             float insetLeft, float insetRight, float insetTop, float sway, boolean leans) {
+            this(sheet, frames, brushes, still, hangs, behindTiles, insetLeft, insetRight, insetTop, sway, leans, false);
+        }
     }
+
+    private static final String CATTAIL = "cattail";
 
     /**
      * One entry per kind: a new kind is one sheet and one table entry. The names and the {@code still} and {@code hangs} flags
@@ -100,12 +123,24 @@ public final class Decor extends Entity {
             FLOWER_TALL_INSET_LEFT, FLOWER_TALL_INSET_RIGHT, FLOWER_TALL_INSET_TOP, 1f, false)),
         java.util.Map.entry("flower-two", new Kind(SpriteSheets.DECOR_FLOWER_TWO, 1, true, false, false, false,
             FLOWER_TWO_INSET_LEFT, FLOWER_TWO_INSET_RIGHT, FLOWER_TWO_INSET_TOP, WIDE_SWAY, true)),
+        // #781 (D344): the Swamp's plants, quiet decor all four; the bush of the bog, two clumps that lean, and what floats.
+        java.util.Map.entry("ledum", new Kind(SpriteSheets.DECOR_LEDUM, FRAMES, true, false, false, false,
+            BODY_INSET_LEFT, BODY_INSET_RIGHT, BODY_INSET_TOP, 0f, false)),
+        java.util.Map.entry("cattail", new Kind(SpriteSheets.DECOR_CATTAIL, 1, true, false, false, false,
+            CATTAIL_INSET_LEFT, CATTAIL_INSET_RIGHT, 0f, 1f, true)),
+        java.util.Map.entry("cotton-grass", new Kind(SpriteSheets.DECOR_COTTON_GRASS, 1, true, false, false, false,
+            COTTON_INSET_LEFT, COTTON_INSET_RIGHT, 0f, WIDE_SWAY, true)),
+        java.util.Map.entry("lily-pad", new Kind(SpriteSheets.DECOR_LILY_PAD, 1, false, false, false, false, 0f, 0f, 0f, FLOAT_SWAY, false, true)),
+        java.util.Map.entry("lily-pad-small", new Kind(SpriteSheets.DECOR_LILY_PAD_SMALL, 1, false, false, false, false, 0f, 0f, 0f, FLOAT_SWAY, false, true)),
+        java.util.Map.entry("duckweed", new Kind(SpriteSheets.DECOR_DUCKWEED, 1, false, false, false, false, 0f, 0f, 0f, FLOAT_SWAY, true, true)),
         java.util.Map.entry("lookalike", new Kind(SpriteSheets.DECOR_LOOKALIKE, 1, false, true, false, false)),
         // #349 (D80): the trunk behind tree branches. No brush, and not `still`, which means a look-alike mushroom. D122: every
         // branch grows from one, and it is drawn behind the play tiles (a ledge in front of it hides it).
         java.util.Map.entry("trunk", new Kind(SpriteSheets.DECOR_TRUNK, 1, false, false, false, true)),
         // D122: a dead tree snapped off 200 px up, where a full trunk would cross the moon; drawn like the trunk.
         java.util.Map.entry("snag", new Kind(SpriteSheets.DECOR_SNAG, 1, false, false, false, true)),
+        // D348: the Swamp's dead tree, which the rotten boughs grow from; a trunk kind like the snag.
+        java.util.Map.entry("bog-snag", new Kind(SpriteSheets.DECOR_BOG_SNAG, 1, false, false, false, true)),
         // #635: the second trunk, a hollow and a burl on the same bark; a trunk kind like the trunk.
         java.util.Map.entry("trunk-knot", new Kind(SpriteSheets.DECOR_TRUNK_KNOT, 1, false, false, false, true)),
         // #635 (D162): the leaf crowns over a trunk, hung from the room's top and centred on the trunk (they replace the 96x40
@@ -128,7 +163,7 @@ public final class Decor extends Entity {
 
     private final String kind;
     private final SpriteSheets.Sheet sheet;
-    private final boolean still, brushes, behindTiles;
+    private final boolean still, brushes, behindTiles, floats;
     private final float insetLeft, insetRight, insetTop;
     private final TextureRegion[] frames;
     private final boolean mirror;
@@ -138,6 +173,10 @@ public final class Decor extends Entity {
     private final Sway sway;
     private final boolean leans;
     private final Affine2 lean = new Affine2();
+    /** A wave on its way to what floats: its push, 0 without one, and the seconds until it arrives. */
+    private float wave, waveIn;
+    /** The way (+1 right, -1 left) the cattail was shaken out of its rest, until {@link #takeDown} asks; else 0. */
+    private float down;
     /** The hero, or a monster, is moving through the flower this frame, and was on the frame before: apart, so neither hides the other. */
     private boolean heroIn, heroWasIn, monsterIn, monsterWasIn;
 
@@ -155,6 +194,7 @@ public final class Decor extends Entity {
         insetTop = k.insetTop();
         sway = k.sway() > 0 ? new Sway(k.sway()) : null;
         leans = k.leans();
+        floats = k.floats();
         frames = new TextureRegion[k.frames()];
         for (int i = 0; i < frames.length; i++) frames[i] = sheet.frame(assets, i, 0);
         this.mirror = mirror;
@@ -196,11 +236,33 @@ public final class Decor extends Entity {
     }
 
     private void brush(float velocityX, boolean alreadyIn) {
-        if (sway != null) { if (!alreadyIn) sway.push(Math.signum(velocityX)); return; }
+        if (sway != null) {
+            if (alreadyIn) return;
+            if (!sway.moving() && CATTAIL.equals(kind)) down = Math.signum(velocityX);
+            sway.push(Math.signum(velocityX));
+            return;
+        }
         if (playing) return;
         playing = true;
         elapsed = 0f;
         leanLeft = velocityX < 0;
+    }
+
+    /** The way (+1 right, -1 left) down flies out of the cattail's heads now, once for each time it is shaken out of its rest; else 0. */
+    public float takeDown() {
+        float way = down;
+        down = 0;
+        return way;
+    }
+
+    /** True for what lies on black water and is drawn over its surface. */
+    public boolean floats() { return floats; }
+
+    /** The water it lies on was struck at world {@code x}: the wave comes at {@link #WAVE_SPEED} and tilts it away; a wave under way is not overtaken. */
+    public void rock(float x, float strength) {
+        if (!floats || wave != 0) return;
+        wave = centerX() >= x ? strength : -strength;
+        waveIn = Math.abs(centerX() - x) / WAVE_SPEED;
     }
 
     /** True while it moves: the brush plays, or the flower sways. */
@@ -227,6 +289,7 @@ public final class Decor extends Entity {
             heroWasIn = heroIn;
             monsterWasIn = monsterIn;
             heroIn = monsterIn = false;
+            if (wave != 0 && (waveIn -= dt) <= 0) { sway.push(wave); wave = 0; }
             sway.update(dt);
             return;
         }
@@ -239,6 +302,11 @@ public final class Decor extends Entity {
     public void render(Batch batch) {
         float w = sheet.width(), h = sheet.height();
         float x = position.x + (size.x - w) / 2f, y = position.y + size.y - h;
+        if (floats) {
+            float aside = leans ? sway.angle() * ADRIFT_PX_PER_DEGREE : 0;
+            batch.draw(frames[0], x + aside, y + FLOAT_SINK, w / 2f, h / 2f, w, h, mirror ? -1 : 1, 1, leans ? 0 : sway.angle());
+            return;
+        }
         if (sway != null) {
             if (leans) {
                 // A shear about the floor line (Y grows downward, so it is the frame's bottom, h): each row goes sideways by its height times the sine.

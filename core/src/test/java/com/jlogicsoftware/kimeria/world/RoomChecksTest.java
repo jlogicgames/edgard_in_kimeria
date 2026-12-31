@@ -130,6 +130,9 @@ class RoomChecksTest {
         return Stream.of(
             // the traps, each in the air, without its floor or of a wrong shape
             spawn("falling branch", "needs property zoneX", object(2, "FallingBranch", 240, 100, 32, 16)),
+            spawn("a rotten bough of no tree", "needs property trunk", object(2, "FallingStone", 240, 150, 32, 16, "zoneX", "240", "zoneY", "280", "zoneWidth", "32", "zoneHeight", "40", "skin", "bough")),
+            spawn("a stone with a tree", "only a bough has a trunk", object(2, "FallingStone", 240, 0, 16, 16, "zoneX", "240", "zoneY", "280", "zoneWidth", "32", "zoneHeight", "40", "trunk", "left")),
+            spawn("a rotten bough in a jump's reach", "out of a full jump's reach", object(2, "FallingStone", 240, 200, 32, 16, "zoneX", "240", "zoneY", "280", "zoneWidth", "32", "zoneHeight", "40", "skin", "bough", "trunk", "left")),
             spawn("falling stone", "needs property zoneX", object(2, "FallingStone", 240, 0, 32, 32)),
             spawn("thorn root", "must stand on open floor", object(2, "ThornRoot", 240, 200, 16, 24)),
             spawn("thorn tuft", "must stand on open floor", object(2, "ThornTuft", 240, 200, 16, 16)),
@@ -159,6 +162,9 @@ class RoomChecksTest {
             spawn("mosquito swarm", "flies above the camera's view of its room", object(2, "MosquitoSwarm", 240, 0, 22, 18)),
             spawn("spider", "must crawl on floor without gaps", object(2, "Spider", 240, 200, 32, 16)),
             spawn("snail", "must crawl on floor without gaps", object(2, "Snail", 240, 200, 24, 16)),
+            spawn("a frog with no route", "needs a polyline", object(2, "Frog", 240, FLOOR, 0, 0)),
+            spawn("a leech with no post", "stands on no Hummock", object(2, "Leech", 240, 288, 16, 8)),
+            spawn("a leech's phase", "from 0 to less than 1", object(2, "Leech", 240, 288, 16, 8, "phase", "1")),
             spawn("hedgehog", "must shuffle on floor without gaps", object(2, "Hedgehog", 240, 200, 24, 16)),
             spawn("magpie", "needs a trunk property", object(2, "Magpie", 640, 136, 32, 24)),
             spawn("magpie's perch", "has a perch property", object(2, "Magpie", 640, 136, 32, 24, "trunk", "left", "perch", "rock")),
@@ -178,6 +184,9 @@ class RoomChecksTest {
             spawn("decor of no kind", "Decor 'n2' [2]", object(2, "Decor", 240, 288, 32, 32, "kind", "bosh")),
             spawn("a vine of no size", "HangingVine 'n2' [2]", object(2, "HangingVine", 240, 0, 16, 0)),
             spawn("a falling platform's skin", "FallingPlatform 'n2' [2] at (240, 200): Unknown FallingPlatform skin 'bark'", object(2, "FallingPlatform", 240, 200, 48, 16, "skin", "bark")),
+            spawn("a hummock too low over its water", "needs its top between 8 and 40 px over the water", object(2, "Hummock", 240, 288, 48, 16, "water", "8")),
+            spawn("a narrow hummock", "is 48 px wide", object(2, "Hummock", 240, 288, 32, 16, "water", "32")),
+            spawn("black water off its tiles", "is laid in tiles of 16 px", object(2, "BlackWater", 240, 320, 40, 48)),
             spawn("a mirrored log", "mirror applies to the branch skin only", object(2, "FallingPlatform", 240, 200, 48, 16, "mirror", "true")),
             arguments("a platform's skin", with("Collisions", object(2, "Platform", 240, 200, 48, 16, "skin", "log")), "Unknown Platform skin 'log'"),
             spawn("a ladder of half a frame", "Ladder must be one frame wide", object(2, "Ladder", 240, 208, 16, 100)),
@@ -235,6 +244,24 @@ class RoomChecksTest {
     @Test void aPlatformThatOnlyTouchesASolidLoads() throws IOException {
         load(with2("Collisions", object(12, "", "", 416, 200, 32, 32), "SpawnPoints", object(2, "Escalator", 240, 208, 64, 16, "offPos", "3.5")));
         load(with("SpawnPoints", object(2, "Escalator", 240, 208, 32, 16, "isVertical", "true", "offPos", "3")));
+    }
+
+    /** The tested room's floor in two banks 80 px apart, the right one at {@code rightTop}, with {@code between} in the gap and a swarm whose line crosses it. */
+    private static Map<String, String> swarmOverAGap(int rightTop, int swarmY, String between, String spawns) {
+        String floor = object(11, "", "", 0, FLOOR, 960, 48), swarm = object(2, "MosquitoSwarm", 309, swarmY, 22, 18, "offNeg", "4", "offPos", "4");
+        String map = with("SpawnPoints", swarm + spawns).get("tested");
+        assertEquals(2, map.split(java.util.regex.Pattern.quote(floor), -1).length);
+        return Map.of("tested", map.replace(floor, object(11, "", "", 0, FLOOR, 300, 48) + object(16, "", "", 380, rightTop, 580, 48) + between));
+    }
+
+    /** The Swamp: open water between level banks and the mire are ways past a swarm; a bare gap is not, nor is water between banks of two heights. */
+    @Test void aSwarmFliesOverOpenWaterAndMire() throws IOException {
+        String water = object(3, "BlackWater", 300, 336, 80, 32), mire = object(17, "QuickSand", 300, FLOOR, 80, 48);
+        load(swarmOverAGap(FLOOR, 266, "", water));
+        load(swarmOverAGap(FLOOR, 266, mire, ""));
+        for (Map<String, String> refused : List.of(swarmOverAGap(FLOOR, 266, "", ""), swarmOverAGap(FLOOR - 16, 266, "", water)))
+            assertTrue(assertThrows(IllegalArgumentException.class, () -> load(refused)).getMessage().contains("needs a floor under x 300"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> load(swarmOverAGap(FLOOR, 284, "", water))).getMessage().contains("leaves no way past"));
     }
 
     /** A type cannot be in {@link Spawner#TYPES} without a check; one that has a check has a map here that the check refuses. */

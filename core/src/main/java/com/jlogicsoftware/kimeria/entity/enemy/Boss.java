@@ -95,7 +95,6 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     /** The sweep's wind-up or the counter warning under way, sampled once at its start (D7): longer with the assist. */
     private float warning;
     private boolean awakened, completedStrike, abandoned, strikeHeard;
-    private boolean quickSand;
     private final BossAttacks attacks;
     /** Fight seconds since the boss woke or the last special ended. */
     private float specialClock;
@@ -650,8 +649,6 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     }
 
     @Override public Hitbox hitbox() { return hitbox; }
-    @Override public boolean isInQuickSand() { return quickSand; }
-    @Override public void setInQuickSand(boolean value) { quickSand = value; }
     @Override public Escalator currentEscalator() { return escalator; }
     @Override public void setCurrentEscalator(Escalator value) { escalator = value; }
 }

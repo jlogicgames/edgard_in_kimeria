@@ -3098,6 +3098,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   uneven browser patterns to 0.1 px, the air time to 0.9 s at 60 Hz and to it within one frame of the coarser rate at
   every pattern, the quicksand sink speed to 9.8 ± 0.2 px/s for the hero and an enemy, and rides the reported lift to the
   ledge at each pattern.
+- **Update (2026-12-31, [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)):** quicksand is now the Swamp's mire and sinks a body 16 px/s at every frame rate (`CollideBody.QUICKSAND_SINK_SPEED`, pinned by `JumpFrameRateTest`), not 9.8 px/s.
 
 ## D99. Blood comes only from the sword; a fireball hit sprays none (#397, 2026-11-18)
 
@@ -3579,6 +3580,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   (`JumpFrameRateTest`, `RoomTest`).
 - **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** quicksand returns in `swamp-1` as the **mire**, with rules of its own: it always pulls, and a jump frees the hero. The mire
   reuses the code kept here; what it does not use, the slow sinking of D98 included, is deleted when it lands ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)). Until then `main` holds the code described above.
+- **Update (2026-12-31, [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)):** the mire has landed with `swamp-mire`. The old run and jump factor (0.1) and the 9.8 px/s sink are gone: run 0.5, jump 0.55, sink 16 px/s, no jump deeper than 24 px, drowned at 28 px ([SWAMP_1.md](SWAMP_1.md), "The ground").
 
 ## D105. Rooms are dense: one beat about every 3 s, and a first meeting gets a safe pocket, not a room of its own (#499)
 
@@ -9010,8 +9012,8 @@ points above are met where the text does not say, and what was added:
 
 ## D338. The Swamp and its first level: what is chosen (2026-12-31, details D104, D129, D151, D332)
 
-- **Status:** decided by the author, 2026-12-28 to 2026-12-31. This entry records the direction and builds nothing. On `main` there is only art, which no map uses ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). The ground, the frog
-  and the leech stand in six trial rooms on a branch. The card of the level, `docs/SWAMP_1.md`, comes with that branch and holds the numbers. The level is built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
+- **Status:** decided by the author, 2026-12-28 to 2026-12-31. This entry records the direction and builds nothing by itself. When it was written `main` held only art, which no map used ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)), and the ground, the frog
+  and the leech stood in six trial rooms on a branch; what was built since is in the updates below. The card of the level, [SWAMP_1.md](SWAMP_1.md), holds the numbers. The level is built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
 - **The world:**
   - The genre stays look, learn, act. The ground only nudges the player to move.
   - Difficulty grows smoothly from the Forest: `swamp-1` is about `forest-3`, `swamp-2` is harder than `forest-4`.
@@ -9035,7 +9037,8 @@ points above are met where the text does not say, and what was added:
 - **From `swamp-2`** the lit flower draws mosquitoes (2026-12-30, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)). The carried torch and creatures that fear light stay with the Fortress ([#112](https://github.com/jlogicgames/edgard_in_kimeria/issues/112)).
 - **The look:** bottle green under pale mist, and a light drizzle in place of the Forest's falling leaves. The drizzle is ambience only ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
 - **The boss** is a vodyanoy, agreed in principle; his fight is not designed ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
-- **Left for later levels** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)): a flower that changes the water level (instead of a sluice), the pair of hummocks, the stone as a weight, bubbles.
+- **Left for later levels** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)): a flower that changes the water level (instead of a sluice), the pair of hummocks, the stone as a weight, bubbles. The proposal for the pair and the stone is kept in
+  [SWAMP_WEIGHT.md](SWAMP_WEIGHT.md).
 - **Length** (the author, 2026-12-31): four levels, as the Forest has beside its tutorial, with slightly more rooms than the Forest and growing gradually as the Forest's levels do. `swamp-1` has 12 rooms. It replaces
   the five levels of D219; the rooms of `swamp-2` to `swamp-4` are decided with their own plans.
 - **Rejected:**
@@ -9044,6 +9047,11 @@ points above are met where the text does not say, and what was added:
   - the goblin, the rat, the walking mushroom and the skeleton as bog monsters: they came from reference pictures, not from the place;
   - mirror reflections: the author found them strange;
   - an olive grey palette, in which the background and the earth run together, and black water with turquoise mist, too near the Forest and to the aqua of the magic.
+- **Update (2026-12-31, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)):** the author found the distance empty. They chose the dark backdrop over one with an open light horizon and asked for no bare
+  horizon: wooded hills at the back and many dead trees. They approved the result the same day; it is built in `assets/tiles/swamp/backdrop.tmx`. Colours and measurements:
+  [ART_DIRECTION.md](ART_DIRECTION.md), "The look of the Swamp".
+- **Update (2026-12-31, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)):** the ground, the frog, the leech and rooms 1 to 3 of `swamp-1` are built (the frog, the leech and the crust only in the trial rooms). The author played the three rooms on desktop the same day:
+  "I played, I like everything" (translated). No campaign reaches them yet ([#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126)).
 
 ## D339. A new game starts with one fireball ([#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255), 2026-12-31, amends D27)
 
@@ -9103,6 +9111,62 @@ points above are met where the text does not say, and what was added:
 - **Not changed:** every box, time, place of a trap and line of code that runs. The sounds stay as they are, the wooden ones of the leg-hold on purpose, though its jaws are now drawn as iron. The page has no HUD icon; the "new page" mark of the menu and the page in the finds at a level's end are cut from the same sheet and follow it.
 - **Seen in the running web build, 2026-12-31:** the page on its ledge in `forest-1-deadfall`; the trap at rest, rattling, snapping, shut and re-arming in `forest-entry`; the split stone in `forest-1-deadfall` (a served copy of the map with the other objects removed and the start moved). The boss's rock, the menu's "new page" mark and the finds at a level's end were not seen in the game.
 - **Measured (`validateContrast`, worst placement, active limit 0.28, not changed):** `LegHold` 0.433 (0.422 before), the page 0.426. The two crops `LegHold:tip` and `LegHold:tip2` moved to the first and the last tooth (columns 5 and 25 instead of 9 and 20) because the teeth moved: 0.665 and 0.668 (0.608 and 0.601 before).
+
+## D344. The Swamp's living decor ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2026-12-31, details D64, D202, D291)
+
+- **Status:** the four kinds were chosen by the author, 2026-12-31, from five sketches. Built and seen by an agent in the real engine on a copy of `swamp-posts`; the author saw the frames and approved the commit (2026-12-31). The first three rooms of `swamp-1` place it, seen by an agent in the running web build (2026-12-31); the author played the three rooms on desktop (2026-12-31) and said "I played, I like everything" (translated).
+- **Decided:** cattail, cotton grass, wild rosemary, and lily pads with duckweed. Hanging moss was the fifth sketch and is left out. The card is in
+  [ART_DIRECTION.md](ART_DIRECTION.md#the-swamps-living-decor-d344), "The Swamp's living decor".
+- **Quiet, unlike the Forest's flowers:** D202 made the flowers loud because they are decoys. These are no decoys: all six kinds keep the decor tier, because the fern flower is the level's one bright flower.
+- **The water answers too:** what floats is moved by a wave, never by a passer. A hummock loaded or left, or a body falling in, strikes the water (`world.WaterStir`).
+- **The plain Swamp bush is gone:** `decor-swamp-bush` was on no map; the wild rosemary is the same drawing with umbels and a slightly darker lit green, and takes its place.
+- **Gates:** `check_decor` and `check_bog_decor` (`DecorLinksTest`), `validateContrast` (six rows in the decor tier), `SwampDecorTest`, `AllocationBudgetTest.swampDecorThroughTheRealLevel`. No tolerance changed.
+
+## D345. In the Swamp a tall fern stands in the corners or over a quiet run ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2026-12-31, amends D153)
+
+- **Status:** decided by the author, 2026-12-31, on frames of `swamp-mire` in the running game: the fern covered half the screen, right in the middle. The fern itself is fine: it belongs in the corners of
+  the screen, and it may cross the middle on a long run, a corridor where the hero only runs and nothing happens. Built in the three rooms of `swamp-1`.
+- **Why it stood there:** D153 asks a long room for a tall rising piece every 480 foreground px. In the Swamp the only one is `rise-fern`, 320x240 px of a 640x360 view, and at factor 1.6 it crosses the
+  middle of the screen. The gate counts how long it hides the hero, not how much of the view it takes.
+- **Decision:** in a room on the Swamp's sheet a `rise-*` piece stands in one of two places. **In a corner**, at a room's end, with at most 160 px of it (`CORNER`, a quarter of the view) in the picture at
+  any camera: at the start it leaves to the left as the hero walks, at the end it comes in from the right. **Over a quiet run**: at every camera where more of it shows, nothing happens behind it or in the
+  middle half of the view, where the hero runs: no trap, monster (with its whole patrol), water, mire, hummock, mechanism, pickup or pit. For `rise-fern` that is a run of about 720 px. The gate allows it
+  there and does not ask for it. A block or a step is not counted as something that happens.
+- **Low clumps** (`clump-fern`, `clump-grass`, `clump-leaves`, `clump-mixed`, top y 304), which stay under the walk line, hold the 480 px of D153. The leaves and moss from above, 96 px of open sky and
+  every other limit are as before; the Forest's rooms are unchanged.
+- **Built:** a fern at each end of the three rooms, as far in as the hero at the start and the exit allows (85 to 97 px at the start, 109 to 116 px at the exit). None of the three has a quiet run long enough.
+- **Also taken out, for the same reason:** the `roots-curtain` of `swamp-shore` (240x304 px, over the middle of the view); a hanging fern takes its place. No gate bars that piece.
+- **Gate:** `parallax_mock.check_middle` (`rising_tables`, `over_a_quiet_run`) in `validateParallax`; `test_parallax_game.MiddleCheckTest`. No limit was changed. Measured: at most 275 px without a low piece.
+
+## D346. The same tree never stands twice close together in the Swamp ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2026-12-31)
+
+- **Status:** asked for by the author, 2026-12-31, on frames of the first three rooms: two crooked trees stood side by side, both facing one way, which "should be forbidden by the rules". No rule said so. The distances are the agent's, from what fits; the author has not confirmed them.
+- **Why it happened:** the rows of the wood scroll at different speeds (0.3 and 0.4), so two rows that look right apart bring the same tree together at some camera of some room.
+- **Decision:** at every camera of every Swamp room, two drawings of the same tree stand at least **480 px** apart in the middle wood (`mid-back`, `mid`, `fallen`; three quarters of the view) and **320 px** in the far wood (`far-back`, `far`; half of it), middle to middle, when 16 px or more of both are in view. The same tree is one tree of one master (`trees.spec`): mirroring it does not make it another.
+- **Left out:** the haze poles and the dead stands behind the far wood. They are thin, pale and close in lightness to the mist; only 13 different drawings fill their four rows. How close two of the same stand there was not measured.
+- **Built:** the four rows and the reflections are laid anew (at first 7 trees a row in the middle wood, see below; 16 in the far one). Measured: 512 px at least in the middle wood and 365 px in the far one; before, the same tree stood behind itself at some cameras (0 px).
+- **Trees that look alike are one tree (the author, 2026-12-31):** in the second half of `swamp-mire` and of `swamp-posts` two giants stood side by side. They are two masters, `giant` and `giant-stub`, but the picture cuts their tops and the eye takes them for one. The leaning tree rests on a trunk like theirs, so it belongs with them. The three are one named group (`LOOK_ALIKE`), the leaning tree is measured at its trunk, and the distances are the same. The two rows of the middle wood and the reflections are laid anew: 5 trees in the near row and 4 in the back one (7 and 7 before), because one thick trunk now needs 480 px to the next. Measured: 512 px at least in the middle wood.
+- **For a new room:** its `backdropx` picks its part of the backdrop; if the check fails there, take another one or move a tree.
+- **Gate:** `parallax_mock.check_twins` in `validateParallax`; `test_parallax_game.TwinTreesTest`.
+
+## D347. Difficulty rises, and falls back after a peak ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2026-12-31, amends D105)
+
+- **Status:** decided by the author, 2026-12-31, in two remarks. First, when the agent proposed to take a slime out of `swamp-mire` to keep D105's 1.5 s per beat: that limit was made for the Forest and is not universal; room by room, level by level and world by world the game becomes harder, which is the most important rule and was the original's in 1994. Then, when the agent read this as "`swamp-1` is harder than `forest-4`": no, after a great tension comes a fall.
+- **Decision, the curve:** difficulty rises through a world up to its peak at the end. The next world begins lower than that peak and climbs past it. So `swamp-1` is about `forest-3` and `swamp-2` is harder than `forest-4`, as D338 says.
+- **Decision, density:** the lower limit of 1.5 s per beat holds in the Forest only. A room of the Swamp may be denser and needs no `Overload reason`. The upper limit of 4.0 s, 3 beats of 2 elements and the 20 s of D218 hold in every world.
+- **What does not give way:** a trap is seen before it fires (D71), a first meeting has its pocket (D105), a way through exists from every start, one hit kills (D2).
+- **Not claimed:** that the rooms of the Forest already follow this curve one by one. They were not measured for this.
+- **Gate:** `RoomCardsTest.aSwampRoomMayBeDenserThanTheForestButNotThinner`. No gate measures the curve.
+
+## D348. The rotten bough is the Swamp's falling stone ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), 2026-12-31, details D71, D122, D194)
+
+- **Status:** decided by the author, 2026-12-31: a rotten bough, not a stone, is the Swamp's threat from above, and the three rooms get mosquitoes and boughs at the density of their sketches.
+- **Decision:** the bough is the `FallingStone` with the `skin` `bough`, no new trap: same trigger, warning, fall and answers. It grows from a dead tree (`Decor` kind `bog-snag`) on the side its property `trunk` names. One tree may carry two: do not stop under the first, do not run under the second (`ahead`).
+- **Shown at rest:** the pale split at its root, always drawn, and crumbs of bark. Then it cracks (`platform_crack`), sags, sheds its moss and falls.
+- **Load checks:** `trunk` is required for a bough and refused elsewhere; its lower edge is 112 px or more over the floor, out of a full jump's reach; the rule that a stone hangs under rock does not hold for it, `check_branch_roots` does.
+- **Swarms off the way:** a mosquito swarm over the road or high in the air that asks nothing of the mastered route is no beat, as in the caves (D300).
+- **Measured, 2026-12-31** (`RoomDifficultyTest`, 1000 tries on each of four seeds, the share of an imprecise player's tries that pass; the Forest's numbers are of 2026-12-18): `swamp-shore` 56 % (52 % while its first bough hung at the entrance), `swamp-mire` 57 %, `swamp-posts` 62 %; the rooms of `forest-3` 35 to 93 %, 73 % on average; of `forest-4` 63 % on average. So the three stand inside the range of `forest-3`, below its average, and the first is the hardest of them. The author played the three rooms on desktop (2026-12-31) and said "I played, I like everything" (translated): the difficulty stays.
+- **Gates:** `FallingTrapsTest`, `RoomChecksTest`, `TrapCuesTest`, `AllocationBudgetTest`, `tools/check_tiled_links.py`, `tools/check_contrast.py`.
 
 ## D349. The portal of forest-weir lies in a burrow under the bump ([#1271](https://github.com/jlogicgames/edgard_in_kimeria/issues/1271), 2026-12-31, details D205)
 

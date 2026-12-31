@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.BuiltLevels;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.KimeriaGame;
@@ -57,7 +58,7 @@ class BlindRunnerTest {
         "Actionable", "SideRoom", "ReturnPortal", "DecoyStart", "DecoyPortal", "BossLift", "HoneyFungus", "HangingVine");
 
     /** Passes of {@value #RUNS} allowed per level (D219, D228); a level absent here fails the test. */
-    private static final Map<String, Integer> LIMITS = Map.of("forest-1", 20, "forest-2", 5, "forest-3", 1, "forest-4", 0);
+    private static final Map<String, Integer> LIMITS = Map.of("forest-1", 20, "forest-2", 5, "forest-3", 1, "forest-4", 0, "swamp-1", 1);
     /** Rooms over their limit today ("map/room" to passes measured and why). A ratchet only goes down; slack would hide a later rise. */
     private record Row(int passes, String reason) { }
     private static final Map<String, Row> RATCHET = Map.of();
@@ -142,7 +143,7 @@ class BlindRunnerTest {
     private List<RoomResult> sweep() {
         if (sweepResults != null) return sweepResults;
         List<RoomResult> results = new ArrayList<>();
-        for (String map : KimeriaGame.levelNames()) {
+        for (String map : BuiltLevels.names()) {
             if (map.equals(TUTORIAL)) continue;
             Level level = harness.roomOf(map, 0);
             for (int room = 0; room < level.roomLayout.linearCount; room++) {

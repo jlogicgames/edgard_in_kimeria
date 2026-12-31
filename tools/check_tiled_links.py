@@ -1222,7 +1222,13 @@ def swarm_problems(o, collisions, spawn, room, standing, view, cave=False):
     for name, area in standing:
         if overlaps(sweep, area):
             return [f'flies over the room {name}']
-    floors = [box(c) for c in collisions if kind(c) != 'QuickSand']
+    # RoomChecks.swarmWays: the Swamp's crust and mire are ground to pass on; water with hummocks is crossed from one to the next, so the way past is measured
+    # from their tops, and open water between two banks of one height by a jump, so from the banks
+    ground = [box(c) for c in collisions if kind(c) != 'QuickSand']
+    floors = [box(c) for c in collisions] + [box(s) for s in spawn if kind(s) == 'FallingPlatform' and prop(s, 'skin') == 'crust']
+    posts, waters = [box(s) for s in spawn if kind(s) == 'Hummock'], [box(s) for s in spawn if kind(s) == 'BlackWater']
+    floors += [(wx, py, ww, ph) for px, py, pw, ph in posts for wx, _, ww, _ in waters if px < wx + ww and wx < px + pw]
+    floors += [(wx, ly, ww, wh) for wx, _, ww, wh in waters for lx, ly, lw, _ in ground for rx, ry, _, _ in ground if lx + lw == wx and rx == wx + ww and ly == ry]
     near, far = math.inf, -math.inf
     column = left + 0.5
     while column < right:
@@ -1449,6 +1455,7 @@ def check_map(path):
     if tmx.is_shipped(path):   # the fixtures of the tests are bare rooms
         errors += check_standing_places(groups)
     errors += check_decor(root, spawn, collisions)
+    errors += check_bog_decor(spawn)
     errors += check_still_decor(spawn, groups.get('Hints', []))
     errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, tmx.level_name(path),
                                  [r for r in groups.get('Rooms', []) if kind(r) == 'Room'], groups.get('Rooms', []))
@@ -1516,7 +1523,8 @@ LIP_TOP = 'lipTop'  # FallingTrapLayout.LIP_TOP: removed (#792), the stone's y i
 MAX_START_ABOVE_LIP = 8.0  # FallingTrapLayout.MAX_START_ABOVE_LIP (#792): the off-screen band of a room 8 px taller than the view
 AHEAD, AHEAD_LEAD = 'ahead', 96.0  # FallingTrapLayout.AHEAD / AHEAD_LEAD (#945): a zone this far before the column strikes ahead of a runner
 ROOTS_RISE = 4.0  # FallingStone.ROOTS_RISE_PX: the top of the ahead-roots frame that lies in the rock above the lip's top
-FALLING_PROPERTIES = (*FALLING_ZONE, 'skin', AHEAD)  # FallingTrapLayout.PROPERTIES: any other key fails (a misspelling)
+BOUGH, TRUNK, BOUGH_CLEARANCE = 'bough', 'trunk', 112.0  # FallingTrapLayout.TRUNK / BOUGH_CLEARANCE (D348): the skin that hangs from a tree, its side, and its height over the floor
+FALLING_PROPERTIES = (*FALLING_ZONE, 'skin', AHEAD, TRUNK)  # FallingTrapLayout.PROPERTIES: any other key fails (a misspelling)
 GAME_JAVA = ROOT / 'core' / 'src' / 'main' / 'java' / 'com' / 'jlogicsoftware' / 'kimeria' / 'KimeriaGame.java'
 
 
@@ -1563,7 +1571,8 @@ def under_tiles(top, body, root):
     above = below - 1
     if above < 0 or below >= len(grid) or first < 0 or last >= len(grid[0]):
         return False
-    return all(grid[above][c] not in HANGS_FROM_NOTHING and grid[below][c] == 0 for c in range(first, last + 1))
+    nothing = HANGS_FROM_NOTHING if tmx.play_sheet(root) != 'SwampTerrain' else {0}   # peat on these ids there
+    return all(grid[above][c] not in nothing and grid[below][c] == 0 for c in range(first, last + 1))
 
 
 def floor_camera_top(room, view):
@@ -1629,7 +1638,7 @@ def decor_kinds():
     return tuple(re.findall(r'"([^"]+)"\s*,\s*new Kind\(', block.group(1))) if block else ()
 
 
-DECOR_STILL_ARG, DECOR_HANGS_ARG = 3, 4  # positions in `new Kind(sheet, frames, brushes, still, hangs)`
+DECOR_STILL_ARG, DECOR_HANGS_ARG, DECOR_FLOATS_ARG = 3, 4, 11  # positions in `new Kind(sheet, frames, brushes, still, hangs, ..., leans, floats)`
 
 
 def _decor_kinds_with(arg):
@@ -1638,7 +1647,7 @@ def _decor_kinds_with(arg):
     if not block:
         return ()
     return tuple(name for name, args in re.findall(r'"([^"]+)"\s*,\s*new Kind\(([^)]*)\)', block.group(1))
-                 if [a.strip() for a in args.split(',')][arg] == 'true')
+                 if [a.strip() for a in args.split(',')][arg:arg + 1] == ['true'])
 
 
 def decor_still_kinds():
@@ -1651,6 +1660,11 @@ def decor_hanging_kinds():
     return _decor_kinds_with(DECOR_HANGS_ARG)
 
 
+def decor_floating_kinds():
+    """The kinds with the `floats` flag in Decor.KINDS (D344): they lie on black water, not on the ground."""
+    return _decor_kinds_with(DECOR_FLOATS_ARG)
+
+
 def _hangs(root, o, collisions):
     """Whether `o`'s top edge is its room's top or the bottom of a solid block it overlaps (world Y grows downward)."""
     body, room = _rect(o), thorn_room(root, o)
@@ -1660,8 +1674,8 @@ def _hangs(root, o, collisions):
 
 def check_decor(root, spawn, collisions):
     """Decor (#239): a known kind, a positive size, and the bottom edge on the top of a solid block (world Y grows downward);
-    a hanging kind (#421) instead has its top edge on its room's top or under a solid block, as a HangingVine."""
-    kinds, hanging, errors = decor_kinds(), decor_hanging_kinds(), []
+    a floating kind (D344) instead lies whole on the surface of a BlackWater; a hanging kind (#421) instead has its top edge on its room's top or under a solid block, as a HangingVine."""
+    kinds, hanging, floating, errors = decor_kinds(), decor_hanging_kinds(), decor_floating_kinds(), []
     for o in (o for o in spawn if kind(o) == 'Decor'):
         label = f"Decor {describe(o)}"
         if (prop(o, 'kind') or '').lower() not in kinds:
@@ -1674,6 +1688,11 @@ def check_decor(root, spawn, collisions):
                 errors.append(f"{label}: its top edge ({body[1]:g}) is neither the room's top nor the bottom of a solid block")
             continue
         bottom = body[1] + body[3]
+        if (prop(o, 'kind') or '').lower() in floating:
+            if not any(_num(w, 'y') == bottom and _num(w, 'x') <= body[0] and body[0] + body[2] <= _num(w, 'x') + _num(w, 'width')
+                       for w in spawn if kind(w) == 'BlackWater'):
+                errors.append(f"{label}: its bottom edge ({bottom:g}) is not on the surface of black water, whole within it")
+            continue
         if not any(kind(c) != 'QuickSand' and _x_overlap(_rect(c), body) and _num(c, 'y') == bottom for c in collisions):
             errors.append(f"{label}: its bottom edge ({bottom:g}) is not on the top of a solid block")
     return errors
@@ -1682,6 +1701,23 @@ def check_decor(root, spawn, collisions):
 FUNGI = ('HoneyFungus', 'FalseHoneyFungus')
 FUNGUS_ZONE_ABOVE = 32.0  # FungusTrap.ZONE_ABOVE: the trigger zone starts this far above the footprint (world Y grows downward)
 FUNGUS_DEFAULT_ZONE = 64.0  # FungusTrap.DEFAULT_ZONE
+# D344: the traps the Swamp's harmless plants could be taken for, and how far they keep from one (px, edge to edge).
+BOG_LOOKALIKES = {'cattail': ('ThornRoot', 'ThornTuft'), 'cotton-grass': ('ThornRoot', 'ThornTuft'), 'lily-pad': ('LegHold',), 'lily-pad-small': ('LegHold',)}
+BOG_LOOKALIKE_GAP = 48.0
+
+
+def check_bog_decor(spawn):
+    """The Swamp's living decor (D344): BOG_LOOKALIKE_GAP px from the trap it could be taken for, and nothing afloat over a hummock."""
+    errors, floating = [], decor_floating_kinds()
+    for o in (o for o in spawn if kind(o) == 'Decor'):
+        name = (prop(o, 'kind') or '').lower()
+        for t in (t for t in spawn if kind(t) in BOG_LOOKALIKES.get(name, ()) and _overlaps(_grown(_rect(o), BOG_LOOKALIKE_GAP), _rect(t))):
+            errors.append(f"Decor {describe(o)}: a harmless {name} within {BOG_LOOKALIKE_GAP:g} px of the {kind(t)} {describe(t)} it could be taken for")
+        for t in (t for t in spawn if name in floating and kind(t) == 'Hummock' and _x_overlap(_rect(o), _rect(t))):
+            errors.append(f"Decor {describe(o)}: floats over the Hummock {describe(t)}")
+    return errors
+
+
 STILL_MAX_PER_LEVEL = 2  # #299: one or two static look-alikes per level, or the player learns to ignore every mushroom
 SCENERY = ('Decor', 'HangingVine', 'Player')  # spawn objects that are not traps, pickups or mechanisms
 
@@ -1831,11 +1867,12 @@ MONSTER_REACH = {
     'Beetle': ('Beetle.java', ('HEAR_RADIUS',), None),
     'FlyingBeetle': ('FlyingBeetle.java', ('HEAR_RADIUS',), None),
     'Boss': ('Boss.java', ('WAKE_DISTANCE', 'ROCKS_DISTANCE'), None),
+    'Frog': ('Frog.java', ('SIGHT_RANGE', 'TONGUE_RANGE'), 'SIGHT_BAND'),   # sees and lashes along its floor, from every landing
 }
 MUSHROOMS = ('HoneyFungus', 'FalseHoneyFungus', 'Puffball')  # what the flowers must not crowd: the mushrooms a player reads
 FLOWERS_LETHAL = THORNS + EXPLOSIVES + (
     'FalseHoneyFungus', 'Puffball', 'Bomb', 'FallingBranch', 'FallingStone', 'ThornVine', 'HangingHive', 'EmberFissure', 'LanceRoot',
-    'LegHold', 'Bramble', 'Deadfall', 'RollingTrunk', 'DripStalactite', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss')
+    'LegHold', 'Bramble', 'Deadfall', 'RollingTrunk', 'DripStalactite', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss', 'Frog', 'Leech')
 PATROL_TILE = 16.0  # Enemy.TILE_SIZE: offNeg and offPos are in tiles
 THORN_DEFAULT_ZONE = 80.0  # ThornTrap.DEFAULT_ZONE
 
@@ -1885,7 +1922,7 @@ def _grown(area, gap):
 
 HANGING_DEPTH = 4096.0  # px below the feet line on a map that lists no room: the room's own bottom cuts it on every real map
 HANGING_SIGHT = ('Magpie',)  # kinds whose sight constant is the height ABOVE the feet line the band starts at and which reaches down to the room's floor
-MONSTER_STRIKE = {'Snail': ('GOB_RANGE',), 'Magpie': ('SIGHT_RANGE',), 'Wolf': ('LUNGE_REACH',)}  # the part of MONSTER_REACH that hurts a hero who is there (#842): the spit and the lunge, not the noticing
+MONSTER_STRIKE = {'Snail': ('GOB_RANGE',), 'Frog': ('TONGUE_RANGE',), 'Magpie': ('SIGHT_RANGE',), 'Wolf': ('LUNGE_REACH',)}  # the part of MONSTER_REACH that hurts a hero who is there (#842): the spit and the lunge, not the noticing
 
 
 def monster_reach(o, rooms=()):
@@ -2201,6 +2238,11 @@ def check_falling_traps(root, groups):
             errors.append(f"{label}: its zone starts {lead:g} px before its column, so {why}"); continue
         if stone and (prop(o, 'skin') or 'forest').lower() not in skins:
             errors.append(f"{label}: unknown skin '{prop(o, 'skin')}', known: {', '.join(skins)}"); continue
+        bough = stone and prop(o, 'skin').lower() == BOUGH
+        if bough and prop(o, TRUNK) not in ('left', 'right'):
+            errors.append(f"{label}: a bough needs property {TRUNK}, left or right (the side its tree stands on)"); continue
+        if not bough and prop(o, TRUNK):
+            errors.append(f"{label}: only a bough has a {TRUNK}"); continue
         bottom = body[1] + body[3]
         same_room = [c for c in collisions if owner(c)[0] == name and kind(c) != 'QuickSand']
         floors = [_num(c, 'y') for c in same_room if _x_overlap(_rect(c), body) and _num(c, 'y') >= bottom]
@@ -2223,7 +2265,9 @@ def check_falling_traps(root, groups):
         hero = hero_body_at(sx, sy)
         if _overlap(hero, zone) and _x_overlap(hero, body):
             errors.append(f"{label}: the room entrance starts the hero inside the zone and the lethal column")
-        if stone:
+        if bough and landing - bottom < BOUGH_CLEARANCE:
+            errors.append(f"{label}: a bough hangs {BOUGH_CLEARANCE:g} px over the floor or more (now {landing - bottom:g}), out of a full jump's reach")
+        elif stone and not bough:   # a bough hangs from its tree (check_branch_roots), in plain view
             cave = in_cave(root, o)
             # The stone leaves from where its trap is drawn (#792): its y is the lip's top (FallingTrapLayout.validate).
             under = any(_num(c, 'y') + _num(c, 'height') == body[1] and _x_overlap(_rect(c), body) and kind(c) != 'Platform'
@@ -2329,6 +2373,8 @@ def branch_root(o):
     x, y, t, mirror = _num(o, 'x'), _num(o, 'y'), kind(o), prop(o, 'mirror') == 'true'
     if t == 'FallingBranch':  # branch.grid: the root's collar at column 1, rows 2-12
         return x + 1, y + 7, 'left'
+    if t == 'FallingStone' and prop(o, 'skin') == BOUGH:  # bough-joint.grid: the root's collar at column 0 (31 mirrored), rows 2-12
+        return (x + 31, y + 7, 'right') if prop(o, TRUNK) == 'right' else (x, y + 7, 'left')
     if t == 'HangingHive':  # hive.grid: the bough's collar at column 0, rows 0-5
         return x, y + 2, 'left'
     if t in ('Platform', 'FallingPlatform') and prop(o, 'skin') == 'branch':  # perch.grid / rotten-perch.grid: column 0 (31 mirrored)
@@ -2493,7 +2539,7 @@ SIDE_ROOM_HEIGHT = 368.0   # #981: one screen high; the upper limit, a shorter c
 SIDE_ROOM_HEIGHTS = {'forest-2': 544.0, 'forest-3': 736.0, 'forest-4': 736.0}   # #981: one and a half screens, then two (the 16 px grid); every other map: one screen
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
     'Deadfall', 'RollingTrunk', 'DripStalactite', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
-    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss'))
+    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss', 'Frog', 'Leech'))
 
 
 def _gap(a, b):

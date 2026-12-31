@@ -1,10 +1,10 @@
 # Swamp, the farthest trunks in the mist (#781). Made by trees/import_trees.py from trees/masters: edit trees/trees.spec, not this file.
 # Every tree stands on its piece's bottom row; one 272 px high is cut by the top of the picture and must reach above the view.
 tile 16
-color 0 1b3324
-color 1 1e3627
-color 2 213929
-color 3 243c2c
+color 0 0f2218
+color 1 12241a
+color 2 14261c
+color 3 16281e
 
 piece pole-tall-a 3 17
 | 21. 20 11 23 22.

@@ -9,6 +9,8 @@ package com.jlogicsoftware.kimeria;
  */
 public final class TrapWarnings {
     public static final float FALLING_PLATFORM_SECONDS = 0.5f;
+    /** A piece of the Swamp's crust: it holds a runner, who is over it in 0.12 s, and drops one who stops. */
+    public static final float CRUST_SECONDS = 0.3f;
     /** Default warning before a trap's lethal event; reusable by new traps. */
     public static final float DEFAULT_WARNING_SECONDS = 0.4f;
     /** The forest spider's bite wind-up (D102): shorter than the default, since its target is locked and the dodge is one step. */

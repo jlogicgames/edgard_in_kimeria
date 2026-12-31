@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria;
 
+import com.jlogicsoftware.kimeria.testsupport.BuiltLevels;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -42,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * two of one element within {@link #ONE_BEAT_PX} are one beat) and the {@code Beat time} (the first time
  * {@code Mastered route} states, pinned as a float literal in the named route test); it needs at least
  * {@link #MIN_BEATS} beats of {@link #MIN_DISTINCT} distinct elements and {@link #MIN_SECONDS_PER_BEAT} to
- * {@link #MAX_SECONDS_PER_BEAT} s per beat. Every element a room introduces (pickups and harmless ones aside) has a
+ * {@link #MAX_SECONDS_PER_BEAT} s per beat; the lower limit is the Forest's, and a room of the Swamp may be denser (D347). Every element a room introduces (pickups and harmless ones aside) has a
  * {@code First meeting} entry: among the first {@link #EARLY_BEATS} beats or a death at it replays at most
  * {@link #CHEAP_RETRY_SECONDS} s, no other lethal object within {@link #CLEARANCE_PX}, and a named test that holds the
  * room's name ({@code FirstMeetingPocketTest}). The exempt roles are checked against the room. No shipped room is exempt: the
@@ -553,7 +554,7 @@ class RoomCardsTest {
                 } else if (!empty(below)) {
                     problems.add(name + ": passes the density of D105 but still carries 'Below density': remove it and the room from the exemption set");
                 }
-                if (pace < MIN_SECONDS_PER_BEAT && !citesIssue(card.get("Overload reason")))
+                if (pace < MIN_SECONDS_PER_BEAT && !card.getOrDefault("Level", "").startsWith("swamp-") && !citesIssue(card.get("Overload reason")))
                     problems.add(String.format(java.util.Locale.ROOT, "%s: %.2f s per beat, denser than %.1f s, without an 'Overload reason' that cites an issue, D105",
                         name, pace, MIN_SECONDS_PER_BEAT));
             }
@@ -666,7 +667,7 @@ class RoomCardsTest {
         Gdx.files = new HeadlessFiles();
         try {
             List<Room> rooms = new ArrayList<>();
-            for (String level : KimeriaGame.levelNames()) {
+            for (String level : BuiltLevels.names()) {
                 LevelPlan plan = LevelPlan.load(assets, level);
                 RoomLayout layout = plan.layout;
                 // the caves in the order of the rooms their portals stand in: a cave is not in the level's list (#977)
@@ -709,7 +710,7 @@ class RoomCardsTest {
 
     @Test void everyShippedRoomHasACardThatGivesTheEnforcedNovelty() throws IOException {
         List<Room> rooms = shippedRooms();
-        assertEquals(86, rooms.size(), "forest-0 has six rooms, forest-1 twelve and three side rooms, forest-2 fourteen and three side rooms, forest-3 sixteen and five side rooms, forest-4 eighteen, the boss's room and six caves and the two wolf dens (D243, #954, #958, #960, #1008, #995): update this count with a new card");
+        assertEquals(89, rooms.size(), "forest-0 has six rooms, forest-1 twelve and three side rooms, forest-2 fourteen and three side rooms, forest-3 sixteen and five side rooms, forest-4 eighteen, the boss's room and six caves and the two wolf dens, swamp-1 three (D243, #954, #958, #960, #1008, #995, #1267): update this count with a new card");
         List<String> problems = problems(shippedCards(), rooms);
         assertTrue(problems.isEmpty(), "docs/rooms/ and docs/ROOM_CARDS.md are out of step with the maps (D72):\n  " + String.join("\n  ", problems));
     }
@@ -971,6 +972,13 @@ class RoomCardsTest {
         assertTrue(density(fast + "| Overload reason | split under #later |\n", KNOWN, DENSE).stream().anyMatch(s -> s.contains("denser than")),
             "'#later' is no issue: an issue is # and digits");
         assertEquals(List.of(), density(fast + "| Overload reason | split tracked by #999 |\n", KNOWN, DENSE));
+    }
+
+    /** D347: the lower limit was made for the Forest and does not hold in the Swamp; the upper one does. */
+    @Test void aSwampRoomMayBeDenserThanTheForestButNotThinner() {
+        String swamp = dense("variation", "-", DENSE_ROWS).replace("| Level | test |", "| Level | swamp-1, play order 2 |");
+        assertEquals(List.of(), density(swamp.replace("9.00", "4.00"), KNOWN, DENSE));
+        assertTrue(density(swamp.replace("9.00", "13.00"), KNOWN, DENSE).stream().anyMatch(s -> s.contains("4.33 s per beat")));
     }
 
     @Test void beatsMustBeRealObjectsOfABeatKind() {

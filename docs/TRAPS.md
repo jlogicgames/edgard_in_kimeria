@@ -100,14 +100,14 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 | `ThornVine` | rhythm | VISIBLE | none needed | the motion is the warning | `forest-canopy` (`forest-2`), seen swinging from afar | D46, D59 |
 | `HoneyFungus` | proximity | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-0-lever`, harmless demonstration | D63 |
 | `FalseHoneyFungus` | proximity | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-canopy` (`forest-2`), after the harmless `HoneyFungus` of `forest-0-lever` | D63 |
-| `FallingPlatform` | crumble | VISIBLE | none needed | `FALLING_PLATFORM_SECONDS` 0.5 / 1.0 s | `forest-0-traps` | D7, D40, D46, D69, D80 |
+| `FallingPlatform` | crumble | VISIBLE | none needed | `FALLING_PLATFORM_SECONDS` 0.5 / 1.0 s; the crust `CRUST_SECONDS` 0.3 / 0.6 s | `forest-0-traps` | D7, D40, D46, D69, D80 |
 | `Deadfall` | touch | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-1-deadfall`, on open floor among a falling stone and a RedMob (D105, #500), its pocket on the trip vine | D88 |
 | `RollingTrunk` | position | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-tumble` (`forest-3`), its pocket the hollow itself | D221 |
 | `Bramble` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s inside the period | `forest-1-bramble`, seen cycling from the floor before the climb | D46, D89 |
 | `HangingHive` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-1-hive`, seen raining from the entrance over open floor, then over the ladder | D90 |
 | `LegHold` | touch | DISGUISED | leaf litter over the jaws, always drawn: a row of five big bone teeth on an iron jaw, an iron chain to a low stake | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-entry`, met at its pocket on the floor after the stair, among known beats | D128 |
 | `LanceRoot` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-fissure`, seen lancing from the entrance over open floor, then under a branch it pierces | D91, D129 |
-| `EmberFissure` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-fissure` (the clocked column's room; no Forest room places the fissure since D129, it is kept for the Swamp geyser, #105, #399) | D91, D129 |
+| `EmberFissure` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-fissure` (the clocked column's room; no Forest room places the fissure since D129, it is the fire geyser chosen for `swamp-1`, room 8, #105, #399) | D91, D129 |
 | `DecoyPortal` | position | VISIBLE | none needed: the portal is drawn red from the first frame (the cue of the card below) | none: it never acts, it is a choice | `forest-1-guard` (`forest-1`), the game's first: the red portal stands on a one-way ledge over the roof route, whose fireball moved into the cave, with no teaching room (D205, the author, 2026-12-05; [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) | D205, D260 |
 | `DenPit` | position | VISIBLE | none needed: the pit is drawn from the room's first frame with roots out of both walls and bones on its floor, and an ordinary pit is not | none: it never acts, it is a choice (jump it or jump into it) | `forest-teeth` (`forest-3`), the game's first den: its last pit, with the room's other pits bare beside it, no teaching room and no hint text (D306, the author, 2026-12-18; [#995](https://github.com/jlogicgames/edgard_in_kimeria/issues/995)) | D306 |
 | `Snare` | touch | VISIBLE | none needed | none: the bent tree is the warning, and the catch itself harms nobody (D251) | `forest-noose` (`forest-4`, built, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)): the first loop lies on safe floor, nothing lethal within 96 px of the hanging hero, no hint text | D251 |
@@ -117,7 +117,8 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 <!-- trap-catalogue:end -->
 
 `FallingPlatform` with `skin=log` (the rotten log, D46; also the look of an object with no `skin`) or `skin=branch` (the rotten tree branch, D80) is the same type
-and row: their rotten look is the cue. The plank skin (a lashed oak plank, formerly a yellow-and-black striped slab) was removed on 2026-11-21: the falling platform has one look, the rotten log.
+and row: their rotten look is the cue. The plank skin (a lashed oak plank, formerly a yellow-and-black striped slab) was removed on 2026-11-21: in the Forest the falling platform has one look, the rotten log.
+`skin=crust` is a piece of the Swamp's crust, played in trial rooms ([SWAMP_1.md](SWAMP_1.md), [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)): it breaks after 0.3 s, gives no light, and once broken carries nobody.
 
 ### Spawn types that are not traps
 
@@ -135,6 +136,8 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `Actionable` | mechanism | Levers, walls and other linked mechanisms; solid, never lethal. |
 | `Ladder` | mechanism | Climbable support. |
 | `BossLift` | mechanism | The forest boss's floating earth platforms (D174): one-way supports the boss lifts 32 px and lets down; never lethal. |
+| `Hummock` | mechanism | The Swamp's peat post ([SWAMP_1.md](SWAMP_1.md)): a one-way support that sinks under the hero and comes up empty; it hurts nobody, the pit under it does. `swamp-posts` places it, which no campaign plays yet. |
+| `BlackWater` | scenery | The surface drawn over a pit of the Swamp ([SWAMP_1.md](SWAMP_1.md)); no hitbox. `swamp-1` places it, which no campaign plays yet. |
 | `Escalator` | mechanism | Moving platform; solid, never lethal. Straw top; stopped, a log lashed with rope; running, a plank over a pale twisted rope that runs along it (`art/objects/escalator.grid`, D325). Half as thick as the rotten log, a trap, and never spotted with rot. |
 | `Decor` | scenery | Scenery, including the static look-alike mushrooms (#299); no hitbox. |
 | `HangingVine` | scenery | The harmless vine that sways when a stone lands; no hitbox (not `ThornVine`). |
@@ -145,6 +148,8 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `MosquitoSwarm` | enemy | Enemy (D151): it flies a fixed line and never reacts to the hero, so it has no wind-up; the drawn cloud in motion is the warning, recorded in D151 and the mosquito swarm card of GAME_DESIGN.md, not a trap card. |
 | `FlyingBeetle` | enemy | Enemy (D145): its blast's warning is the shared `TrapWarnings` wind-up on its own body with specks gathering into it and running along the dive line, recorded in D145, D147 and the flying beetle card of GAME_DESIGN.md, not a trap card. |
 | `Snail` | enemy | Enemy (D106): its spit's warning is the shared `TrapWarnings` wind-up on its own body with specks drawn in along its firing line, recorded in D106 and the snail card of GAME_DESIGN.md, not a trap card. |
+| `Frog` | enemy | The Swamp's frog ([SWAMP_1.md](SWAMP_1.md)): a croak, then the shared `TrapWarnings` wind-up with specks along the line of its tongue. No shipped room places it. |
+| `Leech` | enemy | The Swamp's leech ([SWAMP_1.md](SWAMP_1.md)): it crawls round a `Hummock` and never reacts; its round is its warning (D173). No shipped room places it. |
 | `Hedgehog` | enemy | Enemy (D221, #950): its spines' warning is the shared `TrapWarnings` roll-up on its own body (curl frames, rising specks, the rattle of `hedgehog_roll`), recorded in D221 and the hedgehog card of GAME_DESIGN.md, not a trap card. |
 | `Magpie` | enemy | Enemy (D221): its throw's warning is the shared `TrapWarnings` wind-up on its own body, with a shadow growing at the spot the cone will fall, recorded in D221 and the magpie card of GAME_DESIGN.md, not a trap card. |
 | `Owl` | enemy | Enemy (D221, D250): its strike's warning is the shared `TrapWarnings` lids-lifting time on its own face (the eyes opening), recorded in D221, D250 and the owl card of GAME_DESIGN.md, not a trap card. |
@@ -154,7 +159,7 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 <!-- non-trap-types:end -->
 
 Two lethal things are outside the spawner's table and so outside the gate: the kill strip under every room (the
-pit itself is the visible part) and `QuickSand` (a collision type that slows; it does not kill by itself).
+pit itself is the visible part) and `QuickSand` (a collision type, the Swamp's mire: it slows and pulls down, a jump frees the hero, and it drowns him once he is 28 px deep, his own height; [SWAMP_1.md](SWAMP_1.md)).
 
 ## Cards
 
@@ -375,7 +380,7 @@ Consequence (D93): `explosion`, as the stump. Decision D47, D59.
 | Reads from | ~320 px for the log and the branch, if their rot reads (not verified, #368) |
 | Trigger | the hero lands on it (feet onto its top while falling); rising through it from below triggers nothing (one-way) |
 | Telegraph (D7) | the platform shakes; the log and the branch show crumble1 (the split opens), then crumble2 (it snaps), each for half the warning |
-| Warning | `TrapWarnings.FALLING_PLATFORM_SECONDS`: 0.5 s / 1.0 s |
+| Warning | `TrapWarnings.FALLING_PLATFORM_SECONDS`: 0.5 s / 1.0 s; the crust `TrapWarnings.CRUST_SECONDS`: 0.3 s / 0.6 s, without a light |
 | Lethal part | none of its own: the fall leaves the hero over a pit or the kill strip; over a solid floor the platform sinks into it and the hero is left standing on the floor line (D69). A rotten branch never stands over a pit or above a one-way platform (D80), so its fall only costs height |
 | Counter | keep moving, jump off before the fall; on a tree, jump up to the next branch (64 px up, landing to landing, takes 0.63 s, a little over the 0.5 s warning, since D182 (0.45 s before it): `Forest1TreeTest.theNextRottenBranchSixtyFourPixelsUpIsReachedWellInsideTheWarning`, D167) or take the sound tree |
 | Reset | saved room state (D7) on a healer revisit, otherwise room rebuild; a fallen branch stays fallen until then, so it is never the only way up (D26, D80) |
@@ -754,6 +759,26 @@ This one falls where the runner will be. Built in [#945](https://github.com/jlog
 | Measured | with the hero out of the hollow: waiting on the floor and running on are both hit; the jump over it clears in a window of 20 frames (0.33 s, frames 110 to 129 after the stake snaps), too early or too late is hit; a runner who turns back at the line is in the hollow in under 1.5 s with both warnings, long before the circle arrives; standing in the hollow is safe at 30, 60 and 144 fps with both warnings (`RollingTrunkTest`). `AllocationBudgetTest.rollingTrunksReleasedInTurn` 1.3 and 1.6 B/frame in 2 isolated runs (ceiling 8) |
 | Load check | `RollingTrunk.problem` (called by `RoomChecks.rollingTrunk` for every room at load), mirrored in `check_tiled_links.py`: the 48×48 box, no property but `trigger`, a finite numeric `trigger` 160 to 288 px from the centre and inside the room, solid floor under the trunk, a hollow (exactly 32 wide, 48 deep, none deeper; a bottomless gap is refused as "no floor") at least 64 px behind the line that the roll passes (a stop on a step at its far lip does not pass it), no hollow between the line and the trunk, floor along the roll with steps down of 16 px only, a wall or a pit that ends the roll inside the room, no moving solid on the way, no entrance, exit, return portal or checkpoint swept. **Two trunks that roll the same way and share one hollow are refused**: the second one's roll meets the first one's bump as a wall, or its hollow lies between its line and its trunk; give each its own hollow (`rolling-trunk-two`). The flower, decoy and parallax gates keep clear of the whole roll, as of a bat's range |
 | Art and sound | sheets `trap-rolling-trunk` (48×48, four turn frames, the light kept up and to the right), `trap-rolling-trunk-stake` (8×24: `whole`, `strain`, `snapped`) and `trap-rolling-trunk-lip` (8×4: `left`, `right`, drawn 1 px under the floor line over each top corner of every hollow of the roll, two columns over the hollow, in the floor tiles' own colours), grids under `art/objects/forest-traps/`. Active tier: the contrast gate measures all four trunk frames and all three stake frames where the game draws them (`check_contrast.py`, `trunk_parts`; placed in `forest-tumble` and `forest-ruts`; the figures are the gate's report). Sounds: `deadfall_creak` (warning), `platform_crack` (the stake snaps), `trunk_rumble` every 0.35 s while it rolls in view, `trunk_break` at the break with a light 2 px, 0.2 s screen shake and bark chips. Consequence (D93): `trunk_break` |
+
+### The rotten bough of the Swamp
+
+The Swamp's threat from above, chosen and approved by the author on 2026-12-31 (D348), built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267). It is the [falling stone](#falling-stone-fallingstone) in a new look (`skin` `bough`), not a new trap:
+a reskin introduces nothing (D72).
+
+| Field | Value |
+| --- | --- |
+| What the player sees first | a dead grey-brown bough, bare but for one torn clump of moss, on a tree in the play's own plane; at its root the wood is split and pale, and every 1.5 s crumbs of bark fall from the split. Always drawn (D71) |
+| Apart from the harmless boughs | those hang from the top edge of the picture, are green, hung with moss and slide past faster than the ground. This one grows from a trunk that stands on the ground (D122), in the middle of the picture, grey, with a pale split |
+| Trigger | the hero's body enters the zone of its column, as the stone's; a **leading** bough (`ahead`) is set off 100 px or more before it and lands where a runner will be; chips of bark lie where it lands, as the shards do under the stone |
+| Telegraph (D7) | it cracks, sags and sheds its moss (specks), with the sound `platform_crack` at the crack, and its shadow grows on the ground: 0.4 s / 0.8 s with the assist (`TrapWarnings.DEFAULT_WARNING_SECONDS`) |
+| What kills | the bough while it falls, a hero in the air too, and at the landing; one hit |
+| Every answer | the plain one: walk on, do not stop under it. The leading one: stop for about 0.3 s, or step back. No ammunition (D26). Sword, stomp, fireball and stone do nothing |
+| After | it breaks on the ground: chips and dust, the landing of the Forest's falling branch (`branch_impact`) and its light shake. The split stays on the trunk; the pieces lie there harmless until the room is rebuilt |
+| Where it may hang | its lower edge 112 px or more over the floor (`FallingTrapLayout.BOUGH_CLEARANCE`; y 150 in the three rooms), so a full jump from the ground does not reach it; only over ground, never over open water; it acts from where it is drawn (D194) |
+| Many and dense | one trunk carries a bough on each side, less than 96 px apart: one beat (D105) that asks two opposite answers, do not stop under the first and do not run under the second |
+| Load checks | `FallingTrapLayout`: the property `trunk` (`left` or `right`) names the side its tree stands on; a `bough` starts at a trunk's side instead of under a block; its mirror in `check_tiled_links.py`, with `check_branch_roots` |
+| Art | sheets `trap-bough-joint` (`rest`, `stub`, `crack`, `sag`), `trap-bough` (`fall`, `broken`) and `trap-bough-chips`, on the dead tree `decor-bog-snag`; grids under `art/objects/forest-traps/` and `art/objects/decor/` |
+| Tests | `FallingTrapsTest.theRottenBoughCracksSagsAndFallsOffItsTree`, `TrapCuesTest`, `RoomChecksTest`, `AllocationBudgetTest.rottenBoughThroughItsFall`; placed in `swamp-shore`, `swamp-mire` and `swamp-posts` |
 
 ## Maintenance
 

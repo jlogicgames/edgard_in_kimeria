@@ -39,6 +39,8 @@ different scopes; a design decision is not evidence that a feature is implemente
 | [Room cards](ROOM_CARDS.md) | D72: the card format, the element registry and the index of rooms in play order; each card is its own file in `docs/rooms/`; the novelty audit. |
 | [Cave drafts](FOREST_CAVES_DRAFTS.md) | The drafts of the Forest's caves (four with a page, four new hell dens, three empty), and the treasure table of the whole Forest, for the author's approval ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). |
 | [Forest plan](FOREST_PLAN.md) | D219: the room-by-room plan of the longer Forest (`forest-2` to `forest-4`, all built), where rooms, coins, ingredients and pages go, and where the plan meets older rules. Approved by the author, 2026-12-11; [room cards](ROOM_CARDS.md) (one file per room in `docs/rooms/`) record what is shipped. |
+| [Swamp, level 1](SWAMP_1.md) | D338: the ground, monsters, traps, fern flower, rain and the 12 rooms of `swamp-1`. |
+| [Swamp weight card](SWAMP_WEIGHT.md) | Ideas kept for `swamp-2` and later, not approved: the pair of hummocks, the stone as a weight, and three trial rooms. |
 | [Text style](TEXT_STYLE.md) | D74: voices, limits, glossary and the gate for player-facing strings; the findings behind it are in the [text audit](TEXT_AUDIT.md). |
 | [Sound direction](SOUND_DIRECTION.md) | How the crude voice-synth sound effects are generated, auditioned and wired. |
 | [Art direction](ART_DIRECTION.md) | Accepted remake/remaster direction: preserve the original artist's style while improving color, detail and naturalness; references for future artwork. |

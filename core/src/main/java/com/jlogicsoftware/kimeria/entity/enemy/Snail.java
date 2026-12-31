@@ -84,8 +84,6 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     private static final float DRIP_SPACING = 12;
     /** The mouth, in the 24x16 frame facing right: the gob is born here, and the specks run into it. */
     private static final float MOUTH_X = 21f;
-    /** The firing line is traced in steps this long at load time and for the specks (px). */
-    private static final float TRACE_STEP = 2;
     /** The load check's drop past the range is traced at this rate (steps a second), for at most this many steps (2 s). */
     private static final float DROP_TRACE_RATE = 240;
     private static final int DROP_TRACE_STEPS = 480;
@@ -107,7 +105,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         SPIT_SOUND = "snail_spit", SPLAT_SOUND = "snail_splat";
 
     private final TextureRegion[] gobFrames;
-    private final Rectangle boxScratch = new Rectangle(), lineScratch = new Rectangle(), gobScratch = new Rectangle();
+    private final Rectangle lineScratch = new Rectangle(), gobScratch = new Rectangle();
     private boolean gone;
     private float lostClock, behindClock, reloadLeft, speckDue, swellDue;
 
@@ -268,35 +266,16 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     // ---- sight and the firing line -------------------------------------------------------------------------------------
 
     /** The x where the firing line ends facing that way: the first solid at the gob's height, or {@link #GOB_RANGE} px out. */
-    private float lineEnd(boolean right) {
-        float start = mouthX(), dir = right ? 1 : -1, y = lineY() - GOB_CORE / 2f;
-        if (ground == null) return start + dir * GOB_RANGE;
-        for (float d = 0; d < GOB_RANGE; d += TRACE_STEP) {
-            float x = start + dir * d;
-            if (ground.blocksObject(boxScratch.set(right ? x : x - GOB_CORE, y, GOB_CORE, GOB_CORE), false)) return x;
-        }
-        return start + dir * GOB_RANGE;
-    }
+    private float lineEnd(boolean right) { return lineEnd(mouthX(), lineY() - GOB_CORE / 2f, right, GOB_RANGE, GOB_CORE); }
 
     /** The sight box ahead that way, from the front edge to the line's end, from the floor line up {@link #SIGHT_BAND} px. */
     private boolean seesTowards(boolean right) {
         Rectangle body = hitboxBoundsInto(lineScratch);
         float front = right ? body.x + body.width : body.x;
-        float end = lineEndFrom(front, right);
+        float end = lineEnd(front, lineY() - GOB_CORE / 2f, right, SIGHT_RANGE, GOB_CORE);
         float floor = floorY();
         lineScratch.set(Math.min(front, end), floor - SIGHT_BAND, Math.abs(end - front), SIGHT_BAND);
         return lineScratch.overlaps(player.hitboxBoundsInto(heroScratch));
-    }
-
-    /** As {@link #lineEnd} but from {@code from} (the body's edge), the way it faces or behind it. */
-    private float lineEndFrom(float from, boolean right) {
-        float dir = right ? 1 : -1, y = lineY() - GOB_CORE / 2f;
-        if (ground == null) return from + dir * SIGHT_RANGE;
-        for (float d = 0; d < SIGHT_RANGE; d += TRACE_STEP) {
-            float x = from + dir * d;
-            if (ground.blocksObject(boxScratch.set(right ? x : x - GOB_CORE, y, GOB_CORE, GOB_CORE), false)) return x;
-        }
-        return from + dir * SIGHT_RANGE;
     }
 
     private boolean sees() { return seesTowards(facingRight); }

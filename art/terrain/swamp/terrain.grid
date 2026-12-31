@@ -1,6 +1,6 @@
 # Swamp terrain (#781): the open ground of the Swamp's rooms. One char = one pixel; `.` transparent. The sheet has the size of the
-# Forest's (art/terrain/forest/terrain.grid) and its ids for the plain ground, faces, rock, slab, boulder and slope, so `retile` lays a Swamp room with the same rules;
-# the moss and the peat stand on ids of Forest pieces the Swamp has none of.
+# Forest's (art/terrain/forest/terrain.grid) and its ids for the plain ground, faces, slab, boulder and slope, so `retile` lays a Swamp room with the same rules;
+# the moss, the peat and the walls stand on ids of Forest pieces the Swamp has none of.
 # The author, 2026-12-30: the first tiles kept the Forest's shapes and read as the Forest; these are drawn anew (but `deep-3a`, `deep-3b`, `rock-fill-2` and `back-*`, the Forest's rows recoloured). A floor wears moss cushions:
 # domes on row 0, the pale walk cue on row 1 (D295), greens a G g n (hue 124 to 138), a yellower moss Y, cool strands X, tufts of
 # uneven length, leaf by leaf. `moss` and `moss-b` are two floors of four tiles, `peat` a bank of 4 by 3 tiles; `swamp_rows` of tools/parallax_game.py lays them by the
@@ -8,7 +8,7 @@
 # then a dark torn face (1 to 4, 6 on the lit lip) of upright folds that fade out: never closed cells, which read as cobbles. Every peat tile has two more
 # versions (peat-b, peat-c) with a detail over it: a pit, a burrow, small holes, a rootlet, stones, a twig, clods; without them the folds show their 64 px repeat. A few roots (h u v)
 # leave the moss's longest tuft: root-on and root-end, one of each for every row of the peat. e is the thin wet edge of a left face,
-# w a glint of water. Rock (f R q o, j Q the dark left edge) is wet cobble with moss. Light from the upper right, as in the Forest.
+# w a glint of water. A wall is the side of the same peat (`wall-*`), never rock beside it. Rock (f R q o), wet cobble with moss, is the boulder and the slope, and small stones in the peat. Light from the upper right, as in the Forest.
 # The silt is no darker than L 0.23: darker, it ran into the black water (the author, 2026-12-30).
 # Not here: caves and dens, the hanging root, the canopy clump, the props and the ruin's corners; their cells are empty or reused above.
 tile 16
@@ -576,142 +576,247 @@ zzmzzzmzzzmzzzmz
 zmzmzmzmzmzmzmzm
 mzzzmzzzmzzzmzzz
 
-piece rock-r-a 1 1 at 1 0
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRRffffRRRRRRr
-RRRffRRRRfRRRRr.
-RRfRRRRRRRqRRRr.
-RRRRRRRRRqoRRr..
-RRRRRRRqqoRRRr..
-RRqqqqqooRRRRr..
-RooooooRRRRRRRr.
-RRRRRRRRRRfffRr.
-RRRRRRRRffRRRRfr
-RRRRRRRfRRRRRRRr
-RRRRRRRRRRRRRRqr
-RRRRRRRRRRRRRqor
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-piece rock-r-b 1 1 at 2 0
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRGaGG
-RRRRRRRRRRRGGGgG
-RRRRRRRRRRRgggng
-RRRfffRRRRRnggnn
-RRfRRRfRRRRRngRn
-RRRRRRRqRRRRRnr.
-RRRRRRqoRRRRRnr.
-RRRqqqoRRRRRRRr.
-RRRoooRRRRRRRRr.
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-piece rock-r-c 1 1 at 3 0
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRRRRvuhRRRRRr
-RRRRRRvuhRRRRRr.
-RRRRRRvuhoRRRRr.
-RRRRRvuhoRRRRRRr
-RRRRvuuhoRRRRRRr
-RRRvuhvuhoRRRRRr
-RRRvuhovuhoRRRr.
-RRRvuhRovuhoRRr.
-RRRRvuRRovuoRRr.
-RRRRRvRRRRvoRRRr
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-piece rock-r-foot 1 1 at 9 0
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRffffRRRRRRRr
-RRRfRRRRfRRRRRr.
-RRRRRRRRRqRRRRr.
-RRRRRqqqqoRRRRr.
-RRRRoooooRRRRRRr
-RRRRRRRRRRRRRRRr
-RRRRRRRRRRRRRRgG
-RRRRRRRRRRRRgGaG
-RRRRRRRRRRRgGGGg
-RRRRRRgGRRgggGgn
-RRRgGgggRRnggggn
-RgggnggnnRRnggnn
-gnnn3nn3n33nn33n
-piece rock-l-a 1 1 at 5 0
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRffffRRRR
-.jQqRRffRRRRfRRR
-.jQqRRRRRRRRRqRR
-..jQqRRRRRRRqoRR
-..jQqRRRRqqqoRRR
-.jQqRRqqqoooRRRR
-.jQqRRoooRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRffffRRRRRRRR
-jQqfRRRRfRRRRRRR
-jQqRRRRRqoRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-piece rock-l-b 1 1 at 6 0
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-gGGgRRRRRRRRRRRR
-ggGggRRRRRfffRRR
-nggngRRRRfRRRfRR
-nngnnRRRRRRRRRqR
-.ngQqRRRRRRRRqoR
-.njQqRRRRRqqqoRR
-..jQqRRRRRoooRRR
-.jQqRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-piece rock-l-c 1 1 at 7 0
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRvuhRRRRRR
-.jQqRRRRvuhRRRRR
-.jQqRRRRvuhoRRRR
-.jQqRRRvuuhoRRRR
-jQqRRRvuhvuhoRRR
-jQqRRvuhoovuhRRR
-jQqRvuhoRRovuhRR
-.jQqvuoRRRRovuoR
-.jQqRvRRRRRRRvoR
-.jQqRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-piece rock-l-foot 1 1 at 10 0
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRRRRRRRRR
-jQqRRRRRffffRRRR
-.jQqRRRfRRRRfRRR
-.jQqRRRRRRRRRqRR
-.jQqRRRRRqqqqoRR
-jQqRRRRRoooooRRR
-jQqRRRRRRRRRRRRR
-GgqRRRRRRRRRRRRR
-gGGgRRRRRRRRRRRR
-gGGGgRRRRRRRRRRR
-ngGgggRRgGRRRRRR
-nggggnRRgggGgRRR
-nnggnRRnnggngggR
-n33nn33n3nn3nnng
+# The walls (#781, D114): the side of the same peat bank, for the end walls of a room and every other face taller than a pit's bank. Six tiles, one over the other, for a face
+# with air on its right (lit: the rim h u) and six for one with air on its left (in shadow: the wet edge e v); `swamp_rows` lays them in one of four orders. A fold may cross only
+# from 5 to 0 and from 1 to 2, every other edge between two tiles is plain peat. The moss that holds on to a wall is never the pale walk cue. A foot is the floor's moss climbing the wall.
+piece wall-r-0 1 1 at 1 0
+33334612233334h.
+33334612233334h.
+333461223333334h
+33346122333334uh
+33346122334434h.
+33461223333334h.
+3346122333224uh.
+3334612233334h..
+3334612233334h..
+33334612233334h.
+33334412233334h.
+333334122344334h
+33333312234434uh
+33333332333334h.
+33443333333334h.
+34443333333334h.
+piece wall-r-1 1 1 at 2 0
+34433333333334h.
+3333333333333aG.
+333333333331aaGG
+33333333331GGaGg
+3334333333nGaGGg
+3346123333ngGgGn
+33461223331ngGgn
+33346122331ngng.
+333461223351ngn.
+333461223335ng1.
+33334612233551g.
+33334612233535n.
+33333461223354h.
+33333461223334h.
+33333346122334h.
+33333346122334h.
+piece wall-r-2 1 1 at 3 0
+33333334612234h.
+33333334612234h.
+333333334612334h
+344333333461234h
+34443333334634h.
+333333333333vuuh
+33333333333vuh2h
+33333333333vuh1.
+3333333333vuuh..
+3333333333vuh4h.
+3333333333vuh4h.
+33322333333vuh4h
+33222233333vuh4h
+333333333333vu4h
+3333333333333v4h
+33333333333334h.
+piece wall-r-3 1 1 at 9 1
+33333333333334h.
+33333433333334h.
+33346133333334h.
+33346122333334h.
+33334612221124h.
+333346121111124h
+333346111111112h
+333344111111112h
+333334611111144h
+333333461112w4uh
+333333344443334h
+23333333333334uh
+22333333333334h.
+22333334433334h.
+3333334443334h..
+33333333333334h.
+piece wall-r-4 1 1 at 10 1
+33333333333334h.
+33461333333334h.
+3346122333334h..
+3344122333334aG.
+333441223331GGaG
+333461223331gGGg
+333461223333ngGn
+3334612233335ngn
+33334612233351n.
+333346122333534h
+33334412233334h.
+33333412233434uh
+333333122344434h
+333333322333334h
+33333333333334h.
+33333333333334h.
+piece wall-r-5 1 1 at 11 1
+33333333333334h.
+33344433333334h.
+33344433333334h.
+33333333fff334h.
+3333333fRRRo34h.
+3333333qRRqo334h
+33333333ooo1334h
+33322233333334uh
+33222333333334h.
+3333333333444h..
+3333333333444h..
+33334613333334h.
+33334612333334h.
+333346122333334h
+33334612233334h.
+33334612233334h.
+piece wall-r-foot 1 1 at 9 0
+33333333333334h.
+33334613333334h.
+33334612233334h.
+33334412233334h.
+33333461223334h.
+33333461223334G.
+3333346122333gG.
+3333346122333ngG
+333333461223ngGa
+333333461223nGGa
+33443334612ngGaG
+34443334611nGGag
+33333333461ngGag
+33333333341nGaGG
+3333333333ngGaGa
+3333333331nGGaGa
+piece wall-l-0 1 1 at 5 0
+.ev3333333333333
+.ev3333334613333
+.ev3333334612233
+..ev333333461223
+..ev344333461223
+.ev3344433346122
+.ev3333333346122
+ev33333333346122
+ev33333333461223
+1ev3322333461223
+.ev3222333446123
+.ev3333333344123
+ev33333333333223
+ev33333333333333
+.ev3443333333333
+.ev3333333333333
+piece wall-l-1 1 1 at 6 0
+.ev3333333333333
+.ev3333333333333
+.evuuh3333344333
+evuhvuh333344433
+.vuh3vuuh3333333
+.vuh33vvuh333333
+vuuh3333vuuh3333
+vuh333333vvuh333
+vuhv3333333vuuh3
+.vuh33333333vvuh
+.vuh333333333vvu
+.ev3333323333333
+..ev333222333333
+.ev3333333333333
+ev33333333346133
+.ev3333333346122
+piece wall-l-2 1 1 at 7 0
+.ev3333333346122
+.ev3333333461223
+.gGaa33333461223
+nGGaGG1333461223
+ngGGgGn133446122
+nngGgGn133346122
+1ngGggn333346122
+.nggGn1333334612
+.1nggn5333334612
+.ev1ng1533333461
+..evgn5333333341
+.ev33n3533333333
+.ev3535333333333
+ev33533344333333
+ev33333344333333
+.ev3333333333333
+piece wall-l-3 1 1 at 19 1
+.ev3333333333333
+ev33333333333333
+ev33346133333333
+1ev3346122333333
+.ev3334612233333
+..ev333461223333
+..ev333461223333
+.ev3333446122333
+.ev3333344612333
+ev33333333412333
+ev33333333333333
+.ev3443333332233
+.ev3443333322233
+..ev333333333333
+.ev3333333333333
+.ev3333333333333
+piece wall-l-4 1 1 at 0 2
+.ev3333333333333
+.ev3333442233333
+ev33334111112333
+1ev3346111111233
+.ev3341111111123
+.ev3341111111123
+1ev3346111111w33
+ev33333461112433
+.ev3333334444333
+.ev3333333333333
+..ev233333333333
+.ev3223333344333
+ev33333333444333
+ev33333333333333
+.ev3333333333333
+.ev3333333333333
+piece wall-l-5 1 1 at 19 2
+.ev3333333333333
+.Ga3333333344333
+nGGG133333444333
+ngGGn13333333333
+1ngGn53333333333
+.1gn535333333333
+.ev1n33333333333
+..ev533333333333
+.ev3333346133333
+ev33333346122333
+ev33333334612233
+.ev3333334612233
+.ev3333333461223
+..ev333333346123
+.ev3333333333333
+.ev3333333333333
+piece wall-l-foot 1 1 at 10 0
+.ev3333333333333
+.ev3333333461333
+.ev3333333461223
+.ev3333333441223
+.ev3333334612233
+.gv3333334612233
+gGn3333334612233
+nGgn333346122333
+GGn3333346122333
+GGgn333346122333
+GaGgn33334612233
+gGGGn13333461233
+GaGgGn1333333333
+GGaGGn1333443333
+aGGaGgn133333333
+aaGaGGn133333333
 piece rock-fill-2 1 1 at 13 0
 QPPQQqqqqqqqqQQQ
 qPPPPQQQQQQQQPPP

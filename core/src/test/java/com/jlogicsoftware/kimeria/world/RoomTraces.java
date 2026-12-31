@@ -65,9 +65,12 @@ final class RoomTraces {
     RoomTraces(HeadlessLevelHarness harness) { this.harness = harness; }
 
     /** Every room of every Forest level in play order, each level's caves after its straight rooms. */
-    List<Room> rooms() {
+    List<Room> rooms() { return rooms(KimeriaGame.levelNames()); }
+
+    /** As {@link #rooms()} for the levels named. */
+    List<Room> rooms(List<String> levels) {
         List<Room> rooms = new ArrayList<>();
-        for (String map : KimeriaGame.levelNames()) {
+        for (String map : levels) {
             Level level = harness.roomOf(map, 0);
             RoomLayout layout = level.roomLayout;
             for (int i = 0; i < layout.rooms.size(); i++) {

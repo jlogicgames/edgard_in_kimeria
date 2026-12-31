@@ -1,11 +1,11 @@
 # Swamp, the dead trunks behind the middle wood (#781). Made by trees/import_trees.py from trees/masters: edit trees/trees.spec, not this file.
 # Every tree stands on its piece's bottom row; one 272 px high is cut by the top of the picture and must reach above the view.
 tile 16
-color 0 0b2116
-color 1 0d2418
-color 2 10261b
-color 3 13291e
-color 4 162c20
+color 0 07150e
+color 1 081710
+color 2 0a1912
+color 3 0c1b14
+color 4 0e1d16
 
 piece tall-a 4 17
 | 35. 20 31 12 33 24 18.

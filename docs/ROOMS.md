@@ -449,7 +449,7 @@ Rule: [D105](DECISIONS.md#d105-rooms-are-dense-one-beat-about-every-3-s-and-a-fi
   each other are one beat. Beats are listed in route order, read as rising map x.
 - **The band.** With the zero-charge mastered time `T` and `N` beats: at least **3 beats** of at least **2 distinct
   elements**, at most **4.0 s per beat**, aim about **3 s**; under **1.5 s per beat** the card needs an `Overload reason`
-  that cites an issue. A 9 to 12 s room holds 3 or 4 beats; a room at the 20 s ceiling (D218) up to six or seven.
+  that cites an issue. The lower limit is the Forest's: a room of the Swamp may be denser ([D347](DECISIONS.md#d347-difficulty-rises-and-falls-back-after-a-peak-781-2026-12-31-amends-d105)). A 9 to 12 s room holds 3 or 4 beats; a room at the 20 s ceiling (D218) up to six or seven.
 - **A first meeting gets a pocket, not a room of its own:** a safe spot in view of the new element, outside every danger
   zone; no other lethal danger zone within 96 px of it along the route and nothing else lethal active in view from the
   pocket (known levers, lifts and ladders may share the stretch); among the room's first two beats, or a death at it
@@ -661,6 +661,13 @@ and one that kills them all at its first object leaves the rest of it unmeasured
 
 How hard a room is for an imprecise hero (the share of tries that get through) and how long the author's run of the Forest takes are measured by `RoomDifficultyTest`,
 a measure and no gate ([#1013](https://github.com/jlogicgames/edgard_in_kimeria/issues/1013); how to run it and what its numbers are: [DEVELOPMENT.md](DEVELOPMENT.md#how-hard-a-room-is-and-how-long-the-author-takes)).
+
+## Difficulty rises, and falls back after a peak (D347)
+
+The author's first rule of difficulty ([D347](DECISIONS.md#d347-difficulty-rises-and-falls-back-after-a-peak-781-2026-12-31-amends-d105)), as in the 1994 original: it rises from room to room and level to level up to the peak at a world's end. After that tension comes a fall:
+the next world begins lower than the peak and climbs past it (`swamp-1` is about `forest-3`, `swamp-2` is harder than `forest-4`). A number measured for one world is no ceiling for the next:
+when a new room breaks a limit because it asks more, ask whether the limit belongs to an earlier world before taking a threat out. What stays in every world is that a
+trap is seen before it fires (D71), a way through exists from every start, and a room keeps to its 20 s (D218).
 
 ## A blind run fails: opposites, striking ahead, the knot (D220)
 

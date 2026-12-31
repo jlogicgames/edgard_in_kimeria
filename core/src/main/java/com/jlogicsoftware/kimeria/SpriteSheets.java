@@ -45,6 +45,15 @@ public final class SpriteSheets {
     public static final Sheet TRAP_LANCE_ROOT = new Sheet("images/objects/trap-lance-root.png", 16, 12);
     public static final Sheet TRAP_LANCE_SHAFT = new Sheet("images/objects/trap-lance-shaft.png", 8, 16);
     public static final Sheet TRAP_VINE = new Sheet("images/objects/trap-vine.png", 24, 40);
+    // The rotten bough (D348), the falling stone's Swamp skin: at its root, off its tree, and the chips where a leading one lands.
+    public static final Sheet TRAP_BOUGH_JOINT = new Sheet("images/objects/trap-bough-joint.png", 32, 16);
+    public static final Sheet TRAP_BOUGH = new Sheet("images/objects/trap-bough.png", 32, 16);
+    public static final Sheet TRAP_BOUGH_CHIPS = new Sheet("images/objects/trap-bough-chips.png", 32, 8);
+    // The Swamp's ground (docs/SWAMP_1.md): intact, crack1, crack2; the post; surface1, surface2, deep, twice.
+    public static final Sheet BOG_CRUST = new Sheet("images/objects/trap-bog-crust.png", 16, 16);
+    public static final Sheet BOG_HUMMOCK = new Sheet("images/objects/trap-bog-hummock.png", 48, 40);
+    public static final Sheet BOG_WATER = new Sheet("images/objects/trap-bog-water.png", 16, 16);
+    public static final Sheet BOG_MIRE = new Sheet("images/objects/trap-bog-mire.png", 16, 16);
     public static final Sheet TRAP_LOG = new Sheet("images/objects/trap-log.png", 32, 16);
     // Tree branches (#349, D80): perch, perch-left (the sound branch); intact, crumble1, crumble2 and their -left copies (the rotten branch).
     public static final Sheet TRAP_PERCH = new Sheet("images/objects/trap-perch.png", 32, 16);
@@ -69,6 +78,13 @@ public final class SpriteSheets {
     public static final Sheet DECOR_FLOWER_ONE = new Sheet("images/objects/decor-flower-one.png", 12, 16);
     public static final Sheet DECOR_FLOWER_TALL = new Sheet("images/objects/decor-flower-tall.png", 12, 24);
     public static final Sheet DECOR_FLOWER_TWO = new Sheet("images/objects/decor-flower-two.png", 16, 16);
+    // The Swamp's plants (#781): wild rosemary with the bush's four frames, cattail and cotton grass of one; and what lies on its black water.
+    public static final Sheet DECOR_LEDUM = new Sheet("images/objects/decor-ledum.png", 32, 24);
+    public static final Sheet DECOR_CATTAIL = new Sheet("images/objects/decor-cattail.png", 32, 44);
+    public static final Sheet DECOR_COTTON_GRASS = new Sheet("images/objects/decor-cotton-grass.png", 28, 26);
+    public static final Sheet DECOR_LILY_PAD = new Sheet("images/objects/decor-lily-pad.png", 20, 4);
+    public static final Sheet DECOR_LILY_PAD_SMALL = new Sheet("images/objects/decor-lily-pad-small.png", 12, 3);
+    public static final Sheet DECOR_DUCKWEED = new Sheet("images/objects/decor-duckweed.png", 24, 2);
     // Hanging scenery vine (#239 step 5): one frame; tools/sprite_layouts.py DECOR_SHEETS.
     public static final Sheet DECOR_VINE = new Sheet("images/objects/decor-vine.png", 8, 40);
     // Static look-alike mushroom scenery (#299): one frame, never animated; tools/sprite_layouts.py DECOR_SHEETS.
@@ -78,6 +94,8 @@ public final class SpriteSheets {
     public static final Sheet DECOR_TRUNK = new Sheet("images/objects/decor-trunk.png", 28, 288);
     // A dead tree's snapped trunk (D122): one frame, 200 px tall, for a branch whose tree must stop below the moon.
     public static final Sheet DECOR_SNAG = new Sheet("images/objects/decor-snag.png", 28, 200);
+    // The Swamp's dead tree (D348): the snag in the Swamp's bark, for the rotten boughs.
+    public static final Sheet DECOR_BOG_SNAG = new Sheet("images/objects/decor-bog-snag.png", 28, 200);
     // The second trunk (#635): the trunk's bark with a hollow and a burl, so a row of trees does not repeat one shape.
     public static final Sheet DECOR_TRUNK_KNOT = new Sheet("images/objects/decor-trunk-knot.png", 28, 288);
     // Leaf crowns hung from the room top over a trunk (#635, D162; they replace the 96x40 crown of #421): one frame each,
@@ -147,6 +165,11 @@ public final class SpriteSheets {
     public static final Sheet MONSTER_WOLF = new Sheet("images/objects/monster-wolf.png", 48, 24);
     /** D101: the wolf's body, its dead frame (lying on its side) in its live palette and rim (D117; art/objects/monster/wolf-body.grid). */
     public static final Sheet MONSTER_WOLF_BODY = new Sheet("images/objects/monster-wolf-body.png", 48, 24);
+    /** The Swamp's frog and leech (docs/SWAMP_1.md); the frog's last cell holds its tongue. */
+    public static final Sheet MONSTER_FROG = new Sheet("images/objects/monster-frog.png", 24, 16);
+    public static final Sheet MONSTER_FROG_BODY = new Sheet("images/objects/monster-frog-body.png", 24, 16);
+    public static final Sheet MONSTER_LEECH = new Sheet("images/objects/monster-leech.png", 16, 8);
+    public static final Sheet MONSTER_LEECH_BODY = new Sheet("images/objects/monster-leech-body.png", 16, 8);
     // The forest mosquito swarm (#645, D151): one mosquito, a 1-2 px dot in 2x1, two wing frames dark and two fed, a dead and a burning one; art/objects/monster/mosquito.grid.
     public static final Sheet MONSTER_MOSQUITO = new Sheet("images/objects/monster-mosquito.png", 2, 1);
     public static final Sheet MONSTER_SPIDER_BODY = new Sheet("images/objects/monster-spider-body.png", 32, 16);

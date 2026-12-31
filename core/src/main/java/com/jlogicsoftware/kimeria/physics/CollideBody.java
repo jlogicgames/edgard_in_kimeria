@@ -14,8 +14,8 @@ import java.util.List;
  * against a room's collision blocks, escalators and falling platforms.
  */
 public interface CollideBody extends GravityBody {
-    /** How fast a body resting in quicksand sinks, px/s: the 9.8 px per second the 60 Hz build always had (D98). */
-    static final float QUICKSAND_SINK_SPEED = 9.8f;
+    /** How fast quicksand (the Swamp's mire) pulls down a body in it, px/s, walking or standing, at every frame rate. */
+    static final float QUICKSAND_SINK_SPEED = 16f;
     /** Float rounding allowed on top of a step's own travel when judging how deep a fresh contact can be, px (#600). */
     static final float CONTACT_SLACK = .5f;
 
@@ -23,9 +23,9 @@ public interface CollideBody extends GravityBody {
 
     float facingAwareOffsetX();
 
-    boolean isInQuickSand();
-
-    void setInQuickSand(boolean value);
+    /** The quicksand the body is in, told once a step; null when it is in none. Only the hero minds. */
+    default void inQuickSand(CollisionBlock pool) {
+    }
 
     Escalator currentEscalator();
 
@@ -54,32 +54,29 @@ public interface CollideBody extends GravityBody {
 
     /** Index loops, no iterator (AGENTS.md: no for-each over a List in per-frame code; #349, D80). */
     default void checkHorizontalCollisions(List<CollisionBlock> blocks) {
+        CollisionBlock pool = null;
         for (int b = 0; b < blocks.size(); b++) {
             CollisionBlock block = blocks.get(b);
-            if (!block.isActive()) continue;
+            // One-way platforms only support from above. Their overlap test is built for
+            // landing (it even adds a catch-up margin at rest, e.g. at a jump's apex), so using
+            // it sideways snapped actors across the platform to its far edge.
+            if (!block.isActive() || block.isPlatform()) continue;
             if (block.isQuickSand()) {
-                setInQuickSand(CollisionUtils.checkCollision(this, block));
-            } else if (block.isPlatform()) {
-                // One-way platforms only support from above. Their overlap test is built for
-                // landing (it even adds a catch-up margin at rest, e.g. at a jump's apex), so using
-                // it sideways snapped actors across the platform to its far edge.
-                continue;
+                if (CollisionUtils.checkCollision(this, block)) pool = block;
             } else {
                 // Walls and plain blocks alike: solid from the side, never grabbed (D121).
                 if (CollisionUtils.checkCollision(this, block)) {
                     if (velocity().x > 0) {
                         velocity().x = 0;
                         position().x = block.getX() - facingAwareOffsetX() - hitbox().width;
-                        break;
-                    }
-                    if (velocity().x < 0) {
+                    } else if (velocity().x < 0) {
                         velocity().x = 0;
                         position().x = block.getX() + block.getWidth() - facingAwareOffsetX();
-                        break;
                     }
                 }
             }
         }
+        inQuickSand(pool);
     }
 
     default void checkVerticalCollisions(RoomGround ground, float dt) {
@@ -103,7 +100,7 @@ public interface CollideBody extends GravityBody {
 
         for (int f = 0; f < ground.fallingPlatforms.size(); f++) {
             FallingPlatform platform = ground.fallingPlatforms.get(f);
-            if (CollisionUtils.checkCollision(this, (Collidable) platform)) {
+            if (platform.carries() && CollisionUtils.checkCollision(this, (Collidable) platform)) {
                 if (velocity().y > 0) {
                     float snapY = platform.getY() - hitbox().height - hitbox().offsetY;
                     // A collapsing platform that has sunk below a solid floor keeps falling as scenery, but it
@@ -140,9 +137,10 @@ public interface CollideBody extends GravityBody {
             } else if (block.isQuickSand()) {
                 if (CollisionUtils.checkCollision(this, block)) {
                     if (velocity().y > 0) {
-                        // Quicksand holds the body without a snap: it sinks at QUICKSAND_SINK_SPEED at any frame rate (D98).
-                        // The correction is zero at 60 Hz, where the resting gravity step already moves exactly that far.
+                        // It sinks at QUICKSAND_SINK_SPEED at any frame rate (D98); a fall onto the pool starts at its surface, however fast it was.
+                        float surface = block.getY() - hitbox().height - hitbox().offsetY;
                         if (fellFromRest(dt)) position().y += QUICKSAND_SINK_SPEED * dt - restingFallStep(dt);
+                        else if (position().y - velocity().y * dt - CONTACT_SLACK <= surface) position().y = surface + QUICKSAND_SINK_SPEED * dt;
                         velocity().y = 0;
                         setOnGround(true);
                         break;

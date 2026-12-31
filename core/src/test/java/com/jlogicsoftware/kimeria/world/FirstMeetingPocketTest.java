@@ -448,4 +448,39 @@ class FirstMeetingPocketTest {
         for (Wolf.State shown : new Wolf.State[]{Wolf.State.LEAP_COIL, Wolf.State.NOTICE, Wolf.State.BAY})
             assertTrue(seen.contains(shown.name()), "the pocket shows the wolf's " + shown + ": " + seen);
     }
+
+    /** On the bank before the first pool: nothing reaches him, he steps in and is pulled down to his shins, and one jump back puts him on dry ground (D98). */
+    @Test void swampMireTheQuicksand() {
+        trial("swamp-mire", "quicksand", 176, com.badlogic.gdx.Input.Keys.D, l -> l.player.sunk() >= 8, l -> l.player.isOnGround() && l.player.sunk() == 0 && l.player.centerX() < 192);
+    }
+
+    /** On the bank before the first water: he hops on to the hummock, feels it go down, and hops back (#646). */
+    @Test void swampPostsTheHummock() {
+        trial("swamp-posts", "hummock", 152, com.badlogic.gdx.Input.Keys.J, l -> ((com.jlogicsoftware.kimeria.entity.objects.Hummock) l.ground.fallingPlatforms.get(0)).getY() >= 296,
+            l -> l.player.isOnGround() && l.player.centerX() < 176);
+    }
+
+    /** Ground that answers only to feet: he stands at {@code pocketX} unhurt, goes right with {@code key} until he has {@code seen} it act, and goes back by a jump until he is {@code safe}. */
+    private void trial(String room, String element, float pocketX, int key, java.util.function.Predicate<Level> seen, java.util.function.Predicate<Level> safe) {
+        Level level = h.room("swamp-1", room);
+        level.player.position.x = pocketX - level.player.getWidth() / 2;
+        for (int f = 0; f < POCKET_SECONDS / STEP; f++) { level.update(STEP); assertFalse(level.player.isGotHit(), room + ": hit in the pocket"); }
+        int went = 0, back = 0, limit = 180;
+        for (; went < limit && !seen.test(level); went++) {
+            h.held.clear(); h.pressed.clear();
+            if (level.player.centerX() < 236) h.held.add(com.badlogic.gdx.Input.Keys.D);
+            if (went == 0) { h.held.add(key); h.pressed.add(key); }
+            level.update(STEP);
+        }
+        assertTrue(went < limit, room + ": he saw the " + element + " act");
+        for (; back < limit && !safe.test(level); back++) {
+            h.held.clear(); h.pressed.clear();
+            h.held.add(com.badlogic.gdx.Input.Keys.A);
+            if (level.player.isOnGround()) { h.held.add(com.badlogic.gdx.Input.Keys.J); h.pressed.add(com.badlogic.gdx.Input.Keys.J); }
+            level.update(STEP);
+            assertFalse(level.player.isGotHit(), room + ": hit on the way back");
+        }
+        h.held.clear(); h.pressed.clear();
+        assertTrue(back < limit, room + ": he is back on dry ground");
+    }
 }

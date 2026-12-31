@@ -187,13 +187,14 @@ material for testing and development without requiring immediate total rebuildin
 
 **Chosen** by the author, 2026-12-28 to 2026-12-31 ([D338](DECISIONS.md#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)), for `swamp-1`: the ground (black water, mire, crust, hummock), five monsters, five traps, what each of the 12 rooms
 introduces, and the fairy's fern flower in place of levers. The trial rooms of the ground were played and accepted.
-**On trial**, on a branch and not on `main`: the ground's code, the frog and the leech, all accepted by the author. The level is built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
-**On `main`:** the Swamp's art, which no map uses ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
+**Built:** the Swamp's art ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)), the ground's code, the frog and the leech (the frog, the leech and the crust so far only in trial rooms), and the first three rooms of `swamp-1`, which the author played on desktop and liked
+(2026-12-31; `./gradlew :lwjgl3:runSwamp`). No campaign reaches them yet ([#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126)). The level is built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
 **Length:** four levels, slightly more rooms than the Forest, growing as the Forest's do.
+**Kept for later levels, not approved:** the pair of hummocks and the stone as a weight ([SWAMP_WEIGHT.md](SWAMP_WEIGHT.md), [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
 **Open:** the fight of its boss, the vodyanoy ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
 
 - [ ] [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105) Select a leading mechanic distinct from Forest. Chosen: ground that nudges the hero to move on.
-  The box waits for the card of the level, `docs/SWAMP_1.md`, to reach `main`.
+  The card of the level is [SWAMP_1.md](SWAMP_1.md); the box waits for the open boxes of #105.
 - [ ] [#106](https://github.com/jlogicgames/edgard_in_kimeria/issues/106) Test a short route-preparation problem and a route-execution problem.
 - [ ] [#107](https://github.com/jlogicgames/edgard_in_kimeria/issues/107) Check retries after falls, disappearing supports and linked-object
   changes: every retry must start from a solvable room. A dead end inside an attempt is allowed.

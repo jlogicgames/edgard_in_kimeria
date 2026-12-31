@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria;
 
+import com.jlogicsoftware.kimeria.testsupport.BuiltLevels;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -33,7 +34,7 @@ class RoomRulesTest {
     // ---- D271: jumps ----
 
     /** Required jumps and the chain (jumps in a row beside a threat) per level, on the mastered route of every ordinary room (D271). */
-    static final Map<String, int[]> JUMP_MINIMUM = Map.of("forest-1", new int[]{3, 0}, "forest-2", new int[]{4, 2}, "forest-3", new int[]{5, 3}, "forest-4", new int[]{6, 3});
+    static final Map<String, int[]> JUMP_MINIMUM = Map.of("forest-1", new int[]{3, 0}, "forest-2", new int[]{4, 2}, "forest-3", new int[]{5, 3}, "forest-4", new int[]{6, 3}, "swamp-1", new int[]{5, 3});
     /** Roles outside the rule: nothing is at stake in a lesson, a boss room is the fight, a reward or rest room is calm. */
     static final Set<String> JUMP_EXEMPT_ROLES = Set.of("lesson", "boss", "rest", "reward");
     /**
@@ -252,7 +253,7 @@ class RoomRulesTest {
 
     /** A level of a new world without its numbers would not be judged at all. */
     @Test void everyLevelButTheTutorialAsksForJumps() {
-        Set<String> levels = new TreeSet<>(KimeriaGame.levelNames());
+        Set<String> levels = new TreeSet<>(BuiltLevels.names());
         levels.remove("forest-0");
         assertEquals(levels, new TreeSet<>(JUMP_MINIMUM.keySet()), "JUMP_MINIMUM holds every level but the tutorial (D271)");
     }
@@ -281,7 +282,7 @@ class RoomRulesTest {
         Gdx.files = new HeadlessFiles();
         List<String> problems = new ArrayList<>();
         try {
-            for (String levelName : KimeriaGame.levelNames()) {
+            for (String levelName : BuiltLevels.names()) {
                 LevelPlan plan = LevelPlan.load(assets, levelName);
                 for (RoomMap roomMap : plan.rooms) {
                     RoomLayout.Room room = roomMap.room;

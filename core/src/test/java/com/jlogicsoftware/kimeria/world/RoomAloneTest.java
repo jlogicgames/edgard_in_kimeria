@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.jlogicsoftware.kimeria.testsupport.BuiltLevels;
 import com.jlogicsoftware.kimeria.testsupport.FilesOver;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.world.RoomTraces.Room;
@@ -82,7 +83,7 @@ class RoomAloneTest {
     }
 
     @TestFactory Stream<DynamicTest> everyRoomPlaysAloneAsInItsLevel() {
-        List<Room> rooms = traces.rooms();
+        List<Room> rooms = traces.rooms(BuiltLevels.names());
         Map<String, RoomLayout> layouts = new HashMap<>();
         for (Room room : rooms) layouts.computeIfAbsent(room.map(), level -> LevelPlan.load(harness.assets(), level).layout);
         return rooms.stream().map(room -> DynamicTest.dynamicTest(room.name(), () -> {
@@ -102,7 +103,7 @@ class RoomAloneTest {
         try (Stream<Path> files = java.nio.file.Files.walk(Path.of("../assets/tiles"), 2)) {
             maps = files.map(file -> file.getFileName().toString()).filter(name -> name.endsWith(MAP) && !name.equals("backdrop" + MAP)).map(name -> name.substring(0, name.length() - MAP.length())).sorted().toList();
         }
-        assertEquals(maps, traces.rooms().stream().map(Room::name).sorted().toList());
+        assertEquals(maps, traces.rooms(BuiltLevels.names()).stream().map(Room::name).sorted().toList());
     }
 
     /** {@link Alone} hides the other maps: the real list cannot be loaded over it. */

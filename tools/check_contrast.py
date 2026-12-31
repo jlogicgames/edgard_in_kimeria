@@ -219,9 +219,17 @@ SPRITES = {
     'Decor:flower-one': ('active', 'objects/decor-flower-one.png', (0, 0, 12, 16), 4, 'floor', FULL),
     'Decor:flower-tall': ('active', 'objects/decor-flower-tall.png', (0, 0, 12, 24), 4, 'floor', FULL),
     'Decor:flower-two': ('active', 'objects/decor-flower-two.png', (0, 0, 16, 16), 4, 'floor', FULL),
+    # D344: the Swamp's living decor, quiet on purpose: the fern flower is the level's one bright flower
+    'Decor:ledum': ('decor', 'objects/decor-ledum.png', (0, 0, 32, 24), 4, 'floor', FULL),
+    'Decor:cattail': ('decor', 'objects/decor-cattail.png', (0, 0, 32, 44), 1, 'floor', FULL),
+    'Decor:cotton-grass': ('decor', 'objects/decor-cotton-grass.png', (0, 0, 28, 26), 1, 'floor', FULL),
+    'Decor:lily-pad': ('decor', 'objects/decor-lily-pad.png', (0, 0, 20, 4), 1, 'floor', FULL),
+    'Decor:lily-pad-small': ('decor', 'objects/decor-lily-pad-small.png', (0, 0, 12, 3), 1, 'floor', FULL),
+    'Decor:duckweed': ('decor', 'objects/decor-duckweed.png', (0, 0, 24, 2), 1, 'floor', FULL),
     'Decor:lookalike': ('decor', 'objects/decor-lookalike.png', (0, 0, 24, 16), 1, 'floor', FULL),
     'HangingVine': ('decor', 'objects/decor-vine.png', (0, 0, 8, 40), 1, 'top', FULL),
     'Decor:trunk': ('decor', 'objects/decor-trunk.png', (0, 0, 28, 288), 1, 'floor', FULL),  # #349: behind the branches
+    'Decor:bog-snag': ('decor', 'objects/decor-bog-snag.png', (0, 0, 28, 200), 1, 'floor', FULL),  # D348: the Swamp's dead tree
     'Decor:snag': ('decor', 'objects/decor-snag.png', (0, 0, 28, 200), 1, 'floor', FULL),  # D122: the snapped trunk
     'Decor:trunk-knot': ('decor', 'objects/decor-trunk-knot.png', (0, 0, 28, 288), 1, 'floor', FULL),  # #635: the second trunk
     # #635 (D162): the leaf crowns hung over a trunk from the room top (they replace #421's 96x40 crown)
@@ -240,6 +248,9 @@ SPRITES = {
     'FallingStone': ('active', 'objects/trap-stone-lip.png', (0, 0, 24, 8), 1, 'view', FULL),  # the loose overhang at rest (#360)
     # #945 (D220): the stone that strikes ahead: the stone in its roots, and (shard_part) the shards always lying where it lands.
     'FallingStone:ahead': ('active', 'objects/trap-ahead-roots.png', (0, 0, 32, 32), 1, 'view', FULL),
+    # D348: the rotten bough at its root (rest, stub, crack, sag), and the chips where a leading one lands
+    'FallingStone:bough': ('active', 'objects/trap-bough-joint.png', (0, 0, 32, 16), 4, 'top', FULL),
+    'FallingStone:chips': ('active', 'objects/trap-bough-chips.png', (0, 0, 32, 8), 1, 'floor', FULL),
     'FallingStone:shards': ('active', 'objects/trap-ahead-shards.png', (0, 0, 32, 8), 1, 'floor', FULL),
     'ExplosiveStump': ('active', 'objects/trap-stump.png', (0, 0, 16, 16), 4, 'floor', FULL),  # the idle tell loop (#346)
     'ExplosiveRoot': ('active', 'objects/trap-root.png', (0, 0, 16, 24), 4, 'floor', FULL),  # the idle tell loop (#346)
@@ -309,6 +320,8 @@ SPRITES = {
     # every frame; its body, lying wherever it can be killed, by BODY_SWEEP (D101, D117).
     'FlyingBeetle': ('active', 'objects/monster-flying-beetle.png', (0, 0, 40, 32), 10, 'top', FULL),
     'FlyingBeetle:body': ('active', 'objects/monster-flying-beetle-body.png', (0, 0, 40, 32), 1, 'floor', FULL),
+    # The Swamp's peat post (#646): what stands over the water at rest; the water is laid over its foot.
+    'Hummock': ('active', 'objects/trap-bog-hummock.png', (0, 0, 48, 32), 1, 'top', FULL),
     # #645 (D151): the swarm is measured as it is seen, its mosquitoes composed where MosquitoSwarm draws them when
     # gathered, both wing frames (swarm_frames), along its line (swarm_parts).
     'MosquitoSwarm': ('active', 'objects/monster-mosquito.png', (0, 0, 22, 18), 2, 'top', FULL),
@@ -372,7 +385,7 @@ SPRITES = {
     'RollingTrunk:stake': ('active', 'objects/trap-rolling-trunk-stake.png', (0, 0, 8, 24), 3, 'floor', FULL),   # whole, strain, snapped
 }
 DECOR_MIRROR = '-mirror'  # the key suffix of a Decor drawn mirrored
-MIRRORED = {f'{key}-right': key for key in ('Deadfall', 'Deadfall:log', 'Deadfall:vine', 'Bramble', 'RollingTrunk:stake')}
+MIRRORED = {f'{key}-right': key for key in ('Deadfall', 'Deadfall:log', 'Deadfall:vine', 'Bramble', 'RollingTrunk:stake', 'FallingStone:bough')}
 MIRRORED['FlyingBeetle-left'] = 'FlyingBeetle'  # drawn mirrored about its body's middle when it faces left (FlyingBeetle.draw)
 MIRRORED.update({'Spider:wall-left': 'Spider:wall', 'Spider:wall-left-down': 'Spider:wall'})
 # A Decor with `mirror=true` is drawn flipped (Decor.render), so it is measured flipped: `Decor:<kind>-mirror` (#635).
@@ -387,6 +400,7 @@ NO_SPRITE = {
     'Actionable': 'a lever target: a Torch is a particle light, a horizontal Wall draws nothing (a vertical one is Actionable:Wall)',
     'Checkpoint': 'an invisible zone',
     'QuickSand': 'collision only; drawn by the tile layer',
+    'BlackWater': "no figure but the surface of a pit, as wide as the gap and laid over what sinks in it; a pit is told by the edges of its banks",
     'Wall': 'collision only; drawn by the tile layer',
     None: 'an untyped collision block; drawn by the tile layer',
 }
@@ -968,15 +982,15 @@ def hive_parts(root, x, y):
     return parts
 
 
-def shard_part(root, x, y, width, height):
-    """[(key, left, top, width, height)] of the shards (#945) where the stone at (x, y) lands: the first solid below it."""
+def shard_part(root, x, y, width, height, key='FallingStone:shards'):
+    """[(key, left, top, width, height)] of the shards (#945), or of a bough's chips (D348), where the stone at (x, y) lands: the first solid below it."""
     floors = [float(c.get('y')) for group in root.findall('objectgroup') if group.get('name') == 'Collisions' for c in group.findall('object')
               if c.get('type') != 'QuickSand' and float(c.get('y')) >= y + height
               and float(c.get('x')) < x + width and float(c.get('x')) + float(c.get('width', 0)) > x]
     if not floors:
         return []  # the game refuses such a map; check_tiled_links says why
-    _, _, (*_, shards), *_ = SPRITES['FallingStone:shards']
-    return [('FallingStone:shards', x, min(floors) - shards, width, shards)]
+    _, _, (*_, shards), *_ = SPRITES[key]
+    return [(key, x, min(floors) - shards, width, shards)]
 
 
 FISSURE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/EmberFissure.java'
@@ -1327,6 +1341,8 @@ def key_of(group, obj, props):
         return 'Collectable:' + (props.get('item') or obj.get('name') or 'Coin').title(), kind
     if kind == 'Bramble':
         return ('Bramble-right' if props.get('root') == 'right' else 'Bramble'), kind  # -right: drawn mirrored (Bramble.java)
+    if kind == 'FallingStone' and props.get('skin') == 'bough':
+        return 'FallingStone:bough' + ('-right' if props.get('trunk') == 'right' else ''), kind  # -right: its tree stands on the right (FallingStone.fromTrunk)
     if kind == 'FallingStone' and props.get('ahead') == 'true':
         return 'FallingStone:ahead', kind
     if kind == 'FallingPlatform' and props.get('skin', 'log') == 'log':
@@ -1447,8 +1463,9 @@ def placements(errors, roots=None, flyers=True):
                 if kind == 'Bramble':  # measure the clump where the game draws it, at the root end of the box
                     x, w = (x + w - BRAMBLE_CLUMP if key in MIRRORED else x), BRAMBLE_CLUMP
                 yield (name, key, x, float(obj.get('y')) + offset_y, w, float(obj.get('height', TILE)))
-                if key == 'FallingStone:ahead':
-                    yield from ((name, *part) for part in shard_part(root, x, float(obj.get('y')) + offset_y, w, float(obj.get('height', TILE))))
+                if kind == 'FallingStone' and props.get('ahead') == 'true':
+                    yield from ((name, *part) for part in shard_part(root, x, float(obj.get('y')) + offset_y, w, float(obj.get('height', TILE)),
+                                                                         'FallingStone:shards' if key == 'FallingStone:ahead' else 'FallingStone:chips'))
 
 
 FLIGHT_TYPES = ('Bat', 'FlyingBeetle', 'MosquitoSwarm')  # placed monsters that move through the air; the Boss summons beetles too
@@ -1854,7 +1871,7 @@ def check_boss_hud(scenes, roots):
 SHADOW_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/GroundShadow.java'
 SHADOW_SHEET = 'objects/trap-shadow.png'
 SHADOW_STONE = 'Shadow:stone'
-SHADOW_ROWS = {'FallingStone': SHADOW_STONE, 'FallingStone:ahead': SHADOW_STONE, 'Magpie:cone': 'Shadow:cone', 'DripStalactite:drop': 'Shadow:drop'}
+SHADOW_ROWS = {'FallingStone': SHADOW_STONE, 'FallingStone:bough': SHADOW_STONE, 'FallingStone:bough-right': SHADOW_STONE, 'FallingStone:ahead': SHADOW_STONE, 'Magpie:cone': 'Shadow:cone', 'DripStalactite:drop': 'Shadow:drop'}
 SHADOW_ROCK = 'Shadow:rock'
 SHADOW_FRAME = (24, 8)
 SHADOW_LAST = 2  # the full-grown frame
@@ -2471,13 +2488,19 @@ FLOOR_LAYER = 'floor-decor'   # D177: the mushrooms and sticks on the floors, a 
 FLOOR_TSX = 'parallax/forest-floor.tsx'
 FLOOR_SHEET = 'assets/images/parallax/forest-floor.png'
 FLOOR_PREFIX = 'Floor:'
-# The tilesets a floor-decor layer takes its pieces from: the forest's floor, and the wolf dens' burrow, whose floor is bones (#995): (tsx, sheet, tileset key)
+# The tilesets a floor-decor layer takes its pieces from: each world's floor, and the wolf dens' burrow, whose floor is bones (#995): (tsx, sheet, tileset key)
 FLOOR_SETS = ((FLOOR_TSX, FLOOR_SHEET, 'forest/floor'), ('parallax/forest-den.tsx', 'assets/images/parallax/forest-den.png', 'forest/den'),
+              ('parallax/swamp-floor.tsx', 'assets/images/parallax/swamp-floor.png', 'swamp/floor'),
               *((f'parallax/forest-den-{den}.tsx', f'assets/images/parallax/forest-den-{den}.png', f'forest/den-{den}') for den in ('teeth', 'midges')))
 
 
+def floor_name(key, piece):
+    """What the gate calls a piece of the tileset `key`: the Swamp's floor has the Forest's piece names in its own colours."""
+    return piece if key.startswith('forest/') else f'{key}:{piece}'
+
+
 def floor_placements(root):
-    """{(piece, x, y)} of every piece of the map's floor-decor layer, in world px (any one of its tiles places it)."""
+    """{(piece, x, y)} of every piece of the map's floor-decor layer (`floor_name`), in world px (any one of its tiles places it)."""
     layer = next((e for e in root.findall('layer') if e.get('name') == FLOOR_LAYER), None)
     if layer is None:
         return set()
@@ -2498,7 +2521,7 @@ def floor_placements(root):
         for index, gid in enumerate(gids):
             if gid and first <= gid < first + count:
                 piece, dx, dy = cells[gid - first]
-                placed.add((piece, (index % width - dx) * TILE, (index // width - dy) * TILE))
+                placed.add((floor_name(key, piece), (index % width - dx) * TILE, (index // width - dy) * TILE))
     return placed
 
 
@@ -2523,7 +2546,7 @@ def floor_rows(scene, root, images):
 
 def floor_out_of_tier(name, root):
     """{(piece, x, y)} of the map's floor decor that `check_floor` refuses where it stands: what tools/parallax_game.py lays elsewhere."""
-    return {(piece, x, y) for piece, x, y, outline, body, _ in floor_measures(Scene(name, root), root, floor_images())
+    return {(piece.split(':')[-1], x, y) for piece, x, y, outline, body, _ in floor_measures(Scene(name, root), root, floor_images())
             if outline > DECOR_OUTLINE_MAX or not DECOR_BODY_MIN <= body <= DECOR_BODY_MAX}
 
 
@@ -2531,7 +2554,7 @@ def floor_images():
     images = {}
     for _, path, key in FLOOR_SETS:
         sheet = Image.open(ROOT / path).convert('RGBA')
-        images.update({piece: sheet.crop((x * TILE, y * TILE, (x + w) * TILE, (y + h) * TILE)) for piece, (x, y, w, h) in sprites.layout(key)[0].items()})
+        images.update({floor_name(key, piece): sheet.crop((x * TILE, y * TILE, (x + w) * TILE, (y + h) * TILE)) for piece, (x, y, w, h) in sprites.layout(key)[0].items()})
     return images
 
 

@@ -329,6 +329,8 @@ class CaveRoomsTest(unittest.TestCase):
                          taken, 'the installer and terrain.grid name the same cave tiles')
         for path in tmx.map_files():
             text = path.read_text(encoding='utf-8')
+            if tmx.play_sheet(ET.fromstring(text)) != 'ForestTerrain':
+                continue   # the ids are cells of the Forest's sheet; on another world's they are other pictures
             inside = cave_rooms.columns(text)
             for layer in ET.fromstring(text).findall('layer'):
                 for r, row in enumerate(layer_of(text, layer.get('name'))):
@@ -452,6 +454,8 @@ class BurrowRoomsTest(CaveRoomsTest):
         self.assertEqual(set(range(141, 159)), taken, 'the eighth row of the sheet, ids 141 to 158')
         for path in tmx.map_files():
             text = path.read_text(encoding='utf-8')
+            if tmx.play_sheet(ET.fromstring(text)) != 'ForestTerrain':
+                continue   # the ids are cells of the Forest's sheet; on another world's they are other pictures
             inside = cave_rooms.burrow_columns(text)
             for layer in ET.fromstring(text).findall('layer'):
                 for r, row in enumerate(layer_of(text, layer.get('name'))):

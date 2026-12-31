@@ -40,6 +40,9 @@ public final class GroundPicture {
      * Only a cave whose play layer is drawn with the burrow's tiles (gids 141 to 158, laid by the installer for the two dens alone and kept out of every other map by {@code tools/test_cave_rooms.py}) takes it; every other cave still needs the stone lip.
      */
     private static final int[][] DEN_LIPS = {{141, 142}};
+    /** The Swamp's sheet ({@code SwampTerrain.tsx}, #781) has no scenery on it; its caps are the moss, as gids. */
+    private static final int[][] SWAMP_SCENERY = {}, SWAMP_CAPS = {{22, 24}, {113, 116}, {121, 124}};
+    private static final String SWAMP_SHEET = "SwampTerrain";
     private static final int TILE = 16, OPAQUE = 128;
     /** The layers of a room's play tiles are named so; one with an {@code offsetx} lies beside the Background's columns, for solids whose sides do (D297). */
     private static final String PLAY = "play-";
@@ -59,14 +62,16 @@ public final class GroundPicture {
     private final TiledMapData map;
     private final List<SceneryLayer> aside;
     private final boolean cave;
-    private final int[][] caps;
+    private final int[][] caps, scenery;
     private final Rectangle bounds;
     private final List<TiledObject> solids = new ArrayList<>(), carriers;
 
     public GroundPicture(RoomMap room) {
         map = room.map;
         cave = room.room.cave();
-        caps = !cave ? CAPS : burrow(map) ? DEN_LIPS : LIPS;
+        boolean swamp = map.tileSource(1).image().contains(SWAMP_SHEET);
+        scenery = swamp ? SWAMP_SCENERY : SCENERY;
+        caps = swamp ? SWAMP_CAPS : !cave ? CAPS : burrow(map) ? DEN_LIPS : LIPS;
         bounds = room.room.bounds();
         aside = map.sceneryLayers.stream().filter(l -> l.name.startsWith(PLAY) && l.offsetX != 0).toList();
         carriers = room.layer("Collisions");
@@ -120,7 +125,7 @@ public final class GroundPicture {
     /** Is a tile of the ground laid over the world pixel (x, y), its clear pixels too? */
     private boolean laid(int x, int y) {
         int gid = gid(x, y);
-        return gid != 0 && !in(SCENERY, gid);
+        return gid != 0 && !in(scenery, gid);
     }
 
     /** Is the ground drawn in the world pixel (x, y)? */

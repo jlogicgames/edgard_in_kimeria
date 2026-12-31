@@ -24,6 +24,7 @@ import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.effects.Firefly;
 import com.jlogicsoftware.kimeria.effects.CrownGlintFx;
 import com.jlogicsoftware.kimeria.effects.LeafFx;
+import com.jlogicsoftware.kimeria.effects.RainFx;
 import com.jlogicsoftware.kimeria.effects.RippleEffect;
 import com.jlogicsoftware.kimeria.entity.objects.TabletPiece;
 import com.jlogicsoftware.kimeria.effects.VisualFx;
@@ -43,6 +44,7 @@ import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
 import com.jlogicsoftware.kimeria.entity.items.LeverDriven;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
+import com.jlogicsoftware.kimeria.entity.objects.BogSurface;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
@@ -81,6 +83,8 @@ public class Level implements WorldObject {
     private final List<BossLift> bossLiftsView = java.util.Collections.unmodifiableList(bossLifts);
     public final List<Trigger> triggers = new ArrayList<>();
     final List<StaticPlatform> staticPlatforms = new ArrayList<>();
+    /** The surfaces of the black water and the mire (docs/SWAMP_1.md), drawn over the hero. */
+    final List<BogSurface> bogs = new ArrayList<>();
     /** The static one-way platforms of the current room as drawn (their colliders are in {@link RoomGround#collisionBlocks}). */
     public List<StaticPlatform> staticPlatforms() { return java.util.Collections.unmodifiableList(staticPlatforms); }
     /** Everything else: enemies, collectables, bombs, checkpoints, torches, fireflies. */
@@ -94,6 +98,7 @@ public class Level implements WorldObject {
     final LeverMagic magic;
     /** Cosmetic scenery (#239): drawn right after the background, behind platforms, objects and the hero; no collision. */
     public final List<Decor> decor = new ArrayList<>();
+    private final WaterStir waterStir = new WaterStir(ground, bogs, decor, objects);
     /** Scenery vines (#239 step 5): drawn with {@link #decor}, swaying when a falling stone lands within reach. */
     public final List<HangingVine> vines = new ArrayList<>();
     private final Rectangle heroBodyScratch = new Rectangle(), actorBodyScratch = new Rectangle(), lethalBodyScratch = new Rectangle(),
@@ -228,7 +233,19 @@ public class Level implements WorldObject {
         "HangingHive", "ThornVine", "Bramble", "EmberFissure", "LanceRoot", "LegHold", "ThornRoot", "ThornTuft", "ExplosiveStump", "ExplosiveRoot",
         "FalseHoneyFungus", "HoneyFungus", "FallingPlatform", "Puffball", "Bomb", "RollingTrunk", "Snare", "BrambleChase", "Crystal", "DripStalactite");
     private static final float LEAF_AVOID_MARGIN_PX = 24;
+    /** The world's drizzle (#781): the drops on a screen, the {@value #RAIN_PROPERTY} property of its backdrop map; none in a cave. */
+    private static final String RAIN_PROPERTY = "rain";
+    private final RainFx rain = new RainFx();
+    private RainGround rainGround;
+    public RainFx rain() { return rain; }
+    private void startRain() {
+        if (rainGround == null) rainGround = new RainGround(ground, bogs, objects);
+        rain.start(ground.bounds(), VisualFx.enabled && !room().room.cave() ? plan.world.propInt(RAIN_PROPERTY, 0) : 0);
+    }
+    public void updateRain(float dt) { rain.update(dt, rainGround.under(player)); }
+
     private void startLeaves() {
+        startRain();
         RoomLayout.Room room = room().room;
         if (!VisualFx.enabled || room.leaves() <= 0) { leafFx.start(room.bounds(), 0); return; }
         leafFx.start(room.bounds(), room.leaves(), trapColumns());
@@ -248,7 +265,7 @@ public class Level implements WorldObject {
     private static final String WIND_PROPERTY = "wind";
     /** Objects no crown glint starts near (#593): the lever and what it drives, escalators, the checkpoint, what can be picked up and every monster, at their placed boxes. */
     static final java.util.Set<String> GLINT_PROTECTED = java.util.Set.of("Trigger", "Actionable", "Escalator", "Checkpoint", "Collectable", "Owl",
-        "FireballRefill", "Stone", "CarryableTorch", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Hedgehog", "Magpie", "Wolf", "RedMob", "YellowMob", "Boss");
+        "FireballRefill", "Stone", "CarryableTorch", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Hedgehog", "Magpie", "Wolf", "RedMob", "YellowMob", "Boss", "Frog", "Leech");
     /** The room's gusts (#593, D163) and the glints they light; both stay idle in a map without the {@value #WIND_PROPERTY} property. */
     private final Wind wind = new Wind(CrownGlintFx.FOREST_WIND);
     private final CrownGlintFx glints = new CrownGlintFx();
@@ -644,7 +661,7 @@ public class Level implements WorldObject {
         else rangedStock.restore(roomStartAmmo);
         memory.enter(room, revisit);
         if (!memory.comingBack) game.artifacts().resetRoom();
-        objects.clear(); decor.clear(); vines.clear(); bossLifts.clear(); triggers.clear(); staticPlatforms.clear();
+        objects.clear(); decor.clear(); vines.clear(); bossLifts.clear(); triggers.clear(); staticPlatforms.clear(); bogs.clear();
         pendingSpawns.clear(); fx.clear(); pickupSparks.clear(); mechanisms.clear();
         enterMap();
         startLeaves();
@@ -1293,9 +1310,12 @@ public class Level implements WorldObject {
         roomRipple.update(dt);
         if (pieceRippling) { pieceRipple.update(dt); pieceRippling = !pieceRipple.isRemoved(); }
         if (VisualFx.enabled) leafFx.update(dt);
+        if (rain.count() > 0) updateRain(dt);
         if (windy) updateWind(dt);
         for (int i = 0; i < ground.escalators.size(); i++) ground.escalators.get(i).update(dt);
         for (int i = 0; i < ground.fallingPlatforms.size(); i++) ground.fallingPlatforms.get(i).update(dt);
+        for (int i = 0; i < bogs.size(); i++) bogs.get(i).update(dt);
+        waterStir.update(player, dt);
         updateDecor(dt);
         for (int i = 0; i < vines.size(); i++) vines.get(i).update(dt);
         for (int i = 0; i < objects.size(); i++) objects.get(i).update(dt);
@@ -1312,6 +1332,8 @@ public class Level implements WorldObject {
             if (d.brushes()) for (int o = 0; o < objects.size(); o++)
                 if (objects.get(o) instanceof Enemy<?> e && !e.isDefeated() && !e.isRemoved()) d.noticeMonster(e.hitboxBoundsInto(actorBodyScratch), e.velocity.x);
             d.update(dt);
+            float way = d.takeDown();
+            if (way != 0) fx.environment.cattailDown(d.centerX(), d.getY(), way);
         }
     }
 
@@ -1363,7 +1385,7 @@ public class Level implements WorldObject {
         for (int i = 0; i < decor.size(); i++) if (decor.get(i).behindTiles()) decor.get(i).render(batch);
         renderBackground(batch, visibleWorldRect);
         magic.renderGround(batch, map(), visibleWorldRect);
-        for (int i = 0; i < decor.size(); i++) if (!decor.get(i).behindTiles()) decor.get(i).render(batch);
+        for (int i = 0; i < decor.size(); i++) if (!decor.get(i).behindTiles() && !decor.get(i).floats()) decor.get(i).render(batch);
         glints.render(batch, CrownGlintFx.CROWN, 0, 0); // on the crowns, under every object, trap and the hero (#593)
         for (int i = 0; i < vines.size(); i++) vines.get(i).render(batch);
         magic.renderBehind(batch); // the light round a thing on its way (D332)
@@ -1380,6 +1402,7 @@ public class Level implements WorldObject {
         fx.render(batch);
         fx.environment.render(batch);
         leafFx.render(batch);
+        rain.render(batch);
         if (chase != null) chase.renderWall(batch, visibleWorldRect); // D252: over the room and its monsters, under the hero
         // Fireflies are small lights: added onto the scene like the menu's, then the normal blend is restored.
         // Rooms without fireflies skip the switch, which would otherwise flush the batch twice a frame.
@@ -1389,10 +1412,13 @@ public class Level implements WorldObject {
             batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         }
         renderHero(batch);
+        for (int i = 0; i < bogs.size(); i++) bogs.get(i).render(batch); // over the hero: what sinks goes out of sight
+        for (int i = 0; i < decor.size(); i++) if (decor.get(i).floats()) decor.get(i).render(batch); // on that surface (D344)
         roomRipple.render(batch);
         pickupSparks.render(batch); // over the hero: the item is at his hand when he takes it, and behind him the burst stays hidden until it leaves his outline
         fairy.renderFront(batch);
         if (!parallax.isEmpty()) parallax.renderFront(batch, visibleWorldRect, ParallaxRenderer.originY(ground.bounds(), visibleWorldRect.height));
+        rain.renderFront(batch);
     }
 
     /** The hero alone, with what he holds, as {@link #render} draws him; nothing while he is out of sight. The pause marks him with it (D326). */

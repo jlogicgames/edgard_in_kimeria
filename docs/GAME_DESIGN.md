@@ -168,12 +168,13 @@ the new mechanic creates new situations for using them.
 | Stage | Material for further design | Status |
 | --- | --- | --- |
 | Forest | Reconfigure the route through visible linked mechanisms: levers change traversal supports such as ladders, bridges, platforms and obstacles. | Accepted direction. The lever introduction is built in `forest-0` (#186); the optional-route variation is built as a second room of `forest-1` (#187, [D67](DECISIONS.md#d67-forest-1-grows-a-route-room-one-lever-two-supports-in-opposite-states-and-a-one-shot-step-to-the-refill-187-2026-11-15): one lever lowers a ladder and stops the lift that is the mandatory way, and a one-shot falling step guards a fireball refill; automated tests, played by the author on 2026-11-17); the combination with an enemy is built as a third room (#104, [D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15): a RedMob in a tunnel under a spore cloud, and a roof route with a refill; automated tests, played by the author on 2026-11-17). |
-| Swamp | Quicksand, unreliable footing, bridges, moving and falling platforms. The Forest's mosquito swarm returns, developed on Swamp ground (planned, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)). | Ideas from the notes; distinguish its problems from forest switches. |
+| Swamp | Ground that does not let the hero stand still: black water, mire, crust and hummocks. No levers: the fern flower, lit by the fairy, wakes what is joined to it. The Forest's mosquito swarm returns, developed on Swamp ground (first in the three rooms built, more planned, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)). From `swamp-2` the fern flower lit by the fairy draws the swarm ([SWAMP_1.md](SWAMP_1.md), "Left for later levels"). | Direction accepted by the author for `swamp-1` ([SWAMP_1.md](SWAMP_1.md), [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)); the ground was played in trial rooms on 2026-12-29; rooms 1 to 3 of the level are built and were played by the author on 2026-12-31, in no campaign yet ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)). |
 | Steppe | Wind as a spatial property: gusts, shelter, effects on movement and objects. | Wind accepted; directions, strength, cycles and interactions need design. The shared gust model `world.Wind` is built for the Forest's looks ([D163](DECISIONS.md#d163-wind-is-shown-as-gust-waves-of-light-through-the-leaves-one-shared-wind-model-593-2026-11-28), [#593](https://github.com/jlogicgames/edgard_in_kimeria/issues/593)): the Steppe gives it its own profile and reads the same front for its forces, shelter and streaks ([#108](https://github.com/jlogicgames/edgard_in_kimeria/issues/108), [#109](https://github.com/jlogicgames/edgard_in_kimeria/issues/109), [#400](https://github.com/jlogicgames/edgard_in_kimeria/issues/400)). |
 | Fortress | Carrying, placing and throwing a torch; light affects visibility and creatures. | Preferred prototype direction; complete rules not approved. |
 
 The torch was previously considered for Steppe. Wind is now selected there;
 light remains the proposed Fortress mechanic rather than a mechanic for every stage.
+The Swamp takes one small piece of it, the flower that draws mosquitoes; the carried torch and creatures that fear light stay with the Fortress.
 
 Standing torches belong to the Fortress, not the Forest, where nobody lives but monsters ([D314](DECISIONS.md#d314-eleventh-playtest-torches-leave-the-forest-and-the-forest-gets-fuller-1180-to-1184-2026-12-22), [#1180](https://github.com/jlogicgames/edgard_in_kimeria/issues/1180)).
 
@@ -249,7 +250,7 @@ simple, lethal, organic hazards on the ground and overhead, grouped by trigger f
 between detonating it from afar and a riskier bypass; the required route never needs
 ammunition (D26). The tablet gate is not decided there; see #136 and #139.
 
-**Author's working structure:** the Forest has four levels and the tutorial, the Swamp four, the Steppe six, the Fortress seven.
+**Author's working structure:** the Forest has four levels and the tutorial, the Swamp four with slightly more rooms, which grow gradually as the Forest's do (the author, 2026-12-31), the Steppe six, the Fortress seven.
 Levels grow within a stage, and **every stage is somewhat longer than the one before it**: Forest, then Swamp, Steppe and Fortress, the longest
 (the author, 2026-12-11, [D219](DECISIONS.md#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218)). The Forest is planned at 66 rooms.
 The Swamp has as many levels as the Forest, with slightly more rooms (the author, 2026-12-31, [D338](DECISIONS.md#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)).
@@ -298,8 +299,8 @@ bosses included, about the main story of Katana Zero. A level then takes about 1
 ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
 
 The table's equal stages are D218's. Since [D219](DECISIONS.md#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218)
-the Forest is planned at 66 rooms and every later stage is longer: the Swamp by rooms (D338), the Steppe and the
-Fortress by levels, 21 levels and the tutorial. At the Forest's 15 rooms a level that is about 321 rooms: by the same arithmetic about 6 hours.
+the Forest is planned at 66 rooms and every later stage is longer; the Swamp has four levels, as the Forest, with slightly more rooms (D338): 21 levels and the
+tutorial. At the Forest's 15 rooms a level, a few more in the Swamp, that is about 321 rooms: by the same arithmetic about 6 hours.
 
 This is arithmetic, not a duration promise. Add separate dialogue, exploration,
 optional routes and fights only when room timings have not already included them.
@@ -355,6 +356,14 @@ solutions rather than only slow the hero. Effects on fireballs and sword attacks
 are not decided. Celeste is the author's example; LostWinds uses wind for jumps,
 enemies and puzzles, while The Wind Waker uses gusts to move objects and wind for
 gliding. These references do not approve flight or direct wind control for Edgard.
+
+**The author's idea (2026-12-30, [#1249](https://github.com/jlogicgames/edgard_in_kimeria/issues/1249)): the weather grows from world to world.** The Swamp's drizzle is only the beginning of the
+rain; the Steppe may have the full storm: heavy rain, a hurricane wind and lightning. Lightning there may be a trap as well as
+part of the background. It has no card and no rules: as a trap it needs its card and the author's approval first, a cue
+before it strikes (D71), and a look that cannot be taken for the harmless flashes behind it. D42 kept lightning for the
+castle/fortress only, so that card amends D42 and is told apart from the Fortress's blue discharge
+([#642](https://github.com/jlogicgames/edgard_in_kimeria/issues/642)). Lightning's effects are listed in
+[#400](https://github.com/jlogicgames/edgard_in_kimeria/issues/400).
 
 **Accepted direction:** double jump becomes available starting in Steppe. Rooms
 from there onward account for it, teaching second-jump timing and combinations
@@ -1149,7 +1158,7 @@ standing leaves the hand 12 to 24 px up, covers about 97 px and rises to 34 px.
 | Jumping over | with the cloud 4 to 22 px above the floor, a running jump **towards** it clears it from a take-off window of **0.60 s** (centres 21 to 113 px apart). Jumping after a swarm that flies away leaves 0.51 s (centres 19 to 71 px apart); a jump on the spot never clears it (it drifts too slowly to pass under). On a short line it turns mid-jump: in `forest-hollow` the window is on its room card (measured, `MosquitoSwarmTest`) | the free answer, generous when met head on |
 | Going under | a cloud whose bottom is **30 px** or more above the floor passes over the standing hero (28 px tall; its core is then 32 px up) | the other free answer |
 | Shooting it | with the cloud 4 to 22 px up (its core 6 to 20), a standing fireball or throw hits it; higher up it takes a jump: a standing fireball hits a cloud whose bottom is up to 16 px up, a throw from about 100 px one up to 8 px up | the paid or carried answer, never required (D26) |
-| Load checks (`MosquitoSwarm.problem`, mirrored in `check_tiled_links.py`) | on the whole 22×18 cloud (stricter than the core needs), along the whole line, with the 12 px of scatter either side: inside the room and the camera's view, clear of every solid, platform, hanging and moving object and of the whole fall of a falling branch or stone; no entrance body, `RoomExit` or `Checkpoint` inside it. A horizontal line has gapless floor under it and a free way past: bottom at least 30 px up (under), or top at most 32 px up with 80 px of clear height (over). A vertical line has, in every cycle, at least **0.75 s** with one of those two ways open. A way **around** (over a ledge) is not judged by the check: such a placement would need the check extended | a free way past every swarm, checked at load (D7, D26) |
+| Load checks (`MosquitoSwarm.problem`, mirrored in `check_tiled_links.py`) | on the whole 22×18 cloud (stricter than the core needs), along the whole line, with the 12 px of scatter either side: inside the room and the camera's view, clear of every solid, platform, hanging and moving object and of the whole fall of a falling branch or stone; no entrance body, `RoomExit` or `Checkpoint` inside it. A horizontal line has gapless floor under it (in the Swamp the crust and the mire count as floor, and so does black water: with hummocks at their tops, open between two banks of one height at the banks' top; the author, 2026-12-31) and a free way past: bottom at least 30 px up (under), or top at most 32 px up with 80 px of clear height (over). A vertical line has, in every cycle, at least **0.75 s** with one of those two ways open. A way **around** (over a ledge) is not judged by the check: such a placement would need the check extended | a free way past every swarm, checked at load (D7, D26) |
 | Rollback (D3, D6) | a death or a revisit brings it back whole at its spawn; killed, it stays gone in a passed room | the enemy rules as they are |
 | Assist | nothing is scaled | no warning or wind-up to lengthen; movement is never scaled (`TrapWarnings`) |
 | Introduces (D72) | element `mosquito-swarm`, a `monster`: **the first the sword cannot kill, the first that a stomp makes deadly to the hero**; answered by passing over or under, or by a ranged kill. The flight of `bat-enemy`, slower, a different answer | new in what the player does, not in how it moves |

@@ -49,7 +49,6 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     private float floorLeft, floorRight, heldLeft, heldRight;
     /** Flames due while it burns. */
     protected float flameDue;
-    private boolean inQuickSand;
     private Escalator currentEscalator;
 
     /**
@@ -231,8 +230,6 @@ public abstract class RemainsEnemy<S extends Enum<S>> extends Enemy<S> implement
     }
 
     @Override public Hitbox hitbox() { return hitbox; }
-    @Override public boolean isInQuickSand() { return inQuickSand; }
-    @Override public void setInQuickSand(boolean value) { inQuickSand = value; }
     @Override public Escalator currentEscalator() { return currentEscalator; }
     @Override public void setCurrentEscalator(Escalator escalator) { currentEscalator = escalator; }
 }
