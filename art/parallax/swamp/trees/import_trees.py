@@ -5,7 +5,10 @@ The drawing is in `masters/*.png` (untouched, prompts in `generation-prompts.md`
 only copies: it keys out the faint halo, takes one tree of the picture, crops it, scales it to its native height, quantizes its lightness to the
 flat shades of its layer's ramp and writes them as grid rows. It draws no shape, adds no pixel and drops what the scaling left unjoined.
 
-    python3 art/parallax/swamp/trees/import_trees.py      # writes ../<grid>.grid; then python3 tools/parallax_sprites.py swamp/mid ...
+    python3 art/parallax/swamp/trees/import_trees.py      # writes ../<grid>.grid; then python3 tools/parallax_sprites.py swamp/haze swamp/far swamp/mid swamp/boughs
+
+The four sheets are named on that command line, not in its TILESETS: whatever stands there is installed into assets/ by tools/parallax_game.py, and these
+sheets join it with their entries in tools/sprite_layouts.py when the Swamp's layers are put together (#781).
 
 SPEC lines:
     note GRID TEXT                               a comment line at the head of that grid
