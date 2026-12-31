@@ -3553,7 +3553,7 @@ class AllocationBudgetTest {
     /** #492 (D138): the touch cluster with a pictogram on each of its two buttons; the measurement is in the report. */
     static final double TOUCH_BUTTONS_CEILING = 8;
     static final int GLYPH_FRAMES = 20;
-    /** #496 (D139): the touch tutorial's three steps, fed and drawn each frame by itself: 0.0 B/frame at every step (2026-12-31). */
+    /** #496 (D139): the touch tutorial's three steps, each measured by itself, fed and drawn every frame: 0.0 B/frame at every step (2026-12-31). */
     static final double TOUCH_COACH_CEILING = 8;
     /**
      * Pairs and window of the scenes that take the harness's proxies off by measuring them beside the scene. What the JIT leaves of the proxies' boxing and

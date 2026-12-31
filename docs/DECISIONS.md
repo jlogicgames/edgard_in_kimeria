@@ -7454,12 +7454,12 @@ points above are met where the text does not say, and what was added:
   cycles: five swings (300 frames); one den cycle from a reset room (fork den 300 frames, copse den 600, there and back). The
   copse den now resets before every window, so its whole crowd acts in each measured one. Its 420 B total is measured as before.
 - **No ceiling changed:** `SWORD_SWING_CEILING`, `FOREST_FORK_DEN_CROWD_CEILING` and `COPSE_DEN_CROWD_CEILING` stay 8 B/frame.
-- **Update 2026-12-31:** `touchCoachFedAndDrawnEveryFrame` (9.7 to 12.6 B/frame in CI) and `silverThreadBeat` (8.1) failed the same way and take the
-  median of 9 pairs too, against the harness's proxies alone; the coach's three steps are now measured each by itself. Their ceilings stay 8 B/frame.
 - **Verified:** 500 runs of the whole class, each in a fresh JVM (300 one after another, 200 eight at a time, load average up to 81),
   with no failure; the sword read 2.0, the fork den 0.3 and the copse den 0.1 B/frame in every one of them. 60 more runs on
   Temurin 25.0.3 passed (sword 1.6 or 2.0, the dens the same). A deliberate 24 B allocation fails each test 10 of 10: in `Player.update` on swing frames (13 to 14 B/frame),
   in each bat of the fork den (48.3) and on half of the bat updates of the copse den (24.1).
+- **Update 2026-12-31:** `touchCoachFedAndDrawnEveryFrame` (9.7 to 12.6 B/frame in CI) and `silverThreadBeat` (8.1) failed the same way and take the
+  median of 9 pairs too, against the harness's proxies alone; the coach's three steps are now measured each by itself. Their ceilings stay 8 B/frame.
 
 ## D211. Flying monsters are measured over their whole route (2026-12-07, amends D176)
 
