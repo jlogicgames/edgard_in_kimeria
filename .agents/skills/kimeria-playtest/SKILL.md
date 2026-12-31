@@ -52,6 +52,9 @@ Project-owned. Each recipe worked on the date given; when one fails, correct it 
   `Object.defineProperty`; Playwright's `keyboard.down` and `up` need nothing.
 - A tool call takes 0.5 to 1 s, so exact jumps need a stepped clock: `page.clock.install()` before `goto`, `pauseAt`, then
   `runFor(16)` per game frame (2026-11-28). Key frames dumped from a headless route test replay a whole route that way.
+- To replay a headless route exactly: in a scratchpad copy let `FrameTime.seconds()` return `1f / 60f` and print the update count and the hero's box
+  after `level.update` in `KimeriaGame.updatePlay`; dump the route's keys with 30 idle frames first, and set the keys of update N + 1 after seeing N.
+  The count starts anew at each cave entry and return (2026-12-31).
 - Without Playwright's clock override `Date.prototype.getTime` (the build reads it) and advance it 1000/60 ms a frame.
 - One frame of play is clamped to 0.05 s (D160), and a hidden tab pauses the level: check that the game is not paused.
 
