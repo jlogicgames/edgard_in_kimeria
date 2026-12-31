@@ -1,7 +1,7 @@
 # Swamp terrain (#781): the open ground of the Swamp's rooms. One char = one pixel; `.` transparent. The sheet has the size of the
 # Forest's (art/terrain/forest/terrain.grid) and its ids for the plain ground, faces, rock, slab, boulder and slope, so `retile` lays a Swamp room with the same rules;
 # the moss and the peat stand on ids of Forest pieces the Swamp has none of.
-# The author, 2026-12-30: the first tiles kept the Forest's shapes and read as the Forest; these are drawn anew (but `deep-*`, `rock-fill-2` and `back-*`, the Forest's rows recoloured). A floor wears moss cushions:
+# The author, 2026-12-30: the first tiles kept the Forest's shapes and read as the Forest; these are drawn anew (but `deep-3a`, `deep-3b`, `rock-fill-2` and `back-*`, the Forest's rows recoloured). A floor wears moss cushions:
 # domes on row 0, the pale walk cue on row 1 (D295), greens a G g n (hue 124 to 138), a yellower moss Y, cool strands X, tufts of
 # uneven length, leaf by leaf. `moss` and `moss-b` are two floors of four tiles, `peat` a bank of 4 by 3 tiles; `swamp_rows` of tools/parallax_game.py lays them by the
 # cell's place, so cushions and folds run across the tiles. The bank is drawn after photographs of cut peat: a thin brown fibrous band 5 under the moss,

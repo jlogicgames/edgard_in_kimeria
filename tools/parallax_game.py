@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Installs the Forest parallax assets into the game (D108) and lays the drawn layers of the forest's room maps.
+"""Installs the parallax and terrain assets into the game (D108, #781) and lays the drawn layers of the forest's room maps.
 
     python3 tools/parallax_game.py                  # copy the assets and lay the drawn layers of every room map again
     python3 tools/parallax_game.py --floor ROOM     # the same, and lay the floor decor of that room anew
 
 Idempotent (a second run changes nothing). It
 - copies the exported parallax tilesets (`art/parallax/*/out`) to `assets/images/parallax/` and writes their `.tsx` files to
-  `assets/tiles/parallax/` (image paths rewritten); the terrain sketch (`art/terrain/forest/out/ForestTerrain.png`, 140 tiles at the tile
-  ids of the retired third-party sheet) becomes `assets/images/Tileset/ForestTerrain.png` with its own `ForestTerrain.tsx`, the play
-  tileset of every forest map;
+  `assets/tiles/parallax/` (image paths rewritten); each world's terrain sketch (`art/terrain/<world>/out/<World>Terrain.png`, `TERRAINS`)
+  becomes `assets/images/Tileset/<World>Terrain.png` with its own `<World>Terrain.tsx`: `ForestTerrain` (its first 140 tiles at the tile
+  ids of the retired third-party sheet), the play tileset of every forest map, and `SwampTerrain` (#781), which no map uses
+  (`swamp_rows` lays its moss and peat; the installer does not call it);
 - lays again what is drawn over a room's collisions (`build_room`), where a tile that is right already stays: the play layer (`retile`: block
   faces, D114), `play-above` (1 row, `offsety` -16) and `play-below` (the deep soil, 1 row, `offsety` = the room height; the bleed is what the
   camera top's 0 to 8 px range and the shake need, D111);
