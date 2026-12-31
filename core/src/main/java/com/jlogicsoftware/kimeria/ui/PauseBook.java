@@ -22,8 +22,6 @@ public final class PauseBook {
     /** The inks of a night room and of a bright page: gamma, tones per unit of light, their offset, the light above which a line is grey. */
     private static final float[] ROOM_CURVE = {0.6f, 9f, -0.3f, 0.6f}, TALK_CURVE = {1f, 6.3f, 0f, 0.4f};
     private static final int GAMMA = 0, TONES = 1, OFFSET = 2, GREY_LINE = 3;
-    /** The room's code under the drawing. */
-    public static final float CODE_TOP = 222f;
 
     private final PageTurn turn = new PageTurn(SECONDS);
     private boolean closing;

@@ -51,6 +51,8 @@ class KimeriaGameMenuHintTest {
     private static final String[] MENU_SCREENS = {"MAIN_MENU", "CONFIRM_NEW_GAME", "ABOUT", "OPTIONS", "VIDEO", "AUDIO", "CONTROLS", "ASSIST", "PAUSED"};
 
     private static final int RECORDED_DRAWS = 256;
+    /** How far the tails of the 12 px face hang under its line (px). */
+    private static final int DESCENDER = 3;
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -63,9 +65,9 @@ class KimeriaGameMenuHintTest {
     /** The level and room label the frame drew, or null. */
     private String label;
     private float labelTop;
-    /** The last words the frame wrote on a page and their top: in a pause, the room's code. */
-    private String code;
-    private float codeTop;
+    /** Whether the label was drawn before the page was clipped; a label still queued then would be cut with the page. */
+    private boolean labelFlushed, clippedLabel;
+    private int clips;
     private Overlay overlay;
     private Batch batch;
     /** The last large line the frame wrote and its top, or null. */
@@ -106,8 +108,9 @@ class KimeriaGameMenuHintTest {
         overlay = new Overlay(harness.assets(), 640, 360, new KimeriaArms(harness.assets())) {
             @Override public void title(String text, float centerX, float yFromTop) { large = text; largeTop = yFromTop; super.title(text, centerX, yFromTop); }
             @Override public void hint(String text, float centerX, float yFromTop, Color color) { hints++; hintX = centerX; hintText = text; hintRequestedTop = yFromTop; super.hint(text, centerX, yFromTop, color); }
+            @Override public void flushText(Batch b) { if (label != null) labelFlushed = true; super.flushText(b); }
+            @Override public void clip(Batch b, float left, float right) { if (label != null) clippedLabel |= !labelFlushed; super.clip(b, left, right); clips++; }
             @Override public void topCenter(String text, float centerX, float yFromTop) { label = text; labelTop = yFromTop; super.topCenter(text, centerX, yFromTop); }
-            @Override public int pageText(String text, float leftX, float yFromTop, float width, int align) { code = text; codeTop = yFromTop; return super.pageText(text, leftX, yFromTop, width, align); }
         };
         set("assets", harness.assets());
         set("overlay", overlay);
@@ -133,6 +136,7 @@ class KimeriaGameMenuHintTest {
         hints = 0;
         hintText = null;
         label = null;
+        labelFlushed = false;
         overlay.beginFrame();
         game.renderOverlay(batch, true);
         return hints;
@@ -320,25 +324,54 @@ class KimeriaGameMenuHintTest {
     }
 
     /**
-     * D326 (amends #902): in a pause the level and room label (D208) stands on the left leaf under the drawing and the key list under the
-     * book, as on every page, so the two never share a band. In every language, for a keyboard, a pad and a pad on touch.
+     * #1252 (amends D326, keeps #902): in a pause the room label stands at the foot of the screen, where it stands in play, and the key list
+     * between it and the book: the two never touch. In every language, for a keyboard, a pad and touch, in a window and in a full screen
+     * that holds Esc, whose key list is longer and stands right of the middle; over a room and over a conversation.
      */
-    @Test void inAPauseTheRoomCodeStandsUnderTheDrawingAndTheKeysUnderTheBook() throws Exception {
+    @Test void inAPauseTheRoomLabelKeepsItsPlaceUnderTheKeyList() throws Exception {
         set("level", harness.roomOf("forest-0", 0));
-        for (boolean[] devices : new boolean[][]{{false, false}, {true, true}, {false, true}}) {
-            configure(devices[0], devices[1]);
-            for (Language language : Language.values()) {
-                set("language", language);
-                assertEquals(1, drawn("PAUSED"), language + ": the key list is drawn");
-                assertNull(label, language + ": no label at the foot of the screen");
-                assertEquals("forest-0 | room 1/6 | forest-0-lever", code, language + ": the code");
-                assertEquals(PauseBook.CODE_TOP, codeTop);
-                assertTrue(codeTop >= PauseBook.Y + PauseBook.HEIGHT, "under the drawing");
-                float height = overlay.hintHeight(hintText, 320f), top = Overlay.hintTop(hintRequestedTop, height, 360f);
-                assertEquals(360f - Overlay.HINT_BOTTOM_MARGIN, top + height, 1e-3f, language + ": it ends 12 px above the bottom edge");
-                assertTrue(top >= IntroBook.COVER_BOTTOM, language + ": under the book, at " + top);
+        set("healer", HealerDialogue.tutorialEnd(true));
+        for (boolean talk : new boolean[]{false, true}) {
+            set("pausedHealer", talk);
+            for (boolean[] devices : new boolean[][]{{false, false}, {true, true}, {false, true}, {true, false}}) {
+                configure(devices[0], devices[1]);
+                for (boolean held : new boolean[]{false, true}) {
+                    escapeHeld = held;
+                    for (Language language : Language.values()) {
+                        set("language", language);
+                        boolean keys = held || devices[1] || !devices[0]; // touch alone in a window has no key list
+                        assertEquals(keys ? 1 : 0, drawn("PAUSED"), language + ": the key list");
+                        assertEquals(talk ? "f-0-1-farewell" : "f-0-1", label, language.toString());
+                        assertEquals(Hud.ROOM_LABEL_TOP, labelTop, language + ": where it stands in play");
+                        if (!keys) continue;
+                        float height = overlay.hintHeight(hintText, hintX), top = Overlay.hintTop(hintRequestedTop, height, 360f);
+                        assertTrue(top >= IntroBook.COVER_BOTTOM, language + ": under the book, at " + top);
+                        assertTrue(top + height + DESCENDER < labelTop, language + ": clear of the label, ends at " + (top + height));
+                    }
+                }
             }
         }
+        escapeHeld = false;
+        set("pausedHealer", false);
+    }
+
+    /** The label does not wait for the drawing: it stands in the same place in every frame of the way in and of the way back. */
+    @Test void theRoomLabelStandsStillWhileTheDrawingMoves() throws Exception {
+        configure(false, false);
+        set("level", harness.roomOf("forest-0", 0));
+        PauseBook book = (PauseBook) get("pauseBook");
+        book.open(false);
+        for (boolean back : new boolean[]{false, true}) {
+            if (back) book.close();
+            for (float t = 0; t < PauseBook.SECONDS / 2; t += HeadlessLevelHarness.STEP) {
+                drawn("PAUSED");
+                assertEquals("f-0-1", label, "back " + back + " at " + t);
+                assertEquals(Hud.ROOM_LABEL_TOP, labelTop);
+                assertFalse(clippedLabel, "drawn whole, before the page is clipped");
+                book.update(HeadlessLevelHarness.STEP);
+            }
+        }
+        assertTrue(clips > 0, "the page was being uncovered");
     }
 
     /** #1222: the code of the scene on the book, asked of the frame the game draws. */
@@ -350,7 +383,7 @@ class KimeriaGameMenuHintTest {
         }
         Level level = harness.roomOf("forest-0", 0);
         set("level", level);
-        String room = "forest-0 | room 1/" + level.linearRoomCount() + " | " + level.currentRoomName() + " | ";
+        String room = "f-0-1-";
         for (Language language : Language.values()) {
             set("language", language);
             HealerDialogue tale = HealerDialogue.tutorialEnd(true);

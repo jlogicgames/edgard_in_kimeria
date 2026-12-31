@@ -2455,7 +2455,8 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 **Chosen by the author on a sketch, 2026-12-28.** `ui.PauseBook` holds the clock and the places, `pause_ink.frag` the look.
 
 - **Place:** the drawing is 236 x 148 at (56, 62) on the left leaf: a part of the screen twice as large round the hero, never past the
-  screen's edge, at half its size. One cell of the drawing is four pixels of the art. The room's code stands under it at y 222.
+  screen's edge, at half its size. One cell of the drawing is four pixels of the art. The room's code (`f-1-2`)
+  stands at the foot of the screen, y 340, as in play, and the key list between it and the book ([D342](DECISIONS.md#d342-a-short-room-label-at-the-foot-of-the-screen-in-the-pause-too-1252-2026-12-31-amends-d208-d326)).
 - **Ink:** five tones between the ink of the text and the bare paper, their steps softened by a two by two dither; a dark line where a
   light shape meets a dark one; a torn edge of up to 5 px. A night room is brightened first (gamma 0.6), a conversation's bright page is not.
 - **Edgard** keeps his colors, the only color on the leaf, with a cell of bare paper round him, so he is found at a glance. The HUD

@@ -1044,10 +1044,10 @@ The release entry point is `WebLauncher`; development uses a separate launcher.
 `KimeriaGame` ignores F1–F6 unless it was constructed in debug mode, which remains
 enabled for desktop `run`/`runDev` and the browser development target.
 **Update (2026-12-06, [#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), PR 881, [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06)):** the contract is
-unchanged for F1 to F6 and the FPS label (debug mode only), with one addition: a small level and room label (`ui.RoomLabel`, drawn by `KimeriaGame.renderOverlay`; in a pause it stands under the drawing of the room, D326) is
+unchanged for F1 to F6 and the FPS label (debug mode only), with one addition: a small level and room label (`ui.RoomLabel`, drawn by `KimeriaGame.renderOverlay`; `f-1-2`, in a pause in its usual place with the key list above it, D342) is
 drawn in every build, release web and desktop, so a tester can say where they were; it is hidden where the FPS label is hidden. In healer scenes, chapters,
 the opening and the ending, where the label is hidden, a location code stands in its place, also in every build (`KimeriaGame.queueSceneCode`,
-`ui.RoomLabel`, [#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)). Frames:
+`ui.RoomLabel`, [#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)). Frames of its first, longer form:
 `docs/references/room-label/`. The audit text above is the state of 2026-10-24 (FPS not shown).
 
 **Update (2026-12-11, [D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)):** every build handed out is a testers' build. While `KimeriaGame.TESTER_TOOLS` is true the web, Android and

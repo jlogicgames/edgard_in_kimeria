@@ -238,6 +238,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final Runnable NO_ACTION = () -> { };
     private final FpsLabel fpsLabel = new FpsLabel();
     private final RoomLabel roomLabel = new RoomLabel();
+    /** In a pause the key list ends this far above the room label, which keeps its place at the foot of the screen (#902, #1252). */
+    private static final float HINT_LABEL_GAP = 4;
     private final Vector2 mouse = new Vector2();
     /** The Loading title sits this far above the screen's middle. */
     private static final float LOADING_TITLE_LIFT = 15f;
@@ -1891,14 +1893,18 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             && !(uiState == UiState.PLAYING && deathPage.showing());
     }
 
-    /** The level and room label of this frame, or empty. It is not debug-only (#869): drawn in every build wherever the FPS counter would be. */
+    /**
+     * The level and room label of this frame, or empty. It is not debug-only (#869): drawn in every build wherever the FPS counter would be, and
+     * over a paused conversation too, with the scene's name (#1252).
+     */
     private String roomLabelText() {
+        if (uiState == UiState.PAUSED && pausedHealer) return sceneCodeText();
         if (level == null || uiState != UiState.PLAYING && uiState != UiState.PAUSED || !labelsShown()) return "";
         return currentRoomLabel();
     }
 
     private String currentRoomLabel() {
-        return roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName());
+        return roomLabel.text(level.name, level.currentRoomNumber(), level.inSideRoom());
     }
 
     /**
@@ -2234,12 +2240,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             worldMap.queueNames(overlay);
             return;
         }
-        // The level and room label: over play at the foot of the screen, in a pause under the drawing of the room (D326).
+        // The level and room label, at the foot of the screen in play and in the pause (#1252): players type their notes while paused.
         String roomText = roomLabelText();
-        if (!roomText.isEmpty()) {
-            if (uiState != UiState.PAUSED) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
-            else if (pauseBook.still()) overlay.pageText(roomText, BookPage.LEFT, PauseBook.CODE_TOP, BookPage.WIDTH, Align.center); // under the drawing
-        }
+        if (!roomText.isEmpty()) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
         Vector2 mouse = mouseLogical();
         boolean clicked = Gdx.input.justTouched();
         // Up/down (and Tab/Shift+Tab) move along the rows; left/right cross to the other leaf
@@ -2305,6 +2308,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         boolean uncovering = uiState == UiState.PAUSED && !pauseBook.still();
         if (uncovering) {
             clicked = false;
+            overlay.flushText(batch); // the room label stands still while the page is uncovered
             overlay.clip(batch, pauseBook.right(pausedHealer), LOGICAL_W);
         }
         drawBookMenu(batch, menu, mouse, clicked, confirm, back, navLeft, navRight, onHover, onActivate);
@@ -2314,7 +2318,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (hint != null) {
             String keys = hint.t(language);
             float middle = escapeHeld ? BookPage.LONG_KEYS_X : cx;
-            overlay.hint(keys, middle, LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN - overlay.hintHeight(keys, middle), Overlay.HINT_GREY);
+            float bottom = roomText.isEmpty() ? LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN : Hud.ROOM_LABEL_TOP - HINT_LABEL_GAP;
+            overlay.hint(keys, middle, bottom - overlay.hintHeight(keys, middle), Overlay.HINT_GREY);
         }
         if (uncovering) overlay.endClip(batch);
     }
@@ -2433,7 +2438,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 pageParagraph(Msg.ABOUT_RULES, BookPage.RIGHT, y);
             }
             case CONTROLS -> controlsView.draw(batch, ControlsView.modeFor(touchControls.isAvailable(), gamepad.isConnected()), language, leftHanded);
-            case PAUSED -> { } // the drawing and the room's code are its words
+            case PAUSED -> { } // the drawing is all it holds
             case CONFIRM_NEW_GAME -> {
                 drawHeading(menu);
                 overlay.pageText(menu.bodyText(), BookPage.LEFT, BookPage.CONFIRM_TEXT_TOP, BookPage.WIDTH, Align.center);

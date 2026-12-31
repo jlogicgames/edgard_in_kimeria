@@ -25,7 +25,8 @@ Project-owned. Each recipe worked on the date given; when one fails, correct it 
   `pref:app:edgard-in-kimeria:level-orderi` = `Settings.LEVEL_ORDER` (3 since D286; a save with another number is dropped). Set them with
   `page.evaluate`, reload (the game reads them at its start), then Play, Continue.
 - Room: in the served copy put its `room <name>` line first in `assets/tiles/<level>.level` (D286), and start that level. The line at the bottom
-  of the HUD names the level and the room: it proves where you are (both recipes 2026-12-17).
+  of the HUD (`f-1-2`: room 2 of `forest-1`, D342) counts the lines of that file, so a room put first reads `f-1-1` whatever it is: tell the room
+  by its look (both recipes 2026-12-17, the label 2026-12-31).
 - Elsewhere in a level's first room: rewrite the `RoomStart` x of the served map with `page.route`, without editing the `.level` (2026-12-30).
 - Cave: a cave cannot be a room line. In the served copy put its host room first in the `.level` file and move the host's `DecoyPortal`
   onto its `RoomStart` (x = start x - 8, same y); the hero enters the cave at once. To see further along, move the cave's `RoomStart`
