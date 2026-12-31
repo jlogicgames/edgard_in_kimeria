@@ -420,7 +420,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   `grove` and `mid` layers rose by the same 16 px (`offsety`), so the grass stands on the floor line and the spruces show as deep as
   before; every standing foreground piece rose with them. The y positions in the colour and value tables of this section are the
   layers' art rows and measurements from before the raise: `far`, `grove` and `mid` are now drawn 16 px higher.
-- **Sketch files.** `art/parallax/forest/*.grid` and `art/parallax/shared/*.grid` (one char per pixel, colours `RRGGBB` or `RRGGBBAA`)
+- **Sketch files.** `art/parallax/{forest,shared,swamp}/*.grid` (one char per pixel, colours `RRGGBB` or `RRGGBBAA`)
   are the drawing; soft edges are drawn there as flat colours with alpha, the exporter applies no filter; `tools/parallax_sprites.py` exports the sheets and `.tsx` files; `tools/parallax_game.py` installs them into the game (`assets/` and the drawn layers of every room map); `tools/parallax_mock.py` builds
   `mock.tmx` over the first room of forest-1, renders previews at cameras 0, 320 and 640 and checks the
   foreground (section 3); `--room calm` does the same for the calm room (`mock-calm.tmx`, terrain sketch, `preview-calm-{a,b,c}.png`
@@ -484,7 +484,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   allowed partial alpha, drawn by hand in the grid as flat stepped tones and an ordered-dither fringe (no Gaussian blur: the author found blurred smudges clash with
   the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target). The background strips carry gradients and mist and may use as
   many colours as the dither needs. `tools/sprite_layouts.py` registers the two categories and `check_sprite_art.py` (`validateSpriteArt`)
-  checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, stars, clouds: indexed, binary alpha, native
+  checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, swamp-plants, stars, clouds: indexed, binary alpha, native
   size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, the moon and the cave and den wall sheets `forest-cave*` and `forest-den*`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
   header, not the pixels). A PNG there that is in neither fails.
 - **The cave sheet's shade and light** ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)). The grain, cracks, stones and far rock of a cave side room are translucent

@@ -5,7 +5,6 @@ glyph S reeds.txt head-small
 glyph sr reeds.txt stem-right
 glyph sl reeds.txt stem-left
 glyph br reeds.txt blade-right
-glyph bl reeds.txt blade-left
 glyph fold reeds.txt blade-fold
 glyph droop reeds.txt blade-droop
 glyph l reeds.txt blade-short-left
