@@ -1,0 +1,7 @@
+# The shared clouds in the Swamp's colours (#781), overhead: the heaviest, the darkest bellies. The shapes stay in shared/clouds.grid.
+base shared/clouds
+color 0 475a51
+color 1 293b33
+color 2 1c2e26
+color 3 12231c
+color 4 081a13

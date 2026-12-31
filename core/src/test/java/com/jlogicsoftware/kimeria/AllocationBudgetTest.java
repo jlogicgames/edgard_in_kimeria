@@ -1288,14 +1288,12 @@ class AllocationBudgetTest {
         assertWithinBudget("silver thread beat, draw", SILVER_THREAD_CEILING, draw);
         // The dying update reads the real frame time and the pause key through the harness's java.lang.reflect.Proxy
         // stubs, which box the returned float and allocate the call's argument array; the real backends do neither.
-        // Those two calls alone are measured and taken off, so the number is the update's own code.
-        double proxies = AllocationProbe.bytesPerFrame(i -> {
+        // Those two calls alone are measured and taken off, so the number is the update's own code. In pairs: see PROXY_PAIRS.
+        double extra = AllocationProbe.medianPairedDifference(PROXY_PAIRS, PROXY_WINDOW_FRAMES, () -> { }, i -> dying.update(STEP), () -> { }, i -> {
             sum[0] += com.badlogic.gdx.Gdx.graphics.getDeltaTime();
             if (com.badlogic.gdx.Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ESCAPE)) sum[0]++;
         });
-        double update = AllocationProbe.bytesPerFrame(i -> dying.update(STEP));
-        System.out.printf("ALLOCATION dying hero update: %.1f B/frame, of which the test proxies %.1f%n", update, proxies);
-        assertWithinBudget("silver thread beat, dying update less the test proxies", SILVER_THREAD_CEILING, update - proxies);
+        assertWithinBudget("silver thread beat, dying update less the test proxies", SILVER_THREAD_CEILING, extra);
     }
 
     /** The camera shake query as {@code KimeriaGame.render} makes it every frame: a reused view rectangle, the offset read at once. A shake is re-armed every 10 frames so the sine path runs. */
@@ -3574,9 +3572,14 @@ class AllocationBudgetTest {
     /** #492 (D138): the touch cluster with a pictogram on each of its two buttons; the measurement is in the report. */
     static final double TOUCH_BUTTONS_CEILING = 8;
     static final int GLYPH_FRAMES = 20;
-    /** #496 (D139): the touch tutorial's three steps, fed and drawn each frame, each for {@value #COACH_STEP_FRAMES} frames; the measurement is in the report. */
+    /** #496 (D139): the touch tutorial's three steps, each measured by itself, fed and drawn every frame: 0.0 B/frame at every step (2026-12-31). */
     static final double TOUCH_COACH_CEILING = 8;
-    static final int COACH_STEP_FRAMES = 300;
+    /**
+     * Pairs and window of the scenes that take the harness's proxies off by measuring them beside the scene. What the JIT leaves of the proxies' boxing and
+     * argument arrays changes in steps of 16 to 32 B/frame at a moment that moves from run to run; two single windows on either side of a step differed by
+     * 8 to 13 B/frame that no game code allocates (CI, 2026-12-29 to 31: the coach 9.7 to 12.6, the dying hero 8.1). The median drops the pair a step falls in.
+     */
+    static final int PROXY_PAIRS = 9, PROXY_WINDOW_FRAMES = 300;
     /** #493 (D140): the portrait rotate prompt (pictogram turning, text) drawn every frame, in the menu pass and in play; the measurement is in the report. */
     static final double ROTATE_PROMPT_CEILING = 8;
     static final float COACH_HERO_X = 64;
@@ -4208,41 +4211,39 @@ class AllocationBudgetTest {
     /**
      * #496 (D139): the touch tutorial fed and drawn every frame, through its three steps in turn (the stick hand dragging right, the hand pushing up, the pulsing ring),
      * with the cluster itself. The harness's proxies allocate on every call (the argument arrays of {@code isTouched} and {@code coachSignals}, the boxed delta time),
-     * so those calls are measured alone and subtracted, as the story skip button's poll is.
+     * so those calls are measured beside it in pairs of windows and subtracted ({@link #PROXY_PAIRS}).
      */
     @Test void touchCoachFedAndDrawnEveryFrame() {
-        TouchControls touch = new TouchControls(harness.assets(), harness.game(), new Viewport() { }, 640, 360, true);
+        TouchControls[] touch = new TouchControls[1];
         TouchCoach.Signals scratch = new TouchCoach.Signals();
-        int[] frame = new int[1], shown = new int[3];
-        harness.coachSignals = out -> {
-            int step = frame[0] / COACH_STEP_FRAMES % TouchCoach.Step.values().length;
-            out.zone(TouchCoach.Step.values()[step]);
-            out.heroX = COACH_HERO_X;
-            out.leverInReach = step == TouchCoach.Step.STICK_UP.ordinal();
-            out.carrying = step == TouchCoach.Step.RANGED.ordinal();
-        };
-        double harnessCalls = AllocationProbe.bytesPerFrame(i -> {
-            for (int pointer = 0; pointer < TOUCH_POINTERS; pointer++) com.badlogic.gdx.Gdx.input.isTouched(pointer);
-            com.badlogic.gdx.Gdx.graphics.getDeltaTime();
-            harness.game().coachSignals(scratch);
-            harness.game().leftHanded();
-        });
-        double bytes = AllocationProbe.bytesPerFrame(i -> {
-            frame[0] = i;
-            touch.update(true);
-            touch.render(batch);
-            TouchCoach.Step step = touch.coach().step();
-            if (step != null) shown[step.ordinal()]++;
-        });
-        for (TouchCoach.Step step : TouchCoach.Step.values()) assertTrue(shown[step.ordinal()] > COACH_STEP_FRAMES / 4, step + " must be on screen during the measurement: " + shown[step.ordinal()]);
-        System.out.printf("ALLOCATION TouchCoach fed and drawn: %.1f B/frame in all, %.1f of it the harness's proxies, frames shown %s%n", bytes, harnessCalls, java.util.Arrays.toString(shown));
-        assertWithinBudget("TouchControls.update and render with the touch coach, without the harness proxies", TOUCH_COACH_CEILING, Math.max(0, bytes - harnessCalls));
+        for (TouchCoach.Step step : TouchCoach.Step.values()) {   // each on its own, so what one step allocates is not spread over three
+            int[] shown = new int[1];
+            harness.coachSignals = out -> {
+                out.zone(step);
+                out.heroX = COACH_HERO_X;
+                out.leverInReach = step == TouchCoach.Step.STICK_UP;
+                out.carrying = step == TouchCoach.Step.RANGED;
+            };
+            double extra = AllocationProbe.medianPairedDifference(PROXY_PAIRS, PROXY_WINDOW_FRAMES,
+                () -> touch[0] = new TouchControls(harness.assets(), harness.game(), new Viewport() { }, 640, 360, true), i -> {
+                    touch[0].update(true);
+                    touch[0].render(batch);
+                    if (touch[0].coach().step() == step) shown[0]++;
+                }, () -> { }, i -> {
+                    for (int pointer = 0; pointer < TOUCH_POINTERS; pointer++) com.badlogic.gdx.Gdx.input.isTouched(pointer);
+                    com.badlogic.gdx.Gdx.graphics.getDeltaTime();
+                    harness.game().coachSignals(scratch);
+                    harness.game().leftHanded();
+                });
+            assertTrue(shown[0] > PROXY_PAIRS * PROXY_WINDOW_FRAMES / 2, step + " must be on screen during the measurement: " + shown[0]);
+            assertWithinBudget("TouchControls.update and render with the touch coach at " + step + ", without the harness proxies", TOUCH_COACH_CEILING, extra);
+        }
     }
 
     /**
      * #493 (D140): the portrait rotate prompt drawn every frame, alternating the menu pass ({@code renderStrip}) and play ({@code render}, with the cluster), with the
      * loop clock swept through the whole turn (phone rotated, arrow mirrored on the way back). The two viewport applications each pass makes go through the harness's GL and
-     * graphics proxies, which allocate on every call (argument arrays, boxed ints), so those calls are measured alone and subtracted, as the coach test does.
+     * graphics proxies, which allocate on every call (argument arrays, boxed ints), so those calls are measured alone and subtracted.
      */
     @Test void rotatePromptDrawnEveryFrame() {
         Assets stub = new Assets() {

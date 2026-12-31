@@ -1,0 +1,41 @@
+# pad-big
+......uvvvvvvwwwx.......
+..uvvvwvvuvvwvuvvwwwx...
+uvvvvvvvvwuuvvvvwvvvvwwu
+...tuuvvvvvvvuvvvvuut...
+.......stttttttts.......
+# pad-notch
+....uvvvvw...wwx....
+.uvvwvvuvvt.vvvwwwx.
+uvvvvvwvvvvuvwvvvvwu
+..tuuuvvvvvvvuuuut..
+......sttttttts.....
+# pad-mid
+....uvvvwwx....
+.uvvwvuvvvvwwx.
+uvvvvvvwvvvvvwu
+...tuuuuuuuut..
+# pad-small
+..uvvwwx..
+uvvwvvvvwu
+..tuuuut..
+# weed-a
+...vw....
+.vv.uvwv.
+..uv..u..
+# weed-b
+.vvw..
+u.uvvu
+# weed-c
+..vw...
+uv.uvv.
+# weed-dot
+vv
+# weed-run
+...vvw....vv....
+uvw.uvvv.uvwvv.u
+..uvv..uu..uv...
+# weed-line
+.vvwv..vw..
+# weed-crumb
+v.w
