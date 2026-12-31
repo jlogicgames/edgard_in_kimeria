@@ -9,10 +9,10 @@
 | Introduces | black-water |
 | Develops | mosquito-swarm: it flies over islets no wider than two steps. He may stand under it, and must not jump into it |
 | Combines | redmob + proximity-thorn: a landing beside the whip and a take-off beside the reed on islets with water on both sides, so neither can be given room by stepping back |
-| Mastered route | 11.25 s from the entrance (slowest start 15.70 s, the waits for the first drowned man, the leading bough and the swarm included; 11.67 and 16.12 s with the longer-warnings assist) (`SwampShoreTest.theRoomIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes): the reed under a bough, two waters with the sword drawn, a stop until the leading bough has fallen, the second reed with the jump cut short, the moment of the swarm, three waters, the sword; under the 20 s of D19 |
+| Mastered route | 11.25 s from the entrance (slowest start 15.70 s, the waits for the first drowned man, the leading bough and the swarm included; 11.67 and 16.12 s with the longer-warnings assist) (`SwampShoreTest.theRoomIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes): the reed, a run on from under the first bough, two waters with the sword drawn, a stop until the leading bough has fallen, the second reed with the jump cut short, the moment of the swarm, three waters, the sword; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the last drowned man, about 11 s: the whole room. A hero who does not look at the swarm dies on 150 of 300 starts (`SwampShoreTest.whoRunsOnMeetsTheSwarmOnOneStartOfTwo`) |
-| Beats | falling-stone@72, proximity-thorn@168, redmob@390, proximity-thorn@616, falling-stone@625, mosquito-swarm@861, redmob@1064 |
+| Beats | proximity-thorn@168, falling-stone@192, redmob@390, proximity-thorn@616, falling-stone@625, mosquito-swarm@861, redmob@1064 |
 | Beat time | 11.25 (`SwampShoreTest`) |
 | Jumps | 7 (`SwampShoreTest`) |
 | Jump chain | 3 beside redmob (`SwampShoreTest`) |
@@ -35,8 +35,8 @@ y 304 |===============~~~~~~=======~~~~~~=========~~~~~~==~~~~~==~~~~~==========
 ```
 
 - Banks and islets: 0-240, 336-448, 544-688, 784-816, 896-928, 1008-1184. Water: 96, 96, 96, 80 and 80 px; a jump from flat ground carries about 114 px.
-- Reeds: x 160-176 on the first bank, dry ground on both sides, the first thing met; x 608-624 on the third, 64 px after its edge. 64 px of ground lie behind it, so the hop over it is cut short by letting go of the direction in the air; a full jump ends in the water.
+- Reeds: x 160-176 on the first bank, dry ground on both sides, the first thing met, 80 px from the hero's start; x 608-624 on the third, 64 px after its edge. 64 px of ground lie behind it, so the hop over it is cut short by letting go of the direction in the air; a full jump ends in the water.
 - Mosquitoes: one swarm, box 800 to 922 (its left edge flies 800-900), bottom 36 px above the ground, there and back in 8.0 s. Whoever stands is under it (the hero is 28 px tall); whoever jumps through that height beside it dies. He sets off when it is just past the first narrow islet going right, or near the right end of its line, going or coming back: about four moments of ten (`SwampShoreTest`, a jump tried at every frame of its line).
-- Rotten boughs: one on a trunk at x 112, over x 72-104, met first and alone; two on a trunk at x 616, over 576-608 and 625-657: the first punishes a stop before the reed, the second (leading) a run on past it.
-- Swarms off the way: left edge 376-412 and 1072-1130. They fly 28 px over the head of a hero who walks, where the learned way never jumps, and kill whoever jumps there for nothing. High in the air, out of reach of a full jump: 130-215, 255-340, 440-520, 690-770 and 940-1030. They ask for nothing on the way and count as no beat, as in the caves (D300).
+- Rotten boughs: one on a trunk at x 232, over x 192-224, where the hop over the first reed lands: in view from the entrance, 112 px from the hero's start, and it punishes a stop between the reed and the water (the author, 2026-12-31: away from the entrance; it hung over x 72-104); two on a trunk at x 616, over 576-608 and 625-657: the first punishes a stop before the reed, the second (leading) a run on past it.
+- Swarms off the way: left edge 376-412 and 1072-1130. They fly 28 px over the head of a hero who walks, where the learned way never jumps, and kill whoever jumps there for nothing. High in the air, out of reach of a full jump: 90-170, 255-340, 440-520, 690-770 and 940-1030. They ask for nothing on the way and count as no beat, as in the caves (D300).
 - Drowned men: one walks 344-436, one 1016-1112. The first is watched from the bank before the jump.

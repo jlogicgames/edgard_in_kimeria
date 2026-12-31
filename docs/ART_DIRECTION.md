@@ -1181,8 +1181,8 @@ The dead tree `bog-snag` (28×200, D348) is not of this family: it is a still tr
 `check_bog_decor` in `tools/check_tiled_links.py`). Keep plants off the mushrooms and sticks of the floor decor: they hide each other. The still cattails, reeds and sedge of the scenery layers stay
 still: those behind the water are nearly black, these in front are lighter.
 
-**Contrast** (decor tier: outline at most 0.20, body 0.08 to 0.20), measured on the 41 pieces of the three rooms that place them, `swamp-shore`, `swamp-mire` and `swamp-posts`: cattail 0.122 to 0.189, cotton grass 0.140 to 0.190,
-wild rosemary 0.157 to 0.196, lily pads 0.159 to 0.183, duckweed 0.166 to 0.187; bodies 0.114 to 0.197. Cotton grass and wild rosemary pass only in some places, the cattail in all measured ones; the floor decor keeps off all three (`STANDING_DECOR`, `tools/floor_decor.py`). `validateContrast` measures each one where a room places it.
+**Contrast** (decor tier: outline at most 0.20, body 0.08 to 0.20), measured on the 38 pieces of the three rooms that place them, `swamp-shore`, `swamp-mire` and `swamp-posts`: cattail 0.122 to 0.184, cotton grass 0.140 to 0.193,
+wild rosemary 0.159 to 0.199, lily pads 0.159 to 0.183, duckweed 0.168 to 0.186; bodies 0.115 to 0.197. Cotton grass and wild rosemary pass only in some places, the cattail in all measured ones; the floor decor keeps off all three (`STANDING_DECOR`, `tools/floor_decor.py`). `validateContrast` measures each one where a room places it.
 
 **Left out:** hanging moss that swings (it needs a low bough over the way, and no room has one), the plumed reed (too near the sharp reed), fern and white water lily (they compete with the fern
 flower), sundew and puffball (they look like traps).

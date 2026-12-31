@@ -97,7 +97,7 @@ Built 2026-12-31: `effects.RainFx`, asked for by the `rain` property of the worl
 
 Rooms 1 to 3 are built. Play them with `./gradlew :lwjgl3:runSwamp` and choose Continue; the list is `assets/tiles/swamp-1.level`, which no campaign reads yet
 ([#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126)). The drowned man, the slime and the sharp reed still wear the Forest's sprites there ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
-Its limits are those of `forest-3`, proposed and not yet confirmed by the author: 1 blind try of 100, 5 jumps, a chain of 3.
+Its limits are those of `forest-3`, as the author decided on 2026-12-31 (D347): 1 blind try of 100, 5 jumps, a chain of 3.
 
 New elements and what they stand with: approved by the author, 2026-12-31. Rooms 1 to 3 are the first iteration.
 

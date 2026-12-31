@@ -383,7 +383,7 @@ class TwinTreesTest(unittest.TestCase):
 
     def test_every_tree_of_the_rows_is_read_back(self):
         trees = pm.standing_trees(ET.parse(self.scene.backdrop).getroot())
-        self.assertEqual({('swamp-mid', 17), ('swamp-far', 32)}, {(sheet, sum(t[0] == sheet for t in trees)) for sheet in pm.TWIN_MIN})
+        self.assertEqual({('swamp-mid', 12), ('swamp-far', 32)}, {(sheet, sum(t[0] == sheet for t in trees)) for sheet in pm.TWIN_MIN})
 
     def test_a_mirrored_piece_is_the_same_tree_and_another_of_its_master_is_not(self):
         trees = pm.swamp_trees()
@@ -401,6 +401,20 @@ class TwinTreesTest(unittest.TestCase):
     def test_two_different_trees_may_stand_together(self):
         x = 0.4 * self.scene.backdrop_x + 200
         self.assertTrue(self.said([('swamp-mid', (name, '1'), x, 128, 0.4, 1664) for name in ('crooked.png', 'giant.png')])[0])
+
+    def test_two_masters_that_look_alike_are_one_tree(self):
+        """The author, 2026-12-31, on the giants of swamp-mire and swamp-posts: the picture cuts their tops, so the eye cannot tell them apart."""
+        x = 0.4 * self.scene.backdrop_x + 200
+        for one, other in itertools.combinations(pm.LOOK_ALIKE['thick trunk'], pm.PAIR):
+            ok, lines = self.said([('swamp-mid', (name, '1'), x, 256, 0.4, 1664) for name in (one, other)])
+            self.assertFalse(ok, (one, other))
+            self.assertIn('thick trunk', lines[0])
+
+    def test_a_leaning_tree_is_measured_at_its_trunk(self):
+        x, trunk = 0.4 * self.scene.backdrop_x + 400, pm.LOOK_ALIKE['thick trunk']['leaning.png']
+        for apart, good in ((pm.TWIN_MIN['swamp-mid'] + 1, True), (pm.TWIN_MIN['swamp-mid'] - 1, False)):
+            trees = [('swamp-mid', ('leaning.png', '1'), x, 320, 0.4, 1664), ('swamp-mid', ('giant.png', '1'), x + trunk - apart, 256, 0.4, 1664)]
+            self.assertEqual(good, self.said(trees)[0], apart)
 
 
 class SketchCheckTest(unittest.TestCase):

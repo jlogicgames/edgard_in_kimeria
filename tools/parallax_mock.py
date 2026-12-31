@@ -153,6 +153,9 @@ RISE_BARE_MAX = 480                     # the longest stretch with no tall risin
 # they stand in) at every camera that shows TWIN_SEEN px or more of both. {tileset: px}: the middle trees are big and known at a glance, the far ones pale and thin.
 TWIN_MIN = {'swamp-mid': 480, 'swamp-far': 320}
 TWIN_SEEN = TILE
+# Trees of different masters that the eye takes for one, because the picture cuts their tops: they are one tree for the rule. {look: {master: how far right of its
+# drawing's middle its trunk stands, px}}: the leaning tree is wide and rests on a trunk like the giant's.
+LOOK_ALIKE = {'thick trunk': {'giant.png': 0, 'giant-stub.png': 0, 'leaning.png': 75}}
 PAIR = 2                                # two drawings of a tree; also the half of a width
 CUT_ROWS = 2                            # a tall tree may start this many rows over its layer, which cuts it there
 TREE_WORDS = 5                          # `tree GRID PIECE MASTER NTH` in trees.spec
@@ -1374,6 +1377,11 @@ def swamp_trees():
     return {piece: (master, nth) for grid, piece, master, nth in named if f'swamp-{grid}' in TWIN_MIN}
 
 
+def look_of(tree):
+    """(the look of `tree`, how far right of its drawing's middle its trunk stands): a tree that is like no other is its own look."""
+    return next(((look, masters[tree[0]]) for look, masters in LOOK_ALIKE.items() if tree[0] in masters), (' '.join(tree), 0))
+
+
 def standing_trees(backdrop):
     """[(tileset, tree, middle x, width, factor, loop)] of every tree in the rows of `backdrop`, a map's root; x and loop in px of the layer."""
     trees, found = swamp_trees(), []
@@ -1399,26 +1407,27 @@ def standing_trees(backdrop):
 
 
 def check_twins(scene, out=print):
-    """The same tree never stands twice close together in one view of a Swamp room (D346, TWIN_MIN)."""
+    """The same tree, or two that look alike, never stand close together in one view of a Swamp room (D346, TWIN_MIN)."""
     if tmx.play_sheet(scene.root) != SWAMP_SHEET:
         return True
     cams, ok = numpy.array(scene.cameras) + scene.backdrop_x, True
-    seen = {}   # (sheet, tree) -> the screen x of the middle of each of its drawings at every camera, NaN where it is not in view
+    seen = {}   # (sheet, look) -> the screen x of the trunk of each of its drawings at every camera, NaN where it is not in view
     for sheet, tree, middle, width, factor, loop in standing_trees(ET.parse(scene.backdrop).getroot()):
+        look, aside = look_of(tree)
         for turn in (0, 1):   # a loop is wider than the view, so two turns of it are all that can be seen
             x = (middle + width / PAIR - factor * cams) % loop - width / PAIR + turn * loop   # its right edge is in 0..loop
             shown = (x + width / PAIR >= TWIN_SEEN) & (x - width / PAIR <= VIEW[0] - TWIN_SEEN)
-            seen.setdefault((sheet, tree), []).append(numpy.where(shown, x, numpy.nan))
+            seen.setdefault((sheet, look), []).append(numpy.where(shown, x + aside, numpy.nan))
     for sheet, limit in TWIN_MIN.items():
         near = (math.inf, None, 0)
-        for (where, tree), places in seen.items():
+        for (where, look), places in seen.items():
             for a, b in itertools.combinations(places, PAIR) if where == sheet else ():
                 gap = numpy.abs(a - b)
                 if not numpy.isnan(gap).all():
-                    near = min(near, (float(numpy.nanmin(gap)), tree, scene.cameras[int(numpy.nanargmin(gap))]), key=operator.itemgetter(0))
-        gap, tree, camera = near
+                    near = min(near, (float(numpy.nanmin(gap)), look, scene.cameras[int(numpy.nanargmin(gap))]), key=operator.itemgetter(0))
+        gap, look, camera = near
         good = gap >= limit
-        what = f'{gap:.0f} px at least between two of the same tree ({" ".join(tree)}, camera {camera})' if tree else 'no tree twice in one view'
+        what = f'{gap:.0f} px at least between two of the same look ({look}, camera {camera})' if look else 'no tree twice in one view'
         out(f'{scene.source.name} {sheet}: {what} (limit {limit}): ' + ('ok' if good else 'FAIL'))
         ok &= good
     return ok

@@ -30,8 +30,8 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1204,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,1202,0,0,0,0,0,1206,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1220,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1203,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1210,1211,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,1202,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1200,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1227,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -114,16 +114,16 @@
     <property name="rhythm" type="int" value="5"/>
    </properties>
   </object>
-  <object id="11" name="Decor" type="Decor" x="104" y="104" width="16" height="200">
+  <object id="11" name="Decor" type="Decor" x="224" y="104" width="16" height="200">
    <properties>
     <property name="kind" value="bog-snag"/>
    </properties>
   </object>
-  <object id="12" name="FallingStone" type="FallingStone" x="72" y="150" width="32" height="16">
+  <object id="12" name="FallingStone" type="FallingStone" x="192" y="150" width="32" height="16">
    <properties>
     <property name="skin" value="bough"/>
     <property name="trunk" value="right"/>
-    <property name="zoneX" type="float" value="72.0"/>
+    <property name="zoneX" type="float" value="192.0"/>
     <property name="zoneY" type="float" value="200.0"/>
     <property name="zoneWidth" type="float" value="32.0"/>
     <property name="zoneHeight" type="float" value="104.0"/>
@@ -173,10 +173,10 @@
     <property name="offPos" type="float" value="3.625"/>
    </properties>
   </object>
-  <object id="19" name="MosquitoSwarm" type="MosquitoSwarm" x="130" y="120" width="22" height="18">
+  <object id="19" name="MosquitoSwarm" type="MosquitoSwarm" x="90" y="120" width="22" height="18">
    <properties>
     <property name="offNeg" type="float" value="0.0"/>
-    <property name="offPos" type="float" value="5.3125"/>
+    <property name="offPos" type="float" value="5.0"/>
    </properties>
   </object>
   <object id="20" name="MosquitoSwarm" type="MosquitoSwarm" x="255" y="150" width="22" height="18">
@@ -203,7 +203,7 @@
     <property name="offPos" type="float" value="5.625"/>
    </properties>
   </object>
-  <object id="24" name="Decor" type="Decor" x="192" y="280" width="32" height="24">
+  <object id="24" name="Decor" type="Decor" x="96" y="280" width="32" height="24">
    <properties>
     <property name="kind" value="ledum"/>
    </properties>
