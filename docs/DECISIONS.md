@@ -8967,7 +8967,7 @@ points above are met where the text does not say, and what was added:
 - **The goblin** of `forest-entry` must reach the hero ([#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), built as [D336](#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)).
 - **Art:** the lore page and the leg-hold are redrawn (will change D197), the cracked stone loses its face ([#1254](https://github.com/jlogicgames/edgard_in_kimeria/issues/1254)).
 - **Fireballs:** a new game starts with one, the capacity stays three (changes D27, [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255), built as [D339](#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27)). Rejected: none at the start, since the fire is the healer's own gift.
-- **The bonus portal** of `forest-verge` gets a place of its own, unlike that of `forest-burrow` ([#1257](https://github.com/jlogicgames/edgard_in_kimeria/issues/1257)).
+- **The bonus portal** of `forest-verge` gets a place of its own, unlike that of `forest-burrow` ([#1257](https://github.com/jlogicgames/edgard_in_kimeria/issues/1257), built as [D341](#d341-the-portal-of-forest-verge-hangs-over-the-last-pit-1257-2026-12-31-details-d205)).
 - **Rejected (the author, 2026-12-31):** counting kills, and the healer's word on a clean sword ([#1256](https://github.com/jlogicgames/edgard_in_kimeria/issues/1256)). It pulls the game in a strange direction. The Forest is not built to be passed without killing: in `forest-teeth` a scripted hero who does not cut the first bat dies at every start (0 of 300), and the guardian has to fall. Making room for such a run would mean reworking much of it, into what could become another game.
 - **Kept:** the two styles of the book and the game (D217), the coin counter, the fireball in the first cave, the child's drawings in the middle of the page, the snail that dies of a stomp (D101).
 
@@ -9062,6 +9062,17 @@ points above are met where the text does not say, and what was added:
 - **The victory is not a numbered page yet.** The run still ends after the Forest and its save is cleared, so its leaves could never be read again (D328). The Swamp's leaves are not in the book for the same reason: they would stay torn for good. All of them enter `TaleSpreads` when `swamp-1` can be played after the Forest.
 - **Rejected:** a vodyanoy cursed together with a once clear river; a vodyanoy who gathers those the night led astray, with the drowned men as his people; a separate farewell scene; the chapter in the first room, right after the healer's words.
 - **Gates:** `HealerDialogueTest` pins the two pages of the parting words in every language and that they fit their leaf. No limit changed.
+
+## D341. The portal of forest-verge hangs over the last pit ([#1257](https://github.com/jlogicgames/edgard_in_kimeria/issues/1257), 2026-12-31, details D205)
+
+- **Status:** the place was chosen by the author, 2026-12-31, out of three; built the same day and measured with a scripted hero, not played by a person.
+- **Before:** in `forest-burrow` and in `forest-verge` the portal stood on a like ledge near the exit, one jump off the floor, so the second one gave the player nothing to find (playtest 13, F18).
+- **Now:** the portal hangs over the last pit. The hero sees it from the near lip, where he draws the second stone, and no jump from that side reaches it. He crosses the pit, turns round, jumps on to the ledge by the exit and from it back over the pit, on to the ledge with the portal.
+- **The risk:** with the direction held, a take-off from 56 px of the first ledge reaches the portal; from the 17 px to the right of them he passes under the second ledge and falls into the pit, which costs the whole room. Once the second stone is down, a jump let go early lands unharmed; after Continue the stone hangs again and kills a hero who stays where such a jump comes down.
+- **Unchanged:** the mastered route, its beats and its jumps, the den, and the place the hero comes back to (the floor by the exit).
+- **The foreground:** the reeds at the exit covered the new ledge, so they are gone; no other rising piece fits there, and the longest stretch without one grew from 988 to 1316 px (the limit of 480 px holds only where a piece fits, D153).
+- **Rejected:** a rotten log as the first ledge (one try in a visit, and the player would not know it); a dead tree over the YellowMob (no safe spot beside it to come back to, so the portal would become a way round the thorn tuft and the second stone).
+- **Gates:** `ForestVergeTest` (the way back goes in, no near-side take-off does, one window for the jump back, the portal in view from the lip, the mastered route passes under it). Numbers: [rooms/forest-verge.md](rooms/forest-verge.md).
 
 ## D342. A short room label, at the foot of the screen in the pause too ([#1252](https://github.com/jlogicgames/edgard_in_kimeria/issues/1252), 2026-12-31, amends D208, D326)
 
