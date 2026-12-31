@@ -128,7 +128,7 @@ See [directional controls](DIRECTIONAL_CONTROLS.md) for exact bindings and test 
 ## Approved texts of the Swamp, not in the catalogs yet
 
 Approved by the author on 2026-12-31 ([D340](DECISIONS.md#d340-the-tale-goes-on-into-the-swamp-805-2026-12-31-amends-d199-d308)). They enter the catalogs with the rooms of `swamp-1` that tell them ([#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805)), because a key no code reads fails the text gate (T5). Counted from
-the baked font, each fits the book's leaf (236 px, eight lines) in every language. Where they are told: [STORY.md](STORY.md#the-tale-goes-on-into-the-swamp-d340). The vodyanoy is "водяник" in uk, "wodnik" in pl, "Wassermann" in de and "вадзянік" in be.
+the baked font, each fits the book's leaf (236 px, eight lines) in every language. Where they are told: [STORY.md](STORY.md#the-tale-goes-on-into-the-swamp-d340). The word for the vodyanoy in each language: [TEXT_STYLE.md, the glossary](TEXT_STYLE.md#4-glossary).
 
 | Key | EN | UK | PL | DE | BE |
 | --- | --- | --- | --- | --- | --- |

@@ -758,7 +758,9 @@ this documentation update does not claim that the test constants or maps changed
 Synchronize the measurement checks when implementing new campaign rooms.
 
 This mastered-route budget is different from first-time learning with observation
-and failed attempts. The future campaign's five levels of about 12 rooms and these
+and failed attempts. The future campaign's levels a stage
+([D219](DECISIONS.md#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218),
+[D338](DECISIONS.md#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)), its rooms a level and these
 times are planning assumptions, not verified reference-game averages. The
 former 3–5-minute first-learning hypothesis is superseded. See
 [pacing and measurement](GAME_DESIGN.md#pacing-and-duration). Record both metrics
