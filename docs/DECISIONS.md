@@ -7458,6 +7458,8 @@ points above are met where the text does not say, and what was added:
   with no failure; the sword read 2.0, the fork den 0.3 and the copse den 0.1 B/frame in every one of them. 60 more runs on
   Temurin 25.0.3 passed (sword 1.6 or 2.0, the dens the same). A deliberate 24 B allocation fails each test 10 of 10: in `Player.update` on swing frames (13 to 14 B/frame),
   in each bat of the fork den (48.3) and on half of the bat updates of the copse den (24.1).
+- **Update 2026-12-31:** `touchCoachFedAndDrawnEveryFrame` (9.7 to 12.6 B/frame in CI) and `silverThreadBeat` (8.1) failed the same way and take the
+  median of 9 pairs too, against the harness's proxies alone; the coach's three steps are now measured each by itself. Their ceilings stay 8 B/frame.
 
 ## D211. Flying monsters are measured over their whole route (2026-12-07, amends D176)
 
