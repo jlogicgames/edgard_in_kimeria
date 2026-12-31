@@ -258,7 +258,7 @@ class InstalledMapTest(unittest.TestCase):
             sheet = terrain_sprites.sheet(world)
             walk_edge = terrain_sprites.parse(terrain_sprites.TERRAIN / world / 'terrain.grid')[1]['S']
             swamp = world == 'swamp'
-            for gid in [g for g, kind in game.KIND.items() if kind] + list(tops) + (sorted(game.SWAMP_TOPS | game.SWAMP_BODIES) if swamp else []):
+            for gid in [g for g, kind in game.KIND.items() if kind] + list(tops) + (sorted(game.SWAMP_PLAIN) if swamp else []):
                 x, y = (gid - 1) % columns * tile, (gid - 1) // columns * tile
                 straw = sum(1 for p in sheet.crop((x, y, x + tile, y + tile)).getdata() if p[3] and p[:3] == walk_edge[:3])
                 with self.subTest(world=world, gid=gid):
@@ -291,6 +291,29 @@ class InstalledMapTest(unittest.TestCase):
         wall = [[0] * 60] + [[0] * 20 + [43] * 12 + [0] * 28 for _ in range(3)] + [[23] * 60] + [[43] * 60 for _ in range(4)]
         out = game.swamp_rows(game.retile(wall))
         self.assertEqual(out, game.swamp_rows(game.retile(game.swamp_plain(out))), 'a reinstall picks the same tiles')
+
+    def test_a_swamp_wall_is_the_floors_peat(self):
+        """#781: an end wall and a high step wear the wall tiles, a pit's bank its faces; a wall ends in moss on a floor and on a ledge; no Forest rock, whose ids the wall takes."""
+        height, last, foot = 40, 29, game.ROCK_FOOT
+        rows = [[43] + [0] * (last - 1) + [43] for _ in range(height)]
+        for top, bottom, left, right in ((10, 12, 1, 5), (20, 36, 12, 18), (36, height, 1, 22), (36, height, 25, last)):   # a ledge, a high step, the floor and a pit in it
+            for r in range(top, bottom):
+                rows[r][left:right] = [43] * (right - left)
+        solid, edges = frozenset((r, c) for r, row in enumerate(rows) for c, gid in enumerate(row) if gid), {0: 1, last: -1}
+        out = game.swamp_rows(game.retile(rows, solid, edges))
+        for column, side, spans in ((0, 0, ((0, 9), (12, 35))), (17, 0, ((21, 35),)), (12, 1, ((21, 35),)), (last, 1, ((0, 35),))):
+            for start, end in spans:
+                with self.subTest(column=column, start=start):
+                    self.assertEqual([game.swamp_wall(r, column, side) for r in range(start, end)], [out[r][column] for r in range(start, end)])
+                    self.assertEqual(foot[side], out[end][column], 'the foot')
+        for column, side in ((21, 1), (25, 0)):   # FACES: left, right
+            self.assertLessEqual({out[r][column] for r in range(37, height)}, set(game.FACES[side]), 'the bank of a pit')
+        self.assertEqual({gid for wall in game.SWAMP_WALL for gid in wall}, {row[c] for row in out for c in (0, last)} & {gid for wall in game.SWAMP_WALL for gid in wall}, 'every wall tile is used')
+        for order in game.SWAMP_ORDERS:   # the folds that cross a joint
+            self.assertEqual((0, 5, 2), (order[0], order[-1], order[order.index(1) + 1]))
+        self.assertEqual(out, game.swamp_rows(game.retile(game.swamp_plain(out), solid, edges)), 'a reinstall picks the same tiles')
+        above = game.swamp_above([[2] * (last + 1)], out)[0]
+        self.assertEqual([game.SWAMP_WALL[0][5], game.SWAMP_WALL[1][5]], [above[0], above[last]], 'the wall goes on over the room')
 
     def test_retile_never_changes_which_cells_are_drawn(self):
         for path in tmx.map_files():
@@ -326,6 +349,25 @@ class InstalledMapTest(unittest.TestCase):
 
     def test_rounding_is_half_up_as_javas_math_round(self):
         self.assertEqual([1, 0, 3, -1], [pm.jround(v) for v in (0.5, -0.5, 2.5, -1.5)])
+
+
+class SwampBackdropTest(unittest.TestCase):
+    """The Swamp's wood stands on one water (#781): what stands lower in the picture is nearer, so it is drawn later. The two fallen trunks were first drawn
+    behind the giants they lie in front of."""
+    FLAT = ('sky', 'moon', 'clouds-low', 'clouds-mid', 'clouds-high', 'shade', 'mist-far', 'mist-near', 'mist-water', 'water', 'glimmer', 'ripples', 'mirror')
+
+    def test_what_stands_nearer_is_drawn_over_what_stands_farther(self):
+        root, sets, _ = pm.tile_images(game.ROOT / 'assets/tiles/swamp/backdrop.tmx')
+        standing = []
+        for layer in root.findall('layer'):
+            if layer.get('name') in self.FLAT:
+                continue
+            foot = pm.render_layer(layer, sets).getbbox()[-1] + int(float(layer.get('offsety', 0)))
+            standing.append((layer.get('name'), foot, float(layer.get('parallaxx'))))
+        self.assertIn('fallen', [name for name, *_ in standing])
+        for (back, far_foot, far_factor), (front, foot, factor) in itertools.pairwise(standing):
+            self.assertLessEqual(far_foot, foot, f'{back} stands nearer than {front} and is drawn behind it')
+            self.assertLessEqual(far_factor, factor, f'{back} moves faster than {front} and is drawn behind it')
 
 
 class SketchCheckTest(unittest.TestCase):
@@ -531,9 +573,9 @@ class MiddleCheckTest(unittest.TestCase):
 
     def test_every_hanging_and_rising_piece_of_the_sheet_is_counted_or_set_aside(self):
         """A new variant must join a list, or the gate would not see it."""
-        spots = sprites.layout('forest/fg')[0]
+        spots, boughs = sprites.layout('forest/fg')[0], sprites.layout('swamp/boughs')[0]   # the Swamp's boughs are cut by their top row and have no `-top` piece
         own = [n for n in spots if not n.endswith(('-top', '-foot')) and not n.startswith(pm.GIANT)]
-        self.assertEqual({n for n in own if f'{n}-top' in spots}, set(pm.HANGING) | set(pm.SKETCH_ONLY))
+        self.assertEqual({n for n in own if f'{n}-top' in spots} | set(boughs), set(pm.HANGING) | set(pm.SKETCH_ONLY))
         self.assertEqual({n for n in own if n.startswith('rise-')}, set(pm.RISING) | set(pm.RISING_UNASKED))
 
     def test_a_filled_room_passes(self):

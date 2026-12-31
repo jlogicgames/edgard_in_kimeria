@@ -495,6 +495,9 @@ final class RoomChecks {
         blockers.addAll(fallColumns());
         List<Rectangle> ways = new ArrayList<>(floors); // the Swamp's crust is run over, so it is a floor to pass on
         for (TiledObject other : spawns) if ("FallingPlatform".equals(other.type) && "crust".equals(other.prop("skin", ""))) ways.add(RoomLayout.rect(other));
+        for (TiledObject post : spawns) if ("Hummock".equals(post.type)) // water with hummocks is crossed from one to the next, so the way past is measured from their tops
+            for (TiledObject water : spawns)
+                if ("BlackWater".equals(water.type) && post.x < water.x + water.width && water.x < post.x + post.width) ways.add(new Rectangle(water.x, post.y, water.width, post.height));
         require(o, MosquitoSwarm.problem(o.x, o.y, o.width, o.height, o.propBool("isVertical", false), back(o), ahead(o), ways, blockers, bounds, cameraTop(), standing));
     }
 

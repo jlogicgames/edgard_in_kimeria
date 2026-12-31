@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="76" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="10" nextobjectid="52">
+ <properties>
+  <property name="backdropx" type="int" value="2368"/>
+  <property name="fireflies" type="int" value="0"/>
+ </properties>
+ <tileset firstgid="1" source="../SwampTerrain.tsx"/>
+ <tileset firstgid="1000" source="../parallax/swamp-fg.tsx"/>
+ <tileset firstgid="1100" source="../parallax/swamp-boughs.tsx"/>
+ <tileset firstgid="1200" source="../parallax/swamp-floor.tsx"/>
+ <layer id="1" name="floor-decor" width="76" height="23">
+  <properties>
+   <property name="scenery" type="bool" value="true"/>
+  </properties>
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1210,1211,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,1202,0,0,0,0,0,0,0,0,0,0,0,0,0,1200,0,1227,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="2" name="play-above" width="76" height="1" offsety="-16">
+  <properties>
+   <property name="scenery" type="bool" value="true"/>
+  </properties>
+  <data encoding="csv">
+32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60
+</data>
+ </layer>
+ <layer id="3" name="play-below" width="76" height="1" offsety="368">
+  <properties>
+   <property name="scenery" type="bool" value="true"/>
+  </properties>
+  <data encoding="csv">
+65,66,65,66,65,66,65,66,65,66,65,70,69,70,69,70,69,70,69,70,65,66,65,66,65,66,69,70,69,70,69,70,69,70,69,70,69,70,69,70,69,66,65,66,65,66,65,70,69,70,69,70,69,70,69,70,69,70,69,70,69,70,69,70,69,70,69,70,65,66,65,66,65,66,65,66
+</data>
+ </layer>
+ <layer id="4" name="Background" width="76" height="23">
+  <data encoding="csv">
+2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,40,
+4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+30,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,
+31,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,
+32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,
+2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,
+30,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,40,
+31,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,
+4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,
+32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,
+2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,
+30,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,
+4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,40,
+31,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,
+10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,
+18,122,123,124,113,114,115,116,121,122,24,0,0,0,0,0,0,0,0,0,22,114,115,116,121,24,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,22,115,116,121,122,24,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,22,122,123,124,121,122,123,17,
+149,127,128,97,126,135,151,152,126,150,44,0,0,0,0,0,0,0,0,0,15,135,128,97,149,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,42,151,152,92,127,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,42,127,151,152,92,150,151,152,
+109,110,100,48,45,136,47,117,109,110,44,0,0,0,0,0,0,0,0,0,15,136,111,117,109,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,42,47,112,109,110,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,46,47,48,96,46,100,117,
+129,130,51,125,129,119,120,132,129,130,44,0,0,0,0,0,0,0,0,0,42,130,120,132,129,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,131,91,49,130,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,42,130,131,132,118,130,131,132
+</data>
+ </layer>
+ <objectgroup id="5" name="SpawnPoints">
+  <object id="1" name="BlackWater" type="BlackWater" x="176" y="320" width="144" height="48"/>
+  <object id="2" name="BlackWater" type="BlackWater" x="416" y="320" width="240" height="48"/>
+  <object id="3" name="BlackWater" type="BlackWater" x="752" y="320" width="336" height="48"/>
+  <object id="4" name="Hummock" type="Hummock" x="224" y="288" width="48" height="16">
+   <properties>
+    <property name="water" type="float" value="32.0"/>
+   </properties>
+  </object>
+  <object id="5" name="Hummock" type="Hummock" x="464" y="288" width="48" height="16">
+   <properties>
+    <property name="water" type="float" value="32.0"/>
+   </properties>
+  </object>
+  <object id="6" name="Hummock" type="Hummock" x="560" y="288" width="48" height="16">
+   <properties>
+    <property name="water" type="float" value="32.0"/>
+   </properties>
+  </object>
+  <object id="7" name="Hummock" type="Hummock" x="800" y="288" width="48" height="16">
+   <properties>
+    <property name="water" type="float" value="32.0"/>
+   </properties>
+  </object>
+  <object id="8" name="Hummock" type="Hummock" x="896" y="288" width="48" height="16">
+   <properties>
+    <property name="water" type="float" value="32.0"/>
+   </properties>
+  </object>
+  <object id="9" name="Hummock" type="Hummock" x="992" y="288" width="48" height="16">
+   <properties>
+    <property name="water" type="float" value="32.0"/>
+   </properties>
+  </object>
+  <object id="10" name="MosquitoSwarm" type="MosquitoSwarm" x="525" y="250" width="22" height="18">
+   <properties>
+    <property name="isVertical" type="bool" value="true"/>
+    <property name="offNeg" type="float" value="2.5"/>
+    <property name="offPos" type="float" value="1.0"/>
+   </properties>
+  </object>
+  <object id="11" name="MosquitoSwarm" type="MosquitoSwarm" x="800" y="240" width="22" height="18">
+   <properties>
+    <property name="offNeg" type="float" value="0.0"/>
+    <property name="offPos" type="float" value="13.5"/>
+   </properties>
+  </object>
+  <object id="12" name="Decor" type="Decor" x="56" y="280" width="32" height="24">
+   <properties>
+    <property name="kind" value="ledum"/>
+   </properties>
+  </object>
+  <object id="13" name="Decor" type="Decor" x="1128" y="280" width="32" height="24">
+   <properties>
+    <property name="kind" value="ledum"/>
+   </properties>
+  </object>
+  <object id="14" name="Decor" type="Decor" x="144" y="260" width="32" height="44">
+   <properties>
+    <property name="kind" value="cattail"/>
+   </properties>
+  </object>
+  <object id="15" name="Decor" type="Decor" x="320" y="260" width="32" height="44">
+   <properties>
+    <property name="kind" value="cattail"/>
+   </properties>
+  </object>
+  <object id="16" name="Decor" type="Decor" x="664" y="260" width="32" height="44">
+   <properties>
+    <property name="kind" value="cattail"/>
+   </properties>
+  </object>
+  <object id="17" name="Decor" type="Decor" x="716" y="260" width="32" height="44">
+   <properties>
+    <property name="kind" value="cattail"/>
+   </properties>
+  </object>
+  <object id="18" name="Decor" type="Decor" x="1088" y="260" width="32" height="44">
+   <properties>
+    <property name="kind" value="cattail"/>
+   </properties>
+  </object>
+  <object id="19" name="Decor" type="Decor" x="100" y="278" width="28" height="26">
+   <properties>
+    <property name="kind" value="cotton-grass"/>
+   </properties>
+  </object>
+  <object id="20" name="Decor" type="Decor" x="190" y="316" width="20" height="4">
+   <properties>
+    <property name="kind" value="lily-pad"/>
+   </properties>
+  </object>
+  <object id="21" name="Decor" type="Decor" x="430" y="316" width="20" height="4">
+   <properties>
+    <property name="kind" value="lily-pad"/>
+   </properties>
+  </object>
+  <object id="22" name="Decor" type="Decor" x="765" y="316" width="20" height="4">
+   <properties>
+    <property name="kind" value="lily-pad"/>
+   </properties>
+  </object>
+  <object id="23" name="Decor" type="Decor" x="1055" y="316" width="20" height="4">
+   <properties>
+    <property name="kind" value="lily-pad"/>
+   </properties>
+  </object>
+  <object id="24" name="Decor" type="Decor" x="625" y="317" width="12" height="3">
+   <properties>
+    <property name="kind" value="lily-pad-small"/>
+   </properties>
+  </object>
+  <object id="25" name="Decor" type="Decor" x="955" y="317" width="12" height="3">
+   <properties>
+    <property name="kind" value="lily-pad-small"/>
+   </properties>
+  </object>
+  <object id="26" name="Decor" type="Decor" x="288" y="318" width="24" height="2">
+   <properties>
+    <property name="kind" value="duckweed"/>
+   </properties>
+  </object>
+  <object id="27" name="Decor" type="Decor" x="524" y="318" width="24" height="2">
+   <properties>
+    <property name="kind" value="duckweed"/>
+   </properties>
+  </object>
+  <object id="28" name="Decor" type="Decor" x="858" y="318" width="24" height="2">
+   <properties>
+    <property name="kind" value="duckweed"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="6" name="Collisions">
+  <object id="29" x="0" y="304" width="176" height="64"/>
+  <object id="30" x="320" y="304" width="96" height="64"/>
+  <object id="31" x="656" y="304" width="96" height="64"/>
+  <object id="32" x="1088" y="304" width="128" height="64"/>
+  <object id="33" name="Wall" type="Wall" x="0" y="0" width="16" height="304"/>
+  <object id="34" name="Wall" type="Wall" x="1200" y="0" width="16" height="304"/>
+ </objectgroup>
+ <objectgroup id="7" name="Rooms">
+  <object id="35" name="swamp-posts" type="Room" x="0" y="0" width="1216" height="368"/>
+  <object id="36" name="swamp-posts" type="RoomStart" x="24" y="256">
+   <point/>
+  </object>
+  <object id="37" name="swamp-posts" type="RoomExit" x="1152" y="256" width="32" height="48"/>
+ </objectgroup>
+ <objectgroup id="8" name="foreground-swamp-posts" parallaxx="1.6" parallaxy="1.6">
+  <properties>
+   <property name="roomx" type="float" value="0.0"/>
+  </properties>
+  <object id="38" name="moss-bough" gid="1107" x="669" y="80" width="224" height="96"/>
+  <object id="39" name="bough-fork" gid="1102" x="230" y="128" width="208" height="144"/>
+  <object id="40" name="moss-long-left" gid="1106" x="-96" y="80" width="320" height="96"/>
+  <object id="41" name="bough-droop-left" gid="1104" x="534" y="160" width="96" height="176"/>
+  <object id="42" name="bough-long" gid="1100" x="1099" y="80" width="256" height="96"/>
+  <object id="43" name="bough-droop" gid="1103" x="989" y="160" width="96" height="176"/>
+  <object id="44" name="moss-bough-left" gid="1108" x="1451" y="80" width="224" height="96"/>
+  <object id="45" name="rise-fern" gid="1012" x="1446" y="352" width="320" height="240"/>
+  <object id="46" name="rise-fern-foot" gid="1013" x="1414" y="384" width="384" height="32"/>
+  <object id="47" name="rise-fern" gid="1012" x="-223" y="352" width="320" height="240"/>
+  <object id="48" name="rise-fern-foot" gid="1013" x="-255" y="384" width="384" height="32"/>
+ </objectgroup>
+ <objectgroup id="9" name="foreground-near-swamp-posts" parallaxx="2.2" parallaxy="2.2">
+  <properties>
+   <property name="roomx" type="float" value="0.0"/>
+  </properties>
+  <object id="49" name="edge-giant-left" gid="1024" x="-205" y="400" width="208" height="352"/>
+  <object id="50" name="edge-giant-low-a" gid="1026" x="-80" y="392" width="144" height="112"/>
+  <object id="51" name="edge-giant-right" gid="1025" x="1857" y="478" width="240" height="288"/>
+ </objectgroup>
+</map>

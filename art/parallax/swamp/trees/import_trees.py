@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The Swamp's trees and boughs (#781): image generator masters -> the grids `haze`, `far`, `mid` and `boughs` of this world.
+"""The Swamp's trees and boughs (#781): image generator masters -> the grids `haze`, `far`, `mid`, `mirror` and `boughs` of this world.
 
 The drawing is in `masters/*.png` (untouched, prompts in `generation-prompts.md`); `trees.spec` is the typed table of what goes where. This script
 only copies: it keys out the faint halo, takes one tree of the picture, crops it, scales it to its native height, quantizes its lightness to the
 flat shades of its layer's ramp and writes them as grid rows. It draws no shape, adds no pixel and drops what the scaling left unjoined.
 
-    python3 art/parallax/swamp/trees/import_trees.py      # writes ../<grid>.grid; then python3 tools/parallax_sprites.py swamp/haze swamp/far swamp/mid swamp/boughs
+    python3 art/parallax/swamp/trees/import_trees.py      # writes ../<grid>.grid; then python3 tools/parallax_sprites.py swamp/haze swamp/far swamp/mid swamp/mirror swamp/boughs
 
 The four sheets are named on that command line, not in its TILESETS: whatever stands there is installed into assets/ by tools/parallax_game.py, and these
 sheets join it with their entries in tools/sprite_layouts.py when the Swamp's layers are put together (#781).
@@ -13,8 +13,9 @@ sheets join it with their entries in tools/sprite_layouts.py when the Swamp's la
 SPEC lines:
     note GRID TEXT                               a comment line at the head of that grid
     ramp GRID NAME L0 L1 C H SHADES              OKLab lightness from dark to light, chroma, hue in degrees, how many flat shades
-    tree GRID PIECE MASTER NTH HEIGHT RAMP [flip] [cut=N]  the NTH tree from the left (trees stand apart by empty columns), HEIGHT px high at native size
-`flip` mirrors it; `cut=N` leaves out the master's lowest N rows (the generated waterline under the fallen trunk). A tree wider than a
+    tree GRID PIECE MASTER NTH HEIGHT RAMP [flip] [cut=N] [water=N]  the NTH tree from the left (trees stand apart by empty columns), HEIGHT px high at native size
+`flip` mirrors it; `cut=N` leaves out the master's lowest N rows (the generated waterline under the fallen trunk);
+`water=N` keeps the native tree's lowest N rows and turns them upside down: its reflection, which hangs from its piece's top row. A tree wider than a
 sheet (16 tiles) becomes two pieces, `<name>-a` and `<name>-b`, laid side by side. A piece is as many whole tiles as it needs, centred. `stand` pieces lie on their bottom row, `hang` pieces (grid `boughs`) on their top row.
 """
 from pathlib import Path
@@ -37,6 +38,7 @@ SHEET_TILES = 16        # the width of a tileset sheet (tools/parallax_sprites.S
 TRIM = 4                # a tree this many px wider than a sheet loses the tips of its bank instead of being halved
 COLLECTIONS = ('boughs',)   # placed as tile objects: a piece may be of any width
 CUT = 'cut='
+WATER = 'water='
 KEYS = '0123456789abcdefghijklmnopqrstuvwxyz'
 # OKLab (Ottosson), as tools/check_contrast.py measures it
 TO_LMS = np.array([[.4122214708, .5363325363, .0514459929], [.2119034982, .6806995451, .1073969566], [.0883024619, .2817188376, .6299787005]])
@@ -162,7 +164,10 @@ def main():
             keys = ramps[where, ramp]
             cut = sum(int(o.removeprefix(CUT)) for o in options if o.startswith(CUT))
             rows, lost = native(master, int(nth), int(height), len(keys), 'flip' in options, cut)
-            grid['pieces'] += pieces(name, rows, keys, where in HANGING, where in COLLECTIONS)
+            deep = sum(int(o.removeprefix(WATER)) for o in options if o.startswith(WATER))
+            if deep:
+                rows = rows[::-1][:deep]
+            grid['pieces'] += pieces(name, rows, keys, where in HANGING or deep > 0, where in COLLECTIONS)
             print(f'{where:7} {name:14} {len(rows[0])} x {len(rows)} px, unjoined pixels dropped: {lost}')
         else:
             raise ValueError(f'trees.spec: unknown line {line}')

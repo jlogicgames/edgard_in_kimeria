@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria;
 
+import com.jlogicsoftware.kimeria.testsupport.BuiltLevels;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -666,7 +667,7 @@ class RoomCardsTest {
         Gdx.files = new HeadlessFiles();
         try {
             List<Room> rooms = new ArrayList<>();
-            for (String level : KimeriaGame.levelNames()) {
+            for (String level : BuiltLevels.names()) {
                 LevelPlan plan = LevelPlan.load(assets, level);
                 RoomLayout layout = plan.layout;
                 // the caves in the order of the rooms their portals stand in: a cave is not in the level's list (#977)
@@ -709,7 +710,7 @@ class RoomCardsTest {
 
     @Test void everyShippedRoomHasACardThatGivesTheEnforcedNovelty() throws IOException {
         List<Room> rooms = shippedRooms();
-        assertEquals(86, rooms.size(), "forest-0 has six rooms, forest-1 twelve and three side rooms, forest-2 fourteen and three side rooms, forest-3 sixteen and five side rooms, forest-4 eighteen, the boss's room and six caves and the two wolf dens (D243, #954, #958, #960, #1008, #995): update this count with a new card");
+        assertEquals(89, rooms.size(), "forest-0 has six rooms, forest-1 twelve and three side rooms, forest-2 fourteen and three side rooms, forest-3 sixteen and five side rooms, forest-4 eighteen, the boss's room and six caves and the two wolf dens, swamp-1 three (D243, #954, #958, #960, #1008, #995, #1267): update this count with a new card");
         List<String> problems = problems(shippedCards(), rooms);
         assertTrue(problems.isEmpty(), "docs/rooms/ and docs/ROOM_CARDS.md are out of step with the maps (D72):\n  " + String.join("\n  ", problems));
     }

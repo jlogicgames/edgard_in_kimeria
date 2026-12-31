@@ -9038,3 +9038,13 @@ points above are met where the text does not say, and what was added:
   - the goblin, the rat, the walking mushroom and the skeleton as bog monsters: they came from reference pictures, not from the place;
   - mirror reflections: the author found them strange;
   - an olive grey palette, in which the background and the earth run together, and black water with turquoise mist, too near the Forest and to the aqua of the magic.
+
+## D344. The Swamp's living decor ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2026-12-31, details D64, D202, D291)
+
+- **Status:** the four kinds were chosen by the author, 2026-12-31, from five sketches. Built and seen by an agent in the real engine on a copy of `swamp-posts`; the author saw the frames and approved the commit (2026-12-31). The first three rooms of `swamp-1` place it, seen by an agent in the running web build (2026-12-31); it was not played by the author yet.
+- **Decided:** cattail, cotton grass, wild rosemary, and lily pads with duckweed. Hanging moss was the fifth sketch and is left out. The card is in
+  [ART_DIRECTION.md](ART_DIRECTION.md#the-swamps-living-decor-d344), "The Swamp's living decor".
+- **Quiet, unlike the Forest's flowers:** D202 made the flowers loud because they are decoys. These are no decoys: all six kinds keep the decor tier, because the fern flower is the level's one bright flower.
+- **The water answers too:** what floats is moved by a wave, never by a passer. A hummock loaded or left, or a body falling in, strikes the water (`world.WaterStir`).
+- **The plain Swamp bush is gone:** `decor-swamp-bush` was on no map; the wild rosemary is the same drawing with umbels and a slightly darker lit green, and takes its place.
+- **Gates:** `check_decor` and `check_bog_decor` (`DecorLinksTest`), `validateContrast` (six rows in the decor tier), `SwampDecorTest`, `AllocationBudgetTest.swampDecorThroughTheRealLevel`. No tolerance changed.

@@ -89,9 +89,15 @@ accepted it in a sketch, 2026-12-30, with the palette and the trees ([ART_DIRECT
 - **Few drops:** about 25 on the screen at once. It has only begun to rain; the storm belongs to the Steppe ([#1249](https://github.com/jlogicgames/edgard_in_kimeria/issues/1249)).
 - **Fast:** a near drop falls 570 to 670 px/s with a 13 px streak, one in front of the big leaves 670 px/s with 14 px, a far one 400 px/s with 8 px. At 110 to 170 px/s they looked unnaturally slow.
 - **They land:** a near drop falls to the first solid thing under it (the hero, a monster, a hummock, the ground, a big leaf) and splashes in 2 or 3 pixels for 0.24 s; on water it opens a ring for 0.42 s.
-- **Drips:** now and then a heavy drop swells on a mossy bough for 0.8 s and falls with 890 px/s².
+- **Drips:** now and then a heavy drop swells on a mossy bough for 0.8 s and falls with 890 px/s². Not built yet ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
+
+Built 2026-12-31: `effects.RainFx`, asked for by the `rain` property of the world's `backdrop.tmx` (drops for one screen of width), with `world.RainGround` naming what a drop meets.
 
 ## Rooms (12)
+
+Rooms 1 to 3 are built. Play them with `./gradlew :lwjgl3:runSwamp` and choose Continue; the list is `assets/tiles/swamp-1.level`, which no campaign reads yet
+([#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126)). The drowned man, the slime and the sharp reed still wear the Forest's sprites there ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
+Its limits are those of `forest-3`, proposed and not yet confirmed by the author: 1 blind try of 100, 5 jumps, a chain of 3.
 
 New elements and what they stand with: approved by the author, 2026-12-31. Rooms 1 to 3 are the first iteration.
 

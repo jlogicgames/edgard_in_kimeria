@@ -1,9 +1,9 @@
 # The Swamp's black water (docs/SWAMP_1.md, on trial), opaque tiles laid over whatever sinks: the surface, two frames of its glint, and the deep. Native 16x16, hand-typed.
 size 16 16
-color K 05090c
-color d 0a1216
-color g 24393c
-color s 5f8482
+color K 030a07
+color d 07130f
+color g 1c3a30
+color s 5d8a74
 frame surface1
 sssgggssssgggsss
 gggggggggggggggg

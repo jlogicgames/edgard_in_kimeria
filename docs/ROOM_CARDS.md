@@ -138,10 +138,12 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | hanging-hive | `HangingHive` | passes under, or climbs through, a falling curtain of stingers in its calm; may knock the hive down | hazard |
 | clocked-column | `LanceRoot`, `EmberFissure` | waits beside a burl on the floor for its lance of root to sink and passes in the calm (D91, D129); the `EmberFissure` (a fire jet) is a reskin, chosen as the fire geyser of `swamp-1` ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105), [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399)) | hazard |
 | honey-fungus | `HoneyFungus` | sees a harmless mushroom swell and burst | harmless |
+| black-water | `BlackWater` | jumps it: a pit whose bottom is out of sight, plain geometry and no beat ([SWAMP_1.md](SWAMP_1.md)) | harmless |
 | false-honey-fungus | `FalseHoneyFungus` | tells the lethal twin apart and jumps or waits out its cloud | hazard |
 | deadfall | `Deadfall` | jumps a trip vine, or trips it, stops and lets the log swing past | hazard |
 | rolling-trunk | `RollingTrunk` | hides in the hollow the trunk rolls over, or jumps it late and exactly; waiting on the floor or running on is hit (D221) | hazard |
 | quicksand | `Collisions:QuickSand` | jumps out of a mire that pulls him down all the time, and starts again at its surface; under for 28 px he drowns. No Forest room uses it; it is the Swamp's ([SWAMP_1.md](SWAMP_1.md), [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) | hazard |
+| hummock | `Hummock` | crosses by a post that sinks under him and comes up when he has left ([#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)) | hazard |
 | redmob | `RedMob` | beats a walking enemy with a visible whip wind-up (sword or stomp) | monster |
 | yellowmob | `YellowMob` | stomps a walking enemy | monster |
 | bat-enemy | `Bat` | passes or beats a flying enemy | monster |
@@ -169,7 +171,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | den-pit | `DenPit` | sees a pit with roots out of its walls and bones on its floor among the room's bare pits, and either jumps it or falls into it: down into a hell den of wolves, bats, swarms and falling stones, which he leaves by a far portal he must reach, or by a return portal after 10 deaths (D306, [#995](https://github.com/jlogicgames/edgard_in_kimeria/issues/995)). It is a choice, the pit is the room's own pit of the route and the jump over it a plain pit's jump, so it adds no beat; first met in `forest-teeth` | harmless |
 | lever-portal | `RoomExit:dormant` | finds a room whose way out is not there, sees the lever, pulls it and watches the portal grow from the middle of its oval, then walks into it; a death or a restart closes it again. It is a **gate on the lever**, not a danger and not a beat of its own: the pull is the beat of the known `lever`, "with what it drives" (D105). Added with [#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852) | harmless |
 
-Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:flowers` (D202), `Decor:flower-one`, `Decor:flower-tall`, `Decor:flower-two` (D202), `Decor:lookalike`, `Decor:trunk`, `Decor:trunk-knot`, `Decor:snag` (D122), `Decor:crown-droop`, `Decor:crown-broad`, `Decor:crown-round`, `Decor:crown-droop-fine`, `Decor:crown-broad-fine`, `Decor:crown-round-fine` (D162), `HangingVine`, `Torch`
+Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:ledum`, `Decor:cattail`, `Decor:cotton-grass`, `Decor:lily-pad`, `Decor:lily-pad-small`, `Decor:duckweed` (D344), `Decor:flowers` (D202), `Decor:flower-one`, `Decor:flower-tall`, `Decor:flower-two` (D202), `Decor:lookalike`, `Decor:trunk`, `Decor:trunk-knot`, `Decor:snag` (D122), `Decor:crown-droop`, `Decor:crown-broad`, `Decor:crown-round`, `Decor:crown-droop-fine`, `Decor:crown-broad-fine`, `Decor:crown-round-fine` (D162), `HangingVine`, `Torch`
 (decorative), `Checkpoint` (the loader makes it of the last room's `RoomExit`), `Player`, `Collisions:Wall` (solid room walls, never grabbed since D121), `Collisions:Platform`
 (one-way platforms), plain `Collisions`, the `Rooms` markers (`Room`, `RoomStart`, `RoomExit` and, with D205, `SideRoom`, `DecoyStart` and, with #872, `ReturnPortal`; with #995 `DenReturn`, the point beyond a den's pit) and `Hints` (a `Hint`'s `coach` property, D139, arms a step of the touch tutorial; it is not an element and needs no registry row).
 The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire` on `forest-1-route`, `den` on `forest-teeth` (D306, #995), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)) names a healer piece that opens on entering the room (one line, paused, once per New Game; [HEALER.md](HEALER.md#short-tales-the-card-773-approved-by-the-author-2026-12-04-built)); it is not an element, adds no beat and needs no registry row. The cards keep it out of Beats and Beat time: the piece is paused time, not play time. A fourth value, `chapter` (on `forest-1-tree`, `forest-swing` and `forest-wolfrun`), opens the book's chapter of the level in play, once per New Game ([D318](DECISIONS.md#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)); a level without a chapter refuses it at load.
@@ -278,3 +280,9 @@ The room list of each level, in the order of its `assets/tiles/<level>.level` (t
 - [forest-combs-cave](rooms/forest-combs-cave.md)
 - [forest-scar-den](rooms/forest-scar-den.md)
 - [forest-pale-cave](rooms/forest-pale-cave.md)
+
+**swamp-1** (under construction, in no campaign yet: [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267))
+
+- [swamp-shore](rooms/swamp-shore.md)
+- [swamp-mire](rooms/swamp-mire.md)
+- [swamp-posts](rooms/swamp-posts.md)

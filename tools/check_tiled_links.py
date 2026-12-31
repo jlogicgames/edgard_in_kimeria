@@ -1222,7 +1222,10 @@ def swarm_problems(o, collisions, spawn, room, standing, view, cave=False):
     for name, area in standing:
         if overlaps(sweep, area):
             return [f'flies over the room {name}']
-    floors = [box(c) for c in collisions if kind(c) != 'QuickSand']
+    floors = [box(c) for c in collisions if kind(c) != 'QuickSand'] + [box(s) for s in spawn if kind(s) == 'FallingPlatform' and prop(s, 'skin') == 'crust']
+    # RoomChecks.swarm: the Swamp's crust is a floor to pass on, and water with hummocks is crossed from one to the next, so the way past is measured from their tops
+    posts, waters = [box(s) for s in spawn if kind(s) == 'Hummock'], [box(s) for s in spawn if kind(s) == 'BlackWater']
+    floors += [(wx, py, ww, ph) for px, py, pw, ph in posts for wx, _, ww, _ in waters if px < wx + ww and wx < px + pw]
     near, far = math.inf, -math.inf
     column = left + 0.5
     while column < right:
@@ -1449,6 +1452,7 @@ def check_map(path):
     if tmx.is_shipped(path):   # the fixtures of the tests are bare rooms
         errors += check_standing_places(groups)
     errors += check_decor(root, spawn, collisions)
+    errors += check_bog_decor(spawn)
     errors += check_still_decor(spawn, groups.get('Hints', []))
     errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, tmx.level_name(path),
                                  [r for r in groups.get('Rooms', []) if kind(r) == 'Room'], groups.get('Rooms', []))
@@ -1563,7 +1567,8 @@ def under_tiles(top, body, root):
     above = below - 1
     if above < 0 or below >= len(grid) or first < 0 or last >= len(grid[0]):
         return False
-    return all(grid[above][c] not in HANGS_FROM_NOTHING and grid[below][c] == 0 for c in range(first, last + 1))
+    nothing = HANGS_FROM_NOTHING if tmx.play_sheet(root) != 'SwampTerrain' else {0}   # peat on these ids there
+    return all(grid[above][c] not in nothing and grid[below][c] == 0 for c in range(first, last + 1))
 
 
 def floor_camera_top(room, view):
@@ -1629,7 +1634,7 @@ def decor_kinds():
     return tuple(re.findall(r'"([^"]+)"\s*,\s*new Kind\(', block.group(1))) if block else ()
 
 
-DECOR_STILL_ARG, DECOR_HANGS_ARG = 3, 4  # positions in `new Kind(sheet, frames, brushes, still, hangs)`
+DECOR_STILL_ARG, DECOR_HANGS_ARG, DECOR_FLOATS_ARG = 3, 4, 11  # positions in `new Kind(sheet, frames, brushes, still, hangs, ..., leans, floats)`
 
 
 def _decor_kinds_with(arg):
@@ -1638,7 +1643,7 @@ def _decor_kinds_with(arg):
     if not block:
         return ()
     return tuple(name for name, args in re.findall(r'"([^"]+)"\s*,\s*new Kind\(([^)]*)\)', block.group(1))
-                 if [a.strip() for a in args.split(',')][arg] == 'true')
+                 if [a.strip() for a in args.split(',')][arg:arg + 1] == ['true'])
 
 
 def decor_still_kinds():
@@ -1651,6 +1656,11 @@ def decor_hanging_kinds():
     return _decor_kinds_with(DECOR_HANGS_ARG)
 
 
+def decor_floating_kinds():
+    """The kinds with the `floats` flag in Decor.KINDS (D344): they lie on black water, not on the ground."""
+    return _decor_kinds_with(DECOR_FLOATS_ARG)
+
+
 def _hangs(root, o, collisions):
     """Whether `o`'s top edge is its room's top or the bottom of a solid block it overlaps (world Y grows downward)."""
     body, room = _rect(o), thorn_room(root, o)
@@ -1660,8 +1670,8 @@ def _hangs(root, o, collisions):
 
 def check_decor(root, spawn, collisions):
     """Decor (#239): a known kind, a positive size, and the bottom edge on the top of a solid block (world Y grows downward);
-    a hanging kind (#421) instead has its top edge on its room's top or under a solid block, as a HangingVine."""
-    kinds, hanging, errors = decor_kinds(), decor_hanging_kinds(), []
+    a floating kind (D344) instead lies whole on the surface of a BlackWater; a hanging kind (#421) instead has its top edge on its room's top or under a solid block, as a HangingVine."""
+    kinds, hanging, floating, errors = decor_kinds(), decor_hanging_kinds(), decor_floating_kinds(), []
     for o in (o for o in spawn if kind(o) == 'Decor'):
         label = f"Decor {describe(o)}"
         if (prop(o, 'kind') or '').lower() not in kinds:
@@ -1674,6 +1684,11 @@ def check_decor(root, spawn, collisions):
                 errors.append(f"{label}: its top edge ({body[1]:g}) is neither the room's top nor the bottom of a solid block")
             continue
         bottom = body[1] + body[3]
+        if (prop(o, 'kind') or '').lower() in floating:
+            if not any(_num(w, 'y') == bottom and _num(w, 'x') <= body[0] and body[0] + body[2] <= _num(w, 'x') + _num(w, 'width')
+                       for w in spawn if kind(w) == 'BlackWater'):
+                errors.append(f"{label}: its bottom edge ({bottom:g}) is not on the surface of black water, whole within it")
+            continue
         if not any(kind(c) != 'QuickSand' and _x_overlap(_rect(c), body) and _num(c, 'y') == bottom for c in collisions):
             errors.append(f"{label}: its bottom edge ({bottom:g}) is not on the top of a solid block")
     return errors
@@ -1682,6 +1697,23 @@ def check_decor(root, spawn, collisions):
 FUNGI = ('HoneyFungus', 'FalseHoneyFungus')
 FUNGUS_ZONE_ABOVE = 32.0  # FungusTrap.ZONE_ABOVE: the trigger zone starts this far above the footprint (world Y grows downward)
 FUNGUS_DEFAULT_ZONE = 64.0  # FungusTrap.DEFAULT_ZONE
+# D344: the traps the Swamp's harmless plants could be taken for, and how far they keep from one (px, edge to edge).
+BOG_LOOKALIKES = {'cattail': ('ThornRoot', 'ThornTuft'), 'cotton-grass': ('ThornRoot', 'ThornTuft'), 'lily-pad': ('LegHold',), 'lily-pad-small': ('LegHold',)}
+BOG_LOOKALIKE_GAP = 48.0
+
+
+def check_bog_decor(spawn):
+    """The Swamp's living decor (D344): BOG_LOOKALIKE_GAP px from the trap it could be taken for, and nothing afloat over a hummock."""
+    errors, floating = [], decor_floating_kinds()
+    for o in (o for o in spawn if kind(o) == 'Decor'):
+        name = (prop(o, 'kind') or '').lower()
+        for t in (t for t in spawn if kind(t) in BOG_LOOKALIKES.get(name, ()) and _overlaps(_grown(_rect(o), BOG_LOOKALIKE_GAP), _rect(t))):
+            errors.append(f"Decor {describe(o)}: a harmless {name} within {BOG_LOOKALIKE_GAP:g} px of the {kind(t)} {describe(t)} it could be taken for")
+        for t in (t for t in spawn if name in floating and kind(t) == 'Hummock' and _x_overlap(_rect(o), _rect(t))):
+            errors.append(f"Decor {describe(o)}: floats over the Hummock {describe(t)}")
+    return errors
+
+
 STILL_MAX_PER_LEVEL = 2  # #299: one or two static look-alikes per level, or the player learns to ignore every mushroom
 SCENERY = ('Decor', 'HangingVine', 'Player')  # spawn objects that are not traps, pickups or mechanisms
 

@@ -125,6 +125,12 @@ def _backdrop(path, _changed, _size):
     return read(path)
 
 
+def play_sheet(root):
+    """The name of the tileset a map's play layer is drawn from, its first (`ForestTerrain`): the same tile id is another picture on another world's sheet."""
+    first = root.find('tileset')
+    return None if first is None or not first.get('source') else Path(first.get('source')).stem
+
+
 def backdrop_x(root):
     """Where in the backdrop a room's map starts."""
     found = root.find("properties/property[@name='backdropx']")

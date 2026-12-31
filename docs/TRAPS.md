@@ -137,7 +137,7 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `Ladder` | mechanism | Climbable support. |
 | `BossLift` | mechanism | The forest boss's floating earth platforms (D174): one-way supports the boss lifts 32 px and lets down; never lethal. |
 | `Hummock` | mechanism | The Swamp's peat post, on trial ([SWAMP_1.md](SWAMP_1.md)): a one-way support that sinks under the hero and comes up empty; it hurts nobody, the pit under it does. No shipped room places it. |
-| `BlackWater` | scenery | The surface drawn over a pit of the Swamp, on trial ([SWAMP_1.md](SWAMP_1.md)); no hitbox. No shipped room places it. |
+| `BlackWater` | scenery | The surface drawn over a pit of the Swamp ([SWAMP_1.md](SWAMP_1.md)); no hitbox. `swamp-1` places it, which no campaign plays yet. |
 | `Escalator` | mechanism | Moving platform; solid, never lethal. Straw top; stopped, a log lashed with rope; running, a plank over a pale twisted rope that runs along it (`art/objects/escalator.grid`, D325). Half as thick as the rotten log, a trap, and never spotted with rot. |
 | `Decor` | scenery | Scenery, including the static look-alike mushrooms (#299); no hitbox. |
 | `HangingVine` | scenery | The harmless vine that sways when a stone lands; no hitbox (not `ThornVine`). |

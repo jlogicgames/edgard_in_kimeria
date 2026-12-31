@@ -1,0 +1,9 @@
+# The small lily pad (#781), one native 12x3 frame, beside the larger one (lily-pad.grid: its palette, its rules).
+size 12 3
+color l 33421e
+color m 263615
+color d 15210e
+frame flat
+...lllllmm..
+mmmmmmmmmmmm
+..ddddddd...

@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria;
 
+import com.jlogicsoftware.kimeria.testsupport.BuiltLevels;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -51,7 +52,7 @@ class CollisionVisibilityTest {
         Gdx.files = new HeadlessFiles();
         try {
             List<String> invisible = new ArrayList<>();
-            for (String level : KimeriaGame.levelNames()) {
+            for (String level : BuiltLevels.names()) {
             for (RoomMap room : LevelPlan.load(assets, level).rooms) {
             GroundPicture ground = new GroundPicture(room);
             for (TiledObject c : ground.solids()) {
@@ -83,7 +84,7 @@ class CollisionVisibilityTest {
         try {
             List<String> sunk = new ArrayList<>();
             int tops = 0;
-            for (String level : KimeriaGame.levelNames()) for (RoomMap room : LevelPlan.load(assets, level).rooms) {
+            for (String level : BuiltLevels.names()) for (RoomMap room : LevelPlan.load(assets, level).rooms) {
                 GroundPicture ground = new GroundPicture(room);
                 for (TiledObject c : ground.solids()) {
                     if (c.y <= 0) continue; // a wall or ceiling from the room's top edge: nothing stands on it
@@ -114,7 +115,7 @@ class CollisionVisibilityTest {
         try {
             List<String> bare = new ArrayList<>();
             int tops = 0;
-            for (String level : KimeriaGame.levelNames()) for (RoomMap room : LevelPlan.load(assets, level).rooms) {
+            for (String level : BuiltLevels.names()) for (RoomMap room : LevelPlan.load(assets, level).rooms) {
                 GroundPicture ground = new GroundPicture(room);
                 for (TiledObject c : ground.solids()) {
                     if (c.y <= 0) continue; // a wall or ceiling from the room's top edge: nothing stands on it
@@ -235,7 +236,7 @@ class CollisionVisibilityTest {
         com.badlogic.gdx.Files previous = Gdx.files;
         Gdx.files = new HeadlessFiles();
         try {
-            for (String level : KimeriaGame.levelNames()) for (RoomMap room : LevelPlan.load(assets, level).rooms) judge.accept(room);
+            for (String level : BuiltLevels.names()) for (RoomMap room : LevelPlan.load(assets, level).rooms) judge.accept(room);
         } finally {
             Gdx.files = previous;
         }

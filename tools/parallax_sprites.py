@@ -30,7 +30,7 @@ TILESETS = ('forest/sky', 'forest/far', 'forest/grove', 'forest/mid', 'forest/fg
             'shared/moon', 'shared/clouds', 'forest/floor', 'forest/cave', 'forest/den', 'forest/cave-hive', 'forest/den-teeth', 'forest/den-midges',
             'forest/cave-tree', 'forest/cave-combs', 'forest/cave-pale', 'forest/cave-roots', 'forest/cave-ruts', 'forest/cave-thicket', 'forest/cave-tumble', 'forest/cave-burrow', 'forest/cave-copse', 'forest/cave-fork', 'forest/cave-logs', 'forest/cave-noose', 'forest/cave-scar', 'forest/cave-verge', 'forest/cave-weir',
             'swamp/plants', 'swamp/sky', 'swamp/moon', 'swamp/clouds-high', 'swamp/clouds-mid', 'swamp/clouds-low', 'swamp/mist', 'swamp/water',
-            'swamp/fg', 'swamp/floor')   # appended last: an earlier tileset keeps its gids
+            'swamp/fg', 'swamp/floor', 'swamp/haze', 'swamp/far', 'swamp/mid', 'swamp/boughs', 'swamp/mirror')   # appended last: an earlier tileset keeps its gids
 SHEET_COLUMNS = 16
 COLLECTIONS = ('forest/fg', 'swamp/boughs', 'swamp/fg')   # tilesets exported as a Tiled collection of images over ONE packed sheet (a sub-rectangle per piece), placed as tile objects
 COLLECTION_COLUMNS = 56        # tiles across the packed sheet of a collection: its pieces are wider than SHEET_COLUMNS

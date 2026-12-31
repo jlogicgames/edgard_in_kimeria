@@ -1096,6 +1096,11 @@ Rejected: an olive grey palette (background and earth run together) and black wa
 | Earth | the Forest's, darkened to 0.62 | 0.022 | 95 |
 | Grass edge | the Forest's | 0.095 | 128 |
 
+**As built, 2026-12-31** (`assets/tiles/swamp/backdrop.tmx`): the sky, the clouds and the mist are the table's colours darkened to 0.75, the haze to 0.75, the far wood to 0.65 and the moon
+to 0.5, because the hero high in a jump did not stand out from them. Over the built layers his outline is at worst 0.312 standing in the air and 0.296 rising; falling it is 0.254 (the Forest: 0.300, 0.281
+and 0.256). The wood is dense, as in the sketch: two rows of haze, two of far trunks and two of middle trees, each paler than the one before it, with sedge on the far shore and the middle trees mirrored in
+the water (`mirror.grid`). What stands lower in the picture is nearer and is drawn later, so a fallen trunk lies over the giants behind it (`SwampBackdropTest`).
+
 **Trees.** The Forest's straight trunks and round crowns are not used here. From the author's references and photographs of real swamps:
 
 - Most trunks are tall and nearly straight and many leave the top of the picture. One or two in a view are crooked, with one or two smooth bends, never a zigzag.
@@ -1105,10 +1110,16 @@ Rejected: an olive grey palette (background and earth run together) and black wa
 - Some trees have fallen: half sunk with the root plate up, or leaning on a neighbour.
 - A branch is thinner than its trunk, comes out from behind the bark and tapers. Moss hangs only from wood. Nothing hangs in the air: wood at the top of the picture enters from its edge.
 
+**Ground and walls** (the author approved the look on stills, 2026-12-31). The floor is moss cushions over a bank of cut peat (`art/terrain/swamp/terrain.grid`). An end wall, and any face taller than three tiles (a high
+step, above and below a ledge), is the side of that same bank: six tiles a side, in one of four orders by the cell's place (`swamp_rows`, `tools/parallax_game.py`); a pit's bank of up to three tiles keeps the face tiles.
+A face that looks right is lit by the moon, one that looks left is in shadow with a wet edge; the edge is uneven, with moss and roots standing out, and a wall that stands on a floor or a ledge ends in the floor's moss
+climbing it. Grey stone is the boulder, the slope and small stones in the peat, never a wall beside peat. The authored ground differs from the sketch's "Earth" and "Grass edge" rows: the peat runs from
+L 0.15 to 0.31 (chroma 0.011 to 0.028, hue 76 to 125), and the moss's main greens are at hue 121 to 138.
+
 **The top of the frame is filled** (the author, 2026-12-30): root-vines, leaves and moss hang from above in the foreground, as in the Forest, so that the picture is lush. Each runs off the top edge
 or grows from a bough, never from mid-air, and the Forest's foreground rules hold (rule B, 96 px of open sky between hanging pieces, D153).
 
-**Reused from the Forest in this palette** (the author, 2026-12-30): the big and giant leaves, ferns, grass tufts, hanging vines, roots and leaves, the bush, the floor sticks, stumps and mushrooms, the clouds and
+**Reused from the Forest in this palette** (the author, 2026-12-30): the big and giant leaves, ferns, grass tufts, hanging vines, roots and leaves, the bush (as the wild rosemary, [below](#the-swamps-living-decor-d344)), the floor sticks, stumps and mushrooms, the clouds and
 the moon. Not reused: straight trunks, round crowns, the foreground reeds, the look-alike mushroom, the bright flowers (they would compete with the fern flower).
 
 **Outline contrast in the sketch** (`tools/check_contrast.py` formula, floor 0.28):
@@ -1122,10 +1133,42 @@ the moon. Not reused: straight trunks, round crowns, the foreground reeds, the l
 | Hummock | 0.31 | 0.277 |
 
 **Measured later, on the composed sketch and not on a map:** over the authored backdrop with the sketch's trees the hero is at worst 0.377 on the ground and 0.278 / 0.260 / 0.275 at 40 / 80 / 110 px up
-(PR 1262); on the authored ground, where they stand, the hero has 0.396, the frog 0.506, the leech 0.371 and the hummock 0.268, so the hummock needs a lighter edge (PR 1263).
+(PR 1262); on the authored ground, where they stand, the hero has 0.396, the frog 0.506, the leech 0.371 and the hummock 0.268, so the hummock needed a lighter edge (PR 1263).
 
-**Open, tracked in [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781):** the hero high in a jump and the hummock's worst place are under the floor and must reach it on the real layers; the aqua of the fairy and of
+**The hummock, redrawn** (the author approved the look, 2026-12-31; the one before was rejected: it looked like a cement block). A cushion of the ground's moss with uneven tufts overhangs a worn neck
+of the ground's dark peat, darker toward the water, on bare roots; the colours are those of `art/terrain/swamp/terrain.grid`, the left edge is wet and the moon lights the right one. The shape, not a
+foreign colour, tells it from firm ground: the cap overhangs and the neck is eaten away. As it sinks, the roots go under first, then the neck, and last only the moss cushion shows. It is one frame,
+`post`, 48x40. Its outline is 0.322 at worst over the six hummocks of `swamp-posts` (floor 0.28; `tools/check_contrast.py`, 2026-12-31), reached with the moss and the lit edge: the peat was not bleached and the gate was not changed. An agent saw it in the running
+web build, standing and sinking under the hero (2026-12-31).
+
+**Open, tracked in [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781):** the hero high in a jump is under the floor and must reach it on the real layers; the aqua of the fairy and of
 the magic was never seen on this background.
+
+### The Swamp's living decor ([D344](DECISIONS.md#d344-the-swamps-living-decor-781-2026-12-31-details-d64-d202-d291))
+
+The Swamp's answer to the Forest's bush and flowers, chosen by the author from five sketches (2026-12-31). All are `Decor` kinds: harmless, no collision, still until something passes or
+the water is struck, nothing random. Sources `art/objects/decor/<kind>.grid`, sheets `assets/images/objects/decor-<kind>.png`.
+
+| Kind | Size | What it is, where it stands | How it moves | Taken for |
+| --- | --- | --- | --- | --- |
+| `cattail` | 32×44 | Cattail with brown heads, on the bank by the water | Leans its whole height as the clump of flowers does, the full swing of `entity.Sway` (3.5 s); shaken out of its rest it lets six specks of down go, 1.45 to 2.2 s | The sharp reed (its Swamp look is not drawn yet, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)): planned pale and pointed, out of the ground. 48 px apart |
+| `cotton-grass` | 28×26 | Cotton grass, on the edge of a mire and on wet banks | Leans, 0.6 of the swing | The sharp reed, 48 px apart; the fern flower: its wool is a matt grey green and never lit |
+| `ledum` | 32×24 | Wild rosemary with dull cream umbels, the Swamp's one bush, on the drier bank | The bush's three brush frames, 0.75 s | - |
+| `lily-pad`, `lily-pad-small` | 20×4, 12×3 | Lily pads on black water, seen from the side | A wave tilts them about their middle, away from where the water was struck | The toothed lily (`LegHold`), 48 px apart; a support: they are at most 4 px thin, without flower or teeth |
+| `duckweed` | 24×2 | Duckweed on black water | A wave carries it aside and back, about 3 px for a full wave, under 5 px where waves add | - |
+
+**The wave** (`world.WaterStir`). The water is struck when a hummock takes a weight or loses it, and when the hero or a monster falls through the surface (60 px/s or faster). The wave runs at 90 px/s,
+so the nearer leaf rocks first, fades to nothing at 160 px and stays in its own water. It is a picture only.
+
+**Placing.** What stands has its bottom edge on a floor; what floats has its bottom edge on the top edge of a `BlackWater`, whole within it, and never over a hummock (`check_decor`,
+`check_bog_decor` in `tools/check_tiled_links.py`). Keep plants off the mushrooms and sticks of the floor decor: they hide each other. The still cattails, reeds and sedge of the scenery layers stay
+still: those behind the water are nearly black, these in front are lighter.
+
+**Contrast** (decor tier: outline at most 0.20, body 0.08 to 0.20), measured on the 41 pieces of the three rooms that place them, `swamp-shore`, `swamp-mire` and `swamp-posts`: cattail 0.122 to 0.189, cotton grass 0.140 to 0.190,
+wild rosemary 0.157 to 0.196, lily pads 0.159 to 0.183, duckweed 0.166 to 0.187; bodies 0.114 to 0.197. Cotton grass and wild rosemary pass only in some places, the cattail in all measured ones; the floor decor keeps off all three (`STANDING_DECOR`, `tools/floor_decor.py`). `validateContrast` measures each one where a room places it.
+
+**Left out:** hanging moss that swings (it needs a low bough over the way, and no room has one), the plumed reed (too near the sharp reed), fern and white water lily (they compete with the fern
+flower), sundew and puffball (they look like traps).
 
 ## Environment effects (author checklist, 2026-11-05, [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239))
 
@@ -1290,8 +1333,8 @@ depends on it.
   `kind` accepts `bush` here; the class is written so that a new kind is one sheet and one table entry (`lookalike` was added by #299, below).
 - **Other kinds.** The planned shrub, fern and decor mushroom are dropped ([#833](https://github.com/jlogicgames/edgard_in_kimeria/issues/833),
   [D202](DECISIONS.md#d202-flowers-a-bright-harmless-decoy-decor-kind-833-2026-12-05-amends-d76)): the foreground and scenery layers already
-  carry ferns, grass and reeds (D108), the floor decor carries mushrooms and sticks (D177), and a shrub would be a small bush. The kinds
-  built beyond the bush and the look-alike are the flowers, below.
+  carry ferns, grass and reeds (D108), the floor decor carries mushrooms and sticks (D177), and a shrub would be a small bush. The flowers
+  are below; the Swamp's six kinds are in [The Swamp's living decor](#the-swamps-living-decor-d344).
 - **Flowers (`decor-flowers`, `decor-flower-one`, `decor-flower-tall`, `decor-flower-two`; D202, #833, #840).** A harmless decoy in four
   kinds, all **active** `Decor` kinds like the bush, four frames each (`idle`, `brush1`, `brush2`, `settle`; the game draws `idle` only since D291), sheets
   `assets/images/objects/decor-<kind>.png`, sources `art/objects/decor/<kind>.grid` (`flowers.grid` for the clump), previews

@@ -74,6 +74,13 @@ public final class SpriteSheets {
     public static final Sheet DECOR_FLOWER_ONE = new Sheet("images/objects/decor-flower-one.png", 12, 16);
     public static final Sheet DECOR_FLOWER_TALL = new Sheet("images/objects/decor-flower-tall.png", 12, 24);
     public static final Sheet DECOR_FLOWER_TWO = new Sheet("images/objects/decor-flower-two.png", 16, 16);
+    // The Swamp's plants (#781): wild rosemary with the bush's four frames, cattail and cotton grass of one; and what lies on its black water.
+    public static final Sheet DECOR_LEDUM = new Sheet("images/objects/decor-ledum.png", 32, 24);
+    public static final Sheet DECOR_CATTAIL = new Sheet("images/objects/decor-cattail.png", 32, 44);
+    public static final Sheet DECOR_COTTON_GRASS = new Sheet("images/objects/decor-cotton-grass.png", 28, 26);
+    public static final Sheet DECOR_LILY_PAD = new Sheet("images/objects/decor-lily-pad.png", 20, 4);
+    public static final Sheet DECOR_LILY_PAD_SMALL = new Sheet("images/objects/decor-lily-pad-small.png", 12, 3);
+    public static final Sheet DECOR_DUCKWEED = new Sheet("images/objects/decor-duckweed.png", 24, 2);
     // Hanging scenery vine (#239 step 5): one frame; tools/sprite_layouts.py DECOR_SHEETS.
     public static final Sheet DECOR_VINE = new Sheet("images/objects/decor-vine.png", 8, 40);
     // Static look-alike mushroom scenery (#299): one frame, never animated; tools/sprite_layouts.py DECOR_SHEETS.

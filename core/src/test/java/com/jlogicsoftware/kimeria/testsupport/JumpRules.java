@@ -46,12 +46,16 @@ public record JumpRules(Set<String> floorTraps, Set<String> threats, String notG
             "Wolf", "Spider", "ThornVine", "Bramble", "Puffball", "RollingTrunk", "Magpie", "FlyingBeetle"),
         "QuickSand", Chain.BESIDE_THREAT);
 
+    /** Neither mire nor black water is ground, and a hummock is a post in a pit: every hop from one to the next, and out of the mire, is required. */
+    public static final JumpRules SWAMP_1 = new JumpRules(Set.of("ThornRoot"), Set.of("RedMob", "YellowMob", "MosquitoSwarm"), "QuickSand", Chain.BESIDE_THREAT);
+
     /** The option of {@code levelName}; a level without one has to name its own before its jumps are counted. */
     public static JumpRules of(String levelName) {
         return switch (levelName) {
             case "forest-2" -> FOREST_2;
             case "forest-4" -> FOREST_4;
             case "forest-3" -> FOREST_3;
+            case "swamp-1" -> SWAMP_1;
             default -> throw new IllegalArgumentException(levelName + " has no JumpRules");
         };
     }

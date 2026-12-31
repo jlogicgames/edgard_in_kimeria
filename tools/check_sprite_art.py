@@ -79,6 +79,7 @@ ALLOWED = {
     ('effects/BombExplosionEffect.java', 'render', 'quad'): 'time-varying explosion shader',
     ('effects/ShockwaveEffect.java', 'render', 'quad'): 'time-varying shockwave shader',
     ('effects/FogEffect.java', 'render', 'quad'): 'moving menu atmosphere shader',
+    ('effects/RainFx.java', 'fill', 'quad'): 'the drops of the Swamp drizzle (#781, approved particle category): streaks 1 px wide that fall in half a second and splash in three 1 px specks or a 1 px ring line for 0.24 to 0.42 s; they depict no object and nothing can be done with them',
     ('effects/KimeriaBloodSystem.java', 'render', 'quad'): 'simulated impact particles',
     ('ui/Overlay.java', 'panel', 'quad'): 'UI panel/fade geometry',
     ('ui/Overlay.java', 'buttons', 'quad'): 'menu focus/button geometry',

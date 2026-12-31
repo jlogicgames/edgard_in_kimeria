@@ -3127,6 +3127,14 @@ class AllocationBudgetTest {
         assertWithinBudget("falling leaves", FALLING_LEAVES_CEILING, bytes);
     }
 
+    /** The Swamp's drizzle (#781) through the real {@code Level}: its drops fall on the room's own ground, water and hero, land, and are drawn, every frame. */
+    @Test void drizzleOverARoomOfTheSwamp() {
+        Level level = harness.roomOf("swamp-1", 0);
+        assertTrue(level.rain().count() > 0, "it rains in the Swamp");
+        double bytes = AllocationProbe.bytesPerFrame(i -> { level.updateRain(STEP); level.rain().render(batch); level.rain().renderFront(batch); });
+        assertWithinBudget("drizzle", FALLING_LEAVES_CEILING, bytes);
+    }
+
     /** A bush brushed by a walking hero every {@link #BURST_CYCLE_FRAMES} frames (its animation lasts 0.75 s): {@code notice}, {@code update} and {@code render} through the batch. */
     @Test void decorBrushThroughTheRealLevel() {
         Level level = harness.roomOf("forest-0", 0);
@@ -3157,6 +3165,35 @@ class AllocationBudgetTest {
         });
         assertTrue(played[0], "the brush must actually play in this scenario");
         assertWithinBudget("decor flowers brush", DECOR_BRUSH_CEILING, bytes);
+    }
+
+    /** The Swamp's living decor (D344), one of each kind in the trial's hummock room: the plants brushed and the hummock loaded or left every {@link #BURST_CYCLE_FRAMES} frames, the wave, the down and the drawing with them. */
+    @Test void swampDecorThroughTheRealLevel() {
+        Level level = harness.roomOf("swamp-trial", 3);
+        var post = level.ground.fallingPlatforms.stream().filter(com.jlogicsoftware.kimeria.entity.objects.Hummock.class::isInstance).findFirst().orElseThrow();
+        String[] kinds = {"ledum", "cattail", "cotton-grass", "lily-pad", "lily-pad-small", "duckweed"};
+        for (String kind : kinds) level.decor.add(new com.jlogicsoftware.kimeria.entity.objects.Decor(harness.assets(), kind, post.position.x - 24, 300, 20, 20, false));
+        Rectangle hero = new Rectangle(post.position.x - 20, 290, HeroBody.W, HeroBody.H);
+        var stir = new com.jlogicsoftware.kimeria.world.WaterStirProbe(level);
+        int plants = level.decor.size() - kinds.length;
+        boolean[] rocked = new boolean[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (i / BURST_CYCLE_FRAMES % 2 == 0) post.collideWithActor();
+            post.update(STEP);
+            stir.update(STEP);
+            for (int d = plants; d < level.decor.size(); d++) {
+                var decor = level.decor.get(d);
+                if (i % BURST_CYCLE_FRAMES == 0) decor.notice(hero, 100);
+                decor.update(STEP);
+                float way = decor.takeDown();
+                if (way != 0) stir.down(decor.centerX(), decor.getY(), way);
+                decor.render(batch);
+                rocked[0] |= decor.floats() && decor.playing();
+            }
+            stir.effects(batch, STEP);
+        });
+        assertTrue(rocked[0], "the leaves must actually rock in this scenario");
+        assertWithinBudget("the Swamp's living decor", DECOR_BRUSH_CEILING, bytes);
     }
 
     /** One flower of each of the four kinds (#840) from the rooms of forest-0 and forest-1, brushed together every {@link #BURST_CYCLE_FRAMES} frames: {@code notice}, {@code update} and {@code render} through the batch. */

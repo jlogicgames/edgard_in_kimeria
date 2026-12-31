@@ -1,52 +1,60 @@
-# A hummock, the peat post in the Swamp's black water (docs/SWAMP_1.md, on trial): moss on top, dry peat, then wet peat with roots; the water is laid over its foot. Native 48x40, hand-typed.
+# A hummock, the peat post in the Swamp's black water (docs/SWAMP_1.md, on trial): a cushion of the ground's moss that hangs over a
+# worn neck of the ground's peat, darker and wetter to the water, on bare roots; the water is laid over its foot. Colours and
+# strokes are those of art/terrain/swamp/terrain.grid. What tells it from firm ground is the shape: the cap overhangs, the neck
+# is eaten away. e v is the wet left edge, h the lit right one (the moon is up on the right). Native 48x40, hand-typed.
 size 48 40
-color K 120d0a
-color s b8cf6a
-color g 7f9c42
-color G 4e6a2c
-color p 7a5a3c
-color P 5a412c
-color w 3c2c22
-color W 2a1f1a
-color r 8f7350
-frame post mirror
-..ssssssgsssssssgsssssss
-.sggggsggggssgggggggssgg
-KgGgggggGgggggGgggggggGg
-KGGgGGggGGgGGgGGGggGGgGG
-KpGGpGGGpGGpGGpGGGpGGGpG
-KppGppGppppGppppGpppGppp
-.KpppppPppppppPppppppppp
-.KpPppppppPppppppppPpppp
-.KppppPppppppppPpppppppp
-.KpppppppppPppppppPppppP
-.KPppPppPpppppPppppppPpp
-..KpppppppPppppppPpppppp
-..KpPppPppppPppppppPpppp
-..KPpppPpPppppPpPpppppPp
-..KPPpPPpppPPpppPPpPPppP
-..KPPPPpPPPPpPPPPPpPPPPP
-..KrPPPPPrPPPPPPrPPPPPPr
-..KPrPPwPPrPPwPPPrPPwPPr
-..KPrwPPPPrPPPPwPrPPPPrP
-..KwPrPwPPPrPwPPPrPwPrPP
-...KPrwPPwPrPPPwPrPPwrPw
-...KwwrPwwPrwPwwrPwPPrww
-...Kwwrwwwwrwwwwrwwwrwww
-...Kwwwrwwwwrwwrwwwwrwww
-...KwWwrwwWwrwwrwWwwrwWw
-...Kwwwwrwwwrwwrwwwrwwww
-...KWwwwrwwWwrwrwwWrwwww
-...KwwWwwrwwwrwrwwwrwwWw
-....KwwwWrwwwrwwrwwrwwww
-....KWwwwwWwwwwwWwwwwwwW
-....KwwWwwwwWwwwwwWwwwWw
-....KWwwwWwwwwWwwWwwWwww
-....KwWwwwwWwwwwwwwwwwwW
-....KWWwWwwwWwWwwWwWwwWW
-....KWWWwWWwWWwWWwWWwWWW
-....KWWWWWWWWWWWWWWWWWWW
-....KWWWWWWWWWWWWWWWWWWW
-....KWWWWWWWWWWWWWWWWWWW
-....KWWWWWWWWWWWWWWWWWWW
-....KWWWWWWWWWWWWWWWWWWW
+color S c1d293
+color a 95ae63
+color G 67843d
+color g 3f5b24
+color n 1f3617
+color 1 0a0c07
+color 2 151710
+color 3 1f1f16
+color 4 29261b
+color 5 32281a
+color e 435146
+color v 27271e
+color u 363428
+color h 4d4939
+frame post
+..SSSSSSS...SSSSSSSSSS..SSSSSSSSS...SSSSSSSSSS..
+.SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+SSaSSSSaSSSSaaSSSSaaSSSSSaSSSSSaSSSSaaSSSSaSSaSS
+SaSSaSSSSaSSaGGaSaGGaSSaSSSSaSSSSSaGGaSSaSSSSaSa
+aGaSSaSaSSaaGggGaGggGaSSaSSSSaSSaaGggGaSSaSaaSaG
+GgGaaSSaaaGaGgngGgnngGaSaaSSaSaaGaGnngGaSSaaGaGg
+gngGaGaaGaGGgnnngnn1ngGaGaaSaaGaGgn11ngGaaGaGGgn
+ngngGaGaGGgGgn1nnn151ngGaGaaGaGGgn1551ngGaGGgGng
+n1nggGgGaGggn15515551ngGgGaGGaGggn1555ngGgGaggn1
+.n1nggGgGgGgn155535551ngGgGGaGgn155551nggGgGgn1.
+.n.1nggGgGgn15555535551nggGgGGgn1553551nggGggnh.
+...e1nggGgn1535535353531nggGgggn13535351ngggn1h.
+...ev1nggn135353533535331nggggn1353353331ngn14h.
+...ev41gn13533333353353331nggn133335333331n134h.
+....ev1n1333333433335333331gn1333333333333133h..
+....ev31433343333344u123333n14433334u12333434h..
+....ev33333444333334u1223334444333344u1223334h..
+.....ev3333343333344u1223333443333344u122333h...
+.....ev34333333333344u122333333333334u1233334h..
+.....ev34433333333334u12233333333334u12233344h..
+......ev33334u122333344u1233334u12334u1223334h..
+......ev33334u1223333344u123334u122341223333h...
+.....ev433334u1223h333344u123334u12233122333h...
+......ev333344u1223hu333344u123334u122133332h...
+......ev2333344u1223hu333344u123344u1223u32h....
+.......ev2333344u1223h1333344u123344u122hu2h....
+.......ev32233344u122hu1333344u123344u1h1u2h....
+......hev222233344u1h21hu233344u122344hu12hu....
+.....hu.v2222233341h122h1u23334412223hu122.hu...
+....hu..v122222221h22221h1u222322122h1u212..hu..
+...h.u...12222221h12222121h12221221h21212...1h..
+..hu.....11221212h2212221121u21221h212111....uh.
+.hu......11122121h21212112112u121h121211......h.
+.u........111211h11211211121112uh112111.......uh
+..........11111111121111211111h11u11111.........
+..........1121111112111111211111h111211.........
+...........11111111111111111111h11u111..........
+...........1111211111121111111111111h1..........
+............111111111111112111111111............
+.............1111111111111111111111.............

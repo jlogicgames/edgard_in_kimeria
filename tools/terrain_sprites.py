@@ -3,7 +3,7 @@
 
 `art/terrain/forest/terrain.grid` is the drawing, one character per pixel. This module only parses it, places the pieces on a
 320x128 sheet (20x8 tiles: the first 140 are at the tile ids of the retired third-party sheet, which the maps keep, the last row is the dens' burrow, #995), and writes `out/ForestTerrain.png`
-and `Forest-new.tsx`; it contains no drawing logic. `art/terrain/swamp/terrain.grid` is the Swamp's, on a sheet of the same size: its plain ground, faces, rock, slab, boulder and slope have the Forest's tile ids, its moss and peat take ids of Forest pieces it has none of. Grid format: `tile N`, `color <char> <RRGGBB>`, then
+and `Forest-new.tsx`; it contains no drawing logic. `art/terrain/swamp/terrain.grid` is the Swamp's, on a sheet of the same size: its plain ground, faces, slab, boulder and slope have the Forest's tile ids, its moss, peat and walls take ids of Forest pieces it has none of. Grid format: `tile N`, `color <char> <RRGGBB>`, then
 `piece <name> <wtiles> <htiles> at <col> <row>` plus rows. The third-party props the maps still use (`prop-<id>`) are pieces too.
 """
 from pathlib import Path

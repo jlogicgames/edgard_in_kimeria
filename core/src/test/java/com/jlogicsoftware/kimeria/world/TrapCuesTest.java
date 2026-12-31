@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.BuiltLevels;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.KimeriaGame;
 import com.jlogicsoftware.kimeria.entity.Entity;
@@ -140,7 +141,7 @@ class TrapCuesTest {
 
     /** Every room and cave of every level, with the traps of it. */
     private void everyTrap(java.util.function.BiConsumer<Level, Entity> test) {
-        for (String name : KimeriaGame.levelNames()) {
+        for (String name : BuiltLevels.names()) {
             Level level = h.roomOf(name, 0, () -> seen);
             for (int room = 0; room < level.roomCount(); room++) {
                 level.memory.room = room;

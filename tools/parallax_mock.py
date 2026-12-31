@@ -134,7 +134,10 @@ FG_PAD = 640                            # px of canvas left of x 0 for foregroun
 # between the pieces at its ends. Bare lengths are foreground px (x as authored), between sheet rectangles of the sharp pieces.
 LONG_ROOM = VIEW[0] + 6 * TILE
 # piece: the top y it may hang at. A suggestion names the first that fits, so the lighter pieces come first.
-HANGING = {'near-sprig': (0,), 'near-fern': (0,), 'near-canopy': (0,), 'vine-curtain': (0, -TILE), 'roots-curtain': (0, -TILE)}
+HANGING = {'near-sprig': (0,), 'near-fern': (0,), 'near-canopy': (0,), 'vine-curtain': (0, -TILE), 'roots-curtain': (0, -TILE),
+           # the Swamp's mossy boughs (#781): cut by their top row, so they start over the view and carry no `-top` piece
+           **{piece: (-TILE,) for piece in ('moss-tuft', 'moss-beard', 'moss-bough', 'moss-bough-left', 'bough-droop', 'bough-droop-left', 'bough-fork', 'bough-long',
+                                            'bough-long-left', 'moss-long', 'moss-long-left')}}
 RISING = {'rise-reeds': (130,), 'rise-fern': (112,)}   # the tall pieces standing on the bottom, and their top y
 RISING_UNASKED = {'rise-trunk': (112,)}   # counts as a tall rising piece but is never asked for: the near tier's trunks are #635's
 SKETCH_ONLY = ('hang-leaves-l', 'trunk-near')   # drawn for a sketch's top-left corner (cut at its side): not counted, not asked for
@@ -153,6 +156,7 @@ EXCLUDED_TYPES = {key.split(':')[0] for key, row in contrast.SPRITES.items() if 
 REQUIRED_TYPES = {'HangingHive', 'Deadfall', 'Bat', 'Bramble', 'Collectable', 'FireballRefill', 'Stone', 'Ladder', 'Spider', 'Beetle',
                   'RedMob', 'Escalator', 'Trigger'}
 assert REQUIRED_TYPES <= EXCLUDED_TYPES, REQUIRED_TYPES - EXCLUDED_TYPES
+SWAMP_SHEET = 'SwampTerrain'
 FUNGUS_TILES = {127, 128, 129}         # the honey fungus is drawn by play-layer tiles, not an object
 CLOUD_DRIFT = 3
 CLOUD_WRAP = 1024
@@ -882,7 +886,7 @@ def exclusions(scene, unique=False):
             continue   # the sprite of an object already listed
         if contrast.SPRITES[key][0] == 'active':
             rects.append((key, x, y, x + w, y + h))
-    for r, row in enumerate(play_rows(scene)):
+    for r, row in enumerate(play_rows(scene) if tmx.play_sheet(scene.root) != SWAMP_SHEET else ()):   # the Swamp's sheet has peat on these ids
         for c, gid in enumerate(row[:scene.play_columns]):
             if gid in FUNGUS_TILES:
                 rects.append(('honey fungus', c * TILE, r * TILE, c * TILE + TILE, r * TILE + TILE))
@@ -892,6 +896,9 @@ def exclusions(scene, unique=False):
 BOX_TOP = 1                             # a PIL bbox is (left, top, right, bottom)
 BOX_BOTTOM = 3
 STRIP_LAYERS = ('sky', 'far', 'grove', 'mid')   # the layers whose art runs on to the bottom of the view; stars, moon and clouds are free pieces
+SWAMP_STRIPS = ('sky', 'water')   # the Swamp's trees stand on the far bank, before its water
+SWAMP_LAYERS = ('sky', 'moon', 'clouds-low', 'clouds-mid', 'clouds-high', 'shade', 'haze', 'mist-far', 'far', 'mist-near', 'water', 'glimmer', 'ripples', 'pads',
+                'fallen', 'mid', 'mist-water', 'reeds', 'play-above', 'Background')
 
 
 def drawn_rows(image):
@@ -938,7 +945,8 @@ def check_bleed(scene, out=print):
                 fail(f'{label}: its last drawn row ends at screen y {bottom:g} at camera top {cam_top} (needs {VIEW[1] + margin} or more)')
                 break
     present = {d.element.get('name') for d in layers.layers}
-    for name in [layer[0] for layer in LAYERS] + ['play-above'] + (['play-below'] if scene.game else []):
+    swamp = tmx.play_sheet(scene.root) == SWAMP_SHEET
+    for name in list(SWAMP_LAYERS if swamp else [layer[0] for layer in LAYERS]) + ['play-above'] + (['play-below'] if scene.game else []):
         if name not in present and name != 'foreground':
             fail(f'layer {name} is missing')
     play = [d for d in layers.layers if d.element.get('name') in ('play-above', 'Background', 'play-below')]
@@ -949,8 +957,8 @@ def check_bleed(scene, out=print):
     for d in layers.layers:
         if d.element.tag == 'layer' and d.element.get('name') not in ('play-above', 'Background', 'play-below'):
             rows = drawn_rows(d.image) or (0, 0)
-            edges(d.element.get('name'), d.oy, rows, d.py, rows[0] == 0, d.element.get('name') in STRIP_LAYERS)
-    spots = sprites.layout('forest/fg')[0]
+            edges(d.element.get('name'), d.oy, rows, d.py, rows[0] == 0, d.element.get('name') in (SWAMP_STRIPS if swamp else STRIP_LAYERS))
+    spots = foreground_gids(scene.root)[1]
     _, _, pieces = tile_images(scene.mock)
     for d in layers.layers:
         if d.element.tag != 'objectgroup':
@@ -1247,10 +1255,14 @@ def clears(mask, image, x, y):
 
 
 def foreground_gids(root):
-    """{piece name: its gid in this map} and {piece name: its sheet spot} of the foreground collection."""
-    first = next(int(t.get('firstgid')) for t in root.findall('tileset') if t.get('source').endswith('forest-fg.tsx'))
-    spots = sprites.layout('forest/fg')[0]
-    return {name: first + spot[0] for name, spot in spots.items()}, spots
+    """{piece name: its gid in this map} and {piece name: its sheet spot} of the map's foreground collections (the Swamp's boughs are one of their own)."""
+    gids, spots = {}, {}
+    for key in sprites.COLLECTIONS:
+        first = next((int(t.get('firstgid')) for t in root.findall('tileset') if Path(t.get('source')).stem == key.replace('/', '-')), None)
+        if first is not None:
+            spots.update(sprites.layout(key)[0])
+            gids.update({name: first + spot[0] for name, spot in sprites.layout(key)[0].items()})
+    return gids, spots
 
 
 def placed_group(group, root, placed):
@@ -1319,6 +1331,7 @@ def check_middle(scene, groups, pieces, out=print):
         failures.append(f'{", ".join(STONE_BARRED)} in a room with a stone (D113)')
     rising = {**RISING, **RISING_UNASKED}
     placements = {**HANGING, **rising}
+    spots = foreground_gids(scene.root)[1]
     for piece, x, top, _ in sharp_pieces(groups, pieces):
         if piece in placements and top not in placements[piece]:
             failures.append(f'{piece} at x {x} has its top at y {top}, not at {" or ".join(str(t) for t in placements[piece])}')
@@ -1330,7 +1343,7 @@ def check_middle(scene, groups, pieces, out=print):
         report = []
         for what, counted, limit, candidates in (('hanging', HANGING, HANG_BARE_MAX, HANGING),
                                                  ('tall rising', rising, RISE_BARE_MAX, RISING)):
-            allowed = {k: v for k, v in candidates.items() if not (stone and k in STONE_BARRED)}
+            allowed = {k: v for k, v in candidates.items() if k in spots and not (stone and k in STONE_BARRED)}
             stretches = bare_stretches(span, piece_extents(groups, pieces, counted))
             full = 0
             for start, length in stretches:

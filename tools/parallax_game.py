@@ -8,8 +8,8 @@ Idempotent (a second run changes nothing). It
 - copies the exported parallax tilesets (`art/parallax/*/out`) to `assets/images/parallax/` and writes their `.tsx` files to
   `assets/tiles/parallax/` (image paths rewritten); each world's terrain sketch (`art/terrain/<world>/out/<World>Terrain.png`, `TERRAINS`)
   becomes `assets/images/Tileset/<World>Terrain.png` with its own `<World>Terrain.tsx`: `ForestTerrain` (its first 140 tiles at the tile
-  ids of the retired third-party sheet), the play tileset of every forest map, and `SwampTerrain` (#781), which no map uses
-  (`swamp_rows` lays its moss and peat; the installer does not call it);
+  ids of the retired third-party sheet), the play tileset of every forest map, and `SwampTerrain` (#781), whose
+  moss and peat `swamp_rows` lays over the same plain ground;
 - lays again what is drawn over a room's collisions (`build_room`), where a tile that is right already stays: the play layer (`retile`: block
   faces, D114), `play-above` (1 row, `offsety` -16) and `play-below` (the deep soil, 1 row, `offsety` = the room height; the bleed is what the
   camera top's 0 to 8 px range and the shake need, D111);
@@ -95,7 +95,7 @@ KIND.update({gid: 1 for gid in DEN_FOOT + DEN_EARTH + DEN_HEAD + DEN_WALL_RIGHT 
 KIND[DEN_DEEP] = 3
 
 
-# The Swamp's own ground (#781, art/terrain/swamp/terrain.grid): the ids of the plain ground, the faces, the rock, the slab, the boulder and the slope are the Forest's; its floor is one of two
+# The Swamp's own ground (#781, art/terrain/swamp/terrain.grid): the ids of the plain ground, the faces, the slab, the boulder and the slope are the Forest's; its floor is one of two
 # moss strips four tiles long and its earth a peat bank of 4 by 3 tiles, laid by the cell's place so the drawing runs across the tiles; details break its repeat. A root leaves the moss in the strip's second column.
 # These tiles stand on ids that carry props, the ruin, the hanging root and the cave and den ceilings on the Forest's sheet: a Swamp map has none of those yet.
 SWAMP_MOSS = ((113, 114, 115, 116), (121, 122, 123, 124))
@@ -104,9 +104,16 @@ SWAMP_DETAILS = (((45, 46, 47, 48), (49, 50, 51, 91), (92, 93, 94, 95)), ((96, 9
 SWAMP_PLAIN_IN = 4   # of this many peat tiles two stay plain and one takes each of the two details
 SWAMP_ROOT_ON, SWAMP_ROOT_END, SWAMP_ROOT_COLUMN = (133, 134, 135), (136, 137, 138), 1   # by the peat's row
 SWAMP_ROOT_TILES = 3   # the longest root
+# A wall is the side of the same bank: a face taller than SWAMP_FACE_ROWS (an end wall, a high step) takes six tiles in one of four orders, and one that stands on a floor
+# ends in the floor's moss climbing it. In the Forest the ids of the first three are the rock of the end walls, which a Swamp room has none of.
+SWAMP_WALL = ((2, 3, 4, 30, 31, 32), (6, 7, 8, 40, 41, 60))   # air on the right, air on the left
+SWAMP_ORDERS = ((0, 1, 2, 3, 4, 5), (0, 4, 1, 2, 3, 5), (0, 3, 1, 2, 4, 5), (0, 3, 4, 1, 2, 5))   # 1 runs on into 2 and 5 into 0
+SWAMP_FACE_ROWS = 3
+SWAMP_FACE = tuple({*wall, foot, *faces} for wall, foot, faces in zip(SWAMP_WALL, ROCK_FOOT, FACES[::-1]))   # every tile of a face, by its side
 SWAMP_TOPS = {GROUND[0][1]} | {gid for strip in SWAMP_MOSS for gid in strip}
 SWAMP_BODIES = {GROUND[1][1], *BODY_VARIANTS, *SWAMP_ROOT_ON, *SWAMP_ROOT_END} | {gid for bank in (SWAMP_PEAT,) + SWAMP_DETAILS for row in bank for gid in row}
 SWAMP_PLAIN = {gid: GROUND[0][1] for gid in SWAMP_TOPS} | {gid: GROUND[1][1] for gid in SWAMP_BODIES}
+SWAMP_PLAIN |= {gid: faces[0] for wall, foot, faces in zip(SWAMP_WALL, ROCK_FOOT, FACES[::-1]) for gid in (*wall, foot)}
 
 
 class Kit(NamedTuple):
@@ -171,7 +178,38 @@ def swamp_rows(rows):
                     room = r + 1 < len(rows) and plain[r + 1][c] == body
                     length[c] = length[c] + 1 if above in SWAMP_ROOT_ON else 1
                     row[c] = (SWAMP_ROOT_ON if room and length[c] < SWAMP_ROOT_TILES and variant(r, c, 3) else SWAMP_ROOT_END)[r % 3]
+    swamp_walls(rows)
     return rows
+
+
+def swamp_wall(r, c, side):
+    """The wall tile of the cell, row -1 (over the room's top) too: the six tiles in the order of the cell's place."""
+    length = len(SWAMP_WALL[side])
+    return SWAMP_WALL[side][SWAMP_ORDERS[variant(r // length, c, len(SWAMP_ORDERS))][r % length]]
+
+
+def swamp_walls(rows):
+    """The faces of `rows`, in place: the foot where one stands on a floor (an inner corner under it), the wall's tiles where it is tall."""
+    corners = {INNER_UR, INNER_ULR}, {INNER_UL, INNER_ULR}
+    for side, faces in enumerate(SWAMP_FACE):
+        for c in range(len(rows[0])):
+            run = []
+            for r in range(len(rows) + 1):
+                if r < len(rows) and rows[r][c] in faces:
+                    run.append(r)
+                    continue
+                if len(run) > SWAMP_FACE_ROWS:
+                    for k in run:
+                        rows[k][c] = swamp_wall(k, c, side)
+                if run and r < len(rows) and rows[r][c] in corners[side]:
+                    rows[run[-1]][c] = ROCK_FOOT[side]
+                run = []
+
+
+def swamp_above(above, rows):
+    """`play-above` with each wall of the Swamp going on over the room's top in its own order."""
+    return [[next((swamp_wall(k - len(above), c, side) for side, wall in enumerate(SWAMP_WALL) if rows[0][c] in wall), gid) for c, gid in enumerate(row)]
+            for k, row in enumerate(above)]
 
 
 def swamp_plain(rows):
@@ -484,15 +522,23 @@ def outside_columns(text):
     return frozenset(range(int(root.get('width')))) - inside if inside else frozenset()
 
 
+def swamp(text):
+    """Is the map drawn from the Swamp's sheet?"""
+    return tmx.play_sheet(ET.fromstring(text)) == TERRAINS['swamp']
+
+
 def play_layer(text, rows, below):
     """The play rows as they are drawn (blocks with faces, the roots, a cave's ceiling and stone floor) and under them the deep soil.
     `below` is the deep soil the map has now: its valid tiles stay."""
+    wet = swamp(text)
+    rows = swamp_plain(rows) if wet else rows
     ceiling, drawn = ceiling_cells(text), [list(r) for r in rows]
     for c, r in ceiling:
         rows[r][c] = 0
     cave, burrow = cave_rooms.columns(text), cave_rooms.burrow_columns(text)
     rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave, outside_columns(text), aside_cells(text), burrow), hanging_roots(text))
     lay_ceiling(rows, ceiling, drawn, burrow)
+    rows = swamp_rows(rows) if wet else rows
     bled = pm.play_bleed(rows, FOREST_FIRST_GID, below)    # the Background's buried bottom row and the deep soil rows below
     stone_floor(bled, cave, cave_rooms.floors(text), drawn + below, burrow)
     return bled
@@ -516,7 +562,8 @@ def build_room(text, floor=False, folder=TILES / 'forest'):
             raise ValueError(f'the tileset {label(key)} has outgrown its room between the first gids of the map')
     bled = play_layer(text, background_rows(text)[1], layer_rows(text, 'play-below')[1])
     rows = bled[:len(bled) - pm.BLEED_ROWS]   # the room's rows (23 for every room but a tall cave, #981) and the deep soil under them
-    drawn = {'Background': rows, 'play-above': lay_overhangs(pm.play_above(rows), rows, hanging_roots(text)), 'play-below': bled[len(rows):]}
+    above = lay_overhangs(pm.play_above(rows), rows, hanging_roots(text))
+    drawn = {'Background': rows, 'play-above': swamp_above(above, rows) if f'{TERRAINS["swamp"]}.tsx' in text else above, 'play-below': bled[len(rows):]}
     look = cave_rooms.look_of(text)
     if cave_rooms.caves(text):
         key = look.tileset
@@ -524,7 +571,7 @@ def build_room(text, floor=False, folder=TILES / 'forest'):
         drawn.update(zip(CAVE_LAYERS, cave_rooms.layers(text, lambda height: pm.Layer(info, len(rows[0]), height), variant)))
     for name, grid in drawn.items():
         text = with_layer(text, name, grid)
-    return lay_floor(text, rows, look.tileset if cave_rooms.family(look) is cave_rooms.BURROW else 'forest/floor', first, folder) if floor else text
+    return lay_floor(text, rows, look.tileset if cave_rooms.family(look) is cave_rooms.BURROW else f'{folder.name}/floor', first, folder) if floor else text
 
 
 def with_layer(text, name, grid):
@@ -538,6 +585,7 @@ def lay_floor(text, rows, key, first, folder):
     """The room map with its floor decor laid anew (the pieces of tileset `key`: the forest's floor, or the wolf dens' bones), once more as long as the
     contrast gate refuses a piece where it stands."""
     refused = set()
+    rows = swamp_plain(rows) if swamp(text) else rows   # the Forest's ids of trees and fungi are peat here
     while True:
         text = with_layer(text, 'floor-decor', floor_decor.layer_grid(text, rows, first[label(key)], sprites.layout(key)[0], sprites.blank_ids(key),
                                                                      sprites.SHEET_COLUMNS, len(rows), refused))

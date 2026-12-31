@@ -56,6 +56,8 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
   `y = floor - 24` (add 16 in a layer offset by -16, as the SpawnPoints of the rooms of forest-2 to forest-4 are); `tools/check_tiled_links.py`
   rejects an unknown kind or a bush not standing on a block. `kind` = `lookalike` (24x16, `y = floor - 16`) is the static pale look-alike
   tuft of the honey fungus pair (#299): at most two per map, after an active mushroom, never on an active mushroom's zone, a hint zone or a trap/pickup.
+  The Swamp has six kinds of its own (D344: `ledum`, `cattail`, `cotton-grass` stand on a floor; `lily-pad`, `lily-pad-small`, `duckweed` lie on `BlackWater`):
+  sizes and placing in [ART_DIRECTION.md](../../../docs/ART_DIRECTION.md), "The Swamp's living decor".
 - A branch always grows from a trunk (D122): a `Platform`/`FallingPlatform` with `skin=branch`, a `FallingBranch`, a `HangingHive`
   or a `Deadfall` needs a `Decor` `trunk` (16x288 object, `y = floor - 288`; its 28 px sprite is centred, bark from x - 3 to x + 19)
   or `snag` (16x200, a snapped dead tree for one that must stay below the moon) whose bark lies at least 3 px under the root:

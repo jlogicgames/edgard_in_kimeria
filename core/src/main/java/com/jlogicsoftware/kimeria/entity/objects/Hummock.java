@@ -20,7 +20,7 @@ public final class Hummock extends FallingPlatform {
     private final TextureRegion post;
     private final TrapWarnings warnings;
     private final float rest, water;
-    private boolean ridden, under;
+    private boolean ridden, under, loaded, stirred;
 
     /** The post's top at rest is {@code y}, the water's surface {@code water}. */
     public Hummock(Assets assets, float x, float y, float w, float h, float water, TrapWarnings warnings) {
@@ -42,7 +42,12 @@ public final class Hummock extends FallingPlatform {
     /** Told in every step in which somebody stands on it. */
     @Override public void collideWithActor() { ridden = true; }
 
+    /** True in the step in which it takes a weight or loses it: the water round it moves. */
+    public boolean stirred() { return stirred; }
+
     @Override public void update(float dt) {
+        stirred = ridden != loaded;
+        loaded = ridden;
         if (ridden) position.y = Math.min(water, position.y + SINK_SPEED * dt / warnings.duration(1f));
         else position.y = Math.max(rest, position.y - RISE_SPEED * dt);
         ridden = false;
@@ -53,6 +58,7 @@ public final class Hummock extends FallingPlatform {
     @Override public void restore(Snapshot snapshot) {
         super.restore(snapshot);
         under = position.y > water - SURFACED;
+        loaded = stirred = false;
     }
 
     @Override public void render(Batch batch) { batch.draw(post, position.x, position.y, WIDTH, HEIGHT); }

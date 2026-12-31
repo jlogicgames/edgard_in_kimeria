@@ -202,37 +202,48 @@ tasks.named<JavaExec>("run") {
 
 // ---- Development only: the Swamp's trial rooms (docs/SWAMP_1.md) ----
 //
-// The rooms are a test fixture, no level of the game: a copy of the assets plays them in place of forest-1, with a save of its own
-// under build/, so neither the campaign nor the player's progress is touched. "Continue" in the menu starts them.
-val swampTrial = layout.buildDirectory.dir("swamp-trial")
-val swampTrialAssets = tasks.register<Sync>("swampTrialAssets") {
-    description = "Copies the assets with the Swamp's trial rooms in place of forest-1 into build/swamp-trial."
+// Rooms no campaign plays yet: a copy of the assets has them in place of forest-1, with a save of its own under build/, so neither the campaign
+// nor the player's progress is touched. "Continue" in the menu starts them. runSwampTrial plays the trial rooms of the test fixture, runSwamp the
+// level under construction (assets/tiles/swamp-1.level).
+fun playInPlaceOfForest1(task: String, what: String, content: Sync.() -> Unit) {
+    val copy = layout.buildDirectory.dir(task)
+    val assets = tasks.register<Sync>("${task}Assets") {
+        description = "Copies the assets with $what in place of forest-1 into build/$task."
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE // the last one wins: this list over the level's
+        from(rootProject.file("assets"))
+        content()
+        into(copy.map { it.dir("assets") })
+    }
+    tasks.register<JavaExec>("run${task.replaceFirstChar { it.uppercase() }}") {
+        group = "application"
+        description = "Plays $what (docs/SWAMP_1.md) in a window: choose Continue."
+        dependsOn(assets)
+        classpath = sourceSets["main"].runtimeClasspath
+        mainClass.set("com.jlogicsoftware.kimeria.lwjgl3.Lwjgl3Launcher")
+        jvmArgs(desktopLaunchArgs)
+        val home = copy.get().dir("home").asFile
+        systemProperty("user.home", home.path)
+        systemProperty("kimeria.debug", "true")
+        workingDir = copy.get().dir("assets").asFile
+        doFirst { // a fresh save at forest-1 every time, windowed
+            val save = Properties()
+            save["next-level"] = "1"
+            save["level-order"] = "3"
+            save["fullscreen"] = "false"
+            home.resolve(".prefs").mkdirs()
+            home.resolve(".prefs/edgard-in-kimeria").outputStream().use { save.storeToXML(it, null) }
+        }
+    }
+}
+playInPlaceOfForest1("swampTrial", "the Swamp's trial rooms") {
     val rooms = rootProject.file("core/src/test/resources/tiles")
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE // the last one wins: the trial's list over the level's
-    from(rootProject.file("assets"))
     from(rooms.resolve("swamp-trial")) { include("swamp-trial-*.tmx"); into("tiles/forest") }
     from(rooms) { include("swamp-trial.level"); rename { "forest-1.level" }; into("tiles") }
-    into(swampTrial.map { it.dir("assets") })
 }
-tasks.register<JavaExec>("runSwampTrial") {
-    group = "application"
-    description = "Plays the Swamp's trial rooms (docs/SWAMP_1.md) in a window: choose Continue."
-    dependsOn(swampTrialAssets)
-    classpath = sourceSets["main"].runtimeClasspath
-    mainClass.set("com.jlogicsoftware.kimeria.lwjgl3.Lwjgl3Launcher")
-    jvmArgs(desktopLaunchArgs)
-    val home = swampTrial.get().dir("home").asFile
-    systemProperty("user.home", home.path)
-    systemProperty("kimeria.debug", "true")
-    workingDir = swampTrial.get().dir("assets").asFile
-    doFirst { // a fresh save at forest-1 every time, windowed
-        val save = Properties()
-        save["next-level"] = "1"
-        save["level-order"] = "3"
-        save["fullscreen"] = "false"
-        home.resolve(".prefs").mkdirs()
-        home.resolve(".prefs/edgard-in-kimeria").outputStream().use { save.storeToXML(it, null) }
-    }
+playInPlaceOfForest1("swamp", "the first level of the Swamp as far as it is built") {
+    val tiles = rootProject.file("assets/tiles")
+    from(tiles.resolve("swamp")) { include("*.tmx"); into("tiles/forest") } // its backdrop over the Forest's
+    from(tiles) { include("swamp-1.level"); rename { "forest-1.level" }; into("tiles") }
 }
 
 // ---- Development only: hot reload / hot restart ----

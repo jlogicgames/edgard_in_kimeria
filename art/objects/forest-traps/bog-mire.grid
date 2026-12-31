@@ -1,10 +1,10 @@
 # The Swamp's mire (docs/SWAMP_1.md, on trial), opaque tiles laid over whatever sinks: the surface with its slow bubble, two frames, and the deep. Native 16x16, hand-typed.
 size 16 16
-color K 1c1509
-color d 33270f
-color m 54431c
-color g 7d692f
-color s b09a4c
+color K 14150a
+color d 26280f
+color m 424520
+color g 676b31
+color s 9ea352
 frame surface1
 ggggggssggggggss
 mmggggggmmggggmm

@@ -1,0 +1,11 @@
+# A lily pad of the Swamp seen from the side (#781), one native 20x4 frame, its notch in the middle. It lies on the black water and rocks when the water
+# is struck. Harmless and no support: flat, thin, without a flower and without teeth, which is what tells it from the toothed lily. Decor tier (D76).
+size 20 4
+color l 33421e
+color m 263615
+color d 15210e
+frame flat
+....llllll..lllll...
+.mmmlllllm.mllllmmm.
+mmmmmmmmm..mmmmmmmmm
+...ddddddd.dddddd...

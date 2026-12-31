@@ -25,9 +25,19 @@ SOURCE_PATHS = ('core/src/main/java',)
 HOT_NAME = re.compile(r'^(?:update|render|draw)')
 # Helpers called from a hot method that the name rule cannot find: (file, method) -> why it is per-frame.
 HOT_METHODS = {
+    ('effects/RainFx.java', 'fill'): 'called from RainFx.draw for every drop in every frame',
+    ('effects/RainFx.java', 'again'): 'called from RainFx.update when a drop starts again (writes the fixed arrays)',
+    ('world/RainGround.java', 'landing'): 'called from RainFx.update for every near drop in every frame',
+    ('world/RainGround.java', 'meet'): 'called from RainGround.landing for every block, bog, hummock and monster of the room',
+    ('world/RainGround.java', 'wet'): 'called from RainFx.update when a drop lands',
     ('effects/SoftGlowFx.java', 'carry'): 'called every frame by HealerDialogueView while the paper fairy is on the page (shifts the fixed pools, then places)',
     ('effects/KimeriaParticleSystem.java', 'shiftOrbits'): 'called every frame through SoftGlowFx.carry (an index loop over the fixed arrays)',
     ('effects/MeltFx.java', 'melt'): 'called from HealerDialogueView.update as the elixir is lifted (three bursts of eight sparks from the fixed pool)',
+    ('world/WaterStir.java', 'strike'): 'called from WaterStir.update for the hero and every monster in every frame',
+    ('world/WaterStir.java', 'wave'): 'called from WaterStir.update when the water is struck (an index loop over the decor)',
+    ('world/WaterStir.java', 'floating'): 'called from WaterStir.update every frame',
+    ('entity/objects/Decor.java', 'rock'): 'called from WaterStir.wave',
+    ('effects/EnvironmentFx.java', 'cattailDown'): 'called from Level.updateDecor when a cattail is shaken (six specks into the fixed pool)',
     ('entity/Watch.java', 'tick'): 'called every frame by Owl and Crystal (clock, look and a sight trace of fixed steps; Magpie.sees traces with clearLine, D311)',
     ('entity/Watch.java', 'fade'): 'called every frame by Owl and Crystal (clock, look and a sight trace of fixed steps; Magpie.sees traces with clearLine, D311)',
     ('entity/Watch.java', 'look'): 'called every frame by Owl and Crystal (clock, look and a sight trace of fixed steps; Magpie.sees traces with clearLine, D311)',
@@ -328,7 +338,7 @@ HOT_METHODS = {
     ('entity/enemy/Snail.java', 'windup'): 'called from Snail.updateEnemy every frame of the wind-up',
     ('entity/enemy/Snail.java', 'spit'): 'called from Snail.windup when the warning ends',
     ('entity/enemy/Snail.java', 'lineEnd'): 'called from Snail.windup and lineInto every frame (a trace of fixed steps over RoomGround.blocksObject)',
-    ('entity/enemy/Snail.java', 'lineEndFrom'): 'called from Snail.seesTowards every frame',
+    ('entity/enemy/BodyEnemy.java', 'lineEnd'): 'called from the snail and the frog every frame (a trace of fixed steps over RoomGround.blocksObject)',
     ('entity/enemy/Snail.java', 'seesTowards'): 'called from Snail.sees and seesBehind every frame',
     ('entity/enemy/Snail.java', 'sees'): 'called from Snail.crawl, pause and track every frame',
     ('entity/enemy/Snail.java', 'seesBehind'): 'called from Snail.track every frame',

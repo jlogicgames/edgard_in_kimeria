@@ -748,6 +748,10 @@ def decor(kind_='bush', box='x="64" y="296" width="32" height="24"'):
     return f'<object id="7" name="Bush" type="Decor" {box}><properties><property name="kind" value="{kind_}"/></properties></object>'
 
 
+def spawn_of(objects):
+    return list(ET.fromstring('<objectgroup>' + objects + '</objectgroup>'))
+
+
 class DecorLinksTest(unittest.TestCase):
     def test_a_bush_standing_on_the_floor_passes(self):
         self.assertEqual([], check(tmx(decor(), FLOOR)))
@@ -765,12 +769,30 @@ class DecorLinksTest(unittest.TestCase):
     def test_the_kinds_are_read_from_the_java_table(self):
         # trunk: #349 (D80), snag: D122, the second trunk and the three crowns: #635 (D162; they replaced #421's crown)
         # flowers: #833 (D202), the harmless flower decoy: brushes like the bush, never still; flower-one, flower-tall, flower-two: #840
-        self.assertEqual({'bush', 'flowers', 'flower-one', 'flower-tall', 'flower-two', 'lookalike', 'trunk', 'trunk-knot', 'snag', 'crown-droop', 'crown-broad', 'crown-round',
+        # the Swamp's six: D344
+        self.assertEqual({'bush', 'ledum', 'cattail', 'cotton-grass', 'lily-pad', 'lily-pad-small', 'duckweed', 'flowers', 'flower-one', 'flower-tall', 'flower-two', 'lookalike', 'trunk', 'trunk-knot', 'snag', 'crown-droop', 'crown-broad', 'crown-round',
                           'crown-droop-fine', 'crown-broad-fine', 'crown-round-fine'}, set(links.decor_kinds()))
         self.assertEqual(('lookalike',), links.decor_still_kinds())  # the flowers are not still
         self.assertEqual({'crown-droop', 'crown-broad', 'crown-round', 'crown-droop-fine', 'crown-broad-fine', 'crown-round-fine'},
                          set(links.decor_hanging_kinds()))
         self.assertEqual({'trunk', 'trunk-knot', 'snag'}, set(links.decor_trunk_kinds()))
+
+    def test_what_floats_lies_whole_on_black_water_and_never_over_a_hummock(self):
+        self.assertEqual({'lily-pad', 'lily-pad-small', 'duckweed'}, set(links.decor_floating_kinds()))
+        water = '<object id="8" name="Water" type="BlackWater" x="64" y="320" width="96" height="48"/>'
+        pad = lambda x, y=316: decor('lily-pad', f'x="{x}" y="{y}" width="20" height="4"')
+        self.assertEqual([], check(tmx(pad(80) + water, FLOOR)))
+        for wrong in (pad(150), pad(80, 312), pad(200)):  # over its edge, above it, on dry ground
+            self.assertIn('not on the surface of black water', check(tmx(wrong + water, FLOOR))[0])
+        post = '<object id="9" name="Post" type="Hummock" x="90" y="288" width="48" height="16"/>'
+        self.assertIn('floats over the Hummock', links.check_bog_decor(spawn_of(pad(80) + water + post))[0])
+
+    def test_a_swamp_plant_keeps_clear_of_the_trap_it_could_be_taken_for(self):
+        cattail = decor('cattail', 'x="64" y="276" width="32" height="44"')
+        reed = lambda x: f'<object id="9" name="Reed" type="ThornRoot" x="{x}" y="296" width="16" height="24"/>'
+        self.assertIn('within 48 px of the ThornRoot', links.check_bog_decor(spawn_of(cattail + reed(143)))[0])
+        self.assertEqual([], links.check_bog_decor(spawn_of(cattail + reed(144))))
+        self.assertEqual([], links.check_bog_decor(spawn_of(decor('ledum', 'x="64" y="296" width="32" height="24"') + reed(100))))
 
     def test_a_crown_hangs_from_the_room_top_or_a_solid_underside_not_from_the_floor(self):
         crown = lambda y: decor('crown-round', f'x="64" y="{y}" width="160" height="144"')
@@ -815,7 +837,7 @@ class HangingVineLinksTest(unittest.TestCase):
 
     def test_the_shipped_vines_pass_in_every_map(self):
         levels = links.tmx.level_names()
-        self.assertEqual(5, len(levels))  # forest-0 to forest-4: the count of shipped levels, so one that vanishes (or arrives unchecked) is seen
+        self.assertEqual(6, len(levels))  # forest-0 to forest-4 and swamp-1: the count of built levels, so one that vanishes (or arrives unchecked) is seen
         for path in (path for level in levels for path in links.tmx.level_maps(level)):
             self.assertEqual([], [e for e in links.check_map(path) if 'HangingVine' in e], path.name)
 
@@ -1593,7 +1615,7 @@ class FlowersDecorLinksTest(unittest.TestCase):
 
     def test_a_flower_is_not_within_one_running_jump_of_a_monsters_strike_reach(self):
         # #842: the spit and the lunge are inside the jump's landing zone too, not only the 48 px rule's margin
-        self.assertEqual({'Snail', 'Magpie', 'Wolf'}, set(links.MONSTER_STRIKE))
+        self.assertEqual({'Snail', 'Magpie', 'Wolf', 'Frog'}, set(links.MONSTER_STRIKE))
         flower = self.flowers()  # x 800..824, floor y 320: the jump lands up to 671.92 to the left and 952.08 to the right
         strike = lambda errors: [e for e in errors if 'strike reach (spit or lunge)' in e]
         snail_reach = links.java_constant(links.ENEMY_JAVA / 'Snail.java', 'GOB_RANGE')  # 227 px each side of the patrol (24 px wide)

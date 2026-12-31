@@ -1,10 +1,10 @@
 # The Swamp's mist (#781): pale banks over the water line, one flat colour in four strengths, hard pixels. -a and -b in this order
 # form one seamless 512 px strip.
 tile 16
-color 1 37523e12
-color 2 37523e24
-color 3 37523e38
-color 4 37523e50
+color 1 293d2e12
+color 2 293d2e24
+color 3 293d2e38
+color 4 293d2e50
 
 piece bank-a 16 4
 | 256.
