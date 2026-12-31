@@ -107,19 +107,19 @@ level forest-2 forest-hollow size=82x23 sha256=79386e81d6c8f3f2edf1c44a76cec097a
   foreground-near-forest-hollow roomx=0.0 n=3 sha256=90a07da4253909de858916d2ae99540bc05fd7582801a75f1de11633dfaf0748
   room forest-hollow Room x=0.0 y=0.0 w=1312.0 h=368.0 objects=25:fb1bc8ba87b82733b33a3c102a7515d86baa0e297d7a94891cc53e5e1d4b6c42 tilecells=3936:06d2b8ae4068f2b4fbe7de616c89d1474ce59c81c9cb532f1f194097e27b0609 layers: play=39d32e5f23e1 floor-decor=1135a250e8da play-above=0522a62f4469 play-below=c763d3419e68
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
-level forest-2 forest-weir size=79x23 sha256=c2d6f01ec51e2e8995105f581ebfdf6c296838d9ed4d019f92f8c7e4de57c3ba
+level forest-2 forest-weir size=79x23 sha256=a839e8c3b941676aa261d35ed84b35f88cbaa80089968b5e8d0c26be34e50b4e
   properties n=2 sha256=81526775cd98c64fc882811e525c8e21f05b2312790a3442444491629e28662e
-  objectgroup Collisions n=13 sha256=1c6f3e3fbfeec4f2719c8e6f4000aa445e4fe776bae28136bb22f067185a212e
+  objectgroup Collisions n=11 sha256=8fdbca009d6888409a9f41bab51219b0129093f5b69a6ccd21f6dfc4887b0331
   objectgroup Hints n=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  objectgroup Rooms n=5 sha256=286bf90ee6c151376f20cff8ae6a8686705fe8af279fdeaca85b7a2df1f2fa82
+  objectgroup Rooms n=5 sha256=02e30ee8dc46fe1c4fbc19557554474faabf77c534f6ff382e7427b06d4fc474
   objectgroup SpawnPoints n=12 sha256=45bd8e68321ac8945e97b82edba9ed445c955be78ea7fceaccde21ec4332c1e9
-  tilelayer play size=79x23 tile=16x16 filled=420 sha256=1a3e5abfebb9a53833cb4931b7104f8c1478e237265b5c17356725fd60fc7fb8
-  tilelayer floor-decor size=79x23 offset=0.0,0.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=39 sha256=6314cb905e9ad4d1725e3beaa9d2bb7c87a518f0d6fa9f85abc96d81aee3d532
+  tilelayer play size=79x23 tile=16x16 filled=398 sha256=3f2b6727413a9d0bb186fb09259e769de81e25d45812a633ed716348d40af220
+  tilelayer floor-decor size=79x23 offset=0.0,0.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=34 sha256=8dc0e063cd99a4fb86572bf5ad6fa1590263e7efd796a3310e77ee0516127afc
   tilelayer play-above size=79x1 offset=0.0,-16.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=6 sha256=8918fbe5d9196502a111a9e7018a7bcb81d339eac40539526e38a0e6a1333edb
   tilelayer play-below size=79x1 offset=0.0,368.0 parallax=1.0,1.0 opacity=1.0 drift=0.0 wrap=0.0 filled=79 sha256=fcb94449c2841cd48e4e2fa70499ed3326dd15323b05d3cc58a8c21bc7a8fd98
   foreground-forest-weir roomx=0.0 n=18 sha256=806796ada45b888df162381aa04c482a2b00527aa7caabb8fda9a5ba4f7fb5c3
-  foreground-near-forest-weir roomx=0.0 n=3 sha256=f0e20e1ea8d9b234ff78e44c7f472a6f1fc279fc4b1b533097129ee2bba0dff2
-  room forest-weir Room x=0.0 y=0.0 w=1264.0 h=368.0 objects=32:799838bf4db50536e770a1d95209790aba9035cca9b533bed6e5d939a6e96564 tilecells=3792:3ccff17ed27d50fce4188c231baf11525ad81af33df6a61663c4aafe42535fa0 layers: play=cf0963a1e00e floor-decor=d14f9bc2c4d7 play-above=6e5d7663b721 play-below=40b786f92e91
+  foreground-near-forest-weir roomx=0.0 n=3 sha256=f1b013d15b59e43565ad968883f44c20daa943375f824231dec1006ec91bbb43
+  room forest-weir Room x=0.0 y=0.0 w=1264.0 h=368.0 objects=30:0e087ccb731df9cdcc7cb87b2fe0c489c2c679122aad6827f4f15cf6978ee13d tilecells=3792:ca3f873d2747bff594cbf1e7835857ec1dfb557e45e82d859882b2cd8d1f2912 layers: play=44b9daed41da floor-decor=24eaf0a8273c play-above=6e5d7663b721 play-below=40b786f92e91
   room (outside) objects=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tilecells=0:92d3d53768247a75017e5f211d961921ff395dfd936e79750a69d9fbef0d3979 layers: play=e3b0c44298fc floor-decor=e3b0c44298fc play-above=e3b0c44298fc play-below=e3b0c44298fc
 level forest-2 forest-canopy size=98x23 sha256=e0fb1c8497bc8d563a2da35f49bc6750e7b2863ec818697452d6cedbea9628bc
   properties n=2 sha256=da4a77dede95a191ad04509e4f78d6a8299a17873ae087636f134ea45805e490

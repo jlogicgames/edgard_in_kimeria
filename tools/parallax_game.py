@@ -239,7 +239,7 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
     it: a ground top there shows the soil body, a boulder or slope cell its back-rock variant (D112).
     Then every ground cell takes its tile from the drawn ground around it (past the map's sides and bottom is ground, as are the `outside` columns that belong to no room; above it air): a top with ground above it
     (a wall's foot) is soil, so the walk edge ends at the wall; a body cell with air below is the underside; a cell with air on its left
-    shows the left face (shadow), on its right the right face (lit), on both the pillar; a body cell under a wall foot whose top-left or
+    shows the left face (shadow), on its right the right face (lit), on both the pillar; a top beside a slab piece with no end towards it runs on into it (#1271); a body cell under a wall foot whose top-left or
     top-right neighbour is air carries the inner corner; the faces take a variant from `variant`, and
     other body cells a soil body by `variant` among those unlike their left and upper neighbours. In the `edges` columns ({column: side of the room}) the faces and one-tile pillar cells above the floor (the first row whose inner neighbour is ground)
     become rock (#547): a variant by `variant` unlike the one above, facing the room, the last one a foot. The `bare` columns are
@@ -290,6 +290,8 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
             if kind == 1 and not ground(r + 1, c):
                 kind = 2
             left, right = not ground(r, c - 1), not ground(r, c + 1)
+            if kind == 0:   # a top beside a slab piece with no end towards it runs into it (#1271); a slab that shows an end there stays apart
+                left, right = left and not (c and row[c - 1] in SLAB[:2]), right and not (c + 1 < width and row[c + 1] in SLAB[1:])
             if kind == 0:
                 row[c] = PILLAR_TOP if left and right else GROUND[0][0 if left else 2 if right else 1]
             elif kind == 1 and left and right:

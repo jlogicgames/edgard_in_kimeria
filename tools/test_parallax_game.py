@@ -217,6 +217,19 @@ class InstalledMapTest(unittest.TestCase):
             with self.subTest(floor=floor):
                 self.assertEqual([72, 27, 27, 72], game.retile(hollow, solid)[1])
 
+    def test_a_top_runs_into_the_slab_beside_it(self):
+        """#1271: a cap over a burrow grows out of its mound: the last top over the ground has no end against the slab piece, on either side."""
+        for rows, drawn in (([[0, 0, 0, 0, 0], [0, 43, 43, 43, 0], [43, 43, 0, 0, 0]], [0, 22, 27, 28, 0]),
+                            ([[0, 0, 0, 0, 0], [0, 43, 43, 43, 0], [0, 0, 0, 43, 43]], [0, 26, 27, 24, 0])):
+            solid = frozenset((r, c) for r in range(3) for c in range(5) if rows[r][c])
+            with self.subTest(rows=rows):
+                out = game.retile(rows, solid)
+                self.assertEqual(drawn, out[1])
+                self.assertEqual(out, game.retile(out, solid), 'idempotent')
+        apart = [[0] * 7, [23, 24, 26, 28, 0, 0, 0], [43, 44, 0, 0, 0, 0, 0]]
+        solid = frozenset((r, c) for r in range(3) for c in range(7) if apart[r][c])
+        self.assertEqual(apart[1], game.retile(apart, solid)[1], 'a slab that shows its end to the floor stays apart (forest-pale)')
+
     def test_only_a_slab_set_into_a_floor_becomes_floor(self):
         self.assertEqual([[23, 23, 23]], game.retile([[23, 27, 23]]))
         slab = [[26, 27, 28, 27], [43, 43, 43, 0]]
