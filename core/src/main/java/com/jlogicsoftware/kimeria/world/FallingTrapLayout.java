@@ -19,7 +19,7 @@ import com.jlogicsoftware.kimeria.tiled.TiledObject;
  */
 final class FallingTrapLayout {
     /** A validated trap: where it hangs, its trigger zone, the y its bottom lands on; a stone also the top of its lip (#360, #792), whether it strikes ahead (#945) and the stretch its shadow is drawn on; {@code offFloor}: the column's centre hangs past the floor's edge (D323). */
-    record Spec(Rectangle body, Rectangle zone, float landing, boolean stone, FallingStone.Skin skin, float lipTop, boolean ahead, float shadowFrom, float shadowTo, boolean offFloor) { }
+    record Spec(Rectangle body, Rectangle zone, float landing, boolean stone, FallingStone.Skin skin, float lipTop, boolean ahead, float shadowFrom, float shadowTo, boolean offFloor, boolean trunkRight) { }
 
     /** Removed stone property (#360, #792): the stone's own y is where its lip hangs; a map that still carries it fails the load. */
     static final String LIP_TOP = "lipTop";
@@ -29,8 +29,12 @@ final class FallingTrapLayout {
     static final String AHEAD = "ahead";
     /** A stone whose zone starts this far (px) or more before its column strikes ahead; nearer, it lands behind a runner. */
     static final float AHEAD_LEAD = 96f;
+    /** Property of a stone whose skin hangs on a trunk, the rotten bough (D348): the side its tree stands on, {@code left} or {@code right}. */
+    static final String TRUNK = "trunk";
+    /** A bough's bottom hangs this far (px) or more over the floor: a full jump lifts the hero's head 105 px, so he never meets it at rest. */
+    static final float BOUGH_CLEARANCE = 112f;
     /** Every property a falling trap reads; any other key (a misspelling such as {@code liptop}) fails the load. */
-    static final java.util.Set<String> PROPERTIES = java.util.Set.of("zoneX", "zoneY", "zoneWidth", "zoneHeight", "skin", AHEAD);
+    static final java.util.Set<String> PROPERTIES = java.util.Set.of("zoneX", "zoneY", "zoneWidth", "zoneHeight", "skin", AHEAD, TRUNK);
 
     /**
      * The camera's top edge while the hero stands on the floor of {@code room}: {@code Player.cameraTarget} clamps it to the room's
@@ -159,6 +163,10 @@ final class FallingTrapLayout {
                 : "it strikes ahead of a runner and must say so and look so: '" + AHEAD + "' (from " + AHEAD_LEAD + " px, #945)"));
         FallingStone.Skin skin = null;
         if (stone) skin = FallingStone.skin(o.prop("skin", FallingStone.DEFAULT_SKIN)); // Unknown skin fails loudly.
+        boolean bough = stone && skin.onTrunk();
+        String trunk = o.prop(TRUNK, "");
+        if (bough ? !"left".equals(trunk) && !"right".equals(trunk) : o.properties.containsKey(TRUNK))
+            throw bad(o, bough ? "a bough needs property " + TRUNK + ", left or right (the side its tree stands on)" : "only a bough has a " + TRUNK);
 
         float bottom = body.y + body.height;
         float landing = Float.MAX_VALUE;
@@ -183,9 +191,11 @@ final class FallingTrapLayout {
             throw bad(o, "the room entrance starts the hero inside the zone and the lethal column");
         float lipTop = Float.NaN;
         if (stone) {
+            if (bough && landing - bottom < BOUGH_CLEARANCE)
+                throw bad(o, "a bough hangs " + BOUGH_CLEARANCE + " px over the floor or more (now " + (landing - bottom) + "), out of a full jump's reach");
             // The stone leaves from where its trap is drawn (#792): its y is the lip's top, so it hangs from the room top (the
             // off-screen band, the lip then drawn at the camera's top edge), from a solid block or from a drawn tile row over it.
-            if (body.y != room.y && !underCollision(body.y, body, map) && !underTiles(body.y, body, map.map))
+            if (!bough && body.y != room.y && !underCollision(body.y, body, map) && !underTiles(body.y, body, map.map))
                 throw bad(o, "a stone must start at the room top, directly under a solid block or under a drawn tile row, or it pops into view in mid-air");
             lipTop = Math.max(body.y, seenTop(room, map.room.cave(), viewHeight));
             if (lipTop - body.y > MAX_START_ABOVE_LIP)
@@ -200,7 +210,7 @@ final class FallingTrapLayout {
         float from = shadowFrom(left, right, body, landing, map), to = shadowTo(left, right, body, landing, map), centre = body.x + body.width / 2f;
         // At a pit's lip the floor holds only a sliver of it, and none of the small frame: there it is drawn whole, over the edge too (as AimedThrow does).
         boolean offFloor = centre <= from || centre >= to;
-        return new Spec(body, zone, landing, stone, skin, lipTop, ahead, offFloor ? left : from, offFloor ? right : to, offFloor);
+        return new Spec(body, zone, landing, stone, skin, lipTop, ahead, offFloor ? left : from, offFloor ? right : to, offFloor, "right".equals(trunk));
     }
 
     /** Where the floor at {@code landing} begins under a shadow from {@code left} to {@code right}, right of a wall that stands on it: a shadow never hangs in the air (D323). */

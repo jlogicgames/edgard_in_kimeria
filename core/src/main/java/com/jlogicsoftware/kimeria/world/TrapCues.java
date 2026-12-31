@@ -117,6 +117,9 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
         play(BRANCH_IMPACT_SOUND);
     }
 
+    /** A rotten bough gives way (D348): the crack of its warning. It lands as {@link #branchLanded}: both are wood. */
+    void boughCracked() { play(PLATFORM_CRACK_SOUND); }
+
     @Override public void tripped(DeadfallTrap trap) { play(DEADFALL_CREAK_SOUND); }
     @Override public void caught(DeadfallTrap trap) {
         fx.environment.barkChips(trap.snagX(), trap.snagY());

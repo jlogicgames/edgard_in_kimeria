@@ -1222,10 +1222,13 @@ def swarm_problems(o, collisions, spawn, room, standing, view, cave=False):
     for name, area in standing:
         if overlaps(sweep, area):
             return [f'flies over the room {name}']
-    floors = [box(c) for c in collisions if kind(c) != 'QuickSand'] + [box(s) for s in spawn if kind(s) == 'FallingPlatform' and prop(s, 'skin') == 'crust']
-    # RoomChecks.swarm: the Swamp's crust is a floor to pass on, and water with hummocks is crossed from one to the next, so the way past is measured from their tops
+    # RoomChecks.swarmWays: the Swamp's crust and mire are ground to pass on; water with hummocks is crossed from one to the next, so the way past is measured
+    # from their tops, and open water between two banks of one height by a jump, so from the banks
+    ground = [box(c) for c in collisions if kind(c) != 'QuickSand']
+    floors = [box(c) for c in collisions] + [box(s) for s in spawn if kind(s) == 'FallingPlatform' and prop(s, 'skin') == 'crust']
     posts, waters = [box(s) for s in spawn if kind(s) == 'Hummock'], [box(s) for s in spawn if kind(s) == 'BlackWater']
     floors += [(wx, py, ww, ph) for px, py, pw, ph in posts for wx, _, ww, _ in waters if px < wx + ww and wx < px + pw]
+    floors += [(wx, ly, ww, wh) for wx, _, ww, wh in waters for lx, ly, lw, _ in ground for rx, ry, _, _ in ground if lx + lw == wx and rx == wx + ww and ly == ry]
     near, far = math.inf, -math.inf
     column = left + 0.5
     while column < right:
@@ -1520,7 +1523,8 @@ LIP_TOP = 'lipTop'  # FallingTrapLayout.LIP_TOP: removed (#792), the stone's y i
 MAX_START_ABOVE_LIP = 8.0  # FallingTrapLayout.MAX_START_ABOVE_LIP (#792): the off-screen band of a room 8 px taller than the view
 AHEAD, AHEAD_LEAD = 'ahead', 96.0  # FallingTrapLayout.AHEAD / AHEAD_LEAD (#945): a zone this far before the column strikes ahead of a runner
 ROOTS_RISE = 4.0  # FallingStone.ROOTS_RISE_PX: the top of the ahead-roots frame that lies in the rock above the lip's top
-FALLING_PROPERTIES = (*FALLING_ZONE, 'skin', AHEAD)  # FallingTrapLayout.PROPERTIES: any other key fails (a misspelling)
+BOUGH, TRUNK, BOUGH_CLEARANCE = 'bough', 'trunk', 112.0  # FallingTrapLayout.TRUNK / BOUGH_CLEARANCE (D348): the skin that hangs from a tree, its side, and its height over the floor
+FALLING_PROPERTIES = (*FALLING_ZONE, 'skin', AHEAD, TRUNK)  # FallingTrapLayout.PROPERTIES: any other key fails (a misspelling)
 GAME_JAVA = ROOT / 'core' / 'src' / 'main' / 'java' / 'com' / 'jlogicsoftware' / 'kimeria' / 'KimeriaGame.java'
 
 
@@ -2234,6 +2238,11 @@ def check_falling_traps(root, groups):
             errors.append(f"{label}: its zone starts {lead:g} px before its column, so {why}"); continue
         if stone and (prop(o, 'skin') or 'forest').lower() not in skins:
             errors.append(f"{label}: unknown skin '{prop(o, 'skin')}', known: {', '.join(skins)}"); continue
+        bough = stone and prop(o, 'skin').lower() == BOUGH
+        if bough and prop(o, TRUNK) not in ('left', 'right'):
+            errors.append(f"{label}: a bough needs property {TRUNK}, left or right (the side its tree stands on)"); continue
+        if not bough and prop(o, TRUNK):
+            errors.append(f"{label}: only a bough has a {TRUNK}"); continue
         bottom = body[1] + body[3]
         same_room = [c for c in collisions if owner(c)[0] == name and kind(c) != 'QuickSand']
         floors = [_num(c, 'y') for c in same_room if _x_overlap(_rect(c), body) and _num(c, 'y') >= bottom]
@@ -2256,7 +2265,9 @@ def check_falling_traps(root, groups):
         hero = hero_body_at(sx, sy)
         if _overlap(hero, zone) and _x_overlap(hero, body):
             errors.append(f"{label}: the room entrance starts the hero inside the zone and the lethal column")
-        if stone:
+        if bough and landing - bottom < BOUGH_CLEARANCE:
+            errors.append(f"{label}: a bough hangs {BOUGH_CLEARANCE:g} px over the floor or more (now {landing - bottom:g}), out of a full jump's reach")
+        elif stone and not bough:   # a bough hangs from its tree (check_branch_roots), in plain view
             cave = in_cave(root, o)
             # The stone leaves from where its trap is drawn (#792): its y is the lip's top (FallingTrapLayout.validate).
             under = any(_num(c, 'y') + _num(c, 'height') == body[1] and _x_overlap(_rect(c), body) and kind(c) != 'Platform'
@@ -2362,6 +2373,8 @@ def branch_root(o):
     x, y, t, mirror = _num(o, 'x'), _num(o, 'y'), kind(o), prop(o, 'mirror') == 'true'
     if t == 'FallingBranch':  # branch.grid: the root's collar at column 1, rows 2-12
         return x + 1, y + 7, 'left'
+    if t == 'FallingStone' and prop(o, 'skin') == BOUGH:  # bough-joint.grid: the root's collar at column 0 (31 mirrored), rows 2-12
+        return (x + 31, y + 7, 'right') if prop(o, TRUNK) == 'right' else (x, y + 7, 'left')
     if t == 'HangingHive':  # hive.grid: the bough's collar at column 0, rows 0-5
         return x, y + 2, 'left'
     if t in ('Platform', 'FallingPlatform') and prop(o, 'skin') == 'branch':  # perch.grid / rotten-perch.grid: column 0 (31 mirrored)

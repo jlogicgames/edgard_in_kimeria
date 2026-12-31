@@ -137,7 +137,7 @@ An ordinary room is short: 5 to 10 s mastered, up to about 17 s in a large combi
 rooms (D218). Never pad a short room.
 
 A room keeps the player busy: about one beat every 3 s of the zero-charge mastered route, at least 3 beats of 2
-distinct elements, 1.5 to 4.0 s per beat (`lesson` in the tutorial or a fixed list, and `boss` with the boss, are
+distinct elements, 1.5 to 4.0 s per beat, the 1.5 s in the Forest only (D347; `lesson` in the tutorial or a fixed list, and `boss` with the boss, are
 exempt). A beat is one placed hazard, monster, pulled lever (with what it drives), running platform or skill obstacle
 (posed by its geometry) on the required route; pickups never count, and two of one element within 96 px are one beat.
 The card lists `Beats` (`id@x`, rising x) and `Beat time` (`seconds (TestClass)`, pinned within 0.1 s); a new element's
@@ -324,6 +324,8 @@ Every forest room but a cave (D209) has a foreground, and a long one (736 px or 
 without a hanging piece or over 480 px without a rising stem unless none fits, 96 px of open sky between hanging pieces in every
 view (`SKY_MIN` in `tools/parallax_mock.py`); a room with a falling or thrown stone takes no canopy (D113). A new or changed room
 passes `validateParallax` before it is done.
+In a Swamp room a tall rising piece (`rise-fern`) stands in a corner at a room's end, at most 160 px of it in view, and crosses the middle of the
+screen only over a long run where nothing happens (D345, about 720 px for the fern); low `clump-*` pieces hold the 480 px instead.
 Procedure: the `kimeria-parallax` skill (`.agents/skills/`).
 
 ## Branches grow from trunks (D122)

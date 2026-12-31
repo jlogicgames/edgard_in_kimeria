@@ -34,7 +34,7 @@ Work from the repository root. The substance is in the docs; this skill is the o
 4. **Density (D105):** list the required route's beats in rising room x as `id@x` (registry `Beat kind`: hazard,
    monster, a pulled lever with what it drives, a running platform, a skill obstacle posed by its geometry; never a
    pickup or plain geometry; two of one element within 96 px are one beat).
-   Divide the planned zero-charge mastered time by their number: aim at 3 s, keep 1.5 to 4.0 s per beat, with at
+   Divide the planned zero-charge mastered time by their number: aim at 3 s, keep 1.5 to 4.0 s per beat (the 1.5 s is the Forest's limit, D347), with at
    least 3 beats of 2 distinct elements (`lesson`, `boss` exempt; `rest`, `reward` one per level). A new trap or
    monster goes into a room of known beats, not into a room of its own.
 5. **First meetings (D105):** for each introduced element that counts as a beat, a safe pocket in view of it, no other

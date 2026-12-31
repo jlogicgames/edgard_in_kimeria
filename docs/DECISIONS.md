@@ -9038,6 +9038,9 @@ points above are met where the text does not say, and what was added:
   - the goblin, the rat, the walking mushroom and the skeleton as bog monsters: they came from reference pictures, not from the place;
   - mirror reflections: the author found them strange;
   - an olive grey palette, in which the background and the earth run together, and black water with turquoise mist, too near the Forest and to the aqua of the magic.
+- **Update (2026-12-31, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)):** the author found the distance empty. They chose the dark backdrop over one with an open light horizon and asked for no bare
+  horizon: wooded hills at the back and many dead trees. They approved the result the same day; it is built in `assets/tiles/swamp/backdrop.tmx`. The author has not played it yet. Colours and measurements:
+  [ART_DIRECTION.md](ART_DIRECTION.md), "The look of the Swamp".
 
 ## D344. The Swamp's living decor ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2026-12-31, details D64, D202, D291)
 
@@ -9064,3 +9067,32 @@ points above are met where the text does not say, and what was added:
 - **Built:** a fern at each end of the three rooms, as far in as the hero at the start and the exit allows (85 to 97 px at the start, 109 to 116 px at the exit). None of the three has a quiet run long enough.
 - **Also taken out, for the same reason:** the `roots-curtain` of `swamp-shore` (240x304 px, over the middle of the view); a hanging fern takes its place. No gate bars that piece.
 - **Gate:** `parallax_mock.check_middle` (`rising_tables`, `over_a_quiet_run`) in `validateParallax`; `test_parallax_game.MiddleCheckTest`. No limit was changed. Measured: at most 275 px without a low piece.
+
+## D346. The same tree never stands twice close together in the Swamp ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2026-12-31)
+
+- **Status:** asked for by the author, 2026-12-31, on frames of the first three rooms: two crooked trees stood side by side, both facing one way, which "should be forbidden by the rules". No rule said so. The distances are the agent's, from what fits; the author has not confirmed them.
+- **Why it happened:** the rows of the wood scroll at different speeds (0.3 and 0.4), so two rows that look right apart bring the same tree together at some camera of some room.
+- **Decision:** at every camera of every Swamp room, two drawings of the same tree stand at least **480 px** apart in the middle wood (`mid-back`, `mid`, `fallen`; three quarters of the view) and **320 px** in the far wood (`far-back`, `far`; half of it), middle to middle, when 16 px or more of both are in view. The same tree is one tree of one master (`trees.spec`): mirroring it does not make it another.
+- **Left out:** the haze poles and the dead stands behind the far wood. They are thin, pale and close in lightness to the mist; only 13 different drawings fill their four rows. How close two of the same stand there was not measured.
+- **Built:** the four rows and the reflections are laid anew (7 trees a row in the middle wood, 16 in the far one). Measured: 512 px at least in the middle wood and 365 px in the far one; before, the same tree stood behind itself at some cameras (0 px).
+- **For a new room:** its `backdropx` picks its part of the backdrop; if the check fails there, take another one or move a tree.
+- **Gate:** `parallax_mock.check_twins` in `validateParallax`; `test_parallax_game.TwinTreesTest`.
+
+## D347. Difficulty rises, and falls back after a peak ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2026-12-31, amends D105)
+
+- **Status:** decided by the author, 2026-12-31, in two remarks. First, when the agent proposed to take a slime out of `swamp-mire` to keep D105's 1.5 s per beat: that limit was made for the Forest and is not universal; room by room, level by level and world by world the game becomes harder, which is the most important rule and was the original's in 1994. Then, when the agent read this as "`swamp-1` is harder than `forest-4`": no, after a great tension comes a fall.
+- **Decision, the curve:** difficulty rises through a world up to its peak at the end. The next world begins lower than that peak and climbs past it. So `swamp-1` is about `forest-3` and `swamp-2` is harder than `forest-4`, as D338 says.
+- **Decision, density:** the lower limit of 1.5 s per beat holds in the Forest only. A room of the Swamp may be denser and needs no `Overload reason`. The upper limit of 4.0 s, 3 beats of 2 elements and the 20 s of D218 hold in every world.
+- **What does not give way:** a trap is seen before it fires (D71), a first meeting has its pocket (D105), a way through exists from every start, one hit kills (D2).
+- **Not claimed:** that the rooms of the Forest already follow this curve one by one. They were not measured for this.
+- **Gate:** `RoomCardsTest.aSwampRoomMayBeDenserThanTheForestButNotThinner`. No gate measures the curve.
+
+## D348. The rotten bough is the Swamp's falling stone ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), 2026-12-31, details D71, D122, D194)
+
+- **Status:** decided by the author, 2026-12-31: a rotten bough, not a stone, is the Swamp's threat from above, and the three rooms get mosquitoes and boughs at the density of their sketches.
+- **Decision:** the bough is the `FallingStone` with the `skin` `bough`, no new trap: same trigger, warning, fall and answers. It grows from a dead tree (`Decor` kind `bog-snag`) on the side its property `trunk` names. One tree may carry two: do not stop under the first, do not run under the second (`ahead`).
+- **Shown at rest:** the pale split at its root, always drawn, and crumbs of bark. Then it cracks (`platform_crack`), sags, sheds its moss and falls.
+- **Load checks:** `trunk` is required for a bough and refused elsewhere; its lower edge is 112 px or more over the floor, out of a full jump's reach; the rule that a stone hangs under rock does not hold for it, `check_branch_roots` does.
+- **Swarms off the way:** a mosquito swarm over the road or high in the air that asks nothing of the mastered route is no beat, as in the caves (D300).
+- **Measured, 2026-12-31** (`RoomDifficultyTest`, 1000 tries on each of four seeds, the share of an imprecise player's tries that pass; the Forest's numbers are of 2026-12-18): `swamp-shore` 52 %, `swamp-mire` 57 %, `swamp-posts` 62 %; the rooms of `forest-3` 35 to 93 %, 73 % on average; of `forest-4` 63 % on average. So the three stand inside the range of `forest-3`, below its average, and the first is the hardest of them. Nothing was changed for this: the author decides.
+- **Gates:** `FallingTrapsTest`, `RoomChecksTest`, `TrapCuesTest`, `AllocationBudgetTest`, `tools/check_tiled_links.py`, `tools/check_contrast.py`.

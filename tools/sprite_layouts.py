@@ -132,6 +132,10 @@ FOREST_TRAP_SHEETS = {
     # The Swamp's ground on trial (docs/SWAMP_1.md): a piece of crust, a hummock, and the opaque surface and deep of the black water and the mire.
     'bog-crust': ((16, 16), ('intact', 'crack1', 'crack2')),
     'bog-hummock': ((48, 40), ('post',)),
+    # D348: the falling stone as a rotten bough: at its root (the lip's frames first, then the two halves of the warning), off its tree, and the chips where a leading one lands.
+    'bough-joint': ((32, 16), ('rest', 'stub', 'crack', 'sag')),
+    'bough': ((32, 16), ('fall', 'broken')),
+    'bough-chips': ((32, 8), ('chips',)),
     'bog-water': ((16, 16), ('surface1', 'surface2', 'deep')),
     'bog-mire': ((16, 16), ('surface1', 'surface2', 'deep')),
 }
@@ -155,6 +159,7 @@ DECOR_SHEETS = {
     'vine': ((8, 40), ('hang',)),  # #239 step 5: the stone-linked HangingVine
     'lookalike': ((24, 16), ('static',)),  # #299: the static look-alike, one frame, never animated
     'trunk': ((28, 288), ('trunk',)),  # #349 (D80): the tree trunk behind the branches, one frame; 28 wide since D122
+    'bog-snag': ((28, 200), ('bog-snag',)),  # D348: the Swamp's dead tree, the snag in the Swamp's bark, for the rotten boughs
     'snag': ((28, 200), ('snag',)),  # D122: a dead tree's snapped trunk, for a branch whose tree must stop below the moon
     'crown-droop': ((208, 160), ('crown-droop',)),  # #635: the weeping crown, a curtain of strands longest at the sides
     'crown-broad': ((224, 128), ('crown-broad',)),  # #635: the broad dome, the trunk parting into limbs under it
@@ -372,7 +377,7 @@ PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'for
 # so that one drawing takes the value of the height it lies at; its pixels stay crisp, nothing is blurred; the Swamp's shade over its sky,
 # its mist, and the ripples on its water).
 PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'swamp-fg': (896, 1408), 'shared-moon': (256, 128), 'forest-cave': (256, 784), 'forest-cave-hive': (256, 832), 'forest-cave-burrow': (256, 800), 'forest-cave-combs': (256, 800), 'forest-cave-copse': (256, 848), 'forest-cave-fork': (256, 800), 'forest-cave-logs': (256, 800), 'forest-cave-noose': (256, 864), 'forest-cave-pale': (256, 800), 'forest-cave-roots': (256, 800), 'forest-cave-ruts': (256, 816), 'forest-cave-scar': (256, 864), 'forest-cave-thicket': (256, 880), 'forest-cave-tree': (256, 864), 'forest-cave-tumble': (256, 800), 'forest-cave-verge': (256, 800), 'forest-cave-weir': (256, 896), 'forest-den': (256, 320), 'forest-den-midges': (256, 512), 'forest-den-teeth': (256, 368),
-                        'swamp-sky': (256, 64), 'swamp-moon': (256, 128), 'swamp-mist': (256, 288), 'swamp-water': (256, 240), 'swamp-boughs': (896, 480)}
+                        'swamp-sky': (256, 64), 'swamp-moon': (256, 128), 'swamp-mist': (256, 288), 'swamp-water': (256, 240), 'swamp-boughs': (896, 624)}
 PARALLAX_MAX_SIDE = 2048  # a texture the web build can hold
 
 # The map of Kimeria in the book (D318), exported by tools/world_map.py. The spread is the painting multiplied over the book's two

@@ -130,6 +130,9 @@ class RoomChecksTest {
         return Stream.of(
             // the traps, each in the air, without its floor or of a wrong shape
             spawn("falling branch", "needs property zoneX", object(2, "FallingBranch", 240, 100, 32, 16)),
+            spawn("a rotten bough of no tree", "needs property trunk", object(2, "FallingStone", 240, 150, 32, 16, "zoneX", "240", "zoneY", "280", "zoneWidth", "32", "zoneHeight", "40", "skin", "bough")),
+            spawn("a stone with a tree", "only a bough has a trunk", object(2, "FallingStone", 240, 0, 16, 16, "zoneX", "240", "zoneY", "280", "zoneWidth", "32", "zoneHeight", "40", "trunk", "left")),
+            spawn("a rotten bough in a jump's reach", "out of a full jump's reach", object(2, "FallingStone", 240, 200, 32, 16, "zoneX", "240", "zoneY", "280", "zoneWidth", "32", "zoneHeight", "40", "skin", "bough", "trunk", "left")),
             spawn("falling stone", "needs property zoneX", object(2, "FallingStone", 240, 0, 32, 32)),
             spawn("thorn root", "must stand on open floor", object(2, "ThornRoot", 240, 200, 16, 24)),
             spawn("thorn tuft", "must stand on open floor", object(2, "ThornTuft", 240, 200, 16, 16)),
@@ -241,6 +244,24 @@ class RoomChecksTest {
     @Test void aPlatformThatOnlyTouchesASolidLoads() throws IOException {
         load(with2("Collisions", object(12, "", "", 416, 200, 32, 32), "SpawnPoints", object(2, "Escalator", 240, 208, 64, 16, "offPos", "3.5")));
         load(with("SpawnPoints", object(2, "Escalator", 240, 208, 32, 16, "isVertical", "true", "offPos", "3")));
+    }
+
+    /** The tested room's floor in two banks 80 px apart, the right one at {@code rightTop}, with {@code between} in the gap and a swarm whose line crosses it. */
+    private static Map<String, String> swarmOverAGap(int rightTop, int swarmY, String between, String spawns) {
+        String floor = object(11, "", "", 0, FLOOR, 960, 48), swarm = object(2, "MosquitoSwarm", 309, swarmY, 22, 18, "offNeg", "4", "offPos", "4");
+        String map = with("SpawnPoints", swarm + spawns).get("tested");
+        assertEquals(2, map.split(java.util.regex.Pattern.quote(floor), -1).length);
+        return Map.of("tested", map.replace(floor, object(11, "", "", 0, FLOOR, 300, 48) + object(16, "", "", 380, rightTop, 580, 48) + between));
+    }
+
+    /** The Swamp: open water between level banks and the mire are ways past a swarm; a bare gap is not, nor is water between banks of two heights. */
+    @Test void aSwarmFliesOverOpenWaterAndMire() throws IOException {
+        String water = object(3, "BlackWater", 300, 336, 80, 32), mire = object(17, "QuickSand", 300, FLOOR, 80, 48);
+        load(swarmOverAGap(FLOOR, 266, "", water));
+        load(swarmOverAGap(FLOOR, 266, mire, ""));
+        for (Map<String, String> refused : List.of(swarmOverAGap(FLOOR, 266, "", ""), swarmOverAGap(FLOOR - 16, 266, "", water)))
+            assertTrue(assertThrows(IllegalArgumentException.class, () -> load(refused)).getMessage().contains("needs a floor under x 300"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> load(swarmOverAGap(FLOOR, 284, "", water))).getMessage().contains("leaves no way past"));
     }
 
     /** A type cannot be in {@link Spawner#TYPES} without a check; one that has a check has a map here that the check refuses. */

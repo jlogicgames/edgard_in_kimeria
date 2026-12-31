@@ -2,7 +2,7 @@
 """The Swamp's trees and boughs (#781): image generator masters -> the grids `hills`, `haze`, `thicket`, `far`, `mid`, `mirror` and `boughs` of this world.
 
 The drawing is in `masters/*.png` (untouched, prompts in `generation-prompts.md`); `trees.spec` is the typed table of what goes where. This script
-only copies: it keys out the faint halo, takes one tree of the picture, crops it, scales it to its native height, quantizes its lightness to the
+only copies (and lights the edge that faces the moon, by the rule of tools/moon_rim.py: existing edge pixels change colour, none is added): it keys out the faint halo, takes one tree of the picture, crops it, scales it to its native height, quantizes its lightness to the
 flat shades of its layer's ramp and writes them as grid rows. It draws no shape, adds no pixel and drops what the scaling left unjoined.
 
     python3 art/parallax/swamp/trees/import_trees.py      # writes ../<grid>.grid; then python3 tools/parallax_sprites.py swamp/hills swamp/haze swamp/thicket swamp/far swamp/mid swamp/mirror swamp/boughs
@@ -13,6 +13,7 @@ sheets join it with their entries in tools/sprite_layouts.py when the Swamp's la
 SPEC lines:
     note GRID TEXT                               a comment line at the head of that grid
     ramp GRID NAME L0 L1 C H SHADES              OKLab lightness from dark to light, chroma, hue in degrees, how many flat shades
+    rim GRID NAME L THIN C H                     the moon's edge of that ramp: OKLab lightness, its lightness on a twig one pixel thick, chroma, hue
     tree GRID PIECE MASTER NTH HEIGHT RAMP [flip] [cut=N] [water=N]  the NTH tree from the left (trees stand apart by empty columns), HEIGHT px high at native size
 `flip` mirrors it; `cut=N` leaves out the master's lowest N rows (the generated waterline under the fallen trunk);
 `water=N` keeps the native tree's lowest N rows and turns them upside down: its reflection, which hangs from its piece's top row. A tree wider than a
@@ -114,6 +115,19 @@ def native(master, nth, height, shades, flip, cut):
     return [[int(shade[y, x]) if (y, x) in keep else None for x in range(width)] for y in range(height)], lost
 
 
+def moonlit(rows, rim, thin):
+    """The rows with the edge that faces the moon (up and right, as in the Forest) in the keys `rim` and `thin`. The top row is left: the picture cuts the tree there."""
+    def wood(y, x):
+        return 0 <= y < len(rows) and 0 <= x < len(rows[0]) and rows[y][x] is not None
+    out = [row[:] for row in rows]
+    for y in range(1, len(rows)):
+        for x in range(len(rows[0])):
+            up, right = not wood(y - 1, x), x + 1 < len(rows[0]) and not wood(y, x + 1)
+            if wood(y, x) and (up or right):
+                out[y][x] = rim if (up and wood(y + 1, x)) or (right and wood(y, x - 1)) else thin
+    return out
+
+
 def runs(row):
     """A grid row as runs, `| 3a 2b`."""
     out, start = [], 0
@@ -144,7 +158,7 @@ def pieces(name, rows, keys, hangs, whole):
 
 
 def main():
-    grids, ramps = {}, {}
+    grids, ramps, rims = {}, {}, {}
     for line in (HERE / 'trees.spec').read_text(encoding='utf-8').splitlines():
         word, *args = line.split() or ['#']
         if word.startswith('#'):
@@ -159,6 +173,11 @@ def main():
             steps = np.linspace(float(dark), float(light), count)
             grid['colors'] += [f'color {key} {hex_of(step, float(chroma), float(hue))}' for key, step in zip(keys, steps)]
             ramps[args[0], name] = keys
+        elif word == 'rim':
+            _, name, light, thin, chroma, hue = args
+            first = len(grid['colors'])
+            grid['colors'] += [f'color {KEYS[first + n]} {hex_of(float(step), float(chroma), float(hue))}' for n, step in enumerate((light, thin))]
+            rims[args[0], name] = first, first + 1
         elif word == 'tree':
             where, name, master, nth, height, ramp, *options = args
             keys = ramps[where, ramp]
@@ -167,6 +186,9 @@ def main():
             deep = sum(int(o.removeprefix(WATER)) for o in options if o.startswith(WATER))
             if deep:
                 rows = rows[::-1][:deep]
+            if (where, ramp) in rims:
+                rows = [[None if s is None else KEYS.index(keys[s]) for s in row] for row in rows]
+                rows, keys = moonlit(rows, *rims[where, ramp]), KEYS
             grid['pieces'] += pieces(name, rows, keys, where in HANGING or deep > 0, where in COLLECTIONS)
             print(f'{where:7} {name:14} {len(rows[0])} x {len(rows)} px, unjoined pixels dropped: {lost}')
         else:

@@ -139,6 +139,8 @@ public final class Decor extends Entity {
         java.util.Map.entry("trunk", new Kind(SpriteSheets.DECOR_TRUNK, 1, false, false, false, true)),
         // D122: a dead tree snapped off 200 px up, where a full trunk would cross the moon; drawn like the trunk.
         java.util.Map.entry("snag", new Kind(SpriteSheets.DECOR_SNAG, 1, false, false, false, true)),
+        // D348: the Swamp's dead tree, which the rotten boughs grow from; a trunk kind like the snag.
+        java.util.Map.entry("bog-snag", new Kind(SpriteSheets.DECOR_BOG_SNAG, 1, false, false, false, true)),
         // #635: the second trunk, a hollow and a burl on the same bark; a trunk kind like the trunk.
         java.util.Map.entry("trunk-knot", new Kind(SpriteSheets.DECOR_TRUNK_KNOT, 1, false, false, false, true)),
         // #635 (D162): the leaf crowns over a trunk, hung from the room's top and centred on the trunk (they replace the 96x40

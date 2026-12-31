@@ -315,6 +315,17 @@ class FallingTrapLinksTest(unittest.TestCase):
         self.assertEqual([], check(fmap(falling('FallingStone', STONE_ZONE, box=STONE_BOX))))
         self.assertEqual([], check(fmap(falling('FallingStone', STONE_ZONE, '<property name="skin" value="Forest"/>', STONE_BOX))))
 
+    def test_a_rotten_bough_hangs_from_a_tree_out_of_reach_and_not_under_rock(self):
+        def bough(trunk='left', y=150, skin='bough'):
+            side = f'<property name="trunk" value="{trunk}"/>' if trunk else ''
+            return check(fmap(falling('FallingStone', STONE_ZONE, f'<property name="skin" value="{skin}"/>' + side, f'x="400" y="{y}" width="32" height="16"')))
+        self.assertEqual([], bough())
+        self.assertEqual([], bough('right'))
+        self.assertIn('needs property trunk', bough('')[0])
+        self.assertIn('needs property trunk', bough('up')[0])
+        self.assertIn('only a bough', bough(skin='forest')[0])
+        self.assertIn("out of a full jump's reach", bough(y=200)[0])
+
     def test_a_stone_that_strikes_ahead_says_so_and_no_other_does(self):
         """#945: 96 px or more from the zone's start to the column needs `ahead`, and `ahead` needs them."""
         far, near = ('zoneX=304 zoneY=16 zoneWidth=112 zoneHeight=304', 'zoneX=305 zoneY=16 zoneWidth=111 zoneHeight=304')
@@ -450,7 +461,7 @@ class FallingTrapLinksTest(unittest.TestCase):
         self.assertIn('removed (#792)', check(fmap(falling('FallingBranch', extra='<property name="lipTop" value="240"/>')))[0])
 
     def test_skin_names_are_read_from_the_java_class(self):
-        self.assertEqual(('forest',), links.falling_stone_skins())
+        self.assertEqual(('forest', 'bough'), links.falling_stone_skins())
 
     def test_every_java_fixture_agrees_with_the_checker(self):
         self.assertEqual([], links.check_map(TILES / 'falling-traps-test.tmx'))
@@ -770,12 +781,12 @@ class DecorLinksTest(unittest.TestCase):
         # trunk: #349 (D80), snag: D122, the second trunk and the three crowns: #635 (D162; they replaced #421's crown)
         # flowers: #833 (D202), the harmless flower decoy: brushes like the bush, never still; flower-one, flower-tall, flower-two: #840
         # the Swamp's six: D344
-        self.assertEqual({'bush', 'ledum', 'cattail', 'cotton-grass', 'lily-pad', 'lily-pad-small', 'duckweed', 'flowers', 'flower-one', 'flower-tall', 'flower-two', 'lookalike', 'trunk', 'trunk-knot', 'snag', 'crown-droop', 'crown-broad', 'crown-round',
+        self.assertEqual({'bog-snag', 'bush', 'ledum', 'cattail', 'cotton-grass', 'lily-pad', 'lily-pad-small', 'duckweed', 'flowers', 'flower-one', 'flower-tall', 'flower-two', 'lookalike', 'trunk', 'trunk-knot', 'snag', 'crown-droop', 'crown-broad', 'crown-round',
                           'crown-droop-fine', 'crown-broad-fine', 'crown-round-fine'}, set(links.decor_kinds()))
         self.assertEqual(('lookalike',), links.decor_still_kinds())  # the flowers are not still
         self.assertEqual({'crown-droop', 'crown-broad', 'crown-round', 'crown-droop-fine', 'crown-broad-fine', 'crown-round-fine'},
                          set(links.decor_hanging_kinds()))
-        self.assertEqual({'trunk', 'trunk-knot', 'snag'}, set(links.decor_trunk_kinds()))
+        self.assertEqual({'trunk', 'trunk-knot', 'snag', 'bog-snag'}, set(links.decor_trunk_kinds()))
 
     def test_what_floats_lies_whole_on_black_water_and_never_over_a_hummock(self):
         self.assertEqual({'lily-pad', 'lily-pad-small', 'duckweed'}, set(links.decor_floating_kinds()))
@@ -1068,7 +1079,7 @@ class BranchRootLinksTest(unittest.TestCase):
                 f'<properties><property name="skin" value="branch"/>{flip}</properties></object>')
 
     def test_the_trunk_kinds_are_read_from_the_java_table(self):
-        self.assertEqual({'trunk', 'trunk-knot', 'snag'}, set(links.decor_trunk_kinds()))  # trunk-knot: #635
+        self.assertEqual({'trunk', 'trunk-knot', 'snag', 'bog-snag'}, set(links.decor_trunk_kinds()))  # trunk-knot: #635
 
     def test_a_branch_beside_a_trunk_passes_on_either_side_and_one_px_further_fails(self):
         # a trunk at x 100 is drawn from x 94; its bark runs from x 97 to 119
@@ -1914,6 +1925,19 @@ class MosquitoSwarmLinksTest(unittest.TestCase):
         self.assertIn('entrance', self.run_map(self.swarm(x=72, neg=0))[0])
         broken = '<object id="9" x="0" y="320" width="300" height="48"/><object id="10" x="340" y="320" width="300" height="48"/>'
         self.assertIn('needs a floor', self.run_map(self.swarm(), collisions=broken)[0])
+
+    def test_the_swamps_open_water_between_level_banks_and_its_mire_are_ways_past(self):
+        def banks(right=320, gap=''):
+            return f'<object id="9" x="0" y="320" width="300" height="48"/><object id="10" x="380" y="{right}" width="260" height="48"/>' + gap
+        water = '<object id="4" type="BlackWater" x="300" y="336" width="80" height="32"/>'
+        mire = '<object id="12" type="QuickSand" x="300" y="320" width="80" height="48"/>'
+        says = lambda swarm, collisions: [e for e in self.run_map(swarm, collisions=collisions) if 'MosquitoSwarm' in e]
+        high = self.swarm(y=266)
+        self.assertEqual([], says(high + water, banks()))
+        self.assertEqual([], says(high, banks(gap=mire)))
+        self.assertIn('needs a floor', says(high, banks())[0])
+        self.assertIn('needs a floor', says(high + water, banks(right=304))[0])   # banks of two heights
+        self.assertIn('no way past', says(self.swarm(y=284) + water, banks())[0])
 
     def test_the_java_fixtures_pass_or_fail_as_in_the_game(self):
         tiles = Path(__file__).resolve().parents[1] / 'core/src/test/resources/tiles'

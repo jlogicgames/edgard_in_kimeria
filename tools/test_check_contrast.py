@@ -1226,7 +1226,7 @@ class TrunkSoilTest(unittest.TestCase):
     def test_shipped_trunks_are_apart_from_the_ground(self):
         errors, distances = gate.check_trunk_soil()
         self.assertEqual(errors, [])
-        self.assertEqual(set(distances), {'Decor:trunk', 'Decor:trunk-knot', 'Decor:snag'})
+        self.assertEqual(set(distances), {'Decor:trunk', 'Decor:trunk-knot', 'Decor:snag', 'Decor:bog-snag'})
 
 
 FAIRY_SPRITE = 32

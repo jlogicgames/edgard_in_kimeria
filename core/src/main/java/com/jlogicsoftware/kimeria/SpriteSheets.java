@@ -46,6 +46,10 @@ public final class SpriteSheets {
     public static final Sheet TRAP_LANCE_SHAFT = new Sheet("images/objects/trap-lance-shaft.png", 8, 16);
     public static final Sheet TRAP_VINE = new Sheet("images/objects/trap-vine.png", 24, 40);
     // The Swamp's ground on trial (docs/SWAMP_1.md): intact, crack1, crack2; the post; surface1, surface2, deep, twice.
+    // The rotten bough (D348), the falling stone's Swamp skin: at its root, off its tree, and the chips where a leading one lands.
+    public static final Sheet TRAP_BOUGH_JOINT = new Sheet("images/objects/trap-bough-joint.png", 32, 16);
+    public static final Sheet TRAP_BOUGH = new Sheet("images/objects/trap-bough.png", 32, 16);
+    public static final Sheet TRAP_BOUGH_CHIPS = new Sheet("images/objects/trap-bough-chips.png", 32, 8);
     public static final Sheet BOG_CRUST = new Sheet("images/objects/trap-bog-crust.png", 16, 16);
     public static final Sheet BOG_HUMMOCK = new Sheet("images/objects/trap-bog-hummock.png", 48, 40);
     public static final Sheet BOG_WATER = new Sheet("images/objects/trap-bog-water.png", 16, 16);
@@ -90,6 +94,8 @@ public final class SpriteSheets {
     public static final Sheet DECOR_TRUNK = new Sheet("images/objects/decor-trunk.png", 28, 288);
     // A dead tree's snapped trunk (D122): one frame, 200 px tall, for a branch whose tree must stop below the moon.
     public static final Sheet DECOR_SNAG = new Sheet("images/objects/decor-snag.png", 28, 200);
+    // The Swamp's dead tree (D348): the snag in the Swamp's bark, for the rotten boughs.
+    public static final Sheet DECOR_BOG_SNAG = new Sheet("images/objects/decor-bog-snag.png", 28, 200);
     // The second trunk (#635): the trunk's bark with a hollow and a burl, so a row of trees does not repeat one shape.
     public static final Sheet DECOR_TRUNK_KNOT = new Sheet("images/objects/decor-trunk-knot.png", 28, 288);
     // Leaf crowns hung from the room top over a trunk (#635, D162; they replace the 96x40 crown of #421): one frame each,

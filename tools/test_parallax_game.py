@@ -370,6 +370,39 @@ class SwampBackdropTest(unittest.TestCase):
             self.assertLessEqual(far_factor, factor, f'{back} moves faster than {front} and is drawn behind it')
 
 
+class TwinTreesTest(unittest.TestCase):
+    """The same tree never stands twice close together in the Swamp (D346)."""
+    def setUp(self):
+        self.scene = next(s for s in pm.game_scenes() if s.room == 'swamp-mire')
+
+    def said(self, trees):
+        lines = []
+        with mock.patch.object(pm, 'standing_trees', return_value=trees):
+            ok = pm.check_twins(self.scene, lambda *words: lines.append(' '.join(map(str, words))))
+        return ok, lines
+
+    def test_every_tree_of_the_rows_is_read_back(self):
+        trees = pm.standing_trees(ET.parse(self.scene.backdrop).getroot())
+        self.assertEqual({('swamp-mid', 17), ('swamp-far', 32)}, {(sheet, sum(t[0] == sheet for t in trees)) for sheet in pm.TWIN_MIN})
+
+    def test_a_mirrored_piece_is_the_same_tree_and_another_of_its_master_is_not(self):
+        trees = pm.swamp_trees()
+        self.assertEqual(trees['crooked'], trees['crooked-r'])
+        self.assertNotEqual(trees['snapped-a'], trees['snapped-b'])
+
+    def test_two_rows_that_bring_one_tree_together_fail(self):
+        """The author, 2026-12-31: the crooked tree stood in two rows side by side."""
+        x = 0.4 * self.scene.backdrop_x + 200
+        near = x - 0.1 * self.scene.backdrop_x + 100
+        ok, lines = self.said([('swamp-mid', ('crooked.png', '1'), x, 128, 0.4, 1664), ('swamp-mid', ('crooked.png', '1'), near, 128, 0.3, 1664)])
+        self.assertFalse(ok)
+        self.assertIn('FAIL', lines[0])
+
+    def test_two_different_trees_may_stand_together(self):
+        x = 0.4 * self.scene.backdrop_x + 200
+        self.assertTrue(self.said([('swamp-mid', (name, '1'), x, 128, 0.4, 1664) for name in ('crooked.png', 'giant.png')])[0])
+
+
 class SketchCheckTest(unittest.TestCase):
     def test_the_check_of_the_sketches_exits_0(self):
         """`--check` without `--game` reads mock.tmx and mock-calm.tmx against their rooms in the game map (#599)."""
@@ -586,7 +619,7 @@ class MiddleCheckTest(unittest.TestCase):
         """D345: the fern covered half the screen."""
         passed, report = self.middle('swamp-mire')
         self.assertTrue(passed, report)
-        width, span = 20 * pm.TILE, 1510   # the fern's, and the foreground the room's cameras show
+        width, span = 20 * pm.TILE, pm.fg_span(GameCheckTest.scene_groups('swamp-mire')[0])   # the fern's, and the foreground the room's cameras show
         for x, fits in ((125, False), (pm.CORNER - width, True), (pm.CORNER - width + 1, False), (span - pm.CORNER, True), (span - pm.CORNER - 1, False)):
             with self.subTest(x=x):
                 passed, report = self.middle('swamp-mire', add=(('rise-fern', x, 112),))
@@ -603,7 +636,7 @@ class MiddleCheckTest(unittest.TestCase):
             with self.subTest(calm=calm):
                 self.assertEqual(fits, pm.over_a_quiet_run(scene, 600, width))
         pm.happenings = original
-        passed, report = self.middle('swamp-mire', drop=(('clump-fern', 667), ('clump-grass', 261), ('clump-leaves', 1080)))
+        passed, report = self.middle('swamp-mire', drop=(('clump-leaves', 697), ('clump-mixed', 244), ('clump-fern', 1150)))
         self.assertFalse(passed)
         self.assertIn('without a low rising piece (limit 480): clump-', report)
 

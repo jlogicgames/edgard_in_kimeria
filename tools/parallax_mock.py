@@ -50,7 +50,9 @@ whole pixels, with offsets rounded half up; the game snaps neither offset (D154)
 one. `--room calm` also writes `preview-calm-walk.gif`.
 """
 import functools
+import itertools
 import math
+import operator
 from collections import namedtuple
 import re
 import sys
@@ -147,6 +149,14 @@ SWAMP_RISING = {piece: (304,) for piece in ('clump-fern', 'clump-grass', 'clump-
 SKETCH_ONLY = ('hang-leaves-l', 'trunk-near')   # drawn for a sketch's top-left corner (cut at its side): not counted, not asked for
 HANG_BARE_MAX = 320                     # the longest stretch with no hanging piece, where one would fit
 RISE_BARE_MAX = 480                     # the longest stretch with no tall rising piece, where one would fit
+# In the Swamp the same tree never stands twice close together (D346): the least px between the middles of two drawings of one tree (mirrored or not, whatever row
+# they stand in) at every camera that shows TWIN_SEEN px or more of both. {tileset: px}: the middle trees are big and known at a glance, the far ones pale and thin.
+TWIN_MIN = {'swamp-mid': 480, 'swamp-far': 320}
+TWIN_SEEN = TILE
+PAIR = 2                                # two drawings of a tree; also the half of a width
+CUT_ROWS = 2                            # a tall tree may start this many rows over its layer, which cuts it there
+TREE_WORDS = 5                          # `tree GRID PIECE MASTER NTH` in trees.spec
+STAMP_SHOWN = 0.8                       # a tree is read back from a row when this share of its cells is there (a neighbour may lie over the rest)
 SKY_MIN = 96                            # open sky between hanging pieces in every camera's view: never a continuous band
 FIT_CLEAR = 64                          # px a piece that would break a bare stretch keeps from the pieces at its two ends
 END_SEEN = 0.3                          # a piece at an end of the span may overhang it, this share of its width staying in view (D113's 0.3)
@@ -998,6 +1008,7 @@ def check(scene):
         ok &= check_giant(scene, groups, pieces)
         ok &= check_share(scene, groups, pieces)
         ok &= check_middle(scene, groups, pieces)
+        ok &= check_twins(scene)
     return ok
 
 
@@ -1354,6 +1365,63 @@ def over_a_quiet_run(scene, x, width):
         if any(x0 < end and start < x1 for x0, x1 in events for start, end in spans):
             return False
     return True
+
+
+def swamp_trees():
+    """{piece of the Swamp's tree sheets: the tree it draws}, a tree being a master and its place in it (art/parallax/swamp/trees/trees.spec), so a mirrored piece is the same tree."""
+    rows = (line.split() for line in (ROOT / 'art/parallax/swamp/trees/trees.spec').read_text(encoding='utf-8').splitlines())
+    named = (row[1:TREE_WORDS] for row in rows if row and row[0] == 'tree')
+    return {piece: (master, nth) for grid, piece, master, nth in named if f'swamp-{grid}' in TWIN_MIN}
+
+
+def standing_trees(backdrop):
+    """[(tileset, tree, middle x, width, factor, loop)] of every tree in the rows of `backdrop`, a map's root; x and loop in px of the layer."""
+    trees, found = swamp_trees(), []
+    first = {Path(t.get('source')).stem: int(t.get('firstgid')) for t in backdrop.findall('tileset')}
+    for layer in backdrop.findall('layer'):
+        cells = [[int(v) for v in line.split(',') if v] for line in layer.find('data').text.strip().splitlines()]
+        columns, loop = len(cells[0]), prop(layer, 'wrapx')
+        for sheet in TWIN_MIN:
+            key = sheet.replace('-', '/', 1)
+            spots, blank = sprites.layout(key)[0], sprites.blank_ids(key)
+            for name, (col, row, w, h) in spots.items():
+                halves = name not in trees   # a tree wider than a sheet is two pieces, -a and -b
+                if halves and not name.endswith('-a'):
+                    continue
+                tree = trees[name.removesuffix('-a') if halves else name]
+                width = w + spots[name.removesuffix('-a') + '-b'][SPOT_W] if halves else w
+                want = [(i, j, first[sheet] + tile) for j in range(h) for i in range(w) if (tile := (row + j) * SHEET_COLUMNS + col + i) not in blank]
+                for top in range(-CUT_ROWS, len(cells) - h + 1):
+                    for left in range(columns - w + 1):
+                        if sum(top + j >= 0 and cells[top + j][left + i] == gid for i, j, gid in want) >= STAMP_SHOWN * len(want):
+                            found.append((sheet, tree, (left + width / PAIR) * TILE, width * TILE, float(layer.get('parallaxx')), loop))
+    return found
+
+
+def check_twins(scene, out=print):
+    """The same tree never stands twice close together in one view of a Swamp room (D346, TWIN_MIN)."""
+    if tmx.play_sheet(scene.root) != SWAMP_SHEET:
+        return True
+    cams, ok = numpy.array(scene.cameras) + scene.backdrop_x, True
+    seen = {}   # (sheet, tree) -> the screen x of the middle of each of its drawings at every camera, NaN where it is not in view
+    for sheet, tree, middle, width, factor, loop in standing_trees(ET.parse(scene.backdrop).getroot()):
+        for turn in (0, 1):   # a loop is wider than the view, so two turns of it are all that can be seen
+            x = (middle + width / PAIR - factor * cams) % loop - width / PAIR + turn * loop   # its right edge is in 0..loop
+            shown = (x + width / PAIR >= TWIN_SEEN) & (x - width / PAIR <= VIEW[0] - TWIN_SEEN)
+            seen.setdefault((sheet, tree), []).append(numpy.where(shown, x, numpy.nan))
+    for sheet, limit in TWIN_MIN.items():
+        near = (math.inf, None, 0)
+        for (where, tree), places in seen.items():
+            for a, b in itertools.combinations(places, PAIR) if where == sheet else ():
+                gap = numpy.abs(a - b)
+                if not numpy.isnan(gap).all():
+                    near = min(near, (float(numpy.nanmin(gap)), tree, scene.cameras[int(numpy.nanargmin(gap))]), key=operator.itemgetter(0))
+        gap, tree, camera = near
+        good = gap >= limit
+        what = f'{gap:.0f} px at least between two of the same tree ({" ".join(tree)}, camera {camera})' if tree else 'no tree twice in one view'
+        out(f'{scene.source.name} {sheet}: {what} (limit {limit}): ' + ('ok' if good else 'FAIL'))
+        ok &= good
+    return ok
 
 
 def check_middle(scene, groups, pieces, out=print):

@@ -50,7 +50,14 @@ class TrapCuesTest {
         CHIPS = Set.of("stone_impact", "branch_impact", "platform_crack of FallingPlatform", "deadfall_knock", "thorn_spring of ROOT");
 
     /** @param everywhere heard with the trap out of the view too */
-    private record Cue(Class<?> trap, Consumer<Object> beat, String heard, boolean everywhere) { }
+    private record Cue(Class<?> trap, Consumer<Object> beat, String heard, boolean everywhere, java.util.function.Predicate<Object> which) {
+        Cue(Class<?> trap, Consumer<Object> beat, String heard, boolean everywhere) { this(trap, beat, heard, everywhere, t -> true); }
+        /** The beat belongs to some traps of the class alone. */
+        Cue only(java.util.function.Predicate<Object> traps) { return new Cue(trap, beat, heard, everywhere, traps); }
+    }
+
+    /** The rotten bough (D348) is a falling stone that hangs on a tree. */
+    private static boolean bough(Object trap) { return ((FallingStone) trap).trunkSide() != 0; }
 
     private static Cue always(Class<?> trap, String callback, String sound) { return new Cue(trap, t -> ((Runnable) read(t, callback)).run(), sound + " 1.0", true); }
     private static Cue onScreen(Class<?> trap, String callback, String sound) { return new Cue(trap, t -> ((Runnable) read(t, callback)).run(), sound + " 1.0", false); }
@@ -61,7 +68,9 @@ class TrapCuesTest {
     private static RollingTrunk.Listener listener(RollingTrunk trunk) { return (RollingTrunk.Listener) read(trunk, "listener"); }
 
     private static final List<Cue> CUES = List.of(
-        always(FallingStone.class, "onImpact", "stone_impact"),
+        always(FallingStone.class, "onImpact", "stone_impact").only(t -> ((FallingStone) t).trunkSide() == 0),
+        always(FallingStone.class, "onImpact", "branch_impact").only(TrapCuesTest::bough),
+        always(FallingStone.class, "onCrack", "platform_crack").only(TrapCuesTest::bough),
         always(FallingBranch.class, "onImpact", "branch_impact"),
         always(ThornTrap.class, "onSpring", "thorn_spring"),
         always(ExplosiveTrap.class, "onBlast", "explosion"),
@@ -153,7 +162,7 @@ class TrapCuesTest {
         }
     }
 
-    private static List<Cue> cuesOf(Entity trap) { return CUES.stream().filter(c -> c.trap == trap.getClass()).toList(); }
+    private static List<Cue> cuesOf(Entity trap) { return CUES.stream().filter(c -> c.trap == trap.getClass() && c.which.test(trap)).toList(); }
 
     @Test void everyBeatHasItsOwnSoundVolumeShakeAndChips() {
         Set<Cue> met = new java.util.HashSet<>();

@@ -25,6 +25,9 @@ import java.util.function.Supplier;
  * <p>A stone that strikes {@code ahead} (#945, D220) is triggered long before its column and lands where a runner will be, so it looks
  * different: a long pointed stone tilted to the left in roots, and a bed of pale shards always lying where it lands. The fall, the
  * warning, the trickle and the lethal box are the plain stone's.
+ *
+ * <p>The Swamp's skin (D348) is a rotten bough {@code onTrunk}: it hangs from the side of a dead tree ({@link #fromTrunk}), not under rock, and
+ * is whole in view from the start. Its lip frames are the bough at its root and the stub it leaves; in the warning it cracks, sags and sheds its moss.
  */
 public class FallingStone extends FallingTrap {
     /**
@@ -32,16 +35,18 @@ public class FallingStone extends FallingTrap {
      * shards; add an entry to {@link #SKINS} for a new world.
      */
     public record Skin(SpriteSheets.Sheet stone, SpriteSheets.Sheet shadow, SpriteSheets.Sheet lip,
-                       SpriteSheets.Sheet aheadStone, SpriteSheets.Sheet aheadLip, SpriteSheets.Sheet shards) {
+                       SpriteSheets.Sheet aheadStone, SpriteSheets.Sheet aheadLip, SpriteSheets.Sheet shards, boolean onTrunk) {
         /** How far below the top of the lip the at-rest cue reaches. */
-        public float lipReach(boolean ahead) { return ahead ? aheadLip.height() - ROOTS_RISE_PX : lip.height(); }
+        public float lipReach(boolean ahead) { return ahead && !onTrunk ? aheadLip.height() - ROOTS_RISE_PX : lip.height(); }
     }
 
     public static final String DEFAULT_SKIN = "forest";
     // tools/check_tiled_links.py reads the skin names from the string keys of this map: keep them literals.
     private static final java.util.Map<String, Skin> SKINS = java.util.Map.of(
         "forest", new Skin(SpriteSheets.TRAP_STONE, SpriteSheets.TRAP_SHADOW, SpriteSheets.TRAP_STONE_LIP,
-            SpriteSheets.TRAP_AHEAD_STONE, SpriteSheets.TRAP_AHEAD_ROOTS, SpriteSheets.TRAP_AHEAD_SHARDS));
+            SpriteSheets.TRAP_AHEAD_STONE, SpriteSheets.TRAP_AHEAD_ROOTS, SpriteSheets.TRAP_AHEAD_SHARDS, false),
+        "bough", new Skin(SpriteSheets.TRAP_BOUGH, SpriteSheets.TRAP_SHADOW, SpriteSheets.TRAP_BOUGH_JOINT,
+            SpriteSheets.TRAP_BOUGH, SpriteSheets.TRAP_BOUGH_JOINT, SpriteSheets.TRAP_BOUGH_CHIPS, true));
 
     /** Names accepted by the {@code skin} property. */
     public static java.util.Set<String> skinNames() { return SKINS.keySet(); }
@@ -49,6 +54,13 @@ public class FallingStone extends FallingTrap {
     /** Lip frames (#360): 0 loose (the crown wedged in, at rest and through the warning), 1 broken (the empty socket). */
     public static final int LIP_LOOSE = 0, LIP_BROKEN = 1;
     private static final int LIP_FRAMES = 2;
+    /** The two halves of a bough's warning (D348): the split opens, then it sags, bare of its moss. */
+    public static final int BOUGH_CRACK = 2, BOUGH_SAG = 3;
+    private static final int BOUGH_LIP_FRAMES = 4;
+    private static final float SAG_FROM_PROGRESS = 0.5f;
+    /** bough-joint.grid: the split and the moss lie this far from the frame's centre, toward the trunk; the moss hangs this far below its top. */
+    private static final float SPLIT_FROM_CENTRE_PX = 7f, MOSS_FROM_CENTRE_PX = 1f, MOSS_TOP_PX = 10f;
+    public static final int MOSS_SPECKS = 4;
     /** ahead-roots.grid: its top rows reach this far up into the rock above the lip's top, and its stone hangs this far below it. */
     public static final float ROOTS_RISE_PX = 4f, ROOTS_STONE_DROP_PX = 2f;
 
@@ -64,6 +76,10 @@ public class FallingStone extends FallingTrap {
     // stone.grid's d 34314a and h d8d6e8: the dark specks read on sky, the light ones on dirt.
     private static final float DARK_R = 0.204f, DARK_G = 0.192f, DARK_B = 0.290f;
     private static final float LIGHT_R = 0.847f, LIGHT_G = 0.839f, LIGHT_B = 0.910f;
+    // bough-joint.grid's d, l and the moss's M: crumbs of rotten bark, and the moss it sheds.
+    private static final float BARK_DARK_R = 0.271f, BARK_DARK_G = 0.267f, BARK_DARK_B = 0.212f;
+    private static final float BARK_LIGHT_R = 0.557f, BARK_LIGHT_G = 0.545f, BARK_LIGHT_B = 0.451f;
+    private static final float MOSS_R = 0.557f, MOSS_G = 0.659f, MOSS_B = 0.333f;
     private static final long SEED_MIX = 0x9E3779B97F4A7C15L;
 
     /** Resolves a map {@code skin} property; an unknown name fails loudly. */
@@ -76,7 +92,10 @@ public class FallingStone extends FallingTrap {
     private final Skin skin;
     private final TextureRegion[] stoneFrames = new TextureRegion[STONE_FRAMES];
     private final TextureRegion[] shadowFrames = new TextureRegion[GroundShadow.FRAMES];
-    private final TextureRegion[] lipFrames = new TextureRegion[LIP_FRAMES];
+    private final TextureRegion[] lipFrames;
+    /** Which way the trunk of a bough lies from it: -1 left, 1 right; 0 for a stone, which has none. */
+    private int trunkSide;
+    private Runnable onCrack = () -> { };
     private final TextureRegion shards;
     private final boolean ahead;
     private final KimeriaParticleSystem grit;
@@ -111,7 +130,8 @@ public class FallingStone extends FallingTrap {
         this.lipTop = lipTop;
         for (int i = 0; i < STONE_FRAMES; i++) stoneFrames[i] = stoneSheet().frame(assets, i, 0);
         for (int i = 0; i < GroundShadow.FRAMES; i++) shadowFrames[i] = skin.shadow().frame(assets, i, 0);
-        for (int i = 0; i < LIP_FRAMES; i++) lipFrames[i] = lipSheet().frame(assets, i, 0);
+        lipFrames = new TextureRegion[skin.onTrunk() ? BOUGH_LIP_FRAMES : LIP_FRAMES];
+        for (int i = 0; i < lipFrames.length; i++) lipFrames[i] = lipSheet().frame(assets, i, 0);
         shards = ahead ? skin.shards().frame(assets, 0, 0) : null;
         grit = new KimeriaParticleSystem(GRIT_CAPACITY, (Float.floatToIntBits(body.x) * SEED_MIX) ^ Float.floatToIntBits(body.y));
     }
@@ -123,6 +143,23 @@ public class FallingStone extends FallingTrap {
         shadowTo = to;
         return this;
     }
+
+    /** The bough's trunk stands to its right or its left (D348): drawn for a trunk on the left, so on the right every frame is turned over. */
+    public FallingStone fromTrunk(boolean right) {
+        trunkSide = right ? 1 : -1;
+        if (right) {
+            for (TextureRegion frame : stoneFrames) frame.flip(true, false);
+            for (TextureRegion frame : lipFrames) frame.flip(true, false);
+        }
+        return this;
+    }
+
+    /** Called once when a bough starts to crack: its sound. A stone warns by its shadow alone and never calls it. */
+    public FallingStone onCrack(Runnable listener) { onCrack = listener; return this; }
+    /** -1 left, 1 right, 0 for a stone (for tests). */
+    public int trunkSide() { return trunkSide; }
+    /** The pointed stone in roots, the forest's look of one that strikes ahead; a leading bough is told by its chips alone. */
+    private boolean pointed() { return ahead && !skin.onTrunk(); }
 
     public float shadowFrom() { return shadowFrom; }
     public float shadowTo() { return shadowTo; }
@@ -152,20 +189,37 @@ public class FallingStone extends FallingTrap {
      */
     public float stoneDrawTop() {
         float top = position.y + size.y - stoneSheet().height();
-        return ahead ? Math.max(lipTop + ROOTS_STONE_DROP_PX, top) : top;
+        return pointed() ? Math.max(lipTop + ROOTS_STONE_DROP_PX, top) : top;
     }
 
     /** The trickle's particles (for tests). */
     public KimeriaParticleSystem grit() { return grit; }
 
-    /** The lip frame drawn now: loose until the stone falls, then broken. */
-    public int lipFrame() { return state() == State.FALLING || state() == State.SPENT ? LIP_BROKEN : LIP_LOOSE; }
+    /** The lip frame drawn now: loose until the stone falls, then broken; a bough cracks and sags in its warning. */
+    public int lipFrame() {
+        if (state() == State.FALLING || state() == State.SPENT) return LIP_BROKEN;
+        if (state() != State.WARNING || !skin.onTrunk()) return LIP_LOOSE;
+        return warningProgress() < SAG_FROM_PROGRESS ? BOUGH_CRACK : BOUGH_SAG;
+    }
 
     @Override
     public void update(float dt) {
+        boolean armed = state() == State.ARMED;
         super.update(dt);
         if (state() == State.ARMED) updateTrickle(dt);
+        else if (armed && skin.onTrunk()) crack();
         grit.update(dt);
+    }
+
+    /** The bough's warning begins: the sound, and the clump of moss lets go. */
+    private void crack() {
+        onCrack.run();
+        for (int i = 0; i < MOSS_SPECKS; i++)
+            speck(centerX() + trunkSide * MOSS_FROM_CENTRE_PX + (i - (MOSS_SPECKS - 1) / TWO) * TWO, lipTop + MOSS_TOP_PX, TRICKLE_FALL_PX, LARGE_SPECK_PX, MOSS_R, MOSS_G, MOSS_B);
+    }
+
+    private void speck(float x, float startY, float fall, float size, float r, float g, float b) {
+        grit.spawn(KimeriaParticleSystem.KIND_GRIT, x, startY, x, startY + fall, TRICKLE_LIFE, size, r, g, b);
     }
 
     /**
@@ -180,7 +234,8 @@ public class FallingStone extends FallingTrap {
             trickles++;
         }
         RandomXS128 random = grit.random();
-        float crackX = centerX() + ((trickles & 1) == 0 ? -CRACK_OFFSET_PX : CRACK_OFFSET_PX);
+        boolean bark = skin.onTrunk();
+        float crackX = centerX() + (bark ? trunkSide * SPLIT_FROM_CENTRE_PX : (trickles & 1) == 0 ? -CRACK_OFFSET_PX : CRACK_OFFSET_PX);
         float startY = lipTop + GRIT_START_PX;
         while (trickleEmitted < TRICKLE_SPECKS && trickleClock >= trickleEmitted * TRICKLE_SPACING) {
             boolean dark = (trickleEmitted & 1) == 0;
@@ -188,8 +243,8 @@ public class FallingStone extends FallingTrap {
             float x = crackX + (random.nextFloat() * TWO - 1f) * CRACK_JITTER_PX;
             float fall = TRICKLE_FALL_PX + (random.nextFloat() * TWO - 1f) * FALL_JITTER_PX;
             float size = random.nextInt(SMALL_SPECK_ONE_IN) == 0 ? SMALL_SPECK_PX : LARGE_SPECK_PX;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, x, startY, x, startY + fall, TRICKLE_LIFE, size,
-                dark ? DARK_R : LIGHT_R, dark ? DARK_G : LIGHT_G, dark ? DARK_B : LIGHT_B);
+            if (bark) speck(x, startY, fall, size, dark ? BARK_DARK_R : BARK_LIGHT_R, dark ? BARK_DARK_G : BARK_LIGHT_G, dark ? BARK_DARK_B : BARK_LIGHT_B);
+            else speck(x, startY, fall, size, dark ? DARK_R : LIGHT_R, dark ? DARK_G : LIGHT_G, dark ? DARK_B : LIGHT_B);
         }
     }
 
@@ -208,7 +263,7 @@ public class FallingStone extends FallingTrap {
     @Override
     public void render(Batch batch) {
         SpriteSheets.Sheet lip = lipSheet();
-        batch.draw(lipFrames[lipFrame()], centerX() - lip.width() / 2f, ahead ? lipTop - ROOTS_RISE_PX : lipTop, lip.width(), lip.height());
+        batch.draw(lipFrames[lipFrame()], centerX() - lip.width() / 2f, pointed() ? lipTop - ROOTS_RISE_PX : lipTop, lip.width(), lip.height());
         if (grit.count() > 0) grit.render(batch, Shaders.whiteQuad());
         if (shadowVisible()) GroundShadow.draw(batch, shadowFrames, shadowProgress(), centerX(), landingBottom(), shadowFrom, shadowTo);
         if (ahead) {
@@ -216,7 +271,7 @@ public class FallingStone extends FallingTrap {
             batch.draw(shards, centerX() - bed.width() / 2f, landingBottom() - bed.height(), bed.width(), bed.height());
         }
         if (!stoneVisible()) return;
-        if (!ahead) batch.draw(stoneFrames[stoneFrame()], position.x, position.y, size.x, size.y);
+        if (!pointed()) batch.draw(stoneFrames[stoneFrame()], position.x, position.y, size.x, size.y);
         else batch.draw(stoneFrames[stoneFrame()], centerX() - skin.aheadStone().width() / 2f, stoneDrawTop(),
             skin.aheadStone().width(), skin.aheadStone().height());
     }

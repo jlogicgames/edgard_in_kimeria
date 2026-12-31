@@ -49,7 +49,7 @@ ROOTS = frozenset(('ThornRoot', 'LanceRoot', 'ExplosiveRoot', 'ExplosiveStump', 
 FUNGUS_GIDS = frozenset((127, 128, 129))   # the honey fungus drawn by play-layer tiles
 TREE_TILES = frozenset((91, 92, 95, 96, 110, 111, 112, 113, 115, 116, 117, 131, 132, 133, 135, 136))   # gids of the bare tile trees (D177 scenery, ART_DIRECTION)
 TREE_HEIGHT = 3       # rows a bare tree stands tall
-STANDING_DECOR = frozenset(('trunk', 'trunk-knot', 'snag', 'bush', 'flowers', 'flower-one', 'flower-tall', 'flower-two', 'lookalike',
+STANDING_DECOR = frozenset(('trunk', 'trunk-knot', 'snag', 'bog-snag', 'bush', 'flowers', 'flower-one', 'flower-tall', 'flower-two', 'lookalike',
                             'cattail', 'cotton-grass', 'ledum'))   # the flowers: the #833 decoy and its #840 variants stand like a bush; the last three are the Swamp's (D344)
 
 

@@ -804,8 +804,49 @@ class FallingTrapsTest {
         assertEquals(FallingTrap.HERO_BODY_HEIGHT, b.height, 0.001f);
     }
 
-    @Test void theSkinListIsTheForestOnlyAndThePythonCheckerReadsItFromThisClass() {
-        assertEquals(Set.of("forest"), FallingStone.skinNames());
+    @Test void theSkinListIsTheForestAndTheBoughAndThePythonCheckerReadsItFromThisClass() {
+        assertEquals(Set.of("forest", "bough"), FallingStone.skinNames());
+    }
+
+    private static final float BOUGH_X = 100, BOUGH_Y = 150, BOUGH_FLOOR = 304;
+
+    private FallingStone bough(boolean ahead, boolean right, Rectangle hero, Runnable kill) {
+        return new FallingStone(assets, FallingStone.skin("bough"), ahead, new Rectangle(BOUGH_X, BOUGH_Y, 32, 16), new Rectangle(0, 280, 140, 24), BOUGH_FLOOR, BOUGH_Y,
+            game.trapWarnings(), () -> hero, () -> false, kill).fromTrunk(right);
+    }
+
+    /** D348: the rotten bough is whole in view at rest and sheds bark, then cracks, sags without its moss, falls and leaves its stub; it kills a hero in the air too. */
+    @Test void theRottenBoughCracksSagsAndFallsOffItsTree() {
+        Rectangle hero = new Rectangle(500, 230, 14, 28);
+        int[] cracks = {0}, kills = {0};
+        FallingStone bough = bough(false, true, hero, () -> kills[0]++).onCrack(() -> cracks[0]++);
+        assertEquals(1, bough.trunkSide());
+        for (int i = 0; i < 20; i++) bough.update(1 / 60f);
+        assertEquals(FallingStone.LIP_LOOSE, bough.lipFrame());
+        assertEquals(new Rectangle(BOUGH_X, BOUGH_Y, 32, 16), bough.lipBounds(), "at rest it is drawn on its own box");
+        assertTrue(bough.grit().count() > 0, "crumbs of bark fall from the split");
+        assertNull(bough.shardBounds());
+        hero.set(110, 285, 14, 28);
+        bough.update(1 / 60f);
+        assertEquals(1, cracks[0]);
+        assertTrue(bough.grit().count() >= FallingStone.MOSS_SPECKS, "it sheds its moss");
+        assertEquals(FallingStone.BOUGH_CRACK, bough.lipFrame());
+        hero.set(110, 230, 14, 28); // in the air under it
+        for (int i = 0; i < 15; i++) bough.update(1 / 60f);
+        assertEquals(FallingStone.BOUGH_SAG, bough.lipFrame());
+        for (int i = 0; i < 90; i++) bough.update(1 / 60f);
+        assertTrue(bough.isSpent());
+        assertEquals(1, cracks[0], "one crack");
+        assertTrue(kills[0] > 0, "it does not spare a hero in the air");
+        assertEquals(FallingStone.LIP_BROKEN, bough.lipFrame());
+        assertEquals(BOUGH_FLOOR - 16, bough.stoneDrawTop(), "its pieces lie on the floor");
+    }
+
+    @Test void aLeadingBoughShowsItsChipsAndHangsWhereItIs() {
+        FallingStone bough = bough(true, false, new Rectangle(500, 230, 14, 28), () -> { });
+        assertEquals(new Rectangle(BOUGH_X, BOUGH_FLOOR - 8, 32, 8), bough.shardBounds());
+        assertEquals(new Rectangle(BOUGH_X, BOUGH_Y, 32, 16), bough.lipBounds());
+        assertEquals(BOUGH_Y, bough.stoneDrawTop());
     }
 
     @Test void theStoneHurtsAJumpingHeroToo() {

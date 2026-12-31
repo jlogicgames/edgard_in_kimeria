@@ -1,28 +1,28 @@
-# Swamp foreground (#781): the Forest's leaves in the Swamp's palette (chroma 0.026, hue 160; bodies at lightness 0.045 to 0.165, the rim
-# up to 0.30 so that a leaf reads as a leaf), by the author's leave of 2026-12-30. The rows are the Forest's own drawings
+# Swamp foreground (#781): the Forest's leaves in the Swamp's palette (moss green, hue 132 to 138; bodies at lightness 0.09 to 0.29, the
+# rim 0.35 and 0.53, so that they stand out from the dark sky: the author saw nothing at the top, 2026-12-31), by the author's leave of 2026-12-30. The rows are the Forest's own drawings
 # (art/parallax/forest/fg.grid, its keys kept): leaves, ferns and grass that rise from the screen's bottom edge, the giant leaves
 # (D143), and what hangs from the top edge: vines, roots, leaves, fern, sprig, each with its `-top` piece, for nothing may start in
 # mid-air (the author, 2026-12-30). Left out: near-canopy (its leaves float with no stem), the trunks and the reeds (the Swamp draws its own); mossy boughs are a drawing of their own.
 # Keys: b a k l m the leaf's steps from its dark side to the moon, c the midrib, f e d the rim, g h i and j the soft edge (alpha);
 # A the roots' wood, G H I its soft edge.
 tile 16
-color a 000301
-color b 000100
-color c 010b05
-color d 223229
-color e 0d1c14
-color f 020e07
-color k 000602
-color l 010b05
-color m 04120a
-color g 000301c0
-color h 00030180
-color i 00030148
-color j 0d1c1478
-color A 020200
-color G 020200c0
-color H 02020080
-color I 02020048
+color a 020801
+color b 010301
+color c 101002
+color d 5e7262
+color e 324026
+color f 142110
+color k 071304
+color l 121f0e
+color m 21301c
+color g 020801c0
+color h 02080180
+color i 02080148
+color j 32402678
+color A 0b0601
+color G 0b0601c0
+color H 0b060180
+color I 0b060148
 
 piece tuft 7 4
 ................................................................................................................

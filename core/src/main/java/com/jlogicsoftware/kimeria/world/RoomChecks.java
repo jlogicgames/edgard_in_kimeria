@@ -493,12 +493,24 @@ final class RoomChecks {
         blockers.addAll(spiderBlockers());
         blockers.addAll(movingAreas());
         blockers.addAll(fallColumns());
-        List<Rectangle> ways = new ArrayList<>(floors); // the Swamp's crust is run over, so it is a floor to pass on
+        require(o, MosquitoSwarm.problem(o.x, o.y, o.width, o.height, o.propBool("isVertical", false), back(o), ahead(o), swarmWays(), blockers, bounds, cameraTop(), standing));
+    }
+
+    /**
+     * What a hero passes a swarm on (D151): the floors, and in the Swamp the crust he runs over, the mire he wades and hops through, water with hummocks, crossed from one to
+     * the next and so measured from their tops, and open water between two banks of one height, crossed by a jump and so measured from the banks.
+     */
+    private List<Rectangle> swarmWays() {
+        List<Rectangle> ways = new ArrayList<>(floors);
+        ways.addAll(map.boxes(RoomMap.COLLISIONS, c -> "QuickSand".equals(c.type)));
         for (TiledObject other : spawns) if ("FallingPlatform".equals(other.type) && "crust".equals(other.prop("skin", ""))) ways.add(RoomLayout.rect(other));
-        for (TiledObject post : spawns) if ("Hummock".equals(post.type)) // water with hummocks is crossed from one to the next, so the way past is measured from their tops
-            for (TiledObject water : spawns)
-                if ("BlackWater".equals(water.type) && post.x < water.x + water.width && water.x < post.x + post.width) ways.add(new Rectangle(water.x, post.y, water.width, post.height));
-        require(o, MosquitoSwarm.problem(o.x, o.y, o.width, o.height, o.propBool("isVertical", false), back(o), ahead(o), ways, blockers, bounds, cameraTop(), standing));
+        for (TiledObject water : spawns) if ("BlackWater".equals(water.type)) {
+            for (TiledObject post : spawns)
+                if ("Hummock".equals(post.type) && post.x < water.x + water.width && water.x < post.x + post.width) ways.add(new Rectangle(water.x, post.y, water.width, post.height));
+            for (Rectangle left : floors) for (Rectangle right : floors)
+                if (left.x + left.width == water.x && right.x == water.x + water.width && left.y == right.y) ways.add(new Rectangle(water.x, left.y, water.width, water.height));
+        }
+        return ways;
     }
 
     /**

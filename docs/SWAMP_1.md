@@ -7,7 +7,7 @@ played, and each room card is approved before its map. The build is tracked in [
 **On trial:** six rooms on Forest art, a test fixture in `core/src/test/resources/tiles/swamp-trial`: the frog, the leech, then the ground alone (mire, hummocks, crust, all together; the author
 played these four on 2026-12-29 and accepted them). Play them with `./gradlew :lwjgl3:runSwampTrial` and choose Continue; the save of that run is its own. `SwampTrialTest` holds the numbers and a way through each room.
 
-Difficulty: about `forest-3` (author). Every monster and trap kills in one hit, as in the Forest. The hero learns no new button.
+Difficulty: about `forest-3` (author): after the peak of `forest-4` the new world begins lower, and climbs again ([D347](DECISIONS.md#d347-difficulty-rises-and-falls-back-after-a-peak-781-2026-12-31-amends-d105)). Every monster and trap kills in one hit, as in the Forest. The hero learns no new button.
 
 ## The ground
 
@@ -103,9 +103,9 @@ New elements and what they stand with: approved by the author, 2026-12-31. Rooms
 
 | # | New | With | Flower | Shape |
 | --- | --- | --- | --- | --- |
-| 1 | black water | drowned man, reed | - | pits |
-| 2 | mire | slime, reed | - | flat |
-| 3 | hummock | mosquitoes | - | pits |
+| 1 | black water | drowned man, reed, rotten boughs, mosquitoes | - | pits |
+| 2 | mire | slime, rotten boughs, mosquitoes | - | flat |
+| 3 | hummock | mosquitoes, rotten boughs | - | pits |
 | 4 | fern flower, footbridge | drowned man, black water | yes | rise |
 | 5 | frog, on firm ground | reed, mire | - | bumps |
 | 6 | crust | mosquitoes | - | flat |

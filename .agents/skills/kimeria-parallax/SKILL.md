@@ -7,7 +7,7 @@ description: Adds, changes or reviews an Edgard in Kimeria parallax layer or for
 
 Project-owned, a thin order of work. The rules and every measured number live in
 [ART_DIRECTION.md](../../../docs/ART_DIRECTION.md), "Forest look and parallax layers" (the card),
-[DECISIONS.md](../../../docs/DECISIONS.md) (D108, D111 to D114, D120, D143, D153) and
+[DECISIONS.md](../../../docs/DECISIONS.md) (D108, D111 to D114, D120, D143, D153, D345) and
 [DEVELOPMENT.md](../../../docs/DEVELOPMENT.md#scenery-layers-and-the-foreground-parallax-236) (the parser and the renderer).
 Draw art with [kimeria-art-direction](../kimeria-art-direction/SKILL.md); move gameplay objects with
 [kimeria-level-authoring](../kimeria-level-authoring/SKILL.md). Work from the repository root.
@@ -46,6 +46,11 @@ equals its horizontal one. World Y grows downward.
   pieces, never a band. A longer stretch passes only where the gate finds no piece that fits it, a stem partly out of view at a
   room end included (0.3 of its width in view); there is no list of excused rooms. Place these pieces in the room's group
   `foreground-<room>`, each at a top y the gate's message offers; prefer light ones and leave room for the trunks and crowns (#635).
+- **Tall pieces in the Swamp (D345):** in a room on the Swamp's sheet a `rise-*` piece stands in a corner at a room's end, at most
+  160 px of it in view at any camera (`CORNER`), or over a quiet run: wherever more of it shows, no trap, monster, water, mire,
+  hummock, mechanism, pickup or pit lies behind it or in the middle half of the view (about 720 px of run for `rise-fern`). The
+  gate (`check_middle`) allows a quiet run and does not ask for a piece there. Low clumps (`clump-fern`, `clump-grass`,
+  `clump-leaves`, `clump-mixed`, top y 304) hold the 480 px of D153. The Forest's rooms keep D153 as it is.
 - **Stones (D113):** a room with a falling or thrown stone takes no `near-canopy`; by swaying `HangingVine` objects take a fern,
   not a vine curtain.
 - **HUD:** drawn after the world, over every layer. A piece under it is fine; move nothing for it.

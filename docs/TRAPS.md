@@ -759,6 +759,26 @@ This one falls where the runner will be. Built in [#945](https://github.com/jlog
 | Load check | `RollingTrunk.problem` (called by `RoomChecks.rollingTrunk` for every room at load), mirrored in `check_tiled_links.py`: the 48×48 box, no property but `trigger`, a finite numeric `trigger` 160 to 288 px from the centre and inside the room, solid floor under the trunk, a hollow (exactly 32 wide, 48 deep, none deeper; a bottomless gap is refused as "no floor") at least 64 px behind the line that the roll passes (a stop on a step at its far lip does not pass it), no hollow between the line and the trunk, floor along the roll with steps down of 16 px only, a wall or a pit that ends the roll inside the room, no moving solid on the way, no entrance, exit, return portal or checkpoint swept. **Two trunks that roll the same way and share one hollow are refused**: the second one's roll meets the first one's bump as a wall, or its hollow lies between its line and its trunk; give each its own hollow (`rolling-trunk-two`). The flower, decoy and parallax gates keep clear of the whole roll, as of a bat's range |
 | Art and sound | sheets `trap-rolling-trunk` (48×48, four turn frames, the light kept up and to the right), `trap-rolling-trunk-stake` (8×24: `whole`, `strain`, `snapped`) and `trap-rolling-trunk-lip` (8×4: `left`, `right`, drawn 1 px under the floor line over each top corner of every hollow of the roll, two columns over the hollow, in the floor tiles' own colours), grids under `art/objects/forest-traps/`. Active tier: the contrast gate measures all four trunk frames and all three stake frames where the game draws them (`check_contrast.py`, `trunk_parts`; placed in `forest-tumble` and `forest-ruts`; the figures are the gate's report). Sounds: `deadfall_creak` (warning), `platform_crack` (the stake snaps), `trunk_rumble` every 0.35 s while it rolls in view, `trunk_break` at the break with a light 2 px, 0.2 s screen shake and bark chips. Consequence (D93): `trunk_break` |
 
+### The rotten bough of the Swamp
+
+The Swamp's threat from above, chosen and approved by the author on 2026-12-31 (D348), built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267). It is the [falling stone](#falling-stone-fallingstone) in a new look (`skin` `bough`), not a new trap:
+a reskin introduces nothing (D72).
+
+| Field | Value |
+| --- | --- |
+| What the player sees first | a dead grey-brown bough, bare but for one torn clump of moss, on a tree in the play's own plane; at its root the wood is split and pale, and every 1.5 s crumbs of bark fall from the split. Always drawn (D71) |
+| Apart from the harmless boughs | those hang from the top edge of the picture, are green, hung with moss and slide past faster than the ground. This one grows from a trunk that stands on the ground (D122), in the middle of the picture, grey, with a pale split |
+| Trigger | the hero's body enters the zone of its column, as the stone's; a **leading** bough (`ahead`) is set off 100 px or more before it and lands where a runner will be; chips of bark lie where it lands, as the shards do under the stone |
+| Telegraph (D7) | it cracks, sags and sheds its moss (specks), with the sound `platform_crack` at the crack, and its shadow grows on the ground: 0.4 s / 0.8 s with the assist (`TrapWarnings.DEFAULT_WARNING_SECONDS`) |
+| What kills | the bough while it falls, a hero in the air too, and at the landing; one hit |
+| Every answer | the plain one: walk on, do not stop under it. The leading one: stop for about 0.3 s, or step back. No ammunition (D26). Sword, stomp, fireball and stone do nothing |
+| After | it breaks on the ground: chips and dust, the landing of the Forest's falling branch (`branch_impact`) and its light shake. The split stays on the trunk; the pieces lie there harmless until the room is rebuilt |
+| Where it may hang | its lower edge 112 px or more over the floor (`FallingTrapLayout.BOUGH_CLEARANCE`; y 150 in the three rooms), so a full jump from the ground does not reach it; only over ground, never over open water; it acts from where it is drawn (D194) |
+| Many and dense | one trunk carries a bough on each side, less than 96 px apart: one beat (D105) that asks two opposite answers, do not stop under the first and do not run under the second |
+| Load checks | `FallingTrapLayout`: the property `trunk` (`left` or `right`) names the side its tree stands on; a `bough` starts at a trunk's side instead of under a block; its mirror in `check_tiled_links.py`, with `check_branch_roots` |
+| Art | sheets `trap-bough-joint` (`rest`, `stub`, `crack`, `sag`), `trap-bough` (`fall`, `broken`) and `trap-bough-chips`, on the dead tree `decor-bog-snag`; grids under `art/objects/forest-traps/` and `art/objects/decor/` |
+| Tests | `FallingTrapsTest.theRottenBoughCracksSagsAndFallsOffItsTree`, `TrapCuesTest`, `RoomChecksTest`, `AllocationBudgetTest.rottenBoughThroughItsFall`; placed in `swamp-shore`, `swamp-mire` and `swamp-posts` |
+
 ## Maintenance
 
 When a cue issue lands, change the catalogue row's cue from `pending #NNN` to the cue, update the card, and keep the

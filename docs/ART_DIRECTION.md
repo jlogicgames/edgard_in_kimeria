@@ -1093,12 +1093,18 @@ Rejected: an olive grey palette (background and earth run together) and black wa
 | Far wood | 0.180 to 0.214 (sketch: 0.225 to 0.27) | 0.025 | 162 |
 | Middle wood | 0.155 to 0.265; a fallen trunk to 0.345 | 0.032 | 165 |
 | Near reeds | 0.09 to 0.19 | 0.034 | 155 |
-| Foreground | 0.045 to 0.125 | 0.026 | 160 |
+| Foreground, leaves and ferns (`fg.grid`) | bodies 0.09 to 0.29, the rim 0.35 and 0.46 (until 2026-12-31: 0.045 to 0.165, the rim to 0.30) | 0.018 to 0.050 | 132 to 138 |
+| Foreground, mossy boughs (`boughs.grid`) | 0.080 to 0.380 (until 2026-12-31: 0.045 to 0.125) | 0.056 | 128 |
+| The moon's edge (added 2026-12-31) | boughs 0.53 (a thin twig 0.40), leaves 0.53, middle trees 0.39 (0.30), fallen trunks 0.43 (0.34) | 0.034 | 150; middle trees and fallen trunks 158 |
 | Water | 0.10 to 0.30 | 0.032 | 170 |
 | Duckweed and lily pads | 0.26 to 0.47 | 0.085 | 130 |
 | Drizzle | 0.80 | 0.020 | 170 |
 | Earth | the Forest's, darkened to 0.62 | 0.022 | 95 |
 | Grass edge | the Forest's | 0.095 | 128 |
+
+**The moon's edge and no twins (the author, 2026-12-31).** As in the Forest, what faces the moon, up and right, carries a pale line one pixel wide: the mossy boughs, the leaves and the middle trees. `trees/import_trees.py`
+(`rim` in `trees.spec`) changes the colour of edge pixels that exist, as `tools/moon_rim.py` does, and adds none; the row a tree is cut by at the top is left. The same tree, mirrored or not, never stands twice close
+together: 480 px at least between two middle trees and 320 px between two far ones at every camera ([D346](DECISIONS.md#d346-the-same-tree-never-stands-twice-close-together-in-the-swamp-781-2026-12-31)).
 
 **As built, 2026-12-31** (`assets/tiles/swamp/backdrop.tmx`). The author found the distance empty, chose the dark version over one with an open light horizon and asked for no bare horizon: hills at the back and many dead
 trees, as in photographs of swamps on Wikipedia; they approved the result the same day. Two rows of wooded hills (`hills.grid`, half a turn of their 1280 px loop apart) close the sky down to the water. In front of them
@@ -1168,6 +1174,8 @@ the water is struck, nothing random. Sources `art/objects/decor/<kind>.grid`, sh
 
 **The wave** (`world.WaterStir`). The water is struck when a hummock takes a weight or loses it, and when the hero or a monster falls through the surface (60 px/s or faster). The wave runs at 90 px/s,
 so the nearer leaf rocks first, fades to nothing at 160 px and stays in its own water. It is a picture only.
+
+The dead tree `bog-snag` (28×200, D348) is not of this family: it is a still trunk, `snag` of the Forest in the Swamp's bark, and the rotten boughs grow from it ([TRAPS.md](TRAPS.md#the-rotten-bough-of-the-swamp)).
 
 **Placing.** What stands has its bottom edge on a floor; what floats has its bottom edge on the top edge of a `BlackWater`, whole within it, and never over a hummock (`check_decor`,
 `check_bog_decor` in `tools/check_tiled_links.py`). Keep plants off the mushrooms and sticks of the floor decor: they hide each other. The still cattails, reeds and sedge of the scenery layers stay

@@ -3478,9 +3478,12 @@ class AllocationBudgetTest {
 
     /** And the same stone through its warning, its fall and lying spent: the shadow, the broken roots, the drawn top. */
     @Test void fallingStoneThatStrikesAheadThroughItsFall() {
-        Rectangle in = new Rectangle(0, FUNGUS_FLOOR - HERO_HEIGHT, HERO_WIDTH, HERO_HEIGHT);
+        assertFallsWithinBudget(() -> cueStone(true, HERO_IN), "falling stone that strikes ahead, falling");
+    }
+
+    private void assertFallsWithinBudget(java.util.function.Supplier<FallingStone> make, String what) {
         FallingStone[] stones = new FallingStone[AHEAD_STONES];
-        for (int i = 0; i < stones.length; i++) stones[i] = cueStone(true, in);
+        for (int i = 0; i < stones.length; i++) stones[i] = make.get();
         int[] spent = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             int index = i / AHEAD_FRAMES;
@@ -3491,8 +3494,15 @@ class AllocationBudgetTest {
             if (i % AHEAD_FRAMES == AHEAD_FRAMES - 1 && stone.isSpent()) spent[0]++;
         });
         assertTrue(spent[0] >= AHEAD_STONES / 2, "the falls must be measured: " + spent[0]);
-        assertWithinBudget("falling stone that strikes ahead, falling", FALLING_STONE_CUE_CEILING, bytes);
+        assertWithinBudget(what, FALLING_STONE_CUE_CEILING, bytes);
     }
+
+    /** The rotten bough (D348) through its crack, its shed moss, its fall and lying spent. */
+    @Test void rottenBoughThroughItsFall() { assertFallsWithinBudget(() -> new FallingStone(harness.assets(), FallingStone.skin("bough"), true,
+        new Rectangle(0, 0, 2 * TRAP_TILE, TRAP_TILE), new Rectangle(0, FUNGUS_FLOOR - FUNGUS_ZONE, FUNGUS_ZONE, FUNGUS_ZONE), FUNGUS_FLOOR, 0,
+        harness.game().trapWarnings(), () -> HERO_IN, () -> true, () -> { }).fromTrunk(true), "rotten bough, falling"); }
+
+    private static final Rectangle HERO_IN = new Rectangle(0, FUNGUS_FLOOR - HERO_HEIGHT, HERO_WIDTH, HERO_HEIGHT);
 
     /** Frames one stone is run (its 0.4 s warning and its fall, then spent), and enough stones for the probe's frames. */
     private static final int AHEAD_FRAMES = 100, AHEAD_STONES = 15;

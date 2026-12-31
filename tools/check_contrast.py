@@ -229,6 +229,7 @@ SPRITES = {
     'Decor:lookalike': ('decor', 'objects/decor-lookalike.png', (0, 0, 24, 16), 1, 'floor', FULL),
     'HangingVine': ('decor', 'objects/decor-vine.png', (0, 0, 8, 40), 1, 'top', FULL),
     'Decor:trunk': ('decor', 'objects/decor-trunk.png', (0, 0, 28, 288), 1, 'floor', FULL),  # #349: behind the branches
+    'Decor:bog-snag': ('decor', 'objects/decor-bog-snag.png', (0, 0, 28, 200), 1, 'floor', FULL),  # D348: the Swamp's dead tree
     'Decor:snag': ('decor', 'objects/decor-snag.png', (0, 0, 28, 200), 1, 'floor', FULL),  # D122: the snapped trunk
     'Decor:trunk-knot': ('decor', 'objects/decor-trunk-knot.png', (0, 0, 28, 288), 1, 'floor', FULL),  # #635: the second trunk
     # #635 (D162): the leaf crowns hung over a trunk from the room top (they replace #421's 96x40 crown)
@@ -247,6 +248,9 @@ SPRITES = {
     'FallingStone': ('active', 'objects/trap-stone-lip.png', (0, 0, 24, 8), 1, 'view', FULL),  # the loose overhang at rest (#360)
     # #945 (D220): the stone that strikes ahead: the stone in its roots, and (shard_part) the shards always lying where it lands.
     'FallingStone:ahead': ('active', 'objects/trap-ahead-roots.png', (0, 0, 32, 32), 1, 'view', FULL),
+    # D348: the rotten bough at its root (rest, stub, crack, sag), and the chips where a leading one lands
+    'FallingStone:bough': ('active', 'objects/trap-bough-joint.png', (0, 0, 32, 16), 4, 'top', FULL),
+    'FallingStone:chips': ('active', 'objects/trap-bough-chips.png', (0, 0, 32, 8), 1, 'floor', FULL),
     'FallingStone:shards': ('active', 'objects/trap-ahead-shards.png', (0, 0, 32, 8), 1, 'floor', FULL),
     'ExplosiveStump': ('active', 'objects/trap-stump.png', (0, 0, 16, 16), 4, 'floor', FULL),  # the idle tell loop (#346)
     'ExplosiveRoot': ('active', 'objects/trap-root.png', (0, 0, 16, 24), 4, 'floor', FULL),  # the idle tell loop (#346)
@@ -381,7 +385,7 @@ SPRITES = {
     'RollingTrunk:stake': ('active', 'objects/trap-rolling-trunk-stake.png', (0, 0, 8, 24), 3, 'floor', FULL),   # whole, strain, snapped
 }
 DECOR_MIRROR = '-mirror'  # the key suffix of a Decor drawn mirrored
-MIRRORED = {f'{key}-right': key for key in ('Deadfall', 'Deadfall:log', 'Deadfall:vine', 'Bramble', 'RollingTrunk:stake')}
+MIRRORED = {f'{key}-right': key for key in ('Deadfall', 'Deadfall:log', 'Deadfall:vine', 'Bramble', 'RollingTrunk:stake', 'FallingStone:bough')}
 MIRRORED['FlyingBeetle-left'] = 'FlyingBeetle'  # drawn mirrored about its body's middle when it faces left (FlyingBeetle.draw)
 MIRRORED.update({'Spider:wall-left': 'Spider:wall', 'Spider:wall-left-down': 'Spider:wall'})
 # A Decor with `mirror=true` is drawn flipped (Decor.render), so it is measured flipped: `Decor:<kind>-mirror` (#635).
@@ -978,15 +982,15 @@ def hive_parts(root, x, y):
     return parts
 
 
-def shard_part(root, x, y, width, height):
-    """[(key, left, top, width, height)] of the shards (#945) where the stone at (x, y) lands: the first solid below it."""
+def shard_part(root, x, y, width, height, key='FallingStone:shards'):
+    """[(key, left, top, width, height)] of the shards (#945), or of a bough's chips (D348), where the stone at (x, y) lands: the first solid below it."""
     floors = [float(c.get('y')) for group in root.findall('objectgroup') if group.get('name') == 'Collisions' for c in group.findall('object')
               if c.get('type') != 'QuickSand' and float(c.get('y')) >= y + height
               and float(c.get('x')) < x + width and float(c.get('x')) + float(c.get('width', 0)) > x]
     if not floors:
         return []  # the game refuses such a map; check_tiled_links says why
-    _, _, (*_, shards), *_ = SPRITES['FallingStone:shards']
-    return [('FallingStone:shards', x, min(floors) - shards, width, shards)]
+    _, _, (*_, shards), *_ = SPRITES[key]
+    return [(key, x, min(floors) - shards, width, shards)]
 
 
 FISSURE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/EmberFissure.java'
@@ -1337,6 +1341,8 @@ def key_of(group, obj, props):
         return 'Collectable:' + (props.get('item') or obj.get('name') or 'Coin').title(), kind
     if kind == 'Bramble':
         return ('Bramble-right' if props.get('root') == 'right' else 'Bramble'), kind  # -right: drawn mirrored (Bramble.java)
+    if kind == 'FallingStone' and props.get('skin') == 'bough':
+        return 'FallingStone:bough' + ('-right' if props.get('trunk') == 'right' else ''), kind  # -right: its tree stands on the right (FallingStone.fromTrunk)
     if kind == 'FallingStone' and props.get('ahead') == 'true':
         return 'FallingStone:ahead', kind
     if kind == 'FallingPlatform' and props.get('skin', 'log') == 'log':
@@ -1457,8 +1463,9 @@ def placements(errors, roots=None, flyers=True):
                 if kind == 'Bramble':  # measure the clump where the game draws it, at the root end of the box
                     x, w = (x + w - BRAMBLE_CLUMP if key in MIRRORED else x), BRAMBLE_CLUMP
                 yield (name, key, x, float(obj.get('y')) + offset_y, w, float(obj.get('height', TILE)))
-                if key == 'FallingStone:ahead':
-                    yield from ((name, *part) for part in shard_part(root, x, float(obj.get('y')) + offset_y, w, float(obj.get('height', TILE))))
+                if kind == 'FallingStone' and props.get('ahead') == 'true':
+                    yield from ((name, *part) for part in shard_part(root, x, float(obj.get('y')) + offset_y, w, float(obj.get('height', TILE)),
+                                                                         'FallingStone:shards' if key == 'FallingStone:ahead' else 'FallingStone:chips'))
 
 
 FLIGHT_TYPES = ('Bat', 'FlyingBeetle', 'MosquitoSwarm')  # placed monsters that move through the air; the Boss summons beetles too
@@ -1864,7 +1871,7 @@ def check_boss_hud(scenes, roots):
 SHADOW_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/GroundShadow.java'
 SHADOW_SHEET = 'objects/trap-shadow.png'
 SHADOW_STONE = 'Shadow:stone'
-SHADOW_ROWS = {'FallingStone': SHADOW_STONE, 'FallingStone:ahead': SHADOW_STONE, 'Magpie:cone': 'Shadow:cone', 'DripStalactite:drop': 'Shadow:drop'}
+SHADOW_ROWS = {'FallingStone': SHADOW_STONE, 'FallingStone:bough': SHADOW_STONE, 'FallingStone:bough-right': SHADOW_STONE, 'FallingStone:ahead': SHADOW_STONE, 'Magpie:cone': 'Shadow:cone', 'DripStalactite:drop': 'Shadow:drop'}
 SHADOW_ROCK = 'Shadow:rock'
 SHADOW_FRAME = (24, 8)
 SHADOW_LAST = 2  # the full-grown frame
