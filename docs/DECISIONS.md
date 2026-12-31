@@ -2832,7 +2832,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   author on 2026-11-17: (1) the removal, the map property and the gate switch (PR 455); (2) the moon rim tool, every flag
   off (PR 456); (3) **the night**: every forest map's `background` is `2c3f66`, with the moon rim, the decor night
   palettes and the honey fungus breath (`FungusTrap.GLOW_MIN` 0.55 to 0.80, a change to D63) in the same change, because
-  the gate cannot pass on night with day sprites, nor on day with rimmed ones. Swamp weather: part 2 of #430, parked.
+  the gate cannot pass on night with day sprites, nor on day with rimmed ones. Swamp weather: part 2 of #430, parked;
+  since 2026-12-30 it is a light drizzle ([D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332), [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
 - **Night sky (update, [D108](#d108-the-forest-parallax-layers-are-read-and-drawn-by-the-game-scenery-apart-from-the-play-layer-a-foreground-per-room-236),
   [#451](https://github.com/jlogicgames/edgard_in_kimeria/issues/451)).** Open levels show a night sky (the castle shows night
   through its windows; author, 2026-11-17). The flat night is no longer all there is behind the forest: its maps draw the
@@ -3574,6 +3575,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Kept:** `CollisionBlock.quickSand`, the `CollideBody` sink branch and D98's sink speed, and the load checks that skip
   `QuickSand`, because the Swamp reuses them. The physics stays covered on the test map `practice-test.tmx`
   (`JumpFrameRateTest`, `RoomTest`).
+- **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** quicksand returns in `swamp-1` as the **mire**, with rules of its own: it always pulls, and a jump frees the hero. The mire
+  reuses the code kept here; what it does not use, the slow sinking of D98 included, is deleted when it lands ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)). Until then `main` holds the code described above.
 
 ## D105. Rooms are dense: one beat about every 3 s, and a first meeting gets a safe pocket, not a room of its own (#499)
 
@@ -4580,6 +4583,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   (0.069), and the pale edge carries it. Contrast at the placed roots: burl 0.449, shaft 0.529, tip 0.482 at worst (the burl has the moon rim; the repeating tile has none).
   Particles: soil specks hop from the lips in the warning, six bark chips fall as the root sinks (`KIND_GRIT`), every thrust, hit or miss (D93). Sounds: `root_creak` (warning), `root_thrust` (the thrust), voice-synth, seeds 7403 and 7404.
 - **Allocation (`AllocationBudgetTest.lanceRootsCycle`, four roots, 3 isolated runs):** 1.1, 1.1 and 1.2 B/frame against the ceiling 8, unchanged (the ember fissure's own figure is 1.1).
+- **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** the return is decided: the fire geyser is one of the five traps of `swamp-1`, the kept `EmberFissure` with its clock. No room places it so far ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
 
 ## D130. Decor trees and bushes are solid and calm, and a trunk is apart from the ground (amends D76 and D120, [#555](https://github.com/jlogicgames/edgard_in_kimeria/issues/555), 2026-11-24)
 
@@ -5170,6 +5174,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   room's pins to the card's new figures, the blind walk under the rising swarm now counted over start delays (51 of 145 die)
   instead of one death at 5.98 s.
 - **Applies to:** the Swamp swarm ([#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)) keeps this behaviour.
+  **Update (2026-12-30, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** in `swamp-1` as it is; from `swamp-2` a swarm near a lit fern flower leaves its line and gathers at the light. It still never notices the hero.
 
 ## D152. The false honey fungus bursts as sparks and a ring, not a swirl (#608, amends D63)
 
@@ -7669,6 +7674,8 @@ points above are met where the text does not say, and what was added:
     levels, 15 a level; at the same 15 the campaign would be about 336 rooms with the tutorial, and at D218's unmeasured 60 s a room and 2 minutes of
     boss and story a level **a little over 6 hours**, beyond the target of 4 to 5. The rooms of each later stage are decided with its own plan, and the
     first new-player times ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) settle whether the target or the rooms give way.
+    **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** on 2026-12-28 the author said that the Swamp is about as long as the Forest. The two do not agree; which one holds is
+    the author's to say ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
 - **The figures and the plan (approved by the author, 2026-12-11):**
 
   | Level | Rooms | Knots a room (D220) | Blind-run passes of 100 | A clean room |
@@ -8933,6 +8940,7 @@ points above are met where the text does not say, and what was added:
   `BossLiftTest`. The allocation scenes of the lever's shake and grit gave way to `LeverMagicTest`'s whole pull in a room with a ladder and a lift and in
   one with a wall (0.0 to 0.6 B a frame, ceiling 8). Its drawing tests fail when the turf, the air over it, the grooves, the edge, the line, the white head or the
   bright tail are gone.
+- **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** the Swamp's answer is the fairy's own magic. She enters a fern bud, the flower lights and wakes what is joined to it; there are no levers in `swamp-1`.
 - **Rejected:** a rope with a counterweight (it explains the wall, not the platforms and the portal); a glowing root in the earth (it cuts through the ground, nothing in the
   Forest looks like it, and the roots a player knows are traps); the fairy carrying the light.
 
@@ -8992,3 +9000,40 @@ points above are met where the text does not say, and what was added:
 - **Saves:** the registry and its bits did not change, only `TaleSpreads.BOOK_ORDER`. An old save keeps every page, under its new number.
 - **The child's drawings:** the lore pages' numbers now have two digits, and the longer number ran 3 px into the witch. She stands 11 px in from the corner (was 4) and the sun 18 px (was 11); 4 px stay clear, as before. No tolerance changed. The author has not judged the new places yet.
 - **Tests:** `TaleReaderTest`, `HealerDialogueViewTest` (every number in five languages), `KimeriaGameTaleTest`, `ChildPagesTest`; `SavedProgressTest` unchanged.
+
+## D338. The Swamp and its first level: what is chosen (2026-12-31, details D104, D129, D151, D332)
+
+- **Status:** decided by the author, 2026-12-28 to 2026-12-31. This entry records the direction and builds nothing. On `main` there is only art, which no map uses ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). The ground, the frog
+  and the leech stand in six trial rooms on a branch. The card of the level, `docs/SWAMP_1.md`, comes with that branch and holds the numbers ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
+- **The world:**
+  - The genre stays look, learn, act. The ground only nudges the player to move.
+  - Difficulty grows smoothly from the Forest: `swamp-1` is about `forest-3`, `swamp-2` is harder than `forest-4`.
+  - Dead ends inside a room are allowed: dying restarts the room. D26 stands, since it speaks of secured states: no exit may secure a spoilt room.
+  - Every monster and trap kills in one hit (D2), and there is no new button. The player answers with what the Forest taught; about half of the threats are Forest mechanics with a new look.
+    A new look is still no novelty for a room card (D72).
+- **The ground of `swamp-1`** (the author played its four trial rooms on 2026-12-29 and accepted it):
+
+  | Ground | Rule |
+  | --- | --- |
+  | Black water | The hero falls through it and dies under the screen, as in a pit |
+  | Mire | It always pulls; a jump frees him |
+  | Crust | It breaks behind a runner and holds one crossing |
+  | Hummock | A post that sinks under weight and rises when empty |
+
+- **Monsters of `swamp-1`:** the drowned man (`RedMob`, new look), the slime (`YellowMob`, new look), the mosquito swarm (D151), the frog and the leech. The frog and the leech are new, built on trial, and the
+  author has given no verdict on them ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
+- **Traps of `swamp-1`:** the sharp reed, the toothed lily, the fire geyser (D129), the old footbridge and the gas mushroom. The last two were added on 2026-12-31, when the author also approved what
+  each of the 12 rooms introduces.
+- **No levers: the fairy's magic.** She enters a fern bud, the flower lights and wakes what is joined to it. In the Forest the force is the forest's (D332); here it is hers.
+- **From `swamp-2`** the lit flower draws mosquitoes (2026-12-30, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)). The carried torch and creatures that fear light stay with the Fortress ([#112](https://github.com/jlogicgames/edgard_in_kimeria/issues/112)).
+- **The look:** bottle green under pale mist, and a light drizzle in place of the Forest's falling leaves. The drizzle is ambience only ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
+- **The boss** is a vodyanoy, agreed in principle; his fight is not designed ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
+- **Left for later levels** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)): a flower that changes the water level (instead of a sluice), the pair of hummocks, the stone as a weight, bubbles.
+- **Open, the length of the Swamp** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)): on 2026-12-28 the author said about as long as the Forest; D219 (2026-12-11) says that every stage is somewhat longer than the one before it and
+  gives the Swamp five levels to the Forest's four and the tutorial. Neither is chosen here.
+- **Rejected:**
+  - weight as the leading mechanic, with floating hummocks: a support stands in the water, and the ground only nudges;
+  - a boss fought by breaking pots of souls: a boss stays an arcade fight with hits on the boss himself;
+  - the goblin, the rat, the walking mushroom and the skeleton as bog monsters: they came from reference pictures, not from the place;
+  - mirror reflections: the author found them strange;
+  - an olive grey palette, in which the background and the earth run together, and black water with turquoise mist, too near the Forest and to the aqua of the magic.
