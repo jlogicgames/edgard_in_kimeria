@@ -152,6 +152,8 @@ class RoomChecksTest {
             // the monsters and the boss
             spawn("red mob", "has no floor under its feet where it starts", object(2, "RedMob", 240, 200, 48, 32)),
             spawn("yellow mob", "has no floor under its feet where it starts", object(2, "YellowMob", 240, 200, 48, 32)),
+            arguments("a mob behind a block it cannot hop", with2("Collisions", object(12, "", "", 208, 288, 16, 32),
+                "SpawnPoints", object(2, "YellowMob", 240, 288, 48, 32, "offNeg", "3")), "higher than the 16 px it can hop"),
             spawn("beetle", "must crawl on floor without gaps", object(2, "Beetle", 240, 200, 24, 16)),
             spawn("flying beetle", "above the surface", object(2, "FlyingBeetle", 240, 120, 40, 32)),
             spawn("mosquito swarm", "flies above the camera's view of its room", object(2, "MosquitoSwarm", 240, 0, 22, 18)),

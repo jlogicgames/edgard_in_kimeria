@@ -13,6 +13,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
+import com.jlogicsoftware.kimeria.entity.enemy.WalkingMob;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
@@ -56,9 +57,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * the camera, {@code Player.roomCameraTarget}, at the logical resolution); and over the wait the element is seen acting
  * (a named state or phase, or {@link #MOVES} for one that patrols). {@code RoomCardsTest} checks that each card's
  * `First meeting` names one of these methods, with the room, the element and the pocket x in it; the 96 px clearance is
- * measured on the map there. Two kinds of element that act only on contact pass by a stop: an enemy that waits idle until the hero
- * is in its reach, stopped behind a solid log inside its range (the RedMob, {@code forest1MobTheRedMob}; the YellowMob behind its
- * cover, {@code forestEntryTheYellowMob}), and a touch trap whose trigger lies outside its lethal band, tripped and stood on (the
+ * measured on the map there. Two kinds of element that act only on contact have a pocket all the same: an enemy that
+ * comes for a hero in its range, watched on its walk from short of the range (the RedMob, {@code forest1MobTheRedMob}; the YellowMob,
+ * {@code forestEntryTheYellowMob}, D336), and a touch trap whose trigger lies outside its lethal band, tripped and stood on (the
  * deadfall's vine, {@code forest1DeadfallTheDeadfall}; the false honey fungus's zone, {@code forestCanopyTheFalseFungus}, D105). A trap
  * whose trigger is the lethal spot has no pocket. A skill never acts (D109): its pocket is {@code skillPocket}, the whole first
  * obstacle in view while nothing lethal in the room stirs.
@@ -300,8 +301,32 @@ class FirstMeetingPocketTest {
             assertFalse(seen.contains(never.name()), "the snail never spits at the hero on the step: it showed " + seen);
         assertTrue(seen.contains(Snail.State.WATCH.name()), "it watches him after the notice: " + seen);
     }
-    /** Behind the log (room x 208-240) inside the RedMob's range: it notices him, runs and is stopped by the log, its whip short of him (D105). */
-    @Test void forest1MobTheRedMob() { pocket("forest-1", "forest-1-mob", "redmob", RedMob.class, 196, "RUN"); }
+    /** Short of the RedMob's range (from x 192) and of the log it hops over: it walks its ground in view (D336). */
+    @Test void forest1MobTheRedMob() { mobPocket("forest-1", "forest-1-mob", "redmob", RedMob.class, 160, 196); }
+
+    private static final int REACTION_FRAMES = 30;
+
+    /**
+     * A mob's pocket lies short of its range (D336: a block does not hold it): he watches it walk there; and from {@code seenX}, inside the range, he
+     * sees it notice him and run, takes {@value #REACTION_FRAMES} frames to react, and is back in the pocket before it is on him, since it is slower than he is and lets him go at its range's end.
+     */
+    private void mobPocket(String map, String room, String element, Class<? extends WalkingMob<?>> type, float pocketX, float seenX) {
+        pocket(map, room, element, type, pocketX, "WALK");
+        Level level = h.room(map, room);
+        float edge = RoomEdge.x(map, room);
+        WalkingMob<?> mob = level.objects.stream().filter(type::isInstance).map(type::cast).findFirst().orElseThrow();
+        level.player.position.x = edge + seenX - level.player.getWidth() / 2;
+        int ran = 0;
+        for (int f = 0; f < POCKET_SECONDS / STEP; f++) {
+            h.held.clear();
+            if (ran > 0 || mob.mood() == WalkingMob.Mood.CHASING) ran++;
+            if (ran > REACTION_FRAMES && level.player.centerX() > edge + pocketX) h.held.add(com.badlogic.gdx.Input.Keys.A);
+            level.update(STEP);
+            assertFalse(level.player.isGotHit(), room + ": hit at " + f * STEP + " s though he ran back to the pocket");
+        }
+        h.held.clear();
+        assertTrue(ran > 0, room + ": the " + element + " ran at him");
+    }
     /**
      * On the trip vine (x 132-148): he trips it and stands, 75 px short of the swing band (x 222-322), and sees the log slip and
      * swing past. Only for a touch trap whose trigger lies outside its lethal band, measured by {@link #tripAndStand} (D88, D105, D109); the
@@ -318,8 +343,8 @@ class FirstMeetingPocketTest {
     @Test void forest1BrambleTheBramble() { pocket("forest-1", "forest-1-bramble", "bramble", Bramble.class, 570, "GROW"); }
     @Test void forest1RouteTheBat() { pocket("forest-1", "forest-1-route", "bat-enemy", Bat.class, 480, MOVES); }
     @Test void forest1HiveTheFloorHive() { pocket("forest-1", "forest-1-hive", "hanging-hive", HangingHive.class, 500, "RELEASE"); }
-    /** Behind the cover (x 112-144) inside the YellowMob's range: it wakes, runs at him and is stopped by the cover (D105). */
-    @Test void forestEntryTheYellowMob() { pocket("forest-2", "forest-entry", "yellowmob", YellowMob.class, 100, "RUN"); }
+    /** Short of the YellowMob's range (from x 96), on the near side of the block it hops over: it walks its ground in view (D336). */
+    @Test void forestEntryTheYellowMob() { mobPocket("forest-2", "forest-entry", "yellowmob", YellowMob.class, 72, 100); }
     /** D128: the leg-hold's pocket is on the floor after the stair, in the zone and 16 px clear of the teeth; it rattles, snaps empty and shuts (#561). */
     @Test void forestEntryTheLegHold() { tripAndStand("forest-2", "forest-entry", LegHold.class, 476); pocket("forest-2", "forest-entry", "leg-hold", LegHold.class, 476, "SNAP"); }
     /** In the trigger zone (from x 328), 26 px short of the cloud: it swells and bursts in front of him and is spent (D105). */

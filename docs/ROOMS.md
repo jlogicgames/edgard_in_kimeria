@@ -519,7 +519,7 @@ earlier in the level. Times are the zero-charge mastered routes of the room test
   `forest-walls` (x 932), a pit behind `forest-fissure`'s first root (x 3264-3328) and a stone that strikes ahead in `forest-roost`
   (x 5096), a second root before `forest-hollow`'s rising swarm (x 5836), and a stone that strikes ahead in `forest-canopy` (x 2304, after
   the exploding root) and in `forest-gate` (x 10004, after the leg-hold). A blind run passes at most 5 of 100 tries in each; the way through from every start: the class of each room (`ForestEntryTest` to `ForestGateTest`).
-- First meetings pinned in `FirstMeetingPocketTest`: `forest1MobTheRedMob` (x 3716, behind the log, acting `RUN`),
+- First meetings pinned in `FirstMeetingPocketTest`: `forest1MobTheRedMob` (room x 160, short of its range, acting `WALK`; behind the log until D336),
   `forest1DeadfallTheDeadfall` (x 5120 on the vine, acting `SWING`), `forest1TrapsTheEscalator` (x 240; renamed `forest1EscalatorsTheEscalator` by batch 3; the falling platforms
   beside it no longer count, D107), `forest1BrambleTheBramble` (x 6170, now beat 3 with a 5.42 s retry) and
   `forest1HiveTheFloorHive` (x 6420, unchanged). `forest-1-tree` needs none: a `reward` room is calm.
@@ -569,11 +569,11 @@ text. Times are the zero-charge mastered routes of the room tests, pinned within
 | `forest-walls` | branch-climb@880, yellowmob@1040, redmob@1136 (until #545: wall-jump@912 in the first place, 7.45 s, 2.48 s per beat) | 5.55 s | 1.85 | YellowMob 16 moved from x 832 to x 1040 (`offNeg` 0, `offPos` 1); RedMob 60 `offNeg` 5 to 2 (wakes from x 1104); bush 132 moved from x 1040 to x 944 |
 | `forest-canopy` | redmob@1472, false-honey-fungus@1672, thorn-vine@1896, touch-explosive@2064, falling-stone@2224 | 9.48 s | 1.90 | Bat 65 (x 1760) removed; the vine's `phase` 0 to 2.77 s |
 
-- First meetings pinned in `FirstMeetingPocketTest`: `forestEntryTheYellowMob` (x 100, behind the cover, acting `RUN`; Bats 41 and 43 are
+- First meetings pinned in `FirstMeetingPocketTest`: `forestEntryTheYellowMob` (x 72, short of its range, acting `WALK`; behind the cover until D336; Bats 41 and 43 are
   known and in view, neither reaches it), `forestCanopyTheFalseFungus` (x 1640 in its
   trigger zone, acting `BURST`, D109) and `forestCanopyTheThornVine` (x 1848, acting `SWING_LEFT`).
 - `forest-entry`'s mastered route jumps the cover and stomps the YellowMob, which stands about 40 px short of the cover when the hero is
-  airborne (it stops chasing a hero who is not at its height); the pocket test shows the mob charging a hero who stays behind the cover.
+  airborne (it stops chasing a hero who is not at its height); since D336 the cover holds it no more: a chase hops over it.
   History: until [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947) moved its coins to `forest-copse-den`, the all-coins route (12.02 s since D128; 12.05 s before it, 10.40 s before that) waits on the ground while Bat 41 is within 40 px (a `RoomReplayTest` helper, `batClose`, since removed): the coins at
   x 336 (floor) and x 368 (platform 3) lie under and beside the Bat's column: a hero who wants them waits under the Bat, a risk-and-reward choice.
 - `forest-walls`' route swords the YellowMob rather than stomping it from wall 45 (7.45 s against the estimate of about 8.8 s). Since #545 (D116) the wall jump is gone: the route climbs a tree, leaps on to the second wall and stomps both mobs (5.55 s, `ForestWallsRoute`; `ForestWallsTest` asserts that both die to the stomp and bounce, never the sword), and the room has no first-meeting pocket.
@@ -968,7 +968,7 @@ layer offset that this text already includes in the visible position).
 | x | What appears | Role |
 | ---: | --- | --- |
 | 64 | Start. The first mob's zone begins 4 tiles ahead. | Safe entrance |
-| 112–144 | A 32 px earth cover (Collisions id 6, since #500, D105) | The mob stops against it |
+| 112–144 | A 32 px earth cover (Collisions id 6, since #500, D105) | The mob hops over it in a chase (D336) |
 | 192 | YellowMob (id 50) on the floor, wakes for a hero centre in x 96–192 | **Stomp**. Jump on it from the cover or over it, or K. |
 | 240–320 | A plain pit (80 px; the quicksand pool became a pit, #486), vertical Bat enemy (352 since #500); one-way steps over it | Pit + Bat enemy |
 | 416–480 | One-way ledge (id 122), reached from the stair; empty since #417 moved the Bat ingredient to `forest-walls` (the ladder, id 123/124, is removed by #376) | Scenery |

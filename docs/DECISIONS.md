@@ -3724,6 +3724,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Not verified:** how dense rooms feel to a first-time player and what they do to first learning (#135); the 96 px and
   the 6 s are authoring numbers, not measured on players.
 - **Update (playtest 2, [#563](https://github.com/jlogicgames/edgard_in_kimeria/issues/563), 2026-11-21, [D116](#d116-second-external-playtest-findings-and-direction-563-2026-11-21)):** the wall jump is no longer a skill example of this rule; it was removed ([D121](#d121-the-wall-jump-is-removed-walls-are-solid-and-cannot-be-grabbed-546-2026-11-21)), and the branch climb is the skill the rule still names.
+- **Update (2026-12-30, [#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), [D336](#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)):** a block no longer holds a mob in a chase, so the first meetings of `forest-entry` and `forest-1-mob` are watched from short of the mob's range.
 
 ## D106. The forest snail: it looks ahead, holds a line and spits a slow gob; cross its ground in the reload (#329, #240, #398)
 
@@ -6474,6 +6475,7 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
   by its spawn, since it has walked by the time it is looked for. No tolerance was widened.
 - **Rejected:** true randomness; new walk frames; a notice before a whip that already reaches; a notice beat for the boss.
 - **Tracked in:** [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)
+- **Update (2026-12-30, [#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), [D336](#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)):** a chasing mob hops over a solid up to 16 px high, and on its way home it may walk down off one and does not pause.
 
 ## D174. The forest boss becomes an ancient treant at twice the size, with drawn attacks and a platform lift ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699), 2026-12-01, amends D4, D13, D157)
 
@@ -8947,7 +8949,7 @@ points above are met where the text does not say, and what was added:
 - **Esc:** one press in a browser's full screen pauses or goes back, as in a window ([#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250), built as [D335](#d335-one-esc-in-a-browsers-full-screen-1250-2026-12-30-amends-d53); the issue stays open for Edge, Firefox, the long press and the deployed page).
 - **The book:** the healer's words in `forest-0` follow the opening's pages (will change the order of D328, [#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251)).
 - **The label:** short, and at the bottom of the screen in the pause too (will change D208 and D326, [#1252](https://github.com/jlogicgames/edgard_in_kimeria/issues/1252)).
-- **The goblin** of `forest-entry` must reach the hero ([#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253)).
+- **The goblin** of `forest-entry` must reach the hero ([#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), built as [D336](#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)).
 - **Art:** the lore page and the leg-hold are redrawn (will change D197), the cracked stone loses its face ([#1254](https://github.com/jlogicgames/edgard_in_kimeria/issues/1254)).
 - **Fireballs:** a new game starts with one, the capacity stays three (will change D27, [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255)). Rejected: none at the start, since the fire is the healer's own gift.
 - **The bonus portal** of `forest-verge` gets a place of its own, unlike that of `forest-burrow` ([#1257](https://github.com/jlogicgames/edgard_in_kimeria/issues/1257)).
@@ -8966,3 +8968,12 @@ points above are met where the text does not say, and what was added:
 - **Leaving by the hold pauses (author, 2026-12-30):** the first moment of a hold is an Esc like any other, so from the pause it resumes the level. When the hold then ends full screen, the level pauses again (`DisplayControl.takeHeldEnd`), as it does when the player leaves the window (D164). For the second or so of the hold itself the level runs; accepted.
 - **Checked by the author on real keys, 2026-12-30 (before that line was added):** in Chrome Esc acts and full screen stays; in Safari one press leaves full screen and acts, in Options, the opening and play.
 - **Seen in Chrome 159 on macOS (release build on localhost, keys sent by a script):** the lock is granted with no prompt; in play Esc pauses and a second one resumes, full screen stays; an end the game did not ask for pauses once, or goes from Video to Options once; the Display row does neither. With Esc held in the pause and full screen ended from outside, the level resumes and is paused again. A script's key does not pass through the browser's own handling of Esc. Edge, Firefox and the long press in Chrome are still to be checked on real keys, and nothing is checked on the deployed page ([#1250](https://github.com/jlogicgames/edgard_in_kimeria/issues/1250)).
+
+## D336. A chasing mob hops over a block ([#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), 2026-12-30, amends D105, D173)
+
+- **Status:** decided by the author, 2026-12-30, after a player wrote that the goblin of `forest-entry` does not attack (playtest 13, F13).
+- **Before:** a mob that had noticed the hero ran against a 16 px block inside its range and stood there. Measured over the main rooms of all levels, a hero who stands still in a mob's range was safe in two: `forest-entry` and `forest-1-mob`, where the block was put as cover for the first meeting (D105). `forest-canopy`, named in the issue, is in order: its mob stands on the block.
+- **Rule:** a mob that has noticed the hero is a threat to him. A RedMob or YellowMob in a chase hops over a solid up to 16 px high (`WalkingMob.STEP_HEIGHT`), one arc of about 20 px. A calm one still turns at a block. When a chase left it past the block or on it, it first goes home: it hops over or walks down, back to the floor it started on. It never stands in the air beside the block: a hop or a run off the edge is finished though the hero is gone, and there is no pause on the way home.
+- **The first meeting** of both moves from behind the block to short of the range: he watches the mob walk, and one step in shows him the notice and the run, with time to step back out (the hero is faster, and the mob lets him go at the end of its range).
+- **Rejected:** the goblin alone (the same oddity would stay with the first mob of the game); a range that ends at the block (the mob would still not attack a hero who stands behind it).
+- **Gates:** `MobWalkTest.everyMobReachesAHeroWhoStandsAnywhereInItsRange` (main rooms, every 8 px, within 3 s), the load check `WalkingMob.problem` with its mirror in `tools/check_tiled_links.py` (a solid in the range higher than the hop is refused, the caves' maps too), `FirstMeetingPocketTest.mobPocket`. The maps, the mastered routes and their times did not change; blind runs pass `forest-entry` 3 times in 100 and `forest-1-mob` 0.
