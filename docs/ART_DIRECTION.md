@@ -1066,6 +1066,66 @@ overhang's underside, so its three upper roots enter the soil, and the root's ob
 below it); `hanging_roots` reads the root's `y`, `lay_overhangs` lays the soil above. The author accepted this look without playing the room (2026-12-18: "I will not play it, it is OK for me"), and the
 roots of `forest-1-escalators` and `forest-1-lever` stay as they are, hanging from the room top: the same verdict leaves them unchanged ([#1009](https://github.com/jlogicgames/edgard_in_kimeria/issues/1009)).
 
+## The look of the Swamp ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), accepted as a sketch, 2026-12-30)
+
+The author accepted a one-screen animated sketch: the palette on 2026-12-29, the drizzle and the trees on 2026-12-30. The sketch was drawn by a throwaway script and none of it goes into
+the game. Every layer was authored anew (D21) and is on `main` (PRs 1260 to 1263); no map uses them, and what is left is to assemble them ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). Contents of the level: [SWAMP_1.md](SWAMP_1.md).
+
+**Mood.** Bottle green under pale mist, far from the Forest's blue night: a lighter gap in the middle, dark frames at the sides, thin dead trunks in the haze, the wood mirrored in black water with
+duckweed on it, nearly black earth with a green edge. The sky has far more clouds than the Forest's: the shared clouds and moon in this palette. No warm lanterns: fire has a meaning in the game.
+Rejected: an olive grey palette (background and earth run together) and black water with turquoise mist (too near the Forest, and the aqua of the magic could be lost in it).
+
+**Palette** (OKLab lightness, chroma, hue in degrees; a layer runs from its dark to its light lightness). Depth follows D120's order: the farther, the lighter.
+
+| Part | Lightness | Chroma | Hue |
+| --- | --- | --- | --- |
+| Sky, from the top: y 0 / 90 / 170 / 235 | 0.25 / 0.32 / 0.345 / 0.358 (the sketch: 0.36 and 0.38 for the last two; darkened to help the jumping hero) | 0.028 / 0.036 / 0.044 / 0.050 | 172 / 165 / 155 / 150 |
+| Sky behind the water: y 262 / 300 / 367 | 0.28 / 0.12 / 0.07 | 0.036 / 0.026 / 0.018 | 160 / 170 / 175 |
+| Clouds | 0.22 to 0.52 | 0.028 | 165 |
+| Moon | 0.58 | 0.050 | 145 |
+| Mist | 0.41 | 0.046 | 152 |
+| Haze, the farthest trunks | 0.295 to 0.33 | 0.040 | 155 |
+| Far wood | 0.225 to 0.27 | 0.036 | 160 |
+| Middle wood | 0.155 to 0.265; a fallen trunk to 0.345 | 0.032 | 165 |
+| Near reeds | 0.09 to 0.19 | 0.034 | 155 |
+| Foreground | 0.045 to 0.125 | 0.026 | 160 |
+| Water | 0.10 to 0.30 | 0.032 | 170 |
+| Duckweed and lily pads | 0.26 to 0.47 | 0.085 | 130 |
+| Drizzle | 0.80 | 0.020 | 170 |
+| Earth | the Forest's, darkened to 0.62 | 0.022 | 95 |
+| Grass edge | the Forest's | 0.095 | 128 |
+
+**Trees.** The Forest's straight trunks and round crowns are not used here. From the author's references and photographs of real swamps:
+
+- Most trunks are tall and nearly straight and many leave the top of the picture. One or two in a view are crooked, with one or two smooth bends, never a zigzag.
+- A trunk widens smoothly to its foot, often to twice its width, and the ridges of the bark run on into the roots. Roots begin only there, never higher on the trunk.
+- A tree stands on a bank or an islet with sedge, not on bare water. Low root knees stand near the giants.
+- Behind the giants stand many thin dead trunks of different heights, some broken, paler with the distance.
+- Some trees have fallen: half sunk with the root plate up, or leaning on a neighbour.
+- A branch is thinner than its trunk, comes out from behind the bark and tapers. Moss hangs only from wood. Nothing hangs in the air: wood at the top of the picture enters from its edge.
+
+**The top of the frame is filled** (the author, 2026-12-30): root-vines, leaves and moss hang from above in the foreground, as in the Forest, so that the picture is lush. Each runs off the top edge
+or grows from a bough, never from mid-air, and the Forest's foreground rules hold (rule B, 96 px of open sky between hanging pieces, D153).
+
+**Reused from the Forest in this palette** (the author, 2026-12-30): the big and giant leaves, ferns, grass tufts, hanging vines, roots and leaves, the bush, the floor sticks, stumps and mushrooms, the clouds and
+the moon. Not reused: straight trunks, round crowns, the foreground reeds, the look-alike mushroom, the bright flowers (they would compete with the fern flower).
+
+**Outline contrast in the sketch** (`tools/check_contrast.py` formula, floor 0.28):
+
+| Figure | In its place | Worst place on the screen |
+| --- | --- | --- |
+| Hero on the ground | 0.39 | 0.37 |
+| Hero 40 / 80 / 110 px up | 0.31 / 0.26 / 0.27 | 0.29 / 0.23 / 0.25 |
+| Frog | 0.45 | 0.37 |
+| Leech | 0.37 | 0.36 |
+| Hummock | 0.31 | 0.277 |
+
+**Measured later, on the composed sketch and not on a map:** over the authored backdrop with the sketch's trees the hero is at worst 0.377 on the ground and 0.278 / 0.260 / 0.275 at 40 / 80 / 110 px up
+(PR 1262); on the authored ground, where they stand, the hero has 0.396, the frog 0.506, the leech 0.371 and the hummock 0.268, so the hummock needs a lighter edge (PR 1263).
+
+**Open, tracked in [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781):** the hero high in a jump and the hummock's worst place are under the floor and must reach it on the real layers; the aqua of the fairy and of
+the magic was never seen on this background.
+
 ## Environment effects (author checklist, 2026-11-05, [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239))
 
 A checklist of ideas, not implemented rules:
@@ -1704,7 +1764,7 @@ A plan agreed with the author; the built effects are listed below. [patch-gg/pix
 | --- | --- | --- |
 | Forest, existing objects | [#397](https://github.com/jlogicgames/edgard_in_kimeria/issues/397) | fireball done; bomb, stump and root blasts, stone and branch landing, spores kept as they are; falling leaves: **built** (see Falling leaves); boss strike, counter and death → [#474](https://github.com/jlogicgames/edgard_in_kimeria/issues/474) |
 | Forest monsters | [#398](https://github.com/jlogicgames/edgard_in_kimeria/issues/398) | beetle: **built** (see Forest beetle, D100), with its body's crumble and burn (D101); spider: **built** (see Forest spider, D102), its bite and silk, and its climb and silk drop (D103); snail: **built** (see Forest snail, D106), its specks, gob and splat; hedgehog: **built** (see Forest hedgehog, D221), its roll-up specks, clink sparks and death poof; wolf: **built** (see Forest wolf, D115), its breath streaks, skid and bite dust, jaw glints and death poof; flying beetle: **built** (see Forest flying beetle, D145), its dive line, gathering ring and burst on `BeetleFx`; the notice is body language in each monster's own frames, no "!" pop (D100) |
-| Swamp | [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399) | quicksand surface and bubbles, splashes and ripples, swamp gas |
+| Swamp | [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399) | the mire's surface and bubbles, splashes and ripples, swamp gas, the fire geyser |
 | Steppe | [#400](https://github.com/jlogicgames/edgard_in_kimeria/issues/400) | wind and gust streaks, double-jump puff, arrow impact and deflection, lightning |
 | Fortress | [#401](https://github.com/jlogicgames/edgard_in_kimeria/issues/401) | torch flame and light shafts, plate dust, cutters, incendiary fire |
 | All worlds | [#402](https://github.com/jlogicgames/edgard_in_kimeria/issues/402) | pickup sparks and ring: **done** (see Pickup cue). The other items of #402 are not applicable or belong elsewhere: lost heart, no hearts exist (D2/D6); respawn beam, the silver thread already covers respawn (D81); the room-change ripple: **built** (D123, see Portal and ripple); level transitions belong to [#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126) (D3) |

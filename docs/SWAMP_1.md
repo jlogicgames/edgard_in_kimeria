@@ -1,0 +1,126 @@
+# swamp-1: contents of the first Swamp level
+
+**Status (2026-12-31).** The direction is the author's (2026-12-28 to 2026-12-31): the ground, the five monsters, the five traps, the fern flower lit by the fairy, and what each of the 12 rooms introduces.
+Played and accepted: the four trial rooms of the ground alone (2026-12-29). Accepted from their trial rooms (2026-12-31): the frog and the leech. Every other number is a proposal until its room is
+played, and each room card is approved before its map. The build is tracked in [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), the mire in [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782).
+
+**On trial:** six rooms on Forest art, a test fixture in `core/src/test/resources/tiles/swamp-trial`: the frog, the leech, then the ground alone (mire, hummocks, crust, all together; the author
+played these four on 2026-12-29 and accepted them). Play them with `./gradlew :lwjgl3:runSwampTrial` and choose Continue; the save of that run is its own. `SwampTrialTest` holds the numbers and a way through each room.
+
+Difficulty: about `forest-3` (author). Every monster and trap kills in one hit, as in the Forest. The hero learns no new button.
+
+## The ground
+
+| Thing | Rule | First values |
+| --- | --- | --- |
+| Black water | The Swamp's pit. The hero falls through its surface and is gone; he dies at the deadline under the screen, as in a Forest pit | the room's `Deadline` |
+| Mire | Pulls all the time, walking or standing. A jump pulls the hero out and he lands on its surface again; with his head under he dies | run 64 px/s (half), sinks 16 px/s, drowns at 28 px, his height: 1.75 s. The jump rises 24 px at the surface; deeper than 24 px it no longer frees him |
+| Crust | A dry skin over black water. It breaks piece by piece behind the hero: he crosses at a run without a stop; if he stands, it breaks under him and he falls as into black water. It holds one crossing | each piece 16 px, breaks 0.3 s after the first touch (0.12 s to run over one) |
+| Hummock | A peat post that stands in the black water. It sinks under whoever stands on it and comes up when empty; once it is under, the hero falls through | 48 px wide, top 32 px over the water, sinks 24 px/s (1.3 s), rises 12 px/s |
+
+**Old quicksand.** `CollisionBlock.quickSand` and the sink branch of `CollideBody` are reused for the mire and take its values. What the mire does not use is deleted in the same change, not
+kept beside it: the old run and jump factor, the old sink speed and the tests of the old numbers.
+
+## Monsters
+
+Five, and no more in this level (the author, 2026-12-31).
+
+| Monster | Behaviour | Source |
+| --- | --- | --- |
+| Drowned man | walks, winds up, strikes | `RedMob`, new look |
+| Slime | walks; stomped | `YellowMob`, new look |
+| Mosquito swarm | flies its line, the sword does not kill it; over the crust it breaks the hero's run | `MosquitoSwarm`, as it is |
+| Frog | leaps along an authored route, hummocks included (they sink under it too); on landing it may open its mouth and lash its tongue along a straight line. The tongue can be jumped or cut; cut, the frog sits stunned and open | route from `Spider`, line and cut from `Snail` |
+| Leech | crawls round and round a hummock, over its top and down its sides. The hero jumps on while it is under the water line and is gone before it returns, or strikes it on the top | new |
+
+### Frog card
+
+It leaps along a drawn route (`Frog`, a Tiled polyline of landing places), there and back, and looks only the way it is going. Its question: **when is its mouth shut?**
+
+| Item | Value |
+| --- | --- |
+| Route | sits 0.8 s at each landing, hops 0.55 s, 30 px high. A hummock sinks under it as under the hero; one that has gone under leaves it swimming |
+| Sight | 112 px ahead of its mouth, 64 px up, cut at the first solid |
+| Notice | the throat swells twice, 0.5 s, a croak of its own; only the first time, until it has sat a whole rest without seeing him |
+| Wind-up | the mouth gapes for the shared warning (0.4 s; 0.8 s with the assist), specks along the line |
+| Tongue | 96 px straight and level, 7 px over its floor; out 0.12 s, held 0.1 s, back 0.2 s; once for each landing. It kills |
+| Answers | jump it; cut it with any weapon, and the frog sits stunned for 1.2 s; come from behind; stomp the frog. Touching the frog is harmless |
+| Body | soft, lies still; on a hummock it sinks the post and is gone |
+
+### Leech card
+
+It crawls round and round one hummock (`Leech`, placed on it): up the left side, over the top, down the right side, back under the water. Its question: **when is the post free?** The post
+sinks under the hero, so he cannot wait there for the answer.
+
+| Item | Value |
+| --- | --- |
+| Round | 28 px/s, 6 s; about 2 s on the top, 1 s wholly under the water. `phase` (0 to 1) says where it starts |
+| Warning | none: it never reacts, its round is seen from the bank (D173) |
+| Touch | kills, from above too: no stomp. Under the water it neither hurts nor is hurt |
+| Answers | land while it is on a side or under the water; the sword, a fireball or a stone |
+| Body | soft, lies still, and goes down with the post |
+
+Both were drawn in the danger colours, with the effects of the snail, before the Swamp's palette was accepted; they are checked against its real layers when a room places them ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
+
+## Traps
+
+| Trap | Behaviour | Source |
+| --- | --- | --- |
+| Sharp reed | rises when the hero comes near | `ThornRoot`, new look |
+| Toothed lily | snaps shut on a touch; shut, it is walked over | `LegHold`, new look |
+| Fire geyser | a jet by the clock | `EmberFissure`, kept for the Swamp (D129) |
+| Old footbridge | planks that give way under the feet | `FallingPlatform`, new look |
+| Gas mushroom | a poisonous cloud by the clock | `Puffball`, new look |
+
+The footbridge and the gas mushroom were added by the author on 2026-12-31. The falling platform is already a rotten log, a rotten branch and, on trial, a piece of crust; the footbridge brings planks
+back as one more look, for the Swamp only. [TRAPS.md](TRAPS.md), which records that the Forest's plank look was removed, is amended with a D-number in the change that builds it ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
+
+## The fern flower: the fairy's work
+
+No levers. A fern bud grows on the bank. Edgard reaches for it with the same Up as a lever; **the fairy flies into the bud and the flower opens and burns with her light**, the light runs
+under the black water and wakes what is joined to it: a sunken log rises and carries him, or roots across the way draw apart. She points out what will answer, as with a lever.
+In the Forest the force is the forest's and she only shows the way (D332); in the Swamp it is hers. The code is the lever's (`Trigger`, `LeverDriven`), the look and the sound are new.
+
+## Rain
+
+The author's wish, 2026-12-29: a light drizzle in place of the Forest's falling leaves, under a sky with far more clouds. It is ambience only and changes nothing in play. The author
+accepted it in a sketch, 2026-12-30, with the palette and the trees ([ART_DIRECTION.md](ART_DIRECTION.md), "The look of the Swamp"); it is built under [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781).
+
+- **Few drops:** about 25 on the screen at once. It has only begun to rain; the storm belongs to the Steppe ([#1249](https://github.com/jlogicgames/edgard_in_kimeria/issues/1249)).
+- **Fast:** a near drop falls 570 to 670 px/s with a 13 px streak, one in front of the big leaves 670 px/s with 14 px, a far one 400 px/s with 8 px. At 110 to 170 px/s they looked unnaturally slow.
+- **They land:** a near drop falls to the first solid thing under it (the hero, a monster, a hummock, the ground, a big leaf) and splashes in 2 or 3 pixels for 0.24 s; on water it opens a ring for 0.42 s.
+- **Drips:** now and then a heavy drop swells on a mossy bough for 0.8 s and falls with 890 px/s².
+
+## Rooms (12)
+
+New elements and what they stand with: approved by the author, 2026-12-31. Rooms 1 to 3 are the first iteration.
+
+| # | New | With | Flower | Shape |
+| --- | --- | --- | --- | --- |
+| 1 | black water | drowned man, reed | - | pits |
+| 2 | mire | slime, reed | - | flat |
+| 3 | hummock | mosquitoes | - | pits |
+| 4 | fern flower, footbridge | drowned man, black water | yes | rise |
+| 5 | frog, on firm ground | reed, mire | - | bumps |
+| 6 | crust | mosquitoes | - | flat |
+| 7 | lily | hummocks, footbridge | yes | ledges |
+| 8 | geyser | slime, lily | - | tunnel |
+| 9 | gas mushroom | frogs on hummocks | yes | ledges |
+| 10 | leech | hummocks, drowned man | - | descent |
+| 11 | - | crust, geyser, mosquitoes | yes | bumps |
+| 12 | - | hummocks, frog, leech, gas mushroom | yes | climb |
+
+## Left for later levels
+
+A flower that changes the water level (in place of a sluice), the pair of hummocks, the stone as a weight, and bubbles.
+
+**The boss of the Swamp** is a vodyanoy, agreed in principle; his fight is not designed ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
+
+**From `swamp-2`: the lit flower draws mosquitoes** (accepted by the author, 2026-12-30; [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)). `swamp-1` stays as it is.
+
+- When the fairy lights a fern flower, a swarm near it leaves its line and gathers at the light. The way it guarded is free; a flower beside the way brings the swarm onto it. The question:
+  **where will they go if I light it?**
+- The swarm answers the light only. It still never notices the hero, and touching it still kills (D151, D173).
+- No new button: the flower is lit with the same Up.
+- The carried torch and creatures that fear light stay with the Fortress ([#112](https://github.com/jlogicgames/edgard_in_kimeria/issues/112)).
+- It is a new behaviour of the swarm, so its card and a D-number come before the code.

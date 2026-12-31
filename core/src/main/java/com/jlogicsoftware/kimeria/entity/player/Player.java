@@ -154,8 +154,10 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private static final float PIXEL_CENTRE = .5f;
 
     public static final float MOVE_SPEED = 100f * PROPORTION;
-    /** Quicksand scales the hero's run and jump speed by this factor. */
-    private static final float QUICKSAND_SPEED_FACTOR = 0.1f;
+    /** In quicksand (the Swamp's mire) he runs at half his speed, and a jump lifts him 24 px: just out of a pool he has sunk {@link #QUICKSAND_FREE_DEPTH} into. */
+    private static final float QUICKSAND_RUN_FACTOR = 0.5f, QUICKSAND_JUMP_FACTOR = 0.55f;
+    /** Deeper than this (px, at his feet) no jump frees him any more; with his head under, he drowns. */
+    public static final float QUICKSAND_FREE_DEPTH = 24, QUICKSAND_DROWN_DEPTH = BODY_HEIGHT;
     /**
      * Downward speed (px/s, the hero's gravity adds 758.5 px/s²) at which touching the floor counts as a landing that kicks up
      * dust: 180.6 is about 0.24 s of falling, a drop of about 21 px (D166; 140 and 16 px before it). Walking off a ledge keeps
@@ -225,7 +227,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private boolean onGround = false;
     /** True from the frame a ceiling stops his head until he stands again (D167). */
     private boolean headBumped = false;
-    private boolean inQuickSand = false;
+    /** The quicksand he is in, or null. */
+    private CollisionBlock quickSand;
     private Escalator currentEscalator;
     private Ladder ladder;
     /** The snare he hangs in (D251), or null; with {@link #hangFromX} and {@link #hangFromY}, the box's corner at the catch. */
@@ -568,7 +571,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             boolean airborne = !onGround;
             float fallSpeed = velocity.y;
             checkVerticalCollisions(level.ground, stepDt);
-            if (airborne && onGround && fallSpeed >= LANDING_MIN_FALL_SPEED && !inQuickSand) landingPuff();
+            if (airborne && onGround && fallSpeed >= LANDING_MIN_FALL_SPEED && quickSand == null) landingPuff();
         }
         // Landing or grabbing a wall can make a buffered press usable in this very frame.
         tryJump(0f);
@@ -601,7 +604,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         horizontalMovement = 0;
         velocity.setZero();
         onGround = false;
-        inQuickSand = false;
+        quickSand = null;
         currentEscalator = null;
         hangFromX = position.x;
         hangFromY = position.y;
@@ -1424,7 +1427,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (velocity.y > gravityPerSecond() * COYOTE_SECONDS) onGround = false; // coyote time
 
         velocity.x = horizontalMovement * MOVE_SPEED;
-        if (inQuickSand) velocity.x *= QUICKSAND_SPEED_FACTOR;
+        if (quickSand != null) velocity.x *= QUICKSAND_RUN_FACTOR;
         if (currentEscalator != null) {
             velocity.x += currentEscalator.riderVelocityX();
         }
@@ -1450,7 +1453,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             if (level != null) level.fx.environment.dustPuff(position.x + hitbox.offsetX + hitbox.width / 2f, position.y + hitbox.offsetY + hitbox.height);
             if (game.playSounds()) game.playSound("dust_puff");
             velocity.y = -jumpForce();
-            if (inQuickSand) velocity.y *= QUICKSAND_SPEED_FACTOR;
+            if (quickSand != null) velocity.y *= QUICKSAND_JUMP_FACTOR;
         }
         // The launch frame's own lift, as designed at 60 Hz: one reference step at launch speed, whatever the frame time (D98).
         if (dt > 0) {
@@ -1488,7 +1491,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     }
 
     private void tryJump(float dt) {
-        if (jumpBuffer.consume(!isAttacking && respawnPhase == RespawnPhase.NONE && (onGround || ladder != null))) {
+        if (jumpBuffer.consume(!isAttacking && respawnPhase == RespawnPhase.NONE && (onGround || ladder != null) && sunk() <= QUICKSAND_FREE_DEPTH)) {
             playerJump(dt);
             endKeyStep(KeyCoach.Step.JUMP);
         }
@@ -1732,6 +1735,11 @@ public class Player extends Actor<Player.State> implements CollideBody {
             return;
         }
 
+        if (sunk() >= QUICKSAND_DROWN_DEPTH) {
+            die(false);
+            return;
+        }
+
         for (int i = 0, n = level.objects.size(); i < n; i++) {
             var obj = level.objects.get(i);
             if (obj instanceof FireballRefill refill && overlapsEntity(refill)) {
@@ -1829,15 +1837,10 @@ public class Player extends Actor<Player.State> implements CollideBody {
         return hitbox;
     }
 
-    @Override
-    public boolean isInQuickSand() {
-        return inQuickSand;
-    }
+    @Override public void inQuickSand(CollisionBlock pool) { quickSand = pool; }
 
-    @Override
-    public void setInQuickSand(boolean value) {
-        inQuickSand = value;
-    }
+    /** How deep his feet are in the quicksand (px); 0 out of it. */
+    public float sunk() { return quickSand == null ? 0 : Math.max(0, position.y + hitbox.offsetY + hitbox.height - quickSand.getY()); }
 
     @Override
     public Escalator currentEscalator() {

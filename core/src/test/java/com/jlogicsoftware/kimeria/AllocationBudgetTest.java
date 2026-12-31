@@ -45,6 +45,8 @@ import com.jlogicsoftware.kimeria.entity.items.Fireball;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
+import com.jlogicsoftware.kimeria.entity.enemy.Leech;
+import com.jlogicsoftware.kimeria.entity.enemy.Frog;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
 import com.jlogicsoftware.kimeria.entity.enemy.BossSummon;
@@ -265,6 +267,8 @@ class AllocationBudgetTest {
     static final double SPIDER_CEILING = 8;
     /** Measured in 3 runs (2026-11-19, #483, D103; the same 8 B ceiling as the floor spider's): see {@code spiderDropThroughTheRealLevel} and {@code spiderClimbThroughTheRealLevel}; the numbers are in D103. */
     static final double SPIDER_ROUTE_CEILING = 8;
+    /** The Swamp's frog and leech on trial (docs/SWAMP_1.md): the same 8 B ceiling as the other monsters. */
+    static final double FROG_CEILING = 8, LEECH_CEILING = 8;
     /** Measured in 3 runs (2026-11-19, #329, D106; the same 8 B ceiling as the other monsters; the harness does not play sounds): snails crawling, noticing, winding up with their specks and swelling gob, spitting, their gobs flying with drips and ending (dropping and splatting past their range, cut by the blade or burnt), reloading, or killed with their gob still in the air and leaving a body that rocks, crumbles and burns, through the real {@code Level} of snail-test.tmx, update and render every frame; the numbers are in D106. */
     static final double SNAIL_CEILING = 8;
     static final double HEDGEHOG_CEILING = 8;
@@ -1893,6 +1897,67 @@ class AllocationBudgetTest {
         assertFalse(level.player.isGotHit(), "every gob passed under the hero or was broken");
         assertTrue(maxRock[0] > 0, "an odd snail's body must rock when the hero walks up to it");
         assertWithinBudget("snail notice, wind-up, spit, gob, reload, death and body", SNAIL_CEILING, bytes);
+    }
+
+    private static final int FROG_CYCLE_FRAMES = 240, FROG_SEEN_FRAME = 5, FROG_CUT_FRAME = 70, FROG_KILL_FRAME = 140, FROG_FINISH_FRAME = 200;
+    private static final float[] FROG_ROUTE = {536, 320, 440, 320, 344, 320};
+
+    /**
+     * Frogs in turn through the real {@code Level} of frog-test.tmx: each sees the hero, croaks, gapes with its specks and lashes under the hero, who is held over the line. One
+     * in two has its tongue cut (or burnt) and sits stunned; the other is killed in its next hop, leaves its body and crumbles or burns.
+     */
+    @Test void frogThroughTheRealLevel() {
+        Level level = harness.roomOf("frog-test", 0);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        Frog[] frogs = new Frog[(AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES) / FROG_CYCLE_FRAMES + 1];
+        for (int k = 0; k < frogs.length; k++) {
+            frogs[k] = new Frog(harness.assets(), harness.game(), FROG_ROUTE);
+            frogs[k].setPlayer(level.player);
+            frogs[k].setRoom(level.ground, level.fx);
+        }
+        boolean[] seen = new boolean[Frog.State.values().length];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int k = i / FROG_CYCLE_FRAMES, f = i % FROG_CYCLE_FRAMES;
+            Frog frog = frogs[k];
+            if (f < FROG_SEEN_FRAME || f > FROG_KILL_FRAME) level.player.position.set(HERO_FAR_X, HERO_Y);
+            else level.player.position.set(480 - HeroBody.RIGHT, HERO_Y - HERO_LIFT);
+            level.player.velocity().setZero();
+            if (f == FROG_CUT_FRAME && k % 2 == 0) frog.breakApart(k % 4 == 0);
+            if (f == FROG_KILL_FRAME && k % 2 == 1) frog.collidedWithActor(true);
+            if (f == FROG_FINISH_FRAME && k % 2 == 1) { if (k % 4 == 1) frog.burnUp(); else frog.crumble(); }
+            if (!frog.isRemoved()) { frog.update(STEP); frog.render(batch); seen[frog.state().ordinal()] = true; }
+            level.fx.snail.update(STEP);
+            level.fx.snail.render(batch);
+        });
+        for (Frog.State state : Frog.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
+        assertFalse(level.player.isGotHit(), "every tongue passed under the hero or was cut");
+        assertWithinBudget("frog notice, wind-up, lash, stun, hop, death and body", FROG_CEILING, bytes);
+    }
+
+    private static final int LEECH_CYCLE_FRAMES = 400, LEECH_KILL_FRAME = 330, LEECH_FINISH_FRAME = 370;
+
+    /** Leeches in turn through the real {@code Level} of leech-test.tmx: a round of the post each, then killed there, the body crumbled or burnt. */
+    @Test void leechThroughTheRealLevel() {
+        Level level = harness.roomOf("leech-test", 0);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        Leech[] leeches = new Leech[(AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES) / LEECH_CYCLE_FRAMES + 1];
+        for (int k = 0; k < leeches.length; k++) {
+            leeches[k] = new Leech(harness.assets(), harness.game(), 336, 288, .5f);
+            leeches[k].setPlayer(level.player);
+            leeches[k].setRoom(level.ground, level.fx);
+        }
+        boolean[] seen = new boolean[Leech.State.values().length];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int k = i / LEECH_CYCLE_FRAMES, f = i % LEECH_CYCLE_FRAMES;
+            Leech leech = leeches[k];
+            if (f == LEECH_KILL_FRAME) leech.collidedWithActor(true);
+            if (f == LEECH_FINISH_FRAME) { if (k % 2 == 1) leech.burnUp(); else leech.crumble(); }
+            if (!leech.isRemoved()) { leech.update(STEP); leech.render(batch); seen[leech.state().ordinal()] = true; }
+            level.fx.snail.update(STEP);
+            level.fx.snail.render(batch);
+        });
+        for (Leech.State state : Leech.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
+        assertWithinBudget("leech round its post, death and body", LEECH_CEILING, bytes);
     }
 
     private static final int HEDGEHOG_CYCLE_FRAMES = 320, HEDGEHOG_HEARD_FRAME = 5, HEDGEHOG_SWING_FRAME = 70, HEDGEHOG_FAR_FRAME = 100;

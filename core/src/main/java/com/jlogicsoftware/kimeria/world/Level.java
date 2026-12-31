@@ -43,6 +43,7 @@ import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
 import com.jlogicsoftware.kimeria.entity.items.LeverDriven;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
+import com.jlogicsoftware.kimeria.entity.objects.BogSurface;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
@@ -81,6 +82,8 @@ public class Level implements WorldObject {
     private final List<BossLift> bossLiftsView = java.util.Collections.unmodifiableList(bossLifts);
     public final List<Trigger> triggers = new ArrayList<>();
     final List<StaticPlatform> staticPlatforms = new ArrayList<>();
+    /** The surfaces of the black water and the mire (docs/SWAMP_1.md), drawn over the hero. */
+    final List<BogSurface> bogs = new ArrayList<>();
     /** The static one-way platforms of the current room as drawn (their colliders are in {@link RoomGround#collisionBlocks}). */
     public List<StaticPlatform> staticPlatforms() { return java.util.Collections.unmodifiableList(staticPlatforms); }
     /** Everything else: enemies, collectables, bombs, checkpoints, torches, fireflies. */
@@ -248,7 +251,7 @@ public class Level implements WorldObject {
     private static final String WIND_PROPERTY = "wind";
     /** Objects no crown glint starts near (#593): the lever and what it drives, escalators, the checkpoint, what can be picked up and every monster, at their placed boxes. */
     static final java.util.Set<String> GLINT_PROTECTED = java.util.Set.of("Trigger", "Actionable", "Escalator", "Checkpoint", "Collectable", "Owl",
-        "FireballRefill", "Stone", "CarryableTorch", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Hedgehog", "Magpie", "Wolf", "RedMob", "YellowMob", "Boss");
+        "FireballRefill", "Stone", "CarryableTorch", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Hedgehog", "Magpie", "Wolf", "RedMob", "YellowMob", "Boss", "Frog", "Leech");
     /** The room's gusts (#593, D163) and the glints they light; both stay idle in a map without the {@value #WIND_PROPERTY} property. */
     private final Wind wind = new Wind(CrownGlintFx.FOREST_WIND);
     private final CrownGlintFx glints = new CrownGlintFx();
@@ -644,7 +647,7 @@ public class Level implements WorldObject {
         else rangedStock.restore(roomStartAmmo);
         memory.enter(room, revisit);
         if (!memory.comingBack) game.artifacts().resetRoom();
-        objects.clear(); decor.clear(); vines.clear(); bossLifts.clear(); triggers.clear(); staticPlatforms.clear();
+        objects.clear(); decor.clear(); vines.clear(); bossLifts.clear(); triggers.clear(); staticPlatforms.clear(); bogs.clear();
         pendingSpawns.clear(); fx.clear(); pickupSparks.clear(); mechanisms.clear();
         enterMap();
         startLeaves();
@@ -1296,6 +1299,7 @@ public class Level implements WorldObject {
         if (windy) updateWind(dt);
         for (int i = 0; i < ground.escalators.size(); i++) ground.escalators.get(i).update(dt);
         for (int i = 0; i < ground.fallingPlatforms.size(); i++) ground.fallingPlatforms.get(i).update(dt);
+        for (int i = 0; i < bogs.size(); i++) bogs.get(i).update(dt);
         updateDecor(dt);
         for (int i = 0; i < vines.size(); i++) vines.get(i).update(dt);
         for (int i = 0; i < objects.size(); i++) objects.get(i).update(dt);
@@ -1389,6 +1393,7 @@ public class Level implements WorldObject {
             batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         }
         renderHero(batch);
+        for (int i = 0; i < bogs.size(); i++) bogs.get(i).render(batch); // over the hero: what sinks goes out of sight
         roomRipple.render(batch);
         pickupSparks.render(batch); // over the hero: the item is at his hand when he takes it, and behind him the burst stays hidden until it leaves his outline
         fairy.renderFront(batch);

@@ -45,6 +45,11 @@ public final class SpriteSheets {
     public static final Sheet TRAP_LANCE_ROOT = new Sheet("images/objects/trap-lance-root.png", 16, 12);
     public static final Sheet TRAP_LANCE_SHAFT = new Sheet("images/objects/trap-lance-shaft.png", 8, 16);
     public static final Sheet TRAP_VINE = new Sheet("images/objects/trap-vine.png", 24, 40);
+    // The Swamp's ground on trial (docs/SWAMP_1.md): intact, crack1, crack2; the post; surface1, surface2, deep, twice.
+    public static final Sheet BOG_CRUST = new Sheet("images/objects/trap-bog-crust.png", 16, 16);
+    public static final Sheet BOG_HUMMOCK = new Sheet("images/objects/trap-bog-hummock.png", 48, 40);
+    public static final Sheet BOG_WATER = new Sheet("images/objects/trap-bog-water.png", 16, 16);
+    public static final Sheet BOG_MIRE = new Sheet("images/objects/trap-bog-mire.png", 16, 16);
     public static final Sheet TRAP_LOG = new Sheet("images/objects/trap-log.png", 32, 16);
     // Tree branches (#349, D80): perch, perch-left (the sound branch); intact, crumble1, crumble2 and their -left copies (the rotten branch).
     public static final Sheet TRAP_PERCH = new Sheet("images/objects/trap-perch.png", 32, 16);
@@ -148,6 +153,11 @@ public final class SpriteSheets {
     /** D101: the wolf's body, its dead frame (lying on its side) in its live palette and rim (D117; art/objects/monster/wolf-body.grid). */
     public static final Sheet MONSTER_WOLF_BODY = new Sheet("images/objects/monster-wolf-body.png", 48, 24);
     // The forest mosquito swarm (#645, D151): one mosquito, a 1-2 px dot in 2x1, two wing frames dark and two fed, a dead and a burning one; art/objects/monster/mosquito.grid.
+    /** The Swamp's frog and leech on trial (docs/SWAMP_1.md); the frog's last cell holds its tongue. */
+    public static final Sheet MONSTER_FROG = new Sheet("images/objects/monster-frog.png", 24, 16);
+    public static final Sheet MONSTER_FROG_BODY = new Sheet("images/objects/monster-frog-body.png", 24, 16);
+    public static final Sheet MONSTER_LEECH = new Sheet("images/objects/monster-leech.png", 16, 8);
+    public static final Sheet MONSTER_LEECH_BODY = new Sheet("images/objects/monster-leech-body.png", 16, 8);
     public static final Sheet MONSTER_MOSQUITO = new Sheet("images/objects/monster-mosquito.png", 2, 1);
     public static final Sheet MONSTER_SPIDER_BODY = new Sheet("images/objects/monster-spider-body.png", 32, 16);
     /** D103 (#483): the spider on a wall, three 16x32 frames (wall1, wall2, walltap), head up, the wall on the right (spider-wall.grid). */

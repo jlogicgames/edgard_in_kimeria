@@ -1,0 +1,34 @@
+package com.jlogicsoftware.kimeria.entity.objects;
+
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.SpriteSheets;
+import com.jlogicsoftware.kimeria.entity.Entity;
+
+/**
+ * What is seen of the Swamp's black water or of a pool of mire, drawn over the hero, so whatever sinks goes out of sight. It holds and hurts nobody: black water is a pit
+ * under it, with the room's deadline below, and the mire is the {@code QuickSand} block it lies on.
+ */
+public final class BogSurface extends Entity {
+    private static final int TILE = 16, SURFACES = 2, DEEP = 2;
+    private static final float FRAME_SECONDS = .6f;
+    private final TextureRegion[] frames = new TextureRegion[SURFACES + 1];
+    private float clock;
+
+    /** Whole tiles only: the box is laid in cells of 16 px. */
+    public BogSurface(Assets assets, float x, float y, float w, float h, boolean mire) {
+        super(x, y, w, h);
+        if (!(w > 0) || !(h > 0) || w % TILE != 0 || h % TILE != 0) throw new IllegalArgumentException("a bog's surface is laid in tiles of " + TILE + " px");
+        SpriteSheets.Sheet sheet = mire ? SpriteSheets.BOG_MIRE : SpriteSheets.BOG_WATER;
+        for (int i = 0; i < frames.length; i++) frames[i] = sheet.frame(assets, i, 0);
+    }
+
+    @Override public void update(float dt) { clock = (clock + dt) % (SURFACES * FRAME_SECONDS); }
+
+    @Override public void render(Batch batch) {
+        TextureRegion surface = frames[(int) (clock / FRAME_SECONDS) % SURFACES];
+        for (float top = 0; top < size.y; top += TILE)
+            for (float left = 0; left < size.x; left += TILE) batch.draw(top == 0 ? surface : frames[DEEP], position.x + left, position.y + top, TILE, TILE);
+    }
+}

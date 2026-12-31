@@ -43,7 +43,7 @@ LEAVES_KEYWORD = 'leaves'
 RIM_SHEETS = frozenset({'ahead-roots', 'ahead-stone', 'bomb', 'bramble', 'branch', 'deadfall', 'deadfall-bough', 'drip', 'dripstone', 'false-honey-fungus',
                         'hive', 'honey-fungus', 'leghold', 'lance-root', 'log', 'monster:beetle', 'monster:beetle-body', 'monster:flying-beetle', 'monster:flying-beetle-body', 'monster:spider', 'monster:spider-body', 'monster:spider-wall', 'monster:snail',
                         'monster:snail-body', 'monster:magpie', 'monster:magpie-body', 'magpie-bough', 'monster:owl', 'monster:owl-body', 'owl-bough', 'snare', 'snare-tree', 'chase-cane', 'chase-earth', 'monster:wolf', 'monster:wolf-body', 'perch', 'puffball', 'root', 'rotten-perch', 'stone-lip', 'stump',
-                        'monster:hedgehog', 'monster:hedgehog-body',
+                        'monster:hedgehog', 'monster:hedgehog-body', 'monster:frog', 'monster:frog-body', 'monster:leech', 'monster:leech-body',
                         'thorn-root', 'thorn-tuft', 'rolling-trunk', 'rolling-trunk-stake', 'fairy:body', 'fairy:glint'})
 # Grid chars the rim never repaints, per sheet: the
 # small glint's side points (`K`, the ink), so its rim is the top point alone and half its contour stays dark. D122: a branch's

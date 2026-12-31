@@ -129,6 +129,11 @@ FOREST_TRAP_SHEETS = {
     # #562 (D129): the lance root (a burl on the floor line) and its shaft, a tile repeated up the column under a tip (top1/top2 use the upper 8 rows).
     'lance-root': ((16, 12), ('rest1', 'rest2', 'warn1', 'warn2', 'vent', 'spent')),
     'lance-shaft': ((8, 16), ('shaft1', 'shaft2', 'top1', 'top2')),
+    # The Swamp's ground on trial (docs/SWAMP_1.md): a piece of crust, a hummock, and the opaque surface and deep of the black water and the mire.
+    'bog-crust': ((16, 16), ('intact', 'crack1', 'crack2')),
+    'bog-hummock': ((48, 40), ('post',)),
+    'bog-water': ((16, 16), ('surface1', 'surface2', 'deep')),
+    'bog-mire': ((16, 16), ('surface1', 'surface2', 'deep')),
 }
 FOREST_TRAP_FRAME_COUNTS = {name: len(frames) for name, (_, frames) in FOREST_TRAP_SHEETS.items()}
 # Runtime exports are `assets/images/objects/trap-<name>.png`, one horizontal strip each.
@@ -194,6 +199,11 @@ MONSTER_SHEETS = {
     'wolf': ((48, 24), ('stand', 'trot1', 'trot2', 'alert', 'hackle', 'scrape', 'run1', 'run2', 'run3', 'run4', 'skid', 'crouch',
                      'lunge', 'bite', 'shake', 'bay', 'dead', 'read', 'coil', 'leap')),  # #331 (D115); read, coil, leap #525 (D158)
     'wolf-body': ((48, 24), ('body',)),  # D101: the wolf's dead frame, on its side; live palette and rim (D117)
+    # The Swamp's frog and leech on trial (docs/SWAMP_1.md); tongue: two 8x8 cells, the strap and the tip.
+    'frog': ((24, 16), ('sit', 'swell', 'gape', 'lash', 'stun', 'rise', 'fall', 'dead', 'tongue')),
+    'frog-body': ((24, 16), ('body',)),
+    'leech': ((16, 8), ('crawl1', 'crawl2', 'dead')),
+    'leech-body': ((16, 8), ('body',)),
     'mosquito': ((2, 1), ('dark1', 'dark2', 'fed1', 'fed2', 'dead', 'ember')),  # #645 (D151): one mosquito, a 1-2 px dot
 }
 WORLD_IMAGES.update({f'monster-{name}': (size[0] * len(frames), size[1]) for name, (size, frames) in MONSTER_SHEETS.items()})

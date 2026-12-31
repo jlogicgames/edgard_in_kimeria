@@ -29,6 +29,8 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
     static final String DEATH_SOUND = "bounce";
     private static final int SIDES = 2;
+    /** A straight line of sight or fire is traced in steps this long (px). */
+    static final float TRACE_STEP = 2;
     private static final float FLIP_SECONDS = .2f;
 
     /** The monster's strip, and the body sheet's cell, which the active {@code dead} frame fades into. */
@@ -48,6 +50,7 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
     /** Its walk draws two frames in turn: which of them, and how long that one has been drawn. */
     protected boolean walkFrame;
     private float frameClock;
+    private final Rectangle traceScratch = new Rectangle();
     /** Its blow touched the hero this frame: {@link #landBite} harms him on the next one. */
     protected boolean bitePending;
     /** The length of its last warning, sampled once as that warning started. */
@@ -169,6 +172,17 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
         if (!bitePending) return;
         bitePending = false;
         if (heroPresent()) player.collidedWithActor(false);
+    }
+
+    /** The x where a straight, level line from {@code from} ends: at the first solid, or {@code range} px out. It is {@code thick} px tall, its top at {@code top}. */
+    protected final float lineEnd(float from, float top, boolean right, float range, float thick) {
+        float dir = right ? 1 : -1;
+        if (ground == null) return from + dir * range;
+        for (float d = 0; d < range; d += TRACE_STEP) {
+            float x = from + dir * d;
+            if (ground.blocksObject(traceScratch.set(right ? x : x - thick, top, thick, thick), false)) return x;
+        }
+        return from + dir * range;
     }
 
     /** One frame of its walk as drawn, each of the two frames held {@code frameSeconds}. */

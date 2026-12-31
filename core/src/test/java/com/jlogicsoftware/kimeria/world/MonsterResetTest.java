@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.effects.KimeriaParticleSystem;
+import com.jlogicsoftware.kimeria.entity.enemy.Frog;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
@@ -45,11 +46,13 @@ class MonsterResetTest {
         }
     }
 
-    /** Not the owl: it dives when the hero moves of his own accord, which the hero this test moves by hand does not show the same way after a revisit as before it. */
+    /** Not the owl: it dives when the hero moves of his own accord, which the hero this test moves by hand does not show the same way after a revisit as before it. Nor the
+     * leech: its height is its hummock's, which the walk presses down and a revisit of the monster alone does not put back; {@code SwampTrialTest} pins its reset. */
     private static final List<Mon> MONSTERS = List.of(
         new Mon("Beetle", "beetle-test", Beetle.class), new Mon("Hedgehog", "hedgehog-test", Hedgehog.class), new Mon("Snail", "snail-test", Snail.class),
         new Mon("Magpie", "magpie-test", Magpie.class), new Mon("FlyingBeetle", "flying-beetle-test", FlyingBeetle.class),
-        new Mon("Spider", "spider-test", Spider.class), new Mon("Wolf", "wolf-test", Wolf.class));
+        new Mon("Spider", "spider-test", Spider.class), new Mon("Wolf", "wolf-test", Wolf.class),
+        new Mon("Frog", "frog-test", Frog.class));
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private final DrawLog draws = new DrawLog();

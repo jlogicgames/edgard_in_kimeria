@@ -1,0 +1,58 @@
+# The Swamp's mire (docs/SWAMP_1.md, on trial), opaque tiles laid over whatever sinks: the surface with its slow bubble, two frames, and the deep. Native 16x16, hand-typed.
+size 16 16
+color K 1c1509
+color d 33270f
+color m 54431c
+color g 7d692f
+color s b09a4c
+frame surface1
+ggggggssggggggss
+mmggggggmmggggmm
+mmmmmssmmmmmmmmm
+dmmmsggsmmmmdmmm
+ddmmmssmmmmddddm
+mmmmmmmmdddmmmmm
+mddddmmmmmmmmddd
+dddddddmmmmddddd
+ddmmmddddddddddd
+dddddddddmmmdddd
+ddddddddddddddKK
+KKKdddddddddKKKK
+KKKKKdddddKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame surface2
+gssggggggssggggg
+ggggmmggggggmmgg
+mmmmmmmmmmmssmmm
+dmmmmmmmmmsggsmm
+ddmmmmmmmmmssddm
+mmmmmmmmdddmmmmm
+mddddmmmmmmmmddd
+dddddddmmmmddddd
+ddmmmddddddddddd
+dddddddddmmmdddd
+ddddddddddddddKK
+KKKdddddddddKKKK
+KKKKKdddddKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame deep
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK

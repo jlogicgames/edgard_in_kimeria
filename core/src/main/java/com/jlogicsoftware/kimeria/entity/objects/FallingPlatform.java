@@ -26,17 +26,24 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     public enum State {IDLE, FALLING}
 
     /**
-     * Look only; behaviour is identical. LOG is the rotten forest log (D46), the falling platform's look, chosen by the map
+     * LOG and BRANCH differ in look only. LOG is the rotten forest log (D46), the falling platform's look, chosen by the map
      * property {@code skin=log} or by none; BRANCH is the rotten tree branch (#349, D80), {@code skin=branch}, drawn on the left of its trunk with {@code mirror}.
+     * CRUST, {@code skin=crust}, is a piece of the dry skin on the Swamp's black water: it breaks sooner ({@link TrapWarnings#CRUST_SECONDS}), without a light, and once
+     * broken it carries nobody down: he falls through.
      */
     public enum Skin {
-        LOG, BRANCH;
+        LOG(TrapWarnings.FALLING_PLATFORM_SECONDS), BRANCH(TrapWarnings.FALLING_PLATFORM_SECONDS), CRUST(TrapWarnings.CRUST_SECONDS);
+
+        final float seconds;
+
+        Skin(float seconds) { this.seconds = seconds; }
 
         public static Skin fromMap(String value) {
             return switch (value) {
                 case "", "log" -> LOG;
                 case "branch" -> BRANCH;
-                default -> throw new IllegalArgumentException("Unknown FallingPlatform skin '" + value + "' (expected log or branch)");
+                case "crust" -> CRUST;
+                default -> throw new IllegalArgumentException("Unknown FallingPlatform skin '" + value + "' (expected log, branch or crust)");
             };
         }
     }
@@ -74,7 +81,11 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
         this.warnings = warnings;
         this.skin = skin;
         if (mirror && skin != Skin.BRANCH) throw new IllegalArgumentException("mirror applies to the branch skin only");
-        SpriteSheets.Sheet sheet = skin == Skin.LOG ? SpriteSheets.TRAP_LOG : SpriteSheets.TRAP_ROTTEN_PERCH;
+        SpriteSheets.Sheet sheet = switch (skin) {
+            case LOG -> SpriteSheets.TRAP_LOG;
+            case BRANCH -> SpriteSheets.TRAP_ROTTEN_PERCH;
+            case CRUST -> SpriteSheets.BOG_CRUST;
+        };
         int first = mirror ? CRUMBLE_FRAME_COUNT : 0;
         for (int i = 0; i < crumbleFrames.length; i++) crumbleFrames[i] = sheet.frame(assets, first + i, 0);
         setState(State.IDLE);
@@ -88,6 +99,9 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     public boolean hasDropped() {
         return fallVelocity > 0;
     }
+
+    /** False once a piece of crust has broken: nobody rides it down. */
+    public boolean carries() { return skin != Skin.CRUST || !hasDropped(); }
 
     public record Snapshot(float x, float y, boolean falling, float warningSeconds,
                            float fallSeconds, boolean facingRight, float animationTime,
@@ -109,10 +123,7 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
         setState(falling ? State.FALLING : State.IDLE);
         restoreAnimationTime(snapshot.animationTime());
         removed = snapshot.removed();
-        if (!removed && falling && fallDelay > 0f) {
-            torch = new Torch(centerX(), centerY(), size.x, size.y, WARNING_TORCH_INTENSITY, "");
-            spawner.accept(torch);
-        }
+        if (!removed && falling && fallDelay > 0f) lightWarning();
     }
 
     public Skin skin() {
@@ -122,7 +133,7 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     /** Intact until landed on; the first half of the warning shows the first crack, the rest and the fall the second. */
     public int crumbleFrame() {
         if (!falling) return 0;
-        float total = warnings.duration(TrapWarnings.FALLING_PLATFORM_SECONDS);
+        float total = warnings.duration(skin.seconds);
         return fallDelay > total / 2f ? CRUMBLE_FIRST : CRUMBLE_SECOND;
     }
 
@@ -143,9 +154,14 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     private void triggerFall() {
         falling = true;
         setState(State.FALLING);
+        lightWarning();
+        fallDelay = warnings.duration(skin.seconds);
+    }
+
+    private void lightWarning() {
+        if (skin == Skin.CRUST) return;
         torch = new Torch(centerX(), centerY(), size.x, size.y, WARNING_TORCH_INTENSITY, "");
         spawner.accept(torch);
-        fallDelay = warnings.duration(TrapWarnings.FALLING_PLATFORM_SECONDS);
     }
 
     @Override

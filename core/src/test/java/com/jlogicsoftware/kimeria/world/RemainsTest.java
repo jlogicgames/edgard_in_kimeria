@@ -4,6 +4,8 @@ import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.Sway;
+import com.jlogicsoftware.kimeria.entity.enemy.Leech;
+import com.jlogicsoftware.kimeria.entity.enemy.Frog;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.BodyEnemy;
 import com.jlogicsoftware.kimeria.effects.KimeriaParticleSystem;
@@ -113,7 +115,12 @@ class RemainsTest {
         Map.entry("RedMob", new Case("redmob-test", level -> first(level, RedMob.class), RED_SHEET, 48, 32,
             new int[]{4, 5, 6, 7, 8, 9, 10, 11, 20, 21, 22, 23}, 19, RED_SHEET, 19, false)),
         Map.entry("YellowMob", new Case("yellowmob-test", level -> first(level, YellowMob.class), YELLOW_SHEET, 48, 32,
-            new int[]{4, 5, 6, 7, 20, 21, 22, 23}, 19, YELLOW_SHEET, 19, false)));
+            new int[]{4, 5, 6, 7, 20, 21, 22, 23}, 19, YELLOW_SHEET, 19, false)),
+        // The Swamp's two on trial (docs/SWAMP_1.md), both soft. The frog's cell 8 is its tongue.
+        Map.entry("Frog", new Case("frog-test", level -> first(level, Frog.class), "assets/images/objects/monster-frog.png", 24, 16,
+            new int[]{0, 1, 2, 3, 4, 5, 6}, 7, "assets/images/objects/monster-frog-body.png", 0, false)),
+        Map.entry("Leech", new Case("leech-test", level -> first(level, Leech.class), "assets/images/objects/monster-leech.png", 16, 8,
+            new int[]{0, 1}, 2, "assets/images/objects/monster-leech-body.png", 0, false)));
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 

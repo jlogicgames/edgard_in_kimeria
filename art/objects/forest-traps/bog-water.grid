@@ -1,0 +1,57 @@
+# The Swamp's black water (docs/SWAMP_1.md, on trial), opaque tiles laid over whatever sinks: the surface, two frames of its glint, and the deep. Native 16x16, hand-typed.
+size 16 16
+color K 05090c
+color d 0a1216
+color g 24393c
+color s 5f8482
+frame surface1
+sssgggssssgggsss
+gggggggggggggggg
+dddgdddddddgdddd
+dddddddddddddddd
+dddddKKddddddddd
+KdddddddddKKKddd
+dddKKKdddddddddd
+KKKKddddKKKKKddd
+KKKKKKKKKKKKKKKK
+KKKKdddKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKddKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame surface2
+ggssssgggssssggg
+gggggggggggggggg
+ddddddgddddddddg
+dddddddddddddddd
+dddddKKddddddddd
+KdddddddddKKKddd
+dddKKKdddddddddd
+KKKKddddKKKKKddd
+KKKKKKKKKKKKKKKK
+KKKKdddKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKddKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame deep
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK

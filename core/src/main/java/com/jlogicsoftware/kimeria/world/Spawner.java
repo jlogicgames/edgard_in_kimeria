@@ -13,7 +13,9 @@ import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
+import com.jlogicsoftware.kimeria.entity.enemy.Frog;
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
+import com.jlogicsoftware.kimeria.entity.enemy.Leech;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.Watch;
@@ -107,6 +109,8 @@ final class Spawner {
         type("Escalator", RoomChecks::escalator, Spawner::escalator); // D331
         type("BossLift", NOTHING, Spawner::bossLift);
         type("FallingPlatform", RoomChecks::fallingPlatform, Spawner::fallingPlatform); // D46, D80
+        type("Hummock", RoomChecks::hummock, Spawner::hummock); // the Swamp's ground on trial, docs/SWAMP_1.md
+        type("BlackWater", RoomChecks::blackWater, Spawner::blackWater);
 
         type("Bat", NOTHING, Spawner::bat);
         type("RedMob", RoomChecks::walkingMob, Spawner::redMob);
@@ -116,6 +120,8 @@ final class Spawner {
         type("MosquitoSwarm", RoomChecks::swarm, Spawner::swarm); // D151
         type("Spider", RoomChecks::spider, Spawner::spider); // D102
         type("Snail", RoomChecks::snail, Spawner::snail); // D106
+        type("Frog", RoomChecks::frog, Spawner::frog); // docs/SWAMP_1.md
+        type("Leech", RoomChecks::leech, Spawner::leech);
         type("Hedgehog", RoomChecks::hedgehog, Spawner::hedgehog); // D221
         type("Magpie", RoomChecks::magpie, Spawner::magpie, Spawner::magpieBough); // D221
         type("Wolf", RoomChecks::wolf, Spawner::wolf); // D115
@@ -182,6 +188,7 @@ final class Spawner {
         for (Trigger trigger : level.triggers) level.objects.add(new Lever(assets, trigger, face(trigger)));
         for (TiledObject o : checks.map.layer(RoomMap.COLLISIONS)) {
             if ("Platform".equals(o.type)) level.staticPlatforms.add(checks.platform(o));
+            if ("QuickSand".equals(o.type)) level.bogs.add(checks.bog(o, true));
             level.ground.collisionBlocks.add(checks.solid(o));
         }
         level.ground.collisionBlocks.add(RoomGround.ceiling(level.ground.bounds()));
@@ -302,9 +309,17 @@ final class Spawner {
     private void fallingPlatform(TiledObject o) {
         FallingPlatform platform = checks.fallingPlatform(o, level::queueSpawn);
         platform.onGiveWay(() -> cues.platformGaveWay(platform));
+        support(o, platform);
+    }
+
+    private void hummock(TiledObject o) { support(o, checks.hummock(o)); }
+
+    private void support(TiledObject o, FallingPlatform platform) {
         level.ground.fallingPlatforms.add(platform);
         memory.owners.put(o.id, platform);
     }
+
+    private void blackWater(TiledObject o) { level.bogs.add(checks.bog(o, false)); }
 
     // ---- monsters ----
 
@@ -338,6 +353,8 @@ final class Spawner {
     }
 
     private void snail(TiledObject o) { add(o, new Snail(assets, game, o.x, o.y, o.width, o.height, RoomChecks.back(o), RoomChecks.ahead(o))); }
+    private void frog(TiledObject o) { add(o, new Frog(assets, game, o.polyline)); }
+    private void leech(TiledObject o) { add(o, new Leech(assets, game, o.x, o.y, o.propFloat("phase", 0))); }
     private void hedgehog(TiledObject o) { add(o, new Hedgehog(assets, game, o.x, o.y, o.width, o.height, RoomChecks.back(o), RoomChecks.ahead(o))); }
 
     /** On which side of the bird the trunk of its bough stands. */

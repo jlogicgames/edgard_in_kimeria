@@ -100,14 +100,14 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 | `ThornVine` | rhythm | VISIBLE | none needed | the motion is the warning | `forest-canopy` (`forest-2`), seen swinging from afar | D46, D59 |
 | `HoneyFungus` | proximity | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-0-lever`, harmless demonstration | D63 |
 | `FalseHoneyFungus` | proximity | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-canopy` (`forest-2`), after the harmless `HoneyFungus` of `forest-0-lever` | D63 |
-| `FallingPlatform` | crumble | VISIBLE | none needed | `FALLING_PLATFORM_SECONDS` 0.5 / 1.0 s | `forest-0-traps` | D7, D40, D46, D69, D80 |
+| `FallingPlatform` | crumble | VISIBLE | none needed | `FALLING_PLATFORM_SECONDS` 0.5 / 1.0 s; the crust `CRUST_SECONDS` 0.3 / 0.6 s | `forest-0-traps` | D7, D40, D46, D69, D80 |
 | `Deadfall` | touch | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-1-deadfall`, on open floor among a falling stone and a RedMob (D105, #500), its pocket on the trip vine | D88 |
 | `RollingTrunk` | position | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-tumble` (`forest-3`), its pocket the hollow itself | D221 |
 | `Bramble` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s inside the period | `forest-1-bramble`, seen cycling from the floor before the climb | D46, D89 |
 | `HangingHive` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-1-hive`, seen raining from the entrance over open floor, then over the ladder | D90 |
 | `LegHold` | touch | DISGUISED | leaf litter over the jaws, always drawn: two worn-iron jaw arcs with bone teeth, a sinew-wrapped hinge at each end, a peg with its cord | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-entry`, met at its pocket on the floor after the stair, among known beats | D128 |
 | `LanceRoot` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-fissure`, seen lancing from the entrance over open floor, then under a branch it pierces | D91, D129 |
-| `EmberFissure` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-fissure` (the clocked column's room; no Forest room places the fissure since D129, it is kept for the Swamp geyser, #105, #399) | D91, D129 |
+| `EmberFissure` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-fissure` (the clocked column's room; no Forest room places the fissure since D129, it is the fire geyser chosen for `swamp-1`, room 8, #105, #399) | D91, D129 |
 | `DecoyPortal` | position | VISIBLE | none needed: the portal is drawn red from the first frame (the cue of the card below) | none: it never acts, it is a choice | `forest-1-guard` (`forest-1`), the game's first: the red portal stands on a one-way ledge over the roof route, whose fireball moved into the cave, with no teaching room (D205, the author, 2026-12-05; [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) | D205, D260 |
 | `DenPit` | position | VISIBLE | none needed: the pit is drawn from the room's first frame with roots out of both walls and bones on its floor, and an ordinary pit is not | none: it never acts, it is a choice (jump it or jump into it) | `forest-teeth` (`forest-3`), the game's first den: its last pit, with the room's other pits bare beside it, no teaching room and no hint text (D306, the author, 2026-12-18; [#995](https://github.com/jlogicgames/edgard_in_kimeria/issues/995)) | D306 |
 | `Snare` | touch | VISIBLE | none needed | none: the bent tree is the warning, and the catch itself harms nobody (D251) | `forest-noose` (`forest-4`, built, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)): the first loop lies on safe floor, nothing lethal within 96 px of the hanging hero, no hint text | D251 |
@@ -117,7 +117,8 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 <!-- trap-catalogue:end -->
 
 `FallingPlatform` with `skin=log` (the rotten log, D46; also the look of an object with no `skin`) or `skin=branch` (the rotten tree branch, D80) is the same type
-and row: their rotten look is the cue. The plank skin (a lashed oak plank, formerly a yellow-and-black striped slab) was removed on 2026-11-21: the falling platform has one look, the rotten log.
+and row: their rotten look is the cue. The plank skin (a lashed oak plank, formerly a yellow-and-black striped slab) was removed on 2026-11-21: in the Forest the falling platform has one look, the rotten log.
+`skin=crust` is a piece of the Swamp's crust, played in trial rooms ([SWAMP_1.md](SWAMP_1.md), [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)): it breaks after 0.3 s, gives no light, and once broken carries nobody.
 
 ### Spawn types that are not traps
 
@@ -135,6 +136,8 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `Actionable` | mechanism | Levers, walls and other linked mechanisms; solid, never lethal. |
 | `Ladder` | mechanism | Climbable support. |
 | `BossLift` | mechanism | The forest boss's floating earth platforms (D174): one-way supports the boss lifts 32 px and lets down; never lethal. |
+| `Hummock` | mechanism | The Swamp's peat post, on trial ([SWAMP_1.md](SWAMP_1.md)): a one-way support that sinks under the hero and comes up empty; it hurts nobody, the pit under it does. No shipped room places it. |
+| `BlackWater` | scenery | The surface drawn over a pit of the Swamp, on trial ([SWAMP_1.md](SWAMP_1.md)); no hitbox. No shipped room places it. |
 | `Escalator` | mechanism | Moving platform; solid, never lethal. Straw top; stopped, a log lashed with rope; running, a plank over a pale twisted rope that runs along it (`art/objects/escalator.grid`, D325). Half as thick as the rotten log, a trap, and never spotted with rot. |
 | `Decor` | scenery | Scenery, including the static look-alike mushrooms (#299); no hitbox. |
 | `HangingVine` | scenery | The harmless vine that sways when a stone lands; no hitbox (not `ThornVine`). |
@@ -145,6 +148,8 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `MosquitoSwarm` | enemy | Enemy (D151): it flies a fixed line and never reacts to the hero, so it has no wind-up; the drawn cloud in motion is the warning, recorded in D151 and the mosquito swarm card of GAME_DESIGN.md, not a trap card. |
 | `FlyingBeetle` | enemy | Enemy (D145): its blast's warning is the shared `TrapWarnings` wind-up on its own body with specks gathering into it and running along the dive line, recorded in D145, D147 and the flying beetle card of GAME_DESIGN.md, not a trap card. |
 | `Snail` | enemy | Enemy (D106): its spit's warning is the shared `TrapWarnings` wind-up on its own body with specks drawn in along its firing line, recorded in D106 and the snail card of GAME_DESIGN.md, not a trap card. |
+| `Frog` | enemy | The Swamp's frog ([SWAMP_1.md](SWAMP_1.md)): a croak, then the shared `TrapWarnings` wind-up with specks along the line of its tongue. No shipped room places it. |
+| `Leech` | enemy | The Swamp's leech ([SWAMP_1.md](SWAMP_1.md)): it crawls round a `Hummock` and never reacts; its round is its warning (D173). No shipped room places it. |
 | `Hedgehog` | enemy | Enemy (D221, #950): its spines' warning is the shared `TrapWarnings` roll-up on its own body (curl frames, rising specks, the rattle of `hedgehog_roll`), recorded in D221 and the hedgehog card of GAME_DESIGN.md, not a trap card. |
 | `Magpie` | enemy | Enemy (D221): its throw's warning is the shared `TrapWarnings` wind-up on its own body, with a shadow growing at the spot the cone will fall, recorded in D221 and the magpie card of GAME_DESIGN.md, not a trap card. |
 | `Owl` | enemy | Enemy (D221, D250): its strike's warning is the shared `TrapWarnings` lids-lifting time on its own face (the eyes opening), recorded in D221, D250 and the owl card of GAME_DESIGN.md, not a trap card. |
@@ -154,7 +159,7 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 <!-- non-trap-types:end -->
 
 Two lethal things are outside the spawner's table and so outside the gate: the kill strip under every room (the
-pit itself is the visible part) and `QuickSand` (a collision type that slows; it does not kill by itself).
+pit itself is the visible part) and `QuickSand` (a collision type, the Swamp's mire: it slows and pulls down, a jump frees the hero, and it drowns him once he is 28 px deep, his own height; [SWAMP_1.md](SWAMP_1.md)).
 
 ## Cards
 
@@ -375,7 +380,7 @@ Consequence (D93): `explosion`, as the stump. Decision D47, D59.
 | Reads from | ~320 px for the log and the branch, if their rot reads (not verified, #368) |
 | Trigger | the hero lands on it (feet onto its top while falling); rising through it from below triggers nothing (one-way) |
 | Telegraph (D7) | the platform shakes; the log and the branch show crumble1 (the split opens), then crumble2 (it snaps), each for half the warning |
-| Warning | `TrapWarnings.FALLING_PLATFORM_SECONDS`: 0.5 s / 1.0 s |
+| Warning | `TrapWarnings.FALLING_PLATFORM_SECONDS`: 0.5 s / 1.0 s; the crust `TrapWarnings.CRUST_SECONDS`: 0.3 s / 0.6 s, without a light |
 | Lethal part | none of its own: the fall leaves the hero over a pit or the kill strip; over a solid floor the platform sinks into it and the hero is left standing on the floor line (D69). A rotten branch never stands over a pit or above a one-way platform (D80), so its fall only costs height |
 | Counter | keep moving, jump off before the fall; on a tree, jump up to the next branch (64 px up, landing to landing, takes 0.63 s, a little over the 0.5 s warning, since D182 (0.45 s before it): `Forest1TreeTest.theNextRottenBranchSixtyFourPixelsUpIsReachedWellInsideTheWarning`, D167) or take the sound tree |
 | Reset | saved room state (D7) on a healer revisit, otherwise room rebuild; a fallen branch stays fallen until then, so it is never the only way up (D26, D80) |

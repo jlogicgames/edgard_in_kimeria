@@ -1825,11 +1825,12 @@ MONSTER_REACH = {
     'Beetle': ('Beetle.java', ('HEAR_RADIUS',), None),
     'FlyingBeetle': ('FlyingBeetle.java', ('HEAR_RADIUS',), None),
     'Boss': ('Boss.java', ('WAKE_DISTANCE', 'ROCKS_DISTANCE'), None),
+    'Frog': ('Frog.java', ('SIGHT_RANGE', 'TONGUE_RANGE'), 'SIGHT_BAND'),   # sees and lashes along its floor, from every landing
 }
 MUSHROOMS = ('HoneyFungus', 'FalseHoneyFungus', 'Puffball')  # what the flowers must not crowd: the mushrooms a player reads
 FLOWERS_LETHAL = THORNS + EXPLOSIVES + (
     'FalseHoneyFungus', 'Puffball', 'Bomb', 'FallingBranch', 'FallingStone', 'ThornVine', 'HangingHive', 'EmberFissure', 'LanceRoot',
-    'LegHold', 'Bramble', 'Deadfall', 'RollingTrunk', 'DripStalactite', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss')
+    'LegHold', 'Bramble', 'Deadfall', 'RollingTrunk', 'DripStalactite', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss', 'Frog', 'Leech')
 PATROL_TILE = 16.0  # Enemy.TILE_SIZE: offNeg and offPos are in tiles
 THORN_DEFAULT_ZONE = 80.0  # ThornTrap.DEFAULT_ZONE
 
@@ -1879,7 +1880,7 @@ def _grown(area, gap):
 
 HANGING_DEPTH = 4096.0  # px below the feet line on a map that lists no room: the room's own bottom cuts it on every real map
 HANGING_SIGHT = ('Magpie',)  # kinds whose sight constant is the height ABOVE the feet line the band starts at and which reaches down to the room's floor
-MONSTER_STRIKE = {'Snail': ('GOB_RANGE',), 'Magpie': ('SIGHT_RANGE',), 'Wolf': ('LUNGE_REACH',)}  # the part of MONSTER_REACH that hurts a hero who is there (#842): the spit and the lunge, not the noticing
+MONSTER_STRIKE = {'Snail': ('GOB_RANGE',), 'Frog': ('TONGUE_RANGE',), 'Magpie': ('SIGHT_RANGE',), 'Wolf': ('LUNGE_REACH',)}  # the part of MONSTER_REACH that hurts a hero who is there (#842): the spit and the lunge, not the noticing
 
 
 def monster_reach(o, rooms=()):
@@ -2487,7 +2488,7 @@ SIDE_ROOM_HEIGHT = 368.0   # #981: one screen high; the upper limit, a shorter c
 SIDE_ROOM_HEIGHTS = {'forest-2': 544.0, 'forest-3': 736.0, 'forest-4': 736.0}   # #981: one and a half screens, then two (the 16 px grid); every other map: one screen
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
     'Deadfall', 'RollingTrunk', 'DripStalactite', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
-    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss'))
+    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Owl', 'Crystal', 'Wolf', 'Boss', 'Frog', 'Leech'))
 
 
 def _gap(a, b):

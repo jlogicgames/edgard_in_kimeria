@@ -136,12 +136,12 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | thorn-vine | `ThornVine` | passes a swinging vine by watching its rhythm | hazard |
 | bramble | `Bramble` | waits out a thorn arm that grows across a lane on a clock and passes in its open window (D89) | hazard |
 | hanging-hive | `HangingHive` | passes under, or climbs through, a falling curtain of stingers in its calm; may knock the hive down | hazard |
-| clocked-column | `LanceRoot`, `EmberFissure` | waits beside a burl on the floor for its lance of root to sink and passes in the calm (D91, D129); the `EmberFissure` (a fire jet) is a reskin kept for the Swamp ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105), [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399)) | hazard |
+| clocked-column | `LanceRoot`, `EmberFissure` | waits beside a burl on the floor for its lance of root to sink and passes in the calm (D91, D129); the `EmberFissure` (a fire jet) is a reskin, chosen as the fire geyser of `swamp-1` ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105), [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399)) | hazard |
 | honey-fungus | `HoneyFungus` | sees a harmless mushroom swell and burst | harmless |
 | false-honey-fungus | `FalseHoneyFungus` | tells the lethal twin apart and jumps or waits out its cloud | hazard |
 | deadfall | `Deadfall` | jumps a trip vine, or trips it, stops and lets the log swing past | hazard |
 | rolling-trunk | `RollingTrunk` | hides in the hollow the trunk rolls over, or jumps it late and exactly; waiting on the floor or running on is hit (D221) | hazard |
-| quicksand | `Collisions:QuickSand` | keeps moving across sinking ground; no Forest room uses it (moved to the Swamp, planned under [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105), [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)); the engine support stays | hazard |
+| quicksand | `Collisions:QuickSand` | jumps out of a mire that pulls him down all the time, and starts again at its surface; under for 28 px he drowns. No Forest room uses it; it is the Swamp's ([SWAMP_1.md](SWAMP_1.md), [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) | hazard |
 | redmob | `RedMob` | beats a walking enemy with a visible whip wind-up (sword or stomp) | monster |
 | yellowmob | `YellowMob` | stomps a walking enemy | monster |
 | bat-enemy | `Bat` | passes or beats a flying enemy | monster |
@@ -149,6 +149,8 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | flying-beetle | `FlyingBeetle` | gets away from where a flying beetle's dive points, puts a platform between them, or jumps to shoot it (D145) | monster |
 | mosquito-swarm | `MosquitoSwarm` | passes over or under a swarm the sword cannot kill and a stomp makes deadly, or kills it with a stone, a fireball or a torch (D151) | monster |
 | snail | `Snail` | crosses a snail's line during its reload, jumps or cuts its gob, comes up behind it or hides behind cover, or shoots it (D106) | monster |
+| frog | `Frog` | crosses before its tongue, jumps or cuts it, or stomps it; its hops sink the hummocks ([SWAMP_1.md](SWAMP_1.md)) | monster |
+| leech | `Leech` | lands on a hummock while the leech is under the water, or strikes it on the top ([SWAMP_1.md](SWAMP_1.md)) | monster |
 | dripstone | `DripStalactite` | stops or turns back once the shadow shows where the drop will fall (the spot is fixed, D313), walks on under it in the 2.0 s reload, or cuts or burns the falling drop; the growth cannot be broken | hazard |
 | magpie | `Magpie` | stops or turns back once the shadow shows where its cone will fall (the spot is fixed, D221), walks on under it in the 2.0 s reload, cuts the cone in the air, or kills the bird with a fireball, a stone, a torch or a stomp from a ledge above its bough | monster |
 | hedgehog | `Hedgehog` | waits until a hedgehog that heard him has unrolled and strikes or stomps it soft; rolled up it is struck and stomped in vain and kills who touches it, unless jumped over (D221) | monster |

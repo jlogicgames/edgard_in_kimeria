@@ -45,12 +45,11 @@ public final class CollisionUtils {
 
     /**
      * Direct port of {@code checkCollision(Actor, Collidable)}: true when the
-     * actor's hitbox overlaps a collision block, with the same quicksand /
+     * actor's hitbox overlaps a collision block, with the same
      * platform special-casing on which edge counts as the actor's "front".
      */
     public static boolean checkCollision(CollideBody actor, Collidable block) {
         var hitbox = actor.hitbox();
-        float playerX = actor.position().x + hitbox.offsetX;
         float playerY = actor.position().y + hitbox.offsetY;
         float playerWidth = hitbox.width;
         float playerHeight = hitbox.height;
@@ -61,7 +60,6 @@ public final class CollisionUtils {
         float blockHeight = block.getHeight();
 
         float fixedX = actor.position().x + actor.facingAwareOffsetX();
-        fixedX = block.isQuickSand() ? playerX + hitbox.offsetX : fixedX;
 
         float fixedY = block.isPlatform() ? playerY + playerHeight : playerY;
 
