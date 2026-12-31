@@ -272,7 +272,7 @@ class Forest1GuardCaveTest {
     // ---- the fireball ----
 
     @Test void theFireballCarriedOutIsTheHerosAndADeathGivesItBack() {
-        Level level = cave(1);
+        Level level = cave(RangedStock.START); // the new game's one (D339): here the fireball is a reward
         assertTrue(refillThere(level));
         assertEquals(End.HIT, replay(level, 0, null, ForestGuardCaveRoute.FIRST_JUMP_AT), "the fireball taken, then the second bat");
         assertEquals(2, stock.count());

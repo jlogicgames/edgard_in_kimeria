@@ -228,7 +228,7 @@ public final class HeadlessLevelHarness {
     public static int parses() { return PARSES.get(); }
 
     private Level newLevel(String name, java.util.function.Supplier<Rectangle> view, LevelPlan own) {
-        return new Level(assets, game, new Player(assets, game, 0, 0), name, view, new RangedStock(), own != null ? own : plan(name));
+        return new Level(assets, game, new Player(assets, game, 0, 0), name, view, RangedStock.full(), own != null ? own : plan(name));
     }
 
     /** Shared only over the files {@link #setUp} installs: a test that lays its own over them parses them every time. */

@@ -5,7 +5,7 @@
 | Level | forest-1, play order 2, room 1 of 12 (1216 px, x 0-1216; 32 px more floor before pit one since [#1105](https://github.com/jlogicgames/edgard_in_kimeria/issues/1105), D303; first in the level's list, `assets/tiles/forest-1.level`, which sets the play order) |
 | Role | variation |
 | Shape | pits, two thorn roots, two pits (48 and 64 px) and a 32 px ledge between the log and the stump |
-| Purpose | The first enemy: it walks its ground, notices you in half a second and charges, hopping over a fallen log after you (D336); read its raised arm and sword it, or stomp it as you jump the log (or run on past it); two thorn roots in one leap, two pits (the second with a loose branch over its landing), a 32 px ledge and an exploding stump on the way to the refill, which gives a spent charge back. |
+| Purpose | The first enemy: it walks its ground, notices you in half a second and charges, hopping over a fallen log after you (D336); read its raised arm and sword it, or stomp it as you jump the log (or run on past it); two thorn roots in one leap, two pits (the second with a loose branch over its landing), a 32 px ledge and an exploding stump on the way to the refill, which is the new game's second charge ([D339](../DECISIONS.md#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27)) or gives a spent one back. |
 | Introduces | redmob, fireball-refill |
 | Develops | - |
 | Combines | - |

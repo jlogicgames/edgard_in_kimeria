@@ -820,6 +820,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
   stock and identity back together on death, retain secured identities on healer
   returns, and restore entry stock/authored objects on Restart Level. No save fields.
 - **Amended by [D304](#d304-the-healer-sells-a-fourth-fireball-for-five-coins-for-the-boss-fight-1118-2026-12-18-amends-d6-d18-d27-d227) (2026-12-18):** the capacity is three except from the healer's fireball purchase until the boss is defeated, when it is four (a fourth HUD icon); the room save gained an optional field for that purchase.
+- **Amended by [D339](#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27) (2026-12-31):** a new game starts with one fireball, not three; the capacity stays three.
 - **Why:** Make scarce ranged capacity readable at a glance, offer a deliberate
   optional jump reward and pre-boss replenishment, and avoid wasting full-stock
   pickups or farming charges through room returns. Required routes need no shots.
@@ -8963,7 +8964,7 @@ points above are met where the text does not say, and what was added:
 - **The label:** short, and at the bottom of the screen in the pause too (will change D208 and D326, [#1252](https://github.com/jlogicgames/edgard_in_kimeria/issues/1252)).
 - **The goblin** of `forest-entry` must reach the hero ([#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), built as [D336](#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)).
 - **Art:** the lore page and the leg-hold are redrawn (will change D197), the cracked stone loses its face ([#1254](https://github.com/jlogicgames/edgard_in_kimeria/issues/1254)).
-- **Fireballs:** a new game starts with one, the capacity stays three (will change D27, [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255)). Rejected: none at the start, since the fire is the healer's own gift.
+- **Fireballs:** a new game starts with one, the capacity stays three (changes D27, [#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255), built as [D339](#d339-a-new-game-starts-with-one-fireball-1255-2026-12-31-amends-d27)). Rejected: none at the start, since the fire is the healer's own gift.
 - **The bonus portal** of `forest-verge` gets a place of its own, unlike that of `forest-burrow` ([#1257](https://github.com/jlogicgames/edgard_in_kimeria/issues/1257)).
 - **An idea, not planned for now:** counting kills, and the healer's word on a clean sword ([#1256](https://github.com/jlogicgames/edgard_in_kimeria/issues/1256)).
 - **Kept:** the two styles of the book and the game (D217), the coin counter, the fireball in the first cave, the child's drawings in the middle of the page, the snail that dies of a stomp (D101).
@@ -9037,3 +9038,14 @@ points above are met where the text does not say, and what was added:
   - the goblin, the rat, the walking mushroom and the skeleton as bog monsters: they came from reference pictures, not from the place;
   - mirror reflections: the author found them strange;
   - an olive grey palette, in which the background and the earth run together, and black water with turquoise mist, too near the Forest and to the aqua of the magic.
+
+## D339. A new game starts with one fireball ([#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255), 2026-12-31, amends D27)
+
+- **Status:** decided by the author, 2026-12-30 (D334, [playtest 13](PLAYTEST_13.md) F9 and F10), built on 2026-12-31. Before it a new game started with a full stock of three, so the refill of `forest-1-mob` could not be taken by a hero who had not shot, and the fireball in the first cave was no reward.
+- **Rule:** a new game starts with **one** fireball. The capacity stays three (four with the healer's purchase, D304), and the HUD shows one lit icon and two dark ones. The five refills of the Forest stay where they are.
+- **What the player meets:** the tutorial holds no refill, so he comes to `forest-1` with one. The refill of `forest-1-mob` lies on the walk to the exit and makes it two. The optional pad of `forest-1-route` (room 9) makes it three. The first cave (`forest-1-guard-cave`) opens from room 10, after both: its fireball is a reward for a hero who left the pad or has shot at least once, and a hero who took both and never shot still finds it useless, as the player of playtest 13 did.
+- **Saves:** a save keeps the stock it was written with, in the tutorial too. Continue from a save that does not say what it held (its room text is missing or cannot be read) still gives three, as it did. Death goes back to the stock on entering the room, Restart Level to the stock the level began with.
+- **The required routes need no fireball:** the whole test suite was run once with the default stock empty (2026-12-31). 70 of 3807 test cases failed: those about shooting or the count of the stock, and the recorded runs of `RoomTracesTest` (14 of 10320 differ, in the two rooms where a refill lies in the way of a blind run); no required route, cave escape or sword fight with the boss did.
+- **The healer's words did not change:** "the spark that leaps from your hand is my own fire" (`HEALER_TALE_FIREGIFT`) and "a thread, a spark and a fairy" (`LORE_PAGE_6`) fit one spark. Her price did not change either: the purchase gives four whatever was held, and a hero who takes the first refills and saves them comes to her as full as before.
+- **Rejected:** none at the start, since the fire is the healer's own gift; a coin in the cave instead of the fireball (D305 counts the coins).
+- **Code and gates:** `RangedStock.START`; a level opened by itself, as the tests open it, takes `RangedStock.full()`. `RangedStockTest`, `HudStockTest` (one lit, two dark), `KimeriaGameRoomSaveTest` (a new game, Continue, a death, Restart Level, a save from before), `Forest1MobTest` and `Forest1GuardCaveTest` (one becomes two).
