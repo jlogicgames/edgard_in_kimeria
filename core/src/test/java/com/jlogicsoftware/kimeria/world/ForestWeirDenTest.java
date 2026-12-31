@@ -23,7 +23,7 @@ class ForestWeirDenTest extends Forest2CaveRouteHero {
 
     private Level den() { return cave("forest-weir", WEIR_DEN); }
 
-    @Test void comingBackOutOfTheDenKeepsTheCoinAndStandsOnTheWeirsTopLedge() {
+    @Test void comingBackOutOfTheDenKeepsTheCoinAndStandsOnTheWeirsBump() {
         Level level = den();
         int before = level.keptPickups().size();
         assertEquals(End.OUT, play(level, ForestWeirDenRoute.withTheCoin(level, 0, null), 60 * 40));
@@ -35,18 +35,18 @@ class ForestWeirDenTest extends Forest2CaveRouteHero {
         assertEquals(before + 1, level.keptPickups().size(), "and a death in the weir keeps it");
         level.startAtDecoy(WEIR_DEN, fresh());   // Continue: stands where he came out
         level.roomRipple().clear();
-        standsOnTheTopLedge(level, "Continue");
+        standsOnTheBump(level, "Continue");
     }
 
-    /** He comes out on the top of the three stacked ledges, unhurt, in no door, and the weir's first swarm is a long drop below him. */
-    private void standsOnTheTopLedge(Level level, String how) {
+    /** He comes out on the top of the bump over the portal, unhurt and in no door, with the stone and the old swarm behind him. */
+    private void standsOnTheBump(Level level, String how) {
         h.held.clear();
         h.pressed.clear();
         assertEquals("forest-weir", level.currentRoomName(), how);
         for (int f = 0; f <= 60; f++) {
             Rectangle body = level.player.hitboxBounds();
             assertTrue(level.ground.bounds().contains(body), how + ": in the room in frame " + f + ", body " + body);
-            assertEquals(88, body.y + body.height, .01f, how + ": feet on the top ledge in frame " + f);
+            assertEquals(288, body.y + body.height, .01f, how + ": feet on the bump in frame " + f);
             assertFalse(level.atDecoy() || level.atRoomExit() || level.player.isGotHit(), how + ": in no door, unhurt in frame " + f);
             level.update(STEP);
         }
@@ -54,7 +54,7 @@ class ForestWeirDenTest extends Forest2CaveRouteHero {
     }
 
     /** The cave left by its own exit and by the portal that grows after 15 deaths in a row (#872). */
-    @Test void theWayBackFromTheDenStandsOnTheWeirsTopLedge() {
+    @Test void theWayBackFromTheDenStandsOnTheWeirsBump() {
         for (boolean byReturnPortal : new boolean[]{false, true}) {
             String how = byReturnPortal ? "return portal" : "exit";
             Level level = den();
@@ -70,12 +70,12 @@ class ForestWeirDenTest extends Forest2CaveRouteHero {
             level.beginLeaving();
             level.enterNextRoom(fresh());
             level.roomRipple().clear();
-            standsOnTheTopLedge(level, how);
+            standsOnTheBump(level, how);
         }
         Level level = h.roomOf("forest-2", 0);
         assertTrue(level.startAtDecoy(WEIR_DEN, fresh()));
         level.roomRipple().clear();
-        standsOnTheTopLedge(level, "Continue from a save");
+        standsOnTheBump(level, "Continue from a save");
     }
 
     // ---- the weir den ----

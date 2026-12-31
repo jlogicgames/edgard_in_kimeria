@@ -263,7 +263,7 @@ Where it meets the other steps, for the author:
 
 The cards (`docs/rooms/<cave>.md`, with positions and the measured share) were written from these lines on approval; every place above was a starting value.
 
-**Portals:** each host gets the cave's portal on a stack of one-way ledges over its entrance (64 px apart, D167), as the tumble, ruts and thicket caves have; each host's route test and card are re-pinned, and none of its required routes touches the stack.
+**Portals:** each host gets the cave's portal on a stack of one-way ledges over its entrance (64 px apart, D167), as the tumble, ruts and thicket caves have; each host's route test and card are re-pinned, and none of its required routes touches the stack. (The stack of `forest-weir` is gone since [#1271](https://github.com/jlogicgames/edgard_in_kimeria/issues/1271): its portal lies in a burrow under the bump after the stone.)
 
 **The dens after it:** `forest-copse-den` keeps its last coin (id 57, x 1228) and gives up ids 37 and 39; `forest-fork-den` is grown to 1280 px and keeps one coin, on its second screen, giving up the one under the second platform (id 63).
 
