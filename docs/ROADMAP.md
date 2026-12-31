@@ -187,9 +187,10 @@ material for testing and development without requiring immediate total rebuildin
 
 **Chosen** by the author, 2026-12-28 to 2026-12-31 ([D338](DECISIONS.md#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)), for `swamp-1`: the ground (black water, mire, crust, hummock), five monsters, five traps, what each of the 12 rooms
 introduces, and the fairy's fern flower in place of levers. The trial rooms of the ground were played and accepted.
-**On trial**, on a branch and not on `main`: the ground's code, the frog and the leech; the last two wait for the author's verdict ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
+**On trial**, on a branch and not on `main`: the ground's code, the frog and the leech, all accepted by the author. The level is built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
 **On `main`:** the Swamp's art, which no map uses ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
-**Open:** the length of the Swamp against the Forest ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)) and the fight of its boss, the vodyanoy ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
+**Length:** four levels, slightly more rooms than the Forest, growing as the Forest's do.
+**Open:** the fight of its boss, the vodyanoy ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
 
 - [ ] [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105) Select a leading mechanic distinct from Forest. Chosen: ground that nudges the hero to move on.
   The box waits for the card of the level, `docs/SWAMP_1.md`, to reach `main`.
@@ -199,7 +200,7 @@ introduces, and the fairy's fern flower in place of levers. The trial rooms of t
 - [ ] [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399) Pick Swamp effects for the chosen ground and traps: water, mire, gas, geyser.
 - [ ] [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646) Develop the Forest's mosquito swarm ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) in Swamp rooms; from `swamp-2` the lit flower draws it.
 
-Supporting tasks: the mire [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782); the drizzle and the scenery [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781).
+Supporting tasks: the build of `swamp-1` [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267); the mire [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782); the drizzle and the scenery [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781).
 
 **Output:** Swamp has its own kind of solution. Changing forest art and switch
 appearance alone does not count as a new mechanic.
@@ -338,7 +339,7 @@ for the remaining stages.
 - [ ] [#134](https://github.com/jlogicgames/edgard_in_kimeria/issues/134) Develop Forest and Swamp, then Steppe with double-jump acquisition,
   then Fortress accounting for all learned tools.
 - [ ] [#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135) Add levels in small complete batches and repeat external checks,
-  especially for new mechanics; external checks fill the cards' "First learning" field (D72). Four, five, six and seven levels a stage (D219) is a scope hypothesis,
+  especially for new mechanics; external checks fill the cards' "First learning" field (D72). Four, four, six and seven levels a stage (D219, D338) is a scope hypothesis,
   not a requirement to fill a grid with repetitive tasks.
 - [ ] [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136) Place four mandatory tablet fragments and optional ingredients/coins.
   Define where/how each fragment is obtained and how the next objective is understood.

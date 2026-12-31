@@ -4583,7 +4583,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   (0.069), and the pale edge carries it. Contrast at the placed roots: burl 0.449, shaft 0.529, tip 0.482 at worst (the burl has the moon rim; the repeating tile has none).
   Particles: soil specks hop from the lips in the warning, six bark chips fall as the root sinks (`KIND_GRIT`), every thrust, hit or miss (D93). Sounds: `root_creak` (warning), `root_thrust` (the thrust), voice-synth, seeds 7403 and 7404.
 - **Allocation (`AllocationBudgetTest.lanceRootsCycle`, four roots, 3 isolated runs):** 1.1, 1.1 and 1.2 B/frame against the ceiling 8, unchanged (the ember fissure's own figure is 1.1).
-- **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** the return is decided: the fire geyser is one of the five traps of `swamp-1`, the kept `EmberFissure` with its clock. No room places it so far ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
+- **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** the return is decided: the fire geyser is one of the five traps of `swamp-1`, the kept `EmberFissure` with its clock. No room places it so far ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
 
 ## D130. Decor trees and bushes are solid and calm, and a trunk is apart from the ground (amends D76 and D120, [#555](https://github.com/jlogicgames/edgard_in_kimeria/issues/555), 2026-11-24)
 
@@ -7674,8 +7674,8 @@ points above are met where the text does not say, and what was added:
     levels, 15 a level; at the same 15 the campaign would be about 336 rooms with the tutorial, and at D218's unmeasured 60 s a room and 2 minutes of
     boss and story a level **a little over 6 hours**, beyond the target of 4 to 5. The rooms of each later stage are decided with its own plan, and the
     first new-player times ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) settle whether the target or the rooms give way.
-    **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** on 2026-12-28 the author said that the Swamp is about as long as the Forest. The two do not agree; which one holds is
-    the author's to say ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
+    **Update (2026-12-31, [D338](#d338-the-swamp-and-its-first-level-what-is-chosen-2026-12-31-details-d104-d129-d151-d332)):** the Swamp has **4 levels, not 5**, and slightly more rooms than the Forest, growing from level to level as the
+    Forest's do. That makes 21 levels and the tutorial; the order of the stages by length, the Steppe's six levels and the Fortress's seven stand.
 - **The figures and the plan (approved by the author, 2026-12-11):**
 
   | Level | Rooms | Knots a room (D220) | Blind-run passes of 100 | A clean room |
@@ -9004,7 +9004,7 @@ points above are met where the text does not say, and what was added:
 ## D338. The Swamp and its first level: what is chosen (2026-12-31, details D104, D129, D151, D332)
 
 - **Status:** decided by the author, 2026-12-28 to 2026-12-31. This entry records the direction and builds nothing. On `main` there is only art, which no map uses ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)). The ground, the frog
-  and the leech stand in six trial rooms on a branch. The card of the level, `docs/SWAMP_1.md`, comes with that branch and holds the numbers ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
+  and the leech stand in six trial rooms on a branch. The card of the level, `docs/SWAMP_1.md`, comes with that branch and holds the numbers. The level is built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
 - **The world:**
   - The genre stays look, learn, act. The ground only nudges the player to move.
   - Difficulty grows smoothly from the Forest: `swamp-1` is about `forest-3`, `swamp-2` is harder than `forest-4`.
@@ -9020,8 +9020,8 @@ points above are met where the text does not say, and what was added:
   | Crust | It breaks behind a runner and holds one crossing |
   | Hummock | A post that sinks under weight and rises when empty |
 
-- **Monsters of `swamp-1`:** the drowned man (`RedMob`, new look), the slime (`YellowMob`, new look), the mosquito swarm (D151), the frog and the leech. The frog and the leech are new, built on trial, and the
-  author has given no verdict on them ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
+- **Monsters of `swamp-1`:** the drowned man (`RedMob`, new look), the slime (`YellowMob`, new look), the mosquito swarm (D151), the frog and the leech. The frog and the leech are new;
+  the author accepted them on 2026-12-31.
 - **Traps of `swamp-1`:** the sharp reed, the toothed lily, the fire geyser (D129), the old footbridge and the gas mushroom. The last two were added on 2026-12-31, when the author also approved what
   each of the 12 rooms introduces.
 - **No levers: the fairy's magic.** She enters a fern bud, the flower lights and wakes what is joined to it. In the Forest the force is the forest's (D332); here it is hers.
@@ -9029,8 +9029,8 @@ points above are met where the text does not say, and what was added:
 - **The look:** bottle green under pale mist, and a light drizzle in place of the Forest's falling leaves. The drizzle is ambience only ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
 - **The boss** is a vodyanoy, agreed in principle; his fight is not designed ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
 - **Left for later levels** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)): a flower that changes the water level (instead of a sluice), the pair of hummocks, the stone as a weight, bubbles.
-- **Open, the length of the Swamp** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)): on 2026-12-28 the author said about as long as the Forest; D219 (2026-12-11) says that every stage is somewhat longer than the one before it and
-  gives the Swamp five levels to the Forest's four and the tutorial. Neither is chosen here.
+- **Length** (the author, 2026-12-31): four levels, as the Forest has beside its tutorial, with slightly more rooms than the Forest and growing gradually as the Forest's levels do. `swamp-1` has 12 rooms. It replaces
+  the five levels of D219; the rooms of `swamp-2` to `swamp-4` are decided with their own plans.
 - **Rejected:**
   - weight as the leading mechanic, with floating hummocks: a support stands in the water, and the ground only nudges;
   - a boss fought by breaking pots of souls: a boss stays an arcade fight with hits on the boss himself;
