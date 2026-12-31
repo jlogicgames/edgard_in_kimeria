@@ -112,7 +112,8 @@ New elements and what they stand with: approved by the author, 2026-12-31. Rooms
 
 ## Left for later levels
 
-A flower that changes the water level (in place of a sluice), the pair of hummocks, the stone as a weight, and bubbles.
+A flower that changes the water level (in place of a sluice), the pair of hummocks, the stone as a weight, and bubbles. The rules and trial rooms proposed for the pair and
+the stone are kept in [SWAMP_WEIGHT.md](SWAMP_WEIGHT.md).
 
 **The boss of the Swamp** is a vodyanoy, agreed in principle; his fight is not designed ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
 

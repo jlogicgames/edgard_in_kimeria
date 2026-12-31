@@ -9028,7 +9028,8 @@ points above are met where the text does not say, and what was added:
 - **From `swamp-2`** the lit flower draws mosquitoes (2026-12-30, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)). The carried torch and creatures that fear light stay with the Fortress ([#112](https://github.com/jlogicgames/edgard_in_kimeria/issues/112)).
 - **The look:** bottle green under pale mist, and a light drizzle in place of the Forest's falling leaves. The drizzle is ambience only ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
 - **The boss** is a vodyanoy, agreed in principle; his fight is not designed ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
-- **Left for later levels** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)): a flower that changes the water level (instead of a sluice), the pair of hummocks, the stone as a weight, bubbles.
+- **Left for later levels** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)): a flower that changes the water level (instead of a sluice), the pair of hummocks, the stone as a weight, bubbles. The proposal for the pair and the stone is kept in
+  [SWAMP_WEIGHT.md](SWAMP_WEIGHT.md).
 - **Length** (the author, 2026-12-31): four levels, as the Forest has beside its tutorial, with slightly more rooms than the Forest and growing gradually as the Forest's levels do. `swamp-1` has 12 rooms. It replaces
   the five levels of D219; the rooms of `swamp-2` to `swamp-4` are decided with their own plans.
 - **Rejected:**

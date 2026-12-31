@@ -190,6 +190,7 @@ introduces, and the fairy's fern flower in place of levers. The trial rooms of t
 **On trial**, on a branch and not on `main`: the ground's code, the frog and the leech, all accepted by the author. The level is built under [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
 **On `main`:** the Swamp's art, which no map uses ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781)).
 **Length:** four levels, slightly more rooms than the Forest, growing as the Forest's do.
+**Kept for later levels, not approved:** the pair of hummocks and the stone as a weight ([SWAMP_WEIGHT.md](SWAMP_WEIGHT.md), [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
 **Open:** the fight of its boss, the vodyanoy ([#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138)).
 
 - [ ] [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105) Select a leading mechanic distinct from Forest. Chosen: ground that nudges the hero to move on.
