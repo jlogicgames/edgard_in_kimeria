@@ -64,7 +64,7 @@ class LethalZonesTest {
     private static final Map<String, Float> ENDS_WITH_THE_KILL = Map.of("Boss", 0f, "BrambleChase", 7f);
 
     /** What kills with no place shown as coming: always live where it is, aimed at the hero to the last, the wall that comes over the whole room, or the black water. */
-    private static final Set<String> UNANNOUNCED = new TreeSet<>(Set.of("Bat", "MosquitoSwarm", "YellowMob", "Leech", "ThornVine", "BrambleChase", "Crystal", "Owl", "BlackWater"));
+    private static final Set<String> UNANNOUNCED = new TreeSet<>(Set.of("Bat", "MosquitoSwarm", "YellowMob", "Leech", "ThornVine", "BrambleChase", "Crystal", "Owl", "BlackWater", "RisingWater"));
 
     /** One place shown in one frame. */
     private interface Place { boolean touches(Rectangle body); }
@@ -246,7 +246,7 @@ class LethalZonesTest {
         level.memory.room = room;
         level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
         level.objects.clear();
-        level.bogs.clear(); // the room's own black water: it is tried as a type of its own
+        level.bogs.clear(); // the room's own black water: it is tried as a type of its own, and so is a lodge's
         level.boss = null;
         Spawner.TYPES.get(o.type).maker().accept(level.spawner, o);
         Player hero = level.player;

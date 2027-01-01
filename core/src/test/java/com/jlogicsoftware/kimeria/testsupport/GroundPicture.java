@@ -37,7 +37,8 @@ public final class GroundPicture {
     /**
      * From and to (both in it) of a wolf den's lip of packed earth, as gids (#995, D209, D296): a den is a burrow, not a stone cave, and wears its own two lip tiles
      * (the sheet's eighth row, {@code den-lip-a}, {@code den-lip-b}). It carries what the stone lip carries, a lit edge on every open top, and no grass for there is no sky.
-     * Only a cave whose play layer is drawn with the burrow's tiles (gids 141 to 158, laid by the installer for the two dens alone and kept out of every other map by {@code tools/test_cave_rooms.py}) takes it; every other cave still needs the stone lip.
+     * Only a cave whose play layer is drawn with the burrow's tiles (gids 141 to 158, laid by the installer for the two dens alone and kept out of every other map by {@code tools/test_cave_rooms.py}) takes it; every other cave of the Forest still needs the stone lip.
+     * A beaver's lodge (D355) wears its lip of clay, which the Swamp's sheet has at the same two gids: a cave there has no moss.
      */
     private static final int[][] DEN_LIPS = {{141, 142}};
     /** The Swamp's sheet ({@code SwampTerrain.tsx}, #781) has no scenery on it; its caps are the moss, as gids. */
@@ -71,7 +72,7 @@ public final class GroundPicture {
         cave = room.room.cave();
         boolean swamp = map.tileSource(1).image().contains(SWAMP_SHEET);
         scenery = swamp ? SWAMP_SCENERY : SCENERY;
-        caps = swamp ? SWAMP_CAPS : !cave ? CAPS : burrow(map) ? DEN_LIPS : LIPS;
+        caps = swamp ? !cave ? SWAMP_CAPS : DEN_LIPS : !cave ? CAPS : burrow(map) ? DEN_LIPS : LIPS;
         bounds = room.room.bounds();
         aside = map.sceneryLayers.stream().filter(l -> l.name.startsWith(PLAY) && l.offsetX != 0).toList();
         carriers = room.layer("Collisions");

@@ -60,7 +60,7 @@ class KimeriaGameTaleTest {
     private static final int RESUME_ROW = 0, RESTART_ROW = 1, TALE_ROW = 2, EXIT_ROW = 3;
     private static final float LEFT_HALF_X = 100f, RIGHT_HALF_X = 500f, MIDDLE_Y = 200f, BACK_ZONE_Y = 300f;
     /** The forest chapter's bit in the told mask (D200) and the spread it is on. */
-    private static final int CHAPTER_BIT = 1 << TaleSpreads.FOREST_CHAPTER, PAGES_SPREAD = 7, CHAPTER_SPREAD = 12, SPREADS = 17;
+    private static final int CHAPTER_BIT = 1 << TaleSpreads.FOREST_CHAPTER, PAGES_SPREAD = 7, CHAPTER_SPREAD = 12, SPREADS = 18;
     /** The healer's pieces a save of forest-1 or forest-2 without their flags counts as heard (#1227): absent keys are told, the dens and the tablet lie ahead. */
     private static final int HEARD = TaleSpreads.bit(TaleSpreads.FAIRY) | TaleSpreads.bit(TaleSpreads.THREAD) | TaleSpreads.bit(TaleSpreads.FAREWELL)
         | TaleSpreads.bit(TaleSpreads.WITCH) | TaleSpreads.bit(TaleSpreads.FIRE);
@@ -829,9 +829,9 @@ class KimeriaGameTaleTest {
 
     @Test void theOpeningAndTheSeamNumberTheirLeavesAsTheBookDoes() throws Exception {
         reachTheForestSeam();
-        assertEquals("25/34 26/34", storyNumbers());
+        assertEquals("25/36 26/36", storyNumbers());
         call("newGame");
-        assertEquals("1/34 2/34 3/34 4/34", storyNumbers());
+        assertEquals("1/36 2/36 3/36 4/36", storyNumbers());
     }
 
     @Test void theSeamTellsTheChapterIntoTheBookWithoutTellingTheOpeningAndTheSaveCarriesIt() throws Exception {

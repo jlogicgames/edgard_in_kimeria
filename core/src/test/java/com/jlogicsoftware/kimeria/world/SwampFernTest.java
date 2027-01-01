@@ -197,5 +197,34 @@ class SwampFernTest extends SwampRouteHero {
         assertTrue(fastest > 2 * SunkenLog.CALM && fastest <= SunkenLog.HURRY, "it hurries: " + fastest);
     }
 
+    /** The way in to the lodge is a choice (D205): no start of the learned route and no jump on to the log touches its portal, and a jump from the bank under it goes in. */
+    @Test void thePortalOfTheLodgeIsOffTheRouteAndOneJumpAway() {
+        for (int d = 0; d < 300; d += 20) {
+            boolean[] in = {false};
+            int frames = run(h.room("swamp-1", "swamp-fern"), d, l -> { Hero hero = hero(l); return (at, me) -> { in[0] |= at.atDecoy(); hero.act(at, me); }; });
+            assertTrue(frames > 0 && !in[0], "start " + d + ": " + ended + ", in the portal: " + in[0]);
+        }
+        for (int x = 400; x <= 460; x += 4) assertFalse(reachesThePortal(x, true), "a held jump to the right from x " + x);
+        for (int x = 190; x <= 206; x += 4) assertFalse(reachesThePortal(x, true), "a held jump off the first plank from x " + x);
+        assertTrue(reachesThePortal(330, true), "a jump from the bank takes him in");
+        assertFalse(reachesThePortal(330, false), "who walks passes under it");
+    }
+
+    private boolean reachesThePortal(float right, boolean jumps) {
+        Level level = far();
+        place(level, right - HeroBody.W, 304);
+        h.invulnerable = true;
+        boolean in = false;
+        for (int f = 0; f < 90; f++) {
+            h.held.clear(); h.pressed.clear();
+            walk(true);
+            if (jumps && f >= SETTLED && f < 30) { h.held.add(Input.Keys.J); if (f == SETTLED) h.pressed.add(Input.Keys.J); }
+            level.update(STEP);
+            in |= level.atDecoy();
+        }
+        h.invulnerable = false;
+        return in;
+    }
+
     @Test void theEntranceIsSafe() { entrancesAreSafe("swamp-fern"); }
 }

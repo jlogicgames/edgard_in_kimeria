@@ -141,6 +141,13 @@ FOREST_TRAP_SHEETS = {
     'bough-joint': ((32, 16), ('rest', 'stub', 'crack', 'sag')),
     'bough': ((32, 16), ('fall', 'broken')),
     'bough-chips': ((32, 8), ('chips',)),
+    # D355: the same bough out of the woven roof of a beaver's lodge, hanging straight down.
+    'roof-bough-joint': ((32, 32), ('rest', 'stub', 'crack', 'sag')),
+    'roof-bough': ((32, 32), ('fall', 'broken')),
+    # D355: the rising water of a beaver's lodge: the plug in the back wall, the jet out of it, the line of an old flood.
+    'lodge-plug': ((40, 40), ('whole', 'burst')),
+    'lodge-jet': ((16, 32), ('jet1', 'jet2')),
+    'lodge-tide': ((32, 8), ('dry', 'wet')),
     # The black water takes the hero (docs/SWAMP_1.md, "Drowning card"): the splash, and the rings round him and after him.
     'bog-splash': ((48, 28), ('strike', 'crown', 'burst', 'fall')),
     'bog-rings': ((64, 4), ('lap1', 'lap2', 'ring1', 'ring2', 'ring3', 'ring4')),
@@ -168,6 +175,7 @@ DECOR_SHEETS = {
     'lookalike': ((24, 16), ('static',)),  # #299: the static look-alike, one frame, never animated
     'trunk': ((28, 288), ('trunk',)),  # #349 (D80): the tree trunk behind the branches, one frame; 28 wide since D122
     'bridge-post': ((16, 96), ('bridge-post',)),  # D350: a post of the Swamp's old footbridge
+    'lodge-heap': ((96, 64), ('lodge-heap',)),  # D355: the beaver's lodge from outside, the heap its portal stands on
     'bog-snag': ((28, 200), ('bog-snag',)),  # D348: the Swamp's dead tree, the snag in the Swamp's bark, for the rotten boughs
     'snag': ((28, 200), ('snag',)),  # D122: a dead tree's snapped trunk, for a branch whose tree must stop below the moon
     'crown-droop': ((208, 160), ('crown-droop',)),  # #635: the weeping crown, a curtain of strands longest at the sides
@@ -392,7 +400,7 @@ PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'for
 # so that one drawing takes the value of the height it lies at; its pixels stay crisp, nothing is blurred; the Swamp's shade over its sky,
 # its mist, and the ripples on its water).
 PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'swamp-fg': (896, 1408), 'shared-moon': (256, 128), 'forest-cave': (256, 784), 'forest-cave-hive': (256, 832), 'forest-cave-burrow': (256, 800), 'forest-cave-combs': (256, 800), 'forest-cave-copse': (256, 848), 'forest-cave-fork': (256, 800), 'forest-cave-logs': (256, 800), 'forest-cave-noose': (256, 864), 'forest-cave-pale': (256, 800), 'forest-cave-roots': (256, 800), 'forest-cave-ruts': (256, 816), 'forest-cave-scar': (256, 864), 'forest-cave-thicket': (256, 880), 'forest-cave-tree': (256, 864), 'forest-cave-tumble': (256, 800), 'forest-cave-verge': (256, 800), 'forest-cave-weir': (256, 896), 'forest-den': (256, 320), 'forest-den-midges': (256, 512), 'forest-den-teeth': (256, 368),
-                        'swamp-sky': (256, 64), 'swamp-moon': (256, 128), 'swamp-water': (256, 240), 'swamp-boughs': (896, 624)}
+                        'swamp-sky': (256, 64), 'swamp-moon': (256, 128), 'swamp-water': (256, 240), 'swamp-boughs': (896, 624), 'swamp-lodge': (256, 384)}
 PARALLAX_MAX_SIDE = 2048  # a texture the web build can hold
 
 # The map of Kimeria in the book (D318), exported by tools/world_map.py. The spread is the painting multiplied over the book's two

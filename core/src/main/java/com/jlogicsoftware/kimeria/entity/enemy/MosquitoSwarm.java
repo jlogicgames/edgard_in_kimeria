@@ -76,6 +76,7 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
     public static final float UNDER_CLEARANCE = 30, OVER_TOP = 32, OVER_HEADROOM = 80;
     /** A vertical line leaves one of the two ways open at least this long in every cycle (seconds). */
     public static final float MIN_OPEN_SECONDS = .75f;
+    private static final String SHUT = "leaves no way past open for " + MIN_OPEN_SECONDS + " s of a cycle";
     /** The load check samples the floor under the sweep in columns this wide. */
     private static final float CHECK_STEP = 1;
     private static final float HALF = .5f;
@@ -96,6 +97,9 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
     public final boolean isVertical;
     private final TextureRegion[] frames;
     private final float spawnX, spawnY;
+    /** The ends of its line as placed, and how far the water under it has lifted it ({@link #ride}). */
+    private final float placedNeg, placedPos;
+    private float lifted;
     private float clock;
     /** Seconds into the scatter, or negative when gathered; the side it is blown to (+1 right, -1 left). */
     private float scatterClock = -1;
@@ -116,6 +120,8 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
         frames = SpriteSheets.MONSTER_MOSQUITO.row(assets, FRAMES);
         rangeNeg = (isVertical ? y : x) - offNeg * TILE_SIZE;
         rangePos = (isVertical ? y : x) + offPos * TILE_SIZE;
+        placedNeg = rangeNeg;
+        placedPos = rangePos;
         moveDirection = 1;
         facingRight = true; // the box is never mirrored: the mosquitoes face their own ways
         current = State.FLY;
@@ -126,6 +132,9 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
         super.revisit(nextPlayer);
         // Left behind, it returns whole to its spawn (D6).
         position.set(spawnX, spawnY);
+        rangeNeg = placedNeg;
+        rangePos = placedPos;
+        lifted = 0;
         moveDirection = 1;
         clock = 0;
         scatterClock = -1;
@@ -153,6 +162,18 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
         clock += dt;
         if (scatterClock >= 0 && (scatterClock += dt) >= SCATTER_SECONDS) scatterClock = -1;
         fly(dt);
+    }
+
+    /**
+     * The water under an up-and-down swarm has come up by {@code lift} px in all ({@code RisingWater}): its line and the swarm on it go up as far, so it keeps its height
+     * over the water, but the line's upper end never passes {@code ceiling} (a smaller y is higher). No allocation.
+     */
+    public void ride(float lift, float ceiling) {
+        position.y -= lift - lifted;
+        lifted = lift;
+        rangePos = Math.max(ceiling, placedPos - lift);
+        rangeNeg = Math.max(ceiling, placedNeg - lift);
+        position.y = MathUtils.clamp(position.y, rangeNeg, rangePos);
     }
 
     private void fly(float dt) {
@@ -382,11 +403,14 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
             return under || over ? null : "leaves no way past: pass at least " + (int) UNDER_CLEARANCE + " px above the floor, or at most "
                 + (int) OVER_TOP + " px high with " + (int) OVER_HEADROOM + " px of clear height";
         }
-        float underTo = near - UNDER_CLEARANCE - HEIGHT, overFrom = far - OVER_TOP;
-        boolean under = openLongEnough(highest, Math.min(lowest, underTo), highest, lowest);
-        boolean over = headroom && openLongEnough(Math.max(highest, overFrom), lowest, highest, lowest);
-        return under || over ? null : "leaves no way past open for " + MIN_OPEN_SECONDS + " s of a cycle";
+        return opensUnder(near, highest, lowest) || headroom && opensOver(far, highest, lowest) ? null : SHUT;
     }
+
+    /** The same for a way over open water from one bank to another, both at the height {@code way}: null when an up-and-down line {@code highest..lowest} leaves it open. */
+    public static String wayProblem(float way, float highest, float lowest) { return opensUnder(way, highest, lowest) || opensOver(way, highest, lowest) ? null : SHUT; }
+
+    private static boolean opensUnder(float way, float highest, float lowest) { return openLongEnough(highest, Math.min(lowest, way - UNDER_CLEARANCE - HEIGHT), highest, lowest); }
+    private static boolean opensOver(float way, float highest, float lowest) { return openLongEnough(Math.max(highest, way - OVER_TOP), lowest, highest, lowest); }
 
     /**
      * Whether the box's top spends long enough in each cycle in {@code from..to} of its travel {@code highest..lowest}:

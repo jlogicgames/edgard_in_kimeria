@@ -3,7 +3,6 @@ package com.jlogicsoftware.kimeria.world;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
@@ -24,7 +23,7 @@ import org.junit.jupiter.api.Test;
  */
 class ForestPagesOnceTest {
     private static final String[] MAPS = {"forest-0", "forest-1", "forest-2", "forest-3", "forest-4"};
-    private static final int CAVE_PAGES = 6;
+    private static final int CAVE_PAGES = 6, FOREST_PAGES = 8;
     /** Page -> {the level it lies in, the den map that holds it}: pages 7 and 8, which wait for their dens (#995). A den is built once its map is in {@code assets/tiles/forest}. */
     private static final Map<Integer, String[]> DENS = Map.of(7, new String[]{"forest-3", "forest-teeth-den"}, 8, new String[]{"forest-4", "forest-midges-den"});
 
@@ -50,7 +49,7 @@ class ForestPagesOnceTest {
         for (int page = 1; page <= CAVE_PAGES; page++)
             assertEquals(1, found.getOrDefault(page, List.of()).size(), "page " + page + " lies in: " + found.get(page));
         int expected = CAVE_PAGES;
-        for (int page = CAVE_PAGES + 1; page <= ItemType.PAGE_COUNT; page++) {
+        for (int page = CAVE_PAGES + 1; page <= FOREST_PAGES; page++) {
             boolean built = built(page);
             assertEquals(built ? 1 : 0, found.getOrDefault(page, List.of()).size(), "page " + page + (built ? " lies once, in its den" : " waits for its den") + ": " + found.get(page));
             if (built) { assertTrue(found.get(page).get(0).startsWith(DENS.get(page)[0] + " "), "page " + page + " is in the level of " + DENS.get(page)[1] + ": " + found.get(page)); expected++; }

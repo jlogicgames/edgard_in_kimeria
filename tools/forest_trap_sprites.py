@@ -41,7 +41,7 @@ LEAVES_KEYWORD = 'leaves'
 BASE_KEYWORD = 'base'  # `base <name>`: the grid of that name beside this one, then this one's own lines
 # Sheets exported with the moon rim (D92, tools/moon_rim.py), by `layout` name: the active sheets whose ink contour falls
 # under the active floor on the night background (check_contrast.py), plus the false honey fungus so the pair stays alike.
-RIM_SHEETS = frozenset({'ahead-roots', 'ahead-stone', 'bomb', 'bough', 'bough-joint', 'bog-log', 'fern-flower', 'bramble', 'branch', 'deadfall', 'deadfall-bough', 'drip', 'dripstone', 'false-honey-fungus',
+RIM_SHEETS = frozenset({'ahead-roots', 'ahead-stone', 'bomb', 'bough', 'bough-joint', 'roof-bough', 'roof-bough-joint', 'bog-log', 'fern-flower', 'bramble', 'branch', 'deadfall', 'deadfall-bough', 'drip', 'dripstone', 'false-honey-fungus',
                         'hive', 'honey-fungus', 'leghold', 'lance-root', 'log', 'monster:beetle', 'monster:beetle-body', 'monster:flying-beetle', 'monster:flying-beetle-body', 'monster:spider', 'monster:spider-body', 'monster:spider-wall', 'monster:snail',
                         'monster:snail-body', 'monster:magpie', 'monster:magpie-body', 'magpie-bough', 'monster:owl', 'monster:owl-body', 'owl-bough', 'snare', 'snare-tree', 'chase-cane', 'chase-earth', 'monster:wolf', 'monster:wolf-body', 'perch', 'puffball', 'root', 'rotten-perch', 'stone-lip', 'stump',
                         'monster:hedgehog', 'monster:hedgehog-body', 'monster:frog', 'monster:frog-body', 'monster:leech', 'monster:leech-body',
@@ -51,7 +51,7 @@ RIM_SHEETS = frozenset({'ahead-roots', 'ahead-stone', 'bomb', 'bough', 'bough-jo
 # root edge, which lies on a trunk's bark at the frame's edge: a rim there would draw a pale cut across the joint. D130: the root's
 # ramp into the trunk's bark (keys `1` to `7`, typed in each grid) is kept whole, so the joint shows no pale line.
 RIM_KEEP = {'ahead-roots': '1234K', 'ahead-stone': 'K', 'fairy:glint': 'K', 'perch': '1234567', 'hive': '123467', 'deadfall-bough': '1246', 'rotten-perch': '1234567',
-            'bough-joint': '1234567', 'branch': '1234567', 'magpie-bough': '1246', 'chase-cane': 'K', 'owl-bough': '1246', 'leghold': 'bBoLldg'}  # D221: the bough's root as the deadfall's; D250: the owl's bough root as the deadfall's
+            'bough-joint': '1234567', 'roof-bough-joint': '256', 'branch': '1234567', 'magpie-bough': '1246', 'chase-cane': 'K', 'owl-bough': '1246', 'leghold': 'bBoLldg'}  # D221: the bough's root as the deadfall's; D250: the owl's bough root as the deadfall's
 # The fairy (#338, D82, #236) is no moon-rimmed trap: she carries her own light. Her contour is lit from above in her lantern
 # white `f2fff4` (already in her palette, so no new entry), and only from above, so her sides and underside keep the ink:
 # half light, half dark reads both on the near-black play band (lifted by her own glow) and over the moon and the clouds.
@@ -64,6 +64,7 @@ FAIRY_RIM = (0xf2, 0xff, 0xf4)
 UP_RIGHT = ((0, -1), (1, 0))
 RIM_STYLE = {'ahead-roots': (moon_rim.RIM, UP_RIGHT), 'ahead-stone': (moon_rim.RIM, UP_RIGHT),
              'leghold': (moon_rim.RIM, moon_rim.UP_SIDE),  # #1254: a rim on the sides too drew a white box round it
+             'roof-bough': (moon_rim.RIM, moon_rim.UP_SIDE), 'roof-bough-joint': (moon_rim.RIM, moon_rim.UP_SIDE),  # D355: it hangs upright, so a rim on its sides would outline it
              'bog-log': (moon_rim.RIM, moon_rim.UP_SIDE), 'fern-flower': (moon_rim.RIM, moon_rim.UP_SIDE),  # D350: a rim on the sides drew a net over the fronds
              'chase-cane': (moon_rim.RIM, moon_rim.UP_SIDE), 'chase-earth': (moon_rim.RIM, moon_rim.UP_SIDE),  # #957: the canes lie over each other, so a rim on their sides would draw a pale net
              'fairy:body': (FAIRY_RIM, moon_rim.UP_SIDE), 'fairy:glint': (FAIRY_RIM, moon_rim.UP_SIDE)}

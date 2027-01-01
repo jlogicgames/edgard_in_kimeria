@@ -114,6 +114,7 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 | `BrambleChase` | position | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-flight` (`forest-4`, built under #958): the wall is seen heaving from the entrance and nothing happens short of the start line | D252 |
 | `Crystal` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-scar-den` (`forest-4`, a cave): the first crystal is seen lit and dark from the entrance, out of its 256 px | D311 |
 | `DripStalactite` | position | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-noose-den` | D311, D313 |
+| `RisingWater` | position | VISIBLE | none needed: the water, the plug in the wall and the three tide marks | `FLOOD_WARNING_SECONDS` 0.8 / 1.6 s | `swamp-fern-lodge`, from its first bank | D355 |
 <!-- trap-catalogue:end -->
 
 `FallingPlatform` with `skin=log` (the rotten log, D46; also the look of an object with no `skin`) or `skin=branch` (the rotten tree branch, D80) is the same type
@@ -775,11 +776,40 @@ a reskin introduces nothing (D72).
 | What kills | the bough while it falls, a hero in the air too, and at the landing; one hit |
 | Every answer | the plain one: walk on, do not stop under it. The leading one: stop for about 0.3 s, or step back. No ammunition (D26). Sword, stomp, fireball and stone do nothing |
 | After | it breaks on the ground: chips and dust, the landing of the Forest's falling branch (`branch_impact`) and its light shake. The split stays on the trunk; the pieces lie there harmless until the room is rebuilt |
-| Where it may hang | its lower edge 112 px or more over the floor (`FallingTrapLayout.BOUGH_CLEARANCE`; y 150 in rooms 1 to 3, y 118 and 54 in `swamp-fern`), so a full jump from the ground does not reach it; only over ground, never over open water; it acts from where it is drawn (D194) |
+| Where it may hang | its lower edge 112 px or more over the floor (`FallingTrapLayout.BOUGH_CLEARANCE`; y 150 in rooms 1 to 3, y 118 and 54 in `swamp-fern`), so a full jump from the ground does not reach it (the exception: a lodge's `roof-bough`, below); only over ground, never over open water; it acts from where it is drawn (D194) |
 | Many and dense | one trunk carries a bough on each side, less than 96 px apart: one beat (D105) that asks two opposite answers, do not stop under the first and do not run under the second |
+| In a lodge | the skin `roof-bough` (D355): 32 px high, it grows straight down out of the woven roof, with no trunk; the split opens at its root, and a pale stub stays in the roof. Over flooded ground it goes through the water. It may hang lower than 112 px if its zone covers the whole column up to its tip, so that a jump sets it off before he meets it (the third bough of `swamp-fern-lodge`, x 672, is 96 px over its floor); `FallingTrapLayout` and `check_tiled_links.py` refuse a low one without such a zone (`RisingWaterTest`, `tools/test_check_tiled_links.py`). Sheets `trap-roof-bough-joint` and `trap-roof-bough`; `SwampFernLodgeTest.everyBoughGrowsOutOfTheRoof` |
 | Load checks | `FallingTrapLayout`: the property `trunk` (`left` or `right`) names the side its tree stands on; a `bough` starts at a trunk's side instead of under a block; its mirror in `check_tiled_links.py`, with `check_branch_roots` |
 | Art | sheets `trap-bough-joint` (`rest`, `stub`, `crack`, `sag`), `trap-bough` (`fall`, `broken`) and `trap-bough-chips`, on the dead tree `decor-bog-snag`; grids under `art/objects/forest-traps/` and `art/objects/decor/` |
 | Tests | `FallingTrapsTest.theRottenBoughCracksSagsAndFallsOffItsTree`, `TrapCuesTest`, `RoomChecksTest`, `AllocationBudgetTest.rottenBoughThroughItsFall`; placed in `swamp-shore`, `swamp-mire`, `swamp-posts` and `swamp-fern` |
+
+### Rising water of a beaver's lodge (`RisingWater`)
+
+The black water of a lodge climbs from mark to mark once the hero has left the first bank. It hurts nobody; what it takes from under him does. Approved by the author on 2027-01-01 ([D355](DECISIONS.md#d355-the-swamps-ordinary-side-room-is-a-beavers-lodge-1267-2027-01-01-amends-d209-d122-d296-d348-details-d205-d312-d352), [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267));
+they played its water in a trial room the same day and accepted it. They have played the finished room; its sounds are not judged by them yet.
+
+| Field | Value |
+| --- | --- |
+| Family | position |
+| Visibility (D71) | VISIBLE |
+| At rest | black water under the first bank, y 336; a plug of sticks in the back wall, dripping; three pale tide marks of dried mud and duckweed right across the back wall, at y 256, 192 and 128: how high it will come |
+| Reads from | the entrance: water, plug and marks are in the first view, and the room is one screen high, so the water never leaves the picture |
+| Trigger | the centre of the hero's body passes the end of the first bank (x 144). Until then the water waits for as long as he likes |
+| Telegraph (D7) | the plug bursts and a jet falls into the water, with a sound; bubbles run along the surface. Before every later rise the bubbles come again and the next mark grows wet. Plug, marks, jet and bubbles are drawn by `RisingWater` in the active tier (D76), not by the wall's sheet |
+| Warning | 0.8 s / 1.6 s with the assist after the plug bursts; a stop of 2 s / 4 s with the assist at each mark, its last 0.8 s with bubbles. `TrapWarnings.FLOOD_WARNING_SECONDS`, `FLOOD_REST_SECONDS` |
+| Movement | 16 px/s, one tile a second, always the same; not scaled by the assist (unlike the hummock's sinking): the assist lengthens the warning and the stops. 336 to 256 in 5 s, then two rises of 64 px in 4 s each. At y 128 it stays |
+| Lethal part | the rule of black water as it is: it holds nobody. A bank holds while its top is out of the water; once the surface reaches the top, he sinks into it and the black water drowns him at its surface ([D359](DECISIONS.md#d359-the-swamps-black-water-drowns-the-hero-at-its-surface-1267-2027-01-01-amends-d3-d81-and-d338-for-the-swamp); [SWAMP_1.md](SWAMP_1.md), "Drowning card"). The hummock has taught it |
+| Counter | go up. The last mark is 16 px under the nest. Sword, fireball and stone do nothing. No ammunition (D26) |
+| Rotten boughs | fall as ever while there is ground under them; over flooded ground one goes through the surface with a splash and is gone |
+| Planks and banks | hold nobody once their tops are under |
+| Mosquitoes | the lower end of their line stays 48 px over the water (the box's lower edge), the upper end stops 12 px under the roof. They are never drowned |
+| Leeches | none in this lodge: a leech is first met in room 10 and lives on a hummock, whose water does not move ([SWAMP_LODGE.md](SWAMP_LODGE.md)) |
+| Reset | a death builds the room anew: water at 336, plug whole. Every entry builds it anew too, as every side room. No healer stands in a side room, so a healer revisit never meets the water and there is nothing to restore (no `Restorable`). A pause stops it |
+| Taught in | `swamp-fern-lodge`, from its first bank |
+| Load checks | `RisingWaterLayout.problem` (mirror in `check_tiled_links.py`): the marks rise, on the 16 px grid; the first bank is dry at the start; the nest, the way out and the page stand 16 px or more over the last mark; no start and no return portal under the first level; no hint under it (`RoomChecks`); one in a room |
+| Art and sound | water: the sheet of `BlackWater`. Sheets `trap-lodge-plug` (whole, burst), `trap-lodge-jet` and `trap-lodge-tide` (dry, wet), grids in `art/objects/forest-traps/`; a dry mark is drawn at half its brightness and a bubble is a dome of 11 by 6 or 7 by 4 px (the author, 2027-01-01). Consequence (D93): `flood_burst` as the plug goes, `flood_gurgle` before every later rise ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)) |
+| Tests | `RisingWaterTest`, `SwampFernLodgeTest`, `FirstMeetingPocketTest.swampFernLodgeTheRisingWater`, `TrapCuesTest`, `RoomChecksTest`, `AllocationBudgetTest.risingWaterThroughTheRealLevel` |
+| Decision | D355 |
 
 ### The old footbridge of the Swamp
 

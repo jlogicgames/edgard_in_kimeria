@@ -253,6 +253,7 @@ SPRITES = {
     'FallingStone:ahead': ('active', 'objects/trap-ahead-roots.png', (0, 0, 32, 32), 1, 'view', FULL),
     # D348: the rotten bough at its root (rest, stub, crack, sag), and the chips where a leading one lands
     'FallingStone:bough': ('active', 'objects/trap-bough-joint.png', (0, 0, 32, 16), 4, 'top', FULL),
+    'FallingStone:roof-bough': ('active', 'objects/trap-roof-bough-joint.png', (0, 0, 32, 32), 4, 'top', FULL),  # D355: out of a lodge's roof
     'FallingStone:chips': ('active', 'objects/trap-bough-chips.png', (0, 0, 32, 8), 1, 'floor', FULL),
     'FallingStone:shards': ('active', 'objects/trap-ahead-shards.png', (0, 0, 32, 8), 1, 'floor', FULL),
     'ExplosiveStump': ('active', 'objects/trap-stump.png', (0, 0, 16, 16), 4, 'floor', FULL),  # the idle tell loop (#346)
@@ -292,6 +293,7 @@ SPRITES = {
     'HoneyFungus': ('active', 'objects/trap-honey-fungus.png', (0, 0, 24, 16), 1, 'floor', GLOWS),
     'FalseHoneyFungus': ('active', 'objects/trap-false-honey-fungus.png', (0, 0, 24, 16), 1, 'floor', GLOWS),
     'FallingPlatform:log': ('active', 'objects/trap-log.png', (0, 0, 32, 16), 1, 'top', FULL),
+    'Platform:lodge': ('active', 'objects/decor-lodge-heap.png', (16, 0, 64, 8), 1, 'top', FULL),  # D355: the clay top of a lodge seen from outside; the sticks under it carry nobody
     'Platform': ('active', 'objects/platform.png', (0, 0, 32, 16), 1, 'top', FULL),
     # #349 (D80): the branch skins; `-left` is the copy drawn on the left of a trunk (`mirror`), a later frame of the strip.
     'Platform:branch': ('active', 'objects/trap-perch.png', (0, 0, 32, 16), 1, 'top', FULL),
@@ -407,6 +409,7 @@ NO_SPRITE = {
     'Actionable': 'a lever target: a Torch is a particle light, a horizontal Wall draws nothing (a vertical one is Actionable:Wall)',
     'Checkpoint': 'an invisible zone',
     'QuickSand': 'collision only; drawn by the tile layer',
+    'RisingWater': "the same surface, which climbs; its plug, jet and marks hang on the back wall and hurt nobody (D355)",
     'BlackWater': "no figure but the surface of a pit, as wide as the gap and laid over what sinks in it; a pit is told by the edges of its banks",
     'Wall': 'collision only; drawn by the tile layer',
     None: 'an untyped collision block; drawn by the tile layer',
@@ -1346,6 +1349,8 @@ def key_of(group, obj, props):
     if group == 'Collisions':
         if kind == 'Platform' and props.get('skin') == 'branch':
             return 'Platform:branch' + side, kind
+        if kind == 'Platform' and props.get('skin') == 'lodge':
+            return 'Platform:lodge', kind
         return kind if kind == 'Platform' else None, kind
     if kind == 'Decor':
         return 'Decor:' + props.get('kind', 'bush') + (DECOR_MIRROR if side else ''), kind
@@ -1355,6 +1360,8 @@ def key_of(group, obj, props):
         return ('Bramble-right' if props.get('root') == 'right' else 'Bramble'), kind  # -right: drawn mirrored (Bramble.java)
     if kind == 'FallingStone' and props.get('skin') == 'bough':
         return 'FallingStone:bough' + ('-right' if props.get('trunk') == 'right' else ''), kind  # -right: its tree stands on the right (FallingStone.fromTrunk)
+    if kind == 'FallingStone' and props.get('skin') == 'roof-bough':
+        return 'FallingStone:roof-bough', kind
     if kind == 'FallingStone' and props.get('ahead') == 'true':
         return 'FallingStone:ahead', kind
     if kind == 'FallingPlatform' and props.get('skin', 'log') == 'log':
@@ -1885,7 +1892,7 @@ def check_boss_hud(scenes, roots):
 SHADOW_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/GroundShadow.java'
 SHADOW_SHEET = 'objects/trap-shadow.png'
 SHADOW_STONE = 'Shadow:stone'
-SHADOW_ROWS = {'FallingStone': SHADOW_STONE, 'FallingStone:bough': SHADOW_STONE, 'FallingStone:bough-right': SHADOW_STONE, 'FallingStone:ahead': SHADOW_STONE, 'Magpie:cone': 'Shadow:cone', 'DripStalactite:drop': 'Shadow:drop'}
+SHADOW_ROWS = {'FallingStone': SHADOW_STONE, 'FallingStone:bough': SHADOW_STONE, 'FallingStone:bough-right': SHADOW_STONE, 'FallingStone:roof-bough': SHADOW_STONE, 'FallingStone:ahead': SHADOW_STONE, 'Magpie:cone': 'Shadow:cone', 'DripStalactite:drop': 'Shadow:drop'}
 SHADOW_ROCK = 'Shadow:rock'
 SHADOW_FRAME = (24, 8)
 SHADOW_LAST = 2  # the full-grown frame

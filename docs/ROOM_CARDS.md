@@ -130,7 +130,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | crumble-support | `FallingPlatform`, `FallingPlatform:log`, `FallingPlatform:branch`, `FallingPlatform:plank` | crosses before the support gives way | hazard |
 | proximity-thorn | `ThornRoot`, `ThornTuft` | jumps thorns that rise when the hero comes near | hazard |
 | falling-branch | `FallingBranch` | keeps walking under a branch that falls behind him | hazard |
-| falling-stone | `FallingStone`, `FallingStone:bough` | reads the shadow and does not stand under it | hazard |
+| falling-stone | `FallingStone`, `FallingStone:bough`, `FallingStone:roof-bough` | reads the shadow and does not stand under it | hazard |
 | touch-explosive | `ExplosiveStump`, `ExplosiveRoot`, `Bomb` | jumps it, walks clear of the wind-up, or sets it off from afar; no Forest room places the `Bomb` since D128 (it is kept for the Fortress, [#116](https://github.com/jlogicgames/edgard_in_kimeria/issues/116)) | hazard |
 | leg-hold | `LegHold` | stands short of open jaws, lets them snap empty and walks over them shut within their window, or jumps them (D128) | hazard |
 | puffball | `Puffball` | crosses a rhythmic spore cloud in its calm | hazard |
@@ -139,6 +139,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | hanging-hive | `HangingHive` | passes under, or climbs through, a falling curtain of stingers in its calm; may knock the hive down | hazard |
 | clocked-column | `LanceRoot`, `EmberFissure` | waits beside a burl on the floor for its lance of root to sink and passes in the calm (D91, D129); the `EmberFissure` (a fire jet) is a reskin, chosen as the fire geyser of `swamp-1` ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105), [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399)) | hazard |
 | honey-fungus | `HoneyFungus` | sees a harmless mushroom swell and burst | harmless |
+| rising-water | `RisingWater` | goes up before the ground he stands on is under: the water waits while he looks, then climbs in steps (D355) | hazard |
 | black-water | `BlackWater` | jumps it: a pit that drowns him at its surface (D359), plain geometry and no beat ([SWAMP_1.md](SWAMP_1.md)) | harmless |
 | false-honey-fungus | `FalseHoneyFungus` | tells the lethal twin apart and jumps or waits out its cloud | hazard |
 | deadfall | `Deadfall` | jumps a trip vine, or trips it, stops and lets the log swing past | hazard |
@@ -288,3 +289,4 @@ The room list of each level, in the order of its `assets/tiles/<level>.level` (t
 - [swamp-mire](rooms/swamp-mire.md)
 - [swamp-posts](rooms/swamp-posts.md)
 - [swamp-fern](rooms/swamp-fern.md)
+- [swamp-fern-lodge](rooms/swamp-fern-lodge.md)

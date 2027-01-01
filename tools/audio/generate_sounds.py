@@ -3539,6 +3539,51 @@ def crust_break() -> list[float]:
     return finish_rms(lowpass(out, CRUST_BREAK_LOWPASS_HZ), CRUST_BREAK_RMS_DB, CRUST_BREAK_PEAK_DB)
 
 
+# ---------------------------------------------------------------- the lodge's rising water (D355, #1267)
+# flood_burst: the plug of sticks goes. Two wooden knocks, then the water it held shoots out: a wide rush that opens in a moment and dies away, with bubbles where it
+# falls in. Louder and longer than the crust's break: from now on the room is going under.
+FLOOD_SEED = 9501
+FLOOD_DURATION = 0.72
+FLOOD_KNOCKS = ((0.004, 0.030, 0.7), (0.060, 0.045, 0.8))  # (start s, seconds, level)
+FLOOD_KNOCK_BAND = (620.0, 420.0)      # Hz centre, bandwidth: wood
+FLOOD_RUSH_START = 0.075               # s
+FLOOD_RUSH_HZ = (1250.0, 620.0)
+FLOOD_RUSH_BW = 800.0
+FLOOD_RUSH_ATTACK = 0.035              # s
+FLOOD_RUSH_TAU = 0.40                  # s
+FLOOD_RUSH_GAIN = 1.5                  # against the second knock
+FLOOD_BUBBLES = ((0.22, 0.09, 420.0, 0.45), (0.33, 0.08, 520.0, 0.45), (0.43, 0.09, 380.0, 0.40), (0.55, 0.08, 470.0, 0.30))  # (start s, seconds, Hz, gain)
+FLOOD_BUBBLE_BEND = 1.5
+FLOOD_LOWPASS_HZ = 2600.0
+FLOOD_RMS_DB = -23.0
+FLOOD_PEAK_DB = -9.3
+
+
+def flood_burst() -> list[float]:
+    rng = random.Random(FLOOD_SEED)
+    n = n_samples(FLOOD_DURATION)
+    out = [0.0] * n
+    for start, seconds, level in FLOOD_KNOCKS:
+        _add_tick(rng, out, n_samples(start), n_samples(seconds), FLOOD_KNOCK_BAND, level)
+    m = n - n_samples(FLOOD_RUSH_START)
+    rush = [v * e for v, e in zip(bandpass(noise(rng, m), lambda t: lerp(*FLOOD_RUSH_HZ, t), FLOOD_RUSH_BW), envelope(m, FLOOD_RUSH_ATTACK, FLOOD_RUSH_TAU))]
+    peak = max(abs(v) for v in rush)
+    fade = n_samples(0.08)
+    _add_at(out, n - m, [v / peak * min(1.0, (m - i) / fade) for i, v in enumerate(rush)], FLOOD_RUSH_GAIN)
+    for start, seconds, hz, gain in FLOOD_BUBBLES:
+        _add_at(out, n_samples(start), _bubble(n_samples(seconds), hz, FLOOD_BUBBLE_BEND), gain)
+    return finish_rms(lowpass(out, FLOOD_LOWPASS_HZ), FLOOD_RMS_DB, FLOOD_PEAK_DB)
+
+
+# flood_gurgle: the warning before every later rise, by the mire's recipe. Big slow bubbles that come up from under him, lower and rounder than the mire's own: it
+# does not draw him down, it is coming to him.
+FLOOD_GURGLE = Mire(9502, 0.74, (380.0, 620.0), 260.0, 0.75, ((0.02, 0.15, 310.0, 1.2), (0.20, 0.14, 350.0, 1.3), (0.36, 0.12, 400.0, 1.4), (0.49, 0.11, 460.0, 1.5), (0.60, 0.11, 530.0, 1.6)), 1.35, -21.0)
+
+
+def flood_gurgle() -> list[float]:
+    return _mire(FLOOD_GURGLE)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -3592,7 +3637,8 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "ladder_move.wav": ladder_move, "lift_move.wav": lift_move,
                "wall_creak.wav": wall_creak, "wall_knock.wav": wall_knock, "flower_open.wav": flower_open, "log_rise.wav": log_rise,
                "mire_step.wav": mire_step, "mire_pull.wav": mire_pull, "mire_deep.wav": mire_deep, "mire_free.wav": mire_free, "mire_drown.wav": mire_drown, "water_drown.wav": water_drown,
-               "crust_crack.wav": crust_crack, "crust_break.wav": crust_break}
+               "crust_crack.wav": crust_crack, "crust_break.wav": crust_break,
+               "flood_burst.wav": flood_burst, "flood_gurgle.wav": flood_gurgle}
 
 
 def generate(out_dir: Path) -> list[Path]:

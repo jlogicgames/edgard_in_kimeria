@@ -85,11 +85,11 @@ class TaleReaderTest {
             Msg.HEALER_TALE_PRAISE, Msg.EDGARD_TALE_READY, Msg.HEALER_TALE_HEROES, Msg.HEALER_TALE_BLESSING, Msg.HEALER_TALE_BLESSING, Msg.HEALER_TALE_WITCH));
         for (int page : new int[]{1, 2, 3, 4, 7, 5, 8, 6}) catalogued.add(Msg.valueOf("LORE_PAGE_" + page)); // pages 7 and 8 lie after pages 4 and 5 (#995)
         catalogued.addAll(List.of(Msg.HEALER_TALE_FIREGIFT, Msg.HEALER_TALE_FIREGIFT, Msg.CHAPTER_FOREST_LEAF_1, Msg.CHAPTER_FOREST_LEAF_2, Msg.CHAPTER_WOLVES_LEAF_1, Msg.CHAPTER_WOLVES_LEAF_2,
-            Msg.HEALER_TALE_DEN, Msg.HEALER_TALE_DEN, Msg.CHAPTER_OWLS_LEAF_1, Msg.CHAPTER_OWLS_LEAF_2, Msg.HEALER_TALE_TABLET, Msg.HEALER_TALE_TABLET));
+            Msg.HEALER_TALE_DEN, Msg.HEALER_TALE_DEN, Msg.CHAPTER_OWLS_LEAF_1, Msg.CHAPTER_OWLS_LEAF_2, Msg.HEALER_TALE_TABLET, Msg.HEALER_TALE_TABLET, Msg.LORE_PAGE_9, Msg.LORE_PAGE_10)); // the Swamp's pages come last (#805)
         assertEquals(catalogued, leaves, "every leaf in the order of the tale (a new leaf key must be registered)");
         for (Msg message : Msg.values()) if (message.name().matches("(INTRO_LEAF|LORE_PAGE|CHAPTER)_.*")) assertTrue(leaves.contains(message), message + " is in the book");
         assertEquals(2, TaleSpreads.PAGE_FIRST, "the opening is two spreads (#772, D186)");
-        assertEquals(TaleSpreads.PAGE_FIRST + TaleSpreads.PAGE_COUNT + 3 + 8, TaleSpreads.count(), "the opening, the eight pages (#777, D199, #995): one entry each, the three chapters (D200, D293) and the healer's seven pieces, the thread's told in two ways (#1227)");
+        assertEquals(TaleSpreads.PAGE_FIRST + TaleSpreads.PAGE_COUNT + 3 + 8, TaleSpreads.count(), "the opening, the ten pages (#777, D199, #995, #805): one entry each, the three chapters (D200, D293) and the healer's seven pieces, the thread's told in two ways (#1227)");
         assertEquals(13, TaleSpreads.FAIRY, "the healer's pieces take the bits after page 8");
         assertEquals(20, TaleSpreads.THREAD_BOSS, "to bit 20");
         assertEquals(TaleSpreads.PAGE_FIRST + TaleSpreads.EARLY_PAGES, TaleSpreads.FOREST_CHAPTER, "the chapter is the entry right after pages 1 to 6: the next bit of the saved mask");
@@ -97,10 +97,10 @@ class TaleReaderTest {
         assertEquals(8, TaleSpreads.FOREST_CHAPTER, "the saved mask keeps its bits: opening 0 and 1, page n (1 to 6) is bit n + 1, the chapter bit 8, pages 7 and 8 bits 11 and 12");
     }
 
-    @Test void theBookIsSeventeenSpreadsOfTwoLeavesAndEveryLeafIsPlaced() {
-        assertEquals(34, TaleSpreads.bookLeafCount());
+    @Test void theBookIsEighteenSpreadsOfTwoLeavesAndEveryLeafIsPlaced() {
+        assertEquals(36, TaleSpreads.bookLeafCount());
         assertEquals(0, TaleSpreads.bookLeafCount() % TaleSpreads.LEAVES_PER_SPREAD, "a whole number of spreads: a one-leaf entry must come in pairs (D200)");
-        assertEquals(17, TaleSpreads.bookSpreads());
+        assertEquals(18, TaleSpreads.bookSpreads());
         Set<String> seen = new HashSet<>();
         for (int spread = 0; spread < TaleSpreads.bookSpreads(); spread++)
             for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++) {
@@ -111,7 +111,7 @@ class TaleReaderTest {
             }
         assertEquals(TaleSpreads.bookLeafCount(), seen.size());
         TaleReader book = reader(0, true);
-        assertEquals(17, book.spreadCount(), "the reader always has the whole book");
+        assertEquals(18, book.spreadCount(), "the reader always has the whole book");
     }
 
     @Test void theLorePagesFollowTheWitchOnFixedLeavesInTheOrderOfTheTale() {
@@ -130,6 +130,12 @@ class TaleReaderTest {
         assertEquals(1 << 11, TaleSpreads.spreadsOfPages(1 << 6));
         assertEquals(1 << 12, TaleSpreads.spreadsOfPages(1 << 7));
         assertEquals(0b11000000, TaleSpreads.pagesOf(1 << 11 | 1 << 12));
+        assertEquals(21, TaleSpreads.SWAMP_PAGE_FIRST, "pages 9 and 10 are bits 21 and 22, after the healer's: no saved mask changes meaning (#805)");
+        assertEquals(1 << 21 | 1 << 22, TaleSpreads.spreadsOfPages(0b11 << 8));
+        assertEquals(0b11 << 8, TaleSpreads.pagesOf(1 << 21 | 1 << 22));
+        assertEquals(0, TaleSpreads.pagesOf(TaleSpreads.HEALER_MASK), "no piece of the healer's reads as a page");
+        assertEquals(17, TaleSpreads.spreadOfPage(9), "the Swamp's pages share the last spread");
+        assertEquals(17, TaleSpreads.spreadOfPage(10));
         assertEquals(0, TaleSpreads.pageOf(0), "the opening is no page");
         assertEquals(0, TaleSpreads.pageOf(TaleSpreads.count()), "no entry past the registry is a page");
         assertEquals(0, TaleSpreads.pageOf(TaleSpreads.FOREST_CHAPTER), "the chapter is no page: never found, never unread");
@@ -332,7 +338,7 @@ class TaleReaderTest {
         Overlay overlay = overlay();
         for (Language language : Language.values()) {
             TaleReader reader = TaleReader.open(TaleSpreads.ALL_MASK, TaleSpreads.ALL_PAGES, 0, 0, language, overlay, stubAssets(), false);
-            assertEquals(17, reader.spreadCount(), language.code());
+            assertEquals(18, reader.spreadCount(), language.code());
             for (int spread = 0; spread < reader.spreadCount(); spread++)
                 for (int side = 0; side < 2; side++) {
                     IntroPages pages = reader.pages(spread, side);
@@ -412,7 +418,7 @@ class TaleReaderTest {
         int last = TaleSpreads.bookSpreads() - 1;
         float left = IntroBook.SPINE_X - IntroBook.LEAF_WIDTH, right = IntroBook.SPINE_X;
         TaleReader book = TaleReader.open(TaleSpreads.OPENING_MASK, TaleSpreads.ALL_PAGES, last - 1, 0, Language.ENGLISH, overlay(), assets, false);
-        assertEquals(List.of(IntroBook.TORN_ART), tornArt(book, cut, right), "page 32: the next leaf");
+        assertEquals(List.of(IntroBook.TORN_ART), tornArt(book, cut, right), "page 34: the next leaf");
         for (boolean back : new boolean[]{false, true}) {
             assertTrue(back ? book.previous() : book.next());
             book.update(IntroScreen.FLIP_SECONDS / 4f);
@@ -481,7 +487,7 @@ class TaleReaderTest {
     }
 
     private static final int HELD_INK = 0x2a1a10, TORN_INK = 0x1a0e07, BOARD_INK = 0xa69168;
-    private static final String[] NUMBERS = java.util.stream.IntStream.rangeClosed(1, 34).mapToObj(n -> n + "/34").toArray(String[]::new);
+    private static final String[] NUMBERS = java.util.stream.IntStream.rangeClosed(1, 36).mapToObj(n -> n + "/36").toArray(String[]::new);
 
     @Test void everyLeafCarriesItsNumberHeldOrTorn() {
         assertEquals(NUMBERS.length, TaleSpreads.bookLeafCount());
@@ -497,9 +503,9 @@ class TaleReaderTest {
                     assertEquals(book.leafHeld(spread, side) ? HELD_INK : torn, rgb(number), where + " ink");
                 }
         }
-        assertEquals("5/34", NUMBERS[TaleSpreads.firstLeafOfEntry(TaleSpreads.FAIRY)], "the fairy follows the opening's four pages (#1251)");
-        assertEquals("15/34", NUMBERS[TaleSpreads.leafOfPage(1)], "lore page 1 is page 15 of the book");
-        assertEquals("25/34", NUMBERS[TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER)], "the first chapter is pages 25 and 26");
+        assertEquals("5/36", NUMBERS[TaleSpreads.firstLeafOfEntry(TaleSpreads.FAIRY)], "the fairy follows the opening's four pages (#1251)");
+        assertEquals("15/36", NUMBERS[TaleSpreads.leafOfPage(1)], "lore page 1 is page 15 of the book");
+        assertEquals("25/36", NUMBERS[TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER)], "the first chapter is pages 25 and 26");
     }
 
     @Test void aNumberStandsInTheBottomOuterCornerOfItsLeaf() {
@@ -583,22 +589,22 @@ class TaleReaderTest {
     @Test void theOpeningShowsTheSameNumbersAndTheyTurnWithTheirLeaves() {
         Overlay overlay = overlay();
         IntroScreen story = opening(overlay, false);
-        assertEquals("1/34@1.0 2/34@1.0", shown(story, overlay), "printed on the page: there while the book fades in from black");
+        assertEquals("1/36@1.0 2/36@1.0", shown(story, overlay), "printed on the page: there while the book fades in from black");
         story.update(IntroScreen.FADE_IN_SECONDS);
-        assertEquals("1/34@1.0 2/34@1.0", shown(story, overlay), "both, before a word of either leaf");
+        assertEquals("1/36@1.0 2/36@1.0", shown(story, overlay), "both, before a word of either leaf");
         readOn(story); // the spread turns
         for (float part : new float[]{0.25f, 0.5f}) {
             story.update(IntroScreen.FLIP_SECONDS * part);
             assertTrue(story.flight() > 0f);
             assertEquals("", shown(story, overlay), "nothing is left for the still page: every part of the turn draws its own numbers");
-            assertEquals(part < 0.5f ? "1/34 2/34 | 3/34 4/34 | 1/34 2/34" : "1/34 2/34 | 3/34 4/34 | 3/34 4/34", turned(story), "the page, the page, the leaf");
+            assertEquals(part < 0.5f ? "1/36 2/36 | 3/36 4/36 | 1/36 2/36" : "1/36 2/36 | 3/36 4/36 | 3/36 4/36", turned(story), "the page, the page, the leaf");
         }
         story.update(IntroScreen.FLIP_SECONDS);
         assertEquals(-1f, story.flight());
-        assertEquals("3/34@1.0 4/34@1.0", shown(story, overlay), "the next pair as the leaf lands");
+        assertEquals("3/36@1.0 4/36@1.0", shown(story, overlay), "the next pair as the leaf lands");
         story.skip();
         story.update(IntroScreen.FADE_OUT_SECONDS / 2f);
-        assertEquals("3/34@1.0 4/34@1.0", shown(story, overlay), "under the black fade, as the words are");
+        assertEquals("3/36@1.0 4/36@1.0", shown(story, overlay), "under the black fade, as the words are");
         story.update(IntroScreen.FADE_OUT_SECONDS);
         assertEquals("", shown(story, overlay));
     }
@@ -609,7 +615,7 @@ class TaleReaderTest {
         IntroScreen chapter = IntroScreen.openBook(TaleSpreads.entryLeaves(TaleSpreads.FOREST_CHAPTER, Language.ENGLISH), first, overlay,
             stubAssets(), true);
         chapter.update(IntroScreen.FADE_IN_SECONDS);
-        assertEquals("25/34@1.0 26/34@1.0", shown(chapter, overlay), "not 1 and 2");
+        assertEquals("25/36@1.0 26/36@1.0", shown(chapter, overlay), "not 1 and 2");
         TaleReader book = reader(TaleSpreads.ALL_MASK, true);
         assertEquals(ChildMarks.Drawing.GUARDIAN, chapter.mark(0).drawing, "the child drew where the chapter is told too");
         assertEquals(ChildMarks.Drawing.SCRIBBLES, chapter.mark(1).drawing);
@@ -661,7 +667,7 @@ class TaleReaderTest {
         assertEquals(1, TaleReader.startSpread(held(allRead), allRead, 1), "every page held is read: the last spread left");
         assertEquals(PAGES_SPREAD + 3, TaleReader.startSpread(held(allRead), 0b00011111, 0), "pages 6 to 8 unread: page 6 comes first in the tale, on the eleventh spread");
         assertEquals(0, TaleReader.startSpread(TaleSpreads.OPENING_MASK, 0, -3), "a spread outside the book is the first");
-        assertEquals(16, TaleReader.startSpread(TaleSpreads.OPENING_MASK, 0, 99), "or the last");
+        assertEquals(17, TaleReader.startSpread(TaleSpreads.OPENING_MASK, 0, 99), "or the last");
         assertEquals(0, TaleReader.startSpread(TaleSpreads.OPENING_MASK, TaleSpreads.ALL_PAGES, 0), "a page read but no longer held (lost with its room) is no news");
         TaleReader opened = reader(held(1 << 2), 0, 0);
         assertEquals(PAGES_SPREAD + 1, opened.spread(), "the reader built from it starts there");
@@ -680,13 +686,13 @@ class TaleReaderTest {
         assertEquals(0, reader.pagesShown(), "the map carries no page");
         assertTrue(reader.next());
         assertEquals(0, reader.spread());
-        for (int spread = 1; spread < 17; spread++) { assertTrue(reader.next()); assertEquals(spread, reader.spread(), "torn spreads are turned to like any other"); }
+        for (int spread = 1; spread < 18; spread++) { assertTrue(reader.next()); assertEquals(spread, reader.spread(), "torn spreads are turned to like any other"); }
         assertFalse(reader.next(), "nothing after the last spread");
-        assertEquals(16, reader.spread());
+        assertEquals(17, reader.spread());
         assertTrue(reader.previous());
-        assertEquals(15, reader.spread());
+        assertEquals(16, reader.spread());
         TaleReader empty = reader(0, true);
-        assertEquals(17, empty.spreadCount(), "even a run that told nothing has the whole book, torn out");
+        assertEquals(18, empty.spreadCount(), "even a run that told nothing has the whole book, torn out");
         assertDoesNotThrow(() -> empty.render(new NoopBatch(), overlay()), "a book of torn leaves draws");
         assertDoesNotThrow(() -> reader(TaleSpreads.ALL_MASK, true).render(new NoopBatch(), overlay()), "a full book draws");
     }

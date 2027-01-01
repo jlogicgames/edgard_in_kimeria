@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.entity.objects;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.entity.Entity;
@@ -26,6 +27,12 @@ public final class BogSurface extends Entity {
         for (int i = 0; i < frames.length; i++) frames[i] = sheet.frame(assets, i, 0);
     }
 
+    /** The water of a beaver's lodge comes up to {@code y} ({@link RisingWater}): a smaller y, and its foot stays where it is. */
+    void riseTo(float y) {
+        size.y += position.y - y;
+        position.y = y;
+    }
+
     /** Black water: whoever sinks into it is lost at once. */
     public boolean drowns() { return !mire; }
 
@@ -33,7 +40,8 @@ public final class BogSurface extends Entity {
 
     @Override public void render(Batch batch) {
         TextureRegion surface = frames[(int) (clock / FRAME_SECONDS) % SURFACES];
+        float y = MathUtils.ceil(position.y); // on whole pixels while it rises
         for (float top = 0; top < size.y; top += TILE)
-            for (float left = 0; left < size.x; left += TILE) batch.draw(top == 0 ? surface : frames[DEEP], position.x + left, position.y + top, TILE, TILE);
+            for (float left = 0; left < size.x; left += TILE) batch.draw(top == 0 ? surface : frames[DEEP], position.x + left, y + top, TILE, TILE);
     }
 }

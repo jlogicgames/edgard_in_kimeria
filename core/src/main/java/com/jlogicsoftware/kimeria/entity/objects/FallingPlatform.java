@@ -51,7 +51,7 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     }
 
     private final TrapWarnings warnings;
-    private boolean falling = false;
+    private boolean falling = false, drowned;
     private float fallDelay = -1f;
     private Torch torch;
     private final Consumer<WorldObject> spawner;
@@ -106,8 +106,11 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     /** Seconds since it gave way; 0 while it still holds. */
     public float secondsDropped() { return fallVelocity; }
 
-    /** False once a piece of crust has broken: nobody rides it down. */
-    public boolean carries() { return skin != Skin.CRUST || !hasDropped(); }
+    /** False once a piece of crust has broken, nobody rides it down, and for whatever {@link #drown} has met. */
+    public boolean carries() { return !drowned && (skin != Skin.CRUST || !hasDropped()); }
+
+    /** The water of a lodge has come over it ({@link RisingWater}): it holds nobody any more. */
+    public void drown() { drowned = true; }
 
     public record Snapshot(float x, float y, boolean falling, float warningSeconds,
                            float fallSeconds, boolean facingRight, float animationTime,
