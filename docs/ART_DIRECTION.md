@@ -1088,7 +1088,7 @@ Rejected: an olive grey palette (background and earth run together) and black wa
 | Sky, from the top: y 0 / 90 / 170 / 235 | 0.213 / 0.290 / 0.348 / 0.337 (sketch: 0.25 / 0.32 / 0.36 / 0.38) | 0.027 / 0.037 / 0.046 / 0.046 | 170 / 160 / 152 / 151 |
 | Sky behind the water: y 262 / 300 / 367 | 0.235 / 0.109 / 0.061 (sketch: 0.28 / 0.12 / 0.07) | 0.027 / 0.021 / 0.010 | 162 / 175 / 195 |
 | Clouds | 0.17 to 0.37 (sketch: 0.22 to 0.52) | 0.022 | 165 |
-| Moon | 0.374, its marks down to 0.351 (sketch: 0.58) | 0.045 | 142 |
+| Moon, drawn at 0.84 alpha over the clouds | 0.58, its marks down to 0.49 (sketch: 0.58; until 2027-01-01: 0.374 to 0.351, lost in the sky) | 0.045 | 142 |
 | Fog, in five strengths of alpha ([below](#the-fog-of-the-swamp-d353)): the two nearer banks / the farthest | 0.338 / 0.342 (sketch: 0.41) | 0.042 | 155 |
 | Wooded hills, behind every trunk | 0.263, one flat colour (not in the sketch) | 0.037 | 156 |
 | Haze, the farthest trunks | 0.232 to 0.258 (sketch: 0.295 to 0.33) | 0.032 | 158 |
@@ -1111,8 +1111,11 @@ together: 480 px at least between two middle trees and 320 px between two far on
 
 **As built, 2026-12-31** (`assets/tiles/swamp/backdrop.tmx`). The author found the distance empty, chose the dark version over one with an open light horizon and asked for no bare horizon: hills at the back and many dead
 trees, as in photographs of swamps on Wikipedia; they approved the result the same day. Two rows of wooded hills (`hills.grid`, half a turn of their 1280 px loop apart) close the sky down to the water. In front of them
-the wood is dense: two rows each of haze, dead stands (`thicket.grid`), far trunks and middle trees, with sedge on the far shore and the middle trees mirrored in the water (`mirror.grid`). The clouds are raised, so the dim
-moon shows low between the trunks. What stands lower in the picture is nearer and is drawn later, so a fallen trunk lies over the giants behind it (`SwampBackdropTest`).
+the wood is dense: two rows each of haze, dead stands (`thicket.grid`), far trunks and middle trees, with sedge on the far shore and the middle trees mirrored in the water (`mirror.grid`). The clouds are raised. What stands lower in the picture is nearer and is drawn later, so a fallen trunk lies over the giants behind it (`SwampBackdropTest`).
+
+**The moon (2027-01-01, [D354](DECISIONS.md#d354-the-swamps-moon-hangs-where-every-worlds-does-and-is-found-at-a-glance-781-2027-01-01-amends-d108)).** It hangs up and right at the place it has in every world, the side every moon edge is lit from. The three cloud layers drift behind it and show
+faintly through its disc: in front, the upper clouds alone would leave as little as 0.16 of it open. The rows of the middle wood, its fallen trunks and its reflections are turned round their loop, each tree as it was, so that no thick
+trunk stands before the moon where a room begins. `check_moon` in `tools/parallax_mock.py` holds the place, the open part and the brightness.
 
 **The hero over the built layers**, two measurements that are not one series, both from before the fog replaced the painted mist (the hero over the fog: [below](#the-fog-of-the-swamp-d353)). Over this backdrop, by a scratch script over many camera places in the three rooms (mean OKLab lightness difference of his outline to what is
 behind it, floor 0.28): standing 0.355 at worst; jumping under 0.28 in at most 1 % of places, 0.271 at worst; falling in at most 9 %, 0.231 at worst. Over the earlier backdrop, without the hills, measured another way:
@@ -1181,7 +1184,9 @@ Low fog between the far trunks, before the great ones and at their feet on the w
 - **Cost:** three quads, together 352 of the view's 360 rows, two texture reads a pixel; less than one pass over the screen.
 - **Contrast:** `validateContrast` draws the same fog (`tools/ground_fog.py`) at eight places, two in each of four states of its two readings (a sample: the game runs through all the states between); `fogheight` is a multiple of 16 for it. The colours of three pieces were raised for it: the planks of the
   footbridge (`bog-plank`), the cattail, whose green and brown are also warmer, and the dead tree `bog-snag`. At worst, 2027-01-01: the planks 0.294 (floor 0.28), the cattail's body 0.083 and the dead tree's 0.094
-  (floor 0.08). The hero over the fog, by a scratch script: 0.368 standing, and 0.281, 0.278 and 0.281 at 40, 80 and 110 px up (floor 0.28; one place of 2069 is under it). The previews of
+  (floor 0.08). These and the hero's numbers were taken before the wood was turned for the moon ([D354](DECISIONS.md#d354-the-swamps-moon-hangs-where-every-worlds-does-and-is-found-at-a-glance-781-2027-01-01-amends-d108)); since then: the planks 0.298,
+  the cattail 0.080, the dead tree 0.098. The hero over the fog, by a scratch script, before: 0.368 standing, and 0.281, 0.278 and 0.281 at 40, 80 and 110 px up (floor 0.28; one place of 2069 under it). Since, by another script with other places:
+  0.322 standing, 0.271 at 40 px up (38 of 2976 places under the floor) and 0.272 at 77 px up (1 of 2976). The previews of
   `tools/parallax_mock.py` leave the fog out.
 - **References** (ideas only, no code taken): [drifting 2D fog in steps of a pixel grid](https://godotshaders.com/shader/procedural-2d-fog-with-pixelation/), whose readers report that it stops when the time grows large;
   [scrolling noise read at whole pixels and posterised](https://www.cyanilux.com/tutorials/2d-water-shader-breakdown/); [sums of noise octaves](https://iquilezles.org/articles/fbm/).

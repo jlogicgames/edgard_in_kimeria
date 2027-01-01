@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 import numpy
+from PIL import Image
 import cave_rooms
 import check_contrast
 import floor_decor
@@ -428,6 +429,67 @@ class TwinTreesTest(unittest.TestCase):
         for apart, good in ((pm.TWIN_MIN['swamp-mid'] + 1, True), (pm.TWIN_MIN['swamp-mid'] - 1, False)):
             trees = [('swamp-mid', ('leaning.png', '1'), x, 320, 0.4, 1664), ('swamp-mid', ('giant.png', '1'), x + trunk - apart, 256, 0.4, 1664)]
             self.assertEqual(good, self.said(trees)[0], apart)
+
+
+DIM_MOON = '#334731'   # the moon of 2026-12-31, in the tone of its sky
+
+
+class SwampMoonTest(unittest.TestCase):
+    """The Swamp's moon is found at a glance (D354). It was darkened to the sky's tone and hidden by the hills, and no check said so."""
+    def setUp(self):
+        self.scene = next(s for s in pm.game_scenes() if s.room == 'swamp-shore')
+        self.layers = pm.Layers(self.scene)
+
+    def said(self, layers):
+        self.layers.layers, lines = layers, []
+        with mock.patch.object(pm, 'Layers', return_value=self.layers):
+            ok = pm.check_moon(self.scene, lines.append)
+        return ok, lines[0]
+
+    def moon(self, change):
+        return [change(layer) if layer.element.get('name') == 'moon' else layer for layer in self.layers.layers]
+
+    def test_the_moon_of_the_map_passes(self):
+        self.assertTrue(self.said(self.layers.layers)[0])
+
+    def test_a_moon_in_the_tone_of_the_sky_fails(self):
+        def dim(layer):
+            image = Image.new('RGBA', layer.image.size, DIM_MOON)
+            image.putalpha(layer.image.getchannel('A'))
+            return layer._replace(image=image)
+        ok, line = self.said(self.moon(dim))
+        self.assertFalse(ok)
+        self.assertIn('0.59 of it open', line)
+
+    def test_a_moon_behind_what_covers_it_fails(self):
+        cover = next(layer for layer in self.layers.layers if layer.element.get('name') == 'sky')
+        ok, line = self.said(self.layers.layers + [cover])
+        self.assertFalse(ok)
+        self.assertIn('0.00 of it open', line)
+
+    def test_clouds_before_the_moon_fail(self):
+        layers = self.moon(lambda layer: layer)
+        layers.insert(1, layers.pop(next(i for i, layer in enumerate(layers) if layer.element.get('name') == 'moon')))   # before the clouds, as in the Forest
+        self.assertFalse(self.said(layers)[0])
+
+    def test_a_cloud_that_drifts_over_the_moon_later_fails(self):
+        """A cloud left of the disc at first and over it half a loop later."""
+        sky = next(layer for layer in self.layers.layers if layer.element.get('name') == 'sky')
+        wrap = pm.VIEW[0] * pm.PAIR
+        element = ET.fromstring('<layer name="cloud"><properties><property name="driftx" type="float" value="1"/></properties></layer>')
+        image = Image.new('RGBA', (wrap, sky.image.height))
+        image.paste('black', (0, 0, pm.MOON_AT[0] // pm.PAIR, image.height))
+        layers = [*self.layers.layers, sky._replace(element=element, image=image, px=0.0, wrap=wrap)]
+        with mock.patch.object(pm, 'MOON_TIMES', 1):
+            self.assertTrue(self.said(layers)[0])
+        ok, line = self.said(layers)
+        self.assertFalse(ok)
+        self.assertIn('0.00 of it open', line)
+
+    def test_a_moon_elsewhere_fails(self):
+        ok, line = self.said(self.moon(lambda layer: layer._replace(oy=layer.oy + pm.TILE)))
+        self.assertFalse(ok)
+        self.assertIn('middle at 480, 80', line)
 
 
 class SketchCheckTest(unittest.TestCase):

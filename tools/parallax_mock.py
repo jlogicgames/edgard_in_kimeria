@@ -73,6 +73,7 @@ TILE = 16
 ROOM_TYPES = ('Room', 'SideRoom')   # a side room (D205) is a room for the scenery
 ALPHA = 3                               # the alpha channel of an RGBA pixel or array
 RGB_CHANNELS = 3
+CHANNEL_MAX = 255
 HALF_UP = 0.5
 SPOT_W = 2                              # a sprite-sheet spot is (col, row, w, h) in tiles
 SPOT_H = 3
@@ -156,6 +157,12 @@ TWIN_SEEN = TILE
 # Trees of different masters that the eye takes for one, because the picture cuts their tops: they are one tree for the rule. {look: {master: how far right of its
 # drawing's middle its trunk stands, px}}: the leaning tree is wide and rests on a trunk like the giant's.
 LOOK_ALIKE = {'thick trunk': {'giant.png': 0, 'giant-stub.png': 0, 'leaning.png': 75}}
+# The Swamp's moon is found at a glance (D354): the least share of its disc no layer covers at a room's first camera, and how much lighter (mean OKLab lightness) that
+# part is than the same picture without the moon. It was lost on 2026-12-31: 0.15 to 0.37 of the disc open and 0.02 lighter, behind the hills and in the sky's own tone.
+MOON_OPEN = 0.45
+MOON_LIGHTER = 0.15
+HALF_SEEN = 0.5                         # a pixel is open when at least this much of it shows; also what parts the disc from its fainter glow
+MOON_TIMES = 16                         # the clouds drift, so the cover is read at this many moments of their longest loop
 PAIR = 2                                # two drawings of a tree; also the half of a width
 CUT_ROWS = 2                            # a tall tree may start this many rows over its layer, which cuts it there
 TREE_WORDS = 5                          # `tree GRID PIECE MASTER NTH` in trees.spec
@@ -914,7 +921,7 @@ BOX_TOP = 1                             # a PIL bbox is (left, top, right, botto
 BOX_BOTTOM = 3
 STRIP_LAYERS = ('sky', 'far', 'grove', 'mid')   # the layers whose art runs on to the bottom of the view; stars, moon and clouds are free pieces
 SWAMP_STRIPS = ('sky', 'water')   # the Swamp's trees stand on the far bank, before its water
-SWAMP_LAYERS = ('sky', 'moon', 'clouds-low', 'clouds-mid', 'clouds-high', 'hills-back', 'hills', 'shade', 'thicket-back', 'haze', 'thicket', 'far', 'water', 'glimmer', 'ripples', 'pads',
+SWAMP_LAYERS = ('sky', 'clouds-low', 'clouds-mid', 'clouds-high', 'moon', 'hills-back', 'hills', 'shade', 'thicket-back', 'haze', 'thicket', 'far', 'water', 'glimmer', 'ripples', 'pads',
                 'fallen', 'mid', 'reeds', 'play-above', 'Background')
 
 
@@ -1012,6 +1019,7 @@ def check(scene):
         ok &= check_share(scene, groups, pieces)
         ok &= check_middle(scene, groups, pieces)
         ok &= check_twins(scene)
+        ok &= check_moon(scene)
     return ok
 
 
@@ -1431,6 +1439,57 @@ def check_twins(scene, out=print):
         out(f'{scene.source.name} {sheet}: {what} (limit {limit}): ' + ('ok' if good else 'FAIL'))
         ok &= good
     return ok
+
+
+def drawn_layer(layers, layer, cam, time):
+    """One layer as the view shows it at the floor camera: an RGBA array, 0 to 1, with the layer's opacity in its alpha."""
+    frame, x = Image.new('RGBA', VIEW), layers.x_shift(layer, cam, time)
+    for left in range(x - layer.wrap, VIEW[0], layer.wrap) if layer.wrap else (x,):
+        paste_clipped(frame, layer.image, left, screen_y(layer.oy, layer.py, ORIGIN_Y))
+    pixels = numpy.asarray(frame) / CHANNEL_MAX
+    pixels[..., RGB_CHANNELS] *= float(layer.element.get('opacity', 1))
+    return pixels
+
+
+def moon_seen(layers, cam, time, still):
+    """(the disc's middle on the map, the share of it no later layer covers by half or more, how much lighter that part is than the same picture without the moon).
+    `still` keeps the layers that do not drift from one moment to the next."""
+    names = [layer.element.get('name') for layer in layers.layers]
+    place = names.index('moon')
+    shots = []
+    for i, layer in enumerate(layers.layers):
+        if i not in still or prop(layer.element, 'driftx'):
+            still[i] = drawn_layer(layers, layer, cam, time)
+        shots.append(still[i])
+    disc = shots[place][..., RGB_CHANNELS] > HALF_SEEN   # its glow is far fainter
+    rows, columns = numpy.nonzero(disc)
+    middle = ((columns.min() + columns.max() + 1) / PAIR, (rows.min() + rows.max() + 1) / PAIR + ORIGIN_Y)
+    through = numpy.prod([1 - shot[disc][:, RGB_CHANNELS] for shot in shots[place + 1:]], axis=0)
+    light = []
+    for shown in (shots, shots[:place] + shots[place + 1:]):
+        colour = numpy.zeros((len(rows), RGB_CHANNELS))
+        for shot in shown:
+            alpha = shot[disc][:, RGB_CHANNELS:]
+            colour = colour * (1 - alpha) + shot[disc][:, :RGB_CHANNELS] * alpha
+        codes = contrast.colour_codes(numpy.rint(colour * CHANNEL_MAX))
+        light.append(contrast.per_distinct(codes, lambda code: contrast.code_oklab(code)[0]))
+    seen = through > HALF_SEEN
+    return middle, float(seen.mean()), float((light[0] - light[1])[seen].mean()) if seen.any() else 0.0
+
+
+def check_moon(scene, out=print):
+    """The Swamp's moon hangs at the place of every world (MOON_AT) and is found at a glance at the room's first camera (D354, MOON_OPEN, MOON_LIGHTER)."""
+    if tmx.play_sheet(scene.root) != SWAMP_SHEET:
+        return True
+    layers, cam, still = Layers(scene), scene.cameras[0], {}
+    drifts = [layer.wrap / abs(prop(layer.element, 'driftx')) for layer in layers.layers if prop(layer.element, 'driftx')]
+    loop = max(drifts, default=0)
+    seen = [moon_seen(layers, cam, loop * i / MOON_TIMES, still) for i in range(MOON_TIMES)]
+    middle, share, lighter = seen[0][0], min(share for _, share, _ in seen), min(lighter for _, _, lighter in seen)
+    good = middle == MOON_AT and share >= MOON_OPEN and lighter >= MOON_LIGHTER
+    out(f'{scene.source.name} moon: middle at {middle[0]:g}, {middle[1]:g} (must be {MOON_AT}), {share:.2f} of it open at the first camera (at least {MOON_OPEN}), '
+        f'{lighter:.3f} lighter than without it (at least {MOON_LIGHTER}): ' + ('ok' if good else 'FAIL'))
+    return good
 
 
 def check_middle(scene, groups, pieces, out=print):
