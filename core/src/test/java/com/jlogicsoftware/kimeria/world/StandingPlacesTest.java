@@ -188,6 +188,6 @@ class StandingPlacesTest {
                 }
             }
         }
-        assertEquals(19, caves, "seventeen caves and the two wolf dens (#995)");
+        assertEquals(20, caves, "seventeen caves, the two wolf dens (#995) and the Swamp's first lodge (#1267)");
     }
 }

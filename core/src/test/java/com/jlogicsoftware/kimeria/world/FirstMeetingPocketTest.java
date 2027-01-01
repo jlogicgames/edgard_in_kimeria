@@ -478,6 +478,29 @@ class FirstMeetingPocketTest {
         assertTrue(rose, "he saw the log come up and cross the water");
     }
 
+    /** On the first bank of the beaver's lodge: nothing reaches him however long he looks; he leaves it by a jump, the plug bursts and the water comes up (D355). */
+    @Test void swampFernLodgeTheRisingWater() {
+        Level level = h.room("swamp-1", "swamp-fern");
+        RoomTraces.enterSide(level, h, level.roomLayout.decoyNamed("swamp-fern-lodge"));
+        com.jlogicsoftware.kimeria.entity.objects.RisingWater water = null;
+        for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.RisingWater w) water = w;
+        assertNotNull(water, "swamp-fern-lodge holds no RisingWater (rising-water)");
+        level.player.position.x = centred(level, 100);
+        float still = water.level();
+        for (int f = 0; f < POCKET_SECONDS / STEP; f++) { level.update(STEP); assertFalse(level.player.isGotHit(), "hit in the pocket"); }
+        assertEquals(still, water.level(), "it waits for him");
+        h.held.add(com.badlogic.gdx.Input.Keys.D);
+        boolean rose = false;
+        for (int f = 0; f < 120 && !level.player.isGotHit(); f++) {
+            h.held.clear(); h.pressed.clear();
+            if (level.player.centerX() < 230) h.held.add(com.badlogic.gdx.Input.Keys.D);
+            if (level.player.centerX() > 128 && level.player.centerX() < 136) { h.held.add(com.badlogic.gdx.Input.Keys.J); h.pressed.add(com.badlogic.gdx.Input.Keys.J); }
+            level.update(STEP);
+            rose |= water.level() < still;
+        }
+        assertTrue(rose, "he saw the water come up");
+    }
+
     private static float centred(Level level, float x) { return x - level.player.getWidth() / 2; }
 
     /** On the bank before the footbridge: he steps on the first plank, it shakes, and one jump back puts him on dry ground (D350). */

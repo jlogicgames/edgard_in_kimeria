@@ -44,6 +44,8 @@ import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.entity.objects.StaticPlatform;
+import com.jlogicsoftware.kimeria.entity.objects.RisingWater;
+import com.jlogicsoftware.kimeria.entity.objects.RisingWaterLayout;
 import com.jlogicsoftware.kimeria.entity.objects.SunkenLog;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
@@ -365,6 +367,21 @@ final class RoomChecks {
 
     void blackWater(TiledObject o) { bog(o, false); }
 
+    RisingWaterLayout flood(TiledObject o) { return built(o, () -> RisingWaterLayout.of(o, bounds, solids)); }
+
+    /** The water that comes up in a beaver's lodge (D355): one in a room, {@link RisingWaterLayout#problem}, and no message or key hint under it. */
+    void risingWater(TiledObject o) {
+        bog(o, false);
+        Map<String, Rectangle> atStart = new LinkedHashMap<>(), goals = new LinkedHashMap<>();
+        standing.forEach((place, box) -> ("entrance".equals(place) || "return portal".equals(place) ? atStart : goals).put(place, box));
+        for (TiledObject hint : map.layer(RoomMap.HINTS)) atStart.put("hint " + hint.describe(), RoomLayout.rect(hint));
+        for (TiledObject other : spawns) {
+            if ("Collectable".equals(other.type)) goals.put("pickup " + other.describe(), RoomLayout.rect(other));
+            if (o != other && o.type.equals(other.type)) require(o, "a room has one rising water");
+        }
+        require(o, flood(o).problem(floors, atStart, goals));
+    }
+
     BogSurface bog(TiledObject o, boolean mire) { return built(o, () -> new BogSurface(assets, o.x, o.y, o.width, o.height, mire)); }
 
     /** Rotten tree branches (D80) fail at load above a sound branch (D69) or when they are the only way up (D26). */
@@ -529,8 +546,25 @@ final class RoomChecks {
         blockers.addAll(spiderBlockers());
         blockers.addAll(movingAreas());
         blockers.addAll(fallColumns());
+        for (TiledObject water : spawns) if ("RisingWater".equals(water.type)) { ridingSwarm(o, flood(water), blockers); return; }
         require(o, MosquitoSwarm.problem(o.x, o.y, o.width, o.height, o.propBool("isVertical", false), back(o), ahead(o), swarmWays(), blockers, bounds, cameraTop(), standing));
     }
+
+    /** A swarm that rides on rising water is judged at every mark, over the water as its floor, with its line cut off under the roof; it leaves the way from bank to bank open at the height of either. */
+    private void ridingSwarm(TiledObject o, RisingWaterLayout water, List<Rectangle> blockers) {
+        if (!o.propBool("isVertical", false)) require(o, "a swarm over rising water flies up and down");
+        int tile = map.map.tileHeight;
+        for (float level : water.levels()) {
+            float lift = water.box().y - level, ceiling = water.roof() + RisingWater.ROOF_GAP;
+            float highest = Math.max(ceiling, o.y - back(o) * tile - lift), lowest = Math.max(ceiling, o.y + ahead(o) * tile - lift);
+            List<Rectangle> under = List.of(new Rectangle(water.box().x, level, water.box().width, water.box().height));
+            requireAt(o, level, MosquitoSwarm.problem(o.x, lowest, o.width, o.height, true, (lowest - highest) / tile, 0, under, blockers, bounds, cameraTop(), standing));
+            for (Rectangle way : water.ways(floors, level))
+                if (o.x < way.x + way.width && o.x + o.width > way.x) requireAt(o, level, MosquitoSwarm.wayProblem(way.y, highest, lowest));
+        }
+    }
+
+    private void requireAt(TiledObject o, float level, String problem) { require(o, problem == null ? null : problem + " (with the water at " + (int) level + ")"); }
 
     /**
      * What a hero passes a swarm on (D151): the floors, and in the Swamp the crust he runs over, the mire he wades and hops through, water with hummocks, crossed from one to

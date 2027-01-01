@@ -64,7 +64,8 @@ BOUNDS = {"jump.wav": (0.12, 0.20), "hit.wav": (0.22, 0.34), "bounce.wav": (0.17
           "wall_creak.wav": (1.40, 1.50), "wall_knock.wav": (0.30, 0.38),
           "flower_open.wav": (0.46, 0.54), "log_rise.wav": (0.76, 0.84),
           "mire_step.wav": (0.20, 0.28), "mire_pull.wav": (0.30, 0.38), "mire_deep.wav": (0.38, 0.46), "mire_free.wav": (0.24, 0.32), "mire_drown.wav": (0.66, 0.74),
-          "crust_crack.wav": (0.18, 0.26), "crust_break.wav": (0.15, 0.23)}
+          "crust_crack.wav": (0.18, 0.26), "crust_break.wav": (0.15, 0.23),
+          "flood_burst.wav": (0.65, 0.80), "flood_gurgle.wav": (0.68, 0.80)}
 # Voice-synth effects (#313): target RMS in dBFS. Converted sounds must stay balanced against the jump (-17.0 dBFS);
 # a sound joins this table when its replacement is generated. Whispered dust_puff is level-set by peak and is excluded.
 VOICE_RMS_DB = {"jump.wav": -17.0, "hit.wav": -16.5, "bounce.wav": -17.5, "collect.wav": -19.0, "disappear.wav": -18.0,
@@ -107,7 +108,8 @@ AMBIENT_RMS_DB = {"wall_rumble.wav": -20.0, "grit_fall.wav": -30.0, "bramble_rus
                   "ladder_move.wav": -21.0, "lift_move.wav": -22.0,
                   "wall_creak.wav": -21.5, "wall_knock.wav": -21.5, "flower_open.wav": -22.5, "log_rise.wav": -22.0,
                   "mire_step.wav": -23.0, "mire_pull.wav": -23.0, "mire_deep.wav": -20.5, "mire_free.wav": -22.0, "mire_drown.wav": -21.0,
-                  "crust_crack.wav": -26.0, "crust_break.wav": -23.0}
+                  "crust_crack.wav": -26.0, "crust_break.wav": -23.0,
+                  "flood_burst.wav": -23.0, "flood_gurgle.wav": -21.0}
 AMBIENT_MAX_RMS_DB = -20.0
 VOICE_RMS_TOLERANCE_DB = 0.5
 MIN_EFFECT_SECONDS = 0.10     # shorter than this is not a usable effect on a waking output
@@ -253,7 +255,7 @@ class GenerateSoundsTest(unittest.TestCase):
                                                                     "wolf_run.wav", "wolf_leap.wav", "platform_crack.wav", "page.wav", "trunk_rumble.wav", "trunk_break.wav", "snare_whip.wav", "snare_cut.wav", "snare_fray.wav",
                                                                     "chase_rustle.wav", "chase_rustle_long.wav", "chase_creep.wav", "chase_lash.wav",
                                                                     "ladder_move.wav", "lift_move.wav", "wall_knock.wav", "flower_open.wav", "log_rise.wav",
-                                                                    "mire_step.wav", "mire_pull.wav", "mire_deep.wav", "mire_free.wav", "mire_drown.wav", "crust_crack.wav", "crust_break.wav"]:
+                                                                    "mire_step.wav", "mire_pull.wav", "mire_deep.wav", "mire_free.wav", "mire_drown.wav", "crust_crack.wav", "crust_break.wav", "flood_burst.wav", "flood_gurgle.wav"]:
             x = [v / 32768.0 for v in read(ROOT / "assets/audio" / name)[3]]
             self.assertLess(max(abs(v) for v in x[:gs.n_samples(0.002)]), 0.1 * max(abs(v) for v in x), name)
 

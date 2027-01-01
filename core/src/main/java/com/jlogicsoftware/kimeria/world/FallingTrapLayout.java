@@ -19,7 +19,9 @@ import com.jlogicsoftware.kimeria.tiled.TiledObject;
  */
 final class FallingTrapLayout {
     /** A validated trap: where it hangs, its trigger zone, the y its bottom lands on; a stone also the top of its lip (#360, #792), whether it strikes ahead (#945) and the stretch its shadow is drawn on; {@code offFloor}: the column's centre hangs past the floor's edge (D323). */
-    record Spec(Rectangle body, Rectangle zone, float landing, boolean stone, FallingStone.Skin skin, float lipTop, boolean ahead, float shadowFrom, float shadowTo, boolean offFloor, boolean trunkRight) { }
+    record Spec(Rectangle body, Rectangle zone, float landing, boolean stone, FallingStone.Skin skin, float lipTop, boolean ahead, float shadowFrom, float shadowTo, boolean offFloor, boolean trunkRight) {
+        boolean wood() { return stone && skin.wood(); }
+    }
 
     /** Removed stone property (#360, #792): the stone's own y is where its lip hangs; a map that still carries it fails the load. */
     static final String LIP_TOP = "lipTop";
@@ -163,7 +165,7 @@ final class FallingTrapLayout {
                 : "it strikes ahead of a runner and must say so and look so: '" + AHEAD + "' (from " + AHEAD_LEAD + " px, #945)"));
         FallingStone.Skin skin = null;
         if (stone) skin = FallingStone.skin(o.prop("skin", FallingStone.DEFAULT_SKIN)); // Unknown skin fails loudly.
-        boolean bough = stone && skin.onTrunk();
+        boolean bough = stone && skin.onTrunk(), inRoof = stone && skin.wood() && !bough;
         String trunk = o.prop(TRUNK, "");
         if (bough ? !"left".equals(trunk) && !"right".equals(trunk) : o.properties.containsKey(TRUNK))
             throw bad(o, bough ? "a bough needs property " + TRUNK + ", left or right (the side its tree stands on)" : "only a bough has a " + TRUNK);
@@ -193,6 +195,8 @@ final class FallingTrapLayout {
         if (stone) {
             if (bough && landing - bottom < BOUGH_CLEARANCE)
                 throw bad(o, "a bough hangs " + BOUGH_CLEARANCE + " px over the floor or more (now " + (landing - bottom) + "), out of a full jump's reach");
+            if (inRoof && landing - bottom < BOUGH_CLEARANCE && !(zone.x <= body.x && zone.x + zone.width >= body.x + body.width && zone.y <= bottom))
+                throw bad(o, "a bough in a roof this low (" + (landing - bottom) + " px over the floor, " + BOUGH_CLEARANCE + " or more is out of reach) needs a zone over its whole column, up to its tip: a jump must set it off before he meets it");
             // The stone leaves from where its trap is drawn (#792): its y is the lip's top, so it hangs from the room top (the
             // off-screen band, the lip then drawn at the camera's top edge), from a solid block or from a drawn tile row over it.
             if (!bough && body.y != room.y && !underCollision(body.y, body, map) && !underTiles(body.y, body, map.map))

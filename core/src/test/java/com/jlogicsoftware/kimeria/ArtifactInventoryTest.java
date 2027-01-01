@@ -104,13 +104,13 @@ class ArtifactInventoryTest {
         assertTrue(inventory.contains("forest-1", at(10)));
         assertFalse(inventory.hasFullSet("forest-1"));
         assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", at(12), 0));
-        assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", at(12), 9));
+        assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", at(12), 11));
         assertThrows(IllegalArgumentException.class, () -> inventory.collect("forest-1", at(12), ItemType.PAGE), "a page has its own call");
     }
 
     @Test void restoredPagesAreSecuredSurviveRestartLevelAndEndWithTheRun() {
         ArtifactInventory inventory = new ArtifactInventory();
-        inventory.restorePages(0b101 | (1 << 9)); // bits that are no page are dropped
+        inventory.restorePages(0b101 | (1 << 10)); // bits that are no page are dropped
         assertEquals(0b101, inventory.pagesMask());
         assertEquals(0b101, inventory.securedPagesMask());
         inventory.beginLevel();

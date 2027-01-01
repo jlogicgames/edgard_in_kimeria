@@ -11,6 +11,8 @@ public final class TrapWarnings {
     public static final float FALLING_PLATFORM_SECONDS = 0.5f;
     /** A piece of the Swamp's crust: it holds a runner, who is over it in 0.12 s, and drops one who stops. */
     public static final float CRUST_SECONDS = 0.3f;
+    /** The water of a beaver's lodge (D355): from the burst of its plug, or the first bubbles of a stop, to its climb; and the whole stop at a mark. */
+    public static final float FLOOD_WARNING_SECONDS = 0.8f, FLOOD_REST_SECONDS = 2f;
     /** Default warning before a trap's lethal event; reusable by new traps. */
     public static final float DEFAULT_WARNING_SECONDS = 0.4f;
     /** The forest spider's bite wind-up (D102): shorter than the default, since its target is locked and the dodge is one step. */

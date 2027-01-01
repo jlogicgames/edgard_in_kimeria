@@ -87,6 +87,7 @@ final class RoomDifficulty {
     static List<String> caves() {
         List<String> names = new ArrayList<>(CAVES.keySet());
         names.add(0, "forest-1-guard-cave");
+        names.add(SwampFernLodgeTest.ROOM);
         return names;
     }
 
@@ -216,7 +217,23 @@ final class RoomDifficulty {
         return level;
     }
 
-    static Measured cave(String name) {
+    /** The Swamp's first lodge, by the hero of its own test. */
+    private static Measured lodge() throws Throwable {
+        SwampFernLodgeTest test = new SwampFernLodgeTest();
+        call(test, "setUp");
+        HeadlessLevelHarness h = (HeadlessLevelHarness) field(test, "h").get(test);
+        Function<Level, RouteHero.Hero> hero = taken(test);
+        call(test, "setLonger", false);
+        assertOrdinaryWarnings(h.game());
+        ImpreciseLevel level = enter(h, "swamp-1", SwampFernLodgeTest.OUTSIDE, SwampFernLodgeTest.ROOM);
+        return new Measured(level, h, () -> level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0)), l -> {
+            RouteHero.Hero acts = hero.apply(l);
+            while (true) { h.held.clear(); h.pressed.clear(); acts.act(l, l.player.hitboxBounds()); l.update(HeadlessLevelHarness.STEP); }
+        });
+    }
+
+    static Measured cave(String name) throws Throwable {
+        if (name.equals(SwampFernLodgeTest.ROOM)) return lodge();
         HeadlessLevelHarness h = new HeadlessLevelHarness();
         h.setUp();
         if (DENS.contains(name)) return den(h, name);
@@ -533,7 +550,7 @@ final class RoomDifficulty {
     /** Every cave the maps of the Forest hold: a map with a {@code SideRoom}, named after it. */
     static Set<String> cavesOfTheMaps() throws IOException {
         Set<String> names = new java.util.TreeSet<>();
-        try (var files = Files.list(assets().resolve("tiles/forest"))) {
+        for (String world : new String[]{"forest", "swamp"}) try (var files = Files.list(assets().resolve("tiles/" + world))) {
             for (Path f : files.filter(f -> f.toString().endsWith(".tmx")).toList())
                 if (Files.readString(f).contains("type=\"SideRoom\"")) names.add(f.getFileName().toString().replace(".tmx", ""));
         }

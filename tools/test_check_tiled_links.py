@@ -461,7 +461,7 @@ class FallingTrapLinksTest(unittest.TestCase):
         self.assertIn('removed (#792)', check(fmap(falling('FallingBranch', extra='<property name="lipTop" value="240"/>')))[0])
 
     def test_skin_names_are_read_from_the_java_class(self):
-        self.assertEqual(('forest', 'bough'), links.falling_stone_skins())
+        self.assertEqual(('forest', 'bough', 'roof-bough'), links.falling_stone_skins())
 
     def test_every_java_fixture_agrees_with_the_checker(self):
         self.assertEqual([], links.check_map(TILES / 'falling-traps-test.tmx'))
@@ -2595,6 +2595,34 @@ class HedgehogProblemsTest(unittest.TestCase):
     def test_its_hearing_is_a_reach_of_the_flowers_gate(self):
         self.assertEqual(160.0, links.java_constant(links.ENEMY_JAVA / 'Hedgehog.java', 'HEAR_RANGE'))
         self.assertIn('Hedgehog', links.MONSTER_REACH)
+
+
+
+class RisingWaterTest(unittest.TestCase):
+    """The mirrors of the lodge's load checks (D355), on the shipped `swamp-fern-lodge` with one thing wrong at a time."""
+    def problems(self, **props):
+        root = ET.parse(links.ROOT / 'assets/tiles/swamp/swamp-fern-lodge.tmx').getroot()
+        spawn, collisions = links.layers(root)['SpawnPoints'], links.layers(root)['Collisions']
+        water = next(o for o in spawn if links.kind(o) == 'RisingWater')
+        swarm = next(o for o in spawn if links.kind(o) == 'MosquitoSwarm')
+        for name, value in props.items():
+            for p in (water if name != 'isVertical' else swarm).iter('property'):
+                if p.get('name') == name:
+                    p.set('value', value)
+        room = links.thorn_room(root, water)
+        places = (collisions, spawn, room, links.standing_places(root, spawn, swarm), links.view_height(), True)
+        return links.rising_water_problems(root, water, spawn, collisions, room) + links.riding_swarm_problems(swarm, water, *places)
+
+    def test_the_shipped_lodge_passes(self):
+        self.assertEqual([], self.problems())
+
+    def test_a_wrong_mark_bank_or_plug_fails(self):
+        for props, said in (({'marks': '192,256,128'}, ''), ({'marks': '250,192'}, ''), ({'marks': '256,192,112'}, 'its last mark'), ({'bankEnd': '150'}, 'no dry bank'), ({'plugY': '340'}, 'plug')):
+            errors = self.problems(**props)
+            self.assertTrue(errors and said in ' '.join(errors), (props, errors))
+
+    def test_a_swarm_that_flies_level_cannot_ride(self):
+        self.assertIn('a swarm over rising water flies up and down', self.problems(isVertical='false'))
 
 
 if __name__ == '__main__':

@@ -49,6 +49,12 @@ public final class SpriteSheets {
     public static final Sheet TRAP_BOUGH_JOINT = new Sheet("images/objects/trap-bough-joint.png", 32, 16);
     public static final Sheet TRAP_BOUGH = new Sheet("images/objects/trap-bough.png", 32, 16);
     public static final Sheet TRAP_BOUGH_CHIPS = new Sheet("images/objects/trap-bough-chips.png", 32, 8);
+    // A beaver's lodge (D355): the bough in its roof (rest, stub, crack, sag), the same off it (fall, broken), the plug of its rising water (whole, burst), the jet, the mark (dry, wet).
+    public static final Sheet TRAP_ROOF_BOUGH_JOINT = new Sheet("images/objects/trap-roof-bough-joint.png", 32, 32);
+    public static final Sheet TRAP_ROOF_BOUGH = new Sheet("images/objects/trap-roof-bough.png", 32, 32);
+    public static final Sheet LODGE_PLUG = new Sheet("images/objects/trap-lodge-plug.png", 40, 40);
+    public static final Sheet LODGE_JET = new Sheet("images/objects/trap-lodge-jet.png", 16, 32);
+    public static final Sheet LODGE_TIDE = new Sheet("images/objects/trap-lodge-tide.png", 32, 8);
     // The log a fern flower wakes, its wake, the footbridge's plank, and the flower: two buds, two opening, two burning (D350).
     public static final Sheet BOG_LOG = new Sheet("images/objects/trap-bog-log.png", 64, 16);
     public static final Sheet BOG_WAKE = new Sheet("images/objects/trap-bog-wake.png", 48, 6);
@@ -102,6 +108,8 @@ public final class SpriteSheets {
     public static final Sheet DECOR_SNAG = new Sheet("images/objects/decor-snag.png", 28, 200);
     // A post of the Swamp's old footbridge (D350).
     public static final Sheet DECOR_BRIDGE_POST = new Sheet("images/objects/decor-bridge-post.png", 16, 96);
+    /** The lodge from outside (D355), drawn by the {@code lodge} skin of a {@code Platform}. */
+    public static final Sheet DECOR_LODGE_HEAP = new Sheet("images/objects/decor-lodge-heap.png", 96, 64);
     // The Swamp's dead tree (D348): the snag in the Swamp's bark, for the rotten boughs.
     public static final Sheet DECOR_BOG_SNAG = new Sheet("images/objects/decor-bog-snag.png", 28, 200);
     // The second trunk (#635): the trunk's bark with a hollow and a burl, so a row of trees does not repeat one shape.

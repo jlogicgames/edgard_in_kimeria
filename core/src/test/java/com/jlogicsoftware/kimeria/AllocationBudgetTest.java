@@ -3204,6 +3204,26 @@ class AllocationBudgetTest {
         assertWithinBudget("decor flowers brush", DECOR_BRUSH_CEILING, bytes);
     }
 
+    /** The beaver's lodge (D355): the hero on the dry nest, the plug bursting, the water climbing to its last mark with bubbles, drowning banks and planks and lifting both swarms, all drawn. */
+    @Test void risingWaterThroughTheRealLevel() {
+        Level level = sideRoom("swamp-1", "swamp-fern-lodge");
+        level.player.position.set(885 - HeroBody.LEFT, 112 - HeroBody.FEET);
+        com.jlogicsoftware.kimeria.entity.objects.RisingWater water = null;
+        for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.RisingWater w) water = w;
+        var flood = water;
+        var drops = level.fx.environment;
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            flood.update(STEP);
+            flood.surface().update(STEP);
+            drops.update(STEP);
+            flood.render(batch);
+            drops.render(batch);
+            flood.surface().render(batch);
+        });
+        assertEquals(com.jlogicsoftware.kimeria.entity.objects.RisingWater.State.FULL, water.state(), "it must climb all the way in this scenario");
+        assertWithinBudget("rising water", DECOR_BRUSH_CEILING, bytes);
+    }
+
     /** The Swamp's living decor (D344), one of each kind in the trial's hummock room: the plants brushed and the hummock loaded or left every {@link #BURST_CYCLE_FRAMES} frames, the wave, the down and the drawing with them. */
     @Test void swampDecorThroughTheRealLevel() {
         Level level = harness.roomOf("swamp-trial", 3);

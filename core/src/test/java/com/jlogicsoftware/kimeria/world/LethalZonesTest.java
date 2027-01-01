@@ -53,7 +53,7 @@ class LethalZonesTest {
 
     /** What never kills by itself: pieces of the room, pickups, mechanisms and what only holds or carries the hero. */
     private static final Set<String> HARMLESS = new TreeSet<>(Set.of("Player", "Collectable", "FireballRefill", "Checkpoint", "Stone", "CarryableTorch", "Torch", "Decor",
-        "HangingVine", "Trigger", "Actionable", "Ladder", "Escalator", "BossLift", "FallingPlatform", "Hummock", "BlackWater", "HoneyFungus", "Snare"));
+        "HangingVine", "Trigger", "Actionable", "Ladder", "Escalator", "BossLift", "FallingPlatform", "Hummock", "BlackWater", "RisingWater", "HoneyFungus", "Snare"));
     /** Gone in the frame of their blast, which is tested once: shown as coming, never as live. */
     private static final Set<String> BLAST_AND_GONE = Set.of("Bomb", "Beetle", "FlyingBeetle");
 

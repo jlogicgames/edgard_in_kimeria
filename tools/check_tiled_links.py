@@ -33,7 +33,8 @@ PUFFBALL_MIN_CALM = 0.8
 VINE_MIN_PERIOD, VINE_AMPLITUDE = 3.5, (35.0, 60.0)
 
 SKINS = ('', 'log', 'branch', 'plank', 'crust')
-PLATFORM_SKINS = ('', 'branch')  # StaticPlatform.Skin (#349, D80)
+PLATFORM_SKINS = ('', 'branch', 'lodge')  # StaticPlatform.Skin (#349, D80, D355)
+LODGE_TOP = 64  # StaticPlatform.LODGE_WIDTH
 VINE_HALF_WIDTH = 4.0
 PUFFBALL_CLOUD, PUFFBALL_INSET = 24.0, 2.0
 # Player hitbox in its 48x48 box (D166): offset x, offset y, width, height. Mirrors Player.BODY_* (pinned by
@@ -1195,8 +1196,9 @@ def swarm_open_long_enough(start, end, highest, lowest):
     return (start <= highest and end >= lowest) or 2 * (end - start) / SWARM_SPEED >= SWARM_MIN_OPEN
 
 
-def swarm_problems(o, collisions, spawn, room, standing, view, cave=False):
-    """Mirror of MosquitoSwarm.problem (D151). `room` is the (x, y, w, h) of the owning room."""
+def swarm_problems(o, collisions, spawn, room, standing, view, cave=False, line=None, water=None):
+    """Mirror of MosquitoSwarm.problem (D151). `room` is the (x, y, w, h) of the owning room. A swarm that rides on rising water (D355) is judged on the `line`
+    (highest, lowest y) it flies with the water at one mark, over the box `water` as its only floor."""
     x, y, w, h = box(o)
     if w <= 0 or h <= 0:
         return ['needs positive bounds']
@@ -1211,6 +1213,8 @@ def swarm_problems(o, collisions, spawn, room, standing, view, cave=False):
     left = x - (0 if vertical else neg * SWARM_TILE) - SWARM_REACH
     right = x + (0 if vertical else pos * SWARM_TILE) + width + SWARM_REACH
     highest, lowest = y - (neg * SWARM_TILE if vertical else 0), y + (pos * SWARM_TILE if vertical else 0)
+    if line:
+        highest, lowest = line
     sweep = (left, highest, right - left, lowest + height - highest)
     if room and (left < room[0] or right > room[0] + room[2] or highest < room[1] or lowest + height > room[1] + room[3]):
         return ['has its sweep leaving the room']
@@ -1230,6 +1234,7 @@ def swarm_problems(o, collisions, spawn, room, standing, view, cave=False):
     posts, waters = [box(s) for s in spawn if kind(s) == 'Hummock'], [box(s) for s in spawn if kind(s) == 'BlackWater']
     floors += [(wx, py, ww, ph) for px, py, pw, ph in posts for wx, _, ww, _ in waters if px < wx + ww and wx < px + pw]
     floors += [(wx, ly, ww, wh) for wx, _, ww, wh in waters for lx, ly, lw, _ in ground for rx, ry, _, _ in ground if lx + lw == wx and rx == wx + ww and ly == ry]
+    floors = [water] if water else floors
     near, far = math.inf, -math.inf
     column = left + 0.5
     while column < right:
@@ -1247,6 +1252,74 @@ def swarm_problems(o, collisions, spawn, room, standing, view, cave=False):
     under = swarm_open_long_enough(highest, min(lowest, near - SWARM_UNDER - height), highest, lowest)
     over = headroom and swarm_open_long_enough(max(highest, far - SWARM_OVER), lowest, highest, lowest)
     return [] if under or over else [f'leaves no way past open for {SWARM_MIN_OPEN} s of a cycle']
+
+
+WATER_JAVA = ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/RisingWater.java'
+WATER_ROOF_GAP, WATER_DRY, WATER_GRID = java_constant(WATER_JAVA, 'ROOF_GAP'), java_constant(WATER_JAVA, 'DRY'), 16
+
+
+def rising_water(o, collisions, room):
+    """((box, marks, bankEnd, plugX, plugY, roof), None) of a RisingWater as RisingWaterLayout.of reads it, or (None, what is wrong)."""
+    x, y, w, h = box(o)
+    if y + h != room[1] + room[3]:
+        return None, "reaches down to the room's lower edge"
+    try:
+        marks = [float(part) for part in prop(o, 'marks').split(',')]
+        numbers = [float(prop(o, key)) for key in ('bankEnd', 'plugX', 'plugY')]
+    except ValueError:
+        return None, 'needs marks (the y of each stop), bankEnd, plugX and plugY'
+    if any(not mark < below or mark % WATER_GRID or mark <= room[1] for below, mark in zip([y] + marks, marks)):
+        return None, 'its marks rise one over the other, in the room and on the 16 px grid'
+    solids = [box(c) for c in collisions if kind(c) not in ('Platform', 'QuickSand')]
+    roof = max([room[1]] + [sy + sh for sx, sy, sw, sh in solids if sy <= room[1] and sx <= x + w / 2 <= sx + sw])
+    return ((x, y, w, h), marks, *numbers, roof), None
+
+
+def rising_water_problems(root, o, spawn, collisions, room):
+    """Mirror of RoomChecks.risingWater and RisingWaterLayout.problem (D355)."""
+    found, wrong = rising_water(o, collisions, room)
+    if wrong:
+        return [wrong]
+    (x, y, w, _), marks, bank_end, plug_x, plug_y, roof = found
+    places = standing_places(root, spawn, o)
+    at_start = [(n, b) for n, b in places if n != 'exit'] + [('hint ' + describe(h), box(h)) for h in layers(root).get('Hints', [])]
+    goals = [(n, b) for n, b in places if n == 'exit'] + [('pickup ' + describe(c), box(c)) for c in spawn if kind(c) == 'Collectable']
+    errors = []
+    if sum(kind(c) == 'RisingWater' for c in spawn) > 1:
+        errors.append('a room has one rising water')
+    if not any(fx + fw == bank_end and fy < y <= fy + fh for fx, fy, fw, fh in (box(c) for c in collisions if kind(c) != 'QuickSand')):
+        errors.append(f'no dry bank ends at its bankEnd {bank_end:g}')
+    if not (x < plug_x < x + w and roof < plug_y < y):
+        errors.append('its plug (plugX, plugY) hangs on the back wall, over the water')
+    errors += [f'covers the room {n} at the start' for n, b in at_start if b[1] + b[3] > y]
+    errors += [f'its last mark is less than {WATER_DRY:g} px under the room {n}' for n, b in goals if b[1] + b[3] > marks[-1] - WATER_DRY]
+    return errors
+
+
+def riding_swarm_problems(o, water, collisions, spawn, room, standing, view, cave):
+    """Mirror of RoomChecks.ridingSwarm (D355): judged at every mark, its line cut off under the roof; it leaves the way from bank to bank open at either's height."""
+    found, _ = rising_water(water, collisions, room)
+    if found is None:
+        return []   # the water itself is refused
+    if prop(o, 'isVertical').lower() != 'true':
+        return ['a swarm over rising water flies up and down']
+    (wx, wy, ww, wh), marks, *_, roof = found
+    ceiling, (x, y, w, _), errors = roof + WATER_ROOF_GAP, box(o), []
+    banks = [f for f in (box(c) for c in collisions if kind(c) != 'QuickSand') if roof < f[1] < wy <= f[1] + f[3]]
+    for level in [wy] + marks:
+        highest = max(ceiling, y - float(prop(o, 'offNeg') or 0) * SWARM_TILE - (wy - level))
+        lowest = max(ceiling, y + float(prop(o, 'offPos') or 0) * SWARM_TILE - (wy - level))
+        said = swarm_problems(o, collisions, spawn, room, standing, view, cave, (highest, lowest), (wx, level, ww, wh))
+        for bank in banks:
+            end = bank[0] + bank[2]
+            to = min((f for f in banks if f[0] >= end), default=None)
+            if to is None or to[0] == end or bank[1] >= level or to[1] >= level or not (x < to[0] and x + w > end):
+                continue
+            said += [f'leaves no way past open for {SWARM_MIN_OPEN} s of a cycle' for way in (bank[1], to[1])
+                     if not (swarm_open_long_enough(highest, min(lowest, way - SWARM_UNDER - SWARM_SIZE[1]), highest, lowest)
+                             or swarm_open_long_enough(max(highest, way - SWARM_OVER), lowest, highest, lowest))]
+        errors += [f'{e} (with the water at {level:g})' for e in said]
+    return errors
 
 
 HEDGEHOG_SPAN_SLACK = 1.0  # Enemy.FLOOR_SLACK: floor blocks that meet within this are one floor
@@ -1408,8 +1481,11 @@ def check_map(path):
         if kind(o) == 'MosquitoSwarm':
             errors.append(f"{describe(o)}: MosquitoSwarm is in the Collisions layer; monsters must be in SpawnPoints")
     for o in (o for o in spawn if kind(o) == 'MosquitoSwarm'):
-        errors.extend(f"MosquitoSwarm {describe(o)} {e}" for e in
-                      swarm_problems(o, collisions, spawn, thorn_room(root, o), standing_places(root, spawn, o), view_height(), in_cave(root, o)))
+        place = (collisions, spawn, thorn_room(root, o), standing_places(root, spawn, o), view_height(), in_cave(root, o))
+        flood = next((w for w in spawn if kind(w) == 'RisingWater'), None)
+        errors.extend(f"MosquitoSwarm {describe(o)} {e}" for e in (swarm_problems(o, *place) if flood is None else riding_swarm_problems(o, flood, *place)))
+    for o in (o for o in spawn if kind(o) == 'RisingWater'):
+        errors.extend(f"RisingWater {describe(o)} {e}" for e in rising_water_problems(root, o, spawn, collisions, thorn_room(root, o)))
     for o in (o for o in spawn if kind(o) in ('RedMob', 'YellowMob')):
         errors.extend(f"{kind(o)} {describe(o)} {e}" for e in walking_mob_problems(o, collisions))
     for o in (o for o in spawn if kind(o) == 'Hedgehog'):
@@ -1564,6 +1640,7 @@ MAX_START_ABOVE_LIP = 8.0  # FallingTrapLayout.MAX_START_ABOVE_LIP (#792): the o
 AHEAD, AHEAD_LEAD = 'ahead', 96.0  # FallingTrapLayout.AHEAD / AHEAD_LEAD (#945): a zone this far before the column strikes ahead of a runner
 ROOTS_RISE = 4.0  # FallingStone.ROOTS_RISE_PX: the top of the ahead-roots frame that lies in the rock above the lip's top
 BOUGH, TRUNK, BOUGH_CLEARANCE = 'bough', 'trunk', 112.0  # FallingTrapLayout.TRUNK / BOUGH_CLEARANCE (D348): the skin that hangs from a tree, its side, and its height over the floor
+ROOF_BOUGH = 'roof-bough'  # FallingStone.Hang.ROOF (D355): a bough that grows out of a lodge's roof and, like a stone, hangs under a solid block
 FALLING_PROPERTIES = (*FALLING_ZONE, 'skin', AHEAD, TRUNK)  # FallingTrapLayout.PROPERTIES: any other key fails (a misspelling)
 GAME_JAVA = ROOT / 'core' / 'src' / 'main' / 'java' / 'com' / 'jlogicsoftware' / 'kimeria' / 'KimeriaGame.java'
 
@@ -1734,7 +1811,8 @@ def check_decor(root, spawn, collisions):
                 errors.append(f"{label}: its bottom edge ({bottom:g}) is not on the surface of black water, whole within it")
             continue
         if (prop(o, 'kind') or '').lower() == 'bridge-post':  # D350: a stake of the old footbridge stands in the water, its foot out of sight
-            if not any(_rect(w)[0] <= body[0] and body[0] + body[2] <= _rect(w)[0] + _rect(w)[2] and _rect(w)[1] <= bottom for w in spawn if kind(w) == 'BlackWater'):
+            if not any(_rect(w)[0] <= body[0] and body[0] + body[2] <= _rect(w)[0] + _rect(w)[2] and _rect(w)[1] <= bottom for w in spawn if kind(w) in ('BlackWater', 'RisingWater')) \
+                    and not any(kind(p) == 'Decor' and prop(p, 'kind') == 'bridge-post' and p is not o and _num(p, 'x') == body[0] and body[1] < _num(p, 'y') <= bottom for p in spawn):   # or on a stake under it
                 errors.append(f"{label}: it stands in no black water")
             continue
         if not any(kind(c) != 'QuickSand' and _x_overlap(_rect(c), body) and _num(c, 'y') == bottom for c in collisions):
@@ -2311,6 +2389,9 @@ def check_falling_traps(root, groups):
             errors.append(f"{label}: the room entrance starts the hero inside the zone and the lethal column")
         if bough and landing - bottom < BOUGH_CLEARANCE:
             errors.append(f"{label}: a bough hangs {BOUGH_CLEARANCE:g} px over the floor or more (now {landing - bottom:g}), out of a full jump's reach")
+        elif stone and prop(o, 'skin').lower() == ROOF_BOUGH and landing - bottom < BOUGH_CLEARANCE and not (
+                zone[0] <= body[0] and zone[0] + zone[2] >= body[0] + body[2] and zone[1] <= bottom):
+            errors.append(f"{label}: a bough in a roof this low ({landing - bottom:g} px over the floor, {BOUGH_CLEARANCE:g} or more is out of reach) needs a zone over its whole column, up to its tip")
         elif stone and not bough:   # a bough hangs from its tree (check_branch_roots), in plain view
             cave = in_cave(root, o)
             # The stone leaves from where its trap is drawn (#792): its y is the lip's top (FallingTrapLayout.validate).
@@ -2381,7 +2462,9 @@ def check_branches(root, spawn, collisions):
     errors = []
     for c in collisions:
         if kind(c) == 'Platform' and prop(c, 'skin') not in PLATFORM_SKINS:
-            errors.append(f"Platform {describe(c)}: unknown skin '{prop(c, 'skin')}' (expected branch)")
+            errors.append(f"Platform {describe(c)}: unknown skin '{prop(c, 'skin')}' (expected branch or lodge)")
+        elif kind(c) == 'Platform' and prop(c, 'skin') == 'lodge' and _num(c, 'width') != LODGE_TOP:
+            errors.append(f"Platform {describe(c)}: a lodge is {LODGE_TOP} px wide")
         elif kind(c) == 'Platform' and prop(c, 'skin') == 'branch' and _num(c, 'width') != 32:
             errors.append(f"Platform {describe(c)}: a branch is one 32x16 segment")
     for o in spawn + collisions:
@@ -2578,7 +2661,7 @@ def check_passages(path):
 # Its ReturnPortal (#872), where the way back grows after 15 deaths in a row, lies inside it, clear of the room's start body by DECOY_START_CLEAR (a respawn must not
 # send the hero back at once) and of every lethal object by DECOY_LETHAL_CLEAR.
 DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_WIDTH, DEN_PIT_WIDTH = 24.0, 96.0, 640.0, 48.0
-SIDE_ROOM_WIDTHS = {'forest-2': 960.0, 'forest-3': 1280.0, 'forest-4': 1280.0}   # D261; every other map: one screen
+SIDE_ROOM_WIDTHS = {'forest-2': 960.0, 'forest-3': 1280.0, 'forest-4': 1280.0, 'swamp-1': 960.0}   # D261, D355; every other map: one screen
 SIDE_ROOM_HEIGHT = 368.0   # #981: one screen high; the upper limit, a shorter cave passes
 SIDE_ROOM_HEIGHTS = {'forest-2': 544.0, 'forest-3': 736.0, 'forest-4': 736.0}   # #981: one and a half screens, then two (the 16 px grid); every other map: one screen
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (

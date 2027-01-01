@@ -19,6 +19,7 @@ from typing import NamedTuple
 TILE = 16
 PROPERTY = 'cave'          # the SideRoom property, and the property of the five layers
 BURROW_PROPERTY = 'burrow'   # the SideRoom property of a wolf den (#995): its cave is an earthen burrow, not stone (docs/ART_DIRECTION.md, "Den burrows")
+LODGE_PROPERTY = 'lodge'     # the SideRoom property of a beaver's lodge (D355): a wall of sticks and clay (docs/ART_DIRECTION.md, "Lodges")
 ROWS_ABOVE = 1             # layer rows over the room's top: the camera's top moves 0 to 8 px, plus the shake
 BLEED = 1                  # back-wall columns past each side of the room: the shake
 BODY = 28                  # the hero's body (D166)
@@ -87,6 +88,10 @@ BURROW = Look('forest/den',
               (('rootlet-a', 1), ('rootlet-b', 1), ('rootlet-c', 2)), tuple((f'grit-{k}', 1) for k in 'abc'),
               {'root-s': (1, 1), 'root-m': (1, 2), 'root-l': (2, 3)}, {'root-l': 'root-m', 'root-m': 'root-s', 'root-s': None},
               {'heap-s': (1, 1), 'heap-m': (2, 2), 'heap-l': (3, 2)}, 6)
+# A beaver's lodge (D355, art/parallax/swamp/lodge.grid): the burrow's slots over clay, its roots retyped as gnawed sticks. Each lodge has a motif of its own typed
+# for it (D352): the first, `butts-*`, fans of gnawed log ends stacked on the banks, and the nest's `nest` of pale shavings. No claw scratches and no bones.
+LODGE = BURROW._replace(tileset='swamp/lodge', faces={**{piece: size for piece, size in BURROW.faces.items() if not piece.startswith('claws')},
+                                                      'butts-a': (3, 3), 'butts-b': (2, 3), 'nest': (4, 1)}, mounds={})
 # What is typed for each cave room, in room tile columns: the roof's thickness in tiles per column (before the rule cuts it), the
 # horns under it, the mounds on the floor, the depth in px at which the left and right buttress end, and the large and medium
 # features on the wall (piece, column, row): the two rooms arrange them differently.
@@ -233,6 +238,19 @@ ROOMS = {
                 ('rootfall-c', 33, 2), ('rootfall-d', 37, 2), ('rootfall-a', 40, 2), ('rootfall-b', 43, 2), ('rootfall-c', 47, 2), ('rootfall-b', 51, 2), ('rootfall-a', 54, 2),
                 ('rootfall-d', 58, 2), ('rootfall-c', 61, 2), ('rootfall-a', 65, 2), ('rootfall-b', 69, 2), ('rootfall-d', 72, 2), ('rootfall-c', 75, 2)),
     },
+    # The first beaver's lodge (D355): three chambers under one roof. A fan of log ends stands on the back of each bank; what hangs from the roof keeps clear of the
+    # rotten boughs (columns 13-15, 35-37, 42-44), which must not be taken for it.
+    'swamp-fern-lodge': {
+        'roof': (1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+                 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1),
+        'horns': ((4, 'root-s'), (7, 'root-m'), (10, 'root-s'), (24, 'root-m'), (28, 'root-s'), (31, 'root-m'), (47, 'root-s'), (50, 'root-m')),
+        'mounds': (),
+        'sides': (90, 60),
+        'face': (('butts-a', 4, 16), ('butts-a', 22, 12), ('butts-b', 34, 12), ('butts-b', 41, 8), ('nest', 55, 6), ('lump-l', 3, 9), ('lump-l', 26, 7), ('lump-l', 47, 9),
+                 ('rootrun-c', 5, 7), ('rootrun-a', 13, 6), ('rootrun-d', 16, 10), ('rootrun-b', 23, 5), ('rootrun-c', 30, 10), ('rootrun-a', 33, 6), ('rootrun-b', 38, 9),
+                 ('rootrun-a', 45, 5), ('rootrun-d', 49, 7), ('rootrun-c', 52, 10), ('clod-a', 14, 12), ('clod-b', 29, 13), ('clod-d', 46, 13), ('clod-c', 50, 12)),
+        'far': (('rootfall-c', 2, 2), ('rootfall-d', 8, 2), ('rootfall-b', 27, 2), ('rootfall-d', 32, 2), ('rootfall-c', 48, 2), ('rootfall-d', 53, 2)),
+    },
     'forest-noose-den': {
         'roof': (3, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2),
         'horns': ((4, 'horn-s'), (10, 'horn-m'), (14, 'horn-m'), (18, 'horn-l'), (24, 'horn-m'), (31, 'horn-s'), (37, 'horn-l'), (41, 'horn-m'), (45, 'horn-m'), (49, 'horn-m'), (53, 'horn-m'), (58, 'horn-s'), (64, 'horn-s'), (70, 'horn-s'), (74, 'horn-m')),
@@ -313,6 +331,12 @@ def columns(text):
     return frozenset(c for _, x, _, width, _ in caves(text) for c in range(x // TILE, (x + width) // TILE))
 
 
+def lodges(text):
+    """The names of the cave rooms whose `SideRoom` carries `lodge`: the beaver's lodges of the Swamp (D355)."""
+    return frozenset(obj.get('name') for obj in ET.fromstring(text).iter('object')
+                     if obj.get('type') == 'SideRoom' and _props(obj).get(LODGE_PROPERTY) == 'true' and _props(obj).get(PROPERTY) == 'true')
+
+
 def burrows(text):
     """The names of the cave rooms whose `SideRoom` carries `burrow`: the wolf dens (#995), drawn as an earthen burrow."""
     return frozenset(obj.get('name') for obj in ET.fromstring(text).iter('object')
@@ -324,6 +348,12 @@ def burrow_columns(text):
     return frozenset(c for name, x, _, width, _ in caves(text) if name in burrows(text) for c in range(x // TILE, (x + width) // TILE))
 
 
+def packed_columns(text):
+    """The play-layer columns of every cave that is not of stone: the burrows' and the lodges'."""
+    packed = burrows(text) | lodges(text)
+    return frozenset(c for name, x, _, width, _ in caves(text) if name in packed for c in range(x // TILE, (x + width) // TILE))
+
+
 def look_of(text):
     """The `Look` of the caves of a map: one for all of them, since a map holds one room (a stone cave and a burrow never share a map). A stone cave
     whose entry in ROOMS types a `tileset` has a wall of its own (#997): that tileset, and the `faces` and `cracks` its own pieces add to the shared ones."""
@@ -332,6 +362,8 @@ def look_of(text):
         raise ValueError('a map cannot hold both a stone cave and a burrow: every room is its own map')
     if dens:
         return den_look(rooms[0][0])
+    if lodges(text):
+        return LODGE
     return stone_look(rooms[0][0] if rooms else None)
 
 
@@ -436,7 +468,9 @@ def stone_look(name):
 
 
 def family(look):
-    """The look a look is one of: BURROW, or STONE for the shared rock and every cave with a wall of its own (#997)."""
+    """The look a look is one of: BURROW, LODGE, or STONE for the shared rock and every cave with a wall of its own (#997)."""
+    if look.tileset.startswith(LODGE.tileset):
+        return LODGE
     return BURROW if look.tileset.startswith(BURROW.tileset) else STONE
 
 
@@ -562,7 +596,7 @@ def _rock_cells(room, limits, hung_from=0, look=STONE):
                     cells.add((r, c))
         edge = 0 if left else count - 1
         cells |= {(r, edge) for r in range(-ROWS_ABOVE, wall + 1) if r < 0 or (r + 1) * TILE <= cap[edge] or (not tall and cap[edge] > hung[edge])}   # no wall head where the reach rule leaves a tall cave's start ledge (#981) too little room, or a flier beside the wall none at all (#1097)
-    if family(look) is BURROW:
+    if family(look) is not STONE:
         cells = _sloped(cells, low, count)
     horns, taken = [], set()
     for col, piece in spec['horns']:
@@ -572,7 +606,7 @@ def _rock_cells(room, limits, hung_from=0, look=STONE):
             top = depth[col]
             if col + w <= count and not any(c in shaft for c in span) and all(depth[c] == top and (top + h) * TILE <= roof[c] for c in span) \
                     and not any((r, c) in cells or (r, c) in taken for c in span for r in range(top, top + h)) \
-                    and not (family(look) is BURROW and any((top - 1, c) in cells and not {(top - 1, c - 1), (top - 1, c + 1)} <= cells for c in span)):   # no root under a slant
+                    and not (family(look) is not STONE and any((top - 1, c) in cells and not {(top - 1, c - 1), (top - 1, c + 1)} <= cells for c in span)):   # no root under a slant
                 horns.append((piece, col, top))
                 taken |= {(r, c) for c in span for r in range(top, top + h)}
                 break

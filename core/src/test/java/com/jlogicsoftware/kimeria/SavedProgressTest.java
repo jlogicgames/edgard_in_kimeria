@@ -203,7 +203,7 @@ class SavedProgressTest {
         assertEquals(TaleSpreads.OPENING_MASK, new SavedProgress(prefs, 3).taleMask(), "a boolean is not a mask");
         prefs.putInteger(Settings.KEY_TALE_UNLOCKED, -1);
         assertEquals(TaleSpreads.ALL_MASK, new SavedProgress(prefs, 3).taleMask(), "every bit set keeps only the spreads there are");
-        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 0b1 | (1 << 21));
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 0b1 | (1 << 23));
         assertEquals(0b1, new SavedProgress(prefs, 3).taleMask(), "a bit of a later build's spread is dropped");
         prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 0);
         assertEquals(0, new SavedProgress(prefs, 3).taleMask(), "a stored empty mask is empty, not the opening");
@@ -278,10 +278,10 @@ class SavedProgressTest {
         prefs.putInteger(Settings.KEY_TALE_UNLOCKED, before | chapter | TaleSpreads.spreadsOfPages(0b11000000));
         assertEquals(before | chapter | TaleSpreads.spreadsOfPages(0b11000000), new SavedProgress(prefs, 3).taleMask(), "pages 7 and 8 are kept, beside every bit an older build wrote");
         assertEquals(0b11000000 | 0b101010, TaleSpreads.pagesOf(new SavedProgress(prefs, 3).taleMask()), "and read back as pages");
-        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 1 << 21 | chapter);
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 1 << 23 | chapter);
         assertEquals(chapter, new SavedProgress(prefs, 3).taleMask(), "the bit after the last entry (a later build's entry) is dropped");
         prefs.putInteger(Settings.KEY_PAGES_READ, -1);
-        assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "the chapter has no read bit: only the eight pages");
+        assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "the chapter has no read bit: only the ten pages");
     }
 
     /** #776: the book's chapter spread at the forest seam is saved like the tales: absent counts as told, written at once, cleared by New Game. */
@@ -425,7 +425,7 @@ class SavedProgressTest {
         prefs.putString(Settings.KEY_PAGES_READ, "broken");
         assertEquals(0, new SavedProgress(prefs, 3).pagesRead());
         prefs.putInteger(Settings.KEY_PAGES_READ, -1);
-        assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "bits past the eight pages are dropped");
+        assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "bits past the ten pages are dropped");
     }
 
     /** D205: the side-trip mark is one key, "level:side", valid only for the saved next level; no other value is read as a side room. */

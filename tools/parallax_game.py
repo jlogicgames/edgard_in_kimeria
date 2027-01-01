@@ -127,10 +127,15 @@ class Kit(NamedTuple):
     head: tuple
     wall: tuple
     left: tuple
+    roof: tuple = ()   # a woven ceiling: the row over its underside, which with the underside is laid by the column, so the weave runs on over walls too
 
 
 STONE_KIT = Kit(CAVE_LIP, CAVE_FOOT, CAVE_STONE, CAVE_DEEP, CEILING_UNDER, CAVE_HEAD, ROCK_RIGHT + ROCK_LEFT + CAVE_HEAD, ROCK_LEFT + CAVE_HEAD[1:])
 EARTH_KIT = Kit(DEN_LIP, DEN_FOOT, DEN_EARTH, DEN_DEEP, DEN_CEILING, DEN_HEAD, DEN_WALL_RIGHT + DEN_WALL_LEFT + DEN_HEAD, DEN_WALL_LEFT + DEN_HEAD[1:])
+# A beaver's lodge (D355, art/terrain/swamp/terrain.grid `lodge-*`) on the Swamp's sheet: a lip of trodden clay, clay with sticks and now and then a cobble, a roof of laid sticks.
+# The lip, the feet, the heads and the walls stand on the burrow's ids, the clay and the deep course on the stone cave's.
+LODGE_EARTH, LODGE_COBBLES = (59, 68, 98), (88, 89)
+LODGE_KIT = Kit(DEN_LIP, DEN_FOOT, LODGE_EARTH * 3 + LODGE_COBBLES, CAVE_DEEP, (105, 106, 107, 108), DEN_HEAD, EARTH_KIT.wall, EARTH_KIT.left, (145, 146, 147, 148))
 TERRAIN_TSX_TEXT = ('<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1.10" tiledversion="1.11.2" name="{name}" '
                     'tilewidth="16" tileheight="16" tilecount="160" columns="20">\n'
                     ' <image source="../images/Tileset/{name}.png" width="320" height="128"/>\n</tileset>\n')
@@ -231,7 +236,7 @@ def variant(r, c, count):
     return (x ^ x >> 16) % count
 
 
-def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset(), aside=frozenset(), burrow=frozenset()):
+def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset(), aside=frozenset(), burrow=frozenset(), kit=EARTH_KIT):
     """The play rows with the room-edge seams gone (#236) and the blocks given faces (D114), every cell's emptiness
     unchanged (collision and `CollisionVisibilityTest` read it). A slab tile set into a floor (ground tops on both sides) becomes the
     floor's top. The lit walk edge is
@@ -327,7 +332,7 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
         if run:
             rows[run[-1]][c] = ROCK_FOOT[inward < 0]
     bare_cave(rows, bare - burrow, drawn)
-    burrow_cave(rows, burrow, drawn)
+    burrow_cave(rows, burrow, drawn, kit)
     for c in outside:
         for r in range(height):
             rows[r][c] = drawn[r][c]
@@ -376,28 +381,28 @@ def bare_cave(rows, columns, drawn):
                 row[c] = pick(r, c, CAVE_STONE, drawn)
 
 
-def burrow_cave(rows, columns, drawn):
+def burrow_cave(rows, columns, drawn, kit=EARTH_KIT):
     """The grass, the moss and the soil out of a wolf den's `columns`, in place (#995): every top is the lip of trodden clay, the end walls are earth, their feet
-    and the soil under the lip packed earth. No cell changes between empty and drawn (the same walk as `bare_cave`)."""
+    and the soil under the lip packed earth, all of `kit` (a beaver's lodge has its own, D355). No cell changes between empty and drawn (the same walk as `bare_cave`)."""
     for r, row in enumerate(rows):
         for c in columns:
             gid = row[c]
             if gid in GROUND[0] + (PILLAR_TOP,):
-                row[c] = pick(r, c, DEN_LIP, drawn)
+                row[c] = pick(r, c, kit.lip, drawn)
             elif gid in ROCK_FOOT:
-                row[c] = DEN_FOOT[ROCK_FOOT.index(gid)]
+                row[c] = kit.foot[ROCK_FOOT.index(gid)]
             elif gid in ROCK_RIGHT + ROCK_LEFT:
-                faces = DEN_WALL_RIGHT if gid in ROCK_RIGHT else DEN_WALL_LEFT
+                faces = [v for v in kit.wall if v not in kit.head and (v in kit.left) == (gid in ROCK_LEFT)]
                 row[c] = next(v for v in faces if not r or v != rows[r - 1][c])
             elif gid in EARTH:
-                row[c] = pick(r, c, DEN_EARTH, drawn)
+                row[c] = pick(r, c, kit.stone, drawn)
 
 
-def stone_floor(rows, columns, floors, drawn, burrow=frozenset()):
+def stone_floor(rows, columns, floors, drawn, burrow=frozenset(), earth=EARTH_KIT):
     """A cave's floor as bare stone (a wolf den's `burrow` columns as packed earth), in place (#873, #995): every drawn cell of `columns` from its floor row down that is
     not the lip, the room's bottom row and the bleed under it in the darker course. `floors` = {column: floor row}; nothing empty is filled."""
     for c in columns:
-        kit = EARTH_KIT if c in burrow else STONE_KIT
+        kit = earth if c in burrow else STONE_KIT
         for r in range(floors[c], len(rows)):
             if rows[r][c] and rows[r][c] not in kit.lip:
                 rows[r][c] = pick(r, c, kit.stone, drawn) if r < len(rows) - pm.BLEED_ROWS - 1 else kit.deep
@@ -414,18 +419,20 @@ def ceiling_cells(text):
     return cells
 
 
-def lay_ceiling(rows, cells, drawn, burrow=frozenset()):
+def lay_ceiling(rows, cells, drawn, burrow=frozenset(), earth=EARTH_KIT):
     """The ceiling's tiles over its cells, in place, after `retile` (which must not see them: a ceiling beside an end wall would
     turn the wall into soil): the dark course on top, bare stone, and the broken underside on its last row. The ceiling runs the
     whole width of the room, over the end walls, as the floor runs under them: a wall butts into it (`head`) and never crosses
     it, so the last row over a wall is plain stone. The ceiling of a wolf den's `burrow` columns is packed earth with a fringe of root hairs (#995)."""
     for (c, r), depth in cells.items():
-        kit = EARTH_KIT if c in burrow else STONE_KIT
+        kit = earth if c in burrow else STONE_KIT
         under_wall = r == depth - 1 and (rows[depth][c] in kit.wall)
         if under_wall:
             rows[depth][c] = kit.head[rows[depth][c] in kit.left]
         under_partition = r == depth - 1 and rows[depth][c] in kit.stone   # a partition inside a maze hangs from the ceiling: no broken underside crosses it (#1097)
-        if r == depth - 1 and not under_wall and not under_partition:
+        if kit.roof and r:
+            rows[r][c] = (kit.ceiling if r == depth - 1 else kit.roof)[c % len(kit.roof)]
+        elif r == depth - 1 and not under_wall and not under_partition:
             rows[r][c] = pick(r, c, kit.ceiling, drawn)
         else:
             rows[r][c] = pick(r, c, kit.stone, drawn) if r else kit.deep
@@ -537,12 +544,13 @@ def play_layer(text, rows, below):
     ceiling, drawn = ceiling_cells(text), [list(r) for r in rows]
     for c, r in ceiling:
         rows[r][c] = 0
-    cave, burrow = cave_rooms.columns(text), cave_rooms.burrow_columns(text)
-    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave, outside_columns(text), aside_cells(text), burrow), hanging_roots(text))
-    lay_ceiling(rows, ceiling, drawn, burrow)
+    cave, burrow = cave_rooms.columns(text), cave_rooms.packed_columns(text)
+    kit = LODGE_KIT if cave_rooms.lodges(text) else EARTH_KIT
+    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave, outside_columns(text), aside_cells(text), burrow, kit), hanging_roots(text))
+    lay_ceiling(rows, ceiling, drawn, burrow, kit)
     rows = swamp_rows(rows) if wet else rows
     bled = pm.play_bleed(rows, FOREST_FIRST_GID, below)    # the Background's buried bottom row and the deep soil rows below
-    stone_floor(bled, cave, cave_rooms.floors(text), drawn + below, burrow)
+    stone_floor(bled, cave, cave_rooms.floors(text), drawn + below, burrow, kit)
     return bled
 
 

@@ -805,7 +805,7 @@ class FallingTrapsTest {
     }
 
     @Test void theSkinListIsTheForestAndTheBoughAndThePythonCheckerReadsItFromThisClass() {
-        assertEquals(Set.of("forest", "bough"), FallingStone.skinNames());
+        assertEquals(Set.of("forest", "bough", "roof-bough"), FallingStone.skinNames());
     }
 
     private static final float BOUGH_X = 100, BOUGH_Y = 150, BOUGH_FLOOR = 304;

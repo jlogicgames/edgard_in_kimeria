@@ -121,18 +121,18 @@ class HealerDialogueViewTest {
     /** #1227, D328, #1251: the healer's words are pages of the book, the fairy right after the opening's four, with the number each has in "Tale so far"; what is no page carries none. */
     @Test void theHealersWordsCarryTheirPageNumberInEveryLanguage() {
         for (Language language : Language.values()) {
-            assertEquals(List.of("5/34", "6/34"), numbers(HealerDialogue.taleFairy(false), language));
-            assertEquals(List.of("7/34", "8/34"), numbers(HealerDialogue.firstDeath(), language));
-            assertEquals(List.of("9/34", "10/34", "11/34", "12/34", "13/34"), numbers(HealerDialogue.tutorialEnd(true), language));
-            assertEquals(List.of("14/34"), numbers(HealerDialogue.taleWitch(true), language));
-            assertEquals(List.of("23/34", "24/34"), numbers(HealerDialogue.taleFire(true), language));
-            assertEquals(List.of("29/34", "30/34"), numbers(HealerDialogue.taleDen(true), language));
-            assertEquals(List.of("33/34", "34/34"), numbers(HealerDialogue.taleTablet(true), language));
+            assertEquals(List.of("5/36", "6/36"), numbers(HealerDialogue.taleFairy(false), language));
+            assertEquals(List.of("7/36", "8/36"), numbers(HealerDialogue.firstDeath(), language));
+            assertEquals(List.of("9/36", "10/36", "11/36", "12/36", "13/36"), numbers(HealerDialogue.tutorialEnd(true), language));
+            assertEquals(List.of("14/36"), numbers(HealerDialogue.taleWitch(true), language));
+            assertEquals(List.of("23/36", "24/36"), numbers(HealerDialogue.taleFire(true), language));
+            assertEquals(List.of("29/36", "30/36"), numbers(HealerDialogue.taleDen(true), language));
+            assertEquals(List.of("33/36", "34/36"), numbers(HealerDialogue.taleTablet(true), language));
             assertFalse(String.join("", numbers(HealerDialogue.bossRetry(true), language)).contains("/"), "the retry offer is no page");
             assertFalse(String.join("", numbers(HealerDialogue.afterVictory(true), language)).contains("/"), "the victory's words are no page yet");
             HealerDialogue meeting = new HealerDialogue(false, false, false, false, false, false, false);
             List<String> met = numbers(meeting, language);
-            assertTrue(met.contains("7/34") && met.contains("8/34"), language + ": the thread tied before the boss lies on the thread's pages: " + met);
+            assertTrue(met.contains("7/36") && met.contains("8/36"), language + ": the thread tied before the boss lies on the thread's pages: " + met);
             assertTrue(met.contains("-"), "and the trade has no number");
         }
     }

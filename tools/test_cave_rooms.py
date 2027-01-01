@@ -14,9 +14,12 @@ import parallax_sprites as sprites
 import tmx
 
 
+WALL_SHEETS = ('forest-cave', 'forest-den', 'swamp-lodge')   # how the sheet of a cave's rock begins
+
+
 def cave_first_gid(root):
-    """The first gid of the tileset a cave map's rock is drawn from: the stone cave's, or the wolf dens' burrow."""
-    return next(int(t.get('firstgid')) for t in root.findall('tileset') if t.get('source').rsplit('/', 1)[-1].startswith(('forest-cave', 'forest-den')))
+    """The first gid of the tileset a cave map's rock is drawn from: the stone cave's, the wolf dens' burrow or a beaver's lodge."""
+    return next(int(t.get('firstgid')) for t in root.findall('tileset') if t.get('source').rsplit('/', 1)[-1].startswith(WALL_SHEETS))
 
 
 def on_every_map(test):
@@ -30,7 +33,7 @@ def on_every_map(test):
             self.TEXT = self.path.read_text(encoding='utf-8')
             self.CAVES, self.ROOT = cave_rooms.caves(self.TEXT), ET.fromstring(self.TEXT)
             self.FIRST = cave_first_gid(self.ROOT)
-            self.KIT = game.EARTH_KIT if self.LOOK is cave_rooms.BURROW else game.STONE_KIT
+            self.KIT = game.EARTH_KIT if self.LOOK is cave_rooms.BURROW else game.LODGE_KIT if self.LOOK is cave_rooms.LODGE else game.STONE_KIT
             self.PIT = {x // pm.TILE + c for name, x, *_ in self.CAVES for c in self.PITS.get(name, ())}
             with self.subTest(map=self.path.name):
                 test(self)
@@ -47,6 +50,13 @@ SHEET_COLUMNS = SHEET.width // pm.TILE
 CEILING_ROWS = 3   # the solid ceiling of a cave (the author, 2026-12-07)
 BURROW_SPOTS = sprites.layout('forest/den')[0]
 BURROW_SHEET = sprites.sheet('forest/den')[2].convert('RGBA')
+LODGE_SPOTS = sprites.layout('swamp/lodge')[0]
+LODGE_SHEET = sprites.sheet('swamp/lodge')[2].convert('RGBA')
+
+
+def drawn(look):
+    """The pieces and the sheet of `look`."""
+    return (BURROW_SPOTS, BURROW_SHEET) if look is cave_rooms.BURROW else (LODGE_SPOTS, LODGE_SHEET) if look is cave_rooms.LODGE else (SPOTS, SHEET)
 
 
 def layer_of(text, name):
@@ -56,14 +66,14 @@ def layer_of(text, name):
 
 def piece_ids(prefix, look=cave_rooms.STONE):
     """The tile ids of the sheet of `look` whose piece name starts with `prefix`."""
-    spots = BURROW_SPOTS if look is cave_rooms.BURROW else SPOTS
+    spots = drawn(look)[0]
     return {(r0 + j) * SHEET_COLUMNS + c0 + i for name, (c0, r0, w, h) in spots.items() if name.startswith(prefix)
             for j in range(h) for i in range(w)}
 
 
 def mound_ids(look):
     """The tile ids of the pieces a cave stands on its floor in the back plane (its mounds, or a burrow's heaps)."""
-    return {tile for name in look.mounds for tile in piece_ids(name, look)} if look is cave_rooms.BURROW else piece_ids('mound-')
+    return {tile for name in look.mounds for tile in piece_ids(name, look)} if look in (cave_rooms.BURROW, cave_rooms.LODGE) else piece_ids('mound-')
 
 
 def terrain_cave_gids():
@@ -121,7 +131,7 @@ class CaveRoomsTest(unittest.TestCase):
     @on_every_map
     def test_no_roof_side_or_horn_pixel_comes_within_reach(self):
         rock, mounds = self.grid('cave-rock'), mound_ids(self.LOOK)
-        sheet = BURROW_SHEET if self.LOOK is cave_rooms.BURROW else SHEET
+        sheet = drawn(self.LOOK)[1]
         for cave in self.CAVES:
             name, x, _, width, _ = cave
             limit = cave_rooms.reach(self.TEXT, cave)
@@ -139,7 +149,7 @@ class CaveRoomsTest(unittest.TestCase):
 
     @on_every_map
     def test_a_lintel_has_no_square_end_and_no_gap(self):
-        rock, spots = self.grid('cave-rock'), BURROW_SPOTS if self.LOOK is cave_rooms.BURROW else SPOTS
+        rock, spots = self.grid('cave-rock'), drawn(self.LOOK)[0]
         ids = {name: spots[name][1] * SHEET_COLUMNS + spots[name][0] for name in spots if name.startswith(('lintel', 'mass-'))}
         for name, x, _, width, _ in self.CAVES:
             first, last = x // pm.TILE, (x + width) // pm.TILE - 1
@@ -180,7 +190,7 @@ class CaveRoomsTest(unittest.TestCase):
                 self.assertIn(block, cave_rooms.ceiling_blocks(self.TEXT), name)
             inner = [o for o in self.ROOT.find("objectgroup[@name='Collisions']") if o.get('type') == 'Wall' and x <= float(o.get('x')) < x + width]
             walls = [o for o in inner if float(o.get('x')) in (x, x + width - pm.TILE)]   # the side walls; a partition inside a maze (#1097) is a wall too, but stands where it is drawn
-            hung = {c for o in inner if float(o.get('y')) == CEILING_ROWS * pm.TILE
+            hung = {c for o in self.ROOT.find("objectgroup[@name='Collisions']") if o.get('name') != cave_rooms.CEILING and float(o.get('y')) == CEILING_ROWS * pm.TILE   # a lodge's partitions are plain blocks
                     for c in range(int(float(o.get('x'))) // pm.TILE, (int(float(o.get('x')) + float(o.get('width'))) - 1) // pm.TILE + 1)}
             self.assertEqual(2, len(walls), name)
             self.assertEqual(self.PARTITIONS.get(name, 0), len(inner) - len(walls), f'{name}: the partitions')
@@ -188,7 +198,7 @@ class CaveRoomsTest(unittest.TestCase):
             for wall in walls:
                 top, bottom = float(wall.get('y')), float(wall.get('y')) + float(wall.get('height'))
                 column = float(wall.get('x'))
-                stands = min(float(o.get('y')) for o in blocks if float(o.get('x')) <= column < float(o.get('x')) + float(o.get('width')) and float(o.get('y')) >= top)   # what the wall stands on: the floor, or the ledge beside it
+                stands = (min(float(o.get('y')) for o in blocks if float(o.get('x')) <= column < float(o.get('x')) + float(o.get('width')) and float(o.get('y')) >= top)) if not (bottom == float(self.ROOT.get('height')) * pm.TILE) else bottom   # what the wall stands on: the floor, the ledge beside it, or nothing: it goes down to the room's edge
                 self.assertEqual((CEILING_ROWS * pm.TILE, stands), (top, bottom), f'{name}: from the ceiling to the floor or the ledge it stands on')
                 self.assertEqual(floors[first] * pm.TILE if column == first * pm.TILE and floors[first] * pm.TILE == stands else stands, stands)
             profile = cave_rooms.ceiling_profile(self.TEXT, (name, x, 0, width, 0))   # a step of a tall cave's ceiling (#981) comes down further in its columns
@@ -200,7 +210,7 @@ class CaveRoomsTest(unittest.TestCase):
                 self.assertGreaterEqual(depth, CEILING_ROWS, f'{name}: column {c}')
                 self.assertTrue(all(rows[r][c] for r in range(depth)), f'{name}: column {c} of the ceiling')
                 wall = c in (first, last) or c in hung
-                self.assertIn(rows[depth - 1][c], self.KIT.stone if wall else self.KIT.ceiling, f'{name}: column {c}')
+                self.assertIn(rows[depth - 1][c], self.KIT.stone if wall and not self.KIT.roof else self.KIT.ceiling, f'{name}: column {c}')   # a woven roof runs on over the walls
                 self.assertEqual(wall, bool(rows[depth][c]), f'{name}: open under the ceiling but for the walls, column {c}')
             self.assertEqual(self.KIT.head, (rows[CEILING_ROWS][first], rows[CEILING_ROWS][last]), f'{name}: each wall has its head')
 
@@ -213,7 +223,7 @@ class CaveRoomsTest(unittest.TestCase):
             for c, gid in enumerate(row):
                 self.assertEqual(c in columns, bool(gid), f'cave row {r} column {c}')
         self.assertFalse([c for row in rock + face for c, gid in enumerate(row) if gid and c not in columns])
-        opaque = (BURROW_SHEET if self.LOOK is cave_rooms.BURROW else SHEET).getchannel('A')
+        opaque = drawn(self.LOOK)[1].getchannel('A')
         for gid in {gid for row in wall for gid in row if gid}:
             tile = gid - self.FIRST
             left, top = tile % SHEET_COLUMNS * pm.TILE, tile // SHEET_COLUMNS * pm.TILE
@@ -536,6 +546,44 @@ class BurrowRoomsTest(CaveRoomsTest):
         self.assertNotEqual(a['roof'], b['roof'])
 
 
+class LodgeRoomsTest(CaveRoomsTest):
+    """A beaver's lodge (D355, docs/ART_DIRECTION.md "Lodges"): a cave by every rule above that is about reach, the ceiling, the walls and the map; its floor is clay and its roof woven."""
+    LEVELS = ('swamp-1',)
+    LOOK = cave_rooms.LODGE
+    HANGING = ('rootfall',)
+    SPLIT = staticmethod(lambda piece: piece.startswith('rootrun'))   # a stick through the clay
+    MEDIUM = (20, 18)    # set by what the first lodge has under its nests and fans
+    PITS = {'swamp-fern-lodge': (*range(9, 13), *range(25, 34), *range(45, 53))}   # the open water: room x 144-208, 400-544 and 720-848
+    PARTITIONS = {'swamp-fern-lodge': 0}   # its two hang from the roof as blocks without a type
+    test_both_dens_are_caves = test_the_binding_figures_of_the_card = test_no_two_caves_share_a_wall = None   # the stone caves' own lists and figures
+    test_no_grass_moss_or_soil_in_a_cave = test_the_floor_of_a_cave_is_bare_stone_all_the_way_down = test_a_cave_floor_is_thick_with_mushrooms = None   # judged as clay below
+    test_a_cave_nobody_typed_is_refused = test_the_grid_reader_only_copies_what_is_typed = test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave = None
+
+    def test_the_lodges_of_the_swamp(self):
+        self.assertEqual(['swamp-fern-lodge'], cave_names('swamp-1'))
+
+    @on_every_map
+    def test_a_lodge_draws_its_own_tiles_only(self):
+        kit = self.KIT
+        own = {*kit.lip, *kit.foot, *kit.stone, kit.deep, *kit.ceiling, *kit.head, *kit.wall, *kit.roof, 0}
+        for r, row in enumerate(game.background_rows(self.TEXT)[1] + self.grid('play-below')):
+            self.assertEqual(set(), set(row) - own, f'row {r}')
+
+    @on_every_map
+    def test_every_bank_wears_the_lip_of_clay(self):
+        rows = game.background_rows(self.TEXT)[1]
+        for c, floor in cave_rooms.floors(self.TEXT).items():
+            if c not in self.PIT:
+                self.assertIn(rows[floor][c], (*self.KIT.lip, *self.KIT.stone), f'column {c}')
+
+    @on_every_map
+    def test_its_floor_is_bare_and_its_motif_is_on_the_wall(self):
+        self.assertFalse([v for row in self.grid('floor-decor') for v in row if v], 'the banks go under: nothing lies on them')
+        face = [piece for piece, *_ in cave_rooms.ROOMS[self.path.stem]['face']]
+        self.assertGreaterEqual(sum(piece.startswith('butts-') for piece in face), 3, 'fans of gnawed log ends (D352)')
+        self.assertIn('nest', face)
+
+
 class TallCaveTest(unittest.TestCase):
     """The first tall cave (#981, D309): `forest-burrow-cave` is 544 px high and the only cave that is; every other cave is laid as before."""
 
@@ -645,7 +693,7 @@ class EveryCaveHasItsOwnWallTest(unittest.TestCase):
     def test_no_two_caves_draw_their_wall_from_one_tileset(self):
         sources = {}
         for path in self.ROOMS:
-            source = next(t.get('source') for t in ET.fromstring(path.read_text(encoding='utf-8')).findall('tileset') if t.get('source').rsplit('/', 1)[-1].startswith(('forest-cave', 'forest-den')))
+            source = next(t.get('source') for t in ET.fromstring(path.read_text(encoding='utf-8')).findall('tileset') if t.get('source').rsplit('/', 1)[-1].startswith(WALL_SHEETS))
             sources.setdefault(source, []).append(path.stem)
         shared = {source: rooms for source, rooms in sources.items() if len(rooms) > 1}
         self.assertEqual({}, shared, 'two caves draw one wall')
@@ -664,7 +712,7 @@ class EveryCaveHasItsOwnWallTest(unittest.TestCase):
         walls = {}
         for path in self.ROOMS:
             look = cave_rooms.look_of(path.read_text(encoding='utf-8'))
-            _, colors, _ = sprites.parse(sprites.DIR / f"{look.tileset.split('/')[1]}.grid")
+            _, colors, _ = sprites.parse(sprites.DIR.parent / f'{look.tileset}.grid')
             walls.setdefault(tuple(colors[c] for c in 'aijnqs'), []).append(path.stem)
         self.assertEqual([], [rooms for rooms in walls.values() if len(rooms) > 1])
 

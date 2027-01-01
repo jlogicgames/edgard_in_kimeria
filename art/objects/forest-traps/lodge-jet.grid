@@ -1,0 +1,73 @@
+# The jet out of the burst plug of a beaver's lodge (D355), native 16x32: streaks of water (w the white, c the lit, b the body, d the dark) that run down; each frame ends where it
+# begins, so the game lays it over and over from the hole to the water. Hand-typed.
+size 16 32
+color w dff5ec
+color c 8fcfbf
+color b 4f9488
+color d 2a5f5a
+frame jet1
+..dbbcwcbbcbbd..
+.ddbbcwcbbcbbd..
+.dbbccwcbbcbd...
+.dbbcwwcbbcbd...
+.dbbcwwcbdcbbd..
+..dbcwwcbdcbbd..
+..dbcwcbbdccbbd.
+..dbcwcbbdccbbd.
+.dbbcwcbbdccbbd.
+.dbbcccbbbcwbbd.
+ddbbcccbbbcwbd..
+dbbbbccbbbcwbd..
+dbbbbccbdbcwbd..
+dbbcbccbdbcwcbd.
+.dbcbbcbdbcwcbd.
+.dbcbbcbbbcwcbd.
+.dbccbcbbbcwcbbd
+..dccbbcbbcwcbbd
+..dcwbbcbbccbbd.
+..dcwbbcbbccbbd.
+.dbcwbbccbbcbbd.
+.dbcwcbccbbcbd..
+.dbcwcbbcbbcbd..
+dbbcwcbbcbdcbd..
+dbbcwcbbcbdcbbd.
+.dbccwcbcbdcbbd.
+.dbbcwcbcbbcbbd.
+..dbcwcbccbcbd..
+..dbcwwbbcbcbd..
+..dbbcwcbcbcbbd.
+..dbbcwcbbcbbd..
+..dbbcwcbbcbbd..
+frame jet2
+.dbbcbbccwcbbd..
+.dbbcbbccwcbbbd.
+..dbcbbbcwccbbd.
+..dbccbbcwwcbbd.
+..ddbcbbcwwcbd..
+.dbdbcbbbcwcbd..
+.dbbdccbbcwcbd..
+.dbbdcwbbcwcbbd.
+ddbbbcwbbccbbbd.
+dbbcbcwbdbccbbd.
+dbbcbcwcdbccbd..
+.dbcbcwcdbbcbd..
+.dbccbwcbbbcbbd.
+..dbcbwcbbdcbbd.
+..dbcbccbbdccbbd
+..dbccccbbdcwbbd
+.dbbcwcbbbbcwbd.
+.dbbcwcbcbbcwbd.
+.dbbcwwbcbbcwbd.
+dbbbccwbccbcwd..
+dbbdbcwcbcbccd..
+.dbdbcwcbcbbcbd.
+.dbbbcwcbccbcbd.
+..dbbccwbbcbcbbd
+..dbcbcwbbcbbcbd
+..dbcbcwcbcbbcd.
+.dbbcbbwcbbcbbd.
+.dbbcbbwcdbcbbd.
+.dbbccbwcdbcbd..
+..dbbcbcwcbcbd..
+.dbbcbbcwcbbbd..
+.dbbcbbccwcbbd..

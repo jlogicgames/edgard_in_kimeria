@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="83" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="11" nextobjectid="69">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="83" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="11" nextobjectid="72">
  <properties>
   <property name="backdropx" type="int" value="1744"/>
   <property name="fireflies" type="int" value="0"/>
@@ -280,6 +280,11 @@
  </objectgroup>
  <objectgroup id="6" name="Collisions">
   <object id="37" x="0" y="304" width="176" height="64"/>
+  <object id="69" name="Platform" type="Platform" x="320" y="240" width="64" height="16">
+   <properties>
+    <property name="skin" value="lodge"/>
+   </properties>
+  </object>
   <object id="38" x="272" y="304" width="192" height="64"/>
   <object id="39" x="720" y="272" width="128" height="96"/>
   <object id="40" x="848" y="256" width="32" height="112"/>
@@ -294,6 +299,10 @@
    <point/>
   </object>
   <object id="47" name="swamp-fern" type="RoomExit" x="1264" y="160" width="32" height="48"/>
+  <object id="70" name="swamp-fern-lodge" type="DecoyPortal" x="344" y="192" width="32" height="48"/>
+  <object id="71" name="swamp-fern-lodge" type="DecoyStart" x="400" y="256">
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup id="10" name="Hints">
   <object id="68" name="swamp-fern-controls" type="Hint" x="336" y="0" width="128" height="368">

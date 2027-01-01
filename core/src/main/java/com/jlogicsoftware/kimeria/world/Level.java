@@ -48,6 +48,7 @@ import com.jlogicsoftware.kimeria.entity.items.LeverDriven;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
 import com.jlogicsoftware.kimeria.entity.objects.BogSurface;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+import com.jlogicsoftware.kimeria.entity.objects.RisingWater;
 import com.jlogicsoftware.kimeria.entity.objects.SunkenLog;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
@@ -232,12 +233,14 @@ public class Level implements WorldObject {
     private static final String WALL_RUMBLE_SOUND = "wall_rumble", GRIT_FALL_SOUND = "grit_fall";
     /** The room's bramble chase or null: its wall is drawn over everything else in the room, and it stands still once it has caught the hero. */
     BrambleChase chase;
+    /** The rising water of a beaver's lodge (D355) or null. */
+    RisingWater flood;
     private final LeafFx leafFx = new LeafFx();
     public LeafFx leafFx() { return leafFx; }
     /** Objects whose column or cloud must stay clear of falling leaves (#473): the traps. Package-private: {@code LeafRoomsTest} checks it covers every trap of the catalogue (docs/TRAPS.md). */
     static final java.util.Set<String> LEAF_AVOIDED = java.util.Set.of("FallingBranch", "FallingStone", "Deadfall",
         "HangingHive", "ThornVine", "Bramble", "EmberFissure", "LanceRoot", "LegHold", "ThornRoot", "ThornTuft", "ExplosiveStump", "ExplosiveRoot",
-        "FalseHoneyFungus", "HoneyFungus", "FallingPlatform", "Puffball", "Bomb", "RollingTrunk", "Snare", "BrambleChase", "Crystal", "DripStalactite");
+        "FalseHoneyFungus", "HoneyFungus", "FallingPlatform", "Puffball", "Bomb", "RollingTrunk", "Snare", "BrambleChase", "Crystal", "DripStalactite", "RisingWater");
     private static final float LEAF_AVOID_MARGIN_PX = 24;
     /** The world's drizzle (#781): the drops on a screen, the {@value #RAIN_PROPERTY} property of its backdrop map; none in a cave. */
     private static final String RAIN_PROPERTY = "rain";
@@ -674,6 +677,7 @@ public class Level implements WorldObject {
         startWind();
         boss = null;
         chase = null;
+        flood = null;
         victory = completionSent = false;
         piece = null;
         pieceTaken = pieceRippling = pieceStopped = false;
