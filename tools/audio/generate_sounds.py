@@ -3447,12 +3447,12 @@ def mire_drown() -> list[float]:
 
 
 # ---------------------------------------------------------------- the Swamp's crust (#1267)
-# crust_crack: a piece begins to crack under his feet, 0.3 s before it breaks (platform_crack). Peat and moss, not wood: a few dull cracks that come closer together
-# and grow, over the faint tearing of moss; lower, quieter and shorter than the break, and over before it. No voice: the crust is a thing.
+# crust_crack: a piece begins to crack under his feet, 0.3 s before it breaks (crust_break). Peat and moss, not wood: a few dull cracks that come closer together
+# and grow, over the faint tearing of moss; higher and quieter than the break, and over before it. No voice: the crust is a thing.
 CRUST_SEED = 9401
 CRUST_DURATION = 0.22
 CRUST_TICKS = ((0.004, 0.020, 0.55), (0.082, 0.018, 0.70), (0.138, 0.016, 0.85), (0.176, 0.022, 1.0))  # (start s, seconds, level)
-CRUST_TICK_BAND = (820.0, 700.0)       # Hz centre, bandwidth; the break's snaps lie at 1900
+CRUST_TICK_BAND = (820.0, 700.0)       # Hz centre, bandwidth; the break's thump lies at 380
 CRUST_TEAR_HZ = (600.0, 1000.0)        # the moss, rising as the piece lets go
 CRUST_TEAR_BW = 400.0
 CRUST_TEAR_GAIN = 0.16                 # against the loudest crack
@@ -3470,6 +3470,39 @@ def crust_crack() -> list[float]:
     for start, seconds, level in CRUST_TICKS:
         _add_tick(rng, out, n_samples(start), n_samples(seconds), CRUST_TICK_BAND, level)
     return finish_rms(lowpass(out, CRUST_LOWPASS_HZ), CRUST_RMS_DB, CRUST_PEAK_DB)
+
+
+# crust_break: the piece gives way. One dull thump of wet peat, then the black water squelches up through the hole: a wet band that rises, with one round bubble.
+# Where the warning is several small dry cracks, this is one low blow with water in it; under platform_crack (wood) in level, length and pitch.
+CRUST_BREAK_SEED = 9402
+CRUST_BREAK_DURATION = 0.19
+CRUST_THUMP_START = 0.005              # s, so the blow does not begin with a click
+CRUST_THUMP_BAND = (380.0, 300.0)      # Hz centre, bandwidth; not lower: small speakers do not play it
+CRUST_THUMP_ATTACK = 0.003             # s
+CRUST_THUMP_TAU = 0.026                # s
+CRUST_SQUELCH_START = 0.045            # s
+CRUST_SQUELCH_HZ = (420.0, 950.0)
+CRUST_SQUELCH_BW = 350.0
+CRUST_SQUELCH_GAIN = 0.50              # against the thump
+CRUST_BUBBLE = (0.075, 0.095, 330.0, 1.8, 0.45)  # start s, seconds, Hz, ends so many times as high, gain against the thump
+CRUST_BREAK_LOWPASS_HZ = 1400.0
+CRUST_BREAK_RMS_DB = -23.0
+CRUST_BREAK_PEAK_DB = -9.3
+
+
+def crust_break() -> list[float]:
+    rng = random.Random(CRUST_BREAK_SEED)
+    n = n_samples(CRUST_BREAK_DURATION)
+    out = [0.0] * n
+    thump = [v * e for v, e in zip(bandpass(noise(rng, n), *CRUST_THUMP_BAND), envelope(n, CRUST_THUMP_ATTACK, CRUST_THUMP_TAU))]
+    _add_at(out, n_samples(CRUST_THUMP_START), thump, 1.0 / max(abs(v) for v in thump))
+    m = n - n_samples(CRUST_SQUELCH_START)
+    wet = bandpass(noise(rng, m), lambda t: lerp(*CRUST_SQUELCH_HZ, t), CRUST_SQUELCH_BW)
+    peak = max(abs(v) for v in wet)
+    _add_at(out, n - m, [v / peak * math.sin(math.pi * i / m) for i, v in enumerate(wet)], CRUST_SQUELCH_GAIN)
+    start, seconds, hz, bend, gain = CRUST_BUBBLE
+    _add_at(out, n_samples(start), _bubble(n_samples(seconds), hz, bend), gain)
+    return finish_rms(lowpass(out, CRUST_BREAK_LOWPASS_HZ), CRUST_BREAK_RMS_DB, CRUST_BREAK_PEAK_DB)
 
 
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
@@ -3525,7 +3558,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "ladder_move.wav": ladder_move, "lift_move.wav": lift_move,
                "wall_creak.wav": wall_creak, "wall_knock.wav": wall_knock, "flower_open.wav": flower_open, "log_rise.wav": log_rise,
                "mire_step.wav": mire_step, "mire_pull.wav": mire_pull, "mire_deep.wav": mire_deep, "mire_free.wav": mire_free, "mire_drown.wav": mire_drown,
-               "crust_crack.wav": crust_crack}
+               "crust_crack.wav": crust_crack, "crust_break.wav": crust_break}
 
 
 def generate(out_dir: Path) -> list[Path]:

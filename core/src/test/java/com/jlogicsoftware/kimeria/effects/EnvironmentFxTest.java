@@ -218,6 +218,30 @@ class EnvironmentFxTest {
         assertTrue(peak < EnvironmentFx.GRIT_CAPACITY, "grit peak " + peak);
     }
 
+    /** #1267: a runner breaks a piece of crust every 0.12 s (CrustCrackTest); a tenth here, 16 px apart. Six crumbs each, no larger than 2 px, that fall close to their piece. */
+    @Test void aRunOverTheCrustFitsTheGritPoolAndItsCrumbsFallCloseToTheirPiece() {
+        int peak = 0;
+        for (long seed = 1; seed <= 40; seed++) {
+            EnvironmentFx fx = fx(seed);
+            for (int f = 0; f < 240; f++) {
+                if (f % 6 == 0) fx.crumbs(FEET_X + f / 6 * 16, FEET_Y, FEET_Y + 16);
+                peak = Math.max(peak, fx.grit().count());
+                fx.update(STEP);
+            }
+            EnvironmentFx alone = fx(seed);
+            alone.crumbs(FEET_X, FEET_Y, FEET_Y + 16);
+            assertEquals(EnvironmentFx.CRUMBS, alone.grit().count());
+            for (; alone.grit().count() > 0; alone.update(STEP))
+                for (int i = 0; i < alone.grit().count(); i++) {
+                    assertTrue(Math.abs(alone.grit().x(i) - FEET_X) <= 16, "seed " + seed + ": " + alone.grit().x(i));
+                    assertTrue(alone.grit().y(i) <= FEET_Y + 16 + EnvironmentFx.SPLINTER_REACH_PX, "seed " + seed + ": " + alone.grit().y(i));
+                    assertTrue(alone.grit().drawSize(i) <= 2, "a crumb, not a splinter");
+                }
+        }
+        System.out.println("CRUST RUN PEAK: grit " + peak + " of " + EnvironmentFx.GRIT_CAPACITY);
+        assertTrue(peak < EnvironmentFx.GRIT_CAPACITY, "grit peak " + peak);
+    }
+
     @Test void clearLeavesNoParticleAndStopsAnUnfinishedBurst() {
         EnvironmentFx fx = fx(1);
         fx.dustPuff(FEET_X, FEET_Y);

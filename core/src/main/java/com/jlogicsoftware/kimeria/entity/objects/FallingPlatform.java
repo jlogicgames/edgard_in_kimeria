@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 
 /**
  * A one-shot platform that lights up, then collapses after a shared warning delay once the player lands on it. The moment
- * it gives way is reported once through {@link #onGiveWay} (#444): the crack and the splinters.
+ * it gives way is reported once through {@link #onGiveWay} (#444): what it sounds and throws. The crust gives no light; its warning is reported through {@link #onWarning}.
  */
 public class FallingPlatform extends Actor<FallingPlatform.State> implements Collidable, Restorable<FallingPlatform.Snapshot> {
     public enum State {IDLE, FALLING}
@@ -102,6 +102,9 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     public boolean hasDropped() {
         return fallVelocity > 0;
     }
+
+    /** Seconds since it gave way; 0 while it still holds. */
+    public float secondsDropped() { return fallVelocity; }
 
     /** False once a piece of crust has broken: nobody rides it down. */
     public boolean carries() { return skin != Skin.CRUST || !hasDropped(); }

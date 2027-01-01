@@ -2805,6 +2805,9 @@ sheet: the log `8a5a30`/`c08a4c`/`efe6c4`, the rotten branch `7a6e6c`/`b8ad9c`/`
 not an impact). They share the level's grit pool (48; a full pool drops its oldest speck). Sound: [SOUND_DIRECTION.md](SOUND_DIRECTION.md),
 "Platform crack".
 
+The Swamp's crust (#1267) is no wood: `EnvironmentFx.crumbs` throws 6 crumbs of 1.5 to 2 px off the whole width of the broken piece, 2 to 9 px to the side and down into the water, in the straw and the peat of
+`bog-crust.grid` (`c9b483`, `a08a5c`, `6e5a3a`; its darkest, `463824`, vanishes over the water). Behind a runner at most 35 are alive at once in the grit pool (`EnvironmentFxTest`).
+
 ## Forest trap sprites (#230)
 
 First-pass native sprite sets for the D42 forest traps, hand-drawn for this remake (the DOS

@@ -321,8 +321,10 @@ final class Spawner {
 
     private void fallingPlatform(TiledObject o) {
         FallingPlatform platform = checks.fallingPlatform(o, level::queueSpawn);
-        platform.onGiveWay(() -> cues.platformGaveWay(platform));
-        if (platform.skin() == FallingPlatform.Skin.CRUST) platform.onWarning(() -> cues.crustCracked(platform));
+        if (platform.skin() == FallingPlatform.Skin.CRUST) {
+            platform.onWarning(() -> cues.crustCracked(platform));
+            platform.onGiveWay(() -> cues.crustGaveWay(platform, level.player));
+        } else platform.onGiveWay(() -> cues.platformGaveWay(platform));
         support(o, platform);
     }
 

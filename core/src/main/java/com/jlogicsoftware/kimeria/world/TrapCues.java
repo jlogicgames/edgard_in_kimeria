@@ -35,10 +35,14 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
     private static final String THORN_SPRING_SOUND = "thorn_spring";
     /** The falling platform, rotten log and rotten branch give way (#444): one crack, all are wood. */
     private static final String PLATFORM_CRACK_SOUND = "platform_crack";
-    /** A piece of the Swamp's crust begins to crack under him (#1267); its break is the platform's. */
-    private static final String CRUST_CRACK_SOUND = "crust_crack";
+    /** A piece of the Swamp's crust begins to crack under him, and it breaks (#1267): peat and water, no wood. */
+    private static final String CRUST_CRACK_SOUND = "crust_crack", CRUST_BREAK_SOUND = "crust_break";
+    /** The breaks behind a runner come every 0.12 s: one is heard at most this often (s), so they make no rattle. */
+    private static final float CRUST_BREAK_GAP = .3f;
+    /** His feet lie at most this far (px) from the top of the piece he stands on. */
+    private static final float CRUST_FEET_REACH = 2;
     /** Where the break shows in the platform's frame: this share of its height under its top edge. */
-    private static final float PLATFORM_CRACK_DEPTH = .4f;
+    private static final float PLATFORM_CRACK_DEPTH = .4f, CRUST_BREAK_DEPTH = .2f;
     /** The hanging hive's sounds (#365): the warning buzz, the stinger patter of a release, the knock-down. */
     static final String HIVE_BUZZ_SOUND = "hive_buzz", STINGER_RAIN_SOUND = "stinger_rain", HIVE_FALL_SOUND = "hive_fall";
     /** The ember fissure's sounds (#366): the warning rumble and the jet's roar. */
@@ -63,8 +67,9 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
     /** The room's scenery vines, which sway when a stone lands near. */
     private final List<HangingVine> vines;
     private final Rectangle trunkScratch = new Rectangle();
-    /** The piece of crust that was heard to crack last. */
-    private FallingPlatform cracking;
+    /** The pieces of crust that were heard to crack and to break last. */
+    private FallingPlatform cracking, broken;
+    private final Rectangle crustScratch = new Rectangle();
 
     public TrapCues(GameContext game, RoomFx fx, List<HangingVine> vines) {
         this.game = game;
@@ -72,8 +77,8 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
         this.vines = vines;
     }
 
-    /** Another room, or the same one again: its crust has not cracked yet. */
-    void roomBegins() { cracking = null; }
+    /** Another room, or the same one again: its crust is whole. */
+    void roomBegins() { cracking = broken = null; }
 
     /** Plays {@code sound}, but not a second time in one frame ({@link FrameSounds}). */
     void play(String sound) { fx.sounds.play(game, sound); }
@@ -111,6 +116,20 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
         if (cracking != null && !cracking.hasDropped()) return;
         cracking = piece;
         play(CRUST_CRACK_SOUND);
+    }
+
+    /** A piece of crust breaks: crumbs always, and its sound unless another was heard just before; one under his feet is always heard, for it may drop him. */
+    public void crustGaveWay(FallingPlatform piece, Player hero) {
+        fx.environment.crumbs(piece.getX() + piece.getWidth() / 2f, piece.getY() + piece.getHeight() * CRUST_BREAK_DEPTH, piece.getY() + piece.getHeight());
+        if (broken != null && broken.secondsDropped() < CRUST_BREAK_GAP && !carried(piece, hero)) return;
+        broken = piece;
+        play(CRUST_BREAK_SOUND);
+    }
+
+    private boolean carried(FallingPlatform piece, Player hero) {
+        Rectangle body = hero.hitboxBoundsInto(crustScratch);
+        return body.x < piece.getX() + piece.getWidth() && body.x + body.width > piece.getX()
+            && Math.abs(body.y + body.height - piece.getY()) <= CRUST_FEET_REACH;
     }
 
     /** A falling platform starts to drop (#444): the crack and splinters from the break. */
