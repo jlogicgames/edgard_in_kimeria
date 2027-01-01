@@ -1184,7 +1184,9 @@ Low fog between the far trunks, before the great ones and at their feet on the w
 - **Cost:** three quads, together 352 of the view's 360 rows, two texture reads a pixel; less than one pass over the screen.
 - **Contrast:** `validateContrast` draws the same fog (`tools/ground_fog.py`) at eight places, two in each of four states of its two readings (a sample: the game runs through all the states between); `fogheight` is a multiple of 16 for it. The colours of three pieces were raised for it: the planks of the
   footbridge (`bog-plank`), the cattail, whose green and brown are also warmer, and the dead tree `bog-snag`. At worst, 2027-01-01: the planks 0.294 (floor 0.28), the cattail's body 0.083 and the dead tree's 0.094
-  (floor 0.08). The hero over the fog, by a scratch script: 0.368 standing, and 0.281, 0.278 and 0.281 at 40, 80 and 110 px up (floor 0.28; one place of 2069 is under it). The previews of
+  (floor 0.08). These and the hero's numbers were taken before the wood was turned for the moon ([D354](DECISIONS.md#d354-the-swamps-moon-hangs-where-every-worlds-does-and-is-found-at-a-glance-781-2027-01-01-amends-d108)); since then: the planks 0.298,
+  the cattail 0.080, the dead tree 0.098. The hero over the fog, by a scratch script, before: 0.368 standing, and 0.281, 0.278 and 0.281 at 40, 80 and 110 px up (floor 0.28; one place of 2069 under it). Since, by another script with other places:
+  0.322 standing, 0.271 at 40 px up (38 of 2976 places under the floor) and 0.272 at 77 px up (1 of 2976). The previews of
   `tools/parallax_mock.py` leave the fog out.
 - **References** (ideas only, no code taken): [drifting 2D fog in steps of a pixel grid](https://godotshaders.com/shader/procedural-2d-fog-with-pixelation/), whose readers report that it stops when the time grows large;
   [scrolling noise read at whole pixels and posterised](https://www.cyanilux.com/tutorials/2d-water-shader-breakdown/); [sums of noise octaves](https://iquilezles.org/articles/fbm/).

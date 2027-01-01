@@ -467,10 +467,24 @@ class SwampMoonTest(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn('0.00 of it open', line)
 
-    def test_drifting_clouds_before_the_moon_are_read_at_their_worst(self):
+    def test_clouds_before_the_moon_fail(self):
         layers = self.moon(lambda layer: layer)
         layers.insert(1, layers.pop(next(i for i, layer in enumerate(layers) if layer.element.get('name') == 'moon')))   # before the clouds, as in the Forest
         self.assertFalse(self.said(layers)[0])
+
+    def test_a_cloud_that_drifts_over_the_moon_later_fails(self):
+        """A cloud left of the disc at first and over it half a loop later."""
+        sky = next(layer for layer in self.layers.layers if layer.element.get('name') == 'sky')
+        wrap = pm.VIEW[0] * pm.PAIR
+        element = ET.fromstring('<layer name="cloud"><properties><property name="driftx" type="float" value="1"/></properties></layer>')
+        image = Image.new('RGBA', (wrap, sky.image.height))
+        image.paste('black', (0, 0, pm.MOON_AT[0] // pm.PAIR, image.height))
+        layers = [*self.layers.layers, sky._replace(element=element, image=image, px=0.0, wrap=wrap)]
+        with mock.patch.object(pm, 'MOON_TIMES', 1):
+            self.assertTrue(self.said(layers)[0])
+        ok, line = self.said(layers)
+        self.assertFalse(ok)
+        self.assertIn('0.00 of it open', line)
 
     def test_a_moon_elsewhere_fails(self):
         ok, line = self.said(self.moon(lambda layer: layer._replace(oy=layer.oy + pm.TILE)))

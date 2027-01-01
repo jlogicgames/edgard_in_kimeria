@@ -921,7 +921,7 @@ BOX_TOP = 1                             # a PIL bbox is (left, top, right, botto
 BOX_BOTTOM = 3
 STRIP_LAYERS = ('sky', 'far', 'grove', 'mid')   # the layers whose art runs on to the bottom of the view; stars, moon and clouds are free pieces
 SWAMP_STRIPS = ('sky', 'water')   # the Swamp's trees stand on the far bank, before its water
-SWAMP_LAYERS = ('sky', 'moon', 'clouds-low', 'clouds-mid', 'clouds-high', 'hills-back', 'hills', 'shade', 'thicket-back', 'haze', 'thicket', 'far', 'water', 'glimmer', 'ripples', 'pads',
+SWAMP_LAYERS = ('sky', 'clouds-low', 'clouds-mid', 'clouds-high', 'moon', 'hills-back', 'hills', 'shade', 'thicket-back', 'haze', 'thicket', 'far', 'water', 'glimmer', 'ripples', 'pads',
                 'fallen', 'mid', 'reeds', 'play-above', 'Background')
 
 
