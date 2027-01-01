@@ -11,7 +11,8 @@ mirrors the right leaf and lays the pieces at the geometry of `sprite_layouts.IN
                                         next leaf of the book (`next-leaf`, `next-fibres`: the leaf in a darker palette) and over it the stub
                                         at the spine with its shadow (`stub`, a drawing of its own for each leaf).
     assets/images/ui/intro-torn-last-leaf.png 290 x 298, the same where the book's last leaf, a right one, was torn out (#1288): no leaf is left
-                                        under it, so the stub (`stub-last`) stands over the bare board of the binding.
+                                        under it, so the stub (`stub-last`) stands over the bare board of the binding with
+                                        the little reader's chalk on it (`art/ui/book/chalk`, #1289).
 
     python3 tools/intro_book_sprites.py
 """
@@ -19,11 +20,12 @@ from pathlib import Path
 from PIL import Image
 import forest_trap_sprites as grids
 from sprite_layouts import (INTRO_BOOK_SCREEN, INTRO_BOOK_COVER, INTRO_BOOK_LEAF_SIZE, INTRO_BOOK_LEAF_ORIGIN_LEFT,
-                            INTRO_BOOK_LEAF_ORIGIN_RIGHT, INTRO_BOOK_LEAF_CENTER_X, INTRO_BOOK_IMAGES,
+                            INTRO_BOOK_LEAF_ORIGIN_RIGHT, INTRO_BOOK_LEAF_CENTER_X, INTRO_BOOK_IMAGES, BOARD_CHALK,
                             HUD_PALETTE_SIZE, HUD_PALETTE_BITS, OPAQUE_ALPHA, RGB_CHANNELS)
 
 ROOT = grids.ROOT
 GRID_DIR = ROOT / 'art/ui/intro-book'
+CHALK_DIR = ROOT / 'art/ui/book/chalk'
 TARGET_DIR = ROOT / 'assets/images/ui'
 PREVIEW = ROOT / 'docs/references/intro-book.png'
 COVER_INSET = 10  # nine-patch inset of cover.grid
@@ -96,21 +98,33 @@ def board():
     return sheet(piece('board')['left'], piece('grain')['grain'])
 
 
+def chalked(image):
+    """The board `image` with the little reader's chalk drawings on it (#1289), copied as typed at whole-number scales."""
+    for name, (x, y, scale) in BOARD_CHALK.items():
+        drawing = piece_at(CHALK_DIR / f'{name}.grid')[name]
+        image.alpha_composite(drawing.resize((drawing.width * scale, drawing.height * scale), Image.Resampling.NEAREST), (x, y))
+    return image
+
+
+def mirrored(image):
+    return image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+
+
 def torn_leaf(name):
     """The `left` or `right` leaf where a page was torn out: the next leaf and the stub over it."""
-    return torn_over(sheet(piece('next-leaf')['left'], piece('next-fibres')['fibres']), piece('stub')[name], name)
+    below = sheet(piece('next-leaf')['left'], piece('next-fibres')['fibres'])
+    return torn_over(mirrored(below) if name == 'right' else below, piece('stub')[name], name)
 
 
 def torn_last_leaf():
-    """The last leaf of the book, a right one, torn out: the stub over the bare board, for no leaf is left under it. No library card: it belongs to the ending."""
-    return torn_over(board(), piece('stub-last')['right'], 'right')
+    """The last leaf of the book, a right one, torn out: the stub over the chalked board, for no leaf is left under it. No library card: it belongs to the ending."""
+    return torn_over(chalked(mirrored(board())), piece('stub-last')['right'], 'right')
 
 
 def torn_over(image, stub, name):
-    """What lies under a torn page (drawn as a left leaf, mirrored for the `right` one), with the stub at the spine, its shadow and the gutter dips."""
+    """What lies under a torn page (`image`, as it lies on that side), with the stub at the spine, its shadow and the gutter dips."""
     gutter = piece('gutter')
     if name == 'right':
-        image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         image.alpha_composite(stub, (0, 0))
     else:
         image.alpha_composite(stub, (image.width - stub.width, 0))

@@ -59,7 +59,7 @@ public final class IntroBook {
     /** True for the leaf on the right of its spread. */
     public static boolean isRight(int leaf) { return (leaf & 1) == 1; }
 
-    /** True for the last leaf of the book, a right one: torn out, it leaves the bare board of the binding in sight, for no leaf lies under it (#1288). */
+    /** True for the last leaf of the book, a right one: torn out, it leaves the board of the binding with the chalk on it (#1289) in sight, for no leaf lies under it (#1288). */
     public static boolean isLast(int leaf) { return leaf == TaleSpreads.bookLeafCount() - 1; }
 
     /** The ink of what stands on the torn-out leaf {@code leaf}, its number or a key's name: dark on the next leaf's parchment, pale on the board. */

@@ -317,10 +317,13 @@ CHILD_DRAWINGS = {'sun': (25, 25), 'knight': (29, 36), 'knight-small': (25, 26),
 # The inside of the back cover: one opaque leaf -> assets/images/ui/book-endpaper.png, drawn over the right leaf. Boxes are
 # (x0, y0, x1, y1) in the leaf, Y down; `ui.Endpaper` writes the card's words at the same places. The card's foot lies under the
 # pocket.
-ENDPAPER_CARD = (82, 40, 210, 180)
-ENDPAPER_RULE_X = (94, 198)
+ENDPAPER_CARD = (32, 40, 160, 180)
+ENDPAPER_RULE_X = (44, 148)
 ENDPAPER_RULES_Y = (112, 134, 156)
-ENDPAPER_POCKET = (70, 176, 222, 261)
+ENDPAPER_POCKET = (20, 176, 172, 261)
+# The little reader's chalk on the bare board of the binding (#1289), art/ui/book/chalk/<name>.grid: name -> (x, y, scale) in the
+# right leaf. Both pictures of the board carry it, under the torn last leaf and under the library card, which covers the sun whole.
+BOARD_CHALK = {'brother': (194, 22, 2), 'sister': (208, 110, 2), 'dog': (200, 206, 2), 'sun': (72, 84, 3)}
 # The app icon (#785, D187): the Kimeria shield with the sun on every platform. Sources: the hand-drawn 16 px mark in
 # art/icon/icon.grid (frame `small`) and the arms' own shield, the rows of art/heraldry/kimeria-arms.png from ICON_SHIELD_TOP down
 # (the crown left off). tools/icon_sprites.py exports every icon as a whole-number nearest scale of one of the two.

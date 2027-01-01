@@ -8,8 +8,8 @@ import com.jlogicsoftware.kimeria.Assets;
 
 /**
  * The last spread of the book and its closing, after the ending (#904, D217): on the left leaf the closing word with the little
- * reader's sun and knight under it, on the right the inside of the back cover with a library card in its pocket
- * ({@code assets/images/ui/book-endpaper.png}, {@code tools/child_drawings.py}), then the closed book. The card names the library
+ * reader's sun and knight under it, on the right the inside of the back cover with the reader's chalk drawing (#1289) and a library
+ * card in its pocket ({@code assets/images/ui/book-endpaper.png}, {@code tools/child_drawings.py}), then the closed book. The card names the library
  * of Kimeria and the two years it was lent. The text blocks are built once, when the ending opens; drawing allocates nothing.
  * <p>The closing word itself is the story screen's: it is the last paragraph of the ending.
  */
@@ -20,10 +20,10 @@ public final class Endpaper {
     /** The closing word's capitals, from the top of the screen. */
     public static final float CLOSING_TOP = 60f;
     /** The card's words (screen px, tops of the capitals): the library's name over the ruled lines, then a year on each of two. */
-    public static final float NAME_X = 418f, NAME_TOP = 71f, NAME_WIDTH = 96f; // narrow: two lines, as on the sketch
-    public static final float YEAR_X = 415f, FIRST_YEAR_TOP = 120f, SECOND_YEAR_TOP = 142f;
+    public static final float NAME_X = 368f, NAME_TOP = 71f, NAME_WIDTH = 96f; // narrow: two lines, as on the sketch
+    public static final float YEAR_X = 365f, FIRST_YEAR_TOP = 120f, SECOND_YEAR_TOP = 142f;
     /** The title written on the pocket. */
-    public static final float POCKET_X = 394f, POCKET_TITLE_TOP = 236f, POCKET_WIDTH = 144f;
+    public static final float POCKET_X = 344f, POCKET_TITLE_TOP = 236f, POCKET_WIDTH = 144f;
 
     private final TextureRegion inside;
     private final ChildMarks marks;

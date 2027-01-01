@@ -6,8 +6,9 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.Assets;
 
 /**
- * The little reader (#904, D217): a nameless child reads the book and is seen only through red-pencil drawings, typed by hand as
- * grids ({@code art/ui/book/child}) and shipped one picture each ({@code tools/child_drawings.py}). This class knows where each
+ * The little reader (#904, D217): a nameless child reads the book and is seen only through drawings. These are the red-pencil ones, typed by
+ * hand as grids ({@code art/ui/book/child}) and shipped one picture each ({@code tools/child_drawings.py}); the chalk on the binding (#1289)
+ * is part of the two pictures of the board ({@link IntroBook#TORN_LAST_ART}, {@link Endpaper#ART}). This class knows where each
  * lies on the 640x360 book and draws it at a whole-number scale: in the margins of "The tale so far", under the words of three
  * lore pages; on the two leaves of the Forest chapter, where the book tells it and in the reader; on the last page after the
  * ending; and over the right leaf of the fifth death. The regions are cut once, so a frame allocates nothing.
