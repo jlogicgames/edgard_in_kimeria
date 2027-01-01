@@ -3918,6 +3918,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   the wood pieces, a grey-green moon rim), and mid, grove and far are no longer one near-black blue: each is lighter, bluer and greyer than the
   layer in front of it. Targets and measurements in D120; the maths, the draw order and the gates are unchanged.
 
+- **Update 2027-01-01 ([D354](#d354-the-swamps-moon-hangs-where-every-worlds-does-and-is-found-at-a-glance-781-2027-01-01-amends-d108)):** in the Swamp the three cloud layers are drawn behind the moon, not before it as in the Forest, and `validateParallax` checks the moon of its rooms.
+
 ## D109. A skill's first meeting has a pocket in view and calm, and the false honey fungus has a trip-and-stand pocket (#500, #499)
 
 - **Status:** Accepted (author, 2026-11-20: decisions 1 and 2 of the batch-4 design). Gate built (`FirstMeetingPocketTest.skillPocket`, new

@@ -401,7 +401,7 @@ resolved at load; `AllocationBudgetTest.forest1ParallaxLayersAndForeground`).
 `tools/parallax_game.py` installs the exported layers into `assets/` and lays the drawn layers of each room map over its collisions; it keeps the foreground, the floor decor and every tile that is already right (`--floor <room>` lays the decor anew) (idempotent, tested by `test_parallax_game.py`;
 it also retiles each play layer, D112; a cave, D209, gets its rock layers, bare-stone floor and ceiling tiles instead of a foreground, `tools/cave_rooms.py`);
 `python3 tools/parallax_mock.py --check --game` checks the foreground of every room that has one against the map's objects
-(`validateParallax`), and the middle of every long room (D153). Every room has a foreground, except the caves.
+(`validateParallax`), the middle of every long room (D153) and, in the Swamp's rooms, the twin trees (D346) and the moon (D354). Every room has a foreground, except the caves.
 
 **Which maps make a level, for the tools ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).** `tools/tmx.py` (standard library) is the one place that
 knows how a level is stored. `tmx.level(name)` gives `[(room, map path)]` in play order from `assets/tiles/<level>.level` (`property <name> <value>`
