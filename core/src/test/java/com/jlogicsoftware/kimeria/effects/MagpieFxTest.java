@@ -14,7 +14,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class MagpieFxTest {
     private static final int MAGPIES = 3, SEEDS = 40;
     private static final float[] RATES = {30, 60, 144};
-    private static final float STAGGER = .1f, TAIL = 1f, HEADROOM = 1.25f, SPARK_SPACING = 10, PATH = 230, FLOOR = 300, CONE_Y = 200;
+    private static final float STAGGER = .1f, TAIL = 1f, HEADROOM = 1.25f, SPARK_SPACING = 10, FLOOR = 300, CONE_Y = 200;
+    /** As long a way as a cone flies: 340 px along, landing 210 px under the beak of a bird at the greatest height (#1287). */
+    private static final float FAR = 340, DROP = 215, PATH = pathLength();
+
+    private static float pathLength() {
+        float[] from = new float[2], to = new float[2];
+        float length = 0, step = Magpie.FLIGHT_SECONDS / 600;
+        for (int i = 0; i < 600; i++) {
+            Magpie.conePath(0, 0, FAR, DROP, i * step, from);
+            Magpie.conePath(0, 0, FAR, DROP, (i + 1) * step, to);
+            length += (float) Math.hypot(to[0] - from[0], to[1] - from[1]);
+        }
+        return length;
+    }
 
     private static int[] peaks(long seed, float fps) {
         MagpieFx fx = new MagpieFx(seed);

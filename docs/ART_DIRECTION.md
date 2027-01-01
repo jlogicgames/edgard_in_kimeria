@@ -2133,7 +2133,7 @@ A black-and-white bird in the night palette: back and wings dark blue-violet (`2
   entity (`MagpieBough`) and stays when the bird is gone.
 - **Body (D101):** `assets/images/objects/monster-magpie-body.png`, the `dead` frame (lying with its wings open) in the live palette,
   ink and moon rim (D117).
-- **Effects** `effects.MagpieFx` (soft 72, hard 128): sparks shed along the cone, scales and dust at the burst, steam and scales
+- **Effects** `effects.MagpieFx` (soft 72, hard 144): sparks shed along the cone, scales and dust at the burst, steam and scales
   where fire or a blade takes the cone, a poof and feathers at the bird's death; all particles on `KimeriaParticleSystem`.
 
 #### Snare (#956, D251)

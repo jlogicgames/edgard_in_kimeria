@@ -22,7 +22,7 @@ public final class MagpieFx extends TwoPoolFx {
      * and bursting, a fourth cone cut and a fifth steamed, and three magpies dying, 40 seeds, 30/60/144 fps), with at least 25 %
      * headroom. A full pool only drops the oldest.
      */
-    public static final int SOFT_CAPACITY = 72, HARD_CAPACITY = 128;
+    public static final int SOFT_CAPACITY = 72, HARD_CAPACITY = 144;
     private static final long HARD_SEED_MIX = 0x2545F4914F6CDD1DL;
 
     private static final float[] CONE_DARK = {.353f, .118f, .078f}, CONE_MID = {.604f, .227f, .110f}, CONE_TIP = {1f, .420f, .341f},

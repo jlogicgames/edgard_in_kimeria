@@ -959,17 +959,17 @@ def magpie_problems(o, collisions, room, standing, cave=False):
         return ['needs a trunk property, left or right (the side its bough grows from)']
     fw, fh = magpie_constant('FRAME_WIDTH'), magpie_constant('FRAME_HEIGHT')
     bw, root = java_constant(MAGPIE_BOUGH_JAVA, 'WIDTH'), java_constant(MAGPIE_BOUGH_JAVA, 'ROOT_TO_BIRD')
-    headroom = magpie_constant('TOSS_HEADROOM')
+    lob = magpie_constant('LOB_HEADROOM')
     feet = y + fh
     bough = x - root if trunk == 'left' else x + fw + root - bw
     if room and (x < room[0] or x + fw > room[0] + room[2] or bough < room[0] or bough + bw > room[0] + room[2]
-                 or y - headroom < room[1] or feet > room[1] + room[3]):
-        return ['has its bird, bough or toss leaving the room']
+                 or y - lob < room[1] or feet > room[1] + room[3]):
+        return ['has its bird, bough or throw leaving the room']
     solids = [box(c) for c in collisions if kind(c) not in ('Platform', 'QuickSand')]
     if any(overlaps(s, [x, y, fw, fh]) for s in solids):
         return ['stands inside a solid']
-    if any(overlaps(s, [x, y - headroom, fw, headroom]) for s in solids):
-        return [f'has a solid within {int(headroom)} px over it, in the way of its toss']
+    if any(overlaps(s, [x, y - lob, fw, lob]) for s in solids):
+        return [f'has a solid within {int(lob)} px over it, in the way of its throw']
     body_x, body_w = magpie_constant('BODY_X'), magpie_constant('BODY_WIDTH')
     left, right = x + body_x, x + body_x + body_w
     tops = [box(c)[1] for c in collisions if kind(c) != 'QuickSand' and box(c)[0] < right and box(c)[0] + box(c)[2] > left

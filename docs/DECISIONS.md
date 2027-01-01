@@ -7756,6 +7756,7 @@ points above are met where the text does not say, and what was added:
   - *The owl's opening eyes are its whole warning.* D100 asks for a notice, then a wind-up; here the warning runs on a clock before anything can be struck.
   - *The chase always restarts.* D7 keeps a trap's state on a revisit; a wall that stayed where it stopped would bar the room (D26).
 - **Update (2026-12-22):** all six are built and stand in shipped rooms: the magpie ([D240](#d240-the-magpie-as-built-its-cone-stops-at-rock-and-hunts-a-rider-949-2026-12-11-details-d221)), the hedgehog (D241), the rolling trunk (D242, D244), the owl ([D250](#d250-the-owl-as-built-2026-12-11-details-d221)), the snare (D251) and the bramble chase ([D252](#d252-the-bramble-chase-as-built-2026-12-11-details-d221), in `forest-flight`). Whether a caught player finds the sword without a hint was never checked: the author closed [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956) without that check (2026-12-22). Still open: the chase's frame rate is not measured on the web ([#144](https://github.com/jlogicgames/edgard_in_kimeria/issues/144)) or Android ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
+- **Update (2027-01-01, [D358](#d358-the-magpies-cone-flies-one-high-parabola-1287-2027-01-01-amends-d221-d240-and-d356)):** the magpie's cone flies one high parabola.
 
 ## D222. Every build handed out is a testers' build (2026-12-11, amends D178, D208 and the release contract of #153)
 
@@ -7831,6 +7832,7 @@ points above are met where the text does not say, and what was added:
   the platform". Standing still on it is no answer there; walking against its travel or leaving it is.
 - **The bough stays** when the bird dies (D122).
 - **Card:** [GAME_DESIGN.md](GAME_DESIGN.md#magpie-card-approved-d221).
+- **Update (2027-01-01, [D358](#d358-the-magpies-cone-flies-one-high-parabola-1287-2027-01-01-amends-d221-d240-and-d356)):** the magpie's cone flies one high parabola.
 
 ## D241. The hedgehog as built: hearing, shielding and the longer-warnings assist ([#950](https://github.com/jlogicgames/edgard_in_kimeria/issues/950), 2026-12-11, details D221)
 
@@ -9264,10 +9266,10 @@ points above are met where the text does not say, and what was added:
 ## D356. Fourteenth playtest: the magpie's arc, the book's binding and the debug view ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287) to [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291), 2027-01-01)
 
 - **Status:** the author passed on five remarks and asked for issues. Each issue holds a proposal; nothing was built when they were filed (a line below says what is built since). Record: [PLAYTEST_14.md](PLAYTEST_14.md).
-- **The magpie:** its cone should fly in a parabola ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287)).
+- **The magpie:** its cone should fly in a parabola ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287), built: [D358](#d358-the-magpies-cone-flies-one-high-parabola-1287-2027-01-01-amends-d221-d240-and-d356)).
 - **The book:** the binding shows under the torn last page ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288), built: see the update of D327), and then carries a drawing, chosen by the author from variants ([#1289](https://github.com/jlogicgames/edgard_in_kimeria/issues/1289)).
 - **Developer tools:** F1 shows the traps' and thrown things' boxes too ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290); built 2027-01-01: everything that kills draws its own places, `LethalZones`, and `LethalZonesTest` kills the hero with every type that can kill to check them), and `~` lists the debug keys ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)). Builds handed out stay without debug keys (D316).
-- **Does not change yet:** D221 and D240 stand until the change that amends them is built; D327 has its update (#1288).
+- **Changed since:** D221 and D240 are amended by D358; D327 has its update (#1288).
 - **Update (2027-01-01, [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)):** the list of the debug keys is built: `~` shows and hides it at the top of the screen, from the one table (`input.DevKey`) that also drives the keys.
 
 ## D357. Around the picture the screen is black (2027-01-01, amends D53, D54, D56 and D92)
@@ -9275,3 +9277,13 @@ points above are met where the text does not say, and what was added:
 - **Decision (the author):** whatever the window does not give to the picture is plain black, on every host: the letterbox bars of a fullscreen window, and the portrait strip and side bars of a phone. Before, the bars of a wide or tall window took the scene colour and the touch strip and bars were a dark blue-grey.
 - **Unchanged:** the scene colour behind the world stays inside the picture (D92), and the touch controls are drawn as before; their light art only gains contrast on black (D55).
 - **Code:** `KimeriaGame.render` clears the window black and then the scene colour scissored to the picture; the web loading screen clears black; `TouchLayout.STRIP_RED`, `STRIP_GREEN` and `STRIP_BLUE` are gone.
+
+## D358. The magpie's cone flies one high parabola ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287), 2027-01-01, amends D221, D240 and D356)
+
+- **Decision (the author):** the throw reads as a throw: one parabola from the beak to the spot, and a high one. The author chose the height from a drawing and the measurements below.
+- **Built:** `Magpie.conePath`: even speed along x, a steady fall of 3600 px/s² (`CONE_GRAVITY`); with the floor 160 px under the bird it rises 88 px over the beak, and higher to a spot on a ledge. The spot, its lead, the shadow, the warning and the 0.6 s flight are as before. The dripping stalactite shares the aim (`AimedThrow`) and not the path, so it does not change.
+- **Why high:** the flatter the lob, the lower a far cone comes in. At 1911 px/s² (22 px up, as the old toss) scripted heroes failed in three rooms; at 3000 (about 60 px) a cone from behind struck a hero who had already stopped in `forest-wolfrun`; at 3600 none does.
+- **What changes in play:** on the floor an even runner is hit from any distance, as before. A jump still saves nobody from a throw of less than 140 px; from 150 px and more about a third of the jumps tried carried him over the slanting cone, where before none did. Who stops or turns back is missed up to 0.7 s after the shadow shows, and if he is in the air up to 0.4 s; before, both held to 0.8 s.
+- **Load check:** neither a solid nor the room's top within 104 px over the bird (32 before), for both end the cone; that is room enough for a lob to the floor under it (`Magpie.LOB_HEADROOM`, mirrored in `check_tiled_links.py`). A lob to a ledge goes higher and is not checked at load. Every shipped magpie meets it.
+- **Tests changed:** the stub of `magpie-stub.tmx` hangs higher, for the lob flew over the old one. The slowest assisted run of `forest-wolfrun` is 18.75 s (18.93 before). In `forest-cones` the first cone now clears the rock ledge and lands 0.1 s later, which cost the scripted hero with the sword one more stop (21.85 s with the assist, over the 20 s of D19); he now backs 19 px off the spider's column instead of 26 and keeps his old times. No limit or tolerance moved. The sparks' pool grew from 128 to 144, measured on the longest lob (peak 115). Ten of 10320 recorded blind and armed runs end one frame later.
+- **Gates:** `MagpieTest`, `MagpieFxTest`, `RoomTracesTest`, `MonsterPinsTest`, the route tests of the six magpie rooms, `BlindRunnerTest` (0 of 100 in each of them). Whether the lob reads well in the running game is checked on [#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287).

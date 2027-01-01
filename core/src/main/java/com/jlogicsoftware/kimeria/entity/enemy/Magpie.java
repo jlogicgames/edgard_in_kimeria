@@ -24,8 +24,8 @@ import java.util.Map;
  * beak to his centre); noticed, it freezes with the cone in its beak, cocks its head and gives its own rattling call (0.5 s, not
  * scaled by the assist). Standing still it only plays with its cone. Only a hero who is moving along (over {@link #MOVING_SPEED}
  * px/s) is thrown at: at that moment the spot is fixed (below), the shared warning starts ({@link TrapWarnings}, sampled once, its
- * facing locked) and the bird rears back while a shadow grows on the floor at the spot. Then the cone is thrown: a short toss up and
- * a fast plummet that lands on the spot {@link #FLIGHT_SECONDS} after the throw, and bursts there, hit or miss (D93). The bird then
+ * facing locked) and the bird rears back while a shadow grows on the floor at the spot. Then the cone is thrown: a high lob,
+ * one parabola that comes down on the spot {@link #FLIGHT_SECONDS} after the throw, and bursts there, hit or miss (D93). The bird then
  * reloads for {@link #RELOAD_SECONDS}, harmless, not scaled by the assist. A hero who stops, or turns back, once the shadow shows is
  * missed; the spot never follows him.
  *
@@ -34,8 +34,9 @@ import java.util.Map;
  * always with the base warning, so that with the longer-warnings assist the cone lands behind a runner (D220). It is clamped inside
  * the room; the surface it lands on is the first one at or below his feet at that column ({@code RoomGround.surfaceUnder}: a solid, a
  * one-way or moving platform), fixed then; over a pit or inside a wall it moves to the nearest edge of floor, {@link #LIP_INSET}
- * px onto it. The cone crosses the heights a jumping hero's body can be at (0 to 105 px above the floor) in about 0.1 s, centred on
- * the moment a runner passes, so a hero who jumps at an even run is hit as one who runs on the floor is.
+ * px onto it. The cone crosses the heights a jumping hero's body can be at (0 to 105 px above the floor) in about 0.1 s, so a hero who
+ * jumps at an even run is hit as one who runs on the floor is, but for a throw from far off: it comes in at a slant, and some jumps
+ * carry him over it (#1287).
  *
  * <p>The cone is owned here, one per magpie, with no allocation (D221): lethal is its core and the small burst at its landing. A
  * hit on the hero lands at the start of the magpie's next frame, so a blade that cuts the cone on the same frame wins. Every weapon
@@ -86,12 +87,12 @@ public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Throwe
     private static final float BEAK_X = 30, BEAK_Y = 9;
 
     /**
-     * The cone. The throw's flight: it rises {@link #TOSS_RISE} px in {@link #TOSS_SECONDS} (slowing to a stop), then falls with its
-     * distance growing as the cube of the time, so that it arrives at {@link #CRUISE_SPEED}-ish and crosses the hero's body heights
-     * in about 0.1 s; its x goes from the beak to the spot by {@link #X_ARRIVE_SECONDS} (a smooth step), so it falls straight over
-     * the spot's column for the rest. It lands {@link #FLIGHT_SECONDS} after the throw.
+     * The cone's flight (#1287): one parabola, its speed along x even and its fall steady, {@link #CONE_GRAVITY} px/s². It leaves the
+     * beak as fast as it must to land {@link #FLIGHT_SECONDS} after the throw: with the floor 160 px under the bird it rises 88 px over
+     * the beak in 0.22 s, and higher the higher the spot lies. The lob is high on purpose: a flatter one comes in so low that it strikes
+     * a hero who has already stopped short of the spot, when the bird is behind him.
      */
-    public static final float FLIGHT_SECONDS = AimedThrow.FLIGHT_SECONDS, TOSS_SECONDS = .2f, TOSS_RISE = 22, X_ARRIVE_SECONDS = .45f;
+    public static final float FLIGHT_SECONDS = AimedThrow.FLIGHT_SECONDS, CONE_GRAVITY = 3600;
     /** The lethal core, inside the drawn cone (D10); the drawn cone is a 10x10 cell centred on it. */
     public static final float CONE_CORE = AimedThrow.CORE, CONE_DRAW = AimedThrow.DRAW, CONE_WOBBLE_SECONDS = .1f;
     /** A weapon breaks what it visibly touches: the drawn cone, 10x10. */
@@ -107,11 +108,17 @@ public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Throwe
     private static final float PIVOT_X = BODY_X + BODY_WIDTH / 2f;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 10;
 
-    /** The load check: the floor under the perch lies this far below the bird's feet line (about 160 px), the toss needs this much room above. */
-    public static final float MIN_HEIGHT = 120, MAX_HEIGHT = 200, TOSS_HEADROOM = 32;
+    /** The load check: the floor under the perch lies this far below the bird's feet line (about 160 px). */
+    public static final float MIN_HEIGHT = 120, MAX_HEIGHT = 200;
+    /**
+     * The load check: no solid and not the room's top this close over the bird, for both end the lob. The cone rises at most 103 px over
+     * the beak to a floor {@link #MIN_HEIGHT} px down; a ledge higher than the floor is lobbed at higher still, and is not checked here.
+     */
+    public static final float LOB_HEADROOM = 104;
+    /** The spot's column is looked at for a roof from this far over the beak down; a roof higher than that stops the cone in its flight. */
+    private static final float ROOF_ABOVE = 22;
     /** The load check: no spawn or checkpoint of the room within the sight plus this much (px). */
     public static final float SPAWN_CLEARANCE = 32;
-    private static final float SMOOTH_A = 3, SMOOTH_B = 2;  // smoothstep: u * u * (3 - 2u)
 
     static final String NOTICE_SOUND = "magpie_notice", WINDUP_SOUND = "magpie_windup", WINDUP_LONG_SOUND = "magpie_windup_long",
         THROW_SOUND = "magpie_throw", BURST_SOUND = "magpie_burst";
@@ -258,7 +265,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Throwe
         enter(State.WINDUP);
         turnToHero();
         startWarning(TrapWarnings.DEFAULT_WARNING_SECONDS, WINDUP_SOUND, WINDUP_LONG_SOUND);
-        cone.aim(ground, player, beakY() - TOSS_RISE - CONE_CORE / 2f, warningTotal);
+        cone.aim(ground, player, beakY() - ROOF_ABOVE - CONE_CORE / 2f, warningTotal);
     }
 
     private void windup(float dt) {
@@ -288,16 +295,9 @@ public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Throwe
 
     /** The cone's place {@code t} seconds after a throw from ({@code startX}, {@code startY}) to a spot on {@code spotSurface}: its core centre, into {@code out} (x, y). */
     public static void conePath(float startX, float startY, float spotX, float spotSurface, float t, float[] out) {
-        float landY = spotSurface - CONE_DRAW / 2f, apex = startY - TOSS_RISE;
-        float u = Math.min(1f, t / X_ARRIVE_SECONDS);
-        out[0] = startX + (spotX - startX) * u * u * (SMOOTH_A - SMOOTH_B * u);
-        if (t < TOSS_SECONDS) {
-            float r = 1f - t / TOSS_SECONDS;
-            out[1] = startY - TOSS_RISE * (1f - r * r);
-        } else {
-            float f = Math.min(1f, (t - TOSS_SECONDS) / (FLIGHT_SECONDS - TOSS_SECONDS));
-            out[1] = apex + (landY - apex) * f * f * f;
-        }
+        float launch = (spotSurface - CONE_DRAW / 2f - startY) / FLIGHT_SECONDS - CONE_GRAVITY * FLIGHT_SECONDS / 2f;   // upward: negative
+        out[0] = startX + (spotX - startX) * t / FLIGHT_SECONDS;
+        out[1] = startY + (launch + CONE_GRAVITY * t / 2f) * t;
     }
 
     @Override
@@ -418,8 +418,8 @@ public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Throwe
 
     /**
      * The load-time checks (D221), on the 32x24 magpie whatever the Tiled object's size: {@code trunk} is {@code left} or
-     * {@code right}; the bird and its bough lie inside the room with {@link #TOSS_HEADROOM} px of free air over it for the toss; the
-     * bird is not inside a solid; the first floor under its body lies {@link #MIN_HEIGHT} to {@link #MAX_HEIGHT} px below its feet
+     * {@code right}; the bird and its bough lie inside the room with {@link #LOB_HEADROOM} px over it for the lob; the
+     * bird is not inside a solid and none lies in that room over it; the first floor under its body lies {@link #MIN_HEIGHT} to {@link #MAX_HEIGHT} px below its feet
      * line (a free column, so its body falls to it); and no standing place that is a spawn (the entrance body, a checkpoint, the
      * return portal) is within its sight ({@link #SIGHT_RANGE} plus {@link #SPAWN_CLEARANCE} px along x, from its band down): the
      * hero is never seen the moment he appears. {@code floors}: every collision box a body can land on; {@code solids}: those that
@@ -438,11 +438,11 @@ public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Throwe
         if (!left && !"right".equals(trunk)) return "needs a trunk property, left or right (the side its bough grows from)";
         float feet = y + FRAME_HEIGHT, boughLeft = left ? x - MagpieBough.ROOT_TO_BIRD : x + FRAME_WIDTH + MagpieBough.ROOT_TO_BIRD - MagpieBough.WIDTH;
         if (x < room.x || x + FRAME_WIDTH > room.x + room.width || boughLeft < room.x || boughLeft + MagpieBough.WIDTH > room.x + room.width
-            || y - TOSS_HEADROOM < room.y || feet > room.y + room.height)
-            return "has its bird, bough or toss leaving the room";
-        Rectangle bird = new Rectangle(x, y, FRAME_WIDTH, FRAME_HEIGHT), air = new Rectangle(x, y - TOSS_HEADROOM, FRAME_WIDTH, TOSS_HEADROOM);
+            || y - LOB_HEADROOM < room.y || feet > room.y + room.height)
+            return "has its bird, bough or throw leaving the room";
+        Rectangle bird = new Rectangle(x, y, FRAME_WIDTH, FRAME_HEIGHT), air = new Rectangle(x, y - LOB_HEADROOM, FRAME_WIDTH, LOB_HEADROOM);
         if (hits(bird, solids)) return "stands inside a solid";
-        if (hits(air, solids)) return "has a solid within " + (int) TOSS_HEADROOM + " px over it, in the way of its toss";
+        if (hits(air, solids)) return "has a solid within " + (int) LOB_HEADROOM + " px over it, in the way of its throw";
         float columnLeft = x + BODY_X, columnRight = x + BODY_X + BODY_WIDTH, top = Float.MAX_VALUE;
         for (Rectangle f : floors) if (f.x < columnRight && f.x + f.width > columnLeft && f.y >= feet - 1f) top = Math.min(top, f.y);
         if (top == Float.MAX_VALUE) return "has no floor under its bough";

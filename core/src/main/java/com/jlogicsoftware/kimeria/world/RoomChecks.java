@@ -586,7 +586,7 @@ final class RoomChecks {
     void hedgehog(TiledObject o) { require(o, Hedgehog.problem(o.x, o.y, o.width, o.height, back(o), ahead(o), floors, solids, bounds, standing)); }
 
     /**
-     * The magpie (D221) fails at load without a {@code trunk} side, when its bird, bough or toss leaves the room, when it stands in a
+     * The magpie (D221) fails at load without a {@code trunk} side, when its bird or bough leaves the room or its lob has no {@link Magpie#LOB_HEADROOM} px over it, when it stands in a
      * solid, when its floor is not 120 to 200 px under it, or when a spawn or a checkpoint of its room is within its sight.
      */
     void magpie(TiledObject o) {

@@ -1150,14 +1150,20 @@ class MagpieLinksTest(unittest.TestCase):
     def test_the_height_over_the_floor_is_120_to_200(self):
         self.assertIn('not 100', self.problems(self.bird(y=196))[0])   # feet 220, floor 320
         self.assertEqual([], self.problems(self.bird(y=176)))          # 120
-        self.assertEqual([], self.problems(self.bird(y=96)))           # 200
-        self.assertIn('not 208', self.problems(self.bird(y=88))[0])
+        taller = (0.0, -32.0, 1024.0, 400.0)                           # room for the lob over them
+        self.assertEqual([], links.magpie_problems(self.bird(y=96), [self.FLOOR], taller, []))   # 200
+        self.assertIn('not 208', links.magpie_problems(self.bird(y=88), [self.FLOOR], taller, [])[0])
 
     def test_the_bird_bough_and_toss_stay_in_the_room_and_clear_of_solids(self):
         self.assertIn('leaving the room', self.problems(self.bird(x=8))[0])      # the bough, 16 px before it, leaves the room
-        self.assertIn('leaving the room', self.problems(self.bird(y=20))[0])     # no 32 px of air for the toss
+        self.assertIn('leaving the room', self.problems(self.bird(y=20))[0])     # no air for the lob
+        self.assertIn('leaving the room', self.problems(self.bird(y=100))[0])
+        self.assertEqual([], self.problems(self.bird(y=104)))                    # 104 px is enough
         roof = ET.fromstring('<object x="500" y="96" width="64" height="24"/>')
-        self.assertIn('in the way of its toss', self.problems(self.bird(), [roof])[0])
+        self.assertIn('in the way of its throw', self.problems(self.bird(), [roof])[0])
+        high, higher = (ET.fromstring(f'<object x="500" y="{y}" width="64" height="8"/>') for y in (26, 20))
+        self.assertIn('in the way of its throw', self.problems(self.bird(), [high])[0])   # 102 px over it: in the lob's way (#1287)
+        self.assertEqual([], self.problems(self.bird(), [higher]))                        # 108 px: clear of it
 
     def test_no_magpie_lives_in_a_cave_and_none_has_a_perch_property(self):
         self.assertIn('does not live in a cave', links.magpie_problems(self.bird(), [self.FLOOR], self.ROOM, [], cave=True)[0])
