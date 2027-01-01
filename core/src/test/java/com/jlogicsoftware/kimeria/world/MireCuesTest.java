@@ -129,6 +129,33 @@ class MireCuesTest {
         assertEquals(3, told);
     }
 
+    /** He squats as on any ground, though no dust rises. */
+    @Test void aFallIntoItShowsTheLandingSquat() {
+        stand(POOL_MIDDLE, 60);
+        level.player.setOnGround(false);
+        int landRow = 12;
+        com.badlogic.gdx.math.GridPoint2 cell = new com.badlogic.gdx.math.GridPoint2();
+        List<String> heard = new ArrayList<>();
+        for (int i = 0; i < 90 && !heard.contains("mire_step"); i++) heard.addAll(names(run(STEP, STEP)));
+        assertEquals(List.of("mire_step"), heard);
+        run(STEP, STEP); // the landing frame itself still shows the fall
+        level.player.currentCell(cell);
+        assertEquals(landRow, cell.y, "the land clip's row");
+    }
+
+    /** Something else kills him in the frame that brings him to the gulp: the mire says nothing over his death. */
+    @Test void whoIsKilledInItHearsNoMoreOfIt() {
+        stand(POOL_MIDDLE, 1);
+        assertEquals(List.of("mire_step"), names(run(.45f, STEP)));
+        level.player.position.y += 2;
+        level.player.collidedWithActor(true);
+        assertTrue(level.player.isGotHit());
+        h.sounds.clear();
+        level.mire.update(level.player);
+        assertEquals(List.of(), h.sounds);
+        assertTrue(names(run(1.5f, STEP)).stream().noneMatch(s -> s.startsWith("mire_")), "the mire over his death");
+    }
+
     @Test void besideItNothingSounds() {
         float half = level.player.hitboxBounds().width / 2;
         for (float x : new float[] {BANK_EDGE - half - 1, BANK_EDGE - half, BANK_EDGE, BANK_EDGE + half - 1}) { // up to one pixel of his feet on the bank
@@ -159,7 +186,7 @@ class MireCuesTest {
             int frame = i % 120;
             hero.position.y = top + frame * 16 * STEP;
             if (frame == 119) cues.tornFree(hero);
-            if (frame == 0) cues.clear();
+            hero.setOnGround(frame != 119); // torn free: the next dip begins anew
             cues.update(hero);
             level.fx.environment.update(STEP);
             most[0] = Math.max(most[0], level.fx.environment.grit().count());

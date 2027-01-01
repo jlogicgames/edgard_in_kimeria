@@ -881,8 +881,8 @@ Owners:
   its own colour), not a lerp between two points. A spray is 32 drops, 48 when empowered; `KimeriaBloodSystemCapacityTest` measured a
   peak of 48 (one empowered spray) and requires 100 % headroom. Drawn with the cached `Shaders.whiteQuad()`; `Boss` calls
   `RoomFx.blood.spray(...)`, so no object is created per hit. It is cleared with the room.
-- **`effects.EnvironmentFx`** (`RoomFx.environment`) owns two more systems and the `ScreenShake` manager: **dust** (24 slots,
-  `KIND_SMOKE`, 6 particles per `dustPuff`, called after the ordinary ground jump in `Player.playerJump`, not out of the mire) and **grit** (32 slots,
+- **`effects.EnvironmentFx`** (`RoomFx.environment`) owns two more systems and the `ScreenShake` manager: **dust** (32 slots,
+  `KIND_SMOKE`, 6 particles per `dustPuff`, called after the ordinary ground jump in `Player.playerJump`, not out of the mire) and **grit** (48 slots,
   `KIND_GRIT`, 24 particles per `ceilingGrit` burst emitted over 0.6 s, called when the boss's lifts move; no lever's wall has grit since D332). `mireDrops` and `mireBubbles`, the mire's splash and bubbles (#782, called by `world.MireCues`), spawn into the grit pool too. Each has its own seeded
   stream (the grit seed is the dust seed XOR a constant), so the two do not disturb each other or the torches. Both ignore the
   Screen shake option; they advance only in `Level.update` (pause freezes them) and are cleared with the room.

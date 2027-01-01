@@ -628,7 +628,7 @@ Accepted by the author in play, 2027-01-01. Constants: `FLOWER_*`, `LOG_RISE_*`.
 ### The Swamp's mire (#782, seeds 9301 to 9305)
 
 Five one-shots from one recipe, `Mire`: a wide band of wet noise that sweeps, and round bubbles over it. No bubble goes under 300 Hz, which the small speakers of a laptop or a phone do not
-play. They count for him by ear: in, 0.5 s a gulp, 1.0 s a quick rising gurgle, and at 1.5 s, when it is too late, bubbles that sink. Each sounds once a dip and a jump begins anew, so there is no loop and
+play. They count for him by ear: in, 0.5 s two gulps, 1.0 s a quick rising gurgle, and at 1.5 s, when it is too late, bubbles that sink. Each sounds once a dip and a jump begins anew, so there is no loop and
 no drone: a hero who hops on at once hears only in and out, and one whose jump was pressed before he landed only out. Nothing sounds while he stands on the bank. `world.MireCues` plays them and throws the drops and bubbles that go with them (`EnvironmentFx.mireDrops`,
 `mireBubbles`); `MireCuesTest` pins each moment at 30, 60 and 144 frames a second. The dry `dust_puff` and its dust no longer come out of mire. Not yet heard by the author: [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782).
 

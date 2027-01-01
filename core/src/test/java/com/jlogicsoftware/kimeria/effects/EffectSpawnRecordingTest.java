@@ -287,6 +287,8 @@ class EffectSpawnRecordingTest {
         add(all, r, "ceilingGrit(100,48,0)", f -> f.ceilingGrit(100, 48, 0), 40);
         add(all, r, "ceilingGrit(100,48,0,7)", f -> f.ceilingGrit(100, 48, 0, 7), 40);
         inARow(r, all, 40);
+        scene(r, "mireDrops(100,200,7)", f -> f.mireDrops(100, 200, 7), 0);
+        scene(r, "mireBubbles(100,200,5)", f -> f.mireBubbles(100, 200, 5), 0);
     }
 
     private void puffball() {

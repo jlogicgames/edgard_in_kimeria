@@ -15,7 +15,7 @@ public final class MireCues {
     static final float PULL_DEPTH = 8, DEEP_DEPTH = 16;
     private static final int STEP_DROPS = 4, FREE_DROPS = 7, PULL_BUBBLES = 2, DEEP_BUBBLES = 3, DROWN_BUBBLES = 5;
 
-    /** What has sounded since he last went in. */
+    /** What has sounded since he last went in; a frame in the air, on dry ground or dead forgets it, so a new room needs no reset. */
     private enum Told { NOTHING, STEP, PULL, DEEP, DROWN }
 
     private final GameContext game;
@@ -29,9 +29,6 @@ public final class MireCues {
         this.fx = fx;
         this.ground = ground;
     }
-
-    /** A room is entered or begun again. */
-    void clear() { told = Told.NOTHING; }
 
     /** Are his feet in mire? Dust does not rise from it. */
     public boolean holds(Player hero) { return pool(hero) != null; }

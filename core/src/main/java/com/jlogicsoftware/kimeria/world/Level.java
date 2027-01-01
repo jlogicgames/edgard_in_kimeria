@@ -668,7 +668,7 @@ public class Level implements WorldObject {
         memory.enter(room, revisit);
         if (!memory.comingBack) game.artifacts().resetRoom();
         objects.clear(); decor.clear(); vines.clear(); bossLifts.clear(); triggers.clear(); staticPlatforms.clear(); bogs.clear();
-        pendingSpawns.clear(); fx.clear(); pickupSparks.clear(); mechanisms.clear(); mire.clear();
+        pendingSpawns.clear(); fx.clear(); pickupSparks.clear(); mechanisms.clear();
         enterMap();
         startLeaves();
         startWind();

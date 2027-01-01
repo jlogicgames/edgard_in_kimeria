@@ -3391,7 +3391,7 @@ def log_rise() -> list[float]:
 
 # ---------------------------------------------------------------- the Swamp's mire (#782)
 # One recipe for five moments: a wide wet band of noise that sweeps, and round bubbles over it. No voice: the mire is a thing (platform_crack, #682).
-# mire_step: his feet go in, a soft low slap. mire_pull: one dull gulp, it is drawing him down. mire_deep: the bubbles come quicker and higher, time is running out.
+# mire_step: his feet go in, a soft low slap. mire_pull: two dull gulps, it is drawing him down. mire_deep: the bubbles come quicker and higher, time is running out.
 # mire_free: a suck that rises and lets go with a pop. mire_drown: no jump helps any more, the bubbles sink and come slower.
 @dataclass(frozen=True)
 class Mire:

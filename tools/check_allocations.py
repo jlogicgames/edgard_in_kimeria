@@ -114,6 +114,7 @@ HOT_METHODS = {
     ('effects/EnvironmentFx.java', 'mireBubbles'): 'called from MireCues.update at three depths of the hero in the mire (#782)',
     ('world/MireCues.java', 'sink'): 'called from MireCues.update at three depths of the hero in the mire (#782)',
     ('world/MireCues.java', 'tornFree'): 'called from Player.playerJump, which runs inside the player update (#782)',
+    ('world/MireCues.java', 'holds'): 'called from Player.playerJump and landingPuff, inside the player update (#782)',
     ('world/MireCues.java', 'pool'): 'called from MireCues.update in every frame (#782)',
     ('world/RoomGround.java', 'quickSandAt'): 'called from MireCues.update in every frame (#782)',
     ('effects/EnvironmentFx.java', 'thornSpecks'): 'called from TrapCues.thornSprung, inside ThornTrap.update, in the frame a thorn root turns lethal (#446)',
