@@ -4,14 +4,12 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplication;
 import com.github.xpenatan.gdx.teavm.backends.web.assetloader.AssetInstance;
@@ -179,7 +177,7 @@ final class KimeriaPreloader extends ApplicationAdapter {
 
     @Override
     public void render() {
-        clear();
+        ScreenUtils.clear(0, 0, 0, 1); // as the game clears the start screen: black around the picture (D357)
         float delta = FrameTime.seconds();
         float target = 0f;
         if (queued == 0 && assetsCount >= 0) {
@@ -195,19 +193,6 @@ final class KimeriaPreloader extends ApplicationAdapter {
             done = true;
             application.setPreloadReady();
         }
-    }
-
-    /** As the game clears the start screen: black behind the picture, the strip and the side bars of a phone in their own colour. */
-    private void clear() {
-        if (!touchLayout.portrait() && !touchLayout.sideBars()) {
-            ScreenUtils.clear(0, 0, 0, 1);
-            return;
-        }
-        ScreenUtils.clear(TouchLayout.STRIP_RED, TouchLayout.STRIP_GREEN, TouchLayout.STRIP_BLUE, 1);
-        Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
-        HdpiUtils.glScissor(viewport.getScreenX(), viewport.getScreenY(), viewport.getScreenWidth(), viewport.getScreenHeight());
-        ScreenUtils.clear(0, 0, 0, 1);
-        Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
     }
 
     @Override

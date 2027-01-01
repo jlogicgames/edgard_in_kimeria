@@ -303,6 +303,22 @@ class VideoRenderTest {
         assertScanlines(1920, 1300, 3f, 0.5f);   // scale 3, bars above and below
     }
 
+    /** On a window that is not 16:9 the bars are black and the scene colour is cleared only behind the picture (D357). */
+    @Test void aroundThePictureTheWindowIsBlack() throws Exception {
+        play();
+        width = 1000;
+        height = 800;
+        game.resize(width, height);
+        gl.forgetScreenClears();
+        game.render();
+        assertEquals(2, gl.screenClearCount());
+        assertArrayEquals(new float[]{0f, 0f, 0f, 0f}, Arrays.copyOf(gl.screenClear(0), 4), "the whole window, black");
+        float[] picture = gl.screenClear(1);
+        assertEquals(1f, picture[3], "clipped");
+        assertTrue(picture[0] + picture[1] + picture[2] > 0f, "the level's colour");
+        assertArrayEquals(new float[]{0f, 119f, 1000f, 563f}, Arrays.copyOfRange(picture, 4, 8), 1f, "to the picture");
+    }
+
     private void still() { for (int i = 0; i < 40; i++) game.render(); }
 
     /** The pause is a page of the book (D326): the drawing is made by its own shader and the page takes the modes like a menu's. */

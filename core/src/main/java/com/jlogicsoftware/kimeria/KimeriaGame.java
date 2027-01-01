@@ -111,8 +111,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** Behind the world while no level is loaded (D92); a loaded level's own {@code background} replaces it. */
     private static final float[] WORLD_CLEAR = new float[3];
     static { Level.parseBackground(Level.DEFAULT_BACKGROUND, WORLD_CLEAR); }
-    /** Portrait phones: the strip under the picture that holds the touch controls (#226). */
-    private static final float[] STRIP_CLEAR = {TouchLayout.STRIP_RED, TouchLayout.STRIP_GREEN, TouchLayout.STRIP_BLUE};
     /** Black tint drawn over the menu backdrop of the Loading screen. */
     private static final float MENU_TINT_ALPHA = 0.2f;
     private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2", "forest-3", "forest-4");
@@ -1684,15 +1682,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         } else {
             clear = worldClear();
         }
-        boolean framed = touchLayout.portrait() || touchLayout.sideBars();
-        if (framed) {
-            // Dark strip or side bars for the controls, the scene colour only behind the picture.
-            clearScreen(STRIP_CLEAR);
-            Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
-            HdpiUtils.glScissor(uiViewport.getScreenX(), uiViewport.getScreenY(), uiViewport.getScreenWidth(), uiViewport.getScreenHeight());
-        }
+        // Black around the picture on every host and screen, the touch strip and side bars included (D357); the scene colour only behind it.
+        clearScreen(BLACK_CLEAR);
+        Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
+        HdpiUtils.glScissor(uiViewport.getScreenX(), uiViewport.getScreenY(), uiViewport.getScreenWidth(), uiViewport.getScreenHeight());
         clearScreen(clear);
-        if (framed) Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
+        Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
 
         RippleEffect ripple = levelVisible && level != null ? level.activeRipple() : null;
         boolean videoScene = videoScene(); // #905: with every mode off this is false and the frame is drawn as it always was

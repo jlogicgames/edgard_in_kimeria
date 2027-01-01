@@ -69,6 +69,18 @@ public final class StubGL20 implements GL20 {
     private boolean coloursOff;
     private int alphaIndices, scissors;
 
+    /** The first clears of the screen since {@link #forgetScreenClears}: red, green, blue, 1 if clipped, then the clip's x, y, width, height. */
+    private final float[][] screenClears = new float[8][8];
+    private final float[] clearColour = new float[3], clip = new float[4];
+    private boolean clipping;
+    private int screenClearCount;
+
+    public void forgetScreenClears() { screenClearCount = 0; }
+
+    public int screenClearCount() { return screenClearCount; }
+
+    public float[] screenClear(int index) { return screenClears[index]; }
+
     /** Whether draws write no colour now, only alpha. */
     public boolean coloursOff() { return coloursOff; }
 
@@ -89,8 +101,14 @@ public final class StubGL20 implements GL20 {
     @Override public void glActiveTexture(int a0) { }
     @Override public void glBindTexture(int a0, int a1) { }
     @Override public void glBlendFunc(int a0, int a1) { }
-    @Override public void glClear(int a0) { }
-    @Override public void glClearColor(float a0, float a1, float a2, float a3) { }
+    @Override public void glClear(int a0) {
+        if (frameBuffer != 0 || screenClearCount == screenClears.length) return;
+        float[] clear = screenClears[screenClearCount++];
+        System.arraycopy(clearColour, 0, clear, 0, 3);
+        clear[3] = clipping ? 1 : 0;
+        System.arraycopy(clip, 0, clear, 4, 4);
+    }
+    @Override public void glClearColor(float a0, float a1, float a2, float a3) { clearColour[0] = a0; clearColour[1] = a1; clearColour[2] = a2; }
     @Override public void glClearDepthf(float a0) { }
     @Override public void glClearStencil(int a0) { }
     @Override public void glColorMask(boolean a0, boolean a1, boolean a2, boolean a3) { coloursOff = !(a0 && a1 && a2); }
@@ -104,10 +122,10 @@ public final class StubGL20 implements GL20 {
     @Override public void glDepthFunc(int a0) { }
     @Override public void glDepthMask(boolean a0) { }
     @Override public void glDepthRangef(float a0, float a1) { }
-    @Override public void glDisable(int a0) { }
+    @Override public void glDisable(int a0) { if (a0 == GL_SCISSOR_TEST) clipping = false; }
     @Override public void glDrawArrays(int a0, int a1, int a2) { }
     @Override public void glDrawElements(int a0, int a1, int a2, Buffer a3) { countDraw(a1); }
-    @Override public void glEnable(int a0) { }
+    @Override public void glEnable(int a0) { if (a0 == GL_SCISSOR_TEST) clipping = true; }
     @Override public void glFinish() { }
     @Override public void glFlush() { }
     @Override public void glFrontFace(int a0) { }
@@ -123,7 +141,10 @@ public final class StubGL20 implements GL20 {
     @Override public void glPixelStorei(int a0, int a1) { }
     @Override public void glPolygonOffset(float a0, float a1) { }
     @Override public void glReadPixels(int a0, int a1, int a2, int a3, int a4, int a5, Buffer a6) { }
-    @Override public void glScissor(int a0, int a1, int a2, int a3) { scissors++; }
+    @Override public void glScissor(int a0, int a1, int a2, int a3) {
+        scissors++;
+        clip[0] = a0; clip[1] = a1; clip[2] = a2; clip[3] = a3;
+    }
     @Override public void glStencilFunc(int a0, int a1, int a2) { }
     @Override public void glStencilMask(int a0) { }
     @Override public void glStencilOp(int a0, int a1, int a2) { }

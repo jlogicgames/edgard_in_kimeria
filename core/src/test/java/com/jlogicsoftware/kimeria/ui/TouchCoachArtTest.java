@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class TouchCoachArtTest {
     private static final int NAVY = 0x14122b, CREAM = 0xfdf3d0, AMBER = 0xffc83a;
-    private static final int DARK_BAR = 0x10101c, BACKGROUND = 0x2c3f66, GROUND = 0x7a4e2c;
+    private static final int DARK_BAR = 0x000000, BACKGROUND = 0x2c3f66, GROUND = 0x7a4e2c;
     private static final double EDGE_CONTRAST = 3.0;
     private static final int HAND = 32, CHEVRON = 16, RING = 64, MIN_HAND_PIXELS = 250, MIN_CHEVRON_PIXELS = 40;
 
