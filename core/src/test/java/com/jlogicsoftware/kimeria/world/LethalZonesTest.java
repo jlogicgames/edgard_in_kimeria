@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.entity.enemy.BossArena;
 import com.jlogicsoftware.kimeria.entity.enemy.BossAttacks;
+import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.objects.AimedThrow;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.BuiltLevels;
@@ -43,6 +44,8 @@ class LethalZonesTest {
     private static final int BLAST_EVERY = 20;
     /** Of the burst's test: where magpie-test's bird sees him, and how far from the spot he is tried. */
     private static final float MAGPIE_SEES = 330, BURST_TRIED = 31;
+    /** He drowns as his feet touch the place: touching is not overlapping. */
+    private static final float TOUCH = .01f;
     private enum Move { STAND, RIGHT, LEFT, DROP }
 
     /** Types no level has yet, on their own test maps. */
@@ -197,6 +200,40 @@ class LethalZonesTest {
             if (shown) died++; else lived++;
         }
         assertTrue(died > 0 && lived > 0);
+    }
+
+    /** The mire is ground, not an object: he lives while he sinks to the place shown, and drowns as his feet reach it. Also in practice's pool, 16 px deep with no floor under it. */
+    @Test void theMireDrownsHimWhereItIsShown() {
+        drownsInEveryPool(h.room("swamp-1", "swamp-mire"));
+        drownsInEveryPool(h.roomOf("practice-test", 0));
+    }
+
+    private void drownsInEveryPool(Level level) {
+        int drowned = 0;
+        for (int b = 0; b < level.ground.collisionBlocks.size(); b++) {
+            CollisionBlock pool = level.ground.collisionBlocks.get(b);
+            if (!pool.isQuickSand()) continue;
+            float inside = level.player.hitboxBounds().width / 2 + 1;
+            for (float centre : new float[]{pool.getX() + inside, pool.getX() + pool.getWidth() / 2, pool.getX() + pool.getWidth() - inside}) drowns(level, pool, centre);
+            drowned++;
+        }
+        assertTrue(drowned > 0);
+    }
+
+    private void drowns(Level level, CollisionBlock pool, float centre) {
+        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
+        level.objects.clear();
+        Player hero = level.player;
+        stand(hero, centre, pool.getY());
+        for (int f = 0; f < FRAMES && !hero.isGotHit(); f++) {
+            level.update(STEP);
+            Frame seen = new Frame();
+            level.showLethalZones(seen);
+            Rectangle body = new Rectangle(hero.hitboxBounds());
+            if (hero.isGotHit()) body.height += TOUCH;
+            assertEquals(hero.isGotHit(), seen.touches(body, true), "pool at " + pool.getX() + " frame " + f + " hero " + body);
+        }
+        assertTrue(hero.isGotHit(), "pool at " + pool.getX());
     }
 
     private static void stand(Player hero, float centre, float floor) {

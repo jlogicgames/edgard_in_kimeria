@@ -3,11 +3,13 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.entity.WorldObject;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.physics.CollisionUtils;
 
 import java.util.ArrayList;
@@ -213,6 +215,15 @@ public final class RoomGround {
             if (carriesTurf(block, x) && !block.isPlatform() && block.getY() < top && block.getY() + block.getHeight() >= top) return true;
         }
         return false;
+    }
+
+    /** Where quicksand drowns him (#1290): from the depth his feet may sink to down to its bottom; at least a line, for he sinks through a shallower pool and drowns under it. */
+    void showDrowning(LethalZones.Zones out) {
+        for (int i = 0; i < collisionBlocks.size(); i++) {
+            CollisionBlock pool = collisionBlocks.get(i);
+            if (!pool.isActive() || !pool.isQuickSand()) continue;
+            out.box(true, pool.getX(), pool.getY() + Player.QUICKSAND_DROWN_DEPTH, pool.getWidth(), Math.max(1, pool.getHeight() - Player.QUICKSAND_DROWN_DEPTH));
+        }
     }
 
     /** The top of the highest solid block under the span {@code x} to {@code x + width} at or below {@code from} (larger Y is lower); {@code from} if there is none. */
