@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | swamp-1, play order 2, room 2 of 3 (1232 px, 1.9 screens, x 0-1232) |
+| Level | swamp-1, play order 2, room 2 of 4 (1232 px, 1.9 screens, x 0-1232) |
 | Role | variation |
 | Shape | flat, three pools of mire and one sunken log 16 px high |
 | Purpose | Learn the mire: it pulls all the time, a jump pulls you out and you start again at its surface. Then use it: hop across a pool too wide to walk without rushing out of it into a reed, and leave the last one, by its log or by hops, on to a bank a slime walks. |

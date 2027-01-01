@@ -119,7 +119,7 @@ class RoomCardsTest {
         return switch (o.type) {
             case "Actionable" -> "Actionable:" + o.prop("type", "");
             case "Decor" -> "Decor:" + o.prop("kind", "");
-            case "Escalator" -> "Escalator:" + ("false".equals(o.prop("running", "")) ? "lever" : "running");
+            case "Escalator" -> "Escalator:" + (!skin.isEmpty() ? skin : "false".equals(o.prop("running", "")) ? "lever" : "running");
             case "Collectable" -> "Collectable:" + o.name;
             default -> skin.isEmpty() || "forest".equals(skin) ? o.type : o.type + ":" + skin;
         };
@@ -710,7 +710,7 @@ class RoomCardsTest {
 
     @Test void everyShippedRoomHasACardThatGivesTheEnforcedNovelty() throws IOException {
         List<Room> rooms = shippedRooms();
-        assertEquals(89, rooms.size(), "forest-0 has six rooms, forest-1 twelve and three side rooms, forest-2 fourteen and three side rooms, forest-3 sixteen and five side rooms, forest-4 eighteen, the boss's room and six caves and the two wolf dens, swamp-1 three (D243, #954, #958, #960, #1008, #995, #1267): update this count with a new card");
+        assertEquals(90, rooms.size(), "forest-0 has six rooms, forest-1 twelve and three side rooms, forest-2 fourteen and three side rooms, forest-3 sixteen and five side rooms, forest-4 eighteen, the boss's room and six caves and the two wolf dens, swamp-1 four (D243, #954, #958, #960, #1008, #995, #1267): update this count with a new card");
         List<String> problems = problems(shippedCards(), rooms);
         assertTrue(problems.isEmpty(), "docs/rooms/ and docs/ROOM_CARDS.md are out of step with the maps (D72):\n  " + String.join("\n  ", problems));
     }

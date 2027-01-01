@@ -251,6 +251,9 @@ The healer's fairy is an original pixel drawing in two sheets, from grids in `ar
 magic: light in the grass. In the Fortress it will be machines. Decision: [D332](DECISIONS.md#d332-the-forest-answers-a-lever-a-wave-of-light-in-the-grass-1228-2026-12-28-amends-d62-d64-d82-d87-d124-d330). Code: `world.LeverMagic` (what waits, what glows) and `world.GrassWave`
 (the light on the ground).
 
+**The Swamp's** is the fern flower (card: [SWAMP_1.md](SWAMP_1.md), "Fern flower card"): the fairy flies into the bud in 0.12 s, then the light runs over the bank's edge and on under
+the black water, and the woken log has a line of light on the water under it. From the press to the start it keeps the same 0.30 s limit. The order and the table below are the Forest's.
+
 **One pull, in order.**
 
 1. The lever turns in the frame of the press. It never waits for the light, and no pull is lost while a wave runs.

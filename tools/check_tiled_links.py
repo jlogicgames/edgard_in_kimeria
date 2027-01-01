@@ -32,7 +32,7 @@ FUNGUS_ZONE_ABOVE, FUNGUS_MIN_HARMLESS_ZONE, FUNGUS_CLEARANCE, FUNGUS_CLOUD = 32
 PUFFBALL_MIN_CALM = 0.8
 VINE_MIN_PERIOD, VINE_AMPLITUDE = 3.5, (35.0, 60.0)
 
-SKINS = ('', 'log', 'branch')
+SKINS = ('', 'log', 'branch', 'plank', 'crust')
 PLATFORM_SKINS = ('', 'branch')  # StaticPlatform.Skin (#349, D80)
 VINE_HALF_WIDTH = 4.0
 PUFFBALL_CLOUD, PUFFBALL_INSET = 24.0, 2.0
@@ -253,7 +253,7 @@ def check_rhythm_traps(root, spawn):
         elif kind(o) == 'Bramble':
             errors.extend(check_bramble(root, spawn, o))
         elif kind(o) == 'FallingPlatform' and prop(o, 'skin') not in SKINS:
-            errors.append(f"FallingPlatform {describe(o)}: unknown skin '{prop(o, 'skin')}' (expected log or branch)")
+            errors.append(f"FallingPlatform {describe(o)}: unknown skin '{prop(o, 'skin')}' (expected log, branch, plank or crust)")
     return errors
 
 
@@ -1226,6 +1226,7 @@ def swarm_problems(o, collisions, spawn, room, standing, view, cave=False):
     # from their tops, and open water between two banks of one height by a jump, so from the banks
     ground = [box(c) for c in collisions if kind(c) != 'QuickSand']
     floors = [box(c) for c in collisions] + [box(s) for s in spawn if kind(s) == 'FallingPlatform' and prop(s, 'skin') == 'crust']
+    floors += [moving_areas(s) for s in spawn if kind(s) == 'Escalator' and prop(s, 'skin') == 'sunken']  # a sunken log's way is a way to pass on
     posts, waters = [box(s) for s in spawn if kind(s) == 'Hummock'], [box(s) for s in spawn if kind(s) == 'BlackWater']
     floors += [(wx, py, ww, ph) for px, py, pw, ph in posts for wx, _, ww, _ in waters if px < wx + ww and wx < px + pw]
     floors += [(wx, ly, ww, wh) for wx, _, ww, wh in waters for lx, ly, lw, _ in ground for rx, ry, _, _ in ground if lx + lw == wx and rx == wx + ww and ly == ry]
@@ -1447,6 +1448,7 @@ def check_map(path):
         if len(solid) != 1:
             errors.append(f"Trigger {describe(trigger)}: no 'target' set and {len(solid)} mechanisms share its name "
                           "(set the 'target' property, or give it exactly one same-named mechanism)")
+    errors += check_fern_flowers(spawn)
     errors += check_gated_exits(groups)
     errors += check_falling_traps(root, groups)
     errors += check_caves(groups)
@@ -1464,6 +1466,44 @@ def check_map(path):
     errors += check_ladder_clearance(spawn)
     errors += check_hint_text(groups)
     return [f"{path.name}: {e}" for e in errors]
+
+
+SUNKEN_LOG = (64.0, 16.0)  # SunkenLog.WIDTH, HEIGHT
+
+
+def check_fern_flowers(spawn):
+    """RoomChecks.trigger and sunkenLog (D350): a flower wakes a sunken log or a wall and answers the hero's hand only; a sunken log sleeps, goes level, floats on one BlackWater
+    all its way and is woken by a flower, never by a lever, which could stop it."""
+    errors, woken = [], {}
+    for t in (o for o in spawn if kind(o) == 'Trigger'):
+        skin, target = prop(t, 'skin').strip(), prop(t, 'target').strip()
+        things = [o for o in spawn if kind(o) in MECHANISMS and (o.get('id') == target if target else o.get('name') == t.get('name'))]
+        if skin and skin != 'flower':
+            errors.append(f"Trigger {describe(t)}: unknown skin '{skin}' (expected flower)")
+        if skin != 'flower':
+            continue
+        woken.update({o.get('id'): True for o in things})
+        if not things:
+            errors.append(f"Trigger {describe(t)}: a flower wakes a sunken log or a wall of its room, and names neither")
+        if prop(t, 'throwActivated') == 'true':
+            errors.append(f"Trigger {describe(t)}: a flower answers the hero's hand only")
+        errors += [f"Trigger {describe(t)}: a flower wakes a sunken log or a wall, not {describe(o)}" for o in things
+                   if not (kind(o) == 'Escalator' and prop(o, 'skin') == 'sunken' or kind(o) == 'Actionable' and prop(o, 'type') == 'Wall')]
+    for o in (o for o in spawn if kind(o) == 'Escalator' and prop(o, 'skin').strip()):
+        x, y, w, h = _rect(o)
+        left, _, wide, _ = moving_areas(o)
+        if prop(o, 'skin') != 'sunken':
+            errors.append(f"Escalator {describe(o)}: unknown skin '{prop(o, 'skin')}' (expected sunken)")
+            continue
+        if (w, h) != SUNKEN_LOG:
+            errors.append(f"Escalator {describe(o)}: a sunken log is 64 x 16 px")
+        if prop(o, 'isVertical') == 'true' or prop(o, 'running') != 'false':
+            errors.append(f"Escalator {describe(o)}: a sunken log needs running = false and goes to the side, never up")
+        if not any(kind(b) == 'BlackWater' and _rect(b)[1] == y + h and _rect(b)[0] <= left and _rect(b)[0] + _rect(b)[2] >= left + wide for b in spawn):
+            errors.append(f"Escalator {describe(o)}: its foot must lie on the surface of one BlackWater all its way")
+        if o.get('id') not in woken:
+            errors.append(f"Escalator {describe(o)}: no fern flower of its room wakes it")
+    return errors
 
 
 # #726: a zone message is drawn from its anchor (45 % down the zone, or the zone's own `textY`) and hides nothing the hero must
@@ -1692,6 +1732,10 @@ def check_decor(root, spawn, collisions):
             if not any(_num(w, 'y') == bottom and _num(w, 'x') <= body[0] and body[0] + body[2] <= _num(w, 'x') + _num(w, 'width')
                        for w in spawn if kind(w) == 'BlackWater'):
                 errors.append(f"{label}: its bottom edge ({bottom:g}) is not on the surface of black water, whole within it")
+            continue
+        if (prop(o, 'kind') or '').lower() == 'bridge-post':  # D350: a stake of the old footbridge stands in the water, its foot out of sight
+            if not any(_rect(w)[0] <= body[0] and body[0] + body[2] <= _rect(w)[0] + _rect(w)[2] and _rect(w)[1] <= bottom for w in spawn if kind(w) == 'BlackWater'):
+                errors.append(f"{label}: it stands in no black water")
             continue
         if not any(kind(c) != 'QuickSand' and _x_overlap(_rect(c), body) and _num(c, 'y') == bottom for c in collisions):
             errors.append(f"{label}: its bottom edge ({bottom:g}) is not on the top of a solid block")

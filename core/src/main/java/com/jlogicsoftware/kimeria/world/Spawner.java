@@ -34,6 +34,7 @@ import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.FireballRefill;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
+import com.jlogicsoftware.kimeria.entity.items.FernFlower;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
 import com.jlogicsoftware.kimeria.entity.items.Wall;
@@ -43,6 +44,7 @@ import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.DripStalactite;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+import com.jlogicsoftware.kimeria.entity.objects.SunkenLog;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.objects.FallingBranch;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
@@ -185,7 +187,10 @@ final class Spawner {
             type.scenery.accept(this, o); // before the monster, made or given back: it is drawn behind it
             if (!memory.retains(o.id, level.ground, level.player)) type.maker.accept(this, o);
         }
-        for (Trigger trigger : level.triggers) level.objects.add(new Lever(assets, trigger, face(trigger)));
+        for (Trigger trigger : level.triggers) {
+            trigger.face = face(trigger);
+            level.objects.add(trigger.flower ? new FernFlower(assets, trigger, trigger.face) : new Lever(assets, trigger, trigger.face));
+        }
         for (TiledObject o : checks.map.layer(RoomMap.COLLISIONS)) {
             if ("Platform".equals(o.type)) level.staticPlatforms.add(checks.platform(o));
             if ("QuickSand".equals(o.type)) level.bogs.add(checks.bog(o, true));
@@ -249,6 +254,7 @@ final class Spawner {
     private void trigger(TiledObject o) {
         Trigger trigger = new Trigger(o.id, o.x, o.y, o.width, o.height, RoomChecks.triggerKey(o));
         trigger.throwActivated = o.propBool("throwActivated", false);
+        trigger.flower = RoomChecks.flower(o);
         trigger.throwReach = o.propFloat("throwReach", 0);
         add(o, trigger);
         level.triggers.add(trigger);
@@ -292,6 +298,12 @@ final class Spawner {
     }
 
     private void escalator(TiledObject o) {
+        if (RoomChecks.sunken(o)) {
+            SunkenLog log = new SunkenLog(assets, level.player, o.x, o.y, RoomChecks.back(o), RoomChecks.ahead(o), checks.mechanismKey(o), o.propBool("startNeg", false));
+            level.ground.escalators.add(log);
+            memory.owners.put(o.id, log);
+            return;
+        }
         Escalator escalator = new Escalator(assets, o.x, o.y, o.width, o.height, o.propBool("isVertical", false), RoomChecks.back(o), RoomChecks.ahead(o),
             checks.mechanismKey(o), o.propBool("running", true), o.propBool("startNeg", false));
         escalator.setOnTurn(() -> level.mechanisms.liftTurned(escalator));

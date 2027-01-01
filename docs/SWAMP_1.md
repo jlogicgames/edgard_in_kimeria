@@ -73,13 +73,31 @@ Both were drawn in the danger colours, with the effects of the snail, before the
 | Gas mushroom | a poisonous cloud by the clock | `Puffball`, new look |
 
 The footbridge and the gas mushroom were added by the author on 2026-12-31. The falling platform is already a rotten log, a rotten branch and, in the trial rooms, a piece of crust; the footbridge brings planks
-back as one more look, for the Swamp only. [TRAPS.md](TRAPS.md), which records that the Forest's plank look was removed, is amended with a D-number in the change that builds it ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
+back as one more look, for the Swamp only. [TRAPS.md](TRAPS.md), which records that the Forest's plank look was removed, is amended by D350 ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
 
 ## The fern flower: the fairy's work
 
 No levers. A fern bud grows on the bank. Edgard reaches for it with the same Up as a lever; **the fairy flies into the bud and the flower opens and burns with her light**, the light runs
 under the black water and wakes what is joined to it: a sunken log rises and carries him, or roots across the way draw apart. She points out what will answer, as with a lever.
 In the Forest the force is the forest's and she only shows the way (D332); in the Swamp it is hers. The code is the lever's (`Trigger`, `LeverDriven`), the look and the sound are new.
+
+### Fern flower card
+
+For `swamp-fern`, room 4. Approved by the author on 2026-12-31 with one change, the pace of an empty log ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)). Code: `FernFlower`, `SunkenLog`; the light is `LeverMagic` and `GrassWave`.
+
+| Item | Value |
+| --- | --- |
+| Before the touch | a closed bud among dark fronds, 24 px high, a gold slit in it that breathes slowly. The log is seen asleep under the water, its upper edge lit faintly, so the player sees what will answer. The fairy points at the bud as she does at a lever |
+| The reach | Up, on the ground, within the bud's zone, as with a lever; the usual label over the hero. No new button |
+| The fairy | darts from his shoulder into the bud in the frame of the press, 0.12 s. The bud opens and burns; she comes out and returns to him, her light stays |
+| The light | from the flower over the bank's edge and on under the water, 800 px/s, at least 0.10 s. From the press to the log's first move at most 0.30 s with her flight, the limit of D332 |
+| What it wakes | what is joined to it, any `LeverDriven`. Here a sunken log: it rises in 0.6 s, can be stood on once it is up, then goes to and fro for good. Roots that draw apart come in a later room |
+| The log's pace | with the hero on it, or in the air beside it, and for 24 px at each bank it keeps 50 px/s; empty, in the middle of its way it hurries at up to 180 px/s with foam behind it, so a missed log can be boarded again after 2.7 s (`SwampFernTest.aMissedLogIsBackWithinThreeSeconds`; at 50 px/s it would take 5.6). The author: a missed log comes back faster. It never hurries off under a jump, so who jumps over the swarm comes down on it |
+| Lit twice | nothing: a lit flower stays lit and shows no label, unlike a lever. Nobody can strand himself |
+| Death | the room is built anew: bud closed, log asleep. A healer revisit keeps the state, as for a lever (D7) |
+| Colour | the petals gold, the level's one bright flower; the glow round it, the light and the sparks aqua, the colour of helping magic (D332). Contrast at rest and lit: outline 0.29 or more (`validateContrast`) |
+| Mosquitoes | in `swamp-1` they ignore it; they gather at it from `swamp-2` ([#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646)) |
+| Harm | none, lit or not |
 
 ## Rain
 
@@ -96,7 +114,7 @@ Built 2026-12-31: `effects.RainFx`, asked for by the `rain` property of the worl
 
 ## Rooms (12)
 
-Rooms 1 to 3 are built. Play them with `./gradlew :lwjgl3:runSwamp` and choose Continue; the list is `assets/tiles/swamp-1.level`, which no campaign reads yet
+Rooms 1 to 4 are built; room 4 has not been played by a person yet. Play them with `./gradlew :lwjgl3:runSwamp` and choose Continue; the list is `assets/tiles/swamp-1.level`, which no campaign reads yet
 ([#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126)). The drowned man, the slime and the sharp reed still wear the Forest's sprites there ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
 Its limits are those of `forest-3`, as the author decided on 2026-12-31 (D347): 1 blind try of 100, 5 jumps, a chain of 3.
 

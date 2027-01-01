@@ -3316,6 +3316,73 @@ def wall_knock() -> list[float]:
     return _haul(WALL_KNOCK)
 
 
+# ---------------------------------------------------------------- the fern flower and its log (#1267, D350)
+# flower_open: the fairy goes into the bud and it opens: a breath that rises, and the forest's fifth of wall_creak an octave up, one note after the other.
+FLOWER_SEED = 8805
+FLOWER_DURATION = 0.50
+FLOWER_BREATH = (900.0, 2600.0)        # Hz, the breath's centre at its start and its end
+FLOWER_BREATH_BW = 700.0               # Hz, wide: no vowel
+FLOWER_BREATH_GAIN = 0.35              # against a note of gain 1
+FLOWER_NOTES = ((0.10, 784.0, 0.7), (0.19, 1174.0, 1.0))  # (start s, Hz, gain)
+FLOWER_NOTE_ATTACK = 0.012             # s, soft: a petal and no bell
+FLOWER_NOTE_TAU = 0.10                 # s
+FLOWER_WAVER = (6.0, 0.006)            # Hz and depth
+FLOWER_RMS_DB = -22.5
+FLOWER_PEAK_DB = -9.0
+# log_rise: a heavy log comes up through black water: a dull swell, bubbles that grow quicker and higher, and the water that runs off it.
+LOG_RISE_SEED = 8806
+LOG_RISE_DURATION = 0.80
+LOG_RISE_SWELL = (110.0, 260.0)        # Hz, the swell's centre at its start and its end
+LOG_RISE_SWELL_BW = 160.0
+LOG_RISE_BUBBLES = 11
+LOG_RISE_BUBBLE_HZ = (190.0, 520.0)    # Hz, the first bubble and the last
+LOG_RISE_BUBBLE_BEND = 1.7             # a bubble ends so much higher than it began
+LOG_RISE_BUBBLE_SECONDS = 0.055
+LOG_RISE_BUBBLE_GAIN = 0.8             # against the swell
+LOG_RISE_BREAK = 0.52                  # s, the log is up: the surface breaks
+LOG_RISE_DROPS = 9
+LOG_RISE_DROP_BAND = (2100.0, 1300.0)
+LOG_RISE_DROP_GAIN = 0.30
+LOG_RISE_LOWPASS_HZ = 3400.0
+LOG_RISE_RMS_DB = -22.0
+LOG_RISE_PEAK_DB = -9.0
+
+
+def flower_open() -> list[float]:
+    rng = random.Random(FLOWER_SEED)
+    n = n_samples(FLOWER_DURATION)
+    breath = bandpass(noise(rng, n), lambda t: lerp(*FLOWER_BREATH, t), FLOWER_BREATH_BW)
+    peak = max(abs(v) for v in breath)
+    out = [v / peak * math.sin(math.pi * i / n) ** 2 * FLOWER_BREATH_GAIN for i, v in enumerate(breath)]
+    rate, depth = FLOWER_WAVER
+    for start, hz, gain in FLOWER_NOTES:
+        s = n_samples(start)
+        w = 2.0 * math.pi * hz / SAMPLE_RATE
+        _add_at(out, s, [e * math.sin(w * i + hz * depth / rate * math.sin(2.0 * math.pi * rate * i / SAMPLE_RATE))
+                         for i, e in enumerate(envelope(n - s, FLOWER_NOTE_ATTACK, FLOWER_NOTE_TAU))], gain)
+    return finish_rms(out, FLOWER_RMS_DB, FLOWER_PEAK_DB)
+
+
+def log_rise() -> list[float]:
+    rng = random.Random(LOG_RISE_SEED)
+    n = n_samples(LOG_RISE_DURATION)
+    swell = bandpass(noise(rng, n), lambda t: lerp(*LOG_RISE_SWELL, t), LOG_RISE_SWELL_BW)
+    peak = max(abs(v) for v in swell)
+    out = [v / peak * math.sin(math.pi * i / n) for i, v in enumerate(swell)]
+    length = n_samples(LOG_RISE_BUBBLE_SECONDS)
+    for b in range(LOG_RISE_BUBBLES):
+        t = b / (LOG_RISE_BUBBLES - 1)
+        start = n_samples(LOG_RISE_BREAK * math.sqrt(t) * rng.uniform(0.9, 1.0))
+        hz, phase, bubble = lerp(*LOG_RISE_BUBBLE_HZ, t) * rng.uniform(0.85, 1.15), 0.0, []
+        for i in range(length):
+            phase += 2.0 * math.pi * hz * lerp(1.0, LOG_RISE_BUBBLE_BEND, i / length) / SAMPLE_RATE
+            bubble.append(math.sin(phase) * math.sin(math.pi * i / length) ** 2)
+        _add_at(out, start, bubble, LOG_RISE_BUBBLE_GAIN * rng.uniform(0.6, 1.0))
+    for _ in range(LOG_RISE_DROPS):
+        _add_tick(rng, out, n_samples(rng.uniform(LOG_RISE_BREAK, LOG_RISE_DURATION - HAUL_TICK_LEN)), n_samples(HAUL_TICK_LEN), LOG_RISE_DROP_BAND, LOG_RISE_DROP_GAIN * rng.uniform(0.4, 1.0))
+    return finish_rms(lowpass(out, LOG_RISE_LOWPASS_HZ), LOG_RISE_RMS_DB, LOG_RISE_PEAK_DB)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -3367,7 +3434,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "platform_crack.wav": platform_crack, "page.wav": page,
                "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open, "tablet_piece.wav": tablet_piece,
                "ladder_move.wav": ladder_move, "lift_move.wav": lift_move,
-               "wall_creak.wav": wall_creak, "wall_knock.wav": wall_knock}
+               "wall_creak.wav": wall_creak, "wall_knock.wav": wall_knock, "flower_open.wav": flower_open, "log_rise.wav": log_rise}
 
 
 def generate(out_dir: Path) -> list[Path]:

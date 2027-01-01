@@ -1075,7 +1075,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     }
 
     private boolean mechanismEligible(Trigger target) {
-        return level != null && canFight() && !target.isRemoved() && overlapsEntity(target);
+        return level != null && canFight() && !target.isRemoved() && !target.spent() && overlapsEntity(target);
     }
 
     private boolean carryablesEligible() {
@@ -1170,11 +1170,12 @@ public class Player extends Actor<Player.State> implements CollideBody {
     }
 
     private Msg mechanismAction(Trigger trigger) {
-        return level != null && level.mechanismFeedbackTarget(trigger) instanceof Lever lever
-            ? lever.isUp() ? Msg.TURN_OFF : Msg.TURN_ON : Msg.INTERACT;
+        if (trigger.flower) return Msg.LIGHT_UP;
+        return level != null && level.mechanismFeedbackTarget(trigger) instanceof Lever lever ? lever.isUp() ? Msg.TURN_OFF : Msg.TURN_ON : Msg.INTERACT;
     }
 
     private Msg mechanismLabel(Trigger trigger) {
+        if (trigger.flower) return Msg.FERN_FLOWER;
         Entity target = level.mechanismFeedbackTarget(trigger);
         return target instanceof Lever ? Msg.LEVER : target instanceof Torch ? Msg.TORCH : Msg.MECHANISM;
     }

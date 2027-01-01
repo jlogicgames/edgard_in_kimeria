@@ -44,6 +44,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.entity.objects.StaticPlatform;
+import com.jlogicsoftware.kimeria.entity.objects.SunkenLog;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -226,16 +227,37 @@ final class RoomChecks {
     void trigger(TiledObject o) {
         String key = triggerKey(o);
         if (key.isEmpty()) require(o, "needs a name or a target"); // what has no name either is no link
-        if (room.dormantExit() && key.equals("#" + room.exitId())) return;
+        if (room.dormantExit() && key.equals("#" + room.exitId())) {
+            if (flower(o)) require(o, "a flower wakes a sunken log or a wall, not the room's exit");
+            return;
+        }
         int found = 0, escalators = 0;
         for (TiledObject other : spawns) {
             if (("Actionable".equals(other.type) || "Ladder".equals(other.type)) && mechanismKey(other).equals(key)) found++;
             if ("Escalator".equals(other.type) && mechanismKey(other).equals(key)) escalators++;
         }
         if (found == 0) found = escalators;
+        if (flower(o)) {
+            if (o.propBool("throwActivated", false)) require(o, "a flower answers the hero's hand only");
+            for (TiledObject other : spawns) if (mechanismKey(other).equals(key) && !(sunken(other) || "Actionable".equals(other.type) && "Wall".equals(other.prop("type", ""))))
+                if ("Actionable".equals(other.type) || "Ladder".equals(other.type) || "Escalator".equals(other.type)) require(o, "a flower wakes a sunken log or a wall, not " + other.describe());
+        }
         if (found > 1) require(o, found + " mechanisms of its room have its name; set its property target to the id of one");
         if (found == 0) require(o, (key.equals(o.name) ? "no mechanism of its room has its name" : "its target [" + key.substring(1) + "] is no mechanism of its room")
             + "; it drives an Actionable, an Escalator or a Ladder, or the room's RoomExit with dormant = true");
+    }
+
+    /** A fern flower stands where a lever would ({@code skin=flower}). */
+    static boolean flower(TiledObject o) { return "flower".equals(skin(o, "flower")); }
+
+    /** The log asleep in black water ({@code skin=sunken}). */
+    static boolean sunken(TiledObject o) { return "Escalator".equals(o.type) && "sunken".equals(skin(o, "sunken")); }
+
+    private static String skin(TiledObject o, String known) {
+        String skin = o.prop("skin", "").trim();
+        if (!skin.isEmpty() && !skin.equals(known) && ("Escalator".equals(o.type) || "Trigger".equals(o.type)))
+            throw new IllegalArgumentException(o.type + " " + o.describe() + ": unknown skin '" + skin + "' (expected " + known + ")");
+        return skin;
     }
 
     // ---- what stands in the room ----
@@ -274,7 +296,21 @@ final class RoomChecks {
      */
     void escalator(TiledObject o) {
         Rectangle travel = travel(o);
+        if (sunken(o)) sunkenLog(o, travel);
         for (Rectangle solid : solids) if (travel.overlaps(solid)) require(o, "its travel " + travel + " runs into the solid " + solid + " (D331)");
+    }
+
+    /** It sleeps, goes level, floats on black water all its way, and a flower of its room wakes it: a lever could stop it again, and what is lit stays lit. */
+    private void sunkenLog(TiledObject o, Rectangle travel) {
+        if (o.width != SunkenLog.WIDTH || o.height != SunkenLog.HEIGHT) require(o, "a sunken log is " + (int) SunkenLog.WIDTH + " x " + (int) SunkenLog.HEIGHT + " px");
+        if (o.propBool("isVertical", false) || o.propBool("running", true)) require(o, "a sunken log needs running = false and goes to the side, never up");
+        boolean floats = false, woken = false;
+        for (TiledObject other : spawns) {
+            floats |= "BlackWater".equals(other.type) && other.y == o.y + o.height && other.x <= travel.x && other.x + other.width >= travel.x + travel.width;
+            woken |= "Trigger".equals(other.type) && flower(other) && triggerKey(other).equals(mechanismKey(o));
+        }
+        if (!floats) require(o, "its foot must lie on the surface of one BlackWater all its way");
+        if (!woken) require(o, "no fern flower of its room wakes it");
     }
 
     private static Rectangle travel(TiledObject o) {
@@ -503,6 +539,7 @@ final class RoomChecks {
     private List<Rectangle> swarmWays() {
         List<Rectangle> ways = new ArrayList<>(floors);
         ways.addAll(map.boxes(RoomMap.COLLISIONS, c -> "QuickSand".equals(c.type)));
+        for (TiledObject other : spawns) if (sunken(other)) ways.add(travel(other)); // a log carries him along the whole of it
         for (TiledObject other : spawns) if ("FallingPlatform".equals(other.type) && "crust".equals(other.prop("skin", ""))) ways.add(RoomLayout.rect(other));
         for (TiledObject water : spawns) if ("BlackWater".equals(water.type)) {
             for (TiledObject post : spawns)

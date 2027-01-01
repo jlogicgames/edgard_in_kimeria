@@ -781,7 +781,7 @@ class DecorLinksTest(unittest.TestCase):
         # trunk: #349 (D80), snag: D122, the second trunk and the three crowns: #635 (D162; they replaced #421's crown)
         # flowers: #833 (D202), the harmless flower decoy: brushes like the bush, never still; flower-one, flower-tall, flower-two: #840
         # the Swamp's six: D344
-        self.assertEqual({'bog-snag', 'bush', 'ledum', 'cattail', 'cotton-grass', 'lily-pad', 'lily-pad-small', 'duckweed', 'flowers', 'flower-one', 'flower-tall', 'flower-two', 'lookalike', 'trunk', 'trunk-knot', 'snag', 'crown-droop', 'crown-broad', 'crown-round',
+        self.assertEqual({'bog-snag', 'bridge-post', 'bush', 'ledum', 'cattail', 'cotton-grass', 'lily-pad', 'lily-pad-small', 'duckweed', 'flowers', 'flower-one', 'flower-tall', 'flower-two', 'lookalike', 'trunk', 'trunk-knot', 'snag', 'crown-droop', 'crown-broad', 'crown-round',
                           'crown-droop-fine', 'crown-broad-fine', 'crown-round-fine'}, set(links.decor_kinds()))
         self.assertEqual(('lookalike',), links.decor_still_kinds())  # the flowers are not still
         self.assertEqual({'crown-droop', 'crown-broad', 'crown-round', 'crown-droop-fine', 'crown-broad-fine', 'crown-round-fine'},
@@ -1925,6 +1925,29 @@ class MosquitoSwarmLinksTest(unittest.TestCase):
         self.assertIn('entrance', self.run_map(self.swarm(x=72, neg=0))[0])
         broken = '<object id="9" x="0" y="320" width="300" height="48"/><object id="10" x="340" y="320" width="300" height="48"/>'
         self.assertIn('needs a floor', self.run_map(self.swarm(), collisions=broken)[0])
+
+    def test_a_post_of_the_footbridge_stands_in_black_water(self):
+        water = '<object id="8" type="BlackWater" x="64" y="320" width="96" height="48"/>'
+        post = lambda x: decor('bridge-post', f'x="{x}" y="250" width="8" height="80"')
+        self.assertEqual([], check(tmx(post(100) + water, FLOOR)))
+        self.assertIn('stands in no black water', check(tmx(post(200) + water, FLOOR))[0])
+
+    def test_a_flower_wakes_a_log_that_sleeps_on_its_water(self):
+        water = '<object id="8" type="BlackWater" x="240" y="320" width="160" height="48"/>'
+        thing = lambda ident, type_, box, **props: f'<object id="{ident}" type="{type_}" {box}><properties>' + ''.join(
+            f'<property name="{k}" value="{v}"/>' for k, v in props.items()) + '</properties></object>'
+        bud = lambda **p: thing(2, 'Trigger', 'x="200" y="296" width="16" height="24"', **{'skin': 'flower', 'target': '4', **p})
+        log = lambda width=64, **p: thing(4, 'Escalator', f'x="240" y="304" width="{width}" height="16"', **{'skin': 'sunken', 'running': 'false', **p})
+        wall = thing(4, 'Actionable', 'x="400" y="208" width="16" height="112"', type='Wall')
+        ladder = thing(4, 'Ladder', 'x="400" y="208" width="16" height="112"')
+        says = lambda objects: links.check_fern_flowers(spawn_of(objects))
+        self.assertEqual([], says(bud() + log() + water))
+        self.assertEqual([], says(bud() + wall))
+        for wrong, why in ((bud(skin='rose') + wall, "unknown skin 'rose'"), (bud() + ladder, 'a flower wakes'), (bud(throwActivated='true') + wall, "hero's hand only"),
+                           (log() + water, 'no fern flower'), (thing(2, 'Trigger', 'x="200" y="304" width="16" height="16"', target='4') + log() + water, 'no fern flower'),
+                           (bud(target='99'), 'names neither'), (bud() + log(running='true') + water, 'running = false'), (bud() + log(isVertical='true') + water, 'never up'),
+                           (bud() + log(48) + water, '64 x 16'), (bud() + log(offPos='5') + water, 'one BlackWater all its way'), (bud() + log(skin='oak') + water, "unknown skin 'oak'")):
+            self.assertTrue(any(why in e for e in says(wrong)), why)
 
     def test_the_swamps_open_water_between_level_banks_and_its_mire_are_ways_past(self):
         def banks(right=320, gap=''):

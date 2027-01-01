@@ -8,7 +8,10 @@ import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.effects.KimeriaParticleSystem;
 import com.jlogicsoftware.kimeria.effects.Shaders;
+import com.jlogicsoftware.kimeria.entity.objects.BogSurface;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
+
+import java.util.List;
 
 /**
  * The light that runs through the grass from a pulled lever to what it moves (D332, card: {@code docs/ART_DIRECTION.md}, "The forest answers a lever"). The turf of
@@ -27,6 +30,9 @@ final class GrassWave {
     static final int MAX_COLUMNS = 320;
     /** How far past the picture's edge a wave runs, so its head is seen leaving. */
     private static final int COLUMNS_PAST_VIEW = 8;
+    /** The light under water, row by row from the surface down. */
+    private static final float WATER_ROW_PX = 2f;
+    private static final float[] WATER_ALPHA = {.35f, .6f, .9f, .9f, .55f, .35f, .2f, .1f};
     /** The head swells over this many px; behind it the light goes out over {@code TAIL_SECONDS}. */
     static final float SWELL_PX = 24f, TAIL_SECONDS = .6f;
     /** The head is white hot: from full to none over this many px behind the swell. */
@@ -55,7 +61,7 @@ final class GrassWave {
 
     private static final class Wave {
         final float[] y = new float[MAX_COLUMNS];
-        final boolean[] leap = new boolean[MAX_COLUMNS];
+        final boolean[] leap = new boolean[MAX_COLUMNS], wet = new boolean[MAX_COLUMNS];
         int first, step, columns, passed;
         float seconds, time;
         boolean live;
@@ -81,12 +87,15 @@ final class GrassWave {
     }
 
     private final RoomGround ground;
+    /** The black water the light runs under. */
+    private final List<BogSurface> waters;
     private final Wave[] waves = new Wave[WAVES];
     private final KimeriaParticleSystem sparks;
     private int next;
 
-    GrassWave(RoomGround ground, long seed) {
+    GrassWave(RoomGround ground, List<BogSurface> waters, long seed) {
         this.ground = ground;
+        this.waters = waters;
         sparks = new KimeriaParticleSystem(SPARK_CAPACITY, seed);
         for (int i = 0; i < WAVES; i++) waves[i] = new Wave();
     }
@@ -117,8 +126,8 @@ final class GrassWave {
         return most;
     }
 
-    /** A wave from the foot of a lever at ({@code fromX}, {@code footY}) that comes under {@code toX} after {@code seconds}; what is past {@code view} is not drawn. */
-    void start(float fromX, float footY, float toX, float toY, float seconds, Rectangle view) {
+    /** A wave from the foot of a lever at ({@code fromX}, {@code footY}) that comes under {@code toX} after {@code seconds} and sets out {@code delay} seconds from now; what is past {@code view} is not drawn. */
+    void start(float fromX, float footY, float toX, float toY, float seconds, float delay, Rectangle view) {
         Wave w = waves[next];
         next = (next + 1) % WAVES;
         w.first = MathUtils.floor(fromX / COLUMN_PX);
@@ -129,8 +138,8 @@ final class GrassWave {
             else last = Math.max(last, MathUtils.floor(view.x / COLUMN_PX) - COLUMNS_PAST_VIEW);
         }
         w.columns = MathUtils.clamp((last - w.first) * w.step + 1, 1, MAX_COLUMNS);
-        w.seconds = seconds;
-        w.time = 0;
+        w.seconds = seconds - delay;
+        w.time = -delay;
         w.passed = 0;
         w.live = true;
         layPath(w, footY, toY);
@@ -142,6 +151,15 @@ final class GrassWave {
         int gap = -1;
         for (int i = 0; i < w.columns; i++) {
             float turf = ground.turfNear(columnX(w, i) + COLUMN_PX * HALF, y, STEP_MAX_PX);
+            float water = Float.isNaN(turf) ? waterAt(columnX(w, i) + COLUMN_PX * HALF, y) : Float.NaN;
+            w.wet[i] = !Float.isNaN(water);
+            if (w.wet[i]) {
+                if (gap >= 0) leap(w, gap, i, y, water);
+                w.leap[i] = true;
+                w.y[i] = water;
+                gap = -1;
+                continue;
+            }
             w.leap[i] = Float.isNaN(turf);
             if (w.leap[i]) { if (gap < 0) gap = i; continue; }
             if (gap >= 0) leap(w, gap, i, y, turf);
@@ -149,6 +167,27 @@ final class GrassWave {
             w.y[i] = y = turf;
         }
         if (gap >= 0) leap(w, gap, w.columns, y, toY);
+    }
+
+    /** The surface of the water under the column at {@code x}, no more than a step from {@code y}; NaN without any. */
+    private float waterAt(float x, float y) {
+        for (int i = 0; i < waters.size(); i++) {
+            BogSurface water = waters.get(i);
+            if (x >= water.getX() && x < water.getX() + water.getWidth() && Math.abs(water.getY() - y) <= STEP_MAX_PX) return water.getY();
+        }
+        return Float.NaN;
+    }
+
+    /** The light under the water, drawn over the water's picture. */
+    public void renderWater(Batch batch, Rectangle view) { columns(batch, null, view, true); }
+
+    /** One column of it: a bright thread below the surface at {@code y} that fades into the deep. */
+    private static void thread(Batch batch, float x, float y, float light, float core) {
+        if (light <= 0) return;
+        for (int row = 0; row < WATER_ALPHA.length; row++) {
+            batch.setColor(MathUtils.lerp(RED, 1, core), MathUtils.lerp(GREEN, 1, core), MathUtils.lerp(BLUE, 1, core), WATER_ALPHA[row] * light);
+            batch.draw(Shaders.whiteQuad(), x, y + 1 + row * WATER_ROW_PX, COLUMN_PX, WATER_ROW_PX);
+        }
     }
 
     private static void leap(Wave w, int from, int to, float fromY, float toY) {
@@ -175,6 +214,7 @@ final class GrassWave {
     private void sparkle(Wave w, int i) {
         float x = columnX(w, i) + COLUMN_PX * HALF, y = w.y[i];
         RandomXS128 random = sparks.random();
+        if (w.wet[i]) { rise(x, y); return; }
         if (w.leap[i]) {
             float up = y + (random.nextFloat() - HALF) * 2 * LEAP_SPREAD;
             spark(x, up, x + w.step * SPARK_DRIFT, up + LEAP_SPREAD, LARGE);
@@ -209,13 +249,18 @@ final class GrassWave {
     public void renderSparks(Batch batch) { sparks.render(batch, Shaders.whiteQuad()); }
 
     /** One of the two passes over the turf ({@link #beginPass}): the columns of every wave inside {@code view}. The adding one lights the air too. */
-    void renderPass(Batch batch, TiledMapData map, Rectangle view, boolean adding) {
+    void renderPass(Batch batch, TiledMapData map, Rectangle view, boolean adding) { columns(batch, map, view, adding); }
+
+    /** Every column of every wave inside {@code view}: on the turf of {@code map}, or without a map those under the water. */
+    private void columns(Batch batch, TiledMapData map, Rectangle view, boolean adding) {
         for (int n = 0; n < WAVES; n++) {
             Wave w = waves[n];
             if (!w.live) continue;
             for (int i = 0; i < w.columns; i++) {
                 float x = columnX(w, i);
-                if (!w.leap[i] && x + COLUMN_PX > view.x && x < view.x + view.width) turf(batch, map, x, w.y[i], w.light(i), w.core(i), adding);
+                if (x + COLUMN_PX <= view.x || x >= view.x + view.width) continue;
+                if (map == null) { if (w.wet[i]) thread(batch, x, w.y[i], w.light(i), w.core(i)); }
+                else if (!w.leap[i]) turf(batch, map, x, w.y[i], w.light(i), w.core(i), adding);
             }
         }
     }

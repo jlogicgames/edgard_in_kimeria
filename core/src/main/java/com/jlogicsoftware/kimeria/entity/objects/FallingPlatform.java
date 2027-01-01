@@ -28,11 +28,12 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     /**
      * LOG and BRANCH differ in look only. LOG is the rotten forest log (D46), the falling platform's look, chosen by the map
      * property {@code skin=log} or by none; BRANCH is the rotten tree branch (#349, D80), {@code skin=branch}, drawn on the left of its trunk with {@code mirror}.
+     * PLANK, {@code skin=plank}, is a plank of the Swamp's old footbridge (D350).
      * CRUST, {@code skin=crust}, is a piece of the dry skin on the Swamp's black water: it breaks sooner ({@link TrapWarnings#CRUST_SECONDS}), without a light, and once
      * broken it carries nobody down: he falls through.
      */
     public enum Skin {
-        LOG(TrapWarnings.FALLING_PLATFORM_SECONDS), BRANCH(TrapWarnings.FALLING_PLATFORM_SECONDS), CRUST(TrapWarnings.CRUST_SECONDS);
+        LOG(TrapWarnings.FALLING_PLATFORM_SECONDS), BRANCH(TrapWarnings.FALLING_PLATFORM_SECONDS), PLANK(TrapWarnings.FALLING_PLATFORM_SECONDS), CRUST(TrapWarnings.CRUST_SECONDS);
 
         final float seconds;
 
@@ -42,8 +43,9 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
             return switch (value) {
                 case "", "log" -> LOG;
                 case "branch" -> BRANCH;
+                case "plank" -> PLANK;
                 case "crust" -> CRUST;
-                default -> throw new IllegalArgumentException("Unknown FallingPlatform skin '" + value + "' (expected log, branch or crust)");
+                default -> throw new IllegalArgumentException("Unknown FallingPlatform skin '" + value + "' (expected log, branch, plank or crust)");
             };
         }
     }
@@ -84,6 +86,7 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
         SpriteSheets.Sheet sheet = switch (skin) {
             case LOG -> SpriteSheets.TRAP_LOG;
             case BRANCH -> SpriteSheets.TRAP_ROTTEN_PERCH;
+            case PLANK -> SpriteSheets.BOG_PLANK;
             case CRUST -> SpriteSheets.BOG_CRUST;
         };
         int first = mirror ? CRUMBLE_FRAME_COUNT : 0;
