@@ -77,6 +77,20 @@ class BookContrastTest {
         }
     }
 
+    /** #1288: on the binding under the torn last leaf, its page number and the key's name beside the exit sign, on every pixel either can stand on. */
+    @Test void theNumberAndTheKeysNameAreReadableOnTheBindingUnderTheLastLeaf() throws IOException {
+        BufferedImage board = image(IntroBook.TORN_LAST_ART);
+        int widestNumber = 38, widestKey = 20, x = IntroBook.SPINE_X, y = IntroBook.LEAF_TOP;
+        Color ink = IntroBook.tornInk(TaleSpreads.bookLeafCount() - 1);
+        double number = worst(ink, board, (int) IntroBook.NUMBER_RIGHT - widestNumber - x, (int) IntroBook.NUMBER_TOP - y,
+            (int) IntroBook.NUMBER_RIGHT - x, (int) IntroBook.NUMBER_TOP + FontSizes.CAP_HEIGHT - y);
+        double key = worst(ink, board, (int) BookNav.KEY_RIGHT - widestKey - x, (int) BookNav.KEY_TOP - y,
+            (int) BookNav.KEY_RIGHT - x, (int) BookNav.KEY_TOP + FontSizes.CAP_HEIGHT - y);
+        System.out.printf("BINDING UNDER THE LAST LEAF: %.2f:1 the number, %.2f:1 the key's name%n", number, key);
+        assertTrue(number >= MINIMUM, "the number is " + number);
+        assertTrue(key >= MINIMUM, "the key's name is " + key);
+    }
+
     @Test void theGiltTitleIsReadableOnTheLeather() throws IOException {
         BufferedImage cover = image(BookCover.ART);
         int left = (int) ((LoadingScene.SCREEN_WIDTH - BookCover.TITLE_WIDTH) / 2f) - BookCover.X;

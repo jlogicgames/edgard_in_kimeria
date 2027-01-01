@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+import tempfile
 import unittest
+from pathlib import Path
 from PIL import Image
 
 import forest_trap_sprites as traps
@@ -20,10 +22,25 @@ CROWN_SIZES = {'crown-droop': (208, 160), 'crown-broad': (224, 128), 'crown-roun
 CROWN_BARK = (-11, 12)  # the trunk's 23 px bark (its object x - 3 to x + 19), around the crown frame's middle column
 CROWN_CAP_ROWS = (16, 21)  # the trunk's top (room y 16) and its rounded cap rows 1-4, in crown rows (the crown hangs from y 0)
 BRANCH_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/FallingBranch.java'
+BASE_COLOURS = ('102030', '405060')  # a typed grid of two colours, for the `base` line
+RETYPED_COLOUR = '010203'
 BUNCH_TOP = 12  # trap-branch: the rows under the limb where only the cue's leaf bunch hangs in the two rest frames
 
 
 class ForestTrapSpritesTest(unittest.TestCase):
+    def test_a_grid_on_a_base_keeps_its_drawing_and_retypes_its_colours(self):
+        with tempfile.TemporaryDirectory() as folder:
+            whole, recoloured, broken = (Path(folder) / f'{name}.grid' for name in ('whole', 'recoloured', 'broken'))
+            first, second = BASE_COLOURS
+            whole.write_text(f'size 2 1\ncolor a {first}\ncolor b {second}\nframe one\nab\n', encoding='utf-8')
+            recoloured.write_text(f'# its own line first\nbase whole\ncolor b {RETYPED_COLOUR}\n', encoding='utf-8')
+            size, colours, frames = traps.parse(recoloured)
+            self.assertEqual((size, frames), (traps.parse(whole)[0], traps.parse(whole)[-1]))
+            self.assertEqual((colours['a'], colours['b']), (tuple(bytes.fromhex(first)), tuple(bytes.fromhex(RETYPED_COLOUR))))
+            broken.write_text('base whole\nabc\n', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, r'broken\.grid:2: unexpected line'):  # the line of its own file, not of the expanded text
+                traps.parse(broken)
+
     def test_every_layout_has_a_grid_and_export_of_the_declared_size(self):
         for name, (size, frames) in FOREST_TRAP_SHEETS.items():
             with self.subTest(sheet=name):
