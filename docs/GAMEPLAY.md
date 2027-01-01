@@ -80,7 +80,7 @@ them at the top of the screen with the state of F1 and F2 ([#1291](https://githu
 work only in a developer run or a debug APK, not in the builds handed out ([D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)), and so does the FPS counter. There F8, F9 and F10 step the
 [video modes](ART_DIRECTION.md#video-modes-d214-905): palette, CRT and text treatment; they never change the saved choice, and the Video screen shows the saved one (the keys do nothing there). F1 outlines
 the solids in green, the ladders in blue, the strip under the room that kills in orange, the boxes of the hero, the monsters and their bodies in red and the hero's fireballs and the things he
-carries and throws in white. Over them lies everything that kills, a trap, a monster, what either throws and drops with the burst of its landing, or the part of a mire deep enough to drown him: **magenta** where it kills now,
+carries and throws in white. Over them lies everything that kills, a trap, a monster, what either throws and drops with the burst of its landing, the Swamp's black water, or the part of a mire deep enough to drown him: **magenta** where it kills now,
 **yellow** where it will strike, if that is set before it does (the owl and the crystal aim at the hero to the last and show nothing before; the bramble wall shows only where it is) ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290)). A blast that is tested for one instant is yellow until it goes off: the stump's is magenta for that one
 frame, those of the bomb, the beetles and the boss never. What stays in the public release
 is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `f-2-5` for room 5 of `forest-2`,

@@ -91,11 +91,12 @@ class SwampTrialTest {
         assertTrue(feet() > before, "he still goes down");
     }
 
-    @Test void theBlackWaterTakesHimAsAPitDoes() {
+    /** At the surface since D359, no longer at the deadline under the picture; {@code BlackWaterTest} has how. */
+    @Test void theBlackWaterTakesHimAtItsSurface() {
         room(MIRE);
         stand(192, FLOOR);
         assertTrue(secondsToDeath(false, 2) < 1);
-        assertTrue(level.player.hitboxBounds().y > 340, "he is out of the picture when he dies: " + level.player.hitboxBounds());
+        assertTrue(feet() > 320 && feet() < 336, "his feet are just under the surface when it has him: " + feet());
     }
 
     private Hummock hummock() { return (Hummock) level.ground.fallingPlatforms.get(0); }
@@ -119,7 +120,7 @@ class SwampTrialTest {
     @Test void aSunkenHummockDropsHimIntoTheWater() {
         room(HUMMOCK);
         stand(232, hummock().getY());
-        assertEquals(1.33f + .4f, secondsToDeath(false, 4), .2f);
+        assertEquals(1.33f + .12f, secondsToDeath(false, 4), .05f); // it sinks, then his feet go 4 px under (D359; 0.4 s to the deadline before)
     }
 
     @Test void theCrustHoldsARunnerAndDropsWhoeverStops() {

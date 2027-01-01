@@ -23,6 +23,7 @@ import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.items.Bomb;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
+import com.jlogicsoftware.kimeria.entity.objects.BogSurface;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.Snare;
@@ -65,8 +66,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
      * into a pit, nothing to see): the game rebuilds the room on its next frame. On the new player, LANDING (after
      * a thread pull): he lands at the start under the fade-in with the thread slack, and takes input on the first
      * frame after the fade; ARRIVING (after a pit): the camera pans back while he lands, as long as the old appear clip.
+     * DROWNING (the Swamp's black water): it closes over him ({@link Drowning}) with no slow motion and no thread, then the same fade.
      */
-    public enum RespawnPhase {NONE, DYING, RESETTING, ARRIVING, LANDING}
+    public enum RespawnPhase {NONE, DYING, DROWNING, RESETTING, ARRIVING, LANDING}
 
     /** The Entity box: position and size, the spawn and room geometry and every hitbox are measured in it (D79). */
     public static final int BOX_SIZE = 48;
@@ -141,8 +143,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
      * fall; a throw plays its three frames, and a dusty landing (not carrying) its squat, without blocking input.
      */
     private static final int CARRY_IDLE_ROW = 7, CARRY_RUN_ROW = 8, CARRY_JUMP_ROW = 9, CARRY_FALL_ROW = 10, THROW_ROW = 11,
-        LAND_ROW = 12, PULL_ROW = 13;
-    private static final int CARRY_IDLE_FRAMES = 11, CARRY_RUN_FRAMES = 8, CARRY_AIR_FRAMES = 4, THROW_FRAMES = 3, LAND_FRAMES = 1;
+        LAND_ROW = 12, PULL_ROW = 13, DROWN_ROW = 15;
+    private static final int CARRY_IDLE_FRAMES = 11, CARRY_RUN_FRAMES = 8, CARRY_AIR_FRAMES = 4, THROW_FRAMES = 3, LAND_FRAMES = 1, DROWN_FRAMES = 3;
     private static final float THROW_SECONDS = THROW_FRAMES * STEP_TIME, LAND_SECONDS = LAND_FRAMES * STEP_TIME, OVERLAY_OFF = -1f;
     /**
      * The thread pull for #341: tug, lift and land, drawn in place of everything else while {@link #showPull} holds one.
@@ -230,6 +232,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private boolean headBumped = false;
     /** The quicksand he is in, or null. */
     private CollisionBlock quickSand;
+    /** The black water that has him, if any. */
+    private final Drowning drowning = new Drowning();
     private Escalator currentEscalator;
     private Ladder ladder;
     /** The snare he hangs in (D251), or null; with {@link #hangFromX} and {@link #hangFromY}, the box's corner at the catch. */
@@ -307,7 +311,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private record Facing(Animation<TextureRegion> right, Animation<TextureRegion> left, int row) {
         Animation<TextureRegion> of(boolean facingRight) { return facingRight ? right : left; }
     }
-    private Facing carryIdle, carryRun, carryJump, carryFall, throwClip, landClip, pullClip;
+    private Facing carryIdle, carryRun, carryJump, carryFall, throwClip, landClip, pullClip, drownClip;
     private float throwTime = OVERLAY_OFF, landTime = OVERLAY_OFF;
     private int pullFrame = NO_PULL;
     /** What {@link #selectDrawn()} chose this frame: no allocation, read by render and the measuring tests. */
@@ -347,6 +351,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         throwClip = facing(assets, THROW_ROW, THROW_FRAMES, STEP_TIME, false);
         landClip = facing(assets, LAND_ROW, LAND_FRAMES, STEP_TIME, false);
         pullClip = facing(assets, PULL_ROW, PULL_FRAMES, STEP_TIME, false);
+        drownClip = facing(assets, DROWN_ROW, DROWN_FRAMES, STEP_TIME, false);
     }
 
     private static Facing facing(Assets assets, int row, int frames, float frameSeconds, boolean loop) {
@@ -852,6 +857,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private static final int[] CARRY_JUMP_GRIP = {53, 43}, CARRY_FALL_GRIP = {54, 42}, LADDER_GRIP = {40, 40};
     /** The hit's back fist, thrown back in the flash and the recoil (frames 0 and 1); the salute's free fist is the attack's first. */
     private static final int[] HIT_GRIP = {24, 37};
+    /** In black water it goes under in the hand that slaps the water, or that he flings up. */
+    private static final int[][] DROWN_GRIP = {{26, 21}, {59, 42}, {59, 42}};
     private static final int[][] ATTACK_GRIP = {{51, 47}, {52, 46}, {53, 44}, {52, 44}, {45, 44}, {45, 44}};
 
     /** Attachment follows the authored pose of the facing being drawn: the fist's pixel, in world coordinates. */
@@ -863,7 +870,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             case ATTACKING -> ATTACK_GRIP[frame];
             case JUMPING -> CARRY_JUMP_GRIP;
             case FALLING -> CARRY_FALL_GRIP;
-            case HIT -> HIT_GRIP;
+            case HIT -> drowning.water() == null ? HIT_GRIP : DROWN_GRIP[drowning.pose()];
             case DISAPPEARING -> ATTACK_GRIP[0];
             case LADDER -> LADDER_GRIP;
             default -> CARRY_IDLE_GRIP[carryIdle.right().getKeyFrameIndex(stateTime)];
@@ -924,7 +931,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private void selectDrawn() {
         drawnTime = stateTime;
         drawnColumn = 0;
-        if (pullFrame != NO_PULL) {
+        if (drowning.water() != null) {
+            drawn = drownClip.of(facingRight); drawnRow = DROWN_ROW; drawnTime = (drowning.pose() + FRAME_MIDDLE) * STEP_TIME;
+        } else if (pullFrame != NO_PULL) {
             drawn = pullClip.of(facingRight); drawnRow = PULL_ROW; drawnTime = pullFrame * STEP_TIME;
         } else if (current == State.LADDER) {
             float direction = ladderDirection();
@@ -1522,15 +1531,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
      *                  pit has nothing to look at (the player is off screen), so it resets at once.
      */
     private void die(boolean showCause) {
-        if (isGotHit || victoryWalk || isReachedCheckpoint || game.invulnerable()) return; // at the exit the hero is safe: the salute always ends in the next level (D275)
-        releaseSnare(Snare.Release.ENDED);
-        level.playerDied();
+        if (!loseLife()) return;
         if (game.playSounds()) game.playSound("hit");
-        isGotHit = true;
-        resetJumpInput();
         velocity.setZero();
-        horizontalMovement = 0;
-        setState(State.HIT);
         diedUnderBook = game.claimDeathBook();
         // The child's page takes the time of a death by a blow even from a pit, and holds it longer, so it can be read (#904).
         if (showCause || diedUnderBook) {
@@ -1541,6 +1544,54 @@ public class Player extends Actor<Player.State> implements CollideBody {
             game.setTimeScale(DEATH_TIME_SCALE);
         } else {
             requestRoomReset();
+        }
+    }
+
+    /** What every death begins with; false where he cannot die. */
+    private boolean loseLife() {
+        if (isGotHit || victoryWalk || isReachedCheckpoint || game.invulnerable()) return false; // at the exit the hero is safe: the salute always ends in the next level (D275)
+        releaseSnare(Snare.Release.ENDED);
+        level.playerDied();
+        isGotHit = true;
+        resetJumpInput();
+        horizontalMovement = 0;
+        setState(State.HIT);
+        return true;
+    }
+
+    /** Black water has him (docs/SWAMP_1.md, "Drowning card"): his fall ends here and no key frees him. Its sound is {@code world.BlackWater}'s. */
+    private boolean drown(BogSurface water) {
+        if (!loseLife()) return false;
+        respawnPhase = RespawnPhase.DROWNING;
+        isAttacking = attackHitboxAdded = false;
+        deathFadeRequested = false;
+        drowning.begin(water, feetY() - water.getY());
+        velocity.y = 0;
+        return true;
+    }
+
+    /** What takes him under. */
+    public Drowning drowning() { return drowning; }
+
+    /** The water brakes his leap and he hangs at its own depth under the surface, wherever that is by now. */
+    private void sinkInWater(float dt) {
+        float step = Math.min(dt, MAX_PHYSICS_FRAME_SECONDS);
+        drowning.advance(step);
+        BogSurface water = drowning.water();
+        velocity.x = Drowning.braked(velocity.x, step);
+        position.x += velocity.x * step;
+        checkHorizontalCollisions(level.ground);
+        float left = position.x + hitbox.offsetX, inside = Math.max(water.getX(), Math.min(left, water.getX() + water.getWidth() - hitbox.width));
+        position.x += inside - left;
+        position.y = water.getY() + drowning.depth() - hitbox.offsetY - hitbox.height;
+        if (respawnPhase == RespawnPhase.DYING) { // the child's page lies over it: the world slows once he is gone
+            if (drowning.under()) game.setTimeScale(DEATH_TIME_SCALE);
+        } else if (drowning.clock() >= Drowning.FADE_AT && !deathFadeRequested) {
+            diedUnderBook = game.claimDeathBook();
+            deathFadeRequested = !diedUnderBook;
+            deathTimer = 0f;
+            if (diedUnderBook) respawnPhase = RespawnPhase.DYING;
+            else game.beginDeathFade();
         }
     }
 
@@ -1576,6 +1627,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     }
 
     private void handleRespawnPhase(float dt) {
+        if (drowning.water() != null) sinkInWater(dt);
         if (respawnPhase == RespawnPhase.DYING) {
             // Real time: the world is slowed, but the thread beat is a fixed length of it.
             if (game.isGameStarted()) deathTimer += Math.min(FrameTime.seconds(), MAX_REAL_STEP);
@@ -1745,6 +1797,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
             die(false);
             return;
         }
+
+        BogSurface water = level.blackWater.taking(hitboxBoundsInto(bodyScratch));
+        if (water != null && drown(water)) return;
 
         for (int i = 0, n = level.objects.size(); i < n; i++) {
             var obj = level.objects.get(i);

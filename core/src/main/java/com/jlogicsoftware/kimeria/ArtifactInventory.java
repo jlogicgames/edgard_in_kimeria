@@ -87,7 +87,7 @@ public final class ArtifactInventory {
     /**
      * The lore pages of {@code level} that are secured (found and kept past a room exit, a checkpoint or a level change), for the level-end count (D274).
      * Counted per level from the pickups (a Continue brings them back with the room save, D226), not from {@link #pagesMask}, which is global and
-     * says only which of the eight pages the run holds. Not per frame.
+     * says only which of the pages the run holds. Not per frame.
      */
     public int pagesSecured(String level, Set<RoomObject> mapPages) {
         int count = 0;
@@ -102,7 +102,7 @@ public final class ArtifactInventory {
         return securedCache;
     }
 
-    /** Continue: the pages the saved run held, secured. Bits outside the eight pages are dropped. Call after {@link #clear()}. */
+    /** Continue: the pages the saved run held, secured. Bits outside the pages are dropped. Call after {@link #clear()}. */
     public void restorePages(int mask) {
         invalidate();
         restoredPages = mask & ((1 << ItemType.PAGE_COUNT) - 1);

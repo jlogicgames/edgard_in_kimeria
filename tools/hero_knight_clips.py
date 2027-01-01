@@ -9,7 +9,7 @@ x -> 79 - x).
 Every edit is one of three kinds:
 - copy: a pack frame as it is (land, tug, lift, disappear);
 - arm: the free arm erased from a pack frame and drawn again as two segments of fixed length (upper arm UPPER, forearm
-  FOREARM) and a fist, in the pack's own skin and leather tones (carry, throw, land's lowered sword arm);
+  FOREARM) and a fist, in the pack's own skin and leather tones (carry, throw, land's lowered sword arm, the drowning hero's arms);
 - ladder: the back view, built symmetric from the pack's leg and the arm sizes, with drawn parts (head, back, belt) and the
   idle's sword on the back (see the ladder section).
 No rotation, scaling or filtering: every pixel is a palette colour placed on the grid.
@@ -292,6 +292,46 @@ def disappear(attack):
     return out
 
 
+# ---------------------------------------------------------------- drown: the Swamp's black water takes him
+
+DROWN_HILT_ROW = 24  # the raised sword's steel and hilt lie over this row of attack frame 0; the hand that held it is under it
+DROWN_FREE_ARM = ((11, 19), 1)  # the lowered free arm: rows under the band, columns from the band's front on
+DROWN_RAISED_ARM = (((-10, 0), 1), ((1, 2), 2), ((3, 5), 1))  # the raised arm, row by row clear of the face
+DROWN_GRIP = (-10, -7)  # the raised hand's rows under the band: closed on the hilt, it is drawn again open and empty
+DROWN_HAND = ((50, 23), -90)  # the raised wrist and the forearm's angle
+DROWN_FRONT = (1, 9)  # the front shoulder from the band's front end
+DROWN_BACK = (-8, 6)  # the back one
+DROWN_THROWN = (-150, -110)  # (upper arm, forearm): the back arm flung up as he goes in
+DROWN_UP = (-115, -80)  # the back arm reaching
+DROWN_SLAP = (5, 25)  # the front arm laid on the water
+
+
+def drown(attack):
+    """He goes under without the sword: both arms flung up as he strikes the water, then one hand reaching over him and the other slapping the
+    water, by turns. The body and the first raised arm are attack frame 0's; only what is over the water is ever seen."""
+    raised = {p: c for p, c in attack[0].items() if c not in STEEL and not (c == K and p[1] < DROWN_HILT_ROW)}
+    fx, row = band_anchor(raised)
+    (r0, r1), x0 = DROWN_FREE_ARM
+    erase(raised, (row + r0, row + r1), fx + x0, None)
+    lowered = dict(raised)
+    for (r0, r1), x0 in DROWN_RAISED_ARM:
+        erase(lowered, (row + r0, row + r1), fx + x0, None)
+    erase(raised, (row + DROWN_GRIP[0], row + DROWN_GRIP[1]))
+    fist(raised, *DROWN_HAND)
+    front, back = ((fx + dx, row + dy) for dx, dy in (DROWN_FRONT, DROWN_BACK))
+    out, grips = [], []
+    for base, behind, before in ((raised, DROWN_THROWN, None), (raised, None, DROWN_SLAP), (lowered, DROWN_UP, DROWN_SLAP)):
+        cell = dict(base)
+        grip = None
+        if behind:
+            _, _, grip = arm(cell, back, *behind, behind=True)
+        if before:
+            _, _, grip = arm(cell, front, *before)
+        out.append(cell)
+        grips.append({'grip': grip, 'wrist': None})
+    return out, grips
+
+
 # ---------------------------------------------------------------- ladder: the back view, from the pack's parts
 
 # The pack has no back view. The ladder frames are built symmetric about the body axis (between columns 39 and 40, the
@@ -505,6 +545,9 @@ def export():
     grips['pull'] = w
     save('disappear', disappear(attack))
     save('hang', [fall[0], fall[-1]])   # #956 (D251): the pack's fall frames, legs dangling, for a hero hanging in a snare
+    out, g_ = drown(attack)
+    save('drown', out)
+    grips['drown'] = g_
     up, down, hold = ladder(attack, idle)
     save('ladder_up', up)
     save('ladder_down', down)

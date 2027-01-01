@@ -3446,6 +3446,40 @@ def mire_drown() -> list[float]:
     return _mire(MIRE_DROWN)
 
 
+# ---------------------------------------------------------------- the Swamp's black water takes him (#1267)
+# water_drown: one sound for the half second it takes: a heavy body strikes the water (a dull blow and a slap of spray), the hole closes with one deep swallow, and a few
+# bubbles sink after him. Lower, louder and quicker to begin than anything of the mire, which has no blow in it. No voice: the water is a thing.
+WATER_DROWN_SEED = 9501
+WATER_DROWN_DURATION = 0.95
+WATER_BLOW_HZ = (230.0, 90.0)          # the blow's tone, falling; its edge is heard on small speakers through the drive
+WATER_BLOW_TAU = 0.075                 # s
+WATER_BLOW_DRIVE = 2.6
+WATER_SLAP_SWEEP = (1500.0, 380.0)     # Hz, the spray goes up bright and falls back dark
+WATER_SLAP_BW = 900.0
+WATER_SLAP_TAU = 0.13                  # s
+WATER_SLAP_GAIN = 0.75                 # against the blow
+WATER_ATTACK = 0.012                   # s: a heavy body, and no click
+WATER_BUBBLES = ((0.34, 0.20, 360.0, 0.95), (0.56, 0.10, 520.0, 0.50), (0.67, 0.11, 440.0, 0.42), (0.80, 0.12, 370.0, 0.32))  # (start s, seconds, Hz, gain): the swallow, then what sinks
+WATER_BUBBLE_BEND = 0.60               # each ends so much lower than it began
+WATER_DROWN_LOWPASS_HZ = 2600.0
+WATER_DROWN_RMS_DB = -20.5
+WATER_DROWN_PEAK_DB = -9.0
+
+
+def water_drown() -> list[float]:
+    n = n_samples(WATER_DROWN_DURATION)
+    spray = bandpass(noise(random.Random(WATER_DROWN_SEED), n), lambda t: lerp(*WATER_SLAP_SWEEP, min(1.0, 3.0 * t)), WATER_SLAP_BW)
+    peak = max(abs(v) for v in spray)
+    out = [WATER_SLAP_GAIN * v / peak * e for v, e in zip(spray, envelope(n, WATER_ATTACK, WATER_SLAP_TAU))]
+    phase = 0.0
+    for i, e in enumerate(envelope(n, WATER_ATTACK, WATER_BLOW_TAU)):
+        phase += 2.0 * math.pi * lerp(*WATER_BLOW_HZ, min(1.0, 5.0 * i / n)) / SAMPLE_RATE
+        out[i] += math.tanh(WATER_BLOW_DRIVE * e * math.sin(phase))
+    for start, seconds, hz, gain in WATER_BUBBLES:
+        _add_at(out, n_samples(start), _bubble(n_samples(seconds), hz, WATER_BUBBLE_BEND), gain)
+    return finish_rms(lowpass(out, WATER_DROWN_LOWPASS_HZ), WATER_DROWN_RMS_DB, WATER_DROWN_PEAK_DB)
+
+
 # ---------------------------------------------------------------- the Swamp's crust (#1267)
 # crust_crack: a piece begins to crack under his feet, 0.3 s before it breaks (crust_break). Peat and moss, not wood: a few dull cracks that come closer together
 # and grow, over the faint tearing of moss; higher and quieter than the break, and over before it. No voice: the crust is a thing.
@@ -3602,7 +3636,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open, "tablet_piece.wav": tablet_piece,
                "ladder_move.wav": ladder_move, "lift_move.wav": lift_move,
                "wall_creak.wav": wall_creak, "wall_knock.wav": wall_knock, "flower_open.wav": flower_open, "log_rise.wav": log_rise,
-               "mire_step.wav": mire_step, "mire_pull.wav": mire_pull, "mire_deep.wav": mire_deep, "mire_free.wav": mire_free, "mire_drown.wav": mire_drown,
+               "mire_step.wav": mire_step, "mire_pull.wav": mire_pull, "mire_deep.wav": mire_deep, "mire_free.wav": mire_free, "mire_drown.wav": mire_drown, "water_drown.wav": water_drown,
                "crust_crack.wav": crust_crack, "crust_break.wav": crust_break,
                "flood_burst.wav": flood_burst, "flood_gurgle.wav": flood_gurgle}
 

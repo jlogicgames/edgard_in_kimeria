@@ -62,6 +62,7 @@ class HeroSpritesTest(unittest.TestCase):
                  'CARRY_JUMP_GRIP': [self.grips['carry_jump'][0]['grip']],
                  'CARRY_FALL_GRIP': [self.grips['carry_fall'][0]['grip']],
                  'ATTACK_GRIP': [g['grip'] for g in self.grips['attack']],
+                 'DROWN_GRIP': [g['grip'] for g in self.grips['drown']],
                  'PULL_WRIST_RIGHT': [w['wrist'] for w in self.grips['pull']]}
         for name, pairs in built.items():
             with self.subTest(constant=name):
@@ -130,6 +131,16 @@ class FairyClearanceTest(unittest.TestCase):
         for n in range(dict(HERO_SHEETS['right'])['hit']):
             pixel = right.getpixel((n * HERO_FRAME_WIDTH + x, row * HERO_FRAME_HEIGHT + y))
             self.assertEqual(OPAQUE_ALPHA, pixel[hero.ALPHA], f'hit {n}')
+
+    def test_the_drowned_hero_is_wholly_under_the_water(self):
+        """The reaching hand is the last of him: at Drowning.GONE_DEPTH it is under the surface too."""
+        depth = int(re.search(r'GONE_DEPTH = (\d+)', (PLAYER.parent / 'Drowning.java').read_text(encoding='utf-8')).group(1))
+        right = Image.open(hero.ROOT / 'assets/images/hero/hero-right.png').convert('RGBA')
+        rows = [clip for clip, _ in HERO_SHEETS['right']]
+        reach = 1
+        top = rows.index('drown') * HERO_FRAME_HEIGHT
+        _, hand, _, _ = right.crop((reach * HERO_FRAME_WIDTH, top, (reach + 1) * HERO_FRAME_WIDTH, top + HERO_FRAME_HEIGHT)).getbbox()
+        self.assertLessEqual(HERO_FRAME_HEIGHT - hand, depth, 'the feet stand on the last row')
 
 
 if __name__ == '__main__':

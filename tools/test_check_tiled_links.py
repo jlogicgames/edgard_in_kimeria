@@ -2605,8 +2605,9 @@ class RisingWaterTest(unittest.TestCase):
         spawn, collisions = links.layers(root)['SpawnPoints'], links.layers(root)['Collisions']
         water = next(o for o in spawn if links.kind(o) == 'RisingWater')
         swarm = next(o for o in spawn if links.kind(o) == 'MosquitoSwarm')
+        swarm.set('y', props.pop('y', swarm.get('y')))
         for name, value in props.items():
-            for p in (water if name != 'isVertical' else swarm).iter('property'):
+            for p in (swarm if name in ('isVertical', 'offNeg', 'offPos') else water).iter('property'):
                 if p.get('name') == name:
                     p.set('value', value)
         room = links.thorn_room(root, water)
@@ -2623,6 +2624,15 @@ class RisingWaterTest(unittest.TestCase):
 
     def test_a_swarm_that_flies_level_cannot_ride(self):
         self.assertIn('a swarm over rising water flies up and down', self.problems(isVertical='false'))
+
+    def test_a_swarm_that_stays_in_the_way_fails(self):
+        self.assertIn('leaves no way past', ' '.join(self.problems(y='200', offNeg='0.25', offPos='0.5')))
+
+    def test_a_bough_in_a_low_roof_needs_a_zone_up_to_its_tip(self):
+        root = ET.parse(links.ROOT / 'assets/tiles/swamp/swamp-fern-lodge.tmx').getroot()
+        next(p for p in root.iter('property') if p.get('name') == 'zoneY' and p.get('value') == '72.0').set('value', '100.0')
+        errors = links.check_falling_traps(root, links.layers(root))
+        self.assertIn('a bough in a roof this low (96 px', ' '.join(errors))
 
 
 if __name__ == '__main__':

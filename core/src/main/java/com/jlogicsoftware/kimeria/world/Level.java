@@ -106,6 +106,8 @@ public class Level implements WorldObject {
     /** Cosmetic scenery (#239): drawn right after the background, behind platforms, objects and the hero; no collision. */
     public final List<Decor> decor = new ArrayList<>();
     private final WaterStir waterStir = new WaterStir(ground, bogs, decor, objects);
+    /** The black water that takes the hero, and what is heard and seen of it. */
+    public final BlackWater blackWater;
     /** Scenery vines (#239 step 5): drawn with {@link #decor}, swaying when a falling stone lands within reach. */
     public final List<HangingVine> vines = new ArrayList<>();
     private final Rectangle heroBodyScratch = new Rectangle(), actorBodyScratch = new Rectangle(), lethalBodyScratch = new Rectangle(),
@@ -671,7 +673,7 @@ public class Level implements WorldObject {
         memory.enter(room, revisit);
         if (!memory.comingBack) game.artifacts().resetRoom();
         objects.clear(); decor.clear(); vines.clear(); bossLifts.clear(); triggers.clear(); staticPlatforms.clear(); bogs.clear();
-        pendingSpawns.clear(); fx.clear(); pickupSparks.clear(); mechanisms.clear();
+        pendingSpawns.clear(); fx.clear(); pickupSparks.clear(); mechanisms.clear(); blackWater.clear();
         enterMap();
         startLeaves();
         startWind();
@@ -798,6 +800,7 @@ public class Level implements WorldObject {
         fx = new RoomFx(() -> !game.screenShakeDisabled(), visibleWorldRect);
         mechanisms = new MechanismCues(game, fx);
         mire = new MireCues(game, fx, ground);
+        blackWater = new BlackWater(assets, game, fx, ground, bogs, waterStir);
         magic = new LeverMagic(assets, ground, bogs, fx, mechanisms, TimeUtils.nanoTime());
         fairy = new FairyGuide(assets);
         ParticleTextures.prepare(); // the shared particle textures, once at load, never on the first frame that draws one (#483)
@@ -1182,6 +1185,7 @@ public class Level implements WorldObject {
         updateWorld(dt);
         player.update(dt);
         mire.update(player);
+        blackWater.update(player, dt);
         stepNewFireballs(dt);
         stepNewThrows(dt);
         killOnLethalHazards();
@@ -1419,6 +1423,7 @@ public class Level implements WorldObject {
             magic.renderWater(batch, visibleWorldRect);
         }
         for (int i = 0; i < decor.size(); i++) if (decor.get(i).floats()) decor.get(i).render(batch); // on that surface (D344)
+        blackWater.render(batch);
         roomRipple.render(batch);
         pickupSparks.render(batch); // over the hero: the item is at his hand when he takes it, and behind him the burst stays hidden until it leaves his outline
         fairy.renderFront(batch);
@@ -1475,10 +1480,11 @@ public class Level implements WorldObject {
         showLethalZones(zonePainter);
     }
 
-    /** Everything in the room that kills, now or later, with its places; the fall out of the room, into the water too, has its own strip. */
+    /** Everything in the room that kills, now or later, with its places; the fall out of the room has its own strip. */
     void showLethalZones(LethalZones.Zones out) {
         for (int i = 0; i < objects.size(); i++) if (objects.get(i) instanceof LethalZones lethal) lethal.lethalZones(out);
         ground.showDrowning(out);
+        blackWater.showDrowning(out);
     }
 
     private static void drawHitbox(ShapeRenderer sr, Actor<?> actor) {

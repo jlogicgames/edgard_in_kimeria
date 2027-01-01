@@ -83,6 +83,8 @@ The room is `assets/tiles/<world>/<room>.tmx`; two people can work on two rooms 
    A new cave needs its rock typed first, under its name in `ROOMS` of `tools/cave_rooms.py` (roof with one number per 16 px column, horns, mounds, sides, face, far; the face and the far pieces are its own, not a copy of another cave's): without it the next step stops.
    It also needs a back wall of its own (D312): `cave-<id>.grid` in `art/parallax/forest/` and its entry in `WALLS`; `tools/test_cave_rooms.py` fails a cave without one.
    And an idea of its own (D352): no side room of any world, a cave, a den, a lodge, a bubble or what a later world has, repeats another in its look or its task; the card says how it differs.
+   A beaver's lodge, the Swamp's ordinary side room (D355), is such a cave with `lodge` on its `SideRoom` too: its rock and its own motif are typed on the lodge look (`art/parallax/swamp/lodge.grid`), its lip is clay, and in `swamp-1` it is 960 px wide.
+   Its black water comes up by one `RisingWater` ([TRAPS.md](TRAPS.md#rising-water-of-a-beavers-lodge-risingwater) has its load checks).
 5. Go on with step 2 of "change one room", with `--floor <room>`: it lays the grass on every open top (D295), in a cave the lip of stone (D296). The gates want a foreground (no cave has one), a tree or an accepted gap, and a row in the index of `ROOM_CARDS.md`, in play order, the caves after the last room of the level.
    `RoomAloneTest` loads and plays every room with no other room on the disk, so a room that needs another one fails there.
    Write the room's own test class, named after it (`ForestHushTest` for `forest-hush`), on its level's route hero (`forest-1` has none: its classes drive their own): the route from every start, the wrong answers, the jumps; the card's `Beat time`, `Jumps` and
@@ -323,7 +325,7 @@ There is no inter-room camera pan or loading screen; the room entered is saved u
 independent of death slow motion. Pause freezes the change; Resume continues it. Restart Level and
 leaving gameplay cancel it.
 
-Death keeps its slow motion; after a death with a visible cause the silver thread pulls
+Death keeps its slow motion; after a death with a visible cause (not in the Swamp's black water, D359) the silver thread pulls
 Edgard back under a death fade and the camera snaps at black, after a pit the fast eased
 camera return stays ([D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)). It rebuilds the current room graph, restores that room's latest secured
 snapshots for mutable room owners, and discards the attempt's queued effects. On a

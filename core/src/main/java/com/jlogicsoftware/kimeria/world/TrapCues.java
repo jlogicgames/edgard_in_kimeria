@@ -63,7 +63,7 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
     /** The dripping stalactite's sounds (#1166, D313): the bead swelling (and the assist's), the trickle along the groove, the hissing splash. */
     private static final String DRIP_SWELL_SOUND = "drip_swell", DRIP_SWELL_LONG_SOUND = "drip_swell_long", DRIP_RUN_SOUND = "drip_run", DRIP_SPLASH_SOUND = "drip_splash";
 
-    /** The rising water of a lodge (D355) : the plug bursts, and it gurgles before every later rise. */
+    /** The rising water of a lodge (D355): the plug bursts, and it gurgles before every later rise. */
     private static final String FLOOD_BURST_SOUND = "flood_burst", FLOOD_GURGLE_SOUND = "flood_gurgle";
     private static final float PLUG_REACH = 24;
     private static final int PLUG_DROPS = 7, BOUGH_DROPS = 7;

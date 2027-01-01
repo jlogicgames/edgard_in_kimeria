@@ -1,7 +1,10 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
+import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.RisingWater;
 import com.jlogicsoftware.kimeria.entity.objects.RisingWater.State;
@@ -13,6 +16,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -138,6 +142,44 @@ class RisingWaterTest extends RouteHero {
         assertEquals(60, highest, .5f);
     }
 
+    /** A plank holds while its top is out of the water, and nobody once it is under, though it has not fallen. */
+    @Test void aPlankUnderWaterCarriesNobody() {
+        lodge(false);
+        burstFromTheNest();
+        List<FallingPlatform> planks = level.ground.fallingPlatforms;
+        assertEquals(2, planks.size());
+        for (FallingPlatform plank : planks) {
+            secondsUntil(() -> { assertEquals(water.level() > plank.getY(), plank.carries(), "at " + water.level()); return water.level() <= plank.getY(); });
+            assertFalse(plank.isFalling() || plank.carries());
+        }
+    }
+
+    /** The hole and its rim stay on the wall until the water is over their upper edge. */
+    @Test void thePlugIsSeenUntilItIsUnder() {
+        lodge(false);
+        burstFromTheNest();
+        float top = 150 - SpriteSheets.LODGE_PLUG.height() / 2f;
+        for (float level : new float[]{150, top + 1, top}) {
+            secondsUntil(() -> water.level() <= level);
+            int[] drawn = {0};
+            water.render((Batch) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Batch.class}, (self, call, args) -> {
+                if (call.getName().equals("draw") && args.length == 5 && args[2].equals(top)) drawn[0]++;
+                return null;
+            }));
+            assertEquals(water.level() > top ? 1 : 0, drawn[0], "with the water at " + water.level());
+        }
+    }
+
+    @Test void aSwarmMetAgainHasForgottenTheWater() {
+        lodge(false);
+        MosquitoSwarm swarm = find(level, MosquitoSwarm.class);
+        float placed = swarm.position.y;
+        swarm.ride(100, 60);
+        swarm.revisit(level.player);
+        swarm.ride(16, 60);
+        assertEquals(placed - 16, swarm.position.y, .01f);
+    }
+
     @Test void aDeathBuildsTheRoomAnew() {
         lodge(false);
         burstFromTheNest();
@@ -195,15 +237,31 @@ class RisingWaterTest extends RouteHero {
         "y=\"336\" width=\"928\" height=\"32\" | y=\"336\" width=\"928\" height=\"16\" | reaches down to the room's lower edge",
         "y=\"336\" width=\"928\" height=\"32\" | y=\"288\" width=\"928\" height=\"80\" | no dry bank ends at its bankEnd 144",
         "x=\"505\" y=\"262\" | x=\"505\" y=\"326\" | needs a floor under x 493 (with the water at 336)",
+        "value=\"72.0\" | value=\"100.0\" | a bough in a roof this low (96.0 px over the floor",
         "name=\"isVertical\" type=\"bool\" value=\"true\" | name=\"isVertical\" type=\"bool\" value=\"false\" | a swarm over rising water flies up and down",
     })
     void aLodgeThatBreaksTheCardFailsToLoad(String from, String to, String reason, @TempDir Path directory) throws IOException {
-        String map = Files.readString(Path.of("../assets/tiles/swamp/" + ROOM + ".tmx")).replace(ROOM, "tested").replace("type=\"SideRoom\"", "type=\"Room\"")
-            .replaceAll("<property name=\"(cave|lodge)\" type=\"bool\" value=\"true\"/>", "").replaceAll("<object [^>]*type=\"ReturnPortal\"[^>]*/>", ""); // as a room of its own
+        String map = lodgeAlone();
         RoomChecksTest.load(h, directory, Map.of("tested", map));
         assertTrue(map.contains(from));
-        String said = String.valueOf(assertThrows(RuntimeException.class, () -> RoomChecksTest.load(h, directory, Map.of("tested", map.replace(from, to)))).getMessage());
+        assertRefused(map.replace(from, to), reason, directory);
+    }
+
+    /** At the height of the banks' way, neither ducked nor jumped: the check of the whole room asks {@link MosquitoSwarm#wayProblem} too. */
+    @Test void aLodgeWhoseSwarmStaysInTheWayFailsToLoad(@TempDir Path directory) throws IOException {
+        String narrow = lodgeAlone().replace("y=\"262\"", "y=\"200\"").replace("value=\"4.5\"", "value=\"0.25\"");
+        assertRefused(narrow, "leaves no way past", directory);
+    }
+
+    private void assertRefused(String map, String reason, Path directory) {
+        String said = String.valueOf(assertThrows(RuntimeException.class, () -> RoomChecksTest.load(h, directory, Map.of("tested", map))).getMessage());
         assertTrue(said.contains(reason), said);
+    }
+
+    /** The shipped lodge as a room of its own. */
+    private static String lodgeAlone() throws IOException {
+        return Files.readString(Path.of("../assets/tiles/swamp/" + ROOM + ".tmx")).replace(ROOM, "tested").replace("type=\"SideRoom\"", "type=\"Room\"")
+            .replaceAll("<property name=\"(cave|lodge)\" type=\"bool\" value=\"true\"/>", "").replaceAll("<object [^>]*type=\"ReturnPortal\"[^>]*/>", "");
     }
 
     /** Where he jumps off a plank: at once, high over a swarm that is low, or from its far end, under one that is high; the last is where he leaves the upper bank. */

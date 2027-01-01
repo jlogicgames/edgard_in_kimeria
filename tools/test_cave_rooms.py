@@ -547,7 +547,7 @@ class BurrowRoomsTest(CaveRoomsTest):
 
 
 class LodgeRoomsTest(CaveRoomsTest):
-    """A beaver's lodge (D355, docs/ART_DIRECTION.md "Lodges"): a cave by every rule above that is about reach, the ceiling, the walls and the map; its floor is clay and its roof woven."""
+    """A beaver's lodge (D355, docs/ART_DIRECTION.md "Beaver's lodges (D355)"): a cave by every rule above that is about reach, the ceiling, the walls and the map; its floor is clay and its roof woven."""
     LEVELS = ('swamp-1',)
     LOOK = cave_rooms.LODGE
     HANGING = ('rootfall',)

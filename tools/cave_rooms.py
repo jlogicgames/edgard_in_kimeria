@@ -19,7 +19,7 @@ from typing import NamedTuple
 TILE = 16
 PROPERTY = 'cave'          # the SideRoom property, and the property of the five layers
 BURROW_PROPERTY = 'burrow'   # the SideRoom property of a wolf den (#995): its cave is an earthen burrow, not stone (docs/ART_DIRECTION.md, "Den burrows")
-LODGE_PROPERTY = 'lodge'     # the SideRoom property of a beaver's lodge (D355): a wall of sticks and clay (docs/ART_DIRECTION.md, "Lodges")
+LODGE_PROPERTY = 'lodge'     # the SideRoom property of a beaver's lodge (D355): a wall of sticks and clay (docs/ART_DIRECTION.md, "Beaver's lodges (D355)")
 ROWS_ABOVE = 1             # layer rows over the room's top: the camera's top moves 0 to 8 px, plus the shake
 BLEED = 1                  # back-wall columns past each side of the room: the shake
 BODY = 28                  # the hero's body (D166)

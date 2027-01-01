@@ -140,7 +140,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | clocked-column | `LanceRoot`, `EmberFissure` | waits beside a burl on the floor for its lance of root to sink and passes in the calm (D91, D129); the `EmberFissure` (a fire jet) is a reskin, chosen as the fire geyser of `swamp-1` ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105), [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399)) | hazard |
 | honey-fungus | `HoneyFungus` | sees a harmless mushroom swell and burst | harmless |
 | rising-water | `RisingWater` | goes up before the ground he stands on is under: the water waits while he looks, then climbs in steps (D355) | hazard |
-| black-water | `BlackWater` | jumps it: a pit whose bottom is out of sight, plain geometry and no beat ([SWAMP_1.md](SWAMP_1.md)) | harmless |
+| black-water | `BlackWater` | jumps it: a pit that drowns him at its surface (D359), plain geometry and no beat ([SWAMP_1.md](SWAMP_1.md)) | harmless |
 | false-honey-fungus | `FalseHoneyFungus` | tells the lethal twin apart and jumps or waits out its cloud | hazard |
 | deadfall | `Deadfall` | jumps a trip vine, or trips it, stops and lets the log swing past | hazard |
 | rolling-trunk | `RollingTrunk` | hides in the hollow the trunk rolls over, or jumps it late and exactly; waiting on the floor or running on is hit (D221) | hazard |

@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 /**
  * The black water of a beaver's lodge, which comes up (D355, docs/SWAMP_LODGE.md). It lies still while the hero stays on the first bank. When the middle of his body
  * has passed the bank's end, the plug in the back wall bursts, and after a warning the water climbs from mark to mark, always at {@link #SPEED}, with a stop at each.
- * It kills nobody itself: a bank or a plank whose top it has reached holds nobody any more, and he falls through to the deadline under the room. The swarms over it
+ * It kills nobody itself: a bank or a plank whose top it has reached holds nobody any more, and he sinks into it and drowns at its surface ({@code world.BlackWater}, D359). The swarms over it
  * keep their height and ride up with it. At the last mark it stays; only the room built anew puts it back.
  *
  * <p>This object is what is seen on the back wall, behind the hero: plug, jet and marks. {@link #surface()} is the water itself, drawn over him.
@@ -149,8 +149,8 @@ public final class RisingWater extends Entity {
 
     @Override public void render(Batch batch) {
         for (int i = next; i < marks.length; i++) renderMark(batch, i);
-        if (level() <= plugY) return;
         float wide = SpriteSheets.LODGE_PLUG.width(), high = SpriteSheets.LODGE_PLUG.height();
+        if (level() <= plugY - high / TWO) return; // all of it is under
         batch.draw(plug[burst() ? 1 : 0], plugX - wide / TWO, plugY - high / TWO, wide, high);
         if (burst()) renderJet(batch);
     }

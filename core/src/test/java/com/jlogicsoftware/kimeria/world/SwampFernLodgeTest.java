@@ -66,6 +66,7 @@ class SwampFernLodgeTest extends SwampRouteHero {
         Level level = inside();
         assertTrue(run(level, 0, this::hero) > 0, ended);
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && !c.isRemoved()), "he walks over it to the portal");
+        assertEquals(1 << 9 - 1, h.game().artifacts().pagesMask(), "page 9");
     }
 
     /** The author, 2027-01-01: a branch must not hang in the air. Each bough begins at the underside of the roof and points down. */

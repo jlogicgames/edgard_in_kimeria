@@ -170,7 +170,7 @@ Composed at runtime by `Player.contextHint()` as `<binding>: <action> - <target>
 ### 1.9 Death (every death)
 
 **No text** on a death, except the first of a New Game run. Every death with a visible cause shows the silver thread
-pulling Edgard back (D81, [#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341)).
+pulling Edgard back (D81, [#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341)), but not drowning in the Swamp's black water (D359).
 
 | Key | Trigger | Voice |
 | --- | --- | --- |
@@ -240,7 +240,7 @@ in the ending's wording, not in the plot.
 | --- | --- | --- |
 | Villain | L'Kardina | Named once (`INTRO_LEAF_*`), then only "the wicked witch" (`HEALER_TALE_WITCH`) and "witches" (`HEALER_TALE_BLESSING`). Never seen, never faced, absent from the ending. |
 | Donor | The healer | Strong: narrates, tests, gives the thread, blessing, elixir. Unnamed by design (STORY.md). |
-| Magical helper | The fairy (told and shown, D82), the silver thread (told and shown, D81) | The fairy is seen since [#338](https://github.com/jlogicgames/edgard_in_kimeria/issues/338); the thread is shown on every death since [#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341). |
+| Magical helper | The fairy (told and shown, D82), the silver thread (told and shown, D81) | The fairy is seen since [#338](https://github.com/jlogicgames/edgard_in_kimeria/issues/338); the thread is shown on every death with a visible cause since [#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341), except in the Swamp's black water (D359). |
 | Princess / sought-for person | The sun, the light | An object, not a person; acceptable in the tradition (the stolen sun is a known tale type). |
 | Dispatcher | None; a rumour sends the hero. Rufardus is a candidate | Vacant. |
 | Hero | Edgard, a seeker hero ("wandering warrior") | Clear. |
