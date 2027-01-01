@@ -70,7 +70,7 @@ class ForestWolfrunTest extends Forest3RouteHero {
     @Test void wolfrunIsPassedFromEveryStart() {
         assertAll(
             () -> assertEquals(13.78f, everyStart("forest-wolfrun", l -> wolfrunHero(l, true, true), false, 16.15f), PIN_MARGIN),
-            () -> assertEquals(14.37f, everyStart("forest-wolfrun", l -> wolfrunHero(l, true, true), true, 18.93f), PIN_MARGIN));
+            () -> assertEquals(14.37f, everyStart("forest-wolfrun", l -> wolfrunHero(l, true, true), true, 18.75f), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */

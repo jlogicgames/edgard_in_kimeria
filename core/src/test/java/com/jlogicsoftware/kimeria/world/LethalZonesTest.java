@@ -254,10 +254,12 @@ class LethalZonesTest {
         if (move == Move.RIGHT) h.held.add(Input.Keys.D);
         if (move == Move.LEFT) h.held.add(Input.Keys.A);
         List<Frame> last = new ArrayList<>(), all = new ArrayList<>();
-        Rectangle before = new Rectangle(), now = hero.hitboxBounds();
+        // A thrown thing asks about him before he moves and its hit lands a frame later: struck is where he stood when it asked.
+        Rectangle now = hero.hitboxBounds(), before = new Rectangle(now), struck = new Rectangle(now);
         String where = o.type + " " + level.currentRoomName() + " " + o.id + " " + move + " " + beside;
         int alive = 0;
         for (int frame = 0; frame < FRAMES; frame++) {
+            struck.set(before);
             before.set(now);
             level.update(STEP);
             now = hero.hitboxBounds();
@@ -275,7 +277,7 @@ class LethalZonesTest {
                 boolean liveOnly = !BLAST_AND_GONE.contains(o.type) && !ENDS_WITH_THE_KILL.containsKey(o.type);
                 float more = ENDS_WITH_THE_KILL.getOrDefault(o.type, 0f);
                 Rectangle from = new Rectangle(before.x - more, before.y, before.width + 2 * more, before.height), to = now;
-                if (last.stream().noneMatch(f -> f.touches(from, liveOnly) || f.touches(to, liveOnly)))
+                if (last.stream().noneMatch(f -> f.touches(from, liveOnly) || f.touches(to, liveOnly) || f.touches(struck, liveOnly)))
                     problems.putIfAbsent(o.type + " kills outside", where + " frame " + frame + " hero " + now);
                 return;
             }

@@ -1,8 +1,8 @@
-# The shared moon in the Swamp's colours (#781): a dull disc behind the cover. The shape stays in shared/moon.grid.
+# The shared moon in the Swamp's colours (#781, D354): pale green, a little see-through, so the clouds behind it show as its veil. The shape stays in shared/moon.grid.
 base shared/moon
-color 0 33473126
-color 1 33473112
-color 2 334731
-color 3 31452f
-color 4 2f422c
-color 5 2d412b
+color 0 6c81692c
+color 1 6c816916
+color 2 6c8169d7
+color 3 637960d7
+color 4 5a7058d7
+color 5 52674fd7

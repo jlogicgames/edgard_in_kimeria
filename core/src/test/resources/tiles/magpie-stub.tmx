@@ -18,6 +18,6 @@
  </objectgroup>
  <objectgroup name="Collisions">
   <object id="3" x="0" y="320" width="1024" height="48"/>
-  <object id="4" x="640" y="100" width="30" height="60"/>
+  <object id="4" x="640" y="20" width="30" height="90"/>
  </objectgroup>
 </map>

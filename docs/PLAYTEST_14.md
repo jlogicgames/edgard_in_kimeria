@@ -34,7 +34,7 @@ The numbers after each finding are those of the notes.
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| F1 | "f-2, r1/16: I would rework the magpie a little: the path of its throw is not parabolic and that is strange. Let it throw along a parabola." | `Magpie.conePath`: a toss of 22 px up, then a cubic ease down; x arrives at 0.45 of 0.6 s, so the end is straight down (D240). The label does not match the room count: `forest-2` has 14 rooms, the level with 16 is `forest-3`, whose first room has a magpie. The throw is the same in every magpie room. | Proposal: one parabola to the same spot, with the same shadow, warning and flight time. It amends D221 and D240 when built. | [#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287) |
+| F1 | "f-2, r1/16: I would rework the magpie a little: the path of its throw is not parabolic and that is strange. Let it throw along a parabola." | `Magpie.conePath`: a toss of 22 px up, then a cubic ease down; x arrives at 0.45 of 0.6 s, so the end is straight down (D240). The label does not match the room count: `forest-2` has 14 rooms, the level with 16 is `forest-3`, whose first room has a magpie. The throw is the same in every magpie room. | Built: one high parabola to the same spot, with the same shadow, warning and flight time ([D358](DECISIONS.md#d358-the-magpies-cone-flies-one-high-parabola-1287-2027-01-01-amends-d221-d240-and-d356)), not yet checked in the running game. It amends D221 and D240. | [#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287) |
 
 ### The book
 
