@@ -9224,3 +9224,11 @@ points above are met where the text does not say, and what was added:
 - **The first lodge** stands beside `swamp-fern` and is a trial, to find the speed of the water in play. Each later lodge has a task and a look of its own (D352).
 - **Does not change:** the caves and dens of the Forest. The bubble in the mire is a separate idea ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)).
 - **Gates:** none changed by this entry; the change that builds the first lodge teaches them ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
+
+## D356. Fourteenth playtest: the magpie's arc, the book's binding and the debug view ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287) to [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291), 2027-01-01)
+
+- **Status:** the author passed on five remarks and asked for issues. Each issue holds a proposal; nothing is built. Record: [PLAYTEST_14.md](PLAYTEST_14.md).
+- **The magpie:** its cone should fly in a parabola ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287)).
+- **The book:** the binding shows under the torn last page ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288)), and then carries a drawing, chosen by the author from variants ([#1289](https://github.com/jlogicgames/edgard_in_kimeria/issues/1289)).
+- **Developer tools:** F1 shows the traps' and thrown things' boxes too ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290)), and `~` lists the debug keys ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)). Builds handed out stay without debug keys (D316).
+- **Does not change yet:** D221, D240 and D327 stand until the change that amends them is built.
