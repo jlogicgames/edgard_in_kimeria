@@ -230,7 +230,7 @@ SPRITES = {
     'HangingVine': ('decor', 'objects/decor-vine.png', (0, 0, 8, 40), 1, 'top', FULL),
     'Decor:trunk': ('decor', 'objects/decor-trunk.png', (0, 0, 28, 288), 1, 'floor', FULL),  # #349: behind the branches
     'Decor:bog-snag': ('decor', 'objects/decor-bog-snag.png', (0, 0, 28, 200), 1, 'floor', FULL),  # D348: the Swamp's dead tree
-    'Decor:bridge-post': ('decor', 'objects/decor-bridge-post.png', (0, 0, 8, 80), 1, 'floor', FULL),  # D350: the footbridge's stakes
+    'Decor:bridge-post': ('decor', 'objects/decor-bridge-post.png', (0, 0, 16, 96), 1, 'floor', FULL),  # D350: the footbridge's stakes
     'Decor:snag': ('decor', 'objects/decor-snag.png', (0, 0, 28, 200), 1, 'floor', FULL),  # D122: the snapped trunk
     'Decor:trunk-knot': ('decor', 'objects/decor-trunk-knot.png', (0, 0, 28, 288), 1, 'floor', FULL),  # #635: the second trunk
     # #635 (D162): the leaf crowns hung over a trunk from the room top (they replace #421's 96x40 crown)

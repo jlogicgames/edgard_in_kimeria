@@ -1928,7 +1928,7 @@ class MosquitoSwarmLinksTest(unittest.TestCase):
 
     def test_a_post_of_the_footbridge_stands_in_black_water(self):
         water = '<object id="8" type="BlackWater" x="64" y="320" width="96" height="48"/>'
-        post = lambda x: decor('bridge-post', f'x="{x}" y="250" width="8" height="80"')
+        post = lambda x: decor('bridge-post', f'x="{x}" y="250" width="16" height="96"')
         self.assertEqual([], check(tmx(post(100) + water, FLOOR)))
         self.assertIn('stands in no black water', check(tmx(post(200) + water, FLOOR))[0])
 

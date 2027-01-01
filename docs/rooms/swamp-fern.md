@@ -21,7 +21,7 @@
 | Repeats | falling-stone |
 | Hints | the control label over the hero at the bud, x 336 to 464, as at the first levers (`controls`); "Light - Fern flower" (`LIGHT_UP`, `FERN_FLOWER`). No zone message |
 | Landmark | the one bright flower of the level, beside black water with a log asleep in it |
-| Status | new, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267) (card approved by the author 2026-12-31 with one change, the pace of an empty log; built and measured with a scripted hero, not yet played by a person) |
+| Status | new, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267) (card approved by the author 2026-12-31 with one change, the pace of an empty log; built and measured with a scripted hero; played and accepted by the author 2027-01-01, its sounds too, but for the posts of the footbridges, redrawn the same day) |
 | Decisions | D71, D72, D105, D220, D271, D272, D332, D338, D340, D347, D350 |
 
 - Banks (x, top y): 0-176 at 304, 272-464 at 304, 720-848 at 272 with a step of 16 px at its end, 848-880 at 256, the islet 944-1024 at 240, 1120-1328 at 208. Water surface y 320, in the four gaps: 96, 256, 64 and 96 px.

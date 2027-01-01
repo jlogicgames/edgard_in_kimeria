@@ -1,8 +1,8 @@
 # swamp-1: contents of the first Swamp level
 
-**Status (2026-12-31).** The direction is the author's (2026-12-28 to 2026-12-31): the ground, the five monsters, the five traps, the fern flower lit by the fairy, and what each of the 12 rooms introduces.
+**Status (2027-01-01).** The direction is the author's (2026-12-28 to 2026-12-31): the ground, the five monsters, the five traps, the fern flower lit by the fairy, and what each of the 12 rooms introduces.
 Played and accepted: the four trial rooms of the ground alone (2026-12-29). Accepted from their trial rooms (2026-12-31): the frog and the leech. Every other number is a proposal until its room is
-played, and each room card is approved before its map. Played by the author on desktop (2026-12-31): rooms 1 to 3, "I played, I like everything" (translated); their difficulty stays. The build is tracked in [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), the mire in [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782).
+played, and each room card is approved before its map. Played by the author on desktop (2026-12-31): rooms 1 to 3, "I played, I like everything" (translated); their difficulty stays. Room 4, with its sounds: played and accepted on 2027-01-01. The build is tracked in [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), the mire in [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782).
 
 **Trial rooms:** six rooms on Forest art, a test fixture in `core/src/test/resources/tiles/swamp-trial`: the frog, the leech, then the ground alone (mire, hummocks, crust, all together; the author
 played these four on 2026-12-29 and accepted them). Play them with `./gradlew :lwjgl3:runSwampTrial` and choose Continue; the save of that run is its own. `SwampTrialTest` holds the numbers and a way through each room.
@@ -114,7 +114,7 @@ Built 2026-12-31: `effects.RainFx`, asked for by the `rain` property of the worl
 
 ## Rooms (12)
 
-Rooms 1 to 4 are built; room 4 has not been played by a person yet. Play them with `./gradlew :lwjgl3:runSwamp` and choose Continue; the list is `assets/tiles/swamp-1.level`, which no campaign reads yet
+Rooms 1 to 4 are built and have been played by the author. Play them with `./gradlew :lwjgl3:runSwamp` and choose Continue; the list is `assets/tiles/swamp-1.level`, which no campaign reads yet
 ([#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126)). The drowned man, the slime and the sharp reed still wear the Forest's sprites there ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
 Its limits are those of `forest-3`, as the author decided on 2026-12-31 (D347): 1 blind try of 100, 5 jumps, a chain of 3.
 

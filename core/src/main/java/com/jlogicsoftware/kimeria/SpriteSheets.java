@@ -101,7 +101,7 @@ public final class SpriteSheets {
     // A dead tree's snapped trunk (D122): one frame, 200 px tall, for a branch whose tree must stop below the moon.
     public static final Sheet DECOR_SNAG = new Sheet("images/objects/decor-snag.png", 28, 200);
     // A post of the Swamp's old footbridge (D350).
-    public static final Sheet DECOR_BRIDGE_POST = new Sheet("images/objects/decor-bridge-post.png", 8, 80);
+    public static final Sheet DECOR_BRIDGE_POST = new Sheet("images/objects/decor-bridge-post.png", 16, 96);
     // The Swamp's dead tree (D348): the snag in the Swamp's bark, for the rotten boughs.
     public static final Sheet DECOR_BOG_SNAG = new Sheet("images/objects/decor-bog-snag.png", 28, 200);
     // The second trunk (#635): the trunk's bark with a hollow and a burl, so a row of trees does not repeat one shape.

@@ -86,22 +86,22 @@
   <object id="2" name="BlackWater" type="BlackWater" x="464" y="320" width="256" height="48"/>
   <object id="3" name="BlackWater" type="BlackWater" x="880" y="320" width="64" height="48"/>
   <object id="4" name="BlackWater" type="BlackWater" x="1024" y="320" width="96" height="48"/>
-  <object id="5" name="Decor" type="Decor" x="204" y="304" width="8" height="80">
+  <object id="5" name="Decor" type="Decor" x="195" y="294" width="16" height="96">
    <properties>
     <property name="kind" value="bridge-post"/>
    </properties>
   </object>
-  <object id="6" name="Decor" type="Decor" x="238" y="304" width="8" height="80">
+  <object id="6" name="Decor" type="Decor" x="238" y="294" width="16" height="96">
    <properties>
     <property name="kind" value="bridge-post"/>
    </properties>
   </object>
-  <object id="7" name="Decor" type="Decor" x="1050" y="240" width="8" height="80">
+  <object id="7" name="Decor" type="Decor" x="1043" y="230" width="16" height="96">
    <properties>
     <property name="kind" value="bridge-post"/>
    </properties>
   </object>
-  <object id="8" name="Decor" type="Decor" x="1078" y="240" width="8" height="80">
+  <object id="8" name="Decor" type="Decor" x="1070" y="230" width="16" height="96">
    <properties>
     <property name="kind" value="bridge-post"/>
    </properties>

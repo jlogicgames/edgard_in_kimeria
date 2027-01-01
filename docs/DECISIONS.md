@@ -9051,7 +9051,7 @@ points above are met where the text does not say, and what was added:
   horizon: wooded hills at the back and many dead trees. They approved the result the same day; it is built in `assets/tiles/swamp/backdrop.tmx`. Colours and measurements:
   [ART_DIRECTION.md](ART_DIRECTION.md), "The look of the Swamp".
 - **Update (2026-12-31, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)):** the ground, the frog, the leech and rooms 1 to 3 of `swamp-1` are built (the frog, the leech and the crust only in the trial rooms). The author played the three rooms on desktop the same day:
-  "I played, I like everything" (translated). No campaign reaches them yet ([#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126)). Room 4, `swamp-fern`, was built after that and has not been played by a person (D350).
+  "I played, I like everything" (translated). No campaign reaches them yet ([#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126)). Room 4, `swamp-fern`, was built after that; the author played and accepted it on 2027-01-01 (D350).
 
 ## D339. A new game starts with one fireball ([#1255](https://github.com/jlogicgames/edgard_in_kimeria/issues/1255), 2026-12-31, amends D27)
 
@@ -9189,6 +9189,7 @@ points above are met where the text does not say, and what was added:
 - **Decision:** planks come back in the Swamp only, as the skin `plank`. The Swamp has no sound bridge: wood on posts always gives way, so one look still has one meaning. The Forest keeps the log.
 - **The log beside it:** the author changed one thing on the card: an empty log comes back faster. So with the hero on it, or in the air beside it, and for 24 px at each bank it keeps 50 px/s; empty, in the middle of its way it hurries at up to 180 px/s with foam behind it, so a missed log can be boarded again after 2.7 s (`SwampFernTest.aMissedLogIsBackWithinThreeSeconds`; at 50 px/s it would take 5.6).
 - **Update (2027-01-01, author, after the first frames):** the planks are brown, rotten wood with broken ends and no moon rim; grey and even, they read as stone benches and nothing said they would break. Size, time and boxes are unchanged.
+- **Update (2027-01-01, author, after playing the room):** the room and its two sounds are accepted. The posts were thin and grey-green: where the second bridge stands high they read as grass that holds it up, and at the first bridge hardly any of them showed. A post is now a brown, rotten stake, 11 px thick (the author asked for thick ones at both bridges), darker than the planks, with a broken head 10 px over the deck and a crosspiece lashed on where the plank rested; both bridges have the same one. It is scenery: nothing stands on it. The author accepted the stakes from frames of the game the same day.
 - **Not a new trap:** time, behaviour and answer are the falling platform's, so under D72 it is a reskin and no introduction.
 - **Card:** [TRAPS.md](TRAPS.md#the-old-footbridge-of-the-swamp).
 

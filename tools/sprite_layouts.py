@@ -164,7 +164,7 @@ DECOR_SHEETS = {
     'vine': ((8, 40), ('hang',)),  # #239 step 5: the stone-linked HangingVine
     'lookalike': ((24, 16), ('static',)),  # #299: the static look-alike, one frame, never animated
     'trunk': ((28, 288), ('trunk',)),  # #349 (D80): the tree trunk behind the branches, one frame; 28 wide since D122
-    'bridge-post': ((8, 80), ('bridge-post',)),  # D350: a post of the Swamp's old footbridge
+    'bridge-post': ((16, 96), ('bridge-post',)),  # D350: a post of the Swamp's old footbridge
     'bog-snag': ((28, 200), ('bog-snag',)),  # D348: the Swamp's dead tree, the snag in the Swamp's bark, for the rotten boughs
     'snag': ((28, 200), ('snag',)),  # D122: a dead tree's snapped trunk, for a branch whose tree must stop below the moon
     'crown-droop': ((208, 160), ('crown-droop',)),  # #635: the weeping crown, a curtain of strands longest at the sides

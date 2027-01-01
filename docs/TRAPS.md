@@ -787,7 +787,7 @@ Chosen by the author on 2026-12-31 (D338); this card (D350) was approved by them
 
 | Field | Value |
 | --- | --- |
-| At rest | one brown, rotten plank, 32 px, at one thin post: split through the middle, both ends broken off in teeth, rot holes, moss hanging over the split, an uneven underside (redrawn 2027-01-01: the first, grey and even, read to the author as a stone bench). The planks of one bridge lie level, and a plank is missing between them |
+| At rest | one brown, rotten plank, 32 px: split through the middle, both ends broken off in teeth, rot holes, moss hanging over the split, an uneven underside (redrawn 2027-01-01: the first, grey and even, read to the author as a stone bench). Behind it stands one thick, rotten stake, darker than the plank: its broken head shows over the deck and its lashed crosspiece carried the plank, so a bare stake is still the rest of a bridge. The planks of one bridge lie level, and a plank is missing between them |
 | Apart from what holds | the Swamp has no sound bridge, and none may be built: wood on posts always gives way. What holds is earth with grass; the log that the flower wakes is whole, round and dark brown, with a pale moonlit top the planks do not have, lies in the water without posts and is lit aqua |
 | Warning | 0.5 s / 1.0 s with the assist (`FALLING_PLATFORM_SECONDS`): it shakes, the crack opens, then it snaps |
 | What kills | nothing of its own; the black water under it |
