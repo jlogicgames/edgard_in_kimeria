@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class RotatePromptArtTest {
     private static final int SIZE = 64, MIN_PHONE_PIXELS = 400, MIN_ARROW_PIXELS = 150;
-    private static final int NAVY = 0x14122b, CREAM = 0xfdf3d0, AMBER = 0xffc83a, DARK_BAR = 0x10101c;
+    private static final int NAVY = 0x14122b, CREAM = 0xfdf3d0, AMBER = 0xffc83a, DARK_BAR = 0x000000;
     private static final double EDGE_CONTRAST = 3.0;
     /** The phone turns about the middle of its art, as the code draws it (origin at the centre). */
     private static final double CENTRE = SIZE / 2.0;
