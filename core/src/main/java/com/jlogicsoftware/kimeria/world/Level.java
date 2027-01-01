@@ -98,6 +98,8 @@ public class Level implements WorldObject {
     public final RoomFx fx;
     /** The sounds of the room's ladders and lifts (#1218). */
     final MechanismCues mechanisms;
+    /** What the mire is heard and seen doing to the hero (#782). */
+    public final MireCues mire;
     /** The light a pulled lever sends through the grass, and on what it moves (D332). */
     final LeverMagic magic;
     /** Cosmetic scenery (#239): drawn right after the background, behind platforms, objects and the hero; no collision. */
@@ -666,7 +668,7 @@ public class Level implements WorldObject {
         memory.enter(room, revisit);
         if (!memory.comingBack) game.artifacts().resetRoom();
         objects.clear(); decor.clear(); vines.clear(); bossLifts.clear(); triggers.clear(); staticPlatforms.clear(); bogs.clear();
-        pendingSpawns.clear(); fx.clear(); pickupSparks.clear(); mechanisms.clear();
+        pendingSpawns.clear(); fx.clear(); pickupSparks.clear(); mechanisms.clear(); mire.clear();
         enterMap();
         startLeaves();
         startWind();
@@ -791,6 +793,7 @@ public class Level implements WorldObject {
         this.game = game;
         fx = new RoomFx(() -> !game.screenShakeDisabled(), visibleWorldRect);
         mechanisms = new MechanismCues(game, fx);
+        mire = new MireCues(game, fx, ground);
         magic = new LeverMagic(assets, ground, bogs, fx, mechanisms, TimeUtils.nanoTime());
         fairy = new FairyGuide(assets);
         ParticleTextures.prepare(); // the shared particle textures, once at load, never on the first frame that draws one (#483)
@@ -1174,6 +1177,7 @@ public class Level implements WorldObject {
         }
         updateWorld(dt);
         player.update(dt);
+        mire.update(player);
         stepNewFireballs(dt);
         stepNewThrows(dt);
         killOnLethalHazards();

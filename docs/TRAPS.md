@@ -160,7 +160,7 @@ is a third look, in planks ([D350](DECISIONS.md#d350-the-old-footbridge-of-the-s
 <!-- non-trap-types:end -->
 
 Two lethal things are outside the spawner's table and so outside the gate: the kill strip under every room (the
-pit itself is the visible part) and `QuickSand` (a collision type, the Swamp's mire: it slows and pulls down, a jump frees the hero, and it drowns him once he is 28 px deep, his own height; [SWAMP_1.md](SWAMP_1.md)).
+pit itself is the visible part) and `QuickSand` (a collision type, the Swamp's mire: it slows and pulls down, a jump frees the hero, and it drowns him once he is 28 px deep, his own height; it is heard and splashes as he goes in, sinks and tears free, `MireCues`; [SWAMP_1.md](SWAMP_1.md)).
 
 ## Cards
 

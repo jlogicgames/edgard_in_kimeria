@@ -572,7 +572,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             boolean airborne = !onGround;
             float fallSpeed = velocity.y;
             checkVerticalCollisions(level.ground, stepDt);
-            if (airborne && onGround && fallSpeed >= LANDING_MIN_FALL_SPEED && quickSand == null) landingPuff();
+            if (airborne && onGround && fallSpeed >= LANDING_MIN_FALL_SPEED) landingPuff();
         }
         // Landing or grabbing a wall can make a buffered press usable in this very frame.
         tryJump(0f);
@@ -1436,9 +1436,10 @@ public class Player extends Actor<Player.State> implements CollideBody {
         position.x += velocity.x * dt;
     }
 
-    /** A puff at the feet (the floor line, larger Y is lower) and a quieter scuff than the jump's. */
+    /** A puff at the feet (the floor line, larger Y is lower) and a quieter scuff than the jump's; in mire the squat alone, its splash is {@code MireCues}'. */
     private void landingPuff() {
         if (carried == null) landTime = 0;
+        if (level != null && level.mire.holds(this)) return;
         if (level != null) level.fx.environment.landingPuff(position.x + hitbox.offsetX + hitbox.width / 2f, position.y + hitbox.offsetY + hitbox.height);
         if (game.playSounds()) game.playSound("dust_puff", LANDING_SOUND_VOLUME);
     }
@@ -1451,9 +1452,12 @@ public class Player extends Actor<Player.State> implements CollideBody {
             velocity.y = -jumpForce() * LADDER_JUMP_SPEED_FACTOR;
             releaseLadder();
         } else {
-            // Ordinary ground jump only: a puff at the feet (feetY is the floor line, larger Y is lower) and its scuff.
-            if (level != null) level.fx.environment.dustPuff(position.x + hitbox.offsetX + hitbox.width / 2f, position.y + hitbox.offsetY + hitbox.height);
-            if (game.playSounds()) game.playSound("dust_puff");
+            // Ordinary ground jump only: a puff at the feet (feetY is the floor line, larger Y is lower) and its scuff; out of mire drops of it and its suck.
+            if (level != null && level.mire.holds(this)) level.mire.tornFree(this);
+            else {
+                if (level != null) level.fx.environment.dustPuff(position.x + hitbox.offsetX + hitbox.width / 2f, position.y + hitbox.offsetY + hitbox.height);
+                if (game.playSounds()) game.playSound("dust_puff");
+            }
             velocity.y = -jumpForce();
             if (quickSand != null) velocity.y *= QUICKSAND_JUMP_FACTOR;
         }
