@@ -40,6 +40,7 @@ ALLOWED = {
     ('world/Level.java', 'drawHitbox', 'shape_draw'): 'F1 collider measurements',
     ('effects/Shaders.java', 'whiteQuad', 'raster'): 'one white GPU shader/UI texel',
     ('effects/SoftDot.java', 'build', 'raster'): 'shared radial particle kernel, no object silhouette',
+    ('effects/FogNoise.java', 'build', 'raster'): 'the tiling noise the fog shader of the Swamp reads (D353): never drawn itself, depicts no object',
     ('effects/ParticleTextures.java', 'prepare', 'particle'): 'builds the shared soft dot and glow once at level load (#483); draws nothing and depicts no object',
     ('effects/ParticleTextures.java', 'prepare', 'quad'): 'builds the shared white texel once at level load (#483); draws nothing and depicts no object',
     ('effects/Torch.java', 'render', 'particle'): 'live simulated flame/smoke particles around a separate torch sprite',

@@ -98,8 +98,8 @@ verification of subsequent implementation changes still apply.
 - **Tracked in:** #45, #47, #60
 
 Bat proximity does not change time scale; the old proximity slow motion has been removed.
-Death retains its own slow-motion presentation. Gameplay levels have no fog; fog remains
-only in the menu backdrop.
+Death retains its own slow-motion presentation. The Forest's levels have no fog; fog remains
+in the menu backdrop, and low over the Swamp's water since [D353](#d353-the-swamps-fog-is-drawn-by-a-shader-and-drifts-781-2027-01-01-amends-d3).
 
 ## D4. Stomp is allowed, from above only
 
@@ -2895,7 +2895,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   fails 10 checks (bush, look-alike, trunk and vine too loud; the coin 0.185 and the hive's stingers 0.262 below the active
   floor). For two of the three maps it had measured a background the player never saw.
 - **Decision.** Each map sets the colour behind the world in its map property `background`, a Tiled colour (`#AARRGGBB` with
-  alpha `ff`, or `#RRGGBB`). `Level` reads it once at load (`Level.parseBackground`; a malformed or translucent value fails
+  alpha `ff`, or `#RRGGBB`). `Level` reads it once at load (`TiledColour.parse`; a malformed or translucent value fails
   the load) and `KimeriaGame` clears to it at both clear sites (the direct pass and the post-processed scene buffer, which
   had its own copy of the old literal). Before a level loads, and on a map without the property (test maps), the default is
   `Level.DEFAULT_BACKGROUND` `4a92b8`, `sky.png`'s own blue without its clouds. In PR 455 the three forest maps set `4a92b8`
@@ -9218,6 +9218,17 @@ points above are met where the text does not say, and what was added:
 - **In the play (D72):** each has an idea of its own, one sentence on its card that is true of no other side room. A known threat may come back, but asks for something else; the same task with other numbers or another skin is not a new room. Two lodges share the rising water, so each needs its own use of it.
 - **On the card:** `Purpose` names the idea, and a note says how the room differs from the side rooms of its kind and from the nearest one of an earlier world.
 - **What checks it:** the look of the Forest's caves and dens by `tools/test_cave_rooms.py`. The change that builds the first side room of a new kind brings that kind under the same check; for the lodge the box is in [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267). The idea is judged by the author on the card and by the reviewer: no gate can read it.
+
+## D353. The Swamp's fog is drawn by a shader and drifts ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2027-01-01, amends D3)
+
+- **Status:** that the fog moves and comes from a shader is the author's decision, 2027-01-01 (translated: "a mist is plainly painted here in the background, stripes, and they are static. It does not happen like that. Redo it with shaders, as the fog in the menu, so that it moves and drifts a little, like the clouds").
+- **Before:** three painted layers, `mist-far`, `mist-near` and `mist-water`, flat banks that slid at 1 to 2 px/s and never changed their shape, so they read as stripes that stand still. They are removed with their sheet and its source.
+- **Now:** three low banks (`world.GroundFog`, `ground_fog.frag`): one between the farthest trunks, one before the far wood and one before the great trunks, down to the water at their feet. Each moves with the parallax of its depth and drifts the way the clouds do, at 6, 9 and 14 px/s (the clouds: 2 to 4), and its patches change their shape as they go. Five flat steps of alpha on the art's own pixels, no dither.
+- **Seen at a glance:** the first version kept to the old sprites' contrast, behind the trunks and at 3 to 6 px/s, and the author saw no fog in the running game. They then approved the strength from clips (2027-01-01). After that its colour went half a tone darker, so that the hero in a jump stays at 0.28 in all but one of 2069 places (0.278), at the same alpha and pace; they were told so and agreed to the merge, without a new clip. The planks of the footbridge, the cattail and the dead tree `bog-snag` were recoloured to stand out from it; no limit of the gate moved.
+- **It never swirls** (D152): the two readings of the noise only slide and rise, nothing turns.
+- **Behind the play layer only:** the fog covers no trap, monster, hero or flower; the Forest and the caves have none.
+- **The menu's fog is not reused:** its violet light is computed at screen resolution over the whole picture with a hash that `mediump` does not hold. The Swamp's reads a small tiling noise texture twice.
+- **Card:** [ART_DIRECTION.md](ART_DIRECTION.md#the-fog-of-the-swamp-d353).
 
 ## D355. The Swamp's ordinary side room is a beaver's lodge ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), 2027-01-01, amends D209, D122, D296, D348; details D205, D312, D352)
 

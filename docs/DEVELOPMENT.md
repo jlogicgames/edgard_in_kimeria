@@ -214,7 +214,7 @@ Two different causes produce this same crash:
 - [x] Directional actions (#95), one carried stone/portable torch, deliberate throwing and consumable fireballs with two authored +1 refills, capacity three, full-stock hints and a three-icon HUD; see [contract and dependencies](DIRECTIONAL_CONTROLS.md)
 - [x] Trigger → actionable wall removal and torch toggle via Up (D126; Up + Action when it shipped)
 - [x] Checkpoint → next level or ending; death in slow motion, the silver thread's pull under a death fade, then a room reset and respawn (no lives; D81; the fifth death in a room turns a page of the book instead, D217, D276)
-- [x] Torch and firefly ambience (no torch stands in the Forest since #1180); fog only in menus and between levels (since #903 the menus lie on the book, so it is seen while a level loads); a flat background colour per world (the property `background` of its `backdrop.tmx`, D92)
+- [x] Torch and firefly ambience (no torch stands in the Forest since #1180); the violet fog only in menus and between levels (since #903 the menus lie on the book, so it is seen while a level loads); a flat background colour per world (the property `background` of its `backdrop.tmx`, D92)
 - [x] Shockwave/ripple/bomb-explosion shaders (ported to GLSL, see Assets below)
 - [x] HUD, main menu, About, Options, pause menu
 - [x] Continue / New Game with overwrite confirmation and automatic saves on entering each room ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205))
@@ -393,7 +393,7 @@ point sits at `x - f * (camX - originX)` on screen, with `originX` 0 for a map-w
 foreground, and at `(y - originY) - f * (camTop - originY)`, with `originY` the room's floor camera top
 (`FallingTrapLayout.floorCameraTop`) and `camX`, `camTop` the camera's true edges; neither is snapped (D154, so the layers glide with the
 camera), and a factor of 1 draws exactly on the play layer. Clouds add an accumulated drift, fractional and never snapped so they glide (advanced in `Level.finishUpdate`, wrapped at `wrapx`), the moon is a
-factor-0 layer. A room change moves the foreground's origin: `RoomFade` hides the jump; map-wide layers hold their place while the rooms share a floor camera top (all forest rooms do). The clouds run on game time (`Level.update`), so they stop in the pause and the fades. A group's `y` is in map coordinates and the group must be named `foreground-<room name>` or `foreground-near-<room name>` with `roomx` = that room's x (checked at load). Nothing allocates per frame (index loops, regions
+factor-0 layer. A layer with the property `fogtop` has a bank of shader fog over it (`world.GroundFog`, D353, the Swamp). A room change moves the foreground's origin: `RoomFade` hides the jump; map-wide layers hold their place while the rooms share a floor camera top (all forest rooms do). The clouds run on game time (`Level.update`), so they stop in the pause and the fades. A group's `y` is in map coordinates and the group must be named `foreground-<room name>` or `foreground-near-<room name>` with `roomx` = that room's x (checked at load). Nothing allocates per frame (index loops, regions
 resolved at load; `AllocationBudgetTest.forest1ParallaxLayersAndForeground`).
 
 `tools/parallax_game.py` installs the exported layers into `assets/` and lays the drawn layers of each room map over its collisions; it keeps the foreground, the floor decor and every tile that is already right (`--floor <room>` lays the decor anew) (idempotent, tested by `test_parallax_game.py`;

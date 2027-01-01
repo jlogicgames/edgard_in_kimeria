@@ -484,12 +484,12 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
 - **Web.** Each layer texture at most 2048 px wide; NPOT is fine with clamp and Nearest. Soft-alpha art is drawn 1:1 at integer
   offsets with Nearest, never scaled.
 - **Pixel defocus is a new category, argued on its merits.** The foreground carries depth of field and the moon's glow
-  carries light, not objects: no outline, no tier to be loud in, nothing to interact with. They, the cave wall sheets (below) and the Swamp's sky, moon, mist and water are the art
+  carries light, not objects: no outline, no tier to be loud in, nothing to interact with. They, the cave wall sheets (below) and the Swamp's sky, moon and water are the art
   allowed partial alpha, drawn by hand in the grid as flat stepped tones and an ordered-dither fringe (no Gaussian blur: the author found blurred smudges clash with
-  the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target). The background strips carry gradients and mist and may use as
+  the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target; the Swamp's fog is not a sheet but a shader, [D353](#the-fog-of-the-swamp-d353)). The background strips carry gradients and mist and may use as
   many colours as the dither needs. `tools/sprite_layouts.py` registers the two categories and `check_sprite_art.py` (`validateSpriteArt`)
   checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, swamp-plants, swamp-floor, swamp-haze, swamp-far, swamp-mid, swamp-mirror, swamp-hills, swamp-thicket, stars, clouds, the Swamp's three cloud sheets: indexed, binary alpha, native
-  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, `swamp-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-mist`, `swamp-water` and `swamp-boughs`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
+  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, `swamp-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-water` and `swamp-boughs`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
   header, not the pixels). A PNG there that is in neither fails.
 - **The cave sheet's shade and light** ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)). The grain, cracks, stones and far rock of a cave side room are translucent
   shade and light, so that one drawing takes the value of whatever gradient band it lies on; opaque colours would need a copy per band or
@@ -1089,7 +1089,7 @@ Rejected: an olive grey palette (background and earth run together) and black wa
 | Sky behind the water: y 262 / 300 / 367 | 0.235 / 0.109 / 0.061 (sketch: 0.28 / 0.12 / 0.07) | 0.027 / 0.021 / 0.010 | 162 / 175 / 195 |
 | Clouds | 0.17 to 0.37 (sketch: 0.22 to 0.52) | 0.022 | 165 |
 | Moon | 0.374, its marks down to 0.351 (sketch: 0.58) | 0.045 | 142 |
-| Mist, one colour in four strengths of alpha | 0.366 (sketch: 0.41) | 0.048 | 152 |
+| Fog, in five strengths of alpha ([below](#the-fog-of-the-swamp-d353)): the two nearer banks / the farthest | 0.338 / 0.342 (sketch: 0.41) | 0.042 | 155 |
 | Wooded hills, behind every trunk | 0.263, one flat colour (not in the sketch) | 0.037 | 156 |
 | Haze, the farthest trunks | 0.232 to 0.258 (sketch: 0.295 to 0.33) | 0.032 | 158 |
 | Dead stands | 0.196 to 0.230 (not in the sketch) | 0.028 | 160 |
@@ -1114,7 +1114,7 @@ trees, as in photographs of swamps on Wikipedia; they approved the result the sa
 the wood is dense: two rows each of haze, dead stands (`thicket.grid`), far trunks and middle trees, with sedge on the far shore and the middle trees mirrored in the water (`mirror.grid`). The clouds are raised, so the dim
 moon shows low between the trunks. What stands lower in the picture is nearer and is drawn later, so a fallen trunk lies over the giants behind it (`SwampBackdropTest`).
 
-**The hero over the built layers**, two measurements that are not one series. Over this backdrop, by a scratch script over many camera places in the three rooms (mean OKLab lightness difference of his outline to what is
+**The hero over the built layers**, two measurements that are not one series, both from before the fog replaced the painted mist (the hero over the fog: [below](#the-fog-of-the-swamp-d353)). Over this backdrop, by a scratch script over many camera places in the three rooms (mean OKLab lightness difference of his outline to what is
 behind it, floor 0.28): standing 0.355 at worst; jumping under 0.28 in at most 1 % of places, 0.271 at worst; falling in at most 9 %, 0.231 at worst. Over the earlier backdrop, without the hills, measured another way:
 0.312 standing in the air, 0.296 rising and 0.254 falling (the Forest: 0.300, 0.281 and 0.256). An agent saw all three rooms in the web build (2026-12-31), and the author played them on desktop the same day and said
 "I played, I like everything" (translated).
@@ -1162,6 +1162,30 @@ web build, standing and sinking under the hero (2026-12-31).
 **Open, tracked in [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781):** the hero, jumping or falling, is still under the outline floor in some places over the real layers and must reach it; the aqua of the fairy and of
 the magic was never seen on this background.
 
+### The fog of the Swamp ([D353](DECISIONS.md#d353-the-swamps-fog-is-drawn-by-a-shader-and-drifts-781-2027-01-01-amends-d3))
+
+Low fog between the far trunks, before the great ones and at their feet on the water, in soft uneven patches with dark gaps, which plainly drift, never in bands. `world.GroundFog` draws it with `assets/shaders/ground_fog.frag`, straight over the layer of
+`backdrop.tmx` that carries its properties, so it moves with that layer and every later layer covers it.
+
+| Over the layer | Factor | `fogtop`, `fogheight` (map px) | `fogdrift` (px/s) | `fogalpha` (the thickest step) |
+| --- | --- | --- | --- | --- |
+| `haze` | 0.1 | 136, 112 | 6 | 0.8 |
+| `far` | 0.2 | 144, 128 | 9 | 0.95 |
+| `mid` | 0.4 | 176, 112 | 14 | 0.95 |
+
+- **Seen at a glance:** a first version, fainter, slower and behind every trunk, was refused by the author: in the running game no fog was seen (2027-01-01). What shows it is the bank that crosses the dark great trunks (`mid`).
+- **Colour:** `fogcolor` `#253e2e`, `#263f2f` for the farthest: a step under the painted mist it replaced (`#2b4632`, lightness 0.366), so that the jumping hero stays readable over it.
+- **Shape:** one tiling noise (`effects.FogNoise`, 256x64, built once) read at two scales. The large reading drifts, the small one goes the other way at half the pace and rises, so a patch changes as it
+  moves. The fog thins to nothing at a bank's top and foot, where only the peaks of the noise reach: no straight edge. One value for a whole art pixel, five flat steps, no dither.
+- **Time:** the world's, as the clouds': it holds in the pause and slows in the death. Each way is wrapped on its own period, so nothing grows and nothing jumps.
+- **Cost:** three quads, together 352 of the view's 360 rows, two texture reads a pixel; less than one pass over the screen.
+- **Contrast:** `validateContrast` draws the same fog (`tools/ground_fog.py`) at eight places, two in each of four states of its two readings (a sample: the game runs through all the states between); `fogheight` is a multiple of 16 for it. The colours of three pieces were raised for it: the planks of the
+  footbridge (`bog-plank`), the cattail, whose green and brown are also warmer, and the dead tree `bog-snag`. At worst, 2027-01-01: the planks 0.294 (floor 0.28), the cattail's body 0.083 and the dead tree's 0.094
+  (floor 0.08). The hero over the fog, by a scratch script: 0.368 standing, and 0.281, 0.278 and 0.281 at 40, 80 and 110 px up (floor 0.28; one place of 2069 is under it). The previews of
+  `tools/parallax_mock.py` leave the fog out.
+- **References** (ideas only, no code taken): [drifting 2D fog in steps of a pixel grid](https://godotshaders.com/shader/procedural-2d-fog-with-pixelation/), whose readers report that it stops when the time grows large;
+  [scrolling noise read at whole pixels and posterised](https://www.cyanilux.com/tutorials/2d-water-shader-breakdown/); [sums of noise octaves](https://iquilezles.org/articles/fbm/).
+
 ### The Swamp's living decor ([D344](DECISIONS.md#d344-the-swamps-living-decor-781-2026-12-31-details-d64-d202-d291))
 
 The Swamp's answer to the Forest's bush and flowers, chosen by the author from five sketches (2026-12-31). All are `Decor` kinds: harmless, no collision, still until something passes or
@@ -1184,8 +1208,8 @@ The dead tree `bog-snag` (28×200, D348) is not of this family: it is a still tr
 `check_bog_decor` in `tools/check_tiled_links.py`). Keep plants off the mushrooms and sticks of the floor decor: they hide each other. The still cattails, reeds and sedge of the scenery layers stay
 still: those behind the water are nearly black, these in front are lighter.
 
-**Contrast** (decor tier: outline at most 0.20, body 0.08 to 0.20), measured on the 38 pieces of the three rooms that place them, `swamp-shore`, `swamp-mire` and `swamp-posts`: cattail 0.122 to 0.184, cotton grass 0.140 to 0.193,
-wild rosemary 0.159 to 0.199, lily pads 0.159 to 0.183, duckweed 0.168 to 0.186; bodies 0.115 to 0.197. Cotton grass and wild rosemary pass only in some places, the cattail in all measured ones; the floor decor keeps off all three (`STANDING_DECOR`, `tools/floor_decor.py`). `validateContrast` measures each one where a room places it.
+**Contrast** (decor tier: outline at most 0.20, body 0.08 to 0.20), measured on the 48 pieces of the four rooms that place them, `swamp-shore`, `swamp-mire`, `swamp-posts` and `swamp-fern`: cattail 0.046 to 0.196 (recoloured for the fog, [D353](#the-fog-of-the-swamp-d353)), cotton grass 0.140 to 0.193,
+wild rosemary 0.159 to 0.199, lily pads 0.159 to 0.183, duckweed 0.168 to 0.186; bodies 0.083 to 0.198. Cotton grass and wild rosemary pass only in some places, the cattail in all measured ones; the floor decor keeps off all three (`STANDING_DECOR`, `tools/floor_decor.py`). `validateContrast` measures each one where a room places it.
 
 **Left out:** hanging moss that swings (it needs a low bough over the way, and no room has one), the plumed reed (too near the sharp reed), fern and white water lily (they compete with the fern
 flower), sundew and puffball (they look like traps).

@@ -56,6 +56,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Decor;
 import com.jlogicsoftware.kimeria.entity.objects.HangingVine;
 import com.jlogicsoftware.kimeria.entity.objects.StaticPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.tiled.TiledColour;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
@@ -121,7 +122,7 @@ public class Level implements WorldObject {
     public static final String DEFAULT_BACKGROUND = "#4a92b8";
     /** Forest firefly light: the menu backdrop's lime (#472). Not a reserved hue (aqua, warm white, fire orange). */
     private static final Color FIREFLY_LIGHT = Color.valueOf("b8f23a");
-    private static final int RGB = 3, HEX_RGB = 6, HEX_ARGB = 8, OPAQUE = 0xff, BYTE = 0xff, BITS_PER_CHANNEL = 8, HEX_RADIX = 16;
+    private static final int RGB = 3;
     private static final long PICKUP_SPARKS_SEED_MIX = 0xD6E8FEB86659FD93L;
     /** The spark burst of every pickup (#402): one for the level. Cleared with the room, so a pickup that returns after a death replays nothing. */
     private final PickupSparksFx pickupSparks = new PickupSparksFx(TimeUtils.nanoTime() ^ PICKUP_SPARKS_SEED_MIX);
@@ -816,7 +817,7 @@ public class Level implements WorldObject {
         startLeaves();
         startWind();
         game.artifacts().requireForLevel(name, facts.ingredients);
-        parseBackground(plan.world.prop("background", DEFAULT_BACKGROUND), background);
+        TiledColour.parse(plan.world.prop("background", DEFAULT_BACKGROUND), background);
 
         placePlayerAt(room().room.entrance());
         placePortal();
@@ -838,24 +839,6 @@ public class Level implements WorldObject {
 
     /** The flat colour behind the world as RGB in 0..1 (D92); the level's own array, read every frame, never modified. */
     public float[] backgroundRgb() { return background; }
-
-    /**
-     * Parses a Tiled colour property into {@code rgb}: {@code #RRGGBB}, or {@code #AARRGGBB} with alpha ff. Anything else
-     * throws IllegalArgumentException: a mistyped colour must fail the load, never fall back to a default.
-     */
-    public static void parseBackground(String value, float[] rgb) {
-        String hex = value.startsWith("#") ? value.substring(1) : value;
-        if (hex.length() != HEX_RGB && hex.length() != HEX_ARGB) throw new IllegalArgumentException("background: expected #RRGGBB or #AARRGGBB, got '" + value + "'");
-        long argb = 0;
-        for (int i = 0; i < hex.length(); i++) { // digit by digit: Long.parseLong would accept a sign ("#-4a92b")
-            int digit = Character.digit(hex.charAt(i), HEX_RADIX);
-            if (digit < 0) throw new IllegalArgumentException("background: not a hex colour: '" + value + "'");
-            argb = argb * HEX_RADIX + digit;
-        }
-        if (hex.length() == HEX_ARGB && (argb >>> (RGB * BITS_PER_CHANNEL)) != OPAQUE)
-            throw new IllegalArgumentException("background: must be opaque (alpha ff), got '" + value + "'");
-        for (int i = 0; i < RGB; i++) rgb[i] = ((argb >>> ((RGB - 1 - i) * BITS_PER_CHANNEL)) & BYTE) / (float) BYTE;
-    }
 
     public boolean healerAhead() {
         if (decoyLeave || inSideRoom()) return false; // a side trip never goes to the next room, so no healer waits at it (D205)

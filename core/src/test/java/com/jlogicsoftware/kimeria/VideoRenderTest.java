@@ -9,6 +9,7 @@ import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.backends.headless.mock.graphics.MockGraphics;
 import com.badlogic.gdx.files.FileHandle;
+import com.jlogicsoftware.kimeria.effects.FogNoise;
 import com.jlogicsoftware.kimeria.effects.RippleEffect;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
@@ -100,6 +101,7 @@ class VideoRenderTest {
         Gdx.gl = Gdx.gl20 = gl;
         Shaders.forget();
         SoftDot.forget();
+        FogNoise.forget();
         game = new KimeriaGame();
         game.create();
         game.resize(width, height);
@@ -109,6 +111,7 @@ class VideoRenderTest {
         VideoFilter.set(VideoPalette.OFF, false, VideoText.OFF);
         Shaders.forget();
         SoftDot.forget();
+        FogNoise.forget();
         Gdx.audio = previousAudio;
         harness.restoreGlobals();
     }

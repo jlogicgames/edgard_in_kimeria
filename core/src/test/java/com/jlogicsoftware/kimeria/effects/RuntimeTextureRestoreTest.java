@@ -45,11 +45,13 @@ class RuntimeTextureRestoreTest {
                 return method.getReturnType() == int.class ? 1 : method.getReturnType() == boolean.class ? false : null;
             });
         SoftDot.forget();
+        FogNoise.forget();
         Shaders.forget();
     }
 
     @AfterEach void restore() {
         SoftDot.dispose();
+        FogNoise.dispose();
         Shaders.dispose();
         Gdx.app = previousApp; Gdx.graphics = previousGraphics; Gdx.gl = previousGl; Gdx.gl20 = previousGl20;
     }
@@ -57,9 +59,11 @@ class RuntimeTextureRestoreTest {
     @Test void aLostContextUploadsEveryRunTimeTextureAgain() {
         TextureRegion[] regions = {SoftDot.region(), SoftDot.glowRegion(), Shaders.whiteQuad()};
         for (TextureRegion region : regions) assertTrue(region.getTexture().isManaged());
+        Texture noise = FogNoise.texture();
+        assertTrue(noise.isManaged());
         uploads = 0;
         Texture.invalidateAllTextures(Gdx.app); // what the Android backend does on a new context
-        assertEquals(regions.length, uploads);
+        assertEquals(regions.length + 1, uploads, "the three regions and the noise of the fog");
         assertSame(regions[0], SoftDot.region(), "the cached regions stay valid");
     }
 
@@ -73,11 +77,15 @@ class RuntimeTextureRestoreTest {
 
     @Test void aForgottenCacheIsBuiltAnew() {
         TextureRegion dot = SoftDot.region(), glow = SoftDot.glowRegion(), white = Shaders.whiteQuad();
+        Texture noise = FogNoise.texture();
         SoftDot.forget();
+        FogNoise.forget();
         Shaders.forget();
         assertNotSame(dot.getTexture(), SoftDot.region().getTexture());
         assertNotSame(glow.getTexture(), SoftDot.glowRegion().getTexture());
         assertNotSame(white.getTexture(), Shaders.whiteQuad().getTexture());
+        assertNotSame(noise, FogNoise.texture());
+        noise.dispose();
         dot.getTexture().dispose();
         glow.getTexture().dispose();
         white.getTexture().dispose();
