@@ -85,6 +85,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `mire_deep.wav` | synth, five bubbles, quicker and higher, no voice (#782) | 0.42 s | -10.5 / -20.5 | he is 16 px deep, 1.0 s in, once a dip: half a second is left to jump | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
 | `mire_free.wav` | synth, a rising suck and a pop, no voice (#782) | 0.28 s | -9.2 / -22.0 | he jumps out of the mire, in place of `dust_puff` | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
 | `mire_drown.wav` | synth, five bubbles that sink and slow, no voice (#782) | 0.70 s | -10.4 / -21.0 | he is deeper than 24 px and no jump frees him any more; 0.25 s later he dies with `hit` | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
+| `crust_crack.wav` | synth, dull cracks over a faint tearing of moss, no voice (#1267) | 0.22 s | -9.4 / -26.0 | he treads on a piece of crust, 0.3 s (0.6 s) before it breaks, one piece at a time (`TrapCues.crustCracked`) | first version, not yet heard by the author ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing and once per frame however many swarms it strikes (`MosquitoSwarm.hitBySword`, `FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch; swarms killed in one frame sound once (`FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
@@ -556,7 +557,7 @@ preview: `art/audio/previews/platform_crack.png`. The generated sounds that exis
   snaps at 6 ms and the break follows at 41 ms (two noise snaps around 1.9 kHz with a 12 ms decay); from 45 ms the wood grinds
   apart, a wide band of noise sliding 1.5 kHz to 650 Hz whose loudness jumps in irregular 6 to 19 ms grains (no pitch), under 13
   crackles of 3 to 8 ms around 2.4 kHz that thin out until about 0.36 s. A tanh drive lowers the crest factor.
-- Where it plays: once, in the frame the 0.5 s (1.0 s) warning ends, hit or miss; the landing and the warning stay silent.
+- Where it plays: once, in the frame the 0.5 s (1.0 s) warning ends, hit or miss; the landing and the warning stay silent, but for the Swamp's crust, whose warning is `crust_crack`.
 
 ### Page rustle (#777, seed 8101, D199)
 
@@ -631,6 +632,13 @@ Five one-shots from one recipe, `Mire`: a wide band of wet noise that sweeps, an
 play. They count for him by ear: in, 0.5 s two gulps, 1.0 s a quick rising gurgle, and at 1.5 s, when it is too late, bubbles that sink. Each sounds once a dip and a jump begins anew, so there is no loop and
 no drone: a hero who hops on at once hears only in and out, and one whose jump was pressed before he landed only out. Nothing sounds while he stands on the bank. `world.MireCues` plays them and throws the drops and bubbles that go with them (`EnvironmentFx.mireDrops`,
 `mireBubbles`); `MireCuesTest` pins each moment at 30, 60 and 144 frames a second. The dry `dust_puff` and its dust no longer come out of mire. Not yet heard by the author: [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782).
+
+### The Swamp's crust (#1267, seed 9401, D7)
+
+- `crust_crack` (0.22 s, RMS -26.0 dBFS, peak -9.4 dBFS, centroid about 880 Hz): four dull cracks around 820 Hz that come closer together and grow, over a faint tearing of moss that rises from 600 to 1000 Hz.
+  It says "it is giving way"; `platform_crack`, 5 dB louder, longer and with its snaps at 1.9 kHz, says "it is gone". No voice: the crust is a thing. Constants: `CRUST_*`.
+- Where it plays: as his feet touch a piece, at the start of the 0.3 s (0.6 s with the longer warnings; the sound itself is not stretched) before it breaks. A runner treads on about eight pieces a second, so a new crack waits until the piece heard last has broken: on a run they come
+  about 0.37 s apart (without the longer warnings) and never overlap, and every break has had a crack before it. `CrustCrackTest` pins it. Not yet heard by the author: [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
 
 ### Monster bodies (D101, seeds 6807-6808)
 

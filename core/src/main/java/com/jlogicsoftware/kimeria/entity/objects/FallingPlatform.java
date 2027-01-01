@@ -55,7 +55,7 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     private float fallDelay = -1f;
     private Torch torch;
     private final Consumer<WorldObject> spawner;
-    private Runnable onGiveWay = () -> { };
+    private Runnable onGiveWay = () -> { }, onWarning = () -> { };
     private float fallVelocity = 0f;
     public static final float FALL_DISTANCE = 200f;
     private static final float FALL_DURATION = 1.5f;
@@ -143,6 +143,9 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     /** Called once, in the frame the warning ends and the platform starts to drop; restoring a fall under way is not one. */
     public void onGiveWay(Runnable listener) { onGiveWay = listener; }
 
+    /** Called once, in the frame he lands on it and its warning begins; restoring a warning under way is not one. */
+    public void onWarning(Runnable listener) { onWarning = listener; }
+
     @Override
     public void render(Batch batch) {
         batch.draw(crumbleFrames[crumbleFrame()], position.x, position.y, size.x, size.y);
@@ -159,6 +162,7 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
         setState(State.FALLING);
         lightWarning();
         fallDelay = warnings.duration(skin.seconds);
+        onWarning.run();
     }
 
     private void lightWarning() {

@@ -181,6 +181,7 @@ final class Spawner {
 
     /** Fills the level's empty lists with the room {@code checks} read: its objects in the order of its map, then the levers, then what is solid. */
     void fill(RoomChecks checks) {
+        cues.roomBegins();
         this.checks = checks;
         for (TiledObject o : checks.map.layer(RoomMap.SPAWN_POINTS)) {
             Type type = TYPES.get(o.type);
@@ -321,6 +322,7 @@ final class Spawner {
     private void fallingPlatform(TiledObject o) {
         FallingPlatform platform = checks.fallingPlatform(o, level::queueSpawn);
         platform.onGiveWay(() -> cues.platformGaveWay(platform));
+        if (platform.skin() == FallingPlatform.Skin.CRUST) platform.onWarning(() -> cues.crustCracked(platform));
         support(o, platform);
     }
 

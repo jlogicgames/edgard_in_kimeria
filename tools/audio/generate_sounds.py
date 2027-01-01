@@ -3446,6 +3446,32 @@ def mire_drown() -> list[float]:
     return _mire(MIRE_DROWN)
 
 
+# ---------------------------------------------------------------- the Swamp's crust (#1267)
+# crust_crack: a piece begins to crack under his feet, 0.3 s before it breaks (platform_crack). Peat and moss, not wood: a few dull cracks that come closer together
+# and grow, over the faint tearing of moss; lower, quieter and shorter than the break, and over before it. No voice: the crust is a thing.
+CRUST_SEED = 9401
+CRUST_DURATION = 0.22
+CRUST_TICKS = ((0.004, 0.020, 0.55), (0.082, 0.018, 0.70), (0.138, 0.016, 0.85), (0.176, 0.022, 1.0))  # (start s, seconds, level)
+CRUST_TICK_BAND = (820.0, 700.0)       # Hz centre, bandwidth; the break's snaps lie at 1900
+CRUST_TEAR_HZ = (600.0, 1000.0)        # the moss, rising as the piece lets go
+CRUST_TEAR_BW = 400.0
+CRUST_TEAR_GAIN = 0.16                 # against the loudest crack
+CRUST_LOWPASS_HZ = 1800.0
+CRUST_RMS_DB = -26.0
+CRUST_PEAK_DB = -9.3                   # a guard under the environment cap of -9; the RMS sets the level
+
+
+def crust_crack() -> list[float]:
+    rng = random.Random(CRUST_SEED)
+    n = n_samples(CRUST_DURATION)
+    tear = bandpass(noise(rng, n), lambda t: lerp(*CRUST_TEAR_HZ, t), CRUST_TEAR_BW)
+    peak = max(abs(v) for v in tear)
+    out = [CRUST_TEAR_GAIN * v / peak * math.sin(math.pi * i / n) for i, v in enumerate(tear)]
+    for start, seconds, level in CRUST_TICKS:
+        _add_tick(rng, out, n_samples(start), n_samples(seconds), CRUST_TICK_BAND, level)
+    return finish_rms(lowpass(out, CRUST_LOWPASS_HZ), CRUST_RMS_DB, CRUST_PEAK_DB)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -3498,7 +3524,8 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open, "tablet_piece.wav": tablet_piece,
                "ladder_move.wav": ladder_move, "lift_move.wav": lift_move,
                "wall_creak.wav": wall_creak, "wall_knock.wav": wall_knock, "flower_open.wav": flower_open, "log_rise.wav": log_rise,
-               "mire_step.wav": mire_step, "mire_pull.wav": mire_pull, "mire_deep.wav": mire_deep, "mire_free.wav": mire_free, "mire_drown.wav": mire_drown}
+               "mire_step.wav": mire_step, "mire_pull.wav": mire_pull, "mire_deep.wav": mire_deep, "mire_free.wav": mire_free, "mire_drown.wav": mire_drown,
+               "crust_crack.wav": crust_crack}
 
 
 def generate(out_dir: Path) -> list[Path]:
