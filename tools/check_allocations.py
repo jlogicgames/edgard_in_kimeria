@@ -123,6 +123,7 @@ HOT_METHODS = {
     ('world/TrapCues.java', 'play'): 'called from every beat of a trap, inside the per-frame updates (#977)',
     ('world/TrapCues.java', 'heard'): 'called from every beat of a trap that is heard only on the screen, inside the per-frame updates (#977)',
     ('world/TrapCues.java', 'platformGaveWay'): 'called from FallingPlatform.update through its onGiveWay callback, in the frame it drops (#444)',
+    ('world/TrapCues.java', 'crustCracked'): 'called from FallingPlatform.collideWithActor through its onWarning callback, in the frame he treads on a piece of crust (#1267)',
     ('world/TrapCues.java', 'tripped'): 'called from DeadfallTrap.update in the frame its vine is tripped (#977)',
     ('world/TrapCues.java', 'caught'): 'called from DeadfallTrap.update in the frame its log is caught (#977)',
     ('world/TrapCues.java', 'warned'): 'called from RollingTrunk.update and BrambleChase.update as the warning starts (#977)',

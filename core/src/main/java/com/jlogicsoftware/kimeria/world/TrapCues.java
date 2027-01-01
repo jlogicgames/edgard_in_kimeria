@@ -35,6 +35,8 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
     private static final String THORN_SPRING_SOUND = "thorn_spring";
     /** The falling platform, rotten log and rotten branch give way (#444): one crack, all are wood. */
     private static final String PLATFORM_CRACK_SOUND = "platform_crack";
+    /** A piece of the Swamp's crust begins to crack under him (#1267); its break is the platform's. */
+    private static final String CRUST_CRACK_SOUND = "crust_crack";
     /** Where the break shows in the platform's frame: this share of its height under its top edge. */
     private static final float PLATFORM_CRACK_DEPTH = .4f;
     /** The hanging hive's sounds (#365): the warning buzz, the stinger patter of a release, the knock-down. */
@@ -61,12 +63,17 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
     /** The room's scenery vines, which sway when a stone lands near. */
     private final List<HangingVine> vines;
     private final Rectangle trunkScratch = new Rectangle();
+    /** The piece of crust that was heard to crack last. */
+    private FallingPlatform cracking;
 
     public TrapCues(GameContext game, RoomFx fx, List<HangingVine> vines) {
         this.game = game;
         this.fx = fx;
         this.vines = vines;
     }
+
+    /** Another room, or the same one again: its crust has not cracked yet. */
+    void roomBegins() { cracking = null; }
 
     /** Plays {@code sound}, but not a second time in one frame ({@link FrameSounds}). */
     void play(String sound) { fx.sounds.play(game, sound); }
@@ -95,6 +102,16 @@ public final class TrapCues implements DeadfallTrap.Listener, RollingTrunk.Liste
     public void crystalShot() { play(CRYSTAL_SHOT_SOUND); }
 
     public void crystalBurst() { play(CRYSTAL_BURST_SOUND); }
+
+    /**
+     * He treads on a piece of crust and it will break (D7). A runner treads on eight a second, so while one piece is cracking the next are silent: each crack is heard
+     * by itself, and none breaks without one having sounded at most a warning's length before he trod on it.
+     */
+    public void crustCracked(FallingPlatform piece) {
+        if (cracking != null && !cracking.hasDropped()) return;
+        cracking = piece;
+        play(CRUST_CRACK_SOUND);
+    }
 
     /** A falling platform starts to drop (#444): the crack and splinters from the break. */
     public void platformGaveWay(FallingPlatform platform) {

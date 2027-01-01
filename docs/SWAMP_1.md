@@ -15,7 +15,7 @@ Difficulty: about `forest-3` (author): after the peak of `forest-4` the new worl
 | --- | --- | --- |
 | Black water | The Swamp's pit. The hero falls through its surface and is gone; he dies at the deadline under the screen, as in a Forest pit | the room's `Deadline` |
 | Mire | Pulls all the time, walking or standing. A jump pulls the hero out and he lands on its surface again; with his head under he dies | run 64 px/s (half), sinks 16 px/s, drowns at 28 px, his height: 1.75 s. The jump rises 24 px at the surface; deeper than 24 px it no longer frees him |
-| Crust | A dry skin over black water. It breaks piece by piece behind the hero: he crosses at a run without a stop; if he stands, it breaks under him and he falls as into black water. It holds one crossing | each piece 16 px, breaks 0.3 s after the first touch (0.12 s to run over one) |
+| Crust | A dry skin over black water. It breaks piece by piece behind the hero: he crosses at a run without a stop; if he stands, it breaks under him and he falls as into black water. It holds one crossing | each piece 16 px, breaks 0.3 s after the first touch (0.12 s to run over one); a quiet crack at the touch, `crust_crack` |
 | Hummock | A peat post that stands in the black water. It sinks under whoever stands on it and comes up when empty; once it is under, the hero falls through | 48 px wide, top 32 px over the water, sinks 24 px/s (1.3 s), rises 12 px/s |
 
 **The mire is heard and seen** (#782, `MireCues`): drops of it fly as the hero's feet go in and as he jumps out; on the way down it gulps at 8 px (0.5 s), gurgles quicker and higher at 16 px (1.0 s: half a second

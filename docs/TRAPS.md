@@ -119,7 +119,7 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 `FallingPlatform` with `skin=log` (the rotten log, D46; also the look of an object with no `skin`) or `skin=branch` (the rotten tree branch, D80) is the same type
 and row: their rotten look is the cue. The plank skin (a lashed oak plank, formerly a yellow-and-black striped slab) was removed on 2026-11-21: in the Forest the falling platform has one look, the rotten log. The Swamp's old footbridge
 is a third look, in planks ([D350](DECISIONS.md#d350-the-old-footbridge-of-the-swamp-1267-2026-12-31-amends-d46), [card](#the-old-footbridge-of-the-swamp)).
-`skin=crust` is a piece of the Swamp's crust, played in trial rooms ([SWAMP_1.md](SWAMP_1.md), [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)): it breaks after 0.3 s, gives no light, and once broken carries nobody.
+`skin=crust` is a piece of the Swamp's crust, played in trial rooms ([SWAMP_1.md](SWAMP_1.md), [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)): it breaks after 0.3 s, gives no light, and once broken carries nobody. It cracks quietly as he treads on it (`crust_crack`), one piece at a time; the break is the `platform_crack` of the other looks.
 
 ### Spawn types that are not traps
 
@@ -381,7 +381,7 @@ Consequence (D93): `explosion`, as the stump. Decision D47, D59.
 | Reads from | ~320 px for the log and the branch, if their rot reads (not verified, #368) |
 | Trigger | the hero lands on it (feet onto its top while falling); rising through it from below triggers nothing (one-way) |
 | Telegraph (D7) | the platform shakes; the log and the branch show crumble1 (the split opens), then crumble2 (it snaps), each for half the warning |
-| Warning | `TrapWarnings.FALLING_PLATFORM_SECONDS`: 0.5 s / 1.0 s; the crust `TrapWarnings.CRUST_SECONDS`: 0.3 s / 0.6 s, without a light |
+| Warning | `TrapWarnings.FALLING_PLATFORM_SECONDS`: 0.5 s / 1.0 s; the crust `TrapWarnings.CRUST_SECONDS`: 0.3 s / 0.6 s, without a light, with a quiet crack as it begins (`crust_crack`) |
 | Lethal part | none of its own: the fall leaves the hero over a pit or the kill strip; over a solid floor the platform sinks into it and the hero is left standing on the floor line (D69). A rotten branch never stands over a pit or above a one-way platform (D80), so its fall only costs height |
 | Counter | keep moving, jump off before the fall; on a tree, jump up to the next branch (64 px up, landing to landing, takes 0.63 s, a little over the 0.5 s warning, since D182 (0.45 s before it): `Forest1TreeTest.theNextRottenBranchSixtyFourPixelsUpIsReachedWellInsideTheWarning`, D167) or take the sound tree |
 | Reset | saved room state (D7) on a healer revisit, otherwise room rebuild; a fallen branch stays fallen until then, so it is never the only way up (D26, D80) |
