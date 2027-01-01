@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.effects;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.utils.TimeUtils;
 
@@ -77,7 +78,20 @@ public final class EnvironmentFx {
     /** Mire splashes off the hero's feet and bubbles over them (#782), in the three lighter greens of trap-bog-mire.png (`424520`, `676b31`, `9ea352`): its dark ones vanish on it. */
     private static final float[] MIRE_COLORS = {.259f, .271f, .125f, .404f, .420f, .192f, .620f, .639f, .322f};
     private static final Chips MIRE_DROP = new Chips(.22f, .4f, 50, 10, 1, 2, MIRE_COLORS);
+    /** The colours of the black water's surface and foam (the sheets trap-bog-water and trap-bog-wake), the darkest first. */
+    private static final float[] WATER_COLORS = {.165f, .361f, .325f, .408f, .620f, .573f, .847f, .945f, .918f};
+    private static final Chips WATER_DROP = new Chips(.22f, .4f, 50, 10, 1, 2, WATER_COLORS);
     private static final float MIRE_DROP_SPREAD_PX = 6, MIRE_BUBBLE_SPREAD_PX = 9, MIRE_BUBBLE_RISE_PX = 4, MIRE_BUBBLE_SIZE_PX = 2;
+    /** Black water's bubbles are domes that stand on it, big enough to warn from across the room (the author, 2027-01-01): a large and a small one,
+     *  each the runs (dx, dy, width) of its rim and of its glint towards the moon, up and right. */
+    private static final float[][] BUBBLE_RIM = {
+        {3, 0, 5, 1, 1, 2, 8, 1, 2, 1, 2, 1, 9, 2, 1, 0, 3, 1, 10, 3, 1, 0, 4, 1, 10, 4, 1, 0, 5, 1, 10, 5, 1},
+        {2, 0, 3, 1, 1, 1, 5, 1, 1, 0, 2, 1, 6, 2, 1, 0, 3, 1, 6, 3, 1}};
+    private static final float[][] BUBBLE_GLINT = {{6, 2, 2, 7, 3, 1}, {4, 1, 1}};
+    /** The middle and the palest of WATER_COLORS. */
+    private static final float[] RIM_COLOR = {.408f, .620f, .573f}, GLINT_COLOR = {.847f, .945f, .918f};
+    private static final int[] BUBBLE_WIDTH = {11, 7}, BUBBLE_HEIGHT = {6, 4};
+    private static final float BUBBLE_LIFE_MIN = .4f, BUBBLE_LIFE_MAX = .7f;
     private static final float MIRE_BUBBLE_LIFE_MIN = .25f, MIRE_BUBBLE_LIFE_MAX = .5f;
 
     /** The thorn root breaks through its mound (#446): a few dark soil specks thrown up and out, then fading. */
@@ -245,6 +259,22 @@ public final class EnvironmentFx {
 
     /** {@code count} drops of mire thrown off the hero's feet at {@code x}, back down on to its surface {@code surfaceY}. */
     public void mireDrops(float x, float surfaceY, int count) { chips(MIRE_DROP, count, x, MIRE_DROP_SPREAD_PX, surfaceY); }
+
+    /** {@code count} drops of black water thrown up at {@code x} and back down on to its surface {@code surfaceY}. */
+    public void waterDrops(float x, float surfaceY, int count) { chips(WATER_DROP, count, x, MIRE_DROP_SPREAD_PX, surfaceY); }
+
+    /** One bubble of black water that stands on its surface {@code surfaceY} round {@code x}. */
+    public void waterBubble(float x, float surfaceY) {
+        RandomXS128 random = grit.random();
+        int which = random.nextInt(BUBBLE_RIM.length);
+        float life = range(random, BUBBLE_LIFE_MIN, BUBBLE_LIFE_MAX), left = MathUtils.round(x) - BUBBLE_WIDTH[which] / 2, top = MathUtils.floor(surfaceY) - BUBBLE_HEIGHT[which];
+        patch(left, top, life, RIM_COLOR, BUBBLE_RIM[which]);
+        patch(left, top, life, GLINT_COLOR, BUBBLE_GLINT[which]);
+    }
+
+    private void patch(float left, float top, float life, float[] colour, float[] runs) {
+        grit.spawnGlint(left, top, life, 1, colour[0], colour[GREEN], colour[BLUE], runs);
+    }
 
     /** {@code count} bubbles that come up through the mire round {@code x} and burst just over its surface {@code surfaceY} (a smaller Y is higher). */
     public void mireBubbles(float x, float surfaceY, int count) {

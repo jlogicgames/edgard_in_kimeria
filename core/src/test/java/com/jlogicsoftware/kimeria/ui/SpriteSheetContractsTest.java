@@ -29,9 +29,9 @@ class SpriteSheetContractsTest {
         matches(SpriteSheets.FIREBALL, 1, 1);
         matches(SpriteSheets.LEVER, 2, 1);
         matches(SpriteSheets.LADDER, 2, 1);
-        // The hero (#706, D168): 11 columns (the 11-frame idle) by 14 clips (7 core, 7 drawn over them), both facings (#956, D251: a 15th row, the hang, 2 frames); the ladder 4 by 3 (tools/sprite_layouts.py HERO_SHEETS).
-        matches(SpriteSheets.HERO_RIGHT, 11, 15);
-        matches(SpriteSheets.HERO_LEFT, 11, 15);
+        // The hero (#706, D168): 11 columns (the 11-frame idle) by 14 clips (7 core, 7 drawn over them), both facings (#956, D251: a 15th row, the hang, 2 frames; D359: a 16th, the drowning, 3); the ladder 4 by 3 (tools/sprite_layouts.py HERO_SHEETS).
+        matches(SpriteSheets.HERO_RIGHT, 11, 16);
+        matches(SpriteSheets.HERO_LEFT, 11, 16);
         matches(SpriteSheets.HERO_LADDER, 4, 3);
         // Forest trap sheets (#230): frame counts follow tools/sprite_layouts.py FOREST_TRAP_SHEETS.
         matches(SpriteSheets.TRAP_STUMP, 8, 1);
@@ -39,6 +39,8 @@ class SpriteSheetContractsTest {
         matches(SpriteSheets.TRAP_BLAST, 12, 1);
         matches(SpriteSheets.TRAP_THORN_ROOT, 5, 1);
         matches(SpriteSheets.TRAP_THORN_TUFT, 3, 1);
+        matches(SpriteSheets.BOG_SPLASH, 4, 1); // D359
+        matches(SpriteSheets.BOG_RINGS, 6, 1);
         matches(SpriteSheets.TRAP_BRANCH, 4, 1);
         matches(SpriteSheets.TRAP_STONE, 2, 1);
         matches(SpriteSheets.TRAP_SHADOW, 3, 1);

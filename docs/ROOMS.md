@@ -323,7 +323,7 @@ There is no inter-room camera pan or loading screen; the room entered is saved u
 independent of death slow motion. Pause freezes the change; Resume continues it. Restart Level and
 leaving gameplay cancel it.
 
-Death keeps its slow motion; after a death with a visible cause the silver thread pulls
+Death keeps its slow motion; after a death with a visible cause (not in the Swamp's black water, D359) the silver thread pulls
 Edgard back under a death fade and the camera snaps at black, after a pit the fast eased
 camera return stays ([D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)). It rebuilds the current room graph, restores that room's latest secured
 snapshots for mutable room owners, and discards the attempt's queued effects. On a

@@ -32,7 +32,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | File | Origin | Length | Peak / RMS | Played where | Batch / status |
 |---|---|---|---|---|---|
 | `jump.wav` | synth, voice | 0.15 s | -8.0 / -17.0 | ground jump (`Player.playerJump`) | done |
-| `hit.wav` | inherited | 0.08 s | -10.8 / -15.7 | the hero dies (`Player.die`, every cause including a fall into a pit) | 1 |
+| `hit.wav` | inherited | 0.08 s | -10.8 / -15.7 | the hero dies (`Player.die`, every cause including a fall into a pit, but not the Swamp's black water, which has `water_drown`) | 1 |
 | `bounce.wav` | synth, voice ("heh!") | 0.20 s | -11.9 / -17.5 | **three uses:** stomp or sword kill of an enemy (`Enemy`), stomp on a boss and a boss's hurt reaction (`Boss`) | 1 |
 | `collect.wav` | inherited | 0.35 s | 0.0 / -13.5 | every pickup (`Collectable`: coins, items; `FireballRefill`) | 1 |
 | `disappear.wav` | inherited | 0.57 s | -5.0 / -14.3 | entering the portal after defeating the boss (`Level.updateVictoryExit`, #658); the checkpoint's salute no longer uses it, it plays the music `exit_fanfare` (below) | 1 |
@@ -47,7 +47,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `branch_impact.wav` | synth, swept noise + leaf grains (#443) | 0.42 s | -10.6 / -21.0 | a falling branch lands, hit or miss (`TrapCues.branchLanded`) | second version, accepted by the author 2026-11-28 |
 | `handover.wav` | synth, voice (D132, #541) | 0.12 s | -13.9 / -19.4 | each checklist item reaches the healer on the paid screen (`HealerDialogueView.takeSound`, three times) | checked in the running game by the author, 2026-11-24 ([#541](https://github.com/jlogicgames/edgard_in_kimeria/issues/541)) |
 | `elixir.wav` | synth, voice (D132, #541) | 0.58 s | -11.7 / -19.0 | the elixir reaches Edgard on the paid screen; also once at open with instant text | checked in the running game by the author, 2026-11-24 ([#541](https://github.com/jlogicgames/edgard_in_kimeria/issues/541)) |
-| `thread.wav` | synth, voice (#341) | 0.22 s | -12.9 / -19.0 | the silver thread goes taut on death (`Player.handleRespawnPhase`, at 0.7 volume) | not heard yet ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)) |
+| `thread.wav` | synth, voice (#341) | 0.22 s | -12.9 / -19.0 | the silver thread goes taut on death (`Player.handleRespawnPhase`, at 0.7 volume; not in the Swamp's black water, D359) | not heard yet ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)) |
 | `deadfall_creak.wav` | synth, voice (#363) | 0.30 s | -8.1 / -18.5 | the trip-line deadfall's vine is tripped: the warning (`TrapCues`, the `DeadfallTrap` listener) | 0.60 s version approved by the author 2026-11-17; new length accepted by the author 2026-11-30 (D172) |
 | `deadfall_knock.wav` | synth, voice (#363) | 0.18 s | -5.1 / -17.0 | the deadfall's ropes hit the snag: the consequence, with bark chips (`TrapCues`, the `DeadfallTrap` listener) | auditioned by the author 2026-11-17, approved |
 | `bramble_rustle.wav` | synth, noise snaps + whispered bed (#364) | 0.36 s | -9.0 / -27.3 | a bramble's warning starts, only while the bramble is in the camera view (`TrapCues.heard`, the `Bramble` cue) | auditioned by the author 2026-11-17, approved |
@@ -87,6 +87,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `mire_drown.wav` | synth, five bubbles that sink and slow, no voice (#782) | 0.70 s | -10.4 / -21.0 | he is deeper than 24 px and no jump frees him any more; 0.25 s later he dies with `hit` | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
 | `crust_crack.wav` | synth, dull cracks over a faint tearing of moss, no voice (#1267) | 0.22 s | -9.4 / -26.0 | he treads on a piece of crust, 0.3 s (0.6 s) before it breaks, one piece at a time (`TrapCues.crustCracked`) | first version, not yet heard by the author ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)) |
 | `crust_break.wav` | synth, a dull thump and a wet squelch with one bubble, no voice (#1267) | 0.19 s | -10.8 / -23.0 | a piece of crust breaks, at most one every 0.3 s behind a runner, always one under his feet (`TrapCues.crustGaveWay`) | first version, not yet heard by the author ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)) |
+| `water_drown.wav` | synth, a wide wet slap over a low blow, then bubbles that sink, no voice (#1267) | 0.95 s | -9.4 / -20.5 | the Swamp's black water takes the hero, in place of `hit` (`world.BlackWater`, D359) | first version, not yet heard by the author ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing and once per frame however many swarms it strikes (`MosquitoSwarm.hitBySword`, `FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch; swarms killed in one frame sound once (`FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
@@ -645,6 +646,11 @@ no drone: a hero who hops on at once hears only in and out, and one whose jump w
 - Where the break plays: in the frame a piece gives way. Behind a runner a piece breaks every 0.12 s, so one is heard only if none was within the last 0.3 s; the crumbs fly from every piece. A piece under his feet is always
   heard, however soon after another, for it may drop him. `CrustCrackTest` pins both sounds. Neither is heard by the author yet: [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
 
+### The Swamp's black water (#1267, seed 9501, D7, D359)
+
+- `water_drown` (0.95 s, RMS -20.5 dBFS, peak -9.4 dBFS): a heavy body goes in, a falling band of wet noise over one low blow, then round bubbles that come slower and lower. The lowest and longest of the Swamp's water sounds, so it is not
+  taken for the mire, which gulps and gurgles and gives him time. It is his death's only sound: no `hit` and no gasp over it. Constants: `WATER_*`. `BlackWaterTest` pins that it is heard once. Not yet heard by the author: [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
+
 ### Monster bodies (D101, seeds 6807-6808)
 
 Two environment sounds shared by every monster's body (D101). They are quiet, under the voice set, and peak-capped at
@@ -660,7 +666,7 @@ Previews: `art/audio/previews/remains_*.png`. Constants: `REMAINS_*` in `tools/a
 
 ### Silver thread (#341, seed 2701, D81)
 
-A plucked "tinn" as the thread goes taut on a death with a visible cause, 0.45 s after the hit's voice: `render_voice` with a
+A plucked "tinn" as the thread goes taut on a death with a visible cause (not in the Swamp's black water, D359), 0.45 s after the hit's voice: `render_voice` with a
 high, almost breathless /i/ (`FORMANTS_I`, 560 -> 520 Hz, a slight downward bend like a string settling), a 4 ms attack,
 90 ms decay, a little vibrato (9 Hz, 1.5 %), 4.2 kHz low-pass (`THREAD_VOICE`). 0.22 s, RMS -19.0 dBFS (the quiet end of
 the voice set, with the pickup), peak -12.9 dBFS, centroid 856 Hz; played at 0.7 volume. A consequence sound, after the

@@ -292,7 +292,7 @@ Not used by the author's decision: the farewell (no line there) and any answer f
 **Revised 2026-11-15 after the first external playtest ([PLAYTEST_1.md](PLAYTEST_1.md), D66):** a healer
 line on the first death and a visible thread pull on every death are now wanted, and built
 ([#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341), [D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)):
-- **Every death with a visible cause** shows the thread drawing out from Edgard's wrist to the room start,
+- **Every death with a visible cause** (but not drowning in the Swamp's black water, D359) shows the thread drawing out from Edgard's wrist to the room start,
   tightening and pulling him back under a fade; he lands at the start with the thread slack. A fall into a
   pit shows only the landing with the slack thread.
 - **First death of a New Game run, one healer line**, key `HEALER_FIRST_DEATH`, author-approved:

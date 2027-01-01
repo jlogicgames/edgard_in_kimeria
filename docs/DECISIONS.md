@@ -91,6 +91,8 @@ verification of subsequent implementation changes still apply.
   - Tiled authoring and transition behaviour are documented in [ROOMS.md](ROOMS.md).
   - The `Checkpoint` object completes a level without a boss. A boss level completes after
     defeat and its automatic exit walk (D13). There are no mid-level save checkpoints.
+- **Update (2027-01-01, [D359](#d359-the-swamps-black-water-drowns-the-hero-at-its-surface-1267-2027-01-01-amends-d3-d81-and-d338-for-the-swamp)):** in the Swamp's black water a death has no slow motion and no thread's pull:
+  the water closes over him and the room comes back under the death fade. D3's room reset is unchanged.
 - **Why:** Deterministic attempts make precision puzzles learnable, as in Katana Zero. A reset
   that throws the player far back (TMNT: Shredder's Revenge) makes dying tedious instead of
   cheap; keeping passed rooms, as Expendabros keeps what was destroyed, means a death costs
@@ -2274,6 +2276,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368). Native-speaker review of the uk, pl, de
   and be line: [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369).
 - **Update (2026-12-04, [#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), [D188](#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)):** the first-death line now ties the thread: `HEALER_FIRST_DEATH` is three lines in all five languages (two before) and carries the whole image of the thread ('I tied a silver thread about your wrist, Edgard, and I hold the other end. The night swallowed you, so I drew it, and you rise again at the path's edge. Go on.'), because the start tale that explained it (`HEALER_TALE_THREAD`) is gone. The dialogue screen shows no thread until this line is told, and draws it in on this line (D81's order, trigger, timing, once-per-run and saved flag are unchanged). The 'takes 2 of the text box's 4 lines' above is the record of 2026-11-16.
+- **Update (2027-01-01, [D359](#d359-the-swamps-black-water-drowns-the-hero-at-its-surface-1267-2027-01-01-amends-d3-d81-and-d338-for-the-swamp)):** drowning in the Swamp's black water is a death with a visible cause that
+  shows no thread and has no slow motion: the pull would lift him out of water that lets nobody go.
 
 ## D82. The fairy helper shows the interaction target instead of the corner brackets (playtest F4, F14, #338, 2026-11-16)
 
@@ -9049,7 +9053,7 @@ points above are met where the text does not say, and what was added:
 
   | Ground | Rule |
   | --- | --- |
-  | Black water | The hero falls through it and dies under the screen, as in a pit |
+  | Black water | The hero falls through it and dies under the screen, as in a pit (since D359 it drowns him at its surface) |
   | Mire | It always pulls; a jump frees him |
   | Crust | It breaks behind a runner and holds one crossing |
   | Hummock | A post that sinks under weight and rises when empty |
@@ -9298,3 +9302,13 @@ points above are met where the text does not say, and what was added:
 - **Load check:** neither a solid nor the room's top within 104 px over the bird (32 before), for both end the cone; that is room enough for a lob to the floor under it (`Magpie.LOB_HEADROOM`, mirrored in `check_tiled_links.py`). A lob to a ledge goes higher and is not checked at load. Every shipped magpie meets it.
 - **Tests changed:** the stub of `magpie-stub.tmx` hangs higher, for the lob flew over the old one. The slowest assisted run of `forest-wolfrun` is 18.75 s (18.93 before). In `forest-cones` the first cone now clears the rock ledge and lands 0.1 s later, which cost the scripted hero with the sword one more stop (21.85 s with the assist, over the 20 s of D19); he now backs 19 px off the spider's column instead of 26 and keeps his old times. No limit or tolerance moved. The sparks' pool grew from 128 to 144, measured on the longest lob (peak 115). Ten of 10320 recorded blind and armed runs end one frame later. `LethalZonesTest` (#1290) also looks at where the hero stood when the cone asked about him, one frame before its hit lands: in `forest-perch` a slanting cone grazed a runner by 0.46 px inside the place shown, and he had run 2 px on by the frame the test looked at.
 - **Gates:** `MagpieTest`, `MagpieFxTest`, `RoomTracesTest`, `MonsterPinsTest`, the route tests of the six magpie rooms, `BlindRunnerTest` (0 of 100 in each of them). Whether the lob reads well in the running game is checked on [#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287).
+
+## D359. The Swamp's black water drowns the hero at its surface ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), 2027-01-01, amends D3, D81 and D338 for the Swamp)
+
+- **Asked for by the author:** the way the hero drowned was "not realistic at all" (translated). He fell through the surface as through air and died at the deadline under the picture. Built, and how he drowns accepted by the author on 2027-01-01; its sound is not yet heard by them ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
+- **Rule:** black water is death at once and with no way out, and now it is seen: the water stops his fall, he comes up once and it closes over him, in 0.5 s. The mire holds and lets go, black water never does. The card with every number: [SWAMP_1.md](SWAMP_1.md), "Drowning card".
+- **What it costs:** at 60 Hz, from the surface to control 59, 60 and 62 frames (from a jump, from a bank or a broken crust, off a hummock), where it was 35, 41 and 47; to the rebuilt room 43, 44 and 46, where it was 11, 17 and 23. That is 0.25 to 0.40 s longer, because what kills him is now shown. It is about the price of a blow (58 frames, D81): the fade starts at 0.45 s, as it does there.
+- **Unchanged:** a pit of the Forest (25 frames), the mire, every room, route, hummock and crust number. There is no slow motion and no pull of the thread: D81's pull would lift him out of water that lets nobody go.
+- **The fifth death in a room (D217, D276):** the child's page opens as he goes under, so this one takes 141 frames (the surface to control) where a blow takes 113.
+- **Tests changed:** `SwampTrialTest` expected his death under the picture and now expects it at the surface; off a sunken hummock it comes 1.45 s after he steps on it (1.73 s before, tolerance 0.05 s, was 0.2 s). `LethalZonesTest` no longer lists `BlackWater` as harmless: it is shown as live in the F1 view and tried like every other type, and the room's own water is taken away while another type is tried. No limit was raised.
+- **Gates:** `BlackWaterTest` (every way in, keys that free nobody, a surface that moves, the sound, the hummock, allocation), `KimeriaGameDeathTimingTest`, `LethalZonesTest`, `tools/test_hero_sprites.py`, `tools/test_generate_sounds.py`.

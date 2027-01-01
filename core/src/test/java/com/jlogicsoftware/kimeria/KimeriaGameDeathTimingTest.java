@@ -178,6 +178,69 @@ class KimeriaGameDeathTimingTest {
         assertEquals(PIT_CONTROL_FRAMES, controlFrames(false), "0.417 s, unchanged by #341");
     }
 
+    /** The Swamp's hummocks: open black water 32 px wide and more between them. */
+    private static final int POSTS = 2;
+    /** How far over the water his feet start, px: off a hummock that has gone under, off a bank or a broken crust, from a jump. */
+    private static final float[] WATER_DROPS = {1, 16, 90};
+
+    /** Frames from the one in which his feet pass the black water's surface to the room's rebuild and to control, Right held. */
+    private int[] waterFrames(float drop) throws Exception {
+        start(false);
+        intoTheSwamp();
+        return fallIn(drop);
+    }
+
+    private void intoTheSwamp() throws Exception {
+        set("level", new Level(harness.assets(), game, player(), "swamp-1", com.badlogic.gdx.math.Rectangle::new)); // no campaign reaches the Swamp yet (#126)
+        for (int room = 0; room < POSTS; room++) enterNextRoom();
+        frames(SETTLE_SECONDS * HZ);
+    }
+
+    private int[] fallIn(float drop) throws Exception {
+        Level level = (Level) get("level");
+        Player hero = player();
+        float surface = ((com.jlogicsoftware.kimeria.entity.objects.Hummock) level.ground.fallingPlatforms.get(0)).waterLine();
+        com.badlogic.gdx.math.Rectangle body = hero.hitboxBounds();
+        float open = level.ground.fallingPlatforms.get(0).getX() - 24;
+        hero.position.add(open - body.x - body.width / 2, surface - drop - body.y - body.height);
+        hero.velocity.setZero();
+        int touched = -1, rebuilt = -1;
+        float startX = Float.NaN;
+        for (int f = 0; f < MAX_SECONDS * HZ; f++) {
+            frame();
+            Player now = player();
+            body = now.hitboxBounds();
+            if (touched < 0 && body.y + body.height >= surface) { touched = f; harness.held.add(Input.Keys.RIGHT); harness.held.add(Input.Keys.D); }
+            if (now != hero && rebuilt < 0) { rebuilt = f; startX = now.position.x; }
+            if (rebuilt >= 0 && now.position.x > startX) { harness.held.clear(); return new int[]{rebuilt - touched, f - touched}; }
+        }
+        return fail("control never returned");
+    }
+
+    /**
+     * The Swamp's black water (D359). Measured the same way before it (the deadline under the picture, origin/main 18cc7e1a), from the surface: the room was rebuilt after
+     * 23, 17 and 11 frames and control came after 47, 41 and 35.
+     */
+    @Test void blackWaterGivesControlBackAsSoonAsABlowDoes() throws Exception {
+        build(HZ);
+        int[][] pinned = {{46, 62}, {44, 60}, {43, 59}};
+        for (int i = 0; i < WATER_DROPS.length; i++) {
+            int[] frames = waterFrames(WATER_DROPS[i]);
+            assertArrayEquals(pinned[i], frames, "from " + WATER_DROPS[i] + " px over it");
+            assertTrue(frames[1] <= HIT_CONTROL_FRAMES + 4, "a blow's 58 and the way to 4 px under the surface");
+        }
+    }
+
+    @Test void aFifthDeathInBlackWaterWaitsForTheReading() throws Exception {
+        build(HZ); start(true);
+        dieUpToTheFourth();
+        intoTheSwamp();
+        ((int[]) get("roomDeaths"))[((Level) get("level")).currentRoomIndex()] = FifthDeathPage.DEATH - 1;
+        int[] frames = fallIn(16);
+        assertArrayEquals(new int[]{125, 141}, frames, "the page opens 0.45 s later than after a blow, as he goes under");
+        assertFalse(page().active());
+    }
+
     @Test void theRoomIsRebuiltAtTheBlackOfTheDeathFadeAndTheCameraSnaps() throws Exception {
         build(HZ); start(false);
         Player dying = player();
