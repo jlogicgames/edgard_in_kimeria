@@ -21,6 +21,7 @@ import com.jlogicsoftware.kimeria.testsupport.StubGL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.ui.DevKeyList;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.Hud;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
@@ -214,6 +215,26 @@ class VideoRenderTest {
         whole[0] = part[0] = 0;
         game.render();
         assertEquals(4, part[0], "four sides of the square that closes on the stop");
+    }
+
+    /** #1291: a whole frame of the game draws the list of the debug keys while it is open, in a menu and in play. */
+    @Test void anOpenListOfTheDebugKeysIsPartOfEveryFrame() throws Exception {
+        int[] plates = new int[1];
+        set("overlay", new Overlay((Assets) get("assets"), 640, 360, new KimeriaArms((Assets) get("assets"))) {
+            @Override public void panel(Batch batch, float x, float y, float w, float h, float alpha) {
+                if (h == DevKeyList.HEIGHT) plates[0]++;
+                super.panel(batch, x, y, w, h, alpha);
+            }
+        });
+        game.render();
+        assertEquals(0, plates[0], "closed");
+        set("devKeysShown", true);
+        game.render();
+        assertEquals(1, plates[0], "in a menu");
+        play();
+        plates[0] = 0;
+        game.render();
+        assertEquals(1, plates[0], "in play");
     }
 
     /** Sprites one frame puts into the scene buffer. */

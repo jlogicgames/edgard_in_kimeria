@@ -268,8 +268,10 @@ Two different causes produce this same crash:
       After repeated deaths in the boss fight without the elixir the healer offers to send Edgard back to gather (D183, #763: the
       10th death, then 15, 20, 25 ... after each refusal; accepting lifts the fight lock and rebuilds the level's mutable world as
       authored, keeping the secured loot and the killed monsters; run state, never saved)
-- [x] Dev hotkeys: F1–F6 and F8–F10 (video modes) in debug mode (see [Controls](GAMEPLAY.md#controls)) and, under `./gradlew runDev` only, **F7** (hot restart,
-      [Live editing](#live-editing-gradlew-rundev)); a release build ignores all of them. The one exception to "nothing
+- [x] Dev hotkeys: F1–F6, F8–F10 (video modes) and `~`, the list of these keys on the screen ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)), in debug mode
+      (see [Controls](GAMEPLAY.md#controls)). One table, `input.DevKey`, drives the key handling, what a browser must not act on and the list
+      (`ui.DevKeyList`): a new debug key is a line there and its case in `KimeriaGame.onDevKey`. Under `./gradlew runDev` only, **F7** is the host's hot restart
+      ([Live editing](#live-editing-gradlew-rundev)) and not in the list. A release build ignores all of them. The one exception to "nothing
 is shown in release" is the level and room label ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869)) and, on the book, the scene's location code ([#1222](https://github.com/jlogicgames/edgard_in_kimeria/issues/1222)), drawn in every build
 - [x] The pause as a page of the book (D326): the paused frame becomes an ink drawing on the left leaf, the menu stands on the
       right one; see Deviations below
@@ -1055,7 +1057,8 @@ desktop releases are constructed in debug mode, so F1 to F6, F8 to F10 and the F
 and the artifact check below are unchanged.
 
 **Update (2026-12-23, [D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)):** `KimeriaGame.TESTER_TOOLS` is false, so the releases are no longer constructed
-in debug mode: F1 to F6, F8 to F10 and the FPS label work only in a developer run or a debug APK.
+in debug mode: F1 to F6, F8 to F10 and the FPS label work only in a developer run or a debug APK, and so does `~`, the list of these keys
+([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)).
 
 `./gradlew clean buildWeb` clears prior build output and verifies the exact
 directory uploaded by Pages. The release build removes generated servlet

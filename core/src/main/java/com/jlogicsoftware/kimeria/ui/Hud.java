@@ -66,6 +66,8 @@ public class Hud {
     private final HintTransition hintTransition = new HintTransition(), zoneTransition = new HintTransition();
     private final Vector2 zonePosition = new Vector2(), contextPlace = new Vector2(), zonePlace = new Vector2();
     private final Color hintColor = new Color(Color.WHITE), hintShadow = new Color(Color.BLACK);
+    /** The top and bottom of the zone message and of the label above the hero in this frame, in px from the top of the screen; a bottom of 0 is none. */
+    private float zoneTop, zoneBottom, contextTop, contextBottom;
     private Player hintOwner;
     /** Per-frame scratch, so no frame allocates a layout or a matrix: the layouts are re-laid out in place with {@code setText}. */
     private final GlyphLayout measureLayout = new GlyphLayout(), shadowLayout = new GlyphLayout(), textLayout = new GlyphLayout(),
@@ -129,6 +131,7 @@ public class Hud {
     }
 
     public void render(Batch batch, Boss boss, boolean empowered, Player player, String fpsText) {
+        zoneBottom = contextBottom = 0; // the hints come after it in a frame, and not in every one
         batch.draw(coinIcon, ICON_X, ICON_Y, ICON_SIZE, ICON_SIZE);
         float rightEdge = logicalWidth - ICON_X;
         if (!fpsText.isEmpty()) {
@@ -212,6 +215,8 @@ public class Hud {
             measureLayout.setText(zoneFont, held ? zoneTransition.text() : zone, hintColor, ZONE_WIDTH, Align.center, true);
             zoneHeight = measureLayout.height;
             zoneAnchorY = place(held ? zoneTransition.anchor() : zonePosition, zoneHeight, zoneFont, ZONE_WIDTH, camera, zonePlace, HintLayout.ZONE_LIFT);
+            zoneTop = logicalHeight - zonePlace.y;
+            zoneBottom = zoneTop + zoneHeight;
         }
         if (contextShown) {
             measureLayout.setText(contextFont, hintTransition.text(), hintColor, CONTEXT_WIDTH, Align.center, true);
@@ -219,6 +224,8 @@ public class Hud {
             float anchorY = place(hintTransition.anchor(), height, contextFont, CONTEXT_WIDTH, camera, contextPlace, 0f);
             contextPlace.y = HintLayout.contextTop(anchorY, height, zonePresent, zoneAnchorY, zoneHeight,
                 contextFont.getCapHeight(), zoneFont.getCapHeight(), logicalHeight);
+            contextTop = logicalHeight - contextPlace.y;
+            contextBottom = contextTop + height;
         }
 
         previousProjection.set(batch.getProjectionMatrix());
@@ -226,6 +233,15 @@ public class Hud {
         if (zoneShown) draw(batch, zoneTransition, zonePlace, zoneFont, ZONE_WIDTH);
         if (contextShown) draw(batch, hintTransition, contextPlace, contextFont, CONTEXT_WIDTH);
         batch.setProjectionMatrix(previousProjection);
+    }
+
+    /**
+     * {@code top}, or the nearest place below it where a box {@code height} px high covers neither hint of this frame ({@link HintLayout#clearTop});
+     * the label above the hero is never over the zone message, so it is asked second. Valid only in a frame that drew the HUD.
+     */
+    public float clearOfHints(float top, float height) {
+        float y = zoneBottom > 0 ? HintLayout.clearTop(top, height, zoneTop, zoneBottom) : top;
+        return contextBottom > 0 ? HintLayout.clearTop(y, height, contextTop, contextBottom) : y;
     }
 
     /** Sets the label's left x and top edge at its world anchor; returns the anchor's screen y. */

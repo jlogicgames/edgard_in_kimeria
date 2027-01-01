@@ -92,6 +92,7 @@ import com.jlogicsoftware.kimeria.ui.TouchControls;
 import com.jlogicsoftware.kimeria.ui.TouchLayout;
 import com.jlogicsoftware.kimeria.ui.TouchGlyph;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.jlogicsoftware.kimeria.ui.DevKeyList;
 import com.jlogicsoftware.kimeria.ui.Hud;
 import com.jlogicsoftware.kimeria.ui.LevelEndFinds;
 import com.jlogicsoftware.kimeria.ui.MenuBackdrop;
@@ -158,6 +159,8 @@ class AllocationBudgetTest {
     static final double TORCH_CEILING = 8;
     /** Measured 0.0 B/frame (2026-12-01, #623): the touch areas (D178, {@link #touchAreasFrame}); the same 8 B ceiling as the other isolated paths. */
     static final double TOUCH_AREAS_CEILING = 8;
+    /** The list of the debug keys (#1291), open and nothing switched: measured 0.0 B/frame (2027-01-01). */
+    static final double DEV_KEY_LIST_CEILING = 8;
     /** Measured 0.0 B/frame in 3 runs, a 32-drop spray every 60 frames with spawn, update and render (step 1: 32.8, step 0: 97.6 for the old {@code BloodBurst}); step 3 put blood on the allocation-free KimeriaBloodSystem. */
     static final double BLOOD_SPRAY_CEILING = 8;
     /** Measured 0.0 B/frame in 3 runs, a 48-drop empowered spray every 60 frames (old {@code BloodBurst}: 2,928 B constructor, about 49 B/frame over the cycle, read from the plan's section 1). */
@@ -4759,6 +4762,14 @@ class AllocationBudgetTest {
             book.update(STEP);
         });
         assertWithinBudget("menu frame with a turning leaf", MENU_FRAME_CEILING, bytes);
+        harness.font = assets.font(12);
+        set(game, "hud", new Hud(harness.assets(), harness.game(), 640, 360));
+        set(game, "devKeysShown", true); // #1291: the list of the debug keys, as the last thing a frame draws
+        bytes = AllocationProbe.bytesPerFrame(i -> game.renderDevKeys(batch));
+        assertWithinBudget("debug key list", DEV_KEY_LIST_CEILING, bytes);
+        DevKeyList list = new DevKeyList(640); // under a zone message, whose place on the screen moves with the camera
+        bytes = AllocationProbe.bytesPerFrame(i -> list.render(batch, overlay, DevKeyList.TOP + i % 60, false, false));
+        assertWithinBudget("debug key list moving", DEV_KEY_LIST_CEILING, bytes);
     }
 
     /** A mouse resting at the middle of the screen at height {@link #y}; every other input is idle. Allocates nothing. */
