@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.ui;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.StubApplication;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -40,8 +41,7 @@ class TouchSkipButtonTest {
             case "getY" -> (int) finger.y;
             default -> method.getReturnType() == boolean.class ? false : method.getReturnType() == int.class ? 0 : null;
         });
-        Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
-            (proxy, method, args) -> method.getName().equals("getType") ? Application.ApplicationType.Android : null);
+        Gdx.app = StubApplication.of(Application.ApplicationType.Android);
     }
 
     @AfterEach void restore() { Gdx.input = previousInput; Gdx.app = previousApp; }
@@ -78,8 +78,7 @@ class TouchSkipButtonTest {
     }
 
     @Test void withoutATouchScreenTheButtonNeverReactsOrDraws() {
-        Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
-            (proxy, method, args) -> method.getName().equals("getType") ? Application.ApplicationType.HeadlessDesktop : null);
+        Gdx.app = StubApplication.of(Application.ApplicationType.HeadlessDesktop);
         TouchControls controls = new TouchControls(assets, game, identity, 640, 360, false);
         assertFalse(controls.isAvailable());
         assertFalse(tapAt(controls, TouchControls.SKIP_X, TouchControls.SKIP_Y));

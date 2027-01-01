@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.StubApplication;
 import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Files;
@@ -108,8 +109,7 @@ class BossCombatTest {
                 case "getHeight" -> 360;
                 default -> null;
             });
-        Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
-            (proxy, method, args) -> method.getName().equals("getType") ? Application.ApplicationType.HeadlessDesktop : null);
+        Gdx.app = StubApplication.of(Application.ApplicationType.HeadlessDesktop);
         touch = new TouchControls(assets, game, null, 640, 360);
     }
 

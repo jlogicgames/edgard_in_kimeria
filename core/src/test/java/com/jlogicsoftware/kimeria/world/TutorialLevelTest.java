@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -8,6 +9,7 @@ import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,6 +23,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@code StoneLessonTest}, {@code TrapsLessonTest}.
  */
 class TutorialLevelTest {
+    private final Files previousFiles = Gdx.files;
+
+    @AfterEach void restoreFiles() { Gdx.files = previousFiles; }
+
     private final Assets assets = new Assets() {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
     };

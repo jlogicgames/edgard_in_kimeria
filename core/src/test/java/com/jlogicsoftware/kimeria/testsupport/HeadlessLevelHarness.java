@@ -139,11 +139,16 @@ public final class HeadlessLevelHarness {
     private Input previousInput;
     private Files previousFiles;
     private GL20 previousGl, previousGl20;
+    private boolean globalsReplaced;
 
+    /** Puts the stubs in place. A second call gives fresh stubs; {@link #restoreGlobals} still puts back what stood before the first. */
     public void setUp() {
         VisualFx.enabled = false; // gameplay tests do not simulate the ambient effects; a test that reads one calls visualEffects(true)
-        previousApp = Gdx.app; previousGraphics = Gdx.graphics; previousInput = Gdx.input; previousFiles = Gdx.files;
-        previousGl = Gdx.gl; previousGl20 = Gdx.gl20;
+        if (!globalsReplaced) { // else the "previous" globals would be this harness's own stubs, left behind for every later class of the JVM
+            previousApp = Gdx.app; previousGraphics = Gdx.graphics; previousInput = Gdx.input; previousFiles = Gdx.files;
+            previousGl = Gdx.gl; previousGl20 = Gdx.gl20;
+            globalsReplaced = true;
+        }
         GdxNativesLoader.load();
         // Rendering builds the shared SoftDot and Shaders.whiteQuad textures: real pixels, stub only the GPU upload.
         Gdx.gl = Gdx.gl20 = (GL20) Proxy.newProxyInstance(GL20.class.getClassLoader(), new Class<?>[]{GL20.class},
@@ -170,13 +175,7 @@ public final class HeadlessLevelHarness {
                 if (r == float.class) return 0f;
                 return null;
             });
-        Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
-            (proxy, method, args) -> switch (method.getName()) {
-                case "getType" -> Application.ApplicationType.HeadlessDesktop;
-                case "hashCode" -> System.identityHashCode(proxy);
-                case "equals" -> proxy == args[0];
-                default -> null;
-            });
+        Gdx.app = StubApplication.of(Application.ApplicationType.HeadlessDesktop);
         touch = actionTouch(false);
     }
 
@@ -185,6 +184,8 @@ public final class HeadlessLevelHarness {
 
     public void restoreGlobals() {
         VisualFx.enabled = true;
+        if (!globalsReplaced) return;
+        globalsReplaced = false;
         Gdx.app = previousApp; Gdx.graphics = previousGraphics; Gdx.input = previousInput; Gdx.files = previousFiles;
         Gdx.gl = previousGl; Gdx.gl20 = previousGl20;
     }

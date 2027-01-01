@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria;
 
 import com.badlogic.gdx.*;
+import com.jlogicsoftware.kimeria.testsupport.StubApplication;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
@@ -117,8 +118,7 @@ class CampaignFlowTest {
                 case "getY" -> (int) touchY;
                 default -> m.getReturnType() == boolean.class ? false : m.getReturnType() == int.class ? 0 : null;
             });
-        Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class[]{Application.class},
-            (p, m, a) -> m.getName().equals("getType") ? Application.ApplicationType.HeadlessDesktop : null);
+        Gdx.app = StubApplication.of(Application.ApplicationType.HeadlessDesktop);
         game = new KimeriaGame();
         Assets assets = new Assets() {
             @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }

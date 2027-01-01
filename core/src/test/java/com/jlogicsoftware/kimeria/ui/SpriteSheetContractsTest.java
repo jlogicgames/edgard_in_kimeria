@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.ui;
 
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -9,6 +10,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.ByteBuffer;
@@ -17,6 +19,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Actual PNG headers, independent of mocked texture loading in gameplay tests. */
 class SpriteSheetContractsTest {
+    private final Files previousFiles = Gdx.files;
+
+    @AfterEach void restoreFiles() { Gdx.files = previousFiles; }
+
     @Test void runtimeFrameDefinitionsMatchTheShippedSheetsAndTheirStateCounts() throws Exception {
         matches(SpriteSheets.STONE, 1, 1);
         matches(SpriteSheets.TORCH, 1, 1);

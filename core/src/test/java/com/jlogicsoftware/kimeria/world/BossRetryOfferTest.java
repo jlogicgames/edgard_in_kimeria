@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -20,6 +21,7 @@ import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
@@ -36,6 +38,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * mutable world as authored, keeping the loot already secured and the monsters already killed.
  */
 class BossRetryOfferTest {
+    private final Files previousFiles = Gdx.files;
+
+    @AfterEach void restoreFiles() { Gdx.files = previousFiles; }
+
     private static final float HUSH_X = RoomEdge.x("forest-4", "forest-hush");
     /** The room before the boss's, so the pre-boss healer's stop is its exit, and the boss's room, by play order (0-based): the last two linear rooms of forest-4, more of which go in before them. */
     private static int lastRoom(Level level) { return level.roomLayout.linearCount - 2; }

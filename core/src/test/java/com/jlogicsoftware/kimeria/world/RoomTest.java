@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -23,6 +24,7 @@ import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import java.lang.reflect.Proxy;
 import java.util.List;
@@ -31,6 +33,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 class RoomTest {
+    private final Files previousFiles = Gdx.files;
+
+    @AfterEach void restoreFiles() { Gdx.files = previousFiles; }
+
     private static final float EAVES_X = RoomEdge.x("forest-4", "forest-eaves");
     private static final float HUSH_X = RoomEdge.x("forest-4", "forest-hush");
     private final Assets assets = new Assets() {
