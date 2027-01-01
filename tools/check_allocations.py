@@ -126,6 +126,7 @@ HOT_METHODS = {
     ('world/TrapCues.java', 'crustGaveWay'): 'called from FallingPlatform.update through its onGiveWay callback, in the frame a piece of crust drops (#1267)',
     ('effects/EnvironmentFx.java', 'crumbs'): 'called from TrapCues.crustGaveWay (#1267)',
     ('world/TrapCues.java', 'carried'): 'called from TrapCues.crustGaveWay (#1267)',
+    ('effects/EnvironmentFx.java', 'pick'): 'called from every spawner of EnvironmentFx that draws a colour (#1267)',
     ('effects/EnvironmentFx.java', 'speck'): 'called from every spawner of grit in EnvironmentFx (#1267)',
     ('effects/EnvironmentFx.java', 'shards'): 'called from EnvironmentFx.splinters and crumbs (#444, #1267)',
     ('world/TrapCues.java', 'crustCracked'): 'called from FallingPlatform.collideWithActor through its onWarning callback, in the frame he treads on a piece of crust (#1267)',
