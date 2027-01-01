@@ -208,6 +208,12 @@ public class BrambleChase extends Entity implements LethalHazard {
         return false;
     }
 
+    @Override public void lethalZones(Zones out) {
+        out.box(true, room.x, room.y, lethalEdge() - room.x, room.height);
+        for (int i = 0, n = lashes(); i < n; i++)
+            if (lashReach(i) > 0) out.box(true, lethalEdge(), lashTop(i) + LASH_BAND_TOP, lashReach(i), LASH_BAND_BOTTOM - LASH_BAND_TOP);
+    }
+
     /** The wall comes to the room's right end: every place of the room is lethal at some moment. */
     @Override
     public boolean everLethalIn(Rectangle area) { return room.overlaps(area); }

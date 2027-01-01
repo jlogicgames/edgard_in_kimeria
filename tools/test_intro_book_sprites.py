@@ -59,6 +59,7 @@ class IntroBookSpritesTest(unittest.TestCase):
         self.assertEqual(pixels_of(book.TARGET_DIR / 'intro-book.png'), book.book().tobytes())
         self.assertEqual(pixels_of(book.TARGET_DIR / 'intro-leaves.png'), book.leaves().tobytes())
         self.assertEqual(pixels_of(book.TARGET_DIR / 'intro-torn-leaves.png'), book.torn_leaves().tobytes())
+        self.assertEqual(pixels_of(book.TARGET_DIR / 'intro-torn-last-leaf.png'), book.torn_last_leaf().tobytes())
 
     def test_sizes_follow_the_layout(self):
         for name, size in INTRO_BOOK_IMAGES.items():
@@ -146,6 +147,28 @@ class TornLeafTest(unittest.TestCase):
         mirrored = book.torn_leaf('left').transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         self.assertNotEqual(mirrored.tobytes(), book.torn_leaf('right').tobytes())
 
+    def test_under_the_last_leaf_lies_the_bare_board_of_the_binding(self):
+        last, other = book.torn_last_leaf(), book.torn_leaf('right')
+        self.assertEqual(last.size, INTRO_BOOK_IMAGES['intro-torn-last-leaf'])
+        board = book.board().transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        stub, shadow = book.piece('stub')['right'], book.piece('stub-last')['right']
+        typed = book.grids.parse(book.GRID_DIR / 'stub.grid')
+        rows = dict(typed[FRAMES])['right']
+        dips = range(book.GUTTER_HALF)
+        for y in range(last.height):
+            for x in range(last.width):
+                key = rows[y][x] if x < stub.width else '.'
+                if x in dips and (y < DIP or y >= last.height - DIP):
+                    continue  # the gutter's dips, as on every leaf
+                if key == '.':
+                    self.assertEqual(last.getpixel((x, y)), board.getpixel((x, y)), f'({x}, {y}): the board alone, no card and no drawing')
+                elif key in SHADOW:
+                    tone = last.getpixel((x, y))
+                    self.assertEqual(tone, shadow.getpixel((x, y)))
+                    self.assertLess(luminance(tone[:RGB_CHANNELS]), luminance(BOARD), 'a shadow is darker than the board it falls on')
+                else:
+                    self.assertEqual(last.getpixel((x, y)), other.getpixel((x, y)), f'({x}, {y}): the same stub as on any torn right leaf')
+
     def test_the_bookmark_pixels_the_game_puts_back_are_the_cord_of_the_ribbon(self):
         x, y, width, height = book.BOOKMARK
         ribbon = book.piece('ribbon')['ribbon']
@@ -167,6 +190,9 @@ class TornLeafTest(unittest.TestCase):
 
 
 OPAQUE = 255
+FRAMES = 2  # of a parsed grid: (size, colours, frames)
+DIP = 5  # rows of a gutter piece
+BOARD = book.grids.parse(book.GRID_DIR / 'board.grid')[1]['a']
 ALPHA = 3  # the channel of an RGBA pixel
 SIDES = ('left', 'right')
 STUB_SPINE_EDGE = (0x6a, 0x58, 0x39)  # `t` of leaf.grid and stub.grid: the spine column of a leaf

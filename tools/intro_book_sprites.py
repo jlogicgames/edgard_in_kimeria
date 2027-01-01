@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The intro book (#536, D133): hand-drawn grids in `art/ui/intro-book` -> two opaque indexed images.
+"""The intro book (#536, D133): hand-drawn grids in `art/ui/intro-book` -> opaque indexed images.
 
 `cover`, `leaf`, `gutter`, `fibres`, `fleuron` and `ribbon` are the drawings (the grid format of the forest traps, see
 `forest_trap_sprites.parse`). This module only places them: it stretches the nine-patches (cover, leaf), tiles the fibres,
@@ -10,6 +10,8 @@ mirrors the right leaf and lays the pieces at the geometry of `sprite_layouts.IN
     assets/images/ui/intro-torn-leaves.png 580 x 298, the left and the right leaf where a page was torn out, side by side (#1225, D327): the
                                         next leaf of the book (`next-leaf`, `next-fibres`: the leaf in a darker palette) and over it the stub
                                         at the spine with its shadow (`stub`, a drawing of its own for each leaf).
+    assets/images/ui/intro-torn-last-leaf.png 290 x 298, the same where the book's last leaf, a right one, was torn out (#1288): no leaf is left
+                                        under it, so the stub (`stub-last`) stands over the bare board of the binding.
 
     python3 tools/intro_book_sprites.py
 """
@@ -36,6 +38,7 @@ BLACK = (0, 0, 0)
 GUTTER_HALF = 16                # half of the 32 px gutter pieces lies in each leaf
 BOOKMARK = (62, 312, 3, 6)      # x, y, width, height of the cord's pixels inside the left leaf (ribbon.grid at RIBBON_AT, columns 2 to 4)
 PREVIEW_TORN = ROOT / 'docs/references/intro-torn-leaf.png'
+PREVIEW_TORN_LAST = ROOT / 'docs/references/intro-torn-last-leaf.png'
 
 
 def piece(name):
@@ -94,9 +97,18 @@ def board():
 
 
 def torn_leaf(name):
-    """The `left` or `right` leaf where a page was torn out: the next leaf, the stub at the spine with its shadow, the gutter dips."""
-    image = sheet(piece('next-leaf')['left'], piece('next-fibres')['fibres'])
-    stub, gutter = piece('stub')[name], piece('gutter')
+    """The `left` or `right` leaf where a page was torn out: the next leaf and the stub over it."""
+    return torn_over(sheet(piece('next-leaf')['left'], piece('next-fibres')['fibres']), piece('stub')[name], name)
+
+
+def torn_last_leaf():
+    """The last leaf of the book, a right one, torn out: the stub over the bare board, for no leaf is left under it. No library card: it belongs to the ending."""
+    return torn_over(board(), piece('stub-last')['right'], 'right')
+
+
+def torn_over(image, stub, name):
+    """What lies under a torn page (drawn as a left leaf, mirrored for the `right` one), with the stub at the spine, its shadow and the gutter dips."""
+    gutter = piece('gutter')
     if name == 'right':
         image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         image.alpha_composite(stub, (0, 0))
@@ -116,11 +128,11 @@ def torn_leaves():
     return strip
 
 
-def torn_preview():
-    """The open book as the game draws it with both leaves torn: the left leaf, the right one and the bookmark's cord put back."""
+def torn_preview(right=None):
+    """The open book as the game draws it with both leaves torn: the left leaf, the right one (or the picture given) and the bookmark's cord put back."""
     image = book()
     image.alpha_composite(torn_leaf('left'), INTRO_BOOK_LEAF_ORIGIN_LEFT)
-    image.alpha_composite(torn_leaf('right'), INTRO_BOOK_LEAF_ORIGIN_RIGHT)
+    image.alpha_composite(right or torn_leaf('right'), INTRO_BOOK_LEAF_ORIGIN_RIGHT)
     x, y, width, height = BOOKMARK
     cord = book().crop((x, y, x + width, y + height))
     image.alpha_composite(cord, (x, y))
@@ -180,8 +192,8 @@ if __name__ == '__main__':
     export('intro-book', whole)
     export('intro-leaves', leaves())
     export('intro-torn-leaves', torn_leaves())
-    PREVIEW_TORN.parent.mkdir(parents=True, exist_ok=True)
-    preview = torn_preview().convert('RGB')
-    preview.resize((preview.width * 2, preview.height * 2), Image.Resampling.NEAREST).save(PREVIEW_TORN)
-    whole.convert('RGB').resize((whole.width * 2, whole.height * 2), Image.Resampling.NEAREST).save(PREVIEW)
+    export('intro-torn-last-leaf', torn_last_leaf())
+    PREVIEW.parent.mkdir(parents=True, exist_ok=True)
+    for picture, target in ((whole, PREVIEW), (torn_preview(), PREVIEW_TORN), (torn_preview(torn_last_leaf()), PREVIEW_TORN_LAST)):
+        picture.convert('RGB').resize((picture.width * 2, picture.height * 2), Image.Resampling.NEAREST).save(target)
     print(f'{len(INTRO_BOOK_IMAGES)} images -> {TARGET_DIR.relative_to(ROOT)}')

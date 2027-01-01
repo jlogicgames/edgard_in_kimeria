@@ -105,6 +105,8 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         return out.set(body.x - HEAR_RANGE, floorY() - HEAR_BAND, body.width + SIDES * HEAR_RANGE, HEAR_BAND);
     }
 
+    @Override public void lethalZones(Zones out) { if (current == State.ROLL || current == State.ROLLED) out.box(current == State.ROLLED, hitboxBoundsInto(bodyScratch)); }
+
     @Override
     public boolean touchesDuringSwing() { return current == State.ROLLED; }
 

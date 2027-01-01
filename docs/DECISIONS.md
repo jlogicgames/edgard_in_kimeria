@@ -297,6 +297,8 @@ in the menu backdrop, and low over the Swamp's water since [D353](#d353-the-swam
 
 *Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the hero's sword is dangerous only after its 0.2 s wind-up.*
 
+*Amended by [D356](#d356-fourteenth-playtest-the-magpies-arc-the-books-binding-and-the-debug-view-1287-to-1291-2027-01-01) (2027-01-01): F1 draws everything that kills, not only attack colliders, magenta where it kills now and yellow where it will strike ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290)).*
+
 *Amended by [D251](#d251-the-snare-as-built-2026-12-11-details-d221) (2026-12-11): one trap, the snare, takes the hero's body off the floor (up to 64 px) and holds it still; the box and the picture still agree (within 2 px since the hanging picture sways, 2026-12-22).*
 
 - **Status:** Accepted
@@ -1220,6 +1222,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D44. Proximity traps: thorn root and bristling thorn tuft
 
+- **Amended by [D356](#d356-fourteenth-playtest-the-magpies-arc-the-books-binding-and-the-debug-view-1287-to-1291-2027-01-01) (2027-01-01):** the F1 view now outlines the thorns' lethal part ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290)).
 - **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** with the halved warning a straight walker is hit on an 80 px zone with the assist too, and in `forest-0-ladder` the thorns are up before he reaches them; the jump answers.
 - **Status:** Implemented, 2026-11-05 ([#231](https://github.com/jlogicgames/edgard_in_kimeria/issues/231)); the proximity family of [D42](#d42-forest-trap-set-explosive-trap-choice-and-tutorial-plan). **Not placed in any shipped level**: the tutorial integration is #235. Tested in test-resource maps only (`thorn-*.tmx`, `ProximityTrapsTest`).
 - **Decision:** two Tiled object types in `SpawnPoints`, both one class (`ThornTrap`): `ThornRoot` (the stake, sprite `TRAP_THORN_ROOT`, 16×24) and `ThornTuft` (`TRAP_THORN_TUFT`, 16×16). The object rectangle is the footprint; its bottom edge is the floor. Both sit quiet and **harmless** until the hero's body hitbox overlaps the **trigger zone**, then run one fixed sequence and stay lethal until the room is rebuilt.
@@ -7188,6 +7191,7 @@ points above are met where the text does not say, and what was added:
 - **Update (2026-12-18, [D306](#d306-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d296-d199-d200-d215-d188-d261)):** the book has nine spreads and eighteen leaves: opening, opening, 1 and 2, 3 and 4, 7 and 5, 8 and 6, then the three chapters.
 - **Update (2026-12-25, [D318](#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)):** the reader has one more spread, before the first: the map of Kimeria. It has no page number, no mask bit and no torn state.
 - **Update (2026-12-28, [#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225), [D327](#d327-a-torn-page-shows-the-next-leaf-and-a-spread-is-one-wave-of-ink-1225-1226-2026-12-28-amends-d133-d200-d215)):** a torn-out page shows its ragged stub, the shadow of it and the next leaf, a little darker, instead of the dark board; the silhouette of the rolled page is gone.
+- **Update (2027-01-01, [#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288)):** but for the last leaf, 34, which has no next leaf under it and shows the stub over the bare board of the binding (update under D327).
 - **Update (2026-12-28, [#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227), [D328](#d328-the-healers-words-are-numbered-pages-of-the-book-1227-2026-12-28-amends-d191-d200-d215)):** the book has seventeen spreads and thirty-four leaves: the healer's pieces lie among the pages and the chapters in the order of the story. A later chapter is no longer simply appended to the book: its row goes at the end of `TaleSpreads.SPREADS` and its place in `BOOK_ORDER`, beginning on a left leaf (the `TaleSpreads` class comment).
 
 ## D201. The loading arms are a script render, the one procedural art exception, and their atlas is 2x ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824), 2026-12-05, excepts D21 and principle 6 of the style system)
@@ -7573,6 +7577,7 @@ points above are met where the text does not say, and what was added:
 - **Update (2026-12-28, [#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225), [D327](#d327-a-torn-page-shows-the-next-leaf-and-a-spread-is-one-wave-of-ink-1225-1226-2026-12-28-amends-d133-d200-d215)):** a torn leaf's number stands on the next leaf's darker parchment in the ink `1a0e07` (`IntroBook.TORN_NUMBER_INK`), 4.61:1 at worst; the pale ink (`IntroBook.BOARD_INK`) is left only on the dark inside of the back cover.
 - **Update (2026-12-28, [#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227), [D328](#d328-the-healers-words-are-numbered-pages-of-the-book-1227-2026-12-28-amends-d191-d200-d215)):** the count is `n / 34`, and a healer scene that is a page shows its number while it is told. The trade before the boss, the offer after repeated deaths and the victory's words have none. The chapters are now pages 25 to 28 and 31 to 32, no longer 13 to 18.
 - **Update (2026-12-31, [#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251), [D337](#d337-the-healers-tutorial-words-follow-the-opening-in-the-book-1251-2026-12-31-amends-d215-d328)):** the lore pages are 15 to 22, so their numbers have two digits: the child's witch stands 11 px and the sun 18 px in from the corner.
+- **Update (2027-01-01, [#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288)):** torn out, the last leaf, 34, shows its number on the bare board of the binding, so the pale `IntroBook.BOARD_INK` is used there too, not only on the inside of the back cover after the ending.
 
 ## D216. Sound and Music have their own Audio screen (2026-12-09, amends D141 and D214)
 
@@ -8675,6 +8680,7 @@ points above are met where the text does not say, and what was added:
   ([#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774)), which is in effect the public release.
 - **Decision:** `KimeriaGame.TESTER_TOOLS` is false: the web build, the APK and the desktop installers show no FPS counter and
   ignore F1 to F6 and F8 to F10. A developer run (`run`, `runDev`, the web debug launcher, a debuggable APK) keeps them.
+- **Update (2027-01-01, [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)):** `~`, which lists these keys on the screen, is one of them: it works where they do and nowhere else.
 - **Browser keys:** in the release web build the game no longer takes F5 from the browser, so it reloads the page again.
 - **Unchanged:** the level and room label stays in every build (D208).
 
@@ -8886,6 +8892,7 @@ points above are met where the text does not say, and what was added:
 - **What counts as told:** a spread, the moment it starts to appear, read or skipped, as before.
 - **Art:** `art/ui/intro-book/stub.grid`, `next-leaf.grid` and `next-fibres.grid`, composed by `tools/intro_book_sprites.py`; `ghost.grid` is removed; `board.grid` and `grain.grid` stay for the inside of the back cover. Card: [ART_DIRECTION.md](ART_DIRECTION.md), "The torn leaf".
 - **Tests:** `tools/test_intro_book_sprites.py` (`TornLeafTest`), `BookContrastTest`, `IntroScreenTest`; the tests that pinned the reading leaf by leaf (`CampaignFlowTest`, `KimeriaGameBackTest`, `KimeriaGameTaleTest`) now pin the spread. No tolerance raised.
+- **Update (2027-01-01, [#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288), playtest 14 item 8.2):** the last leaf of the book, 34, has no next leaf under it, so torn out it shows its stub over the bare board of the binding (`stub-last.grid` over `board.grid`), without the library card, which belongs to the ending. Its number and the key's name there take the pale `IntroBook.BOARD_INK`. Every other torn leaf stays as above. Tests: `TornLeafTest`, `BookContrastTest`, `TaleReaderTest`, `KimeriaGameBackTest`.
 
 ## D328. The healer's words are numbered pages of the book ([#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227), 2026-12-28, amends D191, D200, D215)
 
@@ -9254,11 +9261,12 @@ points above are met where the text does not say, and what was added:
 
 ## D356. Fourteenth playtest: the magpie's arc, the book's binding and the debug view ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287) to [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291), 2027-01-01)
 
-- **Status:** the author passed on five remarks and asked for issues. Each issue holds a proposal; nothing is built. Record: [PLAYTEST_14.md](PLAYTEST_14.md).
+- **Status:** the author passed on five remarks and asked for issues. Each issue holds a proposal; nothing was built when they were filed (a line below says what is built since). Record: [PLAYTEST_14.md](PLAYTEST_14.md).
 - **The magpie:** its cone should fly in a parabola ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287)).
-- **The book:** the binding shows under the torn last page ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288)), and then carries a drawing, chosen by the author from variants ([#1289](https://github.com/jlogicgames/edgard_in_kimeria/issues/1289)).
-- **Developer tools:** F1 shows the traps' and thrown things' boxes too ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290)), and `~` lists the debug keys ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)). Builds handed out stay without debug keys (D316).
-- **Does not change yet:** D221, D240 and D327 stand until the change that amends them is built.
+- **The book:** the binding shows under the torn last page ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288), built: see the update of D327), and then carries a drawing, chosen by the author from variants ([#1289](https://github.com/jlogicgames/edgard_in_kimeria/issues/1289)).
+- **Developer tools:** F1 shows the traps' and thrown things' boxes too ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290); built 2027-01-01: everything that kills draws its own places, `LethalZones`, and `LethalZonesTest` kills the hero with every type that can kill to check them), and `~` lists the debug keys ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)). Builds handed out stay without debug keys (D316).
+- **Does not change yet:** D221 and D240 stand until the change that amends them is built; D327 has its update (#1288).
+- **Update (2027-01-01, [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)):** the list of the debug keys is built: `~` shows and hides it at the top of the screen, from the one table (`input.DevKey`) that also drives the keys.
 
 ## D357. Around the picture the screen is black (2027-01-01, amends D53, D54, D56 and D92)
 

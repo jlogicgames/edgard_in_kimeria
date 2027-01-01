@@ -104,6 +104,8 @@ public class Leech extends BodyEnemy<Leech.State> {
         return out.set(turn < 0 ? touchX - THICK : touchX, touchY - LENGTH / 2, THICK, LENGTH);
     }
 
+    @Override public void lethalZones(Zones out) { if (!isDefeated() && isOut()) out.box(true, hitboxBoundsInto(bodyScratch)); }
+
     @Override public boolean hitboxOverlaps(Rectangle rect) { return (isDefeated() || isOut()) && super.hitboxOverlaps(rect); }
 
     /** No stomp: whoever lands on it is bitten. */

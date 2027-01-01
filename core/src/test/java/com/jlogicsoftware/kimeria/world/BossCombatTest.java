@@ -295,7 +295,7 @@ class BossCombatTest {
         } finally {
             Gdx.input = previous;
         }
-        assertEquals(Set.of(Input.Keys.F1, Input.Keys.F2, Input.Keys.F3, Input.Keys.F4, Input.Keys.F5, Input.Keys.F6,
+        assertEquals(Set.of(Input.Keys.GRAVE, Input.Keys.F1, Input.Keys.F2, Input.Keys.F3, Input.Keys.F4, Input.Keys.F5, Input.Keys.F6,
             Input.Keys.F8, Input.Keys.F9, Input.Keys.F10), caught);
     }
 

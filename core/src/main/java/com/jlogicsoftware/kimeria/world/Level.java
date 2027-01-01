@@ -13,6 +13,7 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.RoomObject;
 import com.jlogicsoftware.kimeria.RoomSave;
+import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.entity.items.Fireball;
 import com.jlogicsoftware.kimeria.effects.ParticleTextures;
@@ -1423,8 +1424,12 @@ public class Level implements WorldObject {
     }
 
     private final Rectangle debugBodyScratch = new Rectangle();
+    private final ZonePainter zonePainter = new ZonePainter();
 
-    /** F1 debug gizmos: collision blocks in green, the lethal strip in orange, actor hitboxes in red. */
+    /**
+     * F1 debug gizmos: collision blocks in green, ladders in blue, the lethal strip in orange, actor hitboxes in red, what the hero throws in white;
+     * over them everything that kills (#1290), magenta where it kills now and yellow where it will ({@link LethalZones}).
+     */
     public void renderDebug(ShapeRenderer sr) {
         sr.setColor(0.2f, 0.9f, 0.4f, 1f);
         for (CollisionBlock block : ground.collisionBlocks) {
@@ -1454,24 +1459,17 @@ public class Level implements WorldObject {
             }
         }
 
-        // What kills on touch, where it differs from the body box.
-        sr.setColor(1f, 0.55f, 0.1f, 1f);
-        for (WorldObject o : objects) {
-            if (o instanceof Enemy<?> enemy && !enemy.isDefeated() && enemy.hasSeparateHurtbox()) {
-                Rectangle r = enemy.hurtBounds();
-                sr.rect(r.x, r.y, r.width, r.height);
-            }
-        }
+        sr.setColor(Color.WHITE);
+        for (WorldObject o : objects)
+            if (o instanceof Fireball || o instanceof Carryable) sr.rect(((Entity) o).getX(), ((Entity) o).getY(), ((Entity) o).getWidth(), ((Entity) o).getHeight());
 
-        // Melee attack colliders: yellow while winding up, magenta on the frames that hurt.
-        for (WorldObject o : objects) {
-            if (o instanceof Enemy<?> enemy && !enemy.isDefeated() && enemy.attackBounds() != null) {
-                Rectangle r = enemy.attackBounds();
-                if (enemy.isAttackActive()) sr.setColor(1f, 0.2f, 1f, 1f);
-                else sr.setColor(1f, 0.9f, 0.2f, 1f);
-                sr.rect(r.x, r.y, r.width, r.height);
-            }
-        }
+        zonePainter.sr = sr;
+        showLethalZones(zonePainter);
+    }
+
+    /** Everything in the room that kills, now or later, with its places; the fall out of the room and the water are the ground's. */
+    void showLethalZones(LethalZones.Zones out) {
+        for (int i = 0; i < objects.size(); i++) if (objects.get(i) instanceof LethalZones lethal) lethal.lethalZones(out);
     }
 
     private static void drawHitbox(ShapeRenderer sr, Actor<?> actor) {

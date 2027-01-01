@@ -344,6 +344,17 @@ public class RollingTrunk extends Entity implements LethalHazard {
         return dx * dx + dy * dy < RADIUS * RADIUS;
     }
 
+    /** The trunk, and until it stops the trunk at every {@link #SIZE} px of the way it still has to roll, to its wall or a pit's lip. */
+    @Override public void lethalZones(Zones out) {
+        if (phase == Phase.BROKEN) return;
+        int end = course.dropFrom < 0 ? course.last : Math.max(0, course.dropFrom - 1);
+        for (float at = travelled + SIZE; at < end; at += SIZE) showAt(out, false, centreX0 + dir * at, course.level[(int) at] - CENTRE_ABOVE_FLOOR);
+        showAt(out, false, centreX0 + dir * end, course.level[end] - CENTRE_ABOVE_FLOOR);
+        showAt(out, phase == Phase.ROLLING, centreX(), centreY());
+    }
+
+    private static void showAt(Zones out, boolean live, float cx, float cy) { out.oval(live, cx, cy, RADIUS, RADIUS, cx - RADIUS, cx + RADIUS, cy + RADIUS); }
+
     @Override
     public boolean everLethalIn(Rectangle area) { return swept.overlaps(area); }
 

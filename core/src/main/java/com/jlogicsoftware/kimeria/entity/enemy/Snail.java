@@ -335,6 +335,12 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         if (game.playSounds()) game.playSound(SPLAT_SOUND);
     }
 
+    /** The line its gob will fly, and the gob, which flies on without it. */
+    @Override public void lethalZones(Zones out) {
+        if (current == State.WINDUP) out.box(false, lineInto(lineScratch));
+        if (gobActive) out.box(true, gobX - GOB_CORE / 2f, gobY - GOB_CORE / 2f, GOB_CORE, GOB_CORE);
+    }
+
     @Override public boolean isBreakable() { return gobActive; }
 
     @Override public Rectangle breakableInto(Rectangle out) {

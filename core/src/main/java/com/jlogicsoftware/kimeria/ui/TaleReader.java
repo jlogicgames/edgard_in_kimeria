@@ -158,6 +158,17 @@ public final class TaleReader {
     /** How far the turning leaf is (0 on the right page, 1 on the left one); -1 while the book lies still. */
     public float flight() { return turn.running() ? turn.flight() : -1f; }
 
+    /**
+     * The spread whose right page lies under the key's name beside the exit sign ({@link BookNav#KEY_RIGHT}): the open one, and while a leaf
+     * turns the later spread, but for the moment the leaf still covers that corner. The name takes its ink from it (#1288); only
+     * while the leaf's edge passes the name itself, about one frame, does a part of it lie on the other page.
+     */
+    public int spreadUnderKey() {
+        if (!turn.running()) return position;
+        boolean covered = IntroBook.lifting(turn.flight()) && IntroBook.SPINE_X + IntroBook.leafWidth(turn.flight()) >= BookNav.KEY_RIGHT;
+        return covered ? Math.min(turnedFrom, position) : Math.max(turnedFrom, position);
+    }
+
     /** Draws the book, the torn leaves and the arrows (Y-down screen projection) and queues the held leaves' text and both numbers (Y-up pass). */
     public void render(Batch batch, Overlay overlay) {
         if (book != null) book.draw(batch, 0f);
@@ -179,8 +190,8 @@ public final class TaleReader {
             float alpha = textAlpha(spread, side);
             if (book != null && !leafHeld(spread, side)) {
                 batch.setColor(shade, shade, shade, 1f);
-                if (shade < 1f) book.drawTornLeaf(batch, IntroBook.isRight(side));
-                else book.drawTorn(batch, IntroBook.isRight(side));
+                if (shade < 1f) book.drawTornLeaf(batch, TaleSpreads.leafOf(spread, side));
+                else book.drawTorn(batch, TaleSpreads.leafOf(spread, side));
                 batch.setColor(Color.WHITE);
             }
             ChildMarks.Mark mark = margin(spread, side);

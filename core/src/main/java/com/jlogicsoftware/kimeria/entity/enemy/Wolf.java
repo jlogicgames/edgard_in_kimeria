@@ -241,6 +241,14 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     /** The jaw box's front edge, facing the way it faces: the muzzle. */
     public float jawFrontX() { return facingRight ? position.x + MUZZLE_X : position.x + SIDES * PIVOT_X - MUZZLE_X; }
 
+    /** Its jaws while they bite, the line they will rush along, and the spot of the jump bite. */
+    @Override public void lethalZones(Zones out) {
+        Rectangle jaws = jawBoxInto(strikeScratch);
+        if (current == State.LUNGE || current == State.BITE || current == State.POUNCE) out.box(true, jaws);
+        else if (current == State.WINDUP) out.box(false, Math.min(jaws.x, jaws.x + lungeToX - position.x), jaws.y, jaws.width + Math.abs(lungeToX - position.x), jaws.height);
+        else if (current == State.POUNCE_COIL) out.box(false, jaws.x + toX - position.x, jaws.y + toY - position.y, jaws.width, jaws.height);
+    }
+
     /** The jaw box in world space, written into {@code out} (returned). */
     public Rectangle jawBoxInto(Rectangle out) { return boundsInto(JAWS, out); }
 

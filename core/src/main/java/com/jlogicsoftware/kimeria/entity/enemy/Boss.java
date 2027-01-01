@@ -620,6 +620,14 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             || current == State.COUNTER_RECOVERY;
     }
 
+    @Override public void lethalZones(Zones out) {
+        if (isDefeated() || abandoned) return;
+        showAttack(out);
+        if (attacks == null) return;
+        Rectangle body = hitboxBoundsInto(bodyScratch);
+        attacks.lethalZones(out, body.x + body.width * HALF, body.y + body.height * HALF);
+    }
+
     @Override public Rectangle attackBounds() {
         return boundsOf(isCounterSequence() ? COUNTER_BOX : NORMAL_BOX);
     }
