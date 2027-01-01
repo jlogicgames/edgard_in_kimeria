@@ -81,5 +81,6 @@ Work from the repository root. The substance is in the docs; this skill is the o
 - A wolf den (D306) is a cave with its own rules: entered by falling through a `DenPit`, hell by D277 (about 1 escape in 10), a page and no coins, the return portal after its own `returnAfterDeaths`, a burrow look; follow [WOLF_DENS.md](../../../docs/WOLF_DENS.md) and measure the escape as `ForestTeethDenTest` does.
 - Every side room is one of a kind, in every world (D352): a cave, a den, a lodge, a bubble. Before its card, read the cards of the others; write its own idea in `Purpose` and a note on how it differs from
   its kind and from the nearest one of an earlier world. The same task with other numbers or another skin is not enough.
+- A beaver's lodge, the Swamp's ordinary side room (D355), is a cave with walls of sticks and clay and rising black water: start from [SWAMP_LODGE.md](../../../docs/SWAMP_LODGE.md).
 - For an audit, fill the card's `Status` with the verdict (keep, change, merge, cut) and the reason; a change becomes a
   proposed issue, one per level.
