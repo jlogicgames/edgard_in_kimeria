@@ -383,7 +383,7 @@ PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'for
 # so that one drawing takes the value of the height it lies at; its pixels stay crisp, nothing is blurred; the Swamp's shade over its sky,
 # its mist, and the ripples on its water).
 PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'swamp-fg': (896, 1408), 'shared-moon': (256, 128), 'forest-cave': (256, 784), 'forest-cave-hive': (256, 832), 'forest-cave-burrow': (256, 800), 'forest-cave-combs': (256, 800), 'forest-cave-copse': (256, 848), 'forest-cave-fork': (256, 800), 'forest-cave-logs': (256, 800), 'forest-cave-noose': (256, 864), 'forest-cave-pale': (256, 800), 'forest-cave-roots': (256, 800), 'forest-cave-ruts': (256, 816), 'forest-cave-scar': (256, 864), 'forest-cave-thicket': (256, 880), 'forest-cave-tree': (256, 864), 'forest-cave-tumble': (256, 800), 'forest-cave-verge': (256, 800), 'forest-cave-weir': (256, 896), 'forest-den': (256, 320), 'forest-den-midges': (256, 512), 'forest-den-teeth': (256, 368),
-                        'swamp-sky': (256, 64), 'swamp-moon': (256, 128), 'swamp-mist': (256, 288), 'swamp-water': (256, 240), 'swamp-boughs': (896, 624)}
+                        'swamp-sky': (256, 64), 'swamp-moon': (256, 128), 'swamp-water': (256, 240), 'swamp-boughs': (896, 624)}
 PARALLAX_MAX_SIDE = 2048  # a texture the web build can hold
 
 # The map of Kimeria in the book (D318), exported by tools/world_map.py. The spread is the painting multiplied over the book's two

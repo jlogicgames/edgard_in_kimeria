@@ -25,6 +25,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.effects.FlightFx;
+import com.jlogicsoftware.kimeria.effects.FogNoise;
 import com.jlogicsoftware.kimeria.effects.RippleEffect;
 import com.jlogicsoftware.kimeria.effects.RoomRippleFx;
 import com.jlogicsoftware.kimeria.effects.Shaders;
@@ -35,6 +36,7 @@ import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.IntroInput;
 import com.jlogicsoftware.kimeria.input.SystemBack;
+import com.jlogicsoftware.kimeria.tiled.TiledColour;
 import com.jlogicsoftware.kimeria.ui.BookCover;
 import com.jlogicsoftware.kimeria.ui.BookNav;
 import com.jlogicsoftware.kimeria.ui.BookPage;
@@ -110,7 +112,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final float[] BACKDROP_CLEAR = {0.16f, 0.16f, 0.19f};
     /** Behind the world while no level is loaded (D92); a loaded level's own {@code background} replaces it. */
     private static final float[] WORLD_CLEAR = new float[3];
-    static { Level.parseBackground(Level.DEFAULT_BACKGROUND, WORLD_CLEAR); }
+    static { TiledColour.parse(Level.DEFAULT_BACKGROUND, WORLD_CLEAR); }
     /** Black tint drawn over the menu backdrop of the Loading screen. */
     private static final float MENU_TINT_ALPHA = 0.2f;
     private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2", "forest-3", "forest-4");
@@ -445,6 +447,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (Gdx.app.getType() != Application.ApplicationType.Android) return;
         Shaders.forget();
         SoftDot.forget();
+        FogNoise.forget();
     }
 
     private boolean isWeb() {
@@ -2481,6 +2484,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (pageBuffer != null) pageBuffer.dispose();
         Shaders.dispose();
         SoftDot.dispose();
+        FogNoise.dispose();
     }
 
     // ---- GameContext ----

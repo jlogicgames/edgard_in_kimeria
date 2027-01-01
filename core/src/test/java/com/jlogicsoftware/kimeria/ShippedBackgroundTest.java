@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.world.LevelPlan;
+import com.jlogicsoftware.kimeria.tiled.TiledColour;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.world.Level;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ class ShippedBackgroundTest {
             for (String level : BuiltLevels.names()) {
                 TiledMapData map = LevelPlan.load(assets, level).world;
                 assertTrue(map.properties.containsKey("background"), level + " must set the map property background (D92)");
-                Level.parseBackground(map.properties.get("background"), new float[3]); // throws on a malformed colour
+                TiledColour.parse(map.properties.get("background"), new float[3]); // throws on a malformed colour
             }
         } finally {
             Gdx.files = previous;

@@ -14,6 +14,7 @@ import com.jlogicsoftware.kimeria.effects.CrownGlintFx;
 import com.jlogicsoftware.kimeria.effects.FlightFx;
 import com.jlogicsoftware.kimeria.effects.KimeriaBloodSystem;
 import com.jlogicsoftware.kimeria.effects.PortalFx;
+import com.jlogicsoftware.kimeria.effects.FogNoise;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.effects.Torch;
@@ -702,6 +703,39 @@ class AllocationBudgetTest {
         });
         assertTrue(batch.drawnCount() > 0, "the scenario must actually draw layers");
         assertWithinBudget("forest-1 parallax layers and foreground", PARALLAX_CEILING, bytes);
+    }
+
+    /** The Swamp's back pass with its fog (D353) through a GL that only counts, so the shader path runs: the clock, the uniforms and the three quads, every frame. */
+    @Test void swampParallaxLayersWithTheirFog() {
+        Application previousApp = Gdx.app;
+        try {
+            Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getType" -> Application.ApplicationType.Desktop;
+                    case "hashCode" -> System.identityHashCode(proxy); // libGDX keys its managed textures by the application
+                    case "equals" -> proxy == args[0];
+                    default -> null;
+                });
+            Gdx.gl = Gdx.gl20 = new StubGL20();
+            Shaders.dispose();
+            FogNoise.dispose();
+            Rectangle view = new Rectangle(0, PARALLAX_TOP_FLOOR, 640, 360);
+            Level level = harness.roomOf("swamp-1", 0);
+            ParallaxRenderer parallax = new ParallaxRenderer(level.worldMap());
+            parallax.enter(level.roomMaps().get(level.currentRoomIndex()));
+            batch.resetCounts();
+            double bytes = AllocationProbe.bytesPerFrame(i -> {
+                view.x = i % PARALLAX_SWEEP_FRAMES;
+                parallax.update(STEP);
+                parallax.renderBack(batch, view, PARALLAX_TOP_FLOOR);
+            });
+            assertTrue(batch.croppedCount() > 0, "the fog must actually be drawn in this scenario");
+            assertWithinBudget("swamp parallax layers and fog", PARALLAX_CEILING, bytes);
+        } finally {
+            Shaders.dispose();
+            FogNoise.dispose();
+            Gdx.app = previousApp;
+        }
     }
 
     /** A cave side room's back pass (#873): the two rock layers and the factor-1 layers over them, under the same ceiling as the forest's. */
