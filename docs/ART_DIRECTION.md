@@ -1163,7 +1163,7 @@ foreign colour, tells it from firm ground: the cap overhangs and the neck is eat
 web build, standing and sinking under the hero (2026-12-31).
 
 **Open, tracked in [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781):** the hero, jumping or falling, is still under the outline floor in some places over the real layers and must reach it; the aqua of the fairy and of
-the magic was never seen on this background.
+the magic is on this background since `swamp-fern` (the fern flower), but whether it stands out there has not been judged.
 
 ### The fog of the Swamp ([D353](DECISIONS.md#d353-the-swamps-fog-is-drawn-by-a-shader-and-drifts-781-2027-01-01-amends-d3))
 

@@ -21,7 +21,7 @@
 | Repeats | falling-stone |
 | Hints | the control label over the hero at the bud, x 336 to 464, as at the first levers (`controls`); "Light - Fern flower" (`LIGHT_UP`, `FERN_FLOWER`). No zone message |
 | Landmark | the one bright flower of the level, beside black water with a log asleep in it |
-| Status | new, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267) (card approved by the author 2026-12-31 with one change, the pace of an empty log; built and measured with a scripted hero; played and accepted by the author 2027-01-01, its sounds too, but for the posts of the footbridges, redrawn the same day) |
+| Status | new, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267) (card approved by the author 2026-12-31 with one change, the pace of an empty log; built and measured with a scripted hero; played and accepted by the author 2027-01-01, its sounds too, but for the posts of the footbridges, redrawn the same day and accepted from frames of the game) |
 | Decisions | D71, D72, D105, D220, D271, D272, D332, D338, D340, D347, D350 |
 
 - Banks (x, top y): 0-176 at 304, 272-464 at 304, 720-848 at 272 with a step of 16 px at its end, 848-880 at 256, the islet 944-1024 at 240, 1120-1328 at 208. Water surface y 320, in the four gaps: 96, 256, 64 and 96 px.
@@ -31,7 +31,7 @@
 - Rotten boughs: two on a trunk at x 800, over 760-792 (do not stop where you land) and 809-841 (leading: do not run on); one on a trunk at x 1256, over 1216-1248.
 - Drowned men: one walks 744-848, one 1140-1236. The second is watched from the islet.
 - Second footbridge: planks 1024-1056 and 1072-1104, a hole of 16 px between them and one of 16 px before the last bank, which is a step of 32 px up.
-- Swarms off the way, high in the air: 528-682, 748-866 at y 74, 960-1010 at y 100 and 1132-1202 at y 54. They ask for nothing and count as no beat (D300). The author missed swarms near the end (2027-01-01), so two came back there, out of reach:
+- Swarms off the way, high in the air: 528-682 at y 150, 748-866 at y 74, 960-1010 at y 100 and 1132-1202 at y 54. They ask for nothing and count as no beat (D300). The author missed swarms near the end (2027-01-01), so two came back there, out of reach:
   no bounce off either drowned man and no jump from any ground of the last three banks comes within 6 px of the air the last three fly in, whichever way he steers (`SwampFernTest.noBounceAndNoJumpReachesTheHighSwarms`).
 - What the build changed on the card: the step at the end of the third bank, the narrower water after it and the wider one after the islet. On the approved banks the last jumps had flat ground between them and made a chain of 2, where D271 asks for 3.
 - Bough and drowned man share the third bank, and the leading bough stays: every start has a way through.
