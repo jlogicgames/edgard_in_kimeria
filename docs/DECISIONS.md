@@ -1266,6 +1266,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 - **Not decided or not verified:** the sprites' look in motion, the sound (none yet), whether 4.0 s and 4.5 s feel right to a first-time player, and any shipped placement (#235).
 - **Update (playtest 2, [#563](https://github.com/jlogicgames/edgard_in_kimeria/issues/563), 2026-11-21, [D116](#d116-second-external-playtest-findings-and-direction-563-2026-11-21)):** the plain yellow falling-platform skin is replaced everywhere by the rotten-log look (`skin=log`); this decision will be revised by issue [#551](https://github.com/jlogicgames/edgard_in_kimeria/issues/551).
 - **Update (2026-11-21, author: "replace all flying logs with the rotten log", "delete the code of the flying yellow platforms and the flying logs"):** every plain `FallingPlatform` (forest-0 x 4096, forest-1 x 96 to 192 and x 1648, forest-2 x 1568) now carries `skin=log`, like the log over the pit; `Skin.PLATFORM`, the plank sheet `trap-falling-platform`, its grid, the rope sway constants, its contrast, rim and crack-pin entries are deleted. An object with no `skin` is the log. The shared 1 s warning, the fall and the boxes are unchanged (a look-only swap). D7, D69 and D71 stand: the falling platform is now VISIBLE (the rotten look is its cue, D71), no longer DISGUISED.
+- **Update (2026-12-31, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), [D350](#d350-the-old-footbridge-of-the-swamp-1267-2026-12-31-amends-d46)):** planks come back in the Swamp only, as the old footbridge; the Forest keeps the log.
 
 ## D47. Explosive traps replace the bomb: exploding stump and exploding root
 
@@ -3739,6 +3740,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   the 6 s are authoring numbers, not measured on players.
 - **Update (playtest 2, [#563](https://github.com/jlogicgames/edgard_in_kimeria/issues/563), 2026-11-21, [D116](#d116-second-external-playtest-findings-and-direction-563-2026-11-21)):** the wall jump is no longer a skill example of this rule; it was removed ([D121](#d121-the-wall-jump-is-removed-walls-are-solid-and-cannot-be-grabbed-546-2026-11-21)), and the branch climb is the skill the rule still names.
 - **Update (2026-12-30, [#1253](https://github.com/jlogicgames/edgard_in_kimeria/issues/1253), [D336](#d336-a-chasing-mob-hops-over-a-block-1253-2026-12-30-amends-d105-d173)):** a block no longer holds a mob in a chase, so the first meetings of `forest-entry` and `forest-1-mob` are watched from short of the mob's range.
+- **Update (2026-12-31, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), [D347](#d347-difficulty-rises-and-falls-back-after-a-peak-781-2026-12-31-amends-d105)):** the lower limit of 1.5 s per beat holds in the Forest only; a room of the Swamp may be denser and needs no `Overload reason`.
 
 ## D106. The forest snail: it looks ahead, holds a line and spits a slow gob; cross its ground in the reload (#329, #240, #398)
 
@@ -4385,6 +4387,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   body at most 0.140 (was 0.074 to 0.133 / 0.142); snag outline 0.087 to 0.119, body at most 0.103; crown 0.026 to 0.165.
 - **References:** [ART_DIRECTION.md](ART_DIRECTION.md) "A branch always grows from a trunk (D122)"; [TRAPS.md](TRAPS.md) falling branch,
   rotten branch, deadfall and hive cards.
+- **Update (2027-01-01, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), [D355](#d355-the-swamps-ordinary-side-room-is-a-beavers-lodge-1267-2027-01-01-amends-d209-d122-d296-d348-details-d205-d312-d352)):** in a beaver's lodge a rotten bough may grow from the woven roof instead of a tree. Designed, not built.
 
 ## D123. A portal marks every room exit and a ripple marks the room change ([#552](https://github.com/jlogicgames/edgard_in_kimeria/issues/552), [#553](https://github.com/jlogicgames/edgard_in_kimeria/issues/553), 2026-11-22)
 
@@ -5255,6 +5258,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   stem fail, a stretch where nothing fits passes, a suggested piece passes the other rules and each of them can refuse it, a
   continuous band, a wrong top y and a canopy in a stone room fail, a new hanging or rising variant must join a table); every room
   of every forest map must now have a foreground, `forest-1` included, so a new room cannot stay outside the gate.
+- **Update (2026-12-31, [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), [D345](#d345-in-the-swamp-a-tall-fern-stands-in-the-corners-or-over-a-quiet-run-781-2026-12-31-amends-d153)):** in a room on the Swamp's sheet a tall rising piece stands only in a corner or over a quiet run, and low clumps hold the 480 px.
 
 ## D154. The camera eases up and down, with slack above the hero (#678, 2026-11-27, amends D24, D111)
 
@@ -7463,6 +7467,7 @@ points above are met where the text does not say, and what was added:
 - **Update (2026-12-22, [#1097](https://github.com/jlogicgames/edgard_in_kimeria/issues/1097)):** the caves of `forest-4` are under the look checks of the other caves; no limit changed. A cave's floor is the widest top that reaches the room's bottom, so a pit's bottom is not it; the back-plane rock stops at the ceiling over a wall column where the reach rule leaves no room under it (the wall keeps its head tile); a partition inside a maze meets the ceiling as plain stone. The floor check skips the `Background` cell of a block off the 16 px columns, because a `play-*` layer beside them draws it, and reads that layer for bare stone instead.
 - **Update (2026-12-22, [#997](https://github.com/jlogicgames/edgard_in_kimeria/issues/997), [D312](#d312-every-cave-has-a-back-wall-of-its-own-997-2026-12-22-amends-d209-details-d306)):** every cave but `forest-1-guard-cave` draws a back wall of its own; the other rules of a cave hold.
 - **Update (2026-12-22, [#1166](https://github.com/jlogicgames/edgard_in_kimeria/issues/1166), [D313](#d313-the-dripping-stalactite-a-running-drop-in-the-magpies-place-1166-2026-12-22)):** no bird of the forest lives in a cave: a magpie there fails the load check, as an owl does (D311).
+- **Update (2027-01-01, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), [D355](#d355-the-swamps-ordinary-side-room-is-a-beavers-lodge-1267-2027-01-01-amends-d209-d122-d296-d348-details-d205-d312-d352)):** the Swamp's ordinary side room is a beaver's lodge, with walls of sticks and clay in place of rock. Designed, not built.
 
 ## D210. Allocation differences are medians of paired windows run by one frame code (2026-12-07, extends D83)
 
@@ -8319,6 +8324,7 @@ points above are met where the text does not say, and what was added:
 - **The one place without the lip** (gone since [D299](#d299-ninth-playtest-what-was-drawn-heard-and-left-over-1098-to-1101-2026-12-17), which draws the ledges where they are): where a spider's thread comes down through the end tile of a ledge that is drawn past its solid, two tiles of `forest-combs-cave` (3 and 8 px of solid in them). The silk is the warning of the drop and as pale as the lip: over it the thread measured an outline of 0.128 and 0.136 against the limit of 0.28. The installer reads the thread from the spider's route; no limit changed.
 - **Play:** solids, objects and times are the same, the traces are equal bit for bit; only the play tiles of 11 caves moved.
 - **Gate:** `CollisionVisibilityTest.everyOpenTopWearsTheGrassAndInACaveTheStoneLip` judges the caves too; it named 56 stretches in 11 caves on the old maps. A stretch under 16 px passes, as in D295. `test_cave_rooms.py` fails soil, grass or moss in a cave, `test_parallax_game.py` holds the installer's side.
+- **Update (2027-01-01, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), [D355](#d355-the-swamps-ordinary-side-room-is-a-beavers-lodge-1267-2027-01-01-amends-d209-d122-d296-d348-details-d205-d312-d352)):** a beaver's lodge, a cave of the Swamp, wears a lip of bare clay. Designed, not built; the caves of the Forest keep the stone.
 
 ## D297. Ground is drawn only where it carries the hero (2026-12-17)
 
@@ -9184,6 +9190,7 @@ points above are met where the text does not say, and what was added:
 - **Swarms off the way:** a mosquito swarm over the road or high in the air that asks nothing of the mastered route is no beat, as in the caves (D300).
 - **Measured, 2026-12-31** (`RoomDifficultyTest`, 1000 tries on each of four seeds, the share of an imprecise player's tries that pass; the Forest's numbers are of 2026-12-18): `swamp-shore` 56 % (52 % while its first bough hung at the entrance), `swamp-mire` 57 %, `swamp-posts` 62 %; the rooms of `forest-3` 35 to 93 %, 73 % on average; of `forest-4` 63 % on average. So the three stand inside the range of `forest-3`, below its average, and the first is the hardest of them. The author played the three rooms on desktop (2026-12-31) and said "I played, I like everything" (translated): the difficulty stays.
 - **Gates:** `FallingTrapsTest`, `RoomChecksTest`, `TrapCuesTest`, `AllocationBudgetTest`, `tools/check_tiled_links.py`, `tools/check_contrast.py`.
+- **Update (2027-01-01, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), [D355](#d355-the-swamps-ordinary-side-room-is-a-beavers-lodge-1267-2027-01-01-amends-d209-d122-d296-d348-details-d205-d312-d352)):** in a beaver's lodge a bough may grow from the woven roof, not only from a dead tree. Designed, not built.
 
 ## D349. The portal of forest-weir lies in a burrow under the bump ([#1271](https://github.com/jlogicgames/edgard_in_kimeria/issues/1271), 2026-12-31, details D205)
 
@@ -9270,7 +9277,7 @@ points above are met where the text does not say, and what was added:
 - **Status:** the author passed on five remarks and asked for issues. Each issue holds a proposal; nothing was built when they were filed (a line below says what is built since). Record: [PLAYTEST_14.md](PLAYTEST_14.md).
 - **The magpie:** its cone should fly in a parabola ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287), built: [D358](#d358-the-magpies-cone-flies-one-high-parabola-1287-2027-01-01-amends-d221-d240-and-d356)).
 - **The book:** the binding shows under the torn last page ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288), built: see the update of D327), and carries a drawing ([#1289](https://github.com/jlogicgames/edgard_in_kimeria/issues/1289), built). The author chose it from three sketches: the little reader's chalk of two children and their dog playing Edgard, the witch and King Rufardus. Not chosen: the king giving bread in Kimeria before the night, and the things Edgard carries, both as a printer's gilt stamp. The same drawing lies under the torn leaf 34 and beside the library card after the ending; the card and its pocket moved 50 px left for it. It has no words and gives away no land and no boss. Card: [ART_DIRECTION.md](ART_DIRECTION.md#the-book-tells-the-tale-d217-903-904).
-- **Developer tools:** F1 shows the traps' and thrown things' boxes too ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290); built 2027-01-01: everything that kills draws its own places, `LethalZones`, and `LethalZonesTest` kills the hero with every type that can kill to check them), and `~` lists the debug keys ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)). Builds handed out stay without debug keys (D316).
+- **Developer tools:** F1 shows the traps' and thrown things' boxes too ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290); built 2027-01-01: everything that kills draws its own places, `LethalZones`, and `LethalZonesTest` kills the hero with every type that can kill to check them; the mire, which is ground, is drawn from the depth that drowns), and `~` lists the debug keys ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)). Builds handed out stay without debug keys (D316).
 - **Changed since:** D221 and D240 are amended by D358; D327 has its update (#1288); D217's little reader now draws in chalk too, on the binding (#1289).
 - **Update (2027-01-01, [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)):** the list of the debug keys is built: `~` shows and hides it at the top of the screen, from the one table (`input.DevKey`) that also drives the keys.
 

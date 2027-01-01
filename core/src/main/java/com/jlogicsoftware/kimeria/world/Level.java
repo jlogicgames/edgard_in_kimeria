@@ -1467,9 +1467,10 @@ public class Level implements WorldObject {
         showLethalZones(zonePainter);
     }
 
-    /** Everything in the room that kills, now or later, with its places; the fall out of the room and the water are the ground's. */
+    /** Everything in the room that kills, now or later, with its places; the fall out of the room, into the water too, has its own strip. */
     void showLethalZones(LethalZones.Zones out) {
         for (int i = 0; i < objects.size(); i++) if (objects.get(i) instanceof LethalZones lethal) lethal.lethalZones(out);
+        ground.showDrowning(out);
     }
 
     private static void drawHitbox(ShapeRenderer sr, Actor<?> actor) {
