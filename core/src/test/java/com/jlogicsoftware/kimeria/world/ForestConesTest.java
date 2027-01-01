@@ -44,6 +44,8 @@ class ForestConesTest extends Forest3RouteHero {
         return (l, me) -> { cones.look(); route.act(l, me); };
     }
 
+    private static final float CLEAR_OF_THE_DROP = 19;   // 17 is under the fangs; 26 until #1287, whose cone falls 0.1 s later here and cost him another stop
+
     /** Steps into the column under the lip, back out of it while the spider drops, and strikes it as it hangs on its thread. */
     private Step meetTheThread(Spider spider, float column, Cones cones) {
         int[] t = {0};
@@ -53,7 +55,7 @@ class ForestConesTest extends Forest3RouteHero {
                 if (column - right(me) > 18) { walk(true); t[0] = 0; return false; }
                 if (t[0]++ == 0) h.pressed.add(Input.Keys.K);
                 else if (t[0] < 3) walk(true);
-            } else if (spider.state() == Spider.State.SET) { if (right(me) > column - 26) walk(false); }
+            } else if (spider.state() == Spider.State.SET) { if (right(me) > column - CLEAR_OF_THE_DROP) walk(false); }
             else if (spider.state() != Spider.State.REEL && spider.state() != Spider.State.DROP && spider.state() != Spider.State.DANGLE && right(me) < column + 2 && !cones.ahead(l)) walk(true);
             return false;
         };

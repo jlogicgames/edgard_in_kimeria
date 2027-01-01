@@ -249,9 +249,56 @@ class MagpieTest {
         }
     }
 
+    /** The cone's flight is one parabola (#1287): even along x, a steady fall, from the beak to the spot in {@link Magpie#FLIGHT_SECONDS}, whatever the distance and the drop. */
+    @Test void theConeFliesOneParabolaFromTheBeakToTheSpot() {
+        float fromX = 100, fromY = 145, dt = Magpie.FLIGHT_SECONDS / 24;
+        float[] a = new float[2], b = new float[2], c = new float[2];
+        for (float throwBy : new float[]{-340, -60, 0, 60, 340}) for (float surface : new float[]{256, 320, 360}) {
+            float spot = fromX + throwBy;
+            Magpie.conePath(fromX, fromY, spot, surface, 0, a);
+            assertEquals(fromX, a[0], .01f);
+            assertEquals(fromY, a[1], .01f);
+            Magpie.conePath(fromX, fromY, spot, surface, Magpie.FLIGHT_SECONDS, a);
+            assertEquals(spot, a[0], .01f, "on the spot");
+            assertEquals(surface - Magpie.CONE_DRAW / 2, a[1], .01f, "lying on the surface");
+            for (int i = 1; i < 24; i++) {
+                Magpie.conePath(fromX, fromY, spot, surface, (i - 1) * dt, a);
+                Magpie.conePath(fromX, fromY, spot, surface, i * dt, b);
+                Magpie.conePath(fromX, fromY, spot, surface, (i + 1) * dt, c);
+                assertEquals(throwBy / 24, c[0] - b[0], .01f, "even along x");
+                assertEquals(Magpie.CONE_GRAVITY * dt * dt, c[1] - 2 * b[1] + a[1], .01f, "a steady fall");
+            }
+        }
+        float top = fromY;
+        for (float t = 0; t <= Magpie.FLIGHT_SECONDS; t += .001f) { Magpie.conePath(fromX, fromY, fromX, FLOOR, t, a); top = Math.min(top, a[1]); }
+        assertEquals(LOB_RISE, fromY - top, .5f, "how high it is lobbed over the beak, the floor 160 px under the bird");
+    }
+
+    private static final float LOB_RISE = 88.2f;
+
+    /** The same in the real level: frame after frame the flying cone lies on that parabola, thrown near and far. */
+    @Test void theConeInTheLevelFollowsTheParabola() {
+        for (float start : new float[]{330, 600}) {
+            Run run = new Run("magpie-test", start, true, 60, -1);
+            while (!run.magpie.coneActive()) run.step();
+            harness.held.clear();
+            float fromX = run.magpie.beakX(), fromY = run.magpie.beakY();
+            float[] at = new float[2];
+            int frames = 0;
+            while (run.magpie.coneActive()) {
+                float t = (run.magpie.coneX() - fromX) / (run.spotX - fromX) * Magpie.FLIGHT_SECONDS;
+                Magpie.conePath(fromX, fromY, run.spotX, run.spotY, t, at);
+                assertEquals(at[1], run.magpie.coneY(), .5f, "start " + start + ", at " + t + " s");
+                frames++;
+                run.step();
+            }
+            assertTrue(frames > 30, "seen all the way: " + frames + " frames");
+        }
+    }
+
     // ---- the answers -----------------------------------------------------------------------------------------------------
 
-    /** Every start offset, both ways, three frame rates and a jump at every phase: an even runner is hit, however he moves. */
+    /** Every start offset, both ways, three frame rates and a jump at every phase: an even runner thrown at from close by is hit, however he moves (from far off a jump can save him, #1287). */
     @Test void anEvenRunnerIsHitWhateverHeDoes() {
         int runs = 0;
         for (boolean right : new boolean[]{true, false}) {
@@ -284,6 +331,81 @@ class MagpieTest {
             assertTrue(run.landingTime > 0, "the cone fell and burst");
         }
     }
+
+    /** The bird ahead of him and behind him, near and up to 340 px away (#1287): whoever stops or turns back within 0.7 s of the shadow is missed by the slanting cone. */
+    @Test void aHeroWhoStopsOrTurnsBackIsMissedFromNearAndFar() {
+        float farthestAhead = 0, farthestBehind = 0;
+        for (boolean right : new boolean[]{true, false}) for (float fps : RATES) for (boolean turns : new boolean[]{false, true}) {
+            for (float start = 320; start <= 740; start += 30) for (float wait = 0; wait < .75f; wait += .1f) {
+                Run run = awareRun(start, right, fps);
+                float shown = -1;
+                while (run.t < 4 && !run.hit && run.landingTime < 0) {
+                    run.step();
+                    if (run.shadowSeen && shown < 0) shown = run.t;
+                    if (shown >= 0 && run.t >= shown + wait) { harness.held.clear(); if (turns) harness.held.add(right ? Input.Keys.A : Input.Keys.D); }
+                }
+                for (float after = 0; after < .2f; after += run.dt) run.step();   // the burst
+                assertFalse(run.hit, (turns ? "turns" : "stops") + " " + wait + " s after the shadow showed, start " + start + ", right " + right + ", " + fps + " fps");
+                assertTrue(run.landingTime > 0, "the cone fell");
+                float way = (run.spotX - run.magpie.beakX()) * (right ? 1 : -1);
+                farthestBehind = Math.max(farthestBehind, way);
+                farthestAhead = Math.max(farthestAhead, -way);
+            }
+        }
+        assertTrue(farthestBehind > 300, "thrown after him from far behind: " + farthestBehind);
+        assertTrue(farthestAhead > 60, "and from in front of him: " + farthestAhead);
+    }
+
+    /** The bird has noticed him standing; then he sets off, and it throws at once, wherever he is in its sight. */
+    private Run awareRun(float start, boolean right, float fps) {
+        Run run = new Run("magpie-test", start, right, fps, -1);
+        harness.held.clear();
+        while (run.magpie.state() != Magpie.State.AIM) run.step();
+        harness.held.add(right ? Input.Keys.D : Input.Keys.A);
+        return run;
+    }
+
+    /** A hero in the air lets go of his direction within 0.4 s of the shadow: he is missed too (#1287). Later than that a cone from far off may meet him up there. */
+    @Test void aHeroWhoStopsInTheAirInTimeIsMissed() {
+        for (boolean right : new boolean[]{true, false}) for (float start = 330; start <= 730; start += 40) {
+            Run first = new Run("magpie-test", start, right, 60, -1);
+            while (!first.commitSeen) first.step();
+            for (float jump = -.3f; jump < .9f; jump += .1f) for (float wait = 0; wait < .45f; wait += .1f) {
+                Run run = new Run("magpie-test", start, right, 60, Math.max(0, first.commitTime + jump));
+                while (run.t < 4 && !run.hit && run.landingTime < 0) {
+                    run.step();
+                    if (run.t >= first.commitTime + wait) { harness.held.remove(Input.Keys.D); harness.held.remove(Input.Keys.A); }
+                }
+                for (int f = 0; f < 12 && !run.hit; f++) run.step();
+                assertFalse(run.hit, "start " + start + ", right " + right + ", jumps " + jump + " s and lets go " + wait + " s after the shadow showed");
+            }
+        }
+    }
+
+    /** A runner who keeps to the floor is hit from any distance (#1287); only a jump can carry him over a cone that comes from far. */
+    @Test void anEvenRunnerOnTheFloorIsHitFromAnyDistance() {
+        for (boolean right : new boolean[]{true, false}) for (float fps : RATES) for (float start = 320; start <= 730; start += 10) {
+            Run run = new Run("magpie-test", right ? start : 1062 - start, right, fps, -1);
+            run.until(3);
+            assertTrue(run.hit, "right " + right + ", " + fps + " fps, start " + start);
+        }
+    }
+
+    /** Thrown at from less than {@link #SLANT} px along, a jump saves nobody (#1287): the lob comes down steeply enough. */
+    @Test void aJumpDoesNotSaveAnEvenRunnerFromANearThrow() {
+        int near = 0;
+        for (boolean right : new boolean[]{true, false}) for (float start = 320; start <= 520; start += 20) for (float jump = 0; jump < 1.6f; jump += .05f) {
+            Run run = new Run("magpie-test", right ? start : 1062 - start, right, 60, jump);
+            while (!run.commitSeen) run.step();
+            if (Math.abs(run.spotX - run.magpie.beakX()) >= SLANT) continue;
+            near++;
+            run.until(3);
+            assertTrue(run.hit, "right " + right + ", start " + start + ", jump at " + jump + " s, thrown " + (run.spotX - run.magpie.beakX()) + " px");
+        }
+        assertTrue(near > 400, "throws looked at: " + near);
+    }
+
+    private static final float SLANT = 140;
 
     /** The window: the burst reaches 16 px from the spot, and the spot is 3 px short of where an even runner will be. */
     @Test void aHeroWhoStopsTooLateIsCaughtByTheBurst() {
@@ -623,7 +745,7 @@ class MagpieTest {
 
     private boolean heroUnderSlab(Run run, Rectangle slab) { return run.heroAtLanding > slab.x && run.heroAtLanding < slab.x + slab.width; }
 
-    /** magpie-stub.tmx: a stub hanging at x 640..670, y 100..160, in the way of a cone thrown at a runner far to the right (the same run hits on the open map). */
+    /** magpie-stub.tmx: a stub hanging at x 640..670, y 20..110, in the way of a cone thrown at a runner far to the right (the same run hits on the open map). */
     @Test void aSolidInTheConesWayEndsItThereWithABurstAndTheHeroLives() {
         Run open = new Run("magpie-test", 600, true, 60, -1);
         open.until(4);
@@ -878,11 +1000,15 @@ class MagpieTest {
         assertTrue(problem(512, 136, "up", solids, standing(81)).contains("trunk"));
         assertTrue(problem(512, 136, "", solids, standing(81)).contains("trunk"));
         assertTrue(problem(2, 136, "left", solids, standing(81)).contains("room"), "the bough would leave the room");
-        assertTrue(problem(512, 20, "left", solids, standing(81)).contains("room"), "no room for the toss");
+        assertTrue(problem(512, 20, "left", solids, standing(81)).contains("room"), "no room for the lob");
+        assertTrue(problem(512, 100, "left", solids, standing(81)).contains("leaving the room"), "a lob from 100 px under the room's top would burst on it");
+        assertNull(problem(512, 104, "left", solids, standing(81)), "104 px is enough");
         assertTrue(problem(512, 240, "left", solids, standing(81)).contains("120 to 200"), "too low");
-        assertTrue(problem(512, 80, "left", solids, standing(81)).contains("120 to 200"), "too high");
+        assertTrue(Magpie.problem(512, 80, 32, 24, "left", floors(), solids, new Rectangle(0, -32, 1024, 400), standing(81)).contains("120 to 200"), "too high, in a taller room");
         assertTrue(problem(512, 136, "left", List.of(new Rectangle(520, 140, 16, 16), floors().get(0)), standing(81)).contains("solid"), "inside a solid");
-        assertTrue(problem(512, 136, "left", List.of(new Rectangle(500, 110, 60, 8), floors().get(0)), standing(81)).contains("toss"), "a solid in the way of its toss");
+        assertTrue(problem(512, 136, "left", List.of(new Rectangle(500, 110, 60, 8), floors().get(0)), standing(81)).contains("in the way of its throw"), "a solid close over it");
+        assertTrue(problem(512, 136, "left", List.of(new Rectangle(500, 26, 60, 8), floors().get(0)), standing(81)).contains("in the way of its throw"), "a solid 102 px over it is in the lob's way");
+        assertNull(problem(512, 136, "left", List.of(new Rectangle(500, 20, 60, 8), floors().get(0)), standing(81)), "one 108 px over it is not");
         assertTrue(problem(512, 136, "left", solids, standing(400)).contains("entrance"), "the hero is seen the moment he appears");
         assertNull(problem(512, 136, "left", solids, standing(531 + 224 + 32 + 4)), "a spawn just beyond its sight and the clearance");
         Map<String, Rectangle> checkpoint = standing(81);
