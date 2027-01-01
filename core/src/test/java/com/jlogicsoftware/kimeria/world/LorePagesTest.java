@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -15,6 +16,7 @@ import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
@@ -29,6 +31,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * Fixture {@code tiles/lore-pages-test.level}: page 3 in the first room, page 1 in the hall, then a boss room.
  */
 class LorePagesTest {
+    private final Files previousFiles = Gdx.files;
+
+    @AfterEach void restoreFiles() { Gdx.files = previousFiles; }
+
     private static final String LEVEL = "lore-pages-test";
     private static final int PAGE_3 = 0b000100, PAGE_1 = 0b000001;
 

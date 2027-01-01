@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -12,6 +13,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.FixtureFiles;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
@@ -20,6 +22,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Triggers linked to mechanisms through the Tiled {@code target} object property, not through names. */
 class LinkedMechanismTest {
+    private final Files previousFiles = Gdx.files;
+
+    @AfterEach void restoreFiles() { Gdx.files = previousFiles; }
+
     private final Assets assets = new Assets() {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) {
             return new TextureRegion();

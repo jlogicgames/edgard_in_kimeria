@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.StubApplication;
 import com.badlogic.gdx.Audio;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
@@ -315,8 +316,7 @@ class AudioSwitchTest {
      * on the black under the book, in every language.
      */
     @Test void theOptionRowsFitThePage() throws Exception {
-        Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
-            (p, m, a) -> m.getName().equals("getType") ? Application.ApplicationType.Desktop : null);
+        Gdx.app = StubApplication.of(Application.ApplicationType.Desktop);
         call("buildMenus");
         Menu menu = options();
         assertEquals(6, menu.visibleCount());

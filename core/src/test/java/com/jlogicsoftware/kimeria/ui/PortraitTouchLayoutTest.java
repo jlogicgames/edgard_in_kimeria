@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.ui;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.StubApplication;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -54,8 +55,7 @@ class PortraitTouchLayoutTest {
             case "getY" -> (int) finger.y;
             default -> method.getReturnType() == boolean.class ? false : method.getReturnType() == int.class ? 0 : null;
         });
-        Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
-            (proxy, method, args) -> method.getName().equals("getType") ? Application.ApplicationType.Android : null);
+        Gdx.app = StubApplication.of(Application.ApplicationType.Android);
         layout.update(PHONE_W, PHONE_H, true);
     }
 

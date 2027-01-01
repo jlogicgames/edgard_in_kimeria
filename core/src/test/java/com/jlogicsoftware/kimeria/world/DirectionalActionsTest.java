@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.StubApplication;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics;
@@ -139,8 +140,7 @@ class DirectionalActionsTest {
                 case "getHeight" -> 360;
                 default -> null;
             });
-        Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
-            (proxy, method, args) -> method.getName().equals("getType") ? Application.ApplicationType.HeadlessDesktop : null);
+        Gdx.app = StubApplication.of(Application.ApplicationType.HeadlessDesktop);
         var camera = new com.badlogic.gdx.graphics.OrthographicCamera();
         camera.setToOrtho(true, 640, 360);
         var viewport = new com.badlogic.gdx.utils.viewport.FitViewport(640, 360, camera);
