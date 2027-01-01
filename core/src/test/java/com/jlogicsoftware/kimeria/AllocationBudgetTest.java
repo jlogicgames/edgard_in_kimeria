@@ -3420,35 +3420,46 @@ class AllocationBudgetTest {
      * itself is not on the path. Fresh platforms for every window: one unmeasured, so the JIT settles, then the median of
      * {@value #PLATFORM_WINDOWS} measured ones (see the ceiling).
      */
-    @Test void fallingPlatformsGiveWayThroughTheRealLevel() {
+    @Test void fallingPlatformsGiveWayThroughTheRealLevel() { assertPlatformsBreakWithinBudget("falling platforms give way", FallingPlatform.Skin.LOG); }
+
+    /** The same with the Swamp's crust (#1267): {@code TrapCues.crustGaveWay}, its question where the hero stands (the pieces break in pairs, two frames apart) and {@code EnvironmentFx.crumbs}. A break is too rare for one small
+     * object in it to pass the ceiling: {@code tools/check_allocations.py} guards these methods by name. */
+    @Test void theCrustBreaksThroughTheRealLevel() { assertPlatformsBreakWithinBudget("crust breaks", FallingPlatform.Skin.CRUST); }
+
+    private void assertPlatformsBreakWithinBudget(String what, FallingPlatform.Skin skin) {
         Level level = harness.roomOf("thorn-test", 0);
         int[] peak = new int[1];
-        AllocationProbe.bytesPerFrame(breakingFrame(level, platformsAboutToBreak(level), peak));
+        AllocationProbe.bytesPerFrame(breakingFrame(level, platformsAboutToBreak(level, skin), peak));
         double[] bytes = new double[PLATFORM_WINDOWS];
         for (int w = 0; w < bytes.length; w++) {
             level.fx.environment.clear();
             peak[0] = 0;
-            FallingPlatform[] platforms = platformsAboutToBreak(level);
+            FallingPlatform[] platforms = platformsAboutToBreak(level, skin);
             bytes[w] = AllocationProbe.bytesPerFrame(breakingFrame(level, platforms, peak));
-            assertTrue(peak[0] > 0, "the splinters must actually fly in this scenario");
+            assertTrue(peak[0] > 0, "the splinters or crumbs must actually fly in this scenario");
             assertTrue(platforms[platforms.length - 1].getY() > FUNGUS_FLOOR, "the last platform must give way in the window");
         }
         java.util.Arrays.sort(bytes);
-        assertWithinBudget("falling platforms give way", PLATFORM_BREAK_CEILING, bytes[bytes.length / 2]);
+        assertWithinBudget(what, PLATFORM_BREAK_CEILING, bytes[bytes.length / 2]);
     }
 
-    /** {@value #PLATFORM_BREAKS} logs mid-warning, built before the probe, the k-th to give way in the probe's frame k seconds. */
-    private FallingPlatform[] platformsAboutToBreak(Level level) {
+    /** {@value #PLATFORM_BREAKS} logs or pieces of crust mid-warning, built before the probe, the k-th to give way in the probe's frame k seconds. */
+    private FallingPlatform[] platformsAboutToBreak(Level level, FallingPlatform.Skin skin) {
         TrapCues cues = new TrapCues(harness.game(), level.fx, level.vines);
         FallingPlatform[] platforms = new FallingPlatform[PLATFORM_BREAKS];
         for (int k = 0; k < platforms.length; k++) {
             FallingPlatform platform = new FallingPlatform(harness.assets(), k * FUNGUS_SPACING, FUNGUS_FLOOR, 2 * TRAP_TILE, TRAP_TILE, o -> { },
-                harness.game().trapWarnings());
-            platform.onGiveWay(() -> cues.platformGaveWay(platform));
-            platform.restore(new FallingPlatform.Snapshot(k * FUNGUS_SPACING, FUNGUS_FLOOR, true, (k * BURST_CYCLE_FRAMES + 1) * STEP, 0f, true, 0f, false));
+                harness.game().trapWarnings(), skin);
+            platform.onGiveWay(skin == FallingPlatform.Skin.CRUST ? () -> cues.crustGaveWay(platform, level.player) : () -> cues.platformGaveWay(platform));
+            platform.restore(new FallingPlatform.Snapshot(k * FUNGUS_SPACING, FUNGUS_FLOOR, true, breakFrame(k, skin) * STEP, 0f, true, 0f, false));
             platforms[k] = platform;
         }
         return platforms;
+    }
+
+    /** A second apart; the crust two frames after another, then two seconds on. */
+    private static int breakFrame(int k, FallingPlatform.Skin skin) {
+        return skin == FallingPlatform.Skin.CRUST ? k / 2 * 2 * BURST_CYCLE_FRAMES + k % 2 * 2 + 1 : k * BURST_CYCLE_FRAMES + 1;
     }
 
     private AllocationProbe.Frame breakingFrame(Level level, FallingPlatform[] platforms, int[] peak) {

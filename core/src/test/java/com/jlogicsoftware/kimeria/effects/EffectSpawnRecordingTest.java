@@ -289,6 +289,7 @@ class EffectSpawnRecordingTest {
         inARow(r, all, 40);
         scene(r, "mireDrops(100,200,7)", f -> f.mireDrops(100, 200, 7), 0);
         scene(r, "mireBubbles(100,200,5)", f -> f.mireBubbles(100, 200, 5), 0);
+        scene(r, "crumbs(100,150,166)", f -> f.crumbs(100, 150, 166), 0);
     }
 
     private void puffball() {

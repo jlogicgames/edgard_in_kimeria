@@ -6,6 +6,8 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Settings;
 import com.jlogicsoftware.kimeria.TrapWarnings;
+import com.jlogicsoftware.kimeria.effects.EnvironmentFx;
+import com.jlogicsoftware.kimeria.effects.KimeriaParticleSystem;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
@@ -19,16 +21,21 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** When the Swamp's crust is heard to crack (#1267), in the trial room of the crust: pieces of 16 px over the water at x 160 to 288, their top at y 304. */
+/** When the Swamp's crust is heard to crack and to break, and the crumbs it throws (#1267), in the trial room of the crust: pieces of 16 px over the water at x 160 to 288, their top at y 304. */
 class CrustCrackTest {
-    private static final String CRACK = "crust_crack", BREAK = "platform_crack";
+    private static final String CRACK = "crust_crack", BREAK = "crust_break", WOOD = "platform_crack";
     private static final int CRUST = 4;
     private static final float FLOOR = 304, FIRST = 160, END = 288, MIDDLE = 232;
     /** How long {@code crust_crack.wav} is (s), pinned by tools/test_generate_sounds.py to at most this. */
     private static final float CRACK_LENGTH = .26f;
+    /** The same of {@code crust_break.wav}. */
+    private static final float BREAK_LENGTH = .23f;
+    /** The straw and the peat of bog-crust.grid. */
+    private static final float[][] CRUST_COLOURS = {{.788f, .706f, .514f}, {.627f, .541f, .361f}, {.431f, .353f, .227f}};
 
     private record Heard(String sound, float at) {}
 
@@ -57,7 +64,7 @@ class CrustCrackTest {
             h.sounds.clear();
             level.update(step);
             now += step;
-            for (String s : h.sounds) if (s.equals(CRACK) || s.equals(BREAK)) heard.add(new Heard(s, now));
+            for (String s : h.sounds) if (s.equals(CRACK) || s.equals(BREAK) || s.equals(WOOD)) heard.add(new Heard(s, now));
         }
         return heard;
     }
@@ -81,8 +88,8 @@ class CrustCrackTest {
         assertTrue(CRACK_LENGTH < TrapWarnings.CRUST_SECONDS, "it is over before the break");
     }
 
-    /** He treads on a piece every 0.12 s or so; the cracks stay apart, and every break has had one before it. */
-    @Test void aRunnersCracksNeverOverlapAndEveryBreakIsToldBefore() {
+    /** He treads on a piece every 0.12 s or so; the cracks stay apart, so do the breaks, every break has had a crack before it, and none is wood. */
+    @Test void aRunnersCracksAndBreaksNeverOverlapThemselvesAndEveryBreakIsToldBefore() {
         room();
         List<Heard> heard = run(HeadlessLevelHarness.STEP, 5, true);
         assertFalse(level.player.isGotHit());
@@ -91,7 +98,66 @@ class CrustCrackTest {
         System.out.printf("CRUST run: cracks %s, breaks %s, pieces trodden and still there %d%n", cracks, breaks, trodden);
         assertTrue(cracks.size() >= 2, heard.toString());
         for (int i = 1; i < cracks.size(); i++) assertTrue(cracks.get(i) - cracks.get(i - 1) >= TrapWarnings.CRUST_SECONDS, "a rattle: " + cracks);
+        assertTrue(breaks.size() >= 2, heard.toString());
+        for (int i = 1; i < breaks.size(); i++) assertTrue(breaks.get(i) - breaks.get(i - 1) > BREAK_LENGTH, "a rattle: " + breaks);
+        assertEquals(0, times(heard, WOOD).size(), "wood: " + heard);
         for (float at : breaks) assertTrue(cracks.stream().anyMatch(c -> c < at && at - c <= 2 * TrapWarnings.CRUST_SECONDS + .05f), "no crack before the break at " + at + ": " + heard);
+    }
+
+    /** He runs on to the crust and stops at any point of it: the piece that drops him is heard, however soon after another. */
+    @Test void whoStopsAfterARunHearsThePieceUnderHimBreak() {
+        for (int x = (int) FIRST + 20; x < END - 30; x += 3) {
+            room();
+            while (level.player.hitboxBounds().x < x) run(HeadlessLevelHarness.STEP, HeadlessLevelHarness.STEP, true);
+            boolean dropped = false;
+            float broke = -1;
+            for (int i = 0; i < 60 && !dropped; i++) {
+                float top = level.player.hitboxBounds().y;
+                for (Heard e : run(HeadlessLevelHarness.STEP, HeadlessLevelHarness.STEP, false)) if (e.sound.equals(BREAK)) broke = e.at;
+                dropped = level.player.hitboxBounds().y > top + .5f;
+            }
+            assertEquals(now, broke, 2.5f * HeadlessLevelHarness.STEP, "stopped at " + x + ": the break is heard as he drops");
+            assertTrue(dropped, "stopped at " + x + ": the crust lets him down");
+        }
+    }
+
+    /** Two pieces break one frame apart with the hero over them both: the second is heard only if he stands on it. */
+    @Test void aSecondBreakIsHeardUnderHisFeetAndNotUnderHisJump() {
+        for (boolean stands : new boolean[] {true, false}) {
+            room();
+            standInTheMiddle();
+            if (!stands) level.player.position.y -= 30;
+            TrapCues cues = new TrapCues(h.game(), level.fx, level.vines);
+            Rectangle b = level.player.hitboxBounds();
+            List<FallingPlatform> under = level.ground.fallingPlatforms.stream().filter(p -> p.getX() < b.x + b.width && p.getX() + 16 > b.x).toList();
+            if (stands) level.player.position.y += FLOOR - b.y - b.height;
+            FallingPlatform far = level.ground.fallingPlatforms.get(0);
+            far.restore(new FallingPlatform.Snapshot(far.getX(), far.getY(), true, 0, .1f, true, 0, false));
+            cues.crustGaveWay(far, level.player);
+            level.fx.sounds.nextFrame();
+            h.sounds.clear();
+            cues.crustGaveWay(under.get(0), level.player);
+            assertEquals(stands ? 1 : 0, h.sounds.stream().filter(BREAK::equals).count(), "stands " + stands);
+            cues.roomBegins();
+            level.fx.sounds.nextFrame();
+            h.sounds.clear();
+            cues.crustGaveWay(far, level.player);
+            assertEquals(List.of(BREAK), h.sounds, "the first break of a room is heard");
+        }
+    }
+
+    @Test void aBreakThrowsCrumbsOfStrawAndPeat() {
+        room();
+        standInTheMiddle();
+        for (int i = 0; i < 60 && level.fx.environment.grit().count() == 0; i++) run(HeadlessLevelHarness.STEP, HeadlessLevelHarness.STEP, false);
+        KimeriaParticleSystem grit = level.fx.environment.grit();
+        long broken = level.ground.fallingPlatforms.stream().filter(FallingPlatform::hasDropped).count();
+        assertTrue(broken > 0);
+        assertEquals(EnvironmentFx.CRUMBS * broken, grit.count(), "every piece that breaks throws its own");
+        for (int i = 0; i < grit.count(); i++) {
+            int n = i;
+            assertTrue(Stream.of(CRUST_COLOURS).anyMatch(c -> Math.abs(c[0] - grit.red(n)) < .001f && Math.abs(c[1] - grit.green(n)) < .001f && Math.abs(c[2] - grit.blue(n)) < .001f));
+        }
     }
 
     /** He dies or leaves while a piece is cracking: the room begun again is not silent for it. */

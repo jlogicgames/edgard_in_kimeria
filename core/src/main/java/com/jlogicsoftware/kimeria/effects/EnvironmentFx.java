@@ -93,12 +93,18 @@ public final class EnvironmentFx {
     /** How far under the platform's resting bottom edge a splinter may drift (the closest shipped floor is 16 px under one). */
     public static final float SPLINTER_REACH_PX = 12;
     private static final int SPLINTER_SIDES = 2;
-    private static final float SPLINTER_SPREAD_PX = 5, SPLINTER_START_SPREAD_PX = 2, SPLINTER_DRIFT_MIN = 8, SPLINTER_DRIFT_MAX = 22;
-    private static final float SPLINTER_LIFE_MIN = .35f, SPLINTER_LIFE_MAX = .6f, SPLINTER_SIZE_MIN = 1.5f, SPLINTER_SIZE_MAX = 2.5f;
+    private static final float SPLINTER_START_SPREAD_PX = 2, SPLINTER_LIFE_MIN = .35f, SPLINTER_LIFE_MAX = .6f;
+    /** What flies from a break: how far from its middle it starts, how far it drifts out, its size and its colours. */
+    private record Shards(float spread, float driftMin, float driftMax, float sizeMin, float sizeMax, float[] colours) {}
     /** The log's wood and its pale splinter (`8a5a30`, `c08a4c`, `efe6c4`). */
     private static final float[] LOG_SPLINTER_COLORS = {.541f, .353f, .188f, .753f, .541f, .298f, .937f, .902f, .769f};
     /** The rotten branch's dead grey wood, pale top and splinter (`7a6e6c`, `b8ad9c`, `efe6c4`). */
     private static final float[] BRANCH_SPLINTER_COLORS = {.478f, .431f, .424f, .722f, .678f, .612f, .937f, .902f, .769f};
+
+    private static final Shards LOG_SPLINTER = new Shards(5, 8, 22, 1.5f, 2.5f, LOG_SPLINTER_COLORS), BRANCH_SPLINTER = new Shards(5, 8, 22, 1.5f, 2.5f, BRANCH_SPLINTER_COLORS);
+    /** A piece of the Swamp's crust breaks (#1267): crumbs off its whole width, smaller than splinters, in the straw and the peat of bog-crust.grid (`c9b483`, `a08a5c`, `6e5a3a`): its darkest, `463824`, vanishes over the water. */
+    public static final int CRUMBS = 6;
+    private static final Shards CRUMB = new Shards(7, 2, 9, 1.5f, 2, new float[] {.788f, .706f, .514f, .627f, .541f, .361f, .431f, .353f, .227f});
 
     public static final float GRIT_EXTRA_SPREAD_PX = 24;
     private static final float GRIT_MAX_FALL_PX = 64;
@@ -128,6 +134,12 @@ public final class EnvironmentFx {
     public KimeriaParticleSystem grit() { return grit; }
 
     private static float range(RandomXS128 random, float min, float max) { return min + random.nextFloat() * (max - min); }
+    /** The index of a random colour's red. */
+    private static int pick(RandomXS128 random, float[] colours) { return random.nextInt(colours.length / COLOR_STRIDE) * COLOR_STRIDE; }
+    /** One speck of grit in the colour whose red is at {@code c}. */
+    private void speck(float fromX, float fromY, float toX, float toY, float life, float size, float[] colours, int c) {
+        grit.spawn(KimeriaParticleSystem.KIND_GRIT, fromX, fromY, toX, toY, life, size, colours[c], colours[c + GREEN], colours[c + BLUE]);
+    }
 
     /** Six smoke puffs rising from the hero's feet ({@code feetY} is the floor line, larger Y is lower). */
     public void dustPuff(float feetX, float feetY) { rise(PUFF, DUST_PER_PUFF, feetX, DUST_START_SPREAD_PX, feetY); }
@@ -144,7 +156,7 @@ public final class EnvironmentFx {
             float away = startX < centreX ? -1 : 1;
             float endX = startX + away * r.driftSpeed * life;
             float endY = floorY - range(random, r.riseMin, r.riseMax) * life;
-            int c = random.nextInt(DUST_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
+            int c = pick(random, DUST_COLORS);
             dust.spawn(KimeriaParticleSystem.KIND_SMOKE, startX, floorY - r.lift, endX, endY, life, r.size,
                 DUST_COLORS[c], DUST_COLORS[c + GREEN], DUST_COLORS[c + BLUE]);
         }
@@ -158,9 +170,9 @@ public final class EnvironmentFx {
             float away = startX < centreX ? -1 : 1;
             float life = range(random, k.lifeMin, k.lifeMax);
             float size = range(random, k.sizeMin, k.sizeMax);
-            int c = random.nextInt(k.colours.length / COLOR_STRIDE) * COLOR_STRIDE;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, floorY - k.startRise, startX + away * k.speed * life * random.nextFloat(), floorY - size / 2f,
-                life, size, k.colours[c], k.colours[c + GREEN], k.colours[c + BLUE]);
+            int c = pick(random, k.colours);
+            speck(startX, floorY - k.startRise, startX + away * k.speed * life * random.nextFloat(), floorY - size / 2f,
+                life, size, k.colours, c);
         }
     }
 
@@ -170,9 +182,8 @@ public final class EnvironmentFx {
         for (int n = 0; n < count; n++) {
             float x = centreX + range(random, -half - d.overhang, half + d.overhang);
             float size = range(random, d.sizeMin, d.sizeMax);
-            int c = random.nextInt(d.colours.length / COLOR_STRIDE) * COLOR_STRIDE;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, x, floorY - size / 2f, x, floorY - size / 2f, range(random, d.lifeMin, d.lifeMax), size,
-                d.colours[c], d.colours[c + GREEN], d.colours[c + BLUE]);
+            int c = pick(random, d.colours);
+            speck(x, floorY - size / 2f, x, floorY - size / 2f, range(random, d.lifeMin, d.lifeMax), size, d.colours, c);
         }
     }
 
@@ -217,10 +228,9 @@ public final class EnvironmentFx {
             float startX = x + range(random, -BARK_SPREAD_PX, BARK_SPREAD_PX);
             float away = startX < x ? -1 : 1;
             float life = range(random, BARK_LIFE_MIN, BARK_LIFE_MAX);
-            int c = random.nextInt(BARK_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, y, startX + away * BARK_DRIFT_PX * random.nextFloat(),
-                y + range(random, BARK_FALL_MIN, BARK_FALL_MAX), life, range(random, BARK_SIZE_MIN, BARK_SIZE_MAX),
-                BARK_COLORS[c], BARK_COLORS[c + GREEN], BARK_COLORS[c + BLUE]);
+            int c = pick(random, BARK_COLORS);
+            speck(startX, y, startX + away * BARK_DRIFT_PX * random.nextFloat(),
+                y + range(random, BARK_FALL_MIN, BARK_FALL_MAX), life, range(random, BARK_SIZE_MIN, BARK_SIZE_MAX), BARK_COLORS, c);
         }
     }
 
@@ -242,8 +252,8 @@ public final class EnvironmentFx {
         for (int n = 0; n < count; n++) {
             float at = x + range(random, -MIRE_BUBBLE_SPREAD_PX, MIRE_BUBBLE_SPREAD_PX);
             int c = COLOR_STRIDE + random.nextInt(MIRE_COLORS.length / COLOR_STRIDE - 1) * COLOR_STRIDE; // never the darkest
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, at, surfaceY - MIRE_BUBBLE_SIZE_PX / 2f, at, surfaceY - MIRE_BUBBLE_RISE_PX,
-                range(random, MIRE_BUBBLE_LIFE_MIN, MIRE_BUBBLE_LIFE_MAX), MIRE_BUBBLE_SIZE_PX, MIRE_COLORS[c], MIRE_COLORS[c + GREEN], MIRE_COLORS[c + BLUE]);
+            speck(at, surfaceY - MIRE_BUBBLE_SIZE_PX / 2f, at, surfaceY - MIRE_BUBBLE_RISE_PX,
+                range(random, MIRE_BUBBLE_LIFE_MIN, MIRE_BUBBLE_LIFE_MAX), MIRE_BUBBLE_SIZE_PX, MIRE_COLORS, c);
         }
     }
 
@@ -255,10 +265,9 @@ public final class EnvironmentFx {
             float away = n % THORN_SPECK_SIDES == 0 ? -1 : 1;
             float life = range(random, THORN_SPECK_LIFE_MIN, THORN_SPECK_LIFE_MAX);
             float size = range(random, THORN_SPECK_SIZE_MIN, THORN_SPECK_SIZE_MAX);
-            int c = random.nextInt(SOIL_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, floorY - THORN_SPECK_START_RISE_PX,
-                startX + away * THORN_SPECK_DRIFT_PX * (THORN_SPECK_DRIFT_MIN_FRACTION + random.nextFloat() * (1 - THORN_SPECK_DRIFT_MIN_FRACTION)), floorY - size / 2f, life, size,
-                SOIL_COLORS[c], SOIL_COLORS[c + GREEN], SOIL_COLORS[c + BLUE]);
+            int c = pick(random, SOIL_COLORS);
+            speck(startX, floorY - THORN_SPECK_START_RISE_PX,
+                startX + away * THORN_SPECK_DRIFT_PX * (THORN_SPECK_DRIFT_MIN_FRACTION + random.nextFloat() * (1 - THORN_SPECK_DRIFT_MIN_FRACTION)), floorY - size / 2f, life, size, SOIL_COLORS, c);
         }
     }
 
@@ -268,18 +277,24 @@ public final class EnvironmentFx {
      * under it; {@code deadWood} gives the rotten branch's greys instead of the log's browns.
      */
     public void splinters(float x, float crackY, float bottomY, boolean deadWood) {
-        float[] colors = deadWood ? BRANCH_SPLINTER_COLORS : LOG_SPLINTER_COLORS;
+        shards(deadWood ? BRANCH_SPLINTER : LOG_SPLINTER, SPLINTERS, x, crackY, bottomY);
+    }
+
+    /** {@value #CRUMBS} crumbs of a broken piece of crust, falling as {@link #splinters} do but close to it, into the water under it. */
+    public void crumbs(float x, float crackY, float bottomY) { shards(CRUMB, CRUMBS, x, crackY, bottomY); }
+
+    private void shards(Shards k, int count, float x, float crackY, float bottomY) {
         RandomXS128 random = grit.random();
-        for (int n = 0; n < SPLINTERS; n++) {
-            float startX = x + range(random, -SPLINTER_SPREAD_PX, SPLINTER_SPREAD_PX);
+        for (int n = 0; n < count; n++) {
+            float startX = x + range(random, -k.spread, k.spread);
             float startY = crackY + range(random, -SPLINTER_START_SPREAD_PX, SPLINTER_START_SPREAD_PX);
             float away = n % SPLINTER_SIDES == 0 ? -1 : 1;
-            float size = range(random, SPLINTER_SIZE_MIN, SPLINTER_SIZE_MAX);
-            int c = random.nextInt(colors.length / COLOR_STRIDE) * COLOR_STRIDE;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, startY,
-                startX + away * range(random, SPLINTER_DRIFT_MIN, SPLINTER_DRIFT_MAX),
+            float size = range(random, k.sizeMin, k.sizeMax);
+            int c = pick(random, k.colours);
+            speck(startX, startY,
+                startX + away * range(random, k.driftMin, k.driftMax),
                 bottomY + range(random, 0, SPLINTER_REACH_PX - size / 2f),
-                range(random, SPLINTER_LIFE_MIN, SPLINTER_LIFE_MAX), size, colors[c], colors[c + GREEN], colors[c + BLUE]);
+                range(random, SPLINTER_LIFE_MIN, SPLINTER_LIFE_MAX), size, k.colours, c);
         }
     }
 
@@ -314,9 +329,9 @@ public final class EnvironmentFx {
             float startX = gritX + range(random, -gritHalfWidth, gritHalfWidth);
             float life = range(random, GRIT_LIFE_MIN, GRIT_LIFE_MAX);
             float fall = Math.min(range(random, GRIT_SPEED_MIN, GRIT_SPEED_MAX) * life, GRIT_MAX_FALL_PX);
-            int c = random.nextInt(GRIT_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, gritY, startX, gritY + fall, life,
-                range(random, GRIT_SIZE_MIN, GRIT_SIZE_MAX), GRIT_COLORS[c], GRIT_COLORS[c + GREEN], GRIT_COLORS[c + BLUE]);
+            int c = pick(random, GRIT_COLORS);
+            speck(startX, gritY, startX, gritY + fall, life,
+                range(random, GRIT_SIZE_MIN, GRIT_SIZE_MAX), GRIT_COLORS, c);
         }
     }
 

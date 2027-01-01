@@ -68,7 +68,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `boss_stomp_blast.wav` | synth, swept noise + thud + boom + rumble (D204) | 0.85 s | -3.0 / -18.1 | the boss's head-stomp blast goes off, hit or miss (`BossAttacks.detonateStomp`); its tell is `boss_blow_charge` | made 2026-12-05; heard in the running game and accepted by the author, 2026-12-05 (#851) |
 | `spore_puff.wav` | synth, noise + muffled thump (#445) | 0.30 s | -9.0 / -27.1 | a honey fungus bursts, the same for the harmless and the false one (`TrapCues`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `puffball_burst.wav` | synth, jet noise + rough thump and wheeze (#558) | 0.45 s | -11.2 / -21.5 | the puffball's cloud starts, only while it is in the camera view (`TrapCues.heard`), once per cloud | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
-| `platform_crack.wav` | synth, noise: snaps, grinding and crackle, no voice (#444) | 0.38 s | -10.1 / -21.0 | a falling platform, rotten log or rotten branch gives way, once, as it starts to drop (`TrapCues.platformGaveWay`) | second version, accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)) |
+| `platform_crack.wav` | synth, noise: snaps, grinding and crackle, no voice (#444) | 0.38 s | -10.1 / -21.0 | a wooden falling platform (rotten log, rotten branch or plank; not the crust) gives way, once, as it starts to drop (`TrapCues.platformGaveWay`) | second version, accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)) |
 | `decoy_enter.wav` | synth, voice: a low falling "oo-uh", rough at the end (#854, seed 8201) | 0.50 s | -9.8 / -18.0 | the hero steps into a decoy portal, with the red leave ripple (`Level.beginLeaving`, D205) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
 | `decoy_return.wav` | synth, voice: a short rising "oh-ee" (#854, seed 8301) | 0.30 s | -11.6 / -18.5 | the hero steps into the side room's own portal back (`Level.beginLeaving`, D205) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
 | `portal_open.wav` | synth, voice: a rising breathy "oo" to "ah" swell (#852, seed 8401) | 1.00 s | -12.7 / -19.0 | once, as the portal of a gated exit starts to grow, when its lever's light arrives (`Level.openGatedExit`, D206, D332) | first version, not yet heard by the author ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852)); listen with `afplay assets/audio/portal_open.wav` |
@@ -86,6 +86,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `mire_free.wav` | synth, a rising suck and a pop, no voice (#782) | 0.28 s | -9.2 / -22.0 | he jumps out of the mire, in place of `dust_puff` | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
 | `mire_drown.wav` | synth, five bubbles that sink and slow, no voice (#782) | 0.70 s | -10.4 / -21.0 | he is deeper than 24 px and no jump frees him any more; 0.25 s later he dies with `hit` | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
 | `crust_crack.wav` | synth, dull cracks over a faint tearing of moss, no voice (#1267) | 0.22 s | -9.4 / -26.0 | he treads on a piece of crust, 0.3 s (0.6 s) before it breaks, one piece at a time (`TrapCues.crustCracked`) | first version, not yet heard by the author ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)) |
+| `crust_break.wav` | synth, a dull thump and a wet squelch with one bubble, no voice (#1267) | 0.19 s | -10.8 / -23.0 | a piece of crust breaks, at most one every 0.3 s behind a runner, always one under his feet (`TrapCues.crustGaveWay`) | first version, not yet heard by the author ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing and once per frame however many swarms it strikes (`MosquitoSwarm.hitBySword`, `FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch; swarms killed in one frame sound once (`FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
@@ -546,7 +547,7 @@ Accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_
 
 ### Platform crack (#444, seed 7701, D93)
 
-One noise-synth sound for the `FallingPlatform` giving way: the rotten log and the rotten branch share it, since both are wood
+One noise-synth sound for a wooden `FallingPlatform` giving way: the rotten log, the rotten branch and the Swamp's planks share it (the crust has its own, #1267)
 (the stone slab skin the issue also named was removed on 2026-11-21). Second version, 2026-11-28, accepted by the author the
 same day from the wav file, not in the running game ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)). The first one laid a short voiced /o/ to /u/ under the break; the author's verdict: it starts with an "oh" and
 there is nobody there to say it, so it is to be only the scraping and crackling of a broken platform. The exception to the
@@ -633,12 +634,16 @@ play. They count for him by ear: in, 0.5 s two gulps, 1.0 s a quick rising gurgl
 no drone: a hero who hops on at once hears only in and out, and one whose jump was pressed before he landed only out. Nothing sounds while he stands on the bank. `world.MireCues` plays them and throws the drops and bubbles that go with them (`EnvironmentFx.mireDrops`,
 `mireBubbles`); `MireCuesTest` pins each moment at 30, 60 and 144 frames a second. The dry `dust_puff` and its dust no longer come out of mire. Not yet heard by the author: [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782).
 
-### The Swamp's crust (#1267, seed 9401, D7)
+### The Swamp's crust (#1267, seeds 9401 and 9402, D7, D93)
 
 - `crust_crack` (0.22 s, RMS -26.0 dBFS, peak -9.4 dBFS, centroid about 880 Hz): four dull cracks around 820 Hz that come closer together and grow, over a faint tearing of moss that rises from 600 to 1000 Hz.
-  It says "it is giving way"; `platform_crack`, 5 dB louder, longer and with its snaps at 1.9 kHz, says "it is gone". No voice: the crust is a thing. Constants: `CRUST_*`.
-- Where it plays: as his feet touch a piece, at the start of the 0.3 s (0.6 s with the longer warnings; the sound itself is not stretched) before it breaks. A runner treads on about eight pieces a second, so a new crack waits until the piece heard last has broken: on a run they come
-  about 0.37 s apart (without the longer warnings) and never overlap, and every break has had a crack before it. `CrustCrackTest` pins it. Not yet heard by the author: [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
+  It says "it is giving way"; `crust_break` says "it is gone". No voice: the crust is a thing. Constants: `CRUST_*`.
+- `crust_break` (0.19 s, RMS -23.0 dBFS, peak -10.8 dBFS, centroid about 490 Hz): one dull thump of wet peat around 380 Hz, then a wet band that rises from 420 to 950 Hz with one round bubble. One low blow with water in it,
+  where the crack is several small ones without: 3 dB louder and well under it in pitch. It is 2 dB quieter than `platform_crack` and half as long; the crust no longer sounds like wood.
+- Where the crack plays: as his feet touch a piece, at the start of the 0.3 s (0.6 s with the longer warnings; the sound itself is not stretched) before it breaks. A runner treads on about eight pieces a second, so a new crack waits until the piece heard last has broken: on a run they come
+  about 0.37 s apart (without the longer warnings) and never overlap, and every break has had a crack before it.
+- Where the break plays: in the frame a piece gives way. Behind a runner a piece breaks every 0.12 s, so one is heard only if none was within the last 0.3 s; the crumbs fly from every piece. A piece under his feet is always
+  heard, however soon after another, for it may drop him. `CrustCrackTest` pins both sounds. Neither is heard by the author yet: [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267).
 
 ### Monster bodies (D101, seeds 6807-6808)
 
