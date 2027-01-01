@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
+import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.entity.enemy.Breakable;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.physics.ProjectileStep;
@@ -19,7 +20,7 @@ import com.jlogicsoftware.kimeria.world.RoomGround;
  */
 public final class AimedThrow {
     /** A thrower is broken by a weapon through its thing: every weapon asks the owner, the owner's throw answers. */
-    public interface Thrower extends Breakable {
+    public interface Thrower extends Breakable, LethalZones {
         AimedThrow thrown();
         @Override default boolean isBreakable() { return thrown().active(); }
         @Override default Rectangle breakableInto(Rectangle out) { return thrown().breakableInto(out); }
@@ -264,8 +265,16 @@ public final class AimedThrow {
         if (heroPresent() && !hero.isGotHit() && heroInBurst()) hitPending = true;
     }
 
+    private Rectangle burstBox() { return sweptScratch.set(spotX - BURST_HALF_WIDTH, spotY - BURST_HEIGHT, SIDES * BURST_HALF_WIDTH, BURST_HEIGHT); }
+
+    /** Its core in the air, and the burst: to come where its shadow grows, live on its spot. The thrower hands it on (#1290). */
+    public void lethalZones(LethalZones.Zones out) {
+        if (shadowOn || burstLeft > 0) out.box(burstLeft > 0, burstBox());
+        if (active) out.box(true, x - CORE / 2f, y - CORE / 2f, CORE, CORE);
+    }
+
     private boolean heroInBurst() {
-        return sweptScratch.set(spotX - BURST_HALF_WIDTH, spotY - BURST_HEIGHT, SIDES * BURST_HALF_WIDTH, BURST_HEIGHT).overlaps(hero.hitboxBoundsInto(heroScratch));
+        return burstBox().overlaps(hero.hitboxBoundsInto(heroScratch));
     }
 
     /** It ends where it is, on the hero (D93): its burst there. */

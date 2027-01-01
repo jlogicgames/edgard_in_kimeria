@@ -297,6 +297,8 @@ only in the menu backdrop.
 
 *Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the hero's sword is dangerous only after its 0.2 s wind-up.*
 
+*Amended by [D356](#d356-fourteenth-playtest-the-magpies-arc-the-books-binding-and-the-debug-view-1287-to-1291-2027-01-01) (2027-01-01): F1 draws everything that kills, not only attack colliders, magenta where it kills now and yellow where it will strike ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290)).*
+
 *Amended by [D251](#d251-the-snare-as-built-2026-12-11-details-d221) (2026-12-11): one trap, the snare, takes the hero's body off the floor (up to 64 px) and holds it still; the box and the picture still agree (within 2 px since the hanging picture sways, 2026-12-22).*
 
 - **Status:** Accepted
@@ -1220,6 +1222,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D44. Proximity traps: thorn root and bristling thorn tuft
 
+- **Amended by [D356](#d356-fourteenth-playtest-the-magpies-arc-the-books-binding-and-the-debug-view-1287-to-1291-2027-01-01) (2027-01-01):** the F1 view now outlines the thorns' lethal part ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290)).
 - **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** with the halved warning a straight walker is hit on an 80 px zone with the assist too, and in `forest-0-ladder` the thorns are up before he reaches them; the jump answers.
 - **Status:** Implemented, 2026-11-05 ([#231](https://github.com/jlogicgames/edgard_in_kimeria/issues/231)); the proximity family of [D42](#d42-forest-trap-set-explosive-trap-choice-and-tutorial-plan). **Not placed in any shipped level**: the tutorial integration is #235. Tested in test-resource maps only (`thorn-*.tmx`, `ProximityTrapsTest`).
 - **Decision:** two Tiled object types in `SpawnPoints`, both one class (`ThornTrap`): `ThornRoot` (the stake, sprite `TRAP_THORN_ROOT`, 16×24) and `ThornTuft` (`TRAP_THORN_TUFT`, 16×16). The object rectangle is the footprint; its bottom edge is the floor. Both sit quiet and **harmless** until the hero's body hitbox overlaps the **trigger zone**, then run one fixed sequence and stay lethal until the room is rebuilt.
@@ -9231,10 +9234,10 @@ points above are met where the text does not say, and what was added:
 
 ## D356. Fourteenth playtest: the magpie's arc, the book's binding and the debug view ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287) to [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291), 2027-01-01)
 
-- **Status:** the author passed on five remarks and asked for issues. Each issue holds a proposal; nothing is built. Record: [PLAYTEST_14.md](PLAYTEST_14.md).
+- **Status:** the author passed on five remarks and asked for issues. Each issue holds a proposal; what is built says so below. Record: [PLAYTEST_14.md](PLAYTEST_14.md).
 - **The magpie:** its cone should fly in a parabola ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287)).
 - **The book:** the binding shows under the torn last page ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288)), and then carries a drawing, chosen by the author from variants ([#1289](https://github.com/jlogicgames/edgard_in_kimeria/issues/1289)).
-- **Developer tools:** F1 shows the traps' and thrown things' boxes too ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290)), and `~` lists the debug keys ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)). Builds handed out stay without debug keys (D316).
+- **Developer tools:** F1 shows the traps' and thrown things' boxes too ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290); built 2027-01-01: everything that kills draws its own places, `LethalZones`, and `LethalZonesTest` kills the hero with every type that can kill to check them), and `~` lists the debug keys ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)). Builds handed out stay without debug keys (D316).
 - **Does not change yet:** D221, D240 and D327 stand until the change that amends them is built.
 
 ## D357. Around the picture the screen is black (2027-01-01, amends D53, D54, D56 and D92)

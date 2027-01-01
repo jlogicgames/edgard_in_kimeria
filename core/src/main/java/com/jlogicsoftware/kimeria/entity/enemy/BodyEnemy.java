@@ -167,6 +167,9 @@ public abstract class BodyEnemy<S extends Enum<S>> extends RemainsEnemy<S> {
         enter(walk);
     }
 
+    /** Its touch is harmless: what does kill is its own. */
+    @Override public abstract void lethalZones(Zones out);
+
     /** Its blow of the last frame lands now: whatever killed it on that frame has already ended it, so the kill wins the tie (D93). */
     protected final void landBite() {
         if (!bitePending) return;

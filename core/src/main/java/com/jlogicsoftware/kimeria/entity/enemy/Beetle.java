@@ -103,6 +103,11 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         return FlyingBeetle.reaches(body, centreX, floorY - BeetleFx.BODY_CENTRE_ABOVE_FLOOR, floorY);
     }
 
+    /** The burst where it is: its wind-up, a blade or a stomp sets it off. */
+    @Override public void lethalZones(Zones out) {
+        if (!isDefeated()) FlyingBeetle.showBurst(out, centreX(), floorY() - BeetleFx.BODY_CENTRE_ABOVE_FLOOR, floorY());
+    }
+
     /** The bounds of the burst's shape ({@link #reaches}) where the beetle is now. */
     public Rectangle blastBoundsInto(Rectangle out) {
         float floor = floorY();

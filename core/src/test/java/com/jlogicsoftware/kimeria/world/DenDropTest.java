@@ -213,6 +213,7 @@ class DenDropTest {
         @Override public void update(float dt) { }
         @Override public boolean lethalTo(Rectangle body) { return body.y + body.height > edge; }
         @Override public boolean everLethalIn(Rectangle area) { return false; }
+        @Override public void lethalZones(Zones out) { }
     }
 
     @Test void aLongFrameStillTakesHimInThroughThePit() {

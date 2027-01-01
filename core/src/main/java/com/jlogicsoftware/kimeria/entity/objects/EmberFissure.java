@@ -278,6 +278,11 @@ public class EmberFissure extends Entity implements LethalHazard {
     @Override
     public boolean lethalTo(Rectangle heroBody) { return jetOn && jetInto(jetScratch).overlaps(heroBody); }
 
+    @Override public void lethalZones(Zones out) {
+        out.box(false, columnInto(jetScratch));
+        if (jetOn) out.box(true, jetInto(jetScratch));
+    }
+
     /** Every place the jet can reach: the full column. */
     @Override
     public boolean everLethalIn(Rectangle area) { return columnInto(jetScratch).overlaps(area); }

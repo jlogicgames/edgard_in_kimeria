@@ -72,6 +72,8 @@ public final class FalseHoneyFungus extends FungusTrap implements LethalHazard {
         return cloudLive() && cloudBounds.overlaps(heroBody);
     }
 
+    @Override public void lethalZones(Zones out) { if (!isSpent()) out.box(cloudLive(), cloudBounds); }
+
     @Override
     public boolean everLethalIn(Rectangle area) {
         return cloudBounds.overlaps(area);

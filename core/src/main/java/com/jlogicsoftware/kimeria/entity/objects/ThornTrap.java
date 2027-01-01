@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 import java.util.List;
@@ -28,7 +29,7 @@ import java.util.function.Supplier;
  * resetting or arriving, nor after reaching the exit. {@code Level} passes a null body then, so the zone does
  * not trigger and the column does not kill; timers already running keep ticking (as a lit bomb fuse does).
  */
-public class ThornTrap extends Entity {
+public class ThornTrap extends Entity implements LethalZones {
     /** Lethal column of the root (art: a thin stake) and of the tuft (art: the spikes inside the 16x16 frame). */
     private static final float ROOT_KILL_WIDTH = 6f, ROOT_KILL_HEIGHT = 22f, TUFT_KILL_SIZE = 12f;
     /** Frames per sheet, in tools/sprite_layouts.py order. */
@@ -155,6 +156,11 @@ public class ThornTrap extends Entity {
             default -> 0f;
         };
         return out.set(position.x + (size.x - kind.killWidth) / 2f, position.y + size.y - height, kind.killWidth, height);
+    }
+
+    @Override public void lethalZones(Zones out) {
+        if (isLethal()) out.box(true, lethalInto(columnScratch));
+        else out.box(false, position.x + (size.x - kind.killWidth) / 2f, position.y + size.y - kind.killHeight, kind.killWidth, kind.killHeight);
     }
 
     public boolean isLethal() { return phase == Phase.ARMED || phase == Phase.RISING; }

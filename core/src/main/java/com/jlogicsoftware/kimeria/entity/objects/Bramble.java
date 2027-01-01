@@ -202,6 +202,11 @@ public class Bramble extends Entity implements LethalHazard {
         return lethalBoundsInto(band).overlaps(heroBody);
     }
 
+    @Override public void lethalZones(Zones out) {
+        out.box(false, fullBand);
+        out.box(true, lethalBoundsInto(band));
+    }
+
     @Override
     public boolean everLethalIn(Rectangle area) {
         return fullBand.overlaps(area);

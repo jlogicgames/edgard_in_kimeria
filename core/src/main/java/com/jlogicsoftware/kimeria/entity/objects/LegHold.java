@@ -156,6 +156,12 @@ public class LegHold extends Entity implements LethalHazard {
         };
     }
 
+    @Override public void lethalZones(Zones out) {
+        boolean open = phase == Phase.OPEN || phase == Phase.WARNING;
+        out.box(phase == Phase.SNAP, snapBoxInto(scratch));
+        if (open) out.box(true, openBoxInto(scratch));
+    }
+
     /** The most it can ever cover: the snapped arch. */
     @Override
     public boolean everLethalIn(Rectangle area) { return snapBoxInto(scratch).overlaps(area); }

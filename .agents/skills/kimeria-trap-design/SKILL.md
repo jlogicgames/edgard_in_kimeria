@@ -35,7 +35,7 @@ effect with [kimeria-particles](../kimeria-particles/SKILL.md) and a sound with 
 
 [kimeria-libgdx-rules](../kimeria-libgdx-rules/SKILL.md): Y grows downward, no allocation per frame. A class in
 `entity/objects/`; the warning only through `game.trapWarnings().duration(...)`, sampled once at the trigger; the
-hero is seen only while `Player.canLeaveRoom()`; a lethal trap implements `LethalHazard` and `Level` kills the hero, so it needs no callback for that; a placement check run for every room at load in `world/RoomChecks.java` (with a broken map in `RoomChecksTest`),
+hero is seen only while `Player.canLeaveRoom()`; a lethal trap implements `LethalHazard` and `Level` kills the hero, so it needs no callback for that; a trap that kills in any other way implements `entity.LethalZones`, and each of them draws in `lethalZones` the very boxes its hit test asks about, for the F1 view (magenta now, yellow to come, #1290); a placement check run for every room at load in `world/RoomChecks.java` (with a broken map in `RoomChecksTest`),
 mirrored in `tools/check_tiled_links.py` (its name in `LETHAL_KINDS` and `FLOWERS_LETHAL` there too, a root or a fungus in `ROOTS` or `FUNGI` of
 `tools/floor_decor.py`, a floor trap in its level's set in `testsupport/JumpRules`: no gate asks for these); reset by the room rebuild. The "stands on a floor" part of that check is never
 written again: `FloorCover.covers(FloorCover.of(collisions, platforms), floorY, from, to)` (`entity/objects/FloorCover.java`, #977), the trap keeping its own
@@ -64,7 +64,7 @@ for the class in `signals()` of `FirstMeetingPocketTest`, the pocket x as a whol
 
 ## 7. Test and record
 
-Tests: the telegraph equals the shared warning (both assist values), lethal only in the lethal part and phase, every
+Tests: `LethalZonesTest` kills the hero with the new type by itself and fails when he dies outside what F1 showed, or lives inside what it showed as live; a type that never kills gets its name in `HARMLESS` there, and one that kills with nothing shown as coming gets its name in `UNANNOUNCED`. It checks only the attacks its run reaches: a second attack of one type needs a test of its own. The telegraph equals the shared warning (both assist values), lethal only in the lethal part and phase, every
 counter passes at every phase or offset, reset on retry and Restart Level, pause freezes it. Run `./gradlew :core:test`
 and `python3 -m unittest discover -s tools -p 'test_*.py'`. Record the decision in DECISIONS.md and the card's final
 values in TRAPS.md; any "not yet" gets an open issue linked from the doc (AGENTS.md).

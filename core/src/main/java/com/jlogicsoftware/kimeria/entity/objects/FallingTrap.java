@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.entity.objects;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 
 import java.util.function.BooleanSupplier;
@@ -21,7 +22,7 @@ import java.util.function.Supplier;
  * fall pass until impact; the others (the stone) hurt on any contact. Death goes through the hero's own
  * {@code collidedWithActor(false)}, the same entry the bomb blast uses, with the same guards.
  */
-public abstract class FallingTrap extends Entity {
+public abstract class FallingTrap extends Entity implements LethalZones {
     public enum State { ARMED, WARNING, FALLING, SPENT }
 
     /** Fall acceleration in px/s^2: a 80 px drop takes 0.42 s, a 288 px drop 0.8 s. */
@@ -84,6 +85,12 @@ public abstract class FallingTrap extends Entity {
     /** Where the body can kill right now, or null when harmless (not falling). */
     public Rectangle lethalBounds() {
         return state == State.FALLING ? new Rectangle(position.x, position.y, size.x, size.y) : null;
+    }
+
+    @Override public void lethalZones(Zones out) {
+        if (state == State.SPENT) return;
+        out.box(false, position.x, position.y, size.x, landingBottom - position.y);
+        if (state == State.FALLING) out.box(true, position.x, position.y, size.x, size.y);
     }
 
     /** The body's box as drawn, whatever the state. */

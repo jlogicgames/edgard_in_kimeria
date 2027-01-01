@@ -227,6 +227,9 @@ public class Owl extends BodyEnemy<Owl.State> {
         else if (stateClock >= DIVE_SECONDS) beginReturn();
     }
 
+    /** Its dive follows the hero, so there is no place to show before it. */
+    @Override public void lethalZones(Zones out) { if (current == State.DIVE) out.box(true, hitboxBoundsInto(bodyScratch)); }
+
     /** True between the frame its dive touched him and the next, when the strike lands unless a hit kills the owl first (the tie). */
     public boolean strikePending() { return hitPending; }
 

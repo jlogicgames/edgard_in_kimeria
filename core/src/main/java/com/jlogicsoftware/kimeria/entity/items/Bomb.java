@@ -10,13 +10,14 @@ import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.BombExplosionEffect;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.entity.WorldObject;
 
 import java.util.function.Consumer;
 
 /** One-shot contact bomb: a small trigger starts a warning, then a 64x64 blast. */
-public class Bomb extends Entity implements Restorable<Bomb.Snapshot> {
+public class Bomb extends Entity implements Restorable<Bomb.Snapshot>, LethalZones {
     private static final float STEP_TIME = 0.1f;
     private static final float BLAST_SIZE = 64f;
     private static final float WARNING_FLASH_INTERVAL_SECONDS = 0.15f;
@@ -69,6 +70,12 @@ public class Bomb extends Entity implements Restorable<Bomb.Snapshot> {
         warningElapsed = 0f;
     }
 
+    private float blastLeft() { return centerX() - BLAST_SIZE / 2f; }
+    private float blastTop() { return centerY() - BLAST_SIZE / 2f; }
+
+    /** It is gone in the frame it goes off, so its blast is only ever seen coming. */
+    @Override public void lethalZones(Zones out) { out.box(false, blastLeft(), blastTop(), BLAST_SIZE, BLAST_SIZE); }
+
     private void explode() {
         state = State.EXPLODED;
         if (game.playSounds()) game.playSound("explosion");
@@ -76,8 +83,7 @@ public class Bomb extends Entity implements Restorable<Bomb.Snapshot> {
         spawner.accept(new BombExplosionEffect(centerX(), body.y + body.height, BLAST_SIZE, 0.7f));
         removeFromParent();
         // One overlap check at detonation; the lingering shader effect is cosmetic.
-        onExplosion.accept(new Rectangle(centerX() - BLAST_SIZE / 2f,
-            centerY() - BLAST_SIZE / 2f, BLAST_SIZE, BLAST_SIZE));
+        onExplosion.accept(new Rectangle(blastLeft(), blastTop(), BLAST_SIZE, BLAST_SIZE));
     }
 
     @Override

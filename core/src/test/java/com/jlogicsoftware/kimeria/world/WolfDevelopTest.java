@@ -370,6 +370,29 @@ class WolfDevelopTest {
         assertFalse(alive(level), "a hero who goes on is bitten");
     }
 
+    /** The F1 view (#1290): the jump bite's spot is shown while it gathers, and its jaws while they fly. */
+    @Test void theDebugViewShowsTheJumpBiteComingAndItsJawsInTheAir() {
+        Level level = harness.roomOf("wolf-perch", 0);
+        Wolf w = leapingFromTheBay(level, 100);
+        LethalZonesTest.Frame coming = null;
+        while (w.state() == Wolf.State.POUNCE_COIL) {
+            level.showLethalZones(coming = new LethalZonesTest.Frame());
+            assertFalse(coming.live(), "the tell is harmless");
+            frame(level);
+        }
+        int flight = 0;
+        for (; w.state() == Wolf.State.POUNCE && alive(level); flight++) {
+            LethalZonesTest.Frame seen = new LethalZonesTest.Frame();
+            level.showLethalZones(seen);
+            assertTrue(seen.touches(w.jawBoxInto(new Rectangle()), true), "flight " + flight);
+            frame(level);
+        }
+        assertTrue(flight > 0);
+        settle(level, 2);
+        assertFalse(alive(level));
+        assertTrue(coming.comes(level.player.hitboxBounds()), "bitten where it was shown");
+    }
+
     @Test void notBeforeHisFeetComeBelowWhereHeStood() {
         Level level = harness.roomOf("wolf-perch", 0);
         Wolf w = bayedUnder(level, NEAR_END);
