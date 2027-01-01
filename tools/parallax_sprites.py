@@ -3,7 +3,7 @@
 
 `art/parallax/<set>/<tileset>.grid` is one tileset (`forest`: sky, far, grove, mid, the floor decor (D177), the cave of the side
 rooms (#873), the burrow of the wolf dens (#995) and the foreground fg (pixel
-defocus, exported as a Tiled collection of images: every piece a sub-rectangle of one packed sheet, so the game binds one texture, placed as tile objects); `shared`: stars, moon and clouds, used by every world; `swamp`: the water plants, sky, mist, water, and the shared moon and clouds in its own colours through `base`, the foreground fg, a collection like the forest's, the floor decor, and the trees and
+defocus, exported as a Tiled collection of images: every piece a sub-rectangle of one packed sheet, so the game binds one texture, placed as tile objects); `shared`: stars, moon and clouds, used by every world; `swamp`: the water plants, sky, water, and the shared moon and clouds in its own colours through `base`, the foreground fg, a collection like the forest's, the floor decor, and the trees and
 mossy boughs, drawn elsewhere, #781): pieces (modular stamps) of
 whole 16 px tiles, one character per pixel (the drawing itself, like an artist's file). This module only parses, packs the
 pieces into a sheet and writes files; it contains no drawing logic and no ImageDraw/putpixel calls. Soft edges (the
@@ -29,7 +29,7 @@ DIR = PARALLAX / 'forest'
 TILESETS = ('forest/sky', 'forest/far', 'forest/grove', 'forest/mid', 'forest/fg', 'shared/stars',
             'shared/moon', 'shared/clouds', 'forest/floor', 'forest/cave', 'forest/den', 'forest/cave-hive', 'forest/den-teeth', 'forest/den-midges',
             'forest/cave-tree', 'forest/cave-combs', 'forest/cave-pale', 'forest/cave-roots', 'forest/cave-ruts', 'forest/cave-thicket', 'forest/cave-tumble', 'forest/cave-burrow', 'forest/cave-copse', 'forest/cave-fork', 'forest/cave-logs', 'forest/cave-noose', 'forest/cave-scar', 'forest/cave-verge', 'forest/cave-weir',
-            'swamp/plants', 'swamp/sky', 'swamp/moon', 'swamp/clouds-high', 'swamp/clouds-mid', 'swamp/clouds-low', 'swamp/mist', 'swamp/water',
+            'swamp/plants', 'swamp/sky', 'swamp/moon', 'swamp/clouds-high', 'swamp/clouds-mid', 'swamp/clouds-low', 'swamp/water',
             'swamp/fg', 'swamp/floor', 'swamp/haze', 'swamp/far', 'swamp/mid', 'swamp/boughs', 'swamp/mirror',
             'swamp/hills', 'swamp/thicket')   # appended last: an earlier tileset keeps its gids
 SHEET_COLUMNS = 16

@@ -158,7 +158,7 @@ same immediate room retry as any fall, without death slow motion.
 
 Everything in a map belongs to its room. Keep
 collision shapes, patrol routes, and interactive objects within the room's
-bounds. A trigger's target is an object of the same map. Atmosphere (fireflies; fog is menu-only)
+bounds. A trigger's target is an object of the same map. Atmosphere (fireflies; the Swamp's fog, D353)
 is decorative and continues across retries. The falling leaves are the exception: the `Room` marker's int property `leaves` (default 0,
 [#473](https://github.com/jlogicgames/edgard_in_kimeria/issues/473)) sets how many leaves drift down that room; they start fresh with the room, are cleared on
 every room change, death and retry, and never start over a trap object's columns (ART_DIRECTION.md, "Falling leaves"). Put it only on a room with trees
@@ -1081,7 +1081,7 @@ has been secured collapsed. Final-policy route evidence is in [HEALER.md](HEALER
 
 The historical 2026-10-14 table above includes the superseded proximity slow motion.
 Gameplay now runs at normal speed around bats; death still owns its separate slow-motion
-presentation. Fog is created only by the menu backdrop. Enemy AI/contact, bombs, quicksand,
+presentation. Fog is in the menu backdrop and, since D353, low in the Swamp; no Forest room has it. Enemy AI/contact, bombs, quicksand,
 platforms and triggers remain enabled in the real-input replays below, with invulnerability
 and assist off. Each route succeeded on three consecutive identical attempts under the
 then-current 20 s required-route / 30 s collection-route limits. Those results are

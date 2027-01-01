@@ -9,6 +9,7 @@ import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.backends.headless.mock.graphics.MockGraphics;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.effects.FogNoise;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -90,6 +91,7 @@ class KimeriaGameClockSetBackTest {
         Gdx.gl = Gdx.gl20 = new StubGL20();
         Shaders.forget();
         SoftDot.forget();
+        FogNoise.forget();
         game = new KimeriaGame(false, false, new DisplayControl() {
             @Override public boolean available() { return false; }
             @Override public boolean active() { return false; }
@@ -105,6 +107,7 @@ class KimeriaGameClockSetBackTest {
     @AfterEach void restore() {
         Shaders.forget();
         SoftDot.forget();
+        FogNoise.forget();
         Gdx.audio = previousAudio;
         harness.restoreGlobals();
     }

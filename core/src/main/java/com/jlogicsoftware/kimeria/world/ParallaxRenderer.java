@@ -45,11 +45,14 @@ public final class ParallaxRenderer {
     private float originX;
     /** Accumulated drift in px per shared layer, kept below the layer's wrap length. */
     private final float[] drift;
+    /** The fog that lies over some of the shared layers. */
+    private final GroundFog fog;
 
     /** {@link #enter} a room before drawing. */
     public ParallaxRenderer(TiledMapData backdrop) {
         map = backdrop;
         drift = new float[map.sceneryLayers.size()];
+        fog = new GroundFog(map.sceneryLayers);
     }
 
     /** A cave with no rock layer would draw nothing behind it (#873): the load fails instead. */
@@ -104,8 +107,9 @@ public final class ParallaxRenderer {
     /** The fractional drift of scenery layer {@code index} now (0 for a still layer). */
     float driftOf(int index) { return driftOffset(drift[index], map.sceneryLayers.get(index).wrapX); }
 
-    /** Advances the clouds' drift by real time. */
+    /** Advances the clouds' drift and the fog by real time. */
     public void update(float dt) {
+        fog.update(dt);
         for (int i = 0; i < drift.length; i++) {
             SceneryLayer layer = map.sceneryLayers.get(i);
             if (layer.driftX == 0 || layer.wrapX <= 0) continue;
@@ -150,6 +154,7 @@ public final class ParallaxRenderer {
             float baseY = layerBaseY(layer, view.y, originY);
             drawWrapped(batch, layer, baseX + driftOffset(drift[i], layer.wrapX), baseY, view);
             if (layer.opacity != 1f) batch.setPackedColor(packed);
+            fog.render(batch, i, baseX, baseY, view);
             if (overlay != null) {
                 overlay.afterLayer(batch, i, baseX, baseY);
                 batch.setPackedColor(packed);

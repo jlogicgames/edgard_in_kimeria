@@ -35,10 +35,11 @@ public final class NoopBatch implements Batch {
     private final float[] rotatedX = new float[8], rotatedY = new float[8], rotatedWidth = new float[8], rotatedHeight = new float[8];
     /** Count and last width of the UV texture draws (the nine-argument texture form, a cropped region: the thread drawing in, #495). */
     private int croppedCount;
-    private float lastCroppedWidth;
+    private float lastCroppedWidth, lastCroppedY;
 
     public int croppedCount() { return croppedCount; }
     public float lastCroppedWidth() { return lastCroppedWidth; }
+    public float lastCroppedY() { return lastCroppedY; }
     public float rotationOf(int i) { return rotations[i]; }
 
     /** The alpha the {@code i}th rotated draw was made with (a melting cut-out). */
@@ -93,7 +94,7 @@ public final class NoopBatch implements Batch {
         int srcWidth, int srcHeight, boolean flipX, boolean flipY) { }
     @Override public void draw(Texture texture, float x, float y, int srcX, int srcY, int srcWidth, int srcHeight) { }
     @Override public void draw(Texture texture, float x, float y, float width, float height, float u, float v, float u2, float v2) {
-        croppedCount++; lastCroppedWidth = width;
+        croppedCount++; lastCroppedWidth = width; lastCroppedY = y;
     }
     @Override public void draw(Texture texture, float x, float y) { }
     @Override public void draw(Texture texture, float x, float y, float width, float height) {

@@ -50,6 +50,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops
+import ground_fog
 import parallax_sprites as sprites
 import tmx
 from check_tiled_links import decor_trunk_kinds
@@ -88,9 +89,10 @@ DRIFT_PHASES = 8  # samples of a clouds layer's drift along its wrap length
 HALF_UP = 0.5
 GID_MASK = 0x0FFFFFFF  # Tiled keeps the flip flags in a gid's top bits
 PLAY_LAYER = 'Background'  # the play layer: the game draws it after every scenery layer
+FOG = 'fog'  # the name of a bank of fog among the scenery layers
 SCENERY_ATTRIBUTES = ('parallaxx', 'parallaxy')  # a layer with one, or the property scenery=true, is scenery (TiledMapData.isScenery)
 SCENERY_PROPERTY = 'scenery'
-BACKGROUND_PROPERTY = 'background'  # D92: a Tiled colour, #RRGGBB or #AARRGGBB with alpha ff (Level.parseBackground)
+BACKGROUND_PROPERTY = 'background'  # D92: a Tiled colour, #RRGGBB or #AARRGGBB with alpha ff (TiledColour.parse)
 HEX_RGB = 6  # digits of #RRGGBB
 HEX_ARGB = 8  # digits of #AARRGGBB
 HEX_PAIR = 2  # digits per channel
@@ -1204,6 +1206,11 @@ def own_layers(root, name):
         props = {p.get('name'): p.get('value') for p in layer.findall('properties/property')}
         result.append(Scenery(layer.get('name'), image, float(layer.get('parallaxx', 1)), int(float(layer.get('offsetx', 0))),
                               int(float(layer.get('offsety', 0))), int(float(props.get('wrapx', 0))), float(props.get('driftx', 0)) != 0, drawn_cells(image), 0))
+        if 'fogtop' in props:   # the bank of fog over it (world/GroundFog, D353), sampled at DRIFT_PHASES places, two in each of four states of its two readings
+            alpha = Image.fromarray(ground_fog.banks(props))
+            bank = Image.new('RGBA', alpha.size, tuple(parse_colour(props['fogcolor'])))
+            bank.putalpha(alpha)
+            result.append(Scenery(FOG, bank, float(layer.get('parallaxx', 1)), 0, int(props['fogtop']), bank.width, True, drawn_cells(bank), 0))
     return result
 
 
@@ -1281,7 +1288,7 @@ class Scene:
             over = Image.new('RGBA', (right - left, bottom - top))   # everything drawn after the first clouds layer
             self.draw(over, self.layers[drifting[0] + 1:], box, cam, 0)
             over.alpha_composite(self.play.crop(box))
-            if over.getchannel('A').getextrema()[0] != CHANNEL_MAX:
+            if over.getchannel('A').getextrema()[0] != CHANNEL_MAX or any(layer.name == FOG for layer in self.layers):   # fog moves before trunks too
                 phases = range(DRIFT_PHASES)
         images = []
         for phase in phases:
@@ -1306,7 +1313,7 @@ class Scene:
 
 
 def parse_colour(value):
-    """(r, g, b) of a Tiled colour as Level.parseBackground reads it: #RRGGBB, or #AARRGGBB with alpha ff."""
+    """(r, g, b) of a Tiled colour as TiledColour.parse reads it: #RRGGBB, or #AARRGGBB with alpha ff."""
     digits = value[1:] if value.startswith('#') else value
     if len(digits) not in (HEX_RGB, HEX_ARGB) or any(c not in '0123456789abcdefABCDEF' for c in digits):
         raise ValueError(f'{BACKGROUND_PROPERTY}: expected #RRGGBB or #AARRGGBB, got {value!r}')

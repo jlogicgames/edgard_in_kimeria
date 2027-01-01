@@ -368,7 +368,7 @@ class InstalledMapTest(unittest.TestCase):
 class SwampBackdropTest(unittest.TestCase):
     """The Swamp's wood stands on one water (#781): what stands lower in the picture is nearer, so it is drawn later. The two fallen trunks were first drawn
     behind the giants they lie in front of."""
-    FLAT = ('sky', 'moon', 'clouds-low', 'clouds-mid', 'clouds-high', 'shade', 'mist-far', 'mist-near', 'mist-water', 'water', 'glimmer', 'ripples', 'mirror')
+    FLAT = ('sky', 'moon', 'clouds-low', 'clouds-mid', 'clouds-high', 'shade', 'water', 'glimmer', 'ripples', 'mirror')
 
     def test_what_stands_nearer_is_drawn_over_what_stands_farther(self):
         root, sets, _ = pm.tile_images(game.ROOT / 'assets/tiles/swamp/backdrop.tmx')
