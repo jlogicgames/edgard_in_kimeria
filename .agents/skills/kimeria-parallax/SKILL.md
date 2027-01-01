@@ -16,7 +16,7 @@ Draw art with [kimeria-art-direction](../kimeria-art-direction/SKILL.md); move g
 
 | Draw order | Layer | Factor | In the map |
 | --- | --- | --- | --- |
-| 1 | sky, stars, moon, clouds (clouds also drift) | 0 | scenery tile layers of `<world>/backdrop.tmx` |
+| 1 | sky, stars, moon, clouds (clouds also drift; in the Swamp they lie behind the moon, D354) | 0 | scenery tile layers of `<world>/backdrop.tmx` |
 | 2 | far, grove, mid | 0.15, 0.25, 0.4 | scenery tile layers of `<world>/backdrop.tmx` |
 | 3 | `floor-decor` (still mushrooms and sticks, D177), `play-above`, `play-below` | 1 | scenery tile layers of the room's map, no collision |
 | 4 | play layer, objects, hero | 1 | the one tile layer that is not scenery, and the object groups |
@@ -51,6 +51,8 @@ equals its horizontal one. World Y grows downward.
   hummock, mechanism, pickup or pit lies behind it or in the middle half of the view (about 720 px of run for `rise-fern`). The
   gate (`check_middle`) allows a quiet run and does not ask for a piece there. Low clumps (`clump-fern`, `clump-grass`,
   `clump-leaves`, `clump-mixed`, top y 304) hold the 480 px of D153. The Forest's rooms keep D153 as it is.
+- **The Swamp's moon (D354):** at a room's first camera at least 0.45 of its disc is open and clearly lighter than the sky (`check_moon`). If a new room fails, take another
+  `backdropx` or move the foreground piece that covers it.
 - **Stones (D113):** a room with a falling or thrown stone takes no `near-canopy`; by swaying `HangingVine` objects take a fern,
   not a vine curtain.
 - **HUD:** drawn after the world, over every layer. A piece under it is fine; move nothing for it.

@@ -195,7 +195,7 @@
     <property name="kind" value="cotton-grass"/>
    </properties>
   </object>
-  <object id="19" name="Decor" type="Decor" x="1064" y="278" width="28" height="26">
+  <object id="19" name="Decor" type="Decor" x="1048" y="278" width="28" height="26">
    <properties>
     <property name="kind" value="cotton-grass"/>
    </properties>

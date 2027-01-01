@@ -1088,7 +1088,7 @@ Rejected: an olive grey palette (background and earth run together) and black wa
 | Sky, from the top: y 0 / 90 / 170 / 235 | 0.213 / 0.290 / 0.348 / 0.337 (sketch: 0.25 / 0.32 / 0.36 / 0.38) | 0.027 / 0.037 / 0.046 / 0.046 | 170 / 160 / 152 / 151 |
 | Sky behind the water: y 262 / 300 / 367 | 0.235 / 0.109 / 0.061 (sketch: 0.28 / 0.12 / 0.07) | 0.027 / 0.021 / 0.010 | 162 / 175 / 195 |
 | Clouds | 0.17 to 0.37 (sketch: 0.22 to 0.52) | 0.022 | 165 |
-| Moon | 0.374, its marks down to 0.351 (sketch: 0.58) | 0.045 | 142 |
+| Moon, drawn at 0.84 alpha over the clouds | 0.58, its marks down to 0.49 (sketch: 0.58; until 2027-01-01: 0.374 to 0.351, lost in the sky) | 0.045 | 142 |
 | Mist, one colour in four strengths of alpha | 0.366 (sketch: 0.41) | 0.048 | 152 |
 | Wooded hills, behind every trunk | 0.263, one flat colour (not in the sketch) | 0.037 | 156 |
 | Haze, the farthest trunks | 0.232 to 0.258 (sketch: 0.295 to 0.33) | 0.032 | 158 |
@@ -1111,8 +1111,11 @@ together: 480 px at least between two middle trees and 320 px between two far on
 
 **As built, 2026-12-31** (`assets/tiles/swamp/backdrop.tmx`). The author found the distance empty, chose the dark version over one with an open light horizon and asked for no bare horizon: hills at the back and many dead
 trees, as in photographs of swamps on Wikipedia; they approved the result the same day. Two rows of wooded hills (`hills.grid`, half a turn of their 1280 px loop apart) close the sky down to the water. In front of them
-the wood is dense: two rows each of haze, dead stands (`thicket.grid`), far trunks and middle trees, with sedge on the far shore and the middle trees mirrored in the water (`mirror.grid`). The clouds are raised, so the dim
-moon shows low between the trunks. What stands lower in the picture is nearer and is drawn later, so a fallen trunk lies over the giants behind it (`SwampBackdropTest`).
+the wood is dense: two rows each of haze, dead stands (`thicket.grid`), far trunks and middle trees, with sedge on the far shore and the middle trees mirrored in the water (`mirror.grid`). The clouds are raised. What stands lower in the picture is nearer and is drawn later, so a fallen trunk lies over the giants behind it (`SwampBackdropTest`).
+
+**The moon (2027-01-01, [D354](DECISIONS.md#d354-the-swamps-moon-hangs-where-every-worlds-does-and-is-found-at-a-glance-781-2027-01-01-amends-d108)).** It hangs up and right at the place it has in every world, the side every moon edge is lit from. The three cloud layers drift behind it and show
+faintly through its disc: in front, the upper clouds alone would leave as little as 0.16 of it open. The rows of the middle wood, its fallen trunks and its reflections are turned round their loop, each tree as it was, so that no thick
+trunk stands before the moon where a room begins. `check_moon` in `tools/parallax_mock.py` holds the place, the open part and the brightness.
 
 **The hero over the built layers**, two measurements that are not one series. Over this backdrop, by a scratch script over many camera places in the three rooms (mean OKLab lightness difference of his outline to what is
 behind it, floor 0.28): standing 0.355 at worst; jumping under 0.28 in at most 1 % of places, 0.271 at worst; falling in at most 9 %, 0.231 at worst. Over the earlier backdrop, without the hills, measured another way:
