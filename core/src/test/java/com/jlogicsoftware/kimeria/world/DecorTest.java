@@ -54,7 +54,7 @@ class DecorTest {
     }
 
     @Test void theBushKindLoadsAndAnUnknownOrMissingKindFailsTheLoad() {
-        assertEquals(java.util.Set.of("bog-snag", "bush", "ledum", "cattail", "cotton-grass", "lily-pad", "lily-pad-small", "duckweed", "flowers", "flower-one", "flower-tall", "flower-two", "lookalike", "trunk", "trunk-knot", "snag", "crown-droop", "crown-broad", "crown-round",
+        assertEquals(java.util.Set.of("bog-snag", "bridge-post", "bush", "ledum", "cattail", "cotton-grass", "lily-pad", "lily-pad-small", "duckweed", "flowers", "flower-one", "flower-tall", "flower-two", "lookalike", "trunk", "trunk-knot", "snag", "crown-droop", "crown-broad", "crown-round",
             "crown-droop-fine", "crown-broad-fine", "crown-round-fine"), Decor.kindNames());
         assertEquals(Decor.FRAMES, Decor.fromMap(harness.assets(), object("Bush"), "x").frameCount());
         var unknown = assertThrows(IllegalArgumentException.class, () -> Decor.fromMap(harness.assets(), object("tree"), "'Bush' [7]"));

@@ -127,8 +127,11 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Lev
 
     /** Horizontal speed it carries a rider at (px/s): zero while stopped or vertical. Allocation-free, called every frame while riding. */
     public float riderVelocityX() {
-        return isRunning() && !isVertical ? moveDirection * moveSpeed : 0f;
+        return isRunning() && !isVertical ? moveDirection * pace() : 0f;
     }
+
+    /** Its speed at this moment, px/s; a log of the Swamp changes it. */
+    protected float pace() { return moveSpeed; }
 
     public float moveSpeed() {
         return moveSpeed;
@@ -173,7 +176,7 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Lev
             moveDirection = 1;
         }
         reportTurn(before);
-        position.y += moveDirection * moveSpeed * dt;
+        position.y += moveDirection * pace() * dt;
     }
 
     private void moveHorizontally(float dt) {
@@ -186,7 +189,7 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Lev
             facingRight = true;
         }
         reportTurn(before);
-        position.x += moveDirection * moveSpeed * dt;
+        position.x += moveDirection * pace() * dt;
     }
 
     private void reportTurn(int before) {

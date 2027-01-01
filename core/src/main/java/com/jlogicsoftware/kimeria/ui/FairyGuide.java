@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.items.FernFlower;
 import com.jlogicsoftware.kimeria.effects.SoftGlowFx;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import java.util.function.Predicate;
@@ -55,6 +56,8 @@ public final class FairyGuide {
      * slots, an oval hugging it grown by {@link #GLOW_PAD}. More marks than slots are not lit (the glints still show them).
      */
     static final float SELF_RADIUS = 4f;
+    /** How long she is out of sight in a bud. */
+    static final float INSIDE_SECONDS = .3f;
     private static final long SELF_SEED = 0xFA1121L;
     static final int MARKS = 12;
     /**
@@ -111,6 +114,8 @@ public final class FairyGuide {
     /** Frame centre, and where she is heading. */
     private float x, y, goalX, goalY;
     private float time, modeTime, alpha;
+    /** The bud she flies into, where she set out, and the seconds since; below zero when there is none. */
+    private float budX, budY, fromX, fromY, inBud = -1;
 
     public FairyGuide(Assets assets) {
         for (int i = 0; i < BODY_FRAMES; i++) body[i] = assets.region(BODY_SHEET, i * FRAME, 0, FRAME, FRAME);
@@ -123,6 +128,14 @@ public final class FairyGuide {
 
     /** Lets her keep clear of walls beside the hero (#728); without it she ignores the walls. */
     public void setSolids(Solids solids) { this.solids = solids; }
+
+    /** She flies into a fern bud from where she is, {@code FernFlower.FLIGHT_SECONDS} long, stays in it for {@link #INSIDE_SECONDS} and comes back out to the hero. */
+    public void enter(float x, float y) {
+        if (mode == Mode.HIDDEN) return;
+        budX = x; budY = y; fromX = this.x; fromY = this.y;
+        inBud = 0;
+        setMode(Mode.FLY);
+    }
 
     /** What the forest's own light is on (D332): she does not mark it as well. */
     public void setLit(Predicate<Entity> lit) { this.lit = lit; }
@@ -149,7 +162,7 @@ public final class FairyGuide {
     public void reset() {
         changed.clear(); linked.clear(); passive.clear(); cue.clear();
         changedLeft = 0; cueLeft = 0; cueSizing = false; hasKey = false; dwell = 0; hopTime = 0;
-        offscreen = null; selected = null; pointedAt = null;
+        offscreen = null; selected = null; pointedAt = null; inBud = -1;
         setMode(Mode.HIDDEN);
     }
 
@@ -213,6 +226,7 @@ public final class FairyGuide {
             offscreen = null;
         }
         if (!present) {
+            inBud = -1;
             alpha = Math.max(0, alpha - dt / FADE_SECONDS);
             if (alpha == 0) setMode(Mode.HIDDEN);
             arrivePending &= hero != null;
@@ -230,6 +244,7 @@ public final class FairyGuide {
             if (modeTime < APPEAR_FRAME_SECONDS * APPEAR_FRAMES) return;
             setMode(Mode.IDLE);
         }
+        if (inBud >= 0 && visitBud(dt)) return;
         Rectangle view = viewSource != null ? viewSource.get() : null;
         if (cueSizing) sizeCue(view);
         offscreen = offscreenTarget(view);
@@ -251,6 +266,17 @@ public final class FairyGuide {
             hopTime += dt;
             if (mode == Mode.TWINKLE) dwell += dt;
         }
+    }
+
+    /** One step of the visit; false when it is over. */
+    private boolean visitBud(float dt) {
+        inBud += dt;
+        if (inBud >= FernFlower.FLIGHT_SECONDS + INSIDE_SECONDS) { inBud = -1; return false; }
+        float way = Math.min(1, inBud / FernFlower.FLIGHT_SECONDS);
+        x = MathUtils.lerp(fromX, budX, way);
+        y = MathUtils.lerp(fromY, budY, way);
+        if (way == 1) alpha = 0;
+        return true;
     }
 
     /**

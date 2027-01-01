@@ -117,7 +117,8 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 <!-- trap-catalogue:end -->
 
 `FallingPlatform` with `skin=log` (the rotten log, D46; also the look of an object with no `skin`) or `skin=branch` (the rotten tree branch, D80) is the same type
-and row: their rotten look is the cue. The plank skin (a lashed oak plank, formerly a yellow-and-black striped slab) was removed on 2026-11-21: in the Forest the falling platform has one look, the rotten log.
+and row: their rotten look is the cue. The plank skin (a lashed oak plank, formerly a yellow-and-black striped slab) was removed on 2026-11-21: in the Forest the falling platform has one look, the rotten log. The Swamp's old footbridge
+is a third look, in planks ([D350](DECISIONS.md#d350-the-old-footbridge-of-the-swamp-1267-2026-12-31-amends-d46), [card](#the-old-footbridge-of-the-swamp)).
 `skin=crust` is a piece of the Swamp's crust, played in trial rooms ([SWAMP_1.md](SWAMP_1.md), [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)): it breaks after 0.3 s, gives no light, and once broken carries nobody.
 
 ### Spawn types that are not traps
@@ -132,13 +133,13 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `Torch` | scenery | Light source; never harmful. No Forest map holds one (#1180). |
 | `Stone` | tool | The hero's carryable stone. |
 | `CarryableTorch` | tool | The hero's carryable torch. |
-| `Trigger` | mechanism | An invisible switch area for mechanisms; it never hurts. |
+| `Trigger` | mechanism | An invisible switch area for mechanisms; it never hurts. With `skin=flower` the Swamp's fern flower is drawn at it ([SWAMP_1.md](SWAMP_1.md), "Fern flower card"). |
 | `Actionable` | mechanism | Levers, walls and other linked mechanisms; solid, never lethal. |
 | `Ladder` | mechanism | Climbable support. |
 | `BossLift` | mechanism | The forest boss's floating earth platforms (D174): one-way supports the boss lifts 32 px and lets down; never lethal. |
 | `Hummock` | mechanism | The Swamp's peat post ([SWAMP_1.md](SWAMP_1.md)): a one-way support that sinks under the hero and comes up empty; it hurts nobody, the pit under it does. `swamp-posts` places it, which no campaign plays yet. |
 | `BlackWater` | scenery | The surface drawn over a pit of the Swamp ([SWAMP_1.md](SWAMP_1.md)); no hitbox. `swamp-1` places it, which no campaign plays yet. |
-| `Escalator` | mechanism | Moving platform; solid, never lethal. Straw top; stopped, a log lashed with rope; running, a plank over a pale twisted rope that runs along it (`art/objects/escalator.grid`, D325). Half as thick as the rotten log, a trap, and never spotted with rot. |
+| `Escalator` | mechanism | Moving platform; solid, never lethal. Straw top; stopped, a log lashed with rope; running, a plank over a pale twisted rope that runs along it (`art/objects/escalator.grid`, D325). Half as thick as the rotten log, a trap, and never spotted with rot. With `skin=sunken` it is the Swamp's log asleep under black water, which a fern flower wakes ([SWAMP_1.md](SWAMP_1.md), "Fern flower card"). |
 | `Decor` | scenery | Scenery, including the static look-alike mushrooms (#299); no hitbox. |
 | `HangingVine` | scenery | The harmless vine that sways when a stone lands; no hitbox (not `ThornVine`). |
 | `Bat` | enemy | Enemy: it never reacts to the hero, so its constant patrol is its warning (D173), not a trap card. |
@@ -387,7 +388,7 @@ Consequence (D93): `explosion`, as the stump. Decision D47, D59.
 | Taught in | `forest-0-traps` (D40); the branch skin is first met in `forest-1-tree`, on the lowest branch of its rotten column, whose fall lands on the floor 64 px down |
 | Load checks | `FallingPlatform.Skin.fromMap` (unknown skin fails); branch: `FallingPlatform.branchProblem` (no one-way platform under its fall, D69; the room's goal reachable with every rotten branch gone, D26), mirrored in `check_tiled_links.py` |
 | Tests | `TrapsLessonTest`, `RhythmTrapsTest` (log), `Forest1TrapsTest`, `FallingPlatformFloorTest` (D69), `Forest1TreeTest` (branch), `PlatformCrackTest`, `AllocationBudgetTest.fallingPlatformsGiveWayThroughTheRealLevel` |
-| Art and sound | `trap-log` 32×16 × 3 (intact, crumble1, crumble2; grid `art/objects/forest-traps/log.grid`; the falling platform's only look since 2026-11-21, the plank art `trap-falling-platform`, its grid and its rope sway constants are deleted); `trap-rotten-perch` 32×16 × 6 (intact, crumble1, crumble2 and their copies for the left of a trunk; grid `art/objects/forest-traps/rotten-perch.grid`), active tier, outline 0.330 at its worst placement (D76, 2026-11-27, #594; the sound branch `trap-perch` 0.318, the trunk `decor-trunk` decor tier 0.121 to 0.170, body 0.146 at most). Palette: grey wood `4a4048`/`7a6e6c`, pale top `b8ad9c`, the log's splinter `efe6c4`, dry leaf `d9a688`, ink `0b0814`; no accent hue. It reads apart from the falling branch hazard by place (underfoot, not overhead), colour (dead grey, not tan with violet leaves) and crack (mid-top, not #361's joint). The frame the warning ends and it starts to drop it cracks and throws six splinters from the break to both sides, falling to no more than 12 px under its resting bottom edge (`KIND_GRIT` in the level's grit pool, `EnvironmentFx.splinters`): the log's browns `8a5a30`/`c08a4c`/`efe6c4`, the branch's greys `7a6e6c`/`b8ad9c`/`efe6c4`; no screen shake (it is not an impact). Consequence (D93): `platform_crack`, one sound for both skins (both are wood), once per fall, hit or miss; a fall restored after the drop is silent. Sound accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)). Pinned by `PlatformCrackTest` |
+| Art and sound | `trap-log` 32×16 × 3 (intact, crumble1, crumble2; grid `art/objects/forest-traps/log.grid`; the falling platform's only look in the Forest since 2026-11-21, the plank art `trap-falling-platform`, its grid and its rope sway constants are deleted); `trap-rotten-perch` 32×16 × 6 (intact, crumble1, crumble2 and their copies for the left of a trunk; grid `art/objects/forest-traps/rotten-perch.grid`), active tier, outline 0.330 at its worst placement (D76, 2026-11-27, #594; the sound branch `trap-perch` 0.318, the trunk `decor-trunk` decor tier 0.121 to 0.170, body 0.146 at most). Palette: grey wood `4a4048`/`7a6e6c`, pale top `b8ad9c`, the log's splinter `efe6c4`, dry leaf `d9a688`, ink `0b0814`; no accent hue. It reads apart from the falling branch hazard by place (underfoot, not overhead), colour (dead grey, not tan with violet leaves) and crack (mid-top, not #361's joint). The frame the warning ends and it starts to drop it cracks and throws six splinters from the break to both sides, falling to no more than 12 px under its resting bottom edge (`KIND_GRIT` in the level's grit pool, `EnvironmentFx.splinters`): the log's browns `8a5a30`/`c08a4c`/`efe6c4`, the branch's greys `7a6e6c`/`b8ad9c`/`efe6c4`; no screen shake (it is not an impact). Consequence (D93): `platform_crack`, one sound for both skins (both are wood), once per fall, hit or miss; a fall restored after the drop is silent. Sound accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)). Pinned by `PlatformCrackTest` |
 | Decision | D7, D40, D46, D69, D80, D150 |
 
 ### Trip-line deadfall (`Deadfall`)
@@ -779,6 +780,22 @@ a reskin introduces nothing (D72).
 | Load checks | `FallingTrapLayout`: the property `trunk` (`left` or `right`) names the side its tree stands on; a `bough` starts at a trunk's side instead of under a block; its mirror in `check_tiled_links.py`, with `check_branch_roots` |
 | Art | sheets `trap-bough-joint` (`rest`, `stub`, `crack`, `sag`), `trap-bough` (`fall`, `broken`) and `trap-bough-chips`, on the dead tree `decor-bog-snag`; grids under `art/objects/forest-traps/` and `art/objects/decor/` |
 | Tests | `FallingTrapsTest.theRottenBoughCracksSagsAndFallsOffItsTree`, `TrapCuesTest`, `RoomChecksTest`, `AllocationBudgetTest.rottenBoughThroughItsFall`; placed in `swamp-shore`, `swamp-mire` and `swamp-posts` |
+
+### The old footbridge of the Swamp
+
+Chosen by the author on 2026-12-31 (D338); this card (D350) was approved by them the same day, [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267). It is the falling platform in a new look (`skin` `plank`), not a new trap.
+
+| Field | Value |
+| --- | --- |
+| At rest | one brown, rotten plank, 32 px, at one thin post: split through the middle, both ends broken off in teeth, rot holes, moss hanging over the split, an uneven underside (redrawn 2027-01-01: the first, grey and even, read to the author as a stone bench). The planks of one bridge lie level, and a plank is missing between them |
+| Apart from what holds | the Swamp has no sound bridge, and none may be built: wood on posts always gives way. What holds is earth with grass; the log that the flower wakes is whole, round and dark brown, with a pale moonlit top the planks do not have, lies in the water without posts and is lit aqua |
+| Warning | 0.5 s / 1.0 s with the assist (`FALLING_PLATFORM_SECONDS`): it shakes, the crack opens, then it snaps |
+| What kills | nothing of its own; the black water under it |
+| Answer | run on without a stop; look at what waits behind it before the first plank |
+| After | the plank drops into the water and stays gone until the room is rebuilt, so every gap must be crossed by a plain jump without it (D26) |
+| First met in | `swamp-fern`, from its first bank |
+| Art and sound | sheet `trap-bog-plank` 32×16 × 3 (intact, crumble1, crumble2; grid `art/objects/forest-traps/bog-plank.grid`), active tier (D76), outline 0.293 at its worst, without the moon rim: its splintered lip is light wood; the post is `Decor:bridge-post`. When it gives way it throws the rotten log's brown splinters and sounds `platform_crack` (D93) |
+| Tests | `SwampFernTest`, `FirstMeetingPocketTest.swampFernTheFootbridge` |
 
 ## Maintenance
 

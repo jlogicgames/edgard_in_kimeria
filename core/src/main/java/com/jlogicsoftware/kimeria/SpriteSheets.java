@@ -49,6 +49,12 @@ public final class SpriteSheets {
     public static final Sheet TRAP_BOUGH_JOINT = new Sheet("images/objects/trap-bough-joint.png", 32, 16);
     public static final Sheet TRAP_BOUGH = new Sheet("images/objects/trap-bough.png", 32, 16);
     public static final Sheet TRAP_BOUGH_CHIPS = new Sheet("images/objects/trap-bough-chips.png", 32, 8);
+    // The log a fern flower wakes, its wake, the footbridge's plank, and the flower: two buds, two opening, two burning (D350).
+    public static final Sheet BOG_LOG = new Sheet("images/objects/trap-bog-log.png", 64, 16);
+    public static final Sheet BOG_WAKE = new Sheet("images/objects/trap-bog-wake.png", 48, 6);
+    public static final int BOG_WAKE_FRAMES = 3;
+    public static final Sheet BOG_PLANK = new Sheet("images/objects/trap-bog-plank.png", 32, 16);
+    public static final Sheet FERN_FLOWER = new Sheet("images/objects/trap-fern-flower.png", 32, 24);
     // The Swamp's ground (docs/SWAMP_1.md): intact, crack1, crack2; the post; surface1, surface2, deep, twice.
     public static final Sheet BOG_CRUST = new Sheet("images/objects/trap-bog-crust.png", 16, 16);
     public static final Sheet BOG_HUMMOCK = new Sheet("images/objects/trap-bog-hummock.png", 48, 40);
@@ -94,6 +100,8 @@ public final class SpriteSheets {
     public static final Sheet DECOR_TRUNK = new Sheet("images/objects/decor-trunk.png", 28, 288);
     // A dead tree's snapped trunk (D122): one frame, 200 px tall, for a branch whose tree must stop below the moon.
     public static final Sheet DECOR_SNAG = new Sheet("images/objects/decor-snag.png", 28, 200);
+    // A post of the Swamp's old footbridge (D350).
+    public static final Sheet DECOR_BRIDGE_POST = new Sheet("images/objects/decor-bridge-post.png", 8, 80);
     // The Swamp's dead tree (D348): the snag in the Swamp's bark, for the rotten boughs.
     public static final Sheet DECOR_BOG_SNAG = new Sheet("images/objects/decor-bog-snag.png", 28, 200);
     // The second trunk (#635): the trunk's bark with a hollow and a burl, so a row of trees does not repeat one shape.

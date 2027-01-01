@@ -10,7 +10,8 @@ import com.jlogicsoftware.kimeria.entity.objects.Escalator;
  * is no constant noise however short its way is or however many lifts the room has.
  */
 final class MechanismCues {
-    static final String LADDER_SOUND = "ladder_move", LIFT_SOUND = "lift_move", WALL_SOUND = "wall_creak", WALL_STOP_SOUND = "wall_knock";
+    static final String LADDER_SOUND = "ladder_move", LIFT_SOUND = "lift_move", WALL_SOUND = "wall_creak", WALL_STOP_SOUND = "wall_knock",
+        FLOWER_SOUND = "flower_open", LOG_SOUND = "log_rise";
     /** A turn's share of the lever's volume. */
     static final float TURN_VOLUME = .5f;
     /** Longer than the shortest way of a shipped lift (0.96 s, {@code forest-combs}), so that one is heard at one end only; shorter than the tutorial's (1.92 s). */
@@ -38,6 +39,10 @@ final class MechanismCues {
     /** The light lifts the wall, or lets it down; and the wall stands. */
     void wallMoved() { fx.sounds.play(game, WALL_SOUND); }
     void wallStopped() { fx.sounds.play(game, WALL_STOP_SOUND); }
+
+    /** The fairy goes into a fern bud; and the log the light has woken comes up. */
+    void flowerLit() { fx.sounds.play(game, FLOWER_SOUND); }
+    void logWoken() { fx.sounds.play(game, LOG_SOUND); }
 
     /** A lever has started or stopped a lift. */
     void liftSwitched() {

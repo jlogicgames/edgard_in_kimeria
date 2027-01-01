@@ -460,6 +460,31 @@ class FirstMeetingPocketTest {
             l -> l.player.isOnGround() && l.player.centerX() < 176);
     }
 
+    /** Beside the bud: nothing reaches him, he lights it, and the log comes up out of the water and goes (#1267, D350). */
+    @Test void swampFernTheFlower() {
+        Level level = h.room("swamp-1", "swamp-fern");
+        var log = (com.jlogicsoftware.kimeria.entity.objects.SunkenLog) level.ground.escalators.get(0);
+        String element = "fern-flower";
+        level.player.position.x = centred(level, 416);
+        for (int f = 0; f < POCKET_SECONDS / STEP; f++) { level.update(STEP); assertFalse(level.player.isGotHit() || log.isRunning(), "he is hurt in the pocket, or the log goes by itself"); }
+        h.held.add(com.badlogic.gdx.Input.Keys.W); h.pressed.add(com.badlogic.gdx.Input.Keys.W);
+        boolean rose = false;
+        for (int f = 0; f < POCKET_SECONDS / STEP; f++) {
+            level.update(STEP);
+            h.held.clear(); h.pressed.clear();
+            assertFalse(level.player.isGotHit(), element + ": hit beside the burning bud");
+            rose |= log.afloat() && log.getX() > 600;
+        }
+        assertTrue(rose, "he saw the log come up and cross the water");
+    }
+
+    private static float centred(Level level, float x) { return x - level.player.getWidth() / 2; }
+
+    /** On the bank before the footbridge: he steps on the first plank, it shakes, and one jump back puts him on dry ground (D350). */
+    @Test void swampFernTheFootbridge() {
+        trial("swamp-fern", "footbridge", 152, com.badlogic.gdx.Input.Keys.D, l -> l.ground.fallingPlatforms.get(0).isFalling(), l -> l.player.isOnGround() && l.player.centerX() < 176);
+    }
+
     /** Ground that answers only to feet: he stands at {@code pocketX} unhurt, goes right with {@code key} until he has {@code seen} it act, and goes back by a jump until he is {@code safe}. */
     private void trial(String room, String element, float pocketX, int key, java.util.function.Predicate<Level> seen, java.util.function.Predicate<Level> safe) {
         Level level = h.room("swamp-1", room);

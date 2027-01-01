@@ -132,6 +132,11 @@ FOREST_TRAP_SHEETS = {
     # The Swamp's ground (docs/SWAMP_1.md): a piece of crust, a hummock, and the opaque surface and deep of the black water and the mire.
     'bog-crust': ((16, 16), ('intact', 'crack1', 'crack2')),
     'bog-hummock': ((48, 40), ('post',)),
+    # #1267 (D350): the log the fern flower wakes and its wake; the flower, bud, opening and burning; a plank of the old footbridge.
+    'bog-log': ((64, 16), ('log',)),
+    'bog-wake': ((48, 6), ('wake1', 'wake2', 'wake3')),
+    'fern-flower': ((32, 24), ('bud1', 'bud2', 'open1', 'open2', 'lit1', 'lit2')),
+    'bog-plank': ((32, 16), ('intact', 'crumble1', 'crumble2')),
     # D348: the falling stone as a rotten bough: at its root (the lip's frames first, then the two halves of the warning), off its tree, and the chips where a leading one lands.
     'bough-joint': ((32, 16), ('rest', 'stub', 'crack', 'sag')),
     'bough': ((32, 16), ('fall', 'broken')),
@@ -159,6 +164,7 @@ DECOR_SHEETS = {
     'vine': ((8, 40), ('hang',)),  # #239 step 5: the stone-linked HangingVine
     'lookalike': ((24, 16), ('static',)),  # #299: the static look-alike, one frame, never animated
     'trunk': ((28, 288), ('trunk',)),  # #349 (D80): the tree trunk behind the branches, one frame; 28 wide since D122
+    'bridge-post': ((8, 80), ('bridge-post',)),  # D350: a post of the Swamp's old footbridge
     'bog-snag': ((28, 200), ('bog-snag',)),  # D348: the Swamp's dead tree, the snag in the Swamp's bark, for the rotten boughs
     'snag': ((28, 200), ('snag',)),  # D122: a dead tree's snapped trunk, for a branch whose tree must stop below the moon
     'crown-droop': ((208, 160), ('crown-droop',)),  # #635: the weeping crown, a curtain of strands longest at the sides

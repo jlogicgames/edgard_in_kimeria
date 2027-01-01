@@ -357,7 +357,7 @@ and bluer. Card: `docs/ART_DIRECTION.md`, "Wind in the crowns"; skill: `kimeria-
 ## A lever and what it moves (D332)
 
 From a lever to what it moves there is always something to see, each world its own: in the Forest a wave of aqua light in the grass (`world.LeverMagic`,
-`world.GrassWave`), in the Fortress machines. A pull is two calls of `LeverDriven`: `command()` in the frame of the press (what the lever, a save and the room's
+`world.GrassWave`), in the Swamp the fairy's own light from a fern flower (D338), in the Fortress machines. A pull is two calls of `LeverDriven`: `command()` in the frame of the press (what the lever, a save and the room's
 memory see) and `begin()` when the light arrives, 0.10 to 0.30 s later. A test asks `isSwitchedOn` right after a pull, `isRunning` after the light. A new thing a lever
 moves implements `LeverDriven`; `LeverMagicTest` walks every lever of the game. Card: `docs/ART_DIRECTION.md`, "The forest answers a lever".
 
