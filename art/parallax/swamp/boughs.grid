@@ -2,12 +2,12 @@
 # Every bough is cut by its piece's top row, which must lie at or above the top of the view: wood never starts inside the picture.
 tile 16
 color 0 000300
-color 1 030a00
-color 2 0a1600
-color 3 152202
-color 4 212e0d
-color 5 2d3b1a
-color 6 3a4827
+color 1 010600
+color 2 030b00
+color 3 061101
+color 4 0b1704
+color 5 111d09
+color 6 17230f
 color 7 5e7262
 color 8 3b4d3e
 

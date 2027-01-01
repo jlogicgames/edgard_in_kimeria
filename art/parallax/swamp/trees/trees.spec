@@ -63,7 +63,7 @@ tree mid fallen-r fallen.png 1 44 fallen cut=10 flip
 
 note boughs Swamp, the mossy boughs in front of the play (#781). Made by trees/import_trees.py from trees/masters: edit trees/trees.spec, not this file.
 note boughs Every bough is cut by its piece's top row, which must lie at or above the top of the view: wood never starts inside the picture.
-ramp boughs boughs 0.080 0.380 0.056 128 7
+ramp boughs boughs 0.080 0.240 0.040 134 7
 rim boughs boughs 0.530 0.400 0.034 150
 tree boughs bough-long bough-long.png 1 124 boughs
 tree boughs bough-long-left bough-long.png 1 124 boughs flip

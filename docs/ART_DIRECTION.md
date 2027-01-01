@@ -1093,8 +1093,8 @@ Rejected: an olive grey palette (background and earth run together) and black wa
 | Far wood | 0.180 to 0.214 (sketch: 0.225 to 0.27) | 0.025 | 162 |
 | Middle wood | 0.155 to 0.265; a fallen trunk to 0.345 | 0.032 | 165 |
 | Near reeds | 0.09 to 0.19 | 0.034 | 155 |
-| Foreground, leaves and ferns (`fg.grid`) | bodies 0.09 to 0.29, the rim 0.35 and 0.46 (until 2026-12-31: 0.045 to 0.165, the rim to 0.30) | 0.018 to 0.050 | 132 to 138 |
-| Foreground, mossy boughs (`boughs.grid`) | 0.080 to 0.380 (until 2026-12-31: 0.045 to 0.125) | 0.056 | 128 |
+| Foreground, leaves and ferns (`fg.grid`) | bodies 0.09 to 0.29, the rim 0.35 and 0.46 (until 2026-12-31: 0.045 to 0.165, the rim to 0.30); the hanging fern `near-fern` bodies 0.121 to 0.222 with the moon's edge 0.53, as dark as the boughs (2027-01-01) | 0.018 to 0.050 | 132 to 138 |
+| Foreground, mossy boughs (`boughs.grid`) | 0.080 to 0.240, as dark as the leaves (until 2027-01-01: 0.080 to 0.380, olive; until 2026-12-31: 0.045 to 0.125, without the moon's edge) | 0.040 | 134 |
 | The moon's edge (added 2026-12-31) | boughs 0.53 (a thin twig 0.40), leaves 0.53, middle trees 0.39 (0.30), fallen trunks 0.43 (0.34) | 0.034 | 150; middle trees and fallen trunks 158 |
 | Water | 0.10 to 0.30 | 0.032 | 170 |
 | Duckweed and lily pads | 0.26 to 0.47 | 0.085 | 130 |
