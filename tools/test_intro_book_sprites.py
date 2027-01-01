@@ -147,10 +147,10 @@ class TornLeafTest(unittest.TestCase):
         mirrored = book.torn_leaf('left').transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         self.assertNotEqual(mirrored.tobytes(), book.torn_leaf('right').tobytes())
 
-    def test_under_the_last_leaf_lies_the_bare_board_of_the_binding(self):
+    def test_under_the_last_leaf_lies_the_chalked_board_of_the_binding(self):
         last, other = book.torn_last_leaf(), book.torn_leaf('right')
         self.assertEqual(last.size, INTRO_BOOK_IMAGES['intro-torn-last-leaf'])
-        board = book.board().transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        board = book.chalked(book.mirrored(book.board()))
         stub, shadow = book.piece('stub')['right'], book.piece('stub-last')['right']
         typed = book.grids.parse(book.GRID_DIR / 'stub.grid')
         rows = dict(typed[FRAMES])['right']
@@ -161,7 +161,7 @@ class TornLeafTest(unittest.TestCase):
                 if x in dips and (y < DIP or y >= last.height - DIP):
                     continue  # the gutter's dips, as on every leaf
                 if key == '.':
-                    self.assertEqual(last.getpixel((x, y)), board.getpixel((x, y)), f'({x}, {y}): the board alone, no card and no drawing')
+                    self.assertEqual(last.getpixel((x, y)), board.getpixel((x, y)), f'({x}, {y}): the board with the chalk on it, no card')
                 elif key in SHADOW:
                     tone = last.getpixel((x, y))
                     self.assertEqual(tone, shadow.getpixel((x, y)))

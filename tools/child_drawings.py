@@ -3,7 +3,7 @@
 
 The drawings (`art/ui/book/child/*.grid`) are copied as typed, one PNG each with a clear ground; `ui.ChildMarks` lays them on the
 leaves at whole-number scales. The inside of the back cover is the bare board of the binding (`art/ui/intro-book/board.grid` and
-`grain.grid`) with the library card, its ruled lines, the pocket and the pocket's flap (`art/ui/book/card*.grid`,
+`grain.grid`) with the child's chalk on it (`art/ui/book/chalk`, `intro_book_sprites.chalked`, #1289) and over it the library card, its ruled lines, the pocket and the pocket's flap (`art/ui/book/card*.grid`,
 `pocket*.grid`) placed at the geometry of `sprite_layouts.ENDPAPER_*`. This module only places them: it contains no drawing logic
 (D21).
 
@@ -41,8 +41,8 @@ def save_drawing(name):
 
 
 def endpaper():
-    """The inside of the back cover as one opaque leaf: the board, the card with its lines, and the pocket over the card's foot."""
-    image = book.board()
+    """The inside of the back cover as one opaque leaf: the board with the chalk, the card with its lines, and the pocket over the card's foot."""
+    image = book.chalked(book.board())
     book.nine(image, book.piece_at(GRID_DIR / 'card.grid')['card'], ENDPAPER_CARD, PATCH_INSET)
     rule = book.piece_at(GRID_DIR / 'card-rule.grid')['rule']
     for y in ENDPAPER_RULES_Y:
