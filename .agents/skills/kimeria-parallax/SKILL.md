@@ -18,6 +18,7 @@ Draw art with [kimeria-art-direction](../kimeria-art-direction/SKILL.md); move g
 | --- | --- | --- | --- |
 | 1 | sky, stars, moon, clouds (clouds also drift) | 0 | scenery tile layers of `<world>/backdrop.tmx` |
 | 2 | far, grove, mid | 0.15, 0.25, 0.4 | scenery tile layers of `<world>/backdrop.tmx` |
+| 2 | the Swamp's fog, a shader (D353) | its layer's | the `fog*` properties of `haze`, `far` and `mid` in `swamp/backdrop.tmx`, drawn straight over that layer |
 | 3 | `floor-decor` (still mushrooms and sticks, D177), `play-above`, `play-below` | 1 | scenery tile layers of the room's map, no collision |
 | 4 | play layer, objects, hero | 1 | the one tile layer that is not scenery, and the object groups |
 | 5 | `foreground-<room>`: sharp pieces | 1.6 | object group per room |

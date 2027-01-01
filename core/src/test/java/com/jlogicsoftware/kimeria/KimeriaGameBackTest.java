@@ -637,10 +637,17 @@ class KimeriaGameBackTest {
         frame();
         reader = (TaleReader) get("tale");
         while (reader.spread() < 0 || reader.leafHeld(reader.spread(), 1)) assertTrue(reader.next());
+        reader.update(IntroScreen.FLIP_SECONDS); // the leaf has left the corner where the name stands
         queued.clear();
         arrows();
         keys = (BitmapFontCache[]) get("taleKeys");
-        assertTrue(queued.contains(keys[2]), "the pale name on a torn leaf");
+        assertTrue(queued.contains(keys[2]), "the darker name on a torn leaf");
+        while (reader.hasNext()) assertTrue(reader.next());
+        reader.update(IntroScreen.FLIP_SECONDS);
+        queued.clear();
+        arrows();
+        assertTrue(queued.contains(keys[4]), "the pale name on the binding under the torn last leaf (#1288)");
+        assertFalse(queued.contains(keys[2]), "one name at a time");
         set("taleMask", TaleSpreads.ALL_MASK);
         call("openTale");
         frame();
@@ -651,6 +658,7 @@ class KimeriaGameBackTest {
             pressKey(Input.Keys.BACKSPACE);
             assertEquals(from - 1, reader.spread());
         }
+        reader.update(IntroScreen.FLIP_SECONDS); // the map lies open
         queued.clear();
         arrows();
         for (BitmapFontCache key : keys) assertFalse(queued.contains(key), "no name over the painted sky");

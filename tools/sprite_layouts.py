@@ -367,7 +367,8 @@ INTRO_BOOK_LEAF_ORIGIN_RIGHT = INTRO_BOOK_LEAF_RIGHT[:2]
 INTRO_BOOK_LEAF_CENTER_X = (INTRO_BOOK_LEAF_LEFT[0] + INTRO_BOOK_LEAF_LEFT[2]) // 2, (INTRO_BOOK_LEAF_RIGHT[0] + INTRO_BOOK_LEAF_RIGHT[2]) // 2
 INTRO_BOOK_IMAGES = {'intro-book': INTRO_BOOK_SCREEN,
                      'intro-leaves': (INTRO_BOOK_LEAF_SIZE[0] * 2, INTRO_BOOK_LEAF_SIZE[1]),
-                     'intro-torn-leaves': (INTRO_BOOK_LEAF_SIZE[0] * 2, INTRO_BOOK_LEAF_SIZE[1])}  # D200 (#821): the torn-out left leaf and right leaf, side by side
+                     'intro-torn-leaves': (INTRO_BOOK_LEAF_SIZE[0] * 2, INTRO_BOOK_LEAF_SIZE[1]),  # D200 (#821): the torn-out left leaf and right leaf, side by side
+                     'intro-torn-last-leaf': INTRO_BOOK_LEAF_SIZE}  # #1288: the book's last leaf, a right one, torn out of the bare binding
 # The scenery and foreground sheets of the Forest (D108, D120, D143) and the Swamp (#781): grids in art/parallax/<set>, exported by tools/parallax_sprites.py,
 # installed by tools/parallax_game.py -> assets/images/parallax/<set>-<name>.png; name -> sheet size. Every PNG in that folder is
 # in one of two categories (docs/ART_DIRECTION.md, "Pixel defocus is a new category"). Neither takes the world palette limit.
@@ -383,7 +384,7 @@ PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'for
 # so that one drawing takes the value of the height it lies at; its pixels stay crisp, nothing is blurred; the Swamp's shade over its sky,
 # its mist, and the ripples on its water).
 PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'swamp-fg': (896, 1408), 'shared-moon': (256, 128), 'forest-cave': (256, 784), 'forest-cave-hive': (256, 832), 'forest-cave-burrow': (256, 800), 'forest-cave-combs': (256, 800), 'forest-cave-copse': (256, 848), 'forest-cave-fork': (256, 800), 'forest-cave-logs': (256, 800), 'forest-cave-noose': (256, 864), 'forest-cave-pale': (256, 800), 'forest-cave-roots': (256, 800), 'forest-cave-ruts': (256, 816), 'forest-cave-scar': (256, 864), 'forest-cave-thicket': (256, 880), 'forest-cave-tree': (256, 864), 'forest-cave-tumble': (256, 800), 'forest-cave-verge': (256, 800), 'forest-cave-weir': (256, 896), 'forest-den': (256, 320), 'forest-den-midges': (256, 512), 'forest-den-teeth': (256, 368),
-                        'swamp-sky': (256, 64), 'swamp-moon': (256, 128), 'swamp-mist': (256, 288), 'swamp-water': (256, 240), 'swamp-boughs': (896, 624)}
+                        'swamp-sky': (256, 64), 'swamp-moon': (256, 128), 'swamp-water': (256, 240), 'swamp-boughs': (896, 624)}
 PARALLAX_MAX_SIDE = 2048  # a texture the web build can hold
 
 # The map of Kimeria in the book (D318), exported by tools/world_map.py. The spread is the painting multiplied over the book's two

@@ -1,6 +1,6 @@
 # Fourteenth playtest: the magpie, the book's binding and the debug keys
 
-**Status:** filed on 2027-01-01 at the author's request as [#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287) to [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291) ([D356](DECISIONS.md#d356-fourteenth-playtest-the-magpies-arc-the-books-binding-and-the-debug-view-1287-to-1291-2027-01-01)). The shape of each change is a proposal in its issue; what has been built since says so in its row. One written list passed on by the author.
+**Status:** filed on 2027-01-01 at the author's request as [#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287) to [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291) ([D356](DECISIONS.md#d356-fourteenth-playtest-the-magpies-arc-the-books-binding-and-the-debug-view-1287-to-1291-2027-01-01)). The shape of each change is a proposal in its issue; nothing was built when they were filed (a row below says what is built since). One written list passed on by the author.
 
 ## Session
 
@@ -40,7 +40,7 @@ The numbers after each finding are those of the notes.
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| F2 | 8.2: "Under the last torn-out page (34/34) it would be more logical to see the binding showing through than one more empty page." | Every torn leaf draws a stub over a plain next leaf (D327); leaf 34 is the last, so none lies under it. The inside of the back cover is already art (`ui.Endpaper`). | Proposal: the stub of leaf 34 lies on the bare board, without the library card of the ending. | [#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288) |
+| F2 | 8.2: "Under the last torn-out page (34/34) it would be more logical to see the binding showing through than one more empty page." | Every torn leaf draws a stub over a plain next leaf (D327); leaf 34 is the last, so none lies under it. The inside of the back cover is already art (`ui.Endpaper`). | Built as proposed: the stub of leaf 34 lies on the bare board, without the library card of the ending ([D327](DECISIONS.md#d327-a-torn-page-shows-the-next-leaf-and-a-spread-is-one-wave-of-ink-1225-1226-2026-12-28-amends-d133-d200-d215), update). | [#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288) |
 | F3 | 8.3: "Something could be drawn on the binding that adds information about the world and the heroes, as is logical to see on the binding of a children's book." | The board carries only the library card, after the ending (D217). It can be seen from the first opening of the book once F2 lands, so a drawing there must give nothing away. | Proposal: variants of the drawing first, the author picks one. After [#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288). | [#1289](https://github.com/jlogicgames/edgard_in_kimeria/issues/1289) |
 
 ### Developer tools

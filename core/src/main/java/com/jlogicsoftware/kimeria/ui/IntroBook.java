@@ -12,7 +12,7 @@ import com.jlogicsoftware.kimeria.Assets;
  */
 public final class IntroBook {
     public static final String BOOK_ART = "images/ui/intro-book.png", LEAVES_ART = "images/ui/intro-leaves.png",
-        TORN_ART = "images/ui/intro-torn-leaves.png";
+        TORN_ART = "images/ui/intro-torn-leaves.png", TORN_LAST_ART = "images/ui/intro-torn-last-leaf.png";
     public static final int SCREEN_WIDTH = 640, SCREEN_HEIGHT = 360;
     /** A leaf: its top-left corner (the left leaf's x, the spine at {@link #SPINE_X}) and its size. */
     /** The cover's bottom edge: the arrows sit below it, on the black. */
@@ -27,7 +27,7 @@ public final class IntroBook {
     public static final float NUMBER_TOP = 297f, NUMBER_LEFT = 40f, NUMBER_RIGHT = 600f, NUMBER_SLASH_GAP = 3f;
     /** On a torn leaf the number and the key's name stand on the darker next leaf (#1225, D327), in a darker ink than the story's. */
     public static final Color TORN_NUMBER_INK = new Color(0x1a0e07ff);
-    /** Words on the dark board of the binding, the inside of the back cover: the leaf's own shade of parchment. */
+    /** Words on the dark board of the binding, the inside of the back cover and what shows under the torn last leaf (#1288): the leaf's own shade of parchment. */
     public static final Color BOARD_INK = new Color(0xa69168ff);
     /** Blank between paragraphs: one line of the story font. */
     public static final float PARAGRAPH_GAP = FontSizes.STORY;
@@ -41,7 +41,7 @@ public final class IntroBook {
     /** The leaf is edge-on halfway through its flight: it narrows over the first half and widens over the second. */
     private static final float EDGE_ON = 0.5f;
 
-    private final TextureRegion book, leftLeaf, rightLeaf, tornLeft, tornRight, bookmark;
+    private final TextureRegion book, leftLeaf, rightLeaf, tornLeft, tornRight, tornLast, bookmark;
 
     public IntroBook(Assets assets) {
         book = assets.region(BOOK_ART, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -49,6 +49,7 @@ public final class IntroBook {
         rightLeaf = assets.region(LEAVES_ART, LEAF_WIDTH, 0, LEAF_WIDTH, LEAF_HEIGHT);
         tornLeft = assets.region(TORN_ART, 0, 0, LEAF_WIDTH, LEAF_HEIGHT);
         tornRight = assets.region(TORN_ART, LEAF_WIDTH, 0, LEAF_WIDTH, LEAF_HEIGHT); // its own half of the strip: each leaf has its own tear (D327)
+        tornLast = assets.region(TORN_LAST_ART, 0, 0, LEAF_WIDTH, LEAF_HEIGHT);
         bookmark = assets.region(BOOK_ART, BOOKMARK_X, BOOKMARK_Y, BOOKMARK_WIDTH, BOOKMARK_HEIGHT);
     }
 
@@ -58,13 +59,19 @@ public final class IntroBook {
     /** True for the leaf on the right of its spread. */
     public static boolean isRight(int leaf) { return (leaf & 1) == 1; }
 
+    /** True for the last leaf of the book, a right one: torn out, it leaves the bare board of the binding in sight, for no leaf lies under it (#1288). */
+    public static boolean isLast(int leaf) { return leaf == TaleSpreads.bookLeafCount() - 1; }
+
+    /** The ink of what stands on the torn-out leaf {@code leaf}, its number or a key's name: dark on the next leaf's parchment, pale on the board. */
+    public static Color tornInk(int leaf) { return isLast(leaf) ? BOARD_INK : TORN_NUMBER_INK; }
+
     /**
-     * Draws a torn-out leaf (D200, D327: the stub at the spine and the next leaf) over the leaf of the book: the right one when {@code right}, the left one otherwise. Two cached
-     * regions and, on the left, the bookmark's cord put back over it. Allocation free.
+     * Draws the torn-out leaf {@code leaf} of the book (D200, D327: the stub at the spine and the next leaf, or the binding's board under the last
+     * one, #1288) over the open book, on its own side. A cached region and, on the left, the bookmark's cord put back over it. Allocation free.
      */
-    public void drawTorn(Batch batch, boolean right) {
-        drawTornLeaf(batch, right);
-        if (!right) drawBookmark(batch);
+    public void drawTorn(Batch batch, int leaf) {
+        drawTornLeaf(batch, leaf);
+        if (!isRight(leaf)) drawBookmark(batch);
     }
 
     /** The bookmark's cord over the foot of the left leaf, put back on top of whatever covered it (a torn leaf, the map). */
@@ -73,8 +80,8 @@ public final class IntroBook {
     }
 
     /** A torn-out leaf in flight, in the batch's colour: the bookmark's cord lies on the page under it, not on it. */
-    public void drawTornLeaf(Batch batch, boolean right) {
-        if (right) batch.draw(tornRight, SPINE_X, LEAF_TOP, LEAF_WIDTH, LEAF_HEIGHT);
+    public void drawTornLeaf(Batch batch, int leaf) {
+        if (isRight(leaf)) batch.draw(isLast(leaf) ? tornLast : tornRight, SPINE_X, LEAF_TOP, LEAF_WIDTH, LEAF_HEIGHT);
         else batch.draw(tornLeft, SPINE_X - LEAF_WIDTH, LEAF_TOP, LEAF_WIDTH, LEAF_HEIGHT);
     }
 

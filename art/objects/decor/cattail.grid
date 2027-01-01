@@ -4,13 +4,13 @@
 # always stands at its full height and ends in a soft round head.
 # d g t blades and stems, dark to light; h k j a head, its shadow, body and lit side; l its tip.
 size 32 44
-color d 14230f
-color g 22371a
-color t 304a24
-color h 2e1c10
-color k 462c19
-color j 5a3b22
-color l 3a5229
+color d 1e2a03
+color g 2c3b04
+color t 384a06
+color h 431a05
+color k 602405
+color j 6d2e09
+color l 3f4e0b
 frame idle
 .................l..............
 .................l..............

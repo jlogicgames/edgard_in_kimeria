@@ -98,8 +98,8 @@ verification of subsequent implementation changes still apply.
 - **Tracked in:** #45, #47, #60
 
 Bat proximity does not change time scale; the old proximity slow motion has been removed.
-Death retains its own slow-motion presentation. Gameplay levels have no fog; fog remains
-only in the menu backdrop.
+Death retains its own slow-motion presentation. The Forest's levels have no fog; fog remains
+in the menu backdrop, and low over the Swamp's water since [D353](#d353-the-swamps-fog-is-drawn-by-a-shader-and-drifts-781-2027-01-01-amends-d3).
 
 ## D4. Stomp is allowed, from above only
 
@@ -2898,7 +2898,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   fails 10 checks (bush, look-alike, trunk and vine too loud; the coin 0.185 and the hive's stingers 0.262 below the active
   floor). For two of the three maps it had measured a background the player never saw.
 - **Decision.** Each map sets the colour behind the world in its map property `background`, a Tiled colour (`#AARRGGBB` with
-  alpha `ff`, or `#RRGGBB`). `Level` reads it once at load (`Level.parseBackground`; a malformed or translucent value fails
+  alpha `ff`, or `#RRGGBB`). `Level` reads it once at load (`TiledColour.parse`; a malformed or translucent value fails
   the load) and `KimeriaGame` clears to it at both clear sites (the direct pass and the post-processed scene buffer, which
   had its own copy of the old literal). Before a level loads, and on a map without the property (test maps), the default is
   `Level.DEFAULT_BACKGROUND` `4a92b8`, `sky.png`'s own blue without its clouds. In PR 455 the three forest maps set `4a92b8`
@@ -7191,6 +7191,7 @@ points above are met where the text does not say, and what was added:
 - **Update (2026-12-18, [D306](#d306-the-wolf-dens-a-pit-you-fall-into-a-burrow-of-hell-two-new-pages-995-2026-12-18-amends-d205-d209-d296-d199-d200-d215-d188-d261)):** the book has nine spreads and eighteen leaves: opening, opening, 1 and 2, 3 and 4, 7 and 5, 8 and 6, then the three chapters.
 - **Update (2026-12-25, [D318](#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)):** the reader has one more spread, before the first: the map of Kimeria. It has no page number, no mask bit and no torn state.
 - **Update (2026-12-28, [#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225), [D327](#d327-a-torn-page-shows-the-next-leaf-and-a-spread-is-one-wave-of-ink-1225-1226-2026-12-28-amends-d133-d200-d215)):** a torn-out page shows its ragged stub, the shadow of it and the next leaf, a little darker, instead of the dark board; the silhouette of the rolled page is gone.
+- **Update (2027-01-01, [#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288)):** but for the last leaf, 34, which has no next leaf under it and shows the stub over the bare board of the binding (update under D327).
 - **Update (2026-12-28, [#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227), [D328](#d328-the-healers-words-are-numbered-pages-of-the-book-1227-2026-12-28-amends-d191-d200-d215)):** the book has seventeen spreads and thirty-four leaves: the healer's pieces lie among the pages and the chapters in the order of the story. A later chapter is no longer simply appended to the book: its row goes at the end of `TaleSpreads.SPREADS` and its place in `BOOK_ORDER`, beginning on a left leaf (the `TaleSpreads` class comment).
 
 ## D201. The loading arms are a script render, the one procedural art exception, and their atlas is 2x ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824), 2026-12-05, excepts D21 and principle 6 of the style system)
@@ -7576,6 +7577,7 @@ points above are met where the text does not say, and what was added:
 - **Update (2026-12-28, [#1225](https://github.com/jlogicgames/edgard_in_kimeria/issues/1225), [D327](#d327-a-torn-page-shows-the-next-leaf-and-a-spread-is-one-wave-of-ink-1225-1226-2026-12-28-amends-d133-d200-d215)):** a torn leaf's number stands on the next leaf's darker parchment in the ink `1a0e07` (`IntroBook.TORN_NUMBER_INK`), 4.61:1 at worst; the pale ink (`IntroBook.BOARD_INK`) is left only on the dark inside of the back cover.
 - **Update (2026-12-28, [#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227), [D328](#d328-the-healers-words-are-numbered-pages-of-the-book-1227-2026-12-28-amends-d191-d200-d215)):** the count is `n / 34`, and a healer scene that is a page shows its number while it is told. The trade before the boss, the offer after repeated deaths and the victory's words have none. The chapters are now pages 25 to 28 and 31 to 32, no longer 13 to 18.
 - **Update (2026-12-31, [#1251](https://github.com/jlogicgames/edgard_in_kimeria/issues/1251), [D337](#d337-the-healers-tutorial-words-follow-the-opening-in-the-book-1251-2026-12-31-amends-d215-d328)):** the lore pages are 15 to 22, so their numbers have two digits: the child's witch stands 11 px and the sun 18 px in from the corner.
+- **Update (2027-01-01, [#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288)):** torn out, the last leaf, 34, shows its number on the bare board of the binding, so the pale `IntroBook.BOARD_INK` is used there too, not only on the inside of the back cover after the ending.
 
 ## D216. Sound and Music have their own Audio screen (2026-12-09, amends D141 and D214)
 
@@ -8889,6 +8891,7 @@ points above are met where the text does not say, and what was added:
 - **What counts as told:** a spread, the moment it starts to appear, read or skipped, as before.
 - **Art:** `art/ui/intro-book/stub.grid`, `next-leaf.grid` and `next-fibres.grid`, composed by `tools/intro_book_sprites.py`; `ghost.grid` is removed; `board.grid` and `grain.grid` stay for the inside of the back cover. Card: [ART_DIRECTION.md](ART_DIRECTION.md), "The torn leaf".
 - **Tests:** `tools/test_intro_book_sprites.py` (`TornLeafTest`), `BookContrastTest`, `IntroScreenTest`; the tests that pinned the reading leaf by leaf (`CampaignFlowTest`, `KimeriaGameBackTest`, `KimeriaGameTaleTest`) now pin the spread. No tolerance raised.
+- **Update (2027-01-01, [#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288), playtest 14 item 8.2):** the last leaf of the book, 34, has no next leaf under it, so torn out it shows its stub over the bare board of the binding (`stub-last.grid` over `board.grid`), without the library card, which belongs to the ending. Its number and the key's name there take the pale `IntroBook.BOARD_INK`. Every other torn leaf stays as above. Tests: `TornLeafTest`, `BookContrastTest`, `TaleReaderTest`, `KimeriaGameBackTest`.
 
 ## D328. The healer's words are numbered pages of the book ([#1227](https://github.com/jlogicgames/edgard_in_kimeria/issues/1227), 2026-12-28, amends D191, D200, D215)
 
@@ -9222,6 +9225,17 @@ points above are met where the text does not say, and what was added:
 - **On the card:** `Purpose` names the idea, and a note says how the room differs from the side rooms of its kind and from the nearest one of an earlier world.
 - **What checks it:** the look of the Forest's caves and dens by `tools/test_cave_rooms.py`. The change that builds the first side room of a new kind brings that kind under the same check; for the lodge the box is in [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267). The idea is judged by the author on the card and by the reviewer: no gate can read it.
 
+## D353. The Swamp's fog is drawn by a shader and drifts ([#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781), 2027-01-01, amends D3)
+
+- **Status:** that the fog moves and comes from a shader is the author's decision, 2027-01-01 (translated: "a mist is plainly painted here in the background, stripes, and they are static. It does not happen like that. Redo it with shaders, as the fog in the menu, so that it moves and drifts a little, like the clouds").
+- **Before:** three painted layers, `mist-far`, `mist-near` and `mist-water`, flat banks that slid at 1 to 2 px/s and never changed their shape, so they read as stripes that stand still. They are removed with their sheet and its source.
+- **Now:** three low banks (`world.GroundFog`, `ground_fog.frag`): one between the farthest trunks, one before the far wood and one before the great trunks, down to the water at their feet. Each moves with the parallax of its depth and drifts the way the clouds do, at 6, 9 and 14 px/s (the clouds: 2 to 4), and its patches change their shape as they go. Five flat steps of alpha on the art's own pixels, no dither.
+- **Seen at a glance:** the first version kept to the old sprites' contrast, behind the trunks and at 3 to 6 px/s, and the author saw no fog in the running game. They then approved the strength from clips (2027-01-01). After that its colour went half a tone darker, so that the hero in a jump stays at 0.28 in all but one of 2069 places (0.278), at the same alpha and pace; they were told so and agreed to the merge, without a new clip. The planks of the footbridge, the cattail and the dead tree `bog-snag` were recoloured to stand out from it; no limit of the gate moved.
+- **It never swirls** (D152): the two readings of the noise only slide and rise, nothing turns.
+- **Behind the play layer only:** the fog covers no trap, monster, hero or flower; the Forest and the caves have none.
+- **The menu's fog is not reused:** its violet light is computed at screen resolution over the whole picture with a hash that `mediump` does not hold. The Swamp's reads a small tiling noise texture twice.
+- **Card:** [ART_DIRECTION.md](ART_DIRECTION.md#the-fog-of-the-swamp-d353).
+
 ## D355. The Swamp's ordinary side room is a beaver's lodge ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), 2027-01-01, amends D209, D122, D296, D348; details D205, D312, D352)
 
 - **Status:** the lodge was chosen by the author on 2026-12-31; its cards, the rising water and this entry's rules were approved by them on 2027-01-01. Nothing is built. Cards, numbers and the list of gates that must learn the new kind: [SWAMP_LODGE.md](SWAMP_LODGE.md).
@@ -9234,11 +9248,11 @@ points above are met where the text does not say, and what was added:
 
 ## D356. Fourteenth playtest: the magpie's arc, the book's binding and the debug view ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287) to [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291), 2027-01-01)
 
-- **Status:** the author passed on five remarks and asked for issues. Each issue holds a proposal; what is built says so below. Record: [PLAYTEST_14.md](PLAYTEST_14.md).
+- **Status:** the author passed on five remarks and asked for issues. Each issue holds a proposal; nothing was built when they were filed (a line below says what is built since). Record: [PLAYTEST_14.md](PLAYTEST_14.md).
 - **The magpie:** its cone should fly in a parabola ([#1287](https://github.com/jlogicgames/edgard_in_kimeria/issues/1287)).
-- **The book:** the binding shows under the torn last page ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288)), and then carries a drawing, chosen by the author from variants ([#1289](https://github.com/jlogicgames/edgard_in_kimeria/issues/1289)).
+- **The book:** the binding shows under the torn last page ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288), built: see the update of D327), and then carries a drawing, chosen by the author from variants ([#1289](https://github.com/jlogicgames/edgard_in_kimeria/issues/1289)).
 - **Developer tools:** F1 shows the traps' and thrown things' boxes too ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290); built 2027-01-01: everything that kills draws its own places, `LethalZones`, and `LethalZonesTest` kills the hero with every type that can kill to check them), and `~` lists the debug keys ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)). Builds handed out stay without debug keys (D316).
-- **Does not change yet:** D221, D240 and D327 stand until the change that amends them is built.
+- **Does not change yet:** D221 and D240 stand until the change that amends them is built; D327 has its update (#1288).
 
 ## D357. Around the picture the screen is black (2027-01-01, amends D53, D54, D56 and D92)
 

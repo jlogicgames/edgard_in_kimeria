@@ -794,7 +794,7 @@ Chosen by the author on 2026-12-31 (D338); this card (D350) was approved by them
 | Answer | run on without a stop; look at what waits behind it before the first plank |
 | After | the plank drops into the water and stays gone until the room is rebuilt, so every gap must be crossed by a plain jump without it (D26) |
 | First met in | `swamp-fern`, from its first bank |
-| Art and sound | sheet `trap-bog-plank` 32×16 × 3 (intact, crumble1, crumble2; grid `art/objects/forest-traps/bog-plank.grid`), active tier (D76), outline 0.293 at its worst, without the moon rim: its splintered lip is light wood; the post is `Decor:bridge-post`. When it gives way it throws the rotten log's brown splinters and sounds `platform_crack` (D93) |
+| Art and sound | sheet `trap-bog-plank` 32×16 × 3 (intact, crumble1, crumble2; grid `art/objects/forest-traps/bog-plank.grid`), active tier (D76), outline 0.294 at its worst, with the fog behind it (D353), without the moon rim: its splintered lip is light wood; the post is `Decor:bridge-post`. When it gives way it throws the rotten log's brown splinters and sounds `platform_crack` (D93) |
 | Tests | `SwampFernTest`, `FirstMeetingPocketTest.swampFernTheFootbridge` |
 
 ## Maintenance

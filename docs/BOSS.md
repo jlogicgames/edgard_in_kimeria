@@ -853,6 +853,6 @@ author has since reviewed the encounter in play on keyboard and a physical contr
 ## Removed legacy ambience/mechanic
 
 Bat proximity no longer slows gameplay. Death retains its own deliberate slow-motion
-presentation. Fog is now exclusive to the menu backdrop; no traversal or boss room creates
-it. The victory regression retains firefly/torch/hazard update and pause coverage, and
+presentation. Fog is in the menu backdrop and, since D353, low in the Swamp; no room of the Forest and no boss room
+has it. The victory regression retains firefly/torch/hazard update and pause coverage, and
 explicitly asserts that gameplay ambience contains no fog.

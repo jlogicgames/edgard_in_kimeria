@@ -386,6 +386,62 @@ class TaleReaderTest {
         assertEquals(3, overlay.queuedBlocks(), "page 2's text is on the right leaf; the other two blocks are the numbers");
     }
 
+    /** The picture each leaf-wide draw of one frame came from, by its left edge: the two torn leaves of a still spread, or what lies under and on a turning leaf. */
+    private static List<String> tornArt(TaleReader book, java.util.Map<TextureRegion, String> cut, float x) {
+        NoopBatch batch = new NoopBatch();
+        batch.record(64);
+        Overlay overlay = overlay();
+        overlay.beginFrame();
+        book.render(batch, overlay);
+        List<String> found = new ArrayList<>();
+        for (int i = 0; i < batch.drawnCount(); i++)
+            if (batch.drawnWidth(i) == IntroBook.LEAF_WIDTH && batch.drawnX(i) == x) found.add(cut.get(batch.drawnRegion(i)));
+        return found;
+    }
+
+    /** #1288: no leaf lies under the last one, so torn out it shows the binding, still and while a leaf turns over it; every other torn leaf shows the next. */
+    @Test void onlyTheTornLastLeafShowsTheBinding() {
+        java.util.Map<TextureRegion, String> cut = new java.util.IdentityHashMap<>();
+        Assets assets = new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) {
+                TextureRegion region = new TextureRegion();
+                cut.put(region, path);
+                return region;
+            }
+        };
+        int last = TaleSpreads.bookSpreads() - 1;
+        float left = IntroBook.SPINE_X - IntroBook.LEAF_WIDTH, right = IntroBook.SPINE_X;
+        TaleReader book = TaleReader.open(TaleSpreads.OPENING_MASK, TaleSpreads.ALL_PAGES, last - 1, 0, Language.ENGLISH, overlay(), assets, false);
+        assertEquals(List.of(IntroBook.TORN_ART), tornArt(book, cut, right), "page 32: the next leaf");
+        for (boolean back : new boolean[]{false, true}) {
+            assertTrue(back ? book.previous() : book.next());
+            book.update(IntroScreen.FLIP_SECONDS / 4f);
+            assertTrue(tornArt(book, cut, right).contains(IntroBook.TORN_LAST_ART), "the binding lies open beside the turning leaf, back: " + back);
+            book.update(IntroScreen.FLIP_SECONDS);
+            assertEquals(List.of(back ? IntroBook.TORN_ART : IntroBook.TORN_LAST_ART), tornArt(book, cut, right), "the book lies still, back: " + back);
+            assertEquals(List.of(IntroBook.TORN_ART), tornArt(book, cut, left), "a left leaf always has the next one under it");
+        }
+        TaleReader whole = TaleReader.open(TaleSpreads.ALL_MASK, TaleSpreads.ALL_PAGES, last, 0, Language.ENGLISH, overlay(), assets, true);
+        assertEquals(List.of(), tornArt(whole, cut, right), "held, the last page covers the binding");
+    }
+
+    /** #1288: the key's name by the exit sign takes its ink from the page under it, all through a turn in both directions. */
+    @Test void theSpreadUnderTheKeyIsTheOneTheTurningLeafLeavesInSight() {
+        TaleReader book = reader(TaleSpreads.ALL_MASK, false);
+        assertEquals(0, book.spreadUnderKey());
+        for (boolean back : new boolean[]{false, true}) {
+            assertTrue(back ? book.previous() : book.next());
+            assertEquals(back ? 1 : 0, book.spreadUnderKey(), "the turn begins, back: " + back);
+            for (int i = 0; i < 2; i++) { // the leaf on its way over the right page, then over the left one
+                book.update(IntroScreen.FLIP_SECONDS * 0.4f);
+                assertEquals(1, book.spreadUnderKey(), "the later spread's right page is in sight, back: " + back);
+            }
+            book.update(IntroScreen.FLIP_SECONDS);
+            assertEquals(book.spread(), book.spreadUnderKey());
+        }
+        assertEquals(0, book.spread());
+    }
+
     // ---- the page numbers (#920, D215) ----
 
     /** The characters of a prebuilt block, in the order they were added. */
@@ -424,7 +480,7 @@ class TaleReaderTest {
         for (int side = 0; side < 2; side++) assertSame(book.pageNumber(book.spread(), side), overlay.queuedBlock(side), message);
     }
 
-    private static final int HELD_INK = 0x2a1a10, TORN_INK = 0x1a0e07;
+    private static final int HELD_INK = 0x2a1a10, TORN_INK = 0x1a0e07, BOARD_INK = 0xa69168;
     private static final String[] NUMBERS = java.util.stream.IntStream.rangeClosed(1, 34).mapToObj(n -> n + "/34").toArray(String[]::new);
 
     @Test void everyLeafCarriesItsNumberHeldOrTorn() {
@@ -437,7 +493,8 @@ class TaleReaderTest {
                     BitmapFontCache number = book.pageNumber(spread, side);
                     String where = "mask " + mask + " leaf " + leaf;
                     assertEquals(NUMBERS[leaf], written(number), where);
-                    assertEquals(book.leafHeld(spread, side) ? HELD_INK : TORN_INK, rgb(number), where + " ink");
+                    int torn = leaf == NUMBERS.length - 1 ? BOARD_INK : TORN_INK; // the last one stands on the binding's board (#1288)
+                    assertEquals(book.leafHeld(spread, side) ? HELD_INK : torn, rgb(number), where + " ink");
                 }
         }
         assertEquals("5/34", NUMBERS[TaleSpreads.firstLeafOfEntry(TaleSpreads.FAIRY)], "the fairy follows the opening's four pages (#1251)");

@@ -484,12 +484,12 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
 - **Web.** Each layer texture at most 2048 px wide; NPOT is fine with clamp and Nearest. Soft-alpha art is drawn 1:1 at integer
   offsets with Nearest, never scaled.
 - **Pixel defocus is a new category, argued on its merits.** The foreground carries depth of field and the moon's glow
-  carries light, not objects: no outline, no tier to be loud in, nothing to interact with. They, the cave wall sheets (below) and the Swamp's sky, moon, mist and water are the art
+  carries light, not objects: no outline, no tier to be loud in, nothing to interact with. They, the cave wall sheets (below) and the Swamp's sky, moon and water are the art
   allowed partial alpha, drawn by hand in the grid as flat stepped tones and an ordered-dither fringe (no Gaussian blur: the author found blurred smudges clash with
-  the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target). The background strips carry gradients and mist and may use as
+  the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target; the Swamp's fog is not a sheet but a shader, [D353](#the-fog-of-the-swamp-d353)). The background strips carry gradients and mist and may use as
   many colours as the dither needs. `tools/sprite_layouts.py` registers the two categories and `check_sprite_art.py` (`validateSpriteArt`)
   checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, swamp-plants, swamp-floor, swamp-haze, swamp-far, swamp-mid, swamp-mirror, swamp-hills, swamp-thicket, stars, clouds, the Swamp's three cloud sheets: indexed, binary alpha, native
-  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, `swamp-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-mist`, `swamp-water` and `swamp-boughs`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
+  size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, `swamp-fg`, the moon, the cave and den wall sheets `forest-cave*` and `forest-den*`, `swamp-sky`, `swamp-moon`, `swamp-water` and `swamp-boughs`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
   header, not the pixels). A PNG there that is in neither fails.
 - **The cave sheet's shade and light** ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)). The grain, cracks, stones and far rock of a cave side room are translucent
   shade and light, so that one drawing takes the value of whatever gradient band it lies on; opaque colours would need a copy per band or
@@ -1089,7 +1089,7 @@ Rejected: an olive grey palette (background and earth run together) and black wa
 | Sky behind the water: y 262 / 300 / 367 | 0.235 / 0.109 / 0.061 (sketch: 0.28 / 0.12 / 0.07) | 0.027 / 0.021 / 0.010 | 162 / 175 / 195 |
 | Clouds | 0.17 to 0.37 (sketch: 0.22 to 0.52) | 0.022 | 165 |
 | Moon | 0.374, its marks down to 0.351 (sketch: 0.58) | 0.045 | 142 |
-| Mist, one colour in four strengths of alpha | 0.366 (sketch: 0.41) | 0.048 | 152 |
+| Fog, in five strengths of alpha ([below](#the-fog-of-the-swamp-d353)): the two nearer banks / the farthest | 0.338 / 0.342 (sketch: 0.41) | 0.042 | 155 |
 | Wooded hills, behind every trunk | 0.263, one flat colour (not in the sketch) | 0.037 | 156 |
 | Haze, the farthest trunks | 0.232 to 0.258 (sketch: 0.295 to 0.33) | 0.032 | 158 |
 | Dead stands | 0.196 to 0.230 (not in the sketch) | 0.028 | 160 |
@@ -1114,7 +1114,7 @@ trees, as in photographs of swamps on Wikipedia; they approved the result the sa
 the wood is dense: two rows each of haze, dead stands (`thicket.grid`), far trunks and middle trees, with sedge on the far shore and the middle trees mirrored in the water (`mirror.grid`). The clouds are raised, so the dim
 moon shows low between the trunks. What stands lower in the picture is nearer and is drawn later, so a fallen trunk lies over the giants behind it (`SwampBackdropTest`).
 
-**The hero over the built layers**, two measurements that are not one series. Over this backdrop, by a scratch script over many camera places in the three rooms (mean OKLab lightness difference of his outline to what is
+**The hero over the built layers**, two measurements that are not one series, both from before the fog replaced the painted mist (the hero over the fog: [below](#the-fog-of-the-swamp-d353)). Over this backdrop, by a scratch script over many camera places in the three rooms (mean OKLab lightness difference of his outline to what is
 behind it, floor 0.28): standing 0.355 at worst; jumping under 0.28 in at most 1 % of places, 0.271 at worst; falling in at most 9 %, 0.231 at worst. Over the earlier backdrop, without the hills, measured another way:
 0.312 standing in the air, 0.296 rising and 0.254 falling (the Forest: 0.300, 0.281 and 0.256). An agent saw all three rooms in the web build (2026-12-31), and the author played them on desktop the same day and said
 "I played, I like everything" (translated).
@@ -1162,6 +1162,30 @@ web build, standing and sinking under the hero (2026-12-31).
 **Open, tracked in [#781](https://github.com/jlogicgames/edgard_in_kimeria/issues/781):** the hero, jumping or falling, is still under the outline floor in some places over the real layers and must reach it; the aqua of the fairy and of
 the magic was never seen on this background.
 
+### The fog of the Swamp ([D353](DECISIONS.md#d353-the-swamps-fog-is-drawn-by-a-shader-and-drifts-781-2027-01-01-amends-d3))
+
+Low fog between the far trunks, before the great ones and at their feet on the water, in soft uneven patches with dark gaps, which plainly drift, never in bands. `world.GroundFog` draws it with `assets/shaders/ground_fog.frag`, straight over the layer of
+`backdrop.tmx` that carries its properties, so it moves with that layer and every later layer covers it.
+
+| Over the layer | Factor | `fogtop`, `fogheight` (map px) | `fogdrift` (px/s) | `fogalpha` (the thickest step) |
+| --- | --- | --- | --- | --- |
+| `haze` | 0.1 | 136, 112 | 6 | 0.8 |
+| `far` | 0.2 | 144, 128 | 9 | 0.95 |
+| `mid` | 0.4 | 176, 112 | 14 | 0.95 |
+
+- **Seen at a glance:** a first version, fainter, slower and behind every trunk, was refused by the author: in the running game no fog was seen (2027-01-01). What shows it is the bank that crosses the dark great trunks (`mid`).
+- **Colour:** `fogcolor` `#253e2e`, `#263f2f` for the farthest: a step under the painted mist it replaced (`#2b4632`, lightness 0.366), so that the jumping hero stays readable over it.
+- **Shape:** one tiling noise (`effects.FogNoise`, 256x64, built once) read at two scales. The large reading drifts, the small one goes the other way at half the pace and rises, so a patch changes as it
+  moves. The fog thins to nothing at a bank's top and foot, where only the peaks of the noise reach: no straight edge. One value for a whole art pixel, five flat steps, no dither.
+- **Time:** the world's, as the clouds': it holds in the pause and slows in the death. Each way is wrapped on its own period, so nothing grows and nothing jumps.
+- **Cost:** three quads, together 352 of the view's 360 rows, two texture reads a pixel; less than one pass over the screen.
+- **Contrast:** `validateContrast` draws the same fog (`tools/ground_fog.py`) at eight places, two in each of four states of its two readings (a sample: the game runs through all the states between); `fogheight` is a multiple of 16 for it. The colours of three pieces were raised for it: the planks of the
+  footbridge (`bog-plank`), the cattail, whose green and brown are also warmer, and the dead tree `bog-snag`. At worst, 2027-01-01: the planks 0.294 (floor 0.28), the cattail's body 0.083 and the dead tree's 0.094
+  (floor 0.08). The hero over the fog, by a scratch script: 0.368 standing, and 0.281, 0.278 and 0.281 at 40, 80 and 110 px up (floor 0.28; one place of 2069 is under it). The previews of
+  `tools/parallax_mock.py` leave the fog out.
+- **References** (ideas only, no code taken): [drifting 2D fog in steps of a pixel grid](https://godotshaders.com/shader/procedural-2d-fog-with-pixelation/), whose readers report that it stops when the time grows large;
+  [scrolling noise read at whole pixels and posterised](https://www.cyanilux.com/tutorials/2d-water-shader-breakdown/); [sums of noise octaves](https://iquilezles.org/articles/fbm/).
+
 ### The Swamp's living decor ([D344](DECISIONS.md#d344-the-swamps-living-decor-781-2026-12-31-details-d64-d202-d291))
 
 The Swamp's answer to the Forest's bush and flowers, chosen by the author from five sketches (2026-12-31). All are `Decor` kinds: harmless, no collision, still until something passes or
@@ -1184,8 +1208,8 @@ The dead tree `bog-snag` (28×200, D348) is not of this family: it is a still tr
 `check_bog_decor` in `tools/check_tiled_links.py`). Keep plants off the mushrooms and sticks of the floor decor: they hide each other. The still cattails, reeds and sedge of the scenery layers stay
 still: those behind the water are nearly black, these in front are lighter.
 
-**Contrast** (decor tier: outline at most 0.20, body 0.08 to 0.20), measured on the 38 pieces of the three rooms that place them, `swamp-shore`, `swamp-mire` and `swamp-posts`: cattail 0.122 to 0.184, cotton grass 0.140 to 0.193,
-wild rosemary 0.159 to 0.199, lily pads 0.159 to 0.183, duckweed 0.168 to 0.186; bodies 0.115 to 0.197. Cotton grass and wild rosemary pass only in some places, the cattail in all measured ones; the floor decor keeps off all three (`STANDING_DECOR`, `tools/floor_decor.py`). `validateContrast` measures each one where a room places it.
+**Contrast** (decor tier: outline at most 0.20, body 0.08 to 0.20), measured on the 48 pieces of the four rooms that place them, `swamp-shore`, `swamp-mire`, `swamp-posts` and `swamp-fern`: cattail 0.046 to 0.196 (recoloured for the fog, [D353](#the-fog-of-the-swamp-d353)), cotton grass 0.140 to 0.193,
+wild rosemary 0.159 to 0.199, lily pads 0.159 to 0.183, duckweed 0.168 to 0.186; bodies 0.083 to 0.198. Cotton grass and wild rosemary pass only in some places, the cattail in all measured ones; the floor decor keeps off all three (`STANDING_DECOR`, `tools/floor_decor.py`). `validateContrast` measures each one where a room places it.
 
 **Left out:** hanging moss that swings (it needs a low bough over the way, and no room has one), the plumed reed (too near the sharp reed), fern and white water lily (they compete with the fern
 flower), sundew and puffball (they look like traps).
@@ -2473,7 +2497,7 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 - **Exports:** `assets/images/ui/intro-book.png` (640 x 360, the book on black, both leaves blank) and `intro-leaves.png` (the two leaves
   side by side, for the leaf in flight); opaque, at most 256 palette entries (`validateSpriteArt`); drawn with the nearest filter. The
   script only places, tiles, nine-patches and mirrors the authored grids. `python3 tools/intro_book_sprites.py` also writes the 2x preview
-  `docs/references/intro-book.png` (and `docs/references/intro-torn-leaf.png`, both local, not committed); `docs/references/intro-book/spread-*.png` are hand-made references (the exported book with the real text and the font's own glyphs laid over it by a one-off script, not by this tool or the game): they show the fit in en, uk, de and pl, not the running game.
+  `docs/references/intro-book.png` (and `docs/references/intro-torn-leaf.png` and `intro-torn-last-leaf.png`, all local, not committed); `docs/references/intro-book/spread-*.png` are hand-made references (the exported book with the real text and the font's own glyphs laid over it by a one-off script, not by this tool or the game): they show the fit in en, uk, de and pl, not the running game.
 - **Text:** 24 px (the title's size in Liora Chip, strokes 2 px wide, D185; QuestSquare 30 before it, and the 20 px face with one pixel strokes before #615 faded into the parchment), dark ink `2a1a10`, left-aligned in a 236 px column at x 56 and 348, first line 40 px from the screen top, nothing under 304 px, and on a numbered leaf (the opening, the chapters, The tale so far, a healer scene that is a page) nothing under 290 px, where the [page number](#page-numbers-920) is. At this size a numbered leaf holds at most eight lines (a leaf of the ending nine of one paragraph or eight of two), so the tale is four leaves (two spreads) of one paragraph each since [#772](https://github.com/jlogicgames/edgard_in_kimeria/issues/772) ([D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41); twelve leaves before it), cut at the author's paragraph breaks; the `docs/references/intro-book/spread-*.png` mock-ups predate it and show the old six-leaf, 20 px book and its text.
   Ink on every colour a column can sit on is at least 4.5:1 (`tools/test_intro_book_sprites.py`). Geometry lives in `ui.IntroBook`; the test
   reads it back against `sprite_layouts.INTRO_BOOK_*`.
@@ -2484,18 +2508,20 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 
 ## The torn leaf (D200, #821; look of D327, #1225)
 
-**Look decided by the author, 2026-12-28** ([D327](DECISIONS.md#d327-a-torn-page-shows-the-next-leaf-and-a-spread-is-one-wave-of-ink-1225-1226-2026-12-28-amends-d133-d200-d215), variant A of the sketch); before it a torn leaf was the dark board with the silhouette of a rolled page. The book always shows both leaves of all its spreads; a leaf that is not held is drawn as the place where a page was torn out: its stub, and behind it the next leaf. It carries no words, only its page number ([D215](DECISIONS.md#d215-every-leaf-of-the-book-carries-its-page-number-920-2026-12-09-amends-d200)).
+**Look decided by the author, 2026-12-28** ([D327](DECISIONS.md#d327-a-torn-page-shows-the-next-leaf-and-a-spread-is-one-wave-of-ink-1225-1226-2026-12-28-amends-d133-d200-d215), variant A of the sketch); before it a torn leaf was the dark board with the silhouette of a rolled page. The book always shows both leaves of all its spreads; a leaf that is not held is drawn as the place where a page was torn out: its stub, and behind it the next leaf (under the last leaf, 34, the bare board of the binding). It carries no words, only its page number ([D215](DECISIONS.md#d215-every-leaf-of-the-book-carries-its-page-number-920-2026-12-09-amends-d200)).
 
 | Part | Drawn how | Notes |
 |---|---|---|
 | Size | the leaf rectangle of the book, 290 x 298 px at (30, 20) on the left and (320, 20) on the right | one opaque strip, `assets/images/ui/intro-torn-leaves.png` (580 x 298): the left leaf and the right leaf side by side, like `intro-leaves.png`; each has its own tear |
 | Next leaf | `next-leaf` and `next-fibres` | the parchment of a held leaf about 20 % darker, with its own fibres (the darkest `8d7b5b`), plain: no words and no drawing |
 | Stub | `stub`, 40 x 298, a frame for each side (the tear profile was laid out once with a one-off helper outside the repo, then judged by eye; the committed grid is the source and is retouched by hand, never regenerated) | the torn paper left at the spine, 14 to 30 px wide, in the light parchment of a held leaf, with a pale torn edge and a soft shadow that falls on the next leaf; an ink contour on its first and last row |
+| The last leaf (34) | `board` and `grain`, mirrored, under `stub-last`: the right leaf's own stub (`base stub`) with its shadow retyped for the walnut | no leaf is left under the last one, so the bare board of the binding shows ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288)); its own picture, `assets/images/ui/intro-torn-last-leaf.png` (290 x 298). No library card: it belongs to the ending |
 | Gutter | the left half of the `gutter` dips at the top and the bottom | stamped into the asset, so a torn leaf beside a held one keeps the bound look at the spine |
 
 - **The bookmark:** the silver cord of the book (`ribbon`) lies over the bottom of the left leaf; a torn left leaf is drawn over it, so the game draws the cord's three columns again on top (`IntroBook.drawTorn`), cut from the book image, and the cord stays whole.
 - **Contract:** opaque, indexed, at most 256 palette entries (`validateSpriteArt`, `INTRO_BOOK_IMAGES`), nearest filter, exact export; `tools/test_intro_book_sprites.py` (`TornLeafTest`) pins the stub's width and shadow, the next leaf's shade (0.74 to 0.86 of the held one), a tear of its own on each side and the join at the spine. The script places and tiles authored art; it draws nothing and scales nothing.
-- **The board** (`board`, `grain`) is now only the inside of the back cover, under the last page's card ([The book tells the tale](#the-book-tells-the-tale-d217-903-904)).
+- **The last leaf's checks:** `TornLeafTest` pins the same tear as on any torn right leaf, a shadow darker than the board and nothing else on the board; `TaleReaderTest` that only leaf 34 shows it, also beside a turning leaf.
+- **The board** (`board`, `grain`) is the inside of the back cover: under the torn last leaf, and under the library card after the ending ([The book tells the tale](#the-book-tells-the-tale-d217-903-904)).
 
 ## Page numbers (#920)
 
@@ -2509,7 +2535,7 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 | Place | bottom outer corner of the leaf, digit rows y 297 to 306: left edge x 40 on a left leaf, right edge x 600 (the first free column) on a right leaf | the same spot held or torn. 4 px from the stacked page edges at the side and below |
 | Size | `KimeriaChip` 12 (D185), digits and the slash: capital 10 px, stroke 2 px; "12" is 13 px wide, "12 / 12" 38 px | 6 CSS px capital and 1.2 CSS px stroke at picture scale 0.6, the D185 floor; 24 would compete with the story |
 | Colour, held leaf | the story ink `2a1a10` | 6.89:1 on the parchment `b8a47c`, 5.98:1 and 7.81:1 on its fibres |
-| Colour, torn leaf | `1a0e07`, darker than the story ink, on the next leaf's darker parchment | 4.61:1 at worst (its darkest fibre). On the dark inside of the back cover the key names keep the pale `a69168` (`IntroBook.BOARD_INK`) |
+| Colour, torn leaf | `1a0e07`, darker than the story ink, on the next leaf's darker parchment | 4.61:1 at worst (its darkest fibre). On the dark board, under the torn leaf 34 ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288)) and after the ending, the number and the key names take the pale `a69168` (`IntroBook.BOARD_INK`): 5.46:1 and 6.01:1 at worst under leaf 34. The key's name in the reader takes the ink of the page in sight under it, also while a leaf turns (`TaleReader.spreadUnderKey`); only the frame in which the leaf's edge passes the name shows a part of it on the other page |
 
 - **Form notes:** same corners, ink and size as the table says; 3 px clear on each side of the slash (placed as three pieces: the font's own space gives 5 px, which splits the pair apart, and with no space the slash crowds the digits). Digits and a slash only, so no catalogue string. When a chapter is appended (#805) the count grows on every leaf, and pages after it move on (D328 moved the chapters).
 - **Rejected:** the plain number `n` (the count would show only on the last spread: the opening shows 1 to 4 and a reader sees 11 and 12 only at the end), a paper scrap under a torn leaf's number, and numbering 2 to 13 (even numbers on the left, as in a printed book).

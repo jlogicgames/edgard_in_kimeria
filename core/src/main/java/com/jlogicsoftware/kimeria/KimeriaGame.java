@@ -25,6 +25,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.effects.FlightFx;
+import com.jlogicsoftware.kimeria.effects.FogNoise;
 import com.jlogicsoftware.kimeria.effects.RippleEffect;
 import com.jlogicsoftware.kimeria.effects.RoomRippleFx;
 import com.jlogicsoftware.kimeria.effects.Shaders;
@@ -35,6 +36,7 @@ import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.IntroInput;
 import com.jlogicsoftware.kimeria.input.SystemBack;
+import com.jlogicsoftware.kimeria.tiled.TiledColour;
 import com.jlogicsoftware.kimeria.ui.BookCover;
 import com.jlogicsoftware.kimeria.ui.BookNav;
 import com.jlogicsoftware.kimeria.ui.BookPage;
@@ -110,7 +112,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final float[] BACKDROP_CLEAR = {0.16f, 0.16f, 0.19f};
     /** Behind the world while no level is loaded (D92); a loaded level's own {@code background} replaces it. */
     private static final float[] WORLD_CLEAR = new float[3];
-    static { Level.parseBackground(Level.DEFAULT_BACKGROUND, WORLD_CLEAR); }
+    static { TiledColour.parse(Level.DEFAULT_BACKGROUND, WORLD_CLEAR); }
     /** Black tint drawn over the menu backdrop of the Loading screen. */
     private static final float MENU_TINT_ALPHA = 0.2f;
     private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2", "forest-3", "forest-4");
@@ -334,8 +336,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** The names of keys as they are printed on them, the same in every language. */
     private static final String ESCAPE_KEY = "Esc", PAD_START_KEY = "Start", PAD_BACK_KEY = "B";
     private static final float EXIT_KEY_WIDTH = 60f;
-    /** Where {@link #taleKeys} keeps the pad's name and the darker ones for a torn leaf. */
-    private static final int PAD_KEY = 1, TORN_KEYS = 2;
+    /** Where {@link #taleKeys} keeps the pad's name, the darker ones for a torn leaf and the pale ones for the binding under the last one (#1288). */
+    private static final int PAD_KEY = 1, TORN_KEYS = 2, BOARD_KEYS = 4;
     private BitmapFontCache[] taleKeys;
     private Music introMusic;
     private boolean introMusicPlaying;
@@ -445,6 +447,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (Gdx.app.getType() != Application.ApplicationType.Android) return;
         Shaders.forget();
         SoftDot.forget();
+        FogNoise.forget();
     }
 
     private boolean isWeb() {
@@ -1017,13 +1020,15 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         markShownPageRead();
     }
 
-    /** The reader's key name beside its cross: in the darker ink over a torn-out leaf. Touch names none. */
+    /** The reader's key name beside its cross, in the ink of the page under it ({@link IntroBook#tornInk}), also while a leaf turns. Touch names none. */
     private void queueTaleExitKey() {
-        if (touchControls.isAvailable() || tale.spread() == TaleReader.MAP_SPREAD) return; // no ink reads on the painted night sky
+        int spread = tale.spreadUnderKey();
+        if (touchControls.isAvailable() || spread == TaleReader.MAP_SPREAD) return; // no ink reads on the painted night sky
         if (taleKeys == null) taleKeys = new BitmapFontCache[]{exitKey(ESCAPE_KEY, BookPage.INK), exitKey(PAD_BACK_KEY, BookPage.INK),
-            exitKey(ESCAPE_KEY, IntroBook.TORN_NUMBER_INK), exitKey(PAD_BACK_KEY, IntroBook.TORN_NUMBER_INK)};
-        boolean torn = tale.spread() >= 0 && !tale.leafHeld(tale.spread(), 1);
-        BitmapFontCache key = taleKeys[(torn ? TORN_KEYS : 0) + (gamepad.isConnected() ? PAD_KEY : 0)];
+            exitKey(ESCAPE_KEY, IntroBook.TORN_NUMBER_INK), exitKey(PAD_BACK_KEY, IntroBook.TORN_NUMBER_INK),
+            exitKey(ESCAPE_KEY, IntroBook.BOARD_INK), exitKey(PAD_BACK_KEY, IntroBook.BOARD_INK)};
+        int ink = tale.leafHeld(spread, 1) ? 0 : IntroBook.isLast(TaleSpreads.leafOf(spread, 1)) ? BOARD_KEYS : TORN_KEYS;
+        BitmapFontCache key = taleKeys[ink + (gamepad.isConnected() ? PAD_KEY : 0)];
         if (key != null) overlay.queueBlock(key, 1f);
     }
 
@@ -2481,6 +2486,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (pageBuffer != null) pageBuffer.dispose();
         Shaders.dispose();
         SoftDot.dispose();
+        FogNoise.dispose();
     }
 
     // ---- GameContext ----

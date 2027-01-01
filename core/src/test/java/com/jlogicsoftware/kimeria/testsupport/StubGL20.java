@@ -60,7 +60,7 @@ public final class StubGL20 implements GL20 {
         return at < 0 ? Float.NaN : values[at];
     }
 
-    /** The float array last given like that; null if none. */
+    /** The float array, or the four floats of a vec4, last given like that; null if none. */
     public float[] uniformArray(String marker, String name) {
         int at = location(marker, name);
         return at < 0 ? null : arrays[at];
@@ -272,7 +272,11 @@ public final class StubGL20 implements GL20 {
     @Override public void glUniform3i(int a0, int a1, int a2, int a3) { }
     @Override public void glUniform3iv(int a0, int a1, IntBuffer a2) { }
     @Override public void glUniform3iv(int a0, int a1, int[] a2, int a3) { }
-    @Override public void glUniform4f(int a0, float a1, float a2, float a3, float a4) { }
+    @Override public void glUniform4f(int a0, float a1, float a2, float a3, float a4) {
+        float[] kept = arrays[a0];
+        if (kept == null || kept.length != 4) arrays[a0] = kept = new float[4]; // once per uniform: a measured frame is warmed up first
+        kept[0] = a1; kept[1] = a2; kept[2] = a3; kept[3] = a4;
+    }
     @Override public void glUniform4fv(int a0, int a1, FloatBuffer a2) { }
     @Override public void glUniform4fv(int a0, int a1, float[] a2, int a3) { }
     @Override public void glUniform4i(int a0, int a1, int a2, int a3, int a4) { }
