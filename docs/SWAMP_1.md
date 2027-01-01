@@ -147,7 +147,7 @@ The rules below are the proposal the choice was made on. No map or code exists. 
 - **New:** the black water inside rises slowly, so standing still is no answer. A cave of the Forest presses with a crowd; the lodge hurries. It must leave time to look around first (look, study, act).
 - **Known threats:** mosquitoes, leeches and rotten boughs from the roof (the first lodge has no leech, [SWAMP_LODGE.md](SWAMP_LODGE.md)).
 - A death puts the water back to its lowest level.
-- Proposed: one or two in `swamp-1`, and one trial lodge first, to find the speed of the water in play.
+- The first stands beside `swamp-fern` and is a trial, to find the speed of the water in play (approved, D355; not built). Proposed: one more in `swamp-1`, after it has been played.
 
 **The bubble in the mire, the rare and hardest one, in place of a wolf den** ([#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105)). At one spot the mire bubbles heavily. Elsewhere it drowns; here it draws the hero down into a hollow under the bog.
 

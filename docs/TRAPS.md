@@ -775,11 +775,11 @@ a reskin introduces nothing (D72).
 | What kills | the bough while it falls, a hero in the air too, and at the landing; one hit |
 | Every answer | the plain one: walk on, do not stop under it. The leading one: stop for about 0.3 s, or step back. No ammunition (D26). Sword, stomp, fireball and stone do nothing |
 | After | it breaks on the ground: chips and dust, the landing of the Forest's falling branch (`branch_impact`) and its light shake. The split stays on the trunk; the pieces lie there harmless until the room is rebuilt |
-| Where it may hang | its lower edge 112 px or more over the floor (`FallingTrapLayout.BOUGH_CLEARANCE`; y 150 in the three rooms), so a full jump from the ground does not reach it; only over ground, never over open water; it acts from where it is drawn (D194) |
+| Where it may hang | its lower edge 112 px or more over the floor (`FallingTrapLayout.BOUGH_CLEARANCE`; y 150 in rooms 1 to 3, y 118 and 54 in `swamp-fern`), so a full jump from the ground does not reach it; only over ground, never over open water; it acts from where it is drawn (D194) |
 | Many and dense | one trunk carries a bough on each side, less than 96 px apart: one beat (D105) that asks two opposite answers, do not stop under the first and do not run under the second |
 | Load checks | `FallingTrapLayout`: the property `trunk` (`left` or `right`) names the side its tree stands on; a `bough` starts at a trunk's side instead of under a block; its mirror in `check_tiled_links.py`, with `check_branch_roots` |
 | Art | sheets `trap-bough-joint` (`rest`, `stub`, `crack`, `sag`), `trap-bough` (`fall`, `broken`) and `trap-bough-chips`, on the dead tree `decor-bog-snag`; grids under `art/objects/forest-traps/` and `art/objects/decor/` |
-| Tests | `FallingTrapsTest.theRottenBoughCracksSagsAndFallsOffItsTree`, `TrapCuesTest`, `RoomChecksTest`, `AllocationBudgetTest.rottenBoughThroughItsFall`; placed in `swamp-shore`, `swamp-mire` and `swamp-posts` |
+| Tests | `FallingTrapsTest.theRottenBoughCracksSagsAndFallsOffItsTree`, `TrapCuesTest`, `RoomChecksTest`, `AllocationBudgetTest.rottenBoughThroughItsFall`; placed in `swamp-shore`, `swamp-mire`, `swamp-posts` and `swamp-fern` |
 
 ### The old footbridge of the Swamp
 
