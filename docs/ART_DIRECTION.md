@@ -156,7 +156,7 @@ the clips the game needs built from its parts; the derived hero is the author's 
 and the licence ships beside the sheets in `assets/images/hero/` (a courtesy credit, not an obligation). `tools/hero_sprites.py` exports exactly, by
 `tools/hero_knight_recolour.py` and `tools/hero_knight_clips.py`, three sheets of 80×64 cells, one clip per row
 (`tools/sprite_layouts.py HERO_SHEETS`): `hero-right.png` (idle 11, run 8, jump 4, fall 4, attack 6, hit 2, disappear 4; then
-carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3), `hero-left.png` (the same, mirrored) and
+carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3, hang 2, drown 3), `hero-left.png` (the same, mirrored) and
 `hero-ladder.png` (up 4, down 4, hold 1; a back view used by both facings).
 
 - **Identity:** long black hair falling down the neck, a red headband, a bare torso in warm skin, brown bracers, belt and boots,
@@ -186,6 +186,8 @@ carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3)
 - **Carry and throw:** the object is held forward in the **free hand**, the sword in the other (D23 as amended by D168), standing,
   running, jumping, falling and during an attack; on a ladder it rides on his back. A throw starts where D79's hand was, so no
   throw changed, except during an attack, where it starts at the drawn fist (D168). **Land** is a squat with the sword lowered.
+- **Drown ([D359](DECISIONS.md#d359-the-swamps-black-water-drowns-the-hero-at-its-surface-1267-2027-01-01-amends-d3-d81-and-d338-for-the-swamp)):** row 15 of both facing sheets, three frames for the Swamp's black water: both arms flung up, one hand slapping the water, one reaching. Built by `tools/hero_knight_clips.py` from the first
+  attack frame without the sword. Only what is over the surface is ever seen, and `test_hero_sprites.py` holds that the reaching hand goes under too.
 - **Thread pull ([#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341)):** tug, lift and land. The thread is tied
   to the back hand's wrist (D168), recorded per frame in `Player` and checked by `HeroFrameTest` to be the drawn arm.
 
@@ -193,7 +195,8 @@ carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3)
 
 Every death with a visible cause shows the silver thread of #228 pulling Edgard back to the room start
 ([D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)).
-The one exception is the fifth death in a room, which the book takes ([The book tells the tale](#the-book-tells-the-tale-d217-903-904)).
+There are two exceptions: the fifth death in a room, which the book takes ([The book tells the tale](#the-book-tells-the-tale-d217-903-904)), and drowning in the
+Swamp's black water, which lets nobody be pulled out ([D359](DECISIONS.md#d359-the-swamps-black-water-drowns-the-hero-at-its-surface-1267-2027-01-01-amends-d3-d81-and-d338-for-the-swamp)).
 
 - **Art:** `art/objects/silver-thread.grid` -> `assets/images/objects/silver-thread.png` (6 x 5, exported exactly by
   `tools/silver_thread_sprites.py`): the 1 x 2 strand, silver `d8dee9` over ink `0b0d18`, and a 5 px glint star (the
@@ -1204,7 +1207,7 @@ the water is struck, nothing random. Sources `art/objects/decor/<kind>.grid`, sh
 | `lily-pad`, `lily-pad-small` | 20×4, 12×3 | Lily pads on black water, seen from the side | A wave tilts them about their middle, away from where the water was struck | The toothed lily (`LegHold`), 48 px apart; a support: they are at most 4 px thin, without flower or teeth |
 | `duckweed` | 24×2 | Duckweed on black water | A wave carries it aside and back, about 3 px for a full wave, under 5 px where waves add | - |
 
-**The wave** (`world.WaterStir`). The water is struck when a hummock takes a weight or loses it, and when the hero or a monster falls through the surface (60 px/s or faster). The wave runs at 90 px/s,
+**The wave** (`world.WaterStir`). The water is struck when a hummock takes a weight or loses it, and when the hero or a monster falls through the surface (60 px/s or faster), and always when it takes the hero (D359). The wave runs at 90 px/s,
 so the nearer leaf rocks first, fades to nothing at 160 px and stays in its own water. It is a picture only.
 
 The dead tree `bog-snag` (28×200, D348) is not of this family: it is a still trunk, `snag` of the Forest in the Swamp's bark, and the rotten boughs grow from it ([TRAPS.md](TRAPS.md#the-rotten-bough-of-the-swamp)).

@@ -60,6 +60,9 @@ public final class SpriteSheets {
     public static final Sheet BOG_HUMMOCK = new Sheet("images/objects/trap-bog-hummock.png", 48, 40);
     public static final Sheet BOG_WATER = new Sheet("images/objects/trap-bog-water.png", 16, 16);
     public static final Sheet BOG_MIRE = new Sheet("images/objects/trap-bog-mire.png", 16, 16);
+    // The black water takes the hero: strike, crown, burst, fall; lap1, lap2, ring1 to ring4 (docs/SWAMP_1.md, "Drowning card").
+    public static final Sheet BOG_SPLASH = new Sheet("images/objects/trap-bog-splash.png", 48, 28);
+    public static final Sheet BOG_RINGS = new Sheet("images/objects/trap-bog-rings.png", 64, 4);
     public static final Sheet TRAP_LOG = new Sheet("images/objects/trap-log.png", 32, 16);
     // Tree branches (#349, D80): perch, perch-left (the sound branch); intact, crumble1, crumble2 and their -left copies (the rotten branch).
     public static final Sheet TRAP_PERCH = new Sheet("images/objects/trap-perch.png", 32, 16);

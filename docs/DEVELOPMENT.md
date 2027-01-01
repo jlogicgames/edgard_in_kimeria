@@ -213,7 +213,7 @@ Two different causes produce this same crash:
 - [x] Escalator — patrol, carries the player (including vertically), trigger toggles it
 - [x] Directional actions (#95), one carried stone/portable torch, deliberate throwing and consumable fireballs with two authored +1 refills, capacity three, full-stock hints and a three-icon HUD; see [contract and dependencies](DIRECTIONAL_CONTROLS.md)
 - [x] Trigger → actionable wall removal and torch toggle via Up (D126; Up + Action when it shipped)
-- [x] Checkpoint → next level or ending; death in slow motion, the silver thread's pull under a death fade, then a room reset and respawn (no lives; D81; the fifth death in a room turns a page of the book instead, D217, D276)
+- [x] Checkpoint → next level or ending; death in slow motion, the silver thread's pull under a death fade, then a room reset and respawn (no lives; D81; the fifth death in a room turns a page of the book instead, D217, D276; the Swamp's black water drowns him with no slow motion and no pull, D359)
 - [x] Torch and firefly ambience (no torch stands in the Forest since #1180); the violet fog only in menus and between levels (since #903 the menus lie on the book, so it is seen while a level loads); a flat background colour per world (the property `background` of its `backdrop.tmx`, D92)
 - [x] Shockwave/ripple/bomb-explosion shaders (ported to GLSL, see Assets below)
 - [x] HUD, main menu, About, Options, pause menu
@@ -549,7 +549,7 @@ checked yet ([#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921)
 
 ### Original synthesized sound effects
 
-Every sound effect is project-original (`jump`, `hit`, `bounce`, `collect`, `disappear`, `boss_hit`, `boss_restore`, `button_click`, `dust_puff`, `wall_rumble`, `grit_fall`, `explosion`, `stone_impact`, `branch_impact`, `platform_crack`, `decoy_enter`, `decoy_return`, `portal_open`, `ladder_move`, `lift_move`, `wall_creak`, `wall_knock`, `flower_open`, `log_rise`, `mire_step`, `mire_pull`, `mire_deep`, `mire_free`, `mire_drown`, `crust_crack`, `crust_break`, and the non-effect `keepalive`): synthesized by
+Every sound effect is project-original (`jump`, `hit`, `bounce`, `collect`, `disappear`, `boss_hit`, `boss_restore`, `button_click`, `dust_puff`, `wall_rumble`, `grit_fall`, `explosion`, `stone_impact`, `branch_impact`, `platform_crack`, `decoy_enter`, `decoy_return`, `portal_open`, `ladder_move`, `lift_move`, `wall_creak`, `wall_knock`, `flower_open`, `log_rise`, `mire_step`, `mire_pull`, `mire_deep`, `mire_free`, `mire_drown`, `crust_crack`, `crust_break`, `water_drown`, and the non-effect `keepalive`): synthesized by
 `tools/audio/generate_sounds.py` (stdlib only, fixed random seeds, byte-identical on every run; 44.1 kHz,
 16-bit mono PCM). Licence: the author's own work, Apache-2.0 like the code (D207), the same as `intro.wav`, which is hand-made and not generated. Regenerate with
 `python3 tools/audio/generate_sounds.py`; every parameter is a named constant at the top of the script.

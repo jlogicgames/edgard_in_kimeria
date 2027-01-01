@@ -11,7 +11,7 @@ proposed as the leading mechanic of the whole Swamp. The author rejected that an
 | --- | --- | --- |
 | Weight | the leading mechanic; every route changes under it | one more thing a later level may use; the ground only nudges the player to move |
 | Hummock | floats on the water | a peat post that stands in the water, built as `Hummock` with the sizes and speeds of this card (48 px, 24 and 12 px/s) |
-| Black water | closes over the feet and kills at the water line | the hero falls through it and dies under the screen, as in a pit |
+| Black water | closes over the feet and kills at the water line | it takes him as his feet sink 4 px into it, he struggles and is gone in half a second ([SWAMP_1.md](SWAMP_1.md), "Drowning card") |
 | What else changes a route | nothing | the fern flower that the fairy lights |
 | Pair, root, stone on a hummock | rules proposed | not built; still a proposal, with trial rooms 2 and 3 |
 | Sinking to pass (trial 1) | a trial room | not built; possible with the hummock as it is |

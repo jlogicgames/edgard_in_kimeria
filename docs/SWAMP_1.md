@@ -13,13 +13,34 @@ Difficulty: about `forest-3` (author): after the peak of `forest-4` the new worl
 
 | Thing | Rule | First values |
 | --- | --- | --- |
-| Black water | The Swamp's pit. The hero falls through its surface and is gone; he dies at the deadline under the screen, as in a Forest pit | the room's `Deadline` |
+| Black water | The Swamp's pit, and it drowns him at its surface: it stops his fall, he comes up once and it closes over him. No key frees him, which is how it differs from the mire | takes him with his feet 4 px under; gone after 0.5 s; see "Drowning card" |
 | Mire | Pulls all the time, walking or standing. A jump pulls the hero out and he lands on its surface again; with his head under he dies | run 64 px/s (half), sinks 16 px/s, drowns at 28 px, his height: 1.75 s. The jump rises 24 px at the surface; deeper than 24 px it no longer frees him |
-| Crust | A dry skin over black water. It breaks piece by piece behind the hero: he crosses at a run without a stop; if he stands, it breaks under him and he falls as into black water. It holds one crossing | each piece 16 px, breaks 0.3 s after the first touch (0.12 s to run over one); a quiet crack at the touch, `crust_crack`; a dull wet break, `crust_break`, with crumbs of straw and peat |
-| Hummock | A peat post that stands in the black water. It sinks under whoever stands on it and comes up when empty; once it is under, the hero falls through | 48 px wide, top 32 px over the water, sinks 24 px/s (1.3 s), rises 12 px/s |
+| Crust | A dry skin over black water. It breaks piece by piece behind the hero: he crosses at a run without a stop; if he stands, it breaks under him and he falls into the black water and drowns. It holds one crossing | each piece 16 px, breaks 0.3 s after the first touch (0.12 s to run over one); a quiet crack at the touch, `crust_crack`; a dull wet break, `crust_break`, with crumbs of straw and peat |
+| Hummock | A peat post that stands in the black water. It sinks under whoever stands on it and comes up when empty; once it is under, the black water has him | 48 px wide, top 32 px over the water, sinks 24 px/s (1.3 s), rises 12 px/s |
 
 **The mire is heard and seen** (#782, `MireCues`): drops of it fly as the hero's feet go in and as he jumps out; on the way down it gulps at 8 px (0.5 s), gurgles quicker and higher at 16 px (1.0 s: half a second
 is left to jump) and bubbles down at 24 px, when it is too late, with a few bubbles on the surface each time. Each sounds once until he is out of it. The sounds: [SOUND_DIRECTION.md](SOUND_DIRECTION.md), "The Swamp's mire".
+
+### Drowning card
+
+Asked for by the author on 2027-01-01 ("not realistic at all", translated) and built the same day ([D359](DECISIONS.md#d359-the-swamps-black-water-drowns-the-hero-at-its-surface-1267-2027-01-01-amends-d3-d81-and-d338-for-the-swamp)). The author accepted how he drowns the same day; the sound `water_drown` is not yet heard by them ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)).
+Before it he fell through the surface at full speed in the pose of any fall, sword in hand, cut off flat at the line: no splash, no slowing, no sound but the blow's, and the room was back before the eye could tell what had killed him.
+
+| Item | Value |
+| --- | --- |
+| Ways in | every one is the same: a short jump, a hummock that went under, the crust, a plank of the footbridge, a step off the log. The water asks, not the thing he fell from (`world.BlackWater`) |
+| Caught | his feet are 4 px under the surface and his middle is over the water. He is dead in that frame; nothing he presses matters |
+| 0 to 0.10 s | the water takes his speed: in up to the eyes (26 px), both arms flung up, two heavy sheets of water at his sides; his way along the water is braked too, and no bank is crossed |
+| to 0.26 s | he comes up to the chest (17 px), one hand reaching, the other slapping the water |
+| to 0.50 s | he goes down, the reaching hand last (46 px); nothing of him is seen |
+| After | rings run out from the place and bubbles stand on it, under the usual death fade, which begins at 0.45 s |
+| Cost | from the surface to control 0.98 to 1.03 s, as a blow's 0.97 s; before, 0.58 to 0.78 s. To the rebuilt room 0.72 to 0.77 s; before, 0.18 to 0.38 s |
+| Not there | no slow motion, no pull of the silver thread (he lands at the start with it slack, as after a pit), no `hit`; the fifth death in a room still opens the child's page, once he is going under |
+| Hummock | the post that went under with him stays under while he drowns |
+| Sound | `water_drown`, one low blow of a body into water and bubbles that sink, in place of `hit` |
+| A surface that moves | every depth is measured from where the surface is in that frame |
+| Art | hero row `drown`, 3 frames without the sword; `trap-bog-splash` 48×28 × 4, `trap-bog-rings` 64×4 × 6, hand-typed grids |
+| Tests | `BlackWaterTest`, `KimeriaGameDeathTimingTest` (the times), `LethalZonesTest` (the F1 view) |
 
 **Old quicksand.** `CollisionBlock.quickSand` and the sink branch of `CollideBody` are reused for the mire and take its values. What the mire does not use is deleted in the same change, not
 kept beside it: the old run and jump factor, the old sink speed and the tests of the old numbers.

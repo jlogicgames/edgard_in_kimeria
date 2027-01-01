@@ -141,6 +141,9 @@ FOREST_TRAP_SHEETS = {
     'bough-joint': ((32, 16), ('rest', 'stub', 'crack', 'sag')),
     'bough': ((32, 16), ('fall', 'broken')),
     'bough-chips': ((32, 8), ('chips',)),
+    # The black water takes the hero (docs/SWAMP_1.md, "Drowning card"): the splash, and the rings round him and after him.
+    'bog-splash': ((48, 28), ('strike', 'crown', 'burst', 'fall')),
+    'bog-rings': ((64, 4), ('lap1', 'lap2', 'ring1', 'ring2', 'ring3', 'ring4')),
     'bog-water': ((16, 16), ('surface1', 'surface2', 'deep')),
     'bog-mire': ((16, 16), ('surface1', 'surface2', 'deep')),
 }
@@ -352,7 +355,9 @@ HERO_CLIPS = (('idle', 11), ('run', 8), ('jump', 4), ('fall', 4), ('attack', 6),
               ('carry_idle', 11), ('carry_run', 8), ('carry_jump', 4), ('carry_fall', 4), ('throw', 3), ('land', 1),
               ('pull', 3),
               # #956 (D251): hanging in a snare's loop, the pack's fall frames 0 and 2
-              ('hang', 2))
+              ('hang', 2),
+              # the Swamp's black water takes him: both arms flung up, then one hand reaching and the other slapping, by turns
+              ('drown', 3))
 HERO_LADDER_CLIPS = (('up', 4), ('down', 4), ('hold', 1))  # back view, used by both facings
 HERO_SHEETS = {'right': HERO_CLIPS, 'left': HERO_CLIPS, 'ladder': HERO_LADDER_CLIPS}
 HERO_IMAGES = {name: (HERO_FRAME_WIDTH * max(count for _, count in clips), HERO_FRAME_HEIGHT * len(clips))

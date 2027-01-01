@@ -50,7 +50,8 @@ final class WaterStir {
         if (speed >= STRIKE_SPEED && feet >= water.position.y && feet - speed * dt < water.position.y && over(water, x)) wave(water, x);
     }
 
-    private void wave(BogSurface water, float x) {
+    /** The leaves of {@code water} rock away from {@code x}. */
+    void wave(BogSurface water, float x) {
         for (int i = 0; i < decor.size(); i++) {
             Decor leaf = decor.get(i);
             float distance = Math.abs(leaf.centerX() - x);

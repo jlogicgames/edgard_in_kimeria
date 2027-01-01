@@ -8,7 +8,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 
 /**
  * A peat post in the Swamp's black water. Under whoever stands on it it goes down at {@link #SINK_SPEED}, and empty it comes back up at {@link #RISE_SPEED}; it never sets off
- * by itself. Once its top is under the water it holds nobody, until it stands {@link #SURFACED} px out again: he falls through as into any pit, and the water kills, not the post.
+ * by itself. Once its top is under the water it holds nobody, until it stands {@link #SURFACED} px out again: he falls through into the black water, which kills, not the post.
  * World Y grows downward, so it sinks to a larger y.
  */
 public final class Hummock extends FallingPlatform {
