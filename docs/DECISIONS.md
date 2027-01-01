@@ -9191,3 +9191,17 @@ points above are met where the text does not say, and what was added:
 - **Update (2027-01-01, author, after the first frames):** the planks are brown, rotten wood with broken ends and no moon rim; grey and even, they read as stone benches and nothing said they would break. Size, time and boxes are unchanged.
 - **Not a new trap:** time, behaviour and answer are the falling platform's, so under D72 it is a reskin and no introduction.
 - **Card:** [TRAPS.md](TRAPS.md#the-old-footbridge-of-the-swamp).
+
+## D351. The portal of forest-thicket stands on the rock, reached from the lift ([#1278](https://github.com/jlogicgames/edgard_in_kimeria/issues/1278), 2026-12-31, details D205)
+
+- **Status:** the place was chosen by the author, 2026-12-31, out of three; built the same day and measured with a scripted hero, not played by a person.
+- **Before:** the portal stood on three ledges over the entrance, the climb the player has met in `forest-1-hive`, and used neither the lift nor the cliff.
+- **Now:** it stands on the right shoulder of the rock the hero has just crept under, in view from the entrance. He rides the lift and, in the rest of the second arm in which the route leaves to the right, jumps left on to the ledge there, then from its left end on to the rock. The ledge is 32 px longer than it was.
+- **The risk:** the arm kills a hero who leaves the lift at the wrong moment. A last jump asked for too early lands unharmed on the floor before the lift or in the end of the trench, and he waits for the lift again; a left key still held there walks him on into the first arm or a living hedgehog.
+- **The way back** is the floor before the lift, so the side trip skips nothing of the route.
+- **Other ways in:** from the cliff he can jump back to the ledge and go on from there; two jumps with left held, off the lift and off the ledge, get there without a stop. Both take two jumps to the left, away from the exit. No jump from the floor, the trench or the start enters it.
+- **Unchanged:** the mastered route (12.77 s, 19.80 s at the slowest with the assist, 0.2 s under the cap of D19), its beats and its jumps.
+- **The foreground:** with the ledges gone a tall reed fits at the room's start, and the parallax gate asks for it (D153).
+- **Rejected:** a ledge high over the cliff (a climb by ledges again, and a leap over a pit as in `forest-verge`); a niche inside the cliff's pit (the drop and turn of `forest-weir`, only deadly, and it could save a hero who falls short of the leap).
+- **Seen in the running web build, 2026-12-31** (release build with a fixed frame time and a log line, headless Chromium, 1280x720 and 844x390 with touch; a scripted hero on the keyboard, the room put first in the level, nothing removed from it): the portal from the entrance, the whole way from the entrance to it, the cave and out by its ordinary exit on to the floor before the lift, and on through the room's exit; the longer ledge looks like the ledges of the cave, and the touch buttons cover nothing.
+- **Gates:** `ForestThicketTest`, `ForestThicketCaveTest`. Numbers: [rooms/forest-thicket.md](rooms/forest-thicket.md).
