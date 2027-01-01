@@ -205,6 +205,13 @@ public class Frog extends BodyEnemy<Frog.State> implements Breakable {
         return out.set(facingRight ? mouth : mouth - reach, lineY() - thick / 2f, reach, thick);
     }
 
+    @Override public void lethalZones(Zones out) {
+        if (current == State.LASH && reach > 0) out.box(true, tongueInto(box, TONGUE_CORE));
+        if (current != State.WINDUP) return;
+        float mouth = mouthX(), end = lineEnd(mouth, lineTop(), facingRight, TONGUE_RANGE, TONGUE_CORE);
+        out.box(false, Math.min(mouth, end), lineTop(), Math.abs(end - mouth), TONGUE_CORE);
+    }
+
     @Override public boolean isBreakable() { return tongueReach() > 0; }
     @Override public Rectangle breakableInto(Rectangle out) { return tongueInto(out, TONGUE_DRAWN); }
 

@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
@@ -43,7 +44,7 @@ import java.util.function.Supplier;
  * <p>Authoring (docs/ROOMS.md): every explosive needs a <em>bypass</em>, a way past that never touches it, see
  * {@link #problem}. tools/check_tiled_links.py mirrors the rules for maps.
  */
-public class ExplosiveTrap extends Entity implements Restorable<ExplosiveTrap.Snapshot> {
+public class ExplosiveTrap extends Entity implements Restorable<ExplosiveTrap.Snapshot>, LethalZones {
     public enum Kind {
         /** 16x16 stump. */
         STUMP(SpriteSheets.TRAP_STUMP),
@@ -77,6 +78,8 @@ public class ExplosiveTrap extends Entity implements Restorable<ExplosiveTrap.Sn
     private final Rectangle triggerScratch = new Rectangle(), blastScratch = new Rectangle();
     /** {@code onBlast} runs once at detonation, after the kill test, so it can tell whether the hero survived. */
     private final Runnable kill, onBlast;
+    /** True in the one frame the blast is tested. */
+    private boolean blasting;
     private final TextureRegion[] frames = new TextureRegion[SHEET_FRAMES], blast = new TextureRegion[BLAST_FRAMES];
     private Phase phase = Phase.IDLE;
     private float phaseTime, warningTotal, idleTime;
@@ -145,6 +148,9 @@ public class ExplosiveTrap extends Entity implements Restorable<ExplosiveTrap.Sn
         return out.set(x + w / 2f - BLAST_SIZE / 2f, y + h / 2f - BLAST_SIZE / 2f, BLAST_SIZE, BLAST_SIZE);
     }
 
+    /** The blast is tested once: it is live in that one frame, however long its picture lasts. */
+    @Override public void lethalZones(Zones out) { if (blasting || phase == Phase.IDLE || phase == Phase.WINDUP) out.box(blasting, blastBoxInto(blastScratch)); }
+
     /** True when {@code area} is inside the blast square: a place the hero must be able to stand must not be. */
     public boolean everLethalIn(Rectangle area) { return blastBox().overlaps(area); }
 
@@ -165,6 +171,7 @@ public class ExplosiveTrap extends Entity implements Restorable<ExplosiveTrap.Sn
     @Override
     public void update(float dt) {
         if (isRemoved()) return;
+        blasting = false;
         Rectangle hero = heroBody.get();
         if (phase == Phase.IDLE) {
             idleTime = (idleTime + dt) % IDLE_LOOP_SECONDS;
@@ -175,6 +182,7 @@ public class ExplosiveTrap extends Entity implements Restorable<ExplosiveTrap.Sn
             if (phaseTime >= warningTotal) {
                 phase = Phase.BLAST;
                 phaseTime -= warningTotal;
+                blasting = true;
                 if (hero != null && hero.overlaps(blastBoxInto(blastScratch))) kill.run();
                 onBlast.run();
             }

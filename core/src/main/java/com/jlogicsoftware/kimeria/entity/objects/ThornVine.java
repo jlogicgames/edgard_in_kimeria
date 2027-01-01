@@ -115,6 +115,11 @@ public class ThornVine extends Entity implements LethalHazard {
         return lethalAt(angle(), heroBody);
     }
 
+    @Override public void lethalZones(Zones out) {
+        float sin = (float) Math.sin(angle()), cos = (float) Math.cos(angle()), from = length() * LETHAL_FROM;
+        out.bar(true, anchorX() + from * sin, anchorY() + from * cos, anchorX() + length() * sin, anchorY() + length() * cos, LETHAL_HALF_WIDTH);
+    }
+
     /** Sweeps the whole swing (0.5 degree steps, both extremes) and asks whether the lethal part ever touches {@code area}. */
     @Override
     public boolean everLethalIn(Rectangle area) {

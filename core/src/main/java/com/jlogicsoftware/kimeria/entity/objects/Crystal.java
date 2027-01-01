@@ -185,6 +185,9 @@ public class Crystal extends Entity implements LethalHazard, Breakable, FireTarg
 
     @Override public boolean lethalTo(Rectangle heroBody) { return flying && box(LETHAL).overlaps(heroBody); }
 
+    /** At rest it has no place of its own: the splinter takes a hero anywhere in its sight. */
+    @Override public void lethalZones(Zones out) { if (flying) out.box(true, box(LETHAL)); }
+
     /** It takes only a hero who moves: a hero can always stand anywhere. */
     @Override public boolean everLethalIn(Rectangle area) { return false; }
 

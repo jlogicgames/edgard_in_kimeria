@@ -308,7 +308,7 @@ session log, or `Gdx.app.log`, and found **none**. What exists:
   retry in `KimeriaGame`; neither counts or logs anything.
 - `Level.elapsed` (the rhythmic traps' clock, D46) resets on retry and is not a per-room timer
   for the session.
-- The F1 debug overlay draws hitboxes only (`level.renderDebug`); it shows no values.
+- The F1 debug overlay draws boxes only (`level.renderDebug`), those that kill included; it shows no values.
 - Headless tests (`RoomReplayTest`, `HeadlessLevelHarness`) measure a *scripted* hero's route
   time, which the D3, D58 and D59 numbers come from. They say nothing about human deaths.
 

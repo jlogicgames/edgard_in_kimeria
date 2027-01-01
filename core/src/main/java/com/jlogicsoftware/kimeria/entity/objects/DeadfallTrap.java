@@ -9,6 +9,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 import java.util.List;
@@ -45,7 +46,7 @@ import java.util.function.Supplier;
  * {@code Player.canLeaveRoom()} (the supplier returns null otherwise); a running warning or swing keeps going.
  * {@link #problem} is the load check; tools/check_tiled_links.py mirrors it.
  */
-public class DeadfallTrap extends Entity {
+public class DeadfallTrap extends Entity implements LethalZones {
     public enum Phase { TIED, WARNING, SWING, CAUGHT }
 
     /** What {@code TrapCues} does at the trip (the creak) and when the ropes hit the snag (the knock and the bark chips). */
@@ -78,7 +79,7 @@ public class DeadfallTrap extends Entity {
     private static final float FRAME_CENTRE_X = 16, FRAME_CENTRE_Y = 10, VINE_SPRITE_CENTRE = 130, VINE_SPRITE_DROP = 8;
     private static final float SIZE_TOLERANCE = 0.5f, HALF = 0.5f;
     public static final int FRAME_TIED = 0, FRAME_STRAIN = 1, FRAME_SLIP = 2, FRAME_SWING = 3, FRAME_CAUGHT = 4;
-    private static final int LOG_FRAMES = 5, VINE_TAUT = 0, VINE_TUGGED = 1, VINE_CUT = 2, VINE_FRAMES = 3, SHIVER_FRAMES = 2;
+    private static final int LOG_FRAMES = 5, VINE_TAUT = 0, VINE_TUGGED = 1, VINE_CUT = 2, VINE_FRAMES = 3, SHIVER_FRAMES = 2, SHOWN_BOXES = 9;
 
     private final TrapWarnings warnings;
     private final Supplier<Rectangle> heroBody;
@@ -155,6 +156,13 @@ public class DeadfallTrap extends Entity {
     private Rectangle lethalInto(Rectangle out) {
         if (phase != Phase.SWING) return out.set(pivotX, floor, 0f, 0f);
         return logBoxAt(angleAt(phaseTime), out);
+    }
+
+    /** Until it has swung, the log's box at {@value #SHOWN_BOXES} places of its arc. */
+    @Override public void lethalZones(Zones out) {
+        if (phase == Phase.TIED || phase == Phase.WARNING)
+            for (int i = 0; i < SHOWN_BOXES; i++) out.box(false, logBoxAt(MathUtils.lerp(TIED_DEGREES, SNAG_DEGREES, i / (SHOWN_BOXES - 1f)), logScratch));
+        else if (phase == Phase.SWING) out.box(true, lethalInto(logScratch));
     }
 
     public boolean isLethal() { return phase == Phase.SWING; }

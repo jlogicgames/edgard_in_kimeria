@@ -153,6 +153,8 @@ public class DripStalactite extends Entity implements AimedThrow.Thrower, AimedT
 
     @Override public void broken(float x, float y, boolean fire) { listener.cut(x, y, fire); }
 
+    @Override public void lethalZones(Zones out) { shot.lethalZones(out); }
+
     @Override public AimedThrow thrown() { return shot; }
 
     private int frame() {

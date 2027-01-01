@@ -217,6 +217,11 @@ public class HangingHive extends Entity implements LethalHazard, FireTarget {
     @Override
     public boolean lethalTo(Rectangle heroBody) { return bandOn && bandInto(bandScratch).overlaps(heroBody); }
 
+    @Override public void lethalZones(Zones out) {
+        if (!knocked) out.box(false, columnInto(bandScratch));
+        if (bandOn) out.box(true, bandInto(bandScratch));
+    }
+
     /** Every place the band can reach: the column from the mouth to the solid. */
     @Override
     public boolean everLethalIn(Rectangle area) {

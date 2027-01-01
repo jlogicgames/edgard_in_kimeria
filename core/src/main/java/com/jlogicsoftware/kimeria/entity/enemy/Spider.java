@@ -234,6 +234,16 @@ public class Spider extends BodyEnemy<Spider.State> {
         return null;
     }
 
+    /** The fangs while they bite; before that, the column of the drop, or the bite where the leap will end. */
+    @Override public void lethalZones(Zones out) {
+        if (fangBoxInto(fangScratch) != null) out.box(true, fangScratch);
+        else if (current == State.SET) out.box(false, dropBoxInto(dropSide, fangScratch));
+        else if (current == State.WINDUP) {
+            Rectangle bite = boundsInto(BITE_FANGS, fangScratch);
+            out.box(false, bite.x + leapToX - position.x, bite.y, bite.width, bite.height);
+        }
+    }
+
     /** The drop box of the thread on this side (0: the route's start, 1: its end): the column its fangs sweep, lip to thread's end. */
     public Rectangle dropBoxInto(int side, Rectangle out) { return route.dropBoxInto(side, out); }
 

@@ -145,6 +145,9 @@ public class Magpie extends BodyEnemy<Magpie.State> implements AimedThrow.Throwe
     public float warningRemaining() { return warningLeft(current == State.WINDUP); }
     /** Seconds of reload left (0 when it is ready to throw again). */
     public float reloadLeft() { return reloadLeft; }
+    /** Its cone flies on without it. */
+    @Override public void lethalZones(Zones out) { cone.lethalZones(out); }
+
     public boolean coneActive() { return cone.active(); }
     /** The cone's core centre (valid while {@link #coneActive()}). */
     public float coneX() { return cone.x(); }

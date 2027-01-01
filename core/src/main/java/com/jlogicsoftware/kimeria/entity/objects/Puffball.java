@@ -125,6 +125,8 @@ public class Puffball extends Entity implements LethalHazard {
         return currentPhase() == Phase.CLOUD && lethalBox.overlaps(heroBody);
     }
 
+    @Override public void lethalZones(Zones out) { out.box(currentPhase() == Phase.CLOUD, lethalBox); }
+
     @Override
     public boolean everLethalIn(Rectangle area) {
         return lethalBox.overlaps(area);

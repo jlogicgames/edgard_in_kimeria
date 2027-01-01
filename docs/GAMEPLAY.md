@@ -74,10 +74,14 @@ camera follows the hero and the room clamp only: sideways with a dead zone, up a
 ease, so a jump from the floor does not scroll ([D154](DECISIONS.md#d154-the-camera-eases-up-and-down-with-slack-above-the-hero-678-2026-11-27-amends-d24-d111)).
 
 **Esc/Start** pauses. Menus: arrows/Tab navigate, Enter/Space/A confirm, Esc/B back;
-Esc/B/Start resumes the pause menu. Debug keys F1 colliders, F2 invulnerability,
+Esc/B/Start resumes the pause menu. Debug keys F1 collision zones (below), F2 invulnerability,
 F3 effects, F4 next level, F5 checkpoint, F6 next room work only in a developer run or a debug APK, not in the builds handed
 out ([D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)), and so does the FPS counter. There F8, F9 and F10 step the
-[video modes](ART_DIRECTION.md#video-modes-d214-905): palette, CRT and text treatment; they never change the saved choice, and the Video screen shows the saved one (the keys do nothing there). What stays in the public release
+[video modes](ART_DIRECTION.md#video-modes-d214-905): palette, CRT and text treatment; they never change the saved choice, and the Video screen shows the saved one (the keys do nothing there). F1 outlines
+the solids in green, the ladders in blue, the strip under the room that kills in orange, the boxes of the hero, the monsters and their bodies in red and the hero's fireballs and the things he
+carries and throws in white. Over them lies everything that kills, a trap, a monster or what either throws and drops with the burst of its landing: **magenta** where it kills now,
+**yellow** where it will strike, if that is set before it does (the owl and the crystal aim at the hero to the last and show nothing before; the bramble wall shows only where it is) ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290)). A blast that is tested for one instant is yellow until it goes off: the stump's is magenta for that one
+frame, those of the bomb, the beetles and the boss never. What stays in the public release
 is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `f-2-5` for room 5 of `forest-2`,
 `f-3-12-cave` in the side room of room 12, `f-4-19` in the boss chamber ([D342](DECISIONS.md#d342-a-short-room-label-at-the-foot-of-the-screen-in-the-pause-too-1252-2026-12-31-amends-d208-d326);
 [#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); frames with the longer label of that time: `docs/references/room-label/`).

@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
+import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.physics.CollisionUtils;
 import com.jlogicsoftware.kimeria.physics.GravityBody;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Port of Dart's {@code Enemy} base class. */
-public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements GravityBody {
+public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements GravityBody, LethalZones {
     protected static final float TILE_SIZE = 16f;
     /** Upward speed the player gets from stomping an enemy: his own jump's, so it grew with him (D166). */
     protected static final float BOUNCE_HEIGHT = Player.JUMP_SPEED;
@@ -110,10 +111,6 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
         return boundsOf(hurtbox != null ? hurtbox : hitbox);
     }
 
-    public boolean hasSeparateHurtbox() {
-        return hurtbox != null;
-    }
-
     private boolean hurtsPlayer() {
         Hitbox shape = hurtbox != null ? hurtbox : hitbox;
         return CollisionUtils.overlaps(shape, boundsInto(shape, bodyScratch), player.hitboxBoundsInto(otherScratch));
@@ -200,6 +197,18 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
         float centre = target.x + target.width / 2f;
         return centre >= rangeNeg && centre <= rangePos
             && target.y + target.height > me.y && target.y < me.y + me.height;
+    }
+
+    /** What its touch costs, always live, and its blow. {@link BodyEnemy}, whose touch is harmless, leaves it to each monster. */
+    @Override public void lethalZones(Zones out) {
+        if (isDefeated()) return;
+        out.box(true, boundsInto(hurtbox != null ? hurtbox : hitbox, bodyScratch));
+        showAttack(out);
+    }
+
+    protected final void showAttack(Zones out) {
+        Rectangle attack = attackBoundsInto(attackScratch);
+        if (attack != null) out.box(isAttackActive(), attack);
     }
 
     /** The area that currently hurts the player on top of the body hitbox, or null if this enemy has no melee attack. */

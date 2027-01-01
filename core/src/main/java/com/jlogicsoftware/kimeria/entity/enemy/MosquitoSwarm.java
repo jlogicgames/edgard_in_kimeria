@@ -188,6 +188,13 @@ public class MosquitoSwarm extends Enemy<MosquitoSwarm.State> {
         return box == hitbox ? shapeInto(out) : super.boundsInto(box, out);
     }
 
+    @Override public void lethalZones(Zones out) {
+        if (isDefeated()) return;
+        Rectangle shape = shapeInto(bodyScratch);
+        float rx = shape.width * HALF, ry = shape.height * HALF;
+        out.oval(true, shape.x + rx, shape.y + ry, rx, ry, shape.x, shape.x + shape.width, shape.y + shape.height);
+    }
+
     /** What kills is the thick of what is drawn (D5, D10): the core's oval, not its box. Touching its edge is not a hit. */
     @Override
     public boolean hitboxOverlaps(Rectangle rect) {

@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
+import com.jlogicsoftware.kimeria.entity.LethalZones;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.FallingTrap;
@@ -268,6 +269,27 @@ public final class BossAttacks {
                     .overlaps(heroBody)) return true;
         }
         return false;
+    }
+
+    /** Every place of the running attack (#1290), for a boss whose middle is at ({@code bossX}, {@code bossY}): a shadow's column and a root's until they act. */
+    public void lethalZones(LethalZones.Zones out, float bossX, float bossY) {
+        float floor = arena.floor();
+        switch (kind) {
+            case ROCKS -> {
+                for (int i = 0; i < launched; i++) {
+                    if (!rockLanded[i]) out.box(false, rockLeft[i], rockY[i], ROCK_SIZE, floor - rockY[i]);
+                    if (rockSweeping[i]) out.box(true, rockLeft[i], rockSweptFrom[i], ROCK_SIZE, rockY[i] + ROCK_SIZE - rockSweptFrom[i]);
+                }
+            }
+            case ROOTS -> {
+                boolean up = rootTop < floor;
+                float top = up ? rootTop : floor - ROOT_HEIGHT;
+                if (up || clock < warning) for (int i = 0; i < ROOTS; i++) if (rootStands[i]) out.box(up, rootX[i] - ROOT_HALF, top, EmberFissure.JET_WIDTH, floor - top);
+            }
+            case BLOW -> out.oval(false, bossX, floor, BLOW_WIDTH * HALF, BLOW_HEIGHT, arena.left(), arena.right(), floor);
+            case STOMP_BLAST -> out.oval(false, bossX, bossY, STOMP_BLAST_WIDTH * HALF, STOMP_BLAST_HEIGHT, arena.left(), arena.right(), floor);
+            case NONE -> { }
+        }
     }
 
     /** True on the frame the blow's wind-up has ended and it has not gone off yet. */

@@ -274,6 +274,21 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         return out.set(cx - BeetleFx.BLAST_WIDTH * HALF, top, BeetleFx.BLAST_WIDTH, bottom - top);
     }
 
+    /** The burst of a body there, in the shape of {@link #reaches}. It is gone in the frame it bursts, so its burst is only ever seen coming. */
+    static void showBurst(Zones out, float centreX, float centreY, float bottom) {
+        boolean dome = BeetleFx.onSurface(centreY, bottom);
+        float half = BeetleFx.BLAST_WIDTH * HALF;
+        out.oval(false, centreX, dome ? bottom : centreY, half, dome ? BeetleFx.BLAST_HEIGHT : BeetleFx.BLAST_AIR_HALF_HEIGHT, centreX - half, centreX + half, bottom);
+    }
+
+    /** The burst where it is, which a blade or a stomp sets off at any time, and where its dive will end. The hero whose own blow or stomp sets it off dies wherever he stands. */
+    @Override public void lethalZones(Zones out) {
+        if (isDefeated()) return;
+        float cx = centreX(), cy = centreY();
+        showBurst(out, cx, cy, burstFloor(cx, cy));
+        if (isCommitted()) showBurst(out, diveToX, diveToY, diveSurface);
+    }
+
     /**
      * Whether a burst of a body with its middle at ({@code centreX}, {@code centreY}), ending downwards at {@code bottom},
      * reaches {@code body} (D148): the shape it is seen in. Off a surface that cuts it ({@link BeetleFx#onSurface}) the half
