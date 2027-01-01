@@ -8680,6 +8680,7 @@ points above are met where the text does not say, and what was added:
   ([#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774)), which is in effect the public release.
 - **Decision:** `KimeriaGame.TESTER_TOOLS` is false: the web build, the APK and the desktop installers show no FPS counter and
   ignore F1 to F6 and F8 to F10. A developer run (`run`, `runDev`, the web debug launcher, a debuggable APK) keeps them.
+- **Update (2027-01-01, [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)):** `~`, which lists these keys on the screen, is one of them: it works where they do and nowhere else.
 - **Browser keys:** in the release web build the game no longer takes F5 from the browser, so it reloads the page again.
 - **Unchanged:** the level and room label stays in every build (D208).
 
@@ -9253,6 +9254,7 @@ points above are met where the text does not say, and what was added:
 - **The book:** the binding shows under the torn last page ([#1288](https://github.com/jlogicgames/edgard_in_kimeria/issues/1288), built: see the update of D327), and then carries a drawing, chosen by the author from variants ([#1289](https://github.com/jlogicgames/edgard_in_kimeria/issues/1289)).
 - **Developer tools:** F1 shows the traps' and thrown things' boxes too ([#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290); built 2027-01-01: everything that kills draws its own places, `LethalZones`, and `LethalZonesTest` kills the hero with every type that can kill to check them), and `~` lists the debug keys ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)). Builds handed out stay without debug keys (D316).
 - **Does not change yet:** D221 and D240 stand until the change that amends them is built; D327 has its update (#1288).
+- **Update (2027-01-01, [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)):** the list of the debug keys is built: `~` shows and hides it at the top of the screen, from the one table (`input.DevKey`) that also drives the keys.
 
 ## D357. Around the picture the screen is black (2027-01-01, amends D53, D54, D56 and D92)
 

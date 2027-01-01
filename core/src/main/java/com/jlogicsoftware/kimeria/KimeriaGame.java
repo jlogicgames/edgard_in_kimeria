@@ -33,6 +33,7 @@ import com.jlogicsoftware.kimeria.effects.ShockwaveEffect;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.effects.VideoFilter;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.input.DevKey;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.IntroInput;
 import com.jlogicsoftware.kimeria.input.SystemBack;
@@ -41,6 +42,7 @@ import com.jlogicsoftware.kimeria.ui.BookCover;
 import com.jlogicsoftware.kimeria.ui.BookNav;
 import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
+import com.jlogicsoftware.kimeria.ui.DevKeyList;
 import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.FpsLabel;
@@ -141,9 +143,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * public release (D316, ends D222's testers' build); a developer run has the tools either way.
      */
     public static final boolean TESTER_TOOLS = false;
-    /** The keys of {@link #handleDevHotkeys}: a browser must not also act on them (F5 reloads the page). */
-    private static final int[] DEV_KEYS = {Input.Keys.F1, Input.Keys.F2, Input.Keys.F3, Input.Keys.F4, Input.Keys.F5, Input.Keys.F6,
-        Input.Keys.F8, Input.Keys.F9, Input.Keys.F10};
     private final boolean debugMode;
     private final boolean prefersReducedMotion;
     private boolean screenShake = Settings.DEFAULT_SCREEN_SHAKE;
@@ -296,6 +295,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private float soundVolume = 1f, musicGain = 1f;
     private boolean debugDraw = false;
     private boolean invulnerable = false;
+    /** The list of the debug keys, shown while {@code ~} has it on (#1291). */
+    private final DevKeyList devKeyList = new DevKeyList(LOGICAL_W);
+    private boolean devKeysShown;
+    /** The shockwave of the F3 debug key. */
+    private static final float DEV_WAVE_SECONDS = 0.6f, DEV_WAVE_RADIUS = 64f, DEV_WAVE_THICKNESS = 8f;
     private Settings settings;
     private Language language = Settings.DEFAULT_LANGUAGE;
     private final TrapWarnings trapWarnings = new TrapWarnings();
@@ -1746,6 +1750,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (storyScreenActive() || uiState == UiState.TALE) touchControls.renderExitButton(batch, uiState == UiState.TALE);
         // Overlay text is queued in a Y-up pass; the fade must cover it after that pass.
         if (storyScreenActive()) overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, intro.alpha());
+        renderDevKeys(batch);
         if (uiFilter != null) batch.setShader(null);
         batch.end();
         updateTouchAreas(); // after every change of screen this frame
@@ -2159,45 +2164,59 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         menuMusic.setVolume(musicVolume);
     }
 
-    private void handleVideoHotkeys() {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F8)) stepVideoPalette();
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) stepVideoCrt();
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) stepVideoText();
-    }
-
+    /** A browser must not also act on the debug keys (F5 reloads the page). */
     void catchDevKeys() {
         if (!debugMode) return;
-        for (int key : DEV_KEYS) Gdx.input.setCatchKey(key, true);
+        for (DevKey key : DevKey.ALL) Gdx.input.setCatchKey(key.code, true);
+    }
+
+    /** The debug keys of {@link DevKey}, in debug mode only. */
+    private void handleDevHotkeys() {
+        if (!debugMode) return;
+        for (DevKey key : DevKey.ALL) if (Gdx.input.isKeyJustPressed(key.code)) onDevKey(key);
     }
 
     /**
-     * F1 debug gizmos, F2 invulnerability, F3 shockwave+ripple, F4 next level, F5 checkpoint, F6 next room (F7 is the desktop dev host's
-     * restart). F8 palette, F9 CRT, F10 text treatment of the video modes (#905), never saved, on any screen but Video, whose rows
-     * show the saved choice.
+     * The video modes (#905) step on any screen but Video, whose rows show the saved choice, and are never saved; effects, level,
+     * checkpoint and room are for play alone.
      */
-    private void handleDevHotkeys() {
-        if (!debugMode) return;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) debugDraw = !debugDraw;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) invulnerable = !invulnerable;
-        if (uiState != UiState.VIDEO) handleVideoHotkeys();
-        if (uiState != UiState.PLAYING || level == null) return;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F3)) {
-            float cx = player.centerX(), cy = player.centerY();
-            level.queueSpawn(new ShockwaveEffect(cx, cy, 0.6f, 64f, 8f));
-            level.queueSpawn(new RippleEffect(cx, cy, RippleEffect.COIN_SECONDS, RippleEffect.COIN_RADIUS, RippleEffect.COIN_STRENGTH, RippleEffect.COIN_FREQUENCY, RippleEffect.COIN_DECAY));
+    private void onDevKey(DevKey key) {
+        boolean steps = uiState != UiState.VIDEO, play = uiState == UiState.PLAYING && level != null;
+        switch (key) {
+            case LIST -> devKeysShown = !devKeysShown;
+            case COLLIDERS -> debugDraw = !debugDraw;
+            case INVULNERABLE -> invulnerable = !invulnerable;
+            case VIDEO_PALETTE -> { if (steps) stepVideoPalette(); }
+            case VIDEO_CRT -> { if (steps) stepVideoCrt(); }
+            case VIDEO_TEXT -> { if (steps) stepVideoText(); }
+            case EFFECTS -> { if (play) showDevEffects(); }
+            case NEXT_LEVEL -> { if (play) loadNextLevel(); }
+            case CHECKPOINT -> { if (play && player != null) player.debugTriggerCheckpoint(); }
+            case NEXT_ROOM -> { if (play) startNextRoom(); }
+            default -> throw new IllegalStateException("No action for the debug key " + key);
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F4)) {
-            loadNextLevel();
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F5) && player != null) {
-            player.debugTriggerCheckpoint();
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F6) && level != null && level.hasNextRoom()
-            && !roomFade.active() && player.canFight()) {
-            player.resetJumpInput();
-            level.clearCameraEffects();
-            roomFade.start();
-        }
+    }
+
+    private void showDevEffects() {
+        float cx = player.centerX(), cy = player.centerY();
+        level.queueSpawn(new ShockwaveEffect(cx, cy, DEV_WAVE_SECONDS, DEV_WAVE_RADIUS, DEV_WAVE_THICKNESS));
+        level.queueSpawn(new RippleEffect(cx, cy, RippleEffect.COIN_SECONDS, RippleEffect.COIN_RADIUS, RippleEffect.COIN_STRENGTH, RippleEffect.COIN_FREQUENCY, RippleEffect.COIN_DECAY));
+    }
+
+    private void startNextRoom() {
+        if (!level.hasNextRoom() || roomFade.active() || !player.canFight()) return;
+        player.resetJumpInput();
+        level.clearCameraEffects();
+        roomFade.start();
+    }
+
+    /** The list of the debug keys over whatever screen is shown (#1291); only debug mode can switch it on. */
+    void renderDevKeys(Batch batch) {
+        if (!devKeysShown) return;
+        float top = DevKeyList.TOP;
+        if (uiState == UiState.PLAYING && level != null)
+            top = hud.clearOfHints(level.boss() != null ? DevKeyList.BOSS_TOP : DevKeyList.TOP, DevKeyList.HEIGHT);
+        devKeyList.render(batch, overlay, top, debugDraw, invulnerable);
     }
 
     /** The mouse in logical screen space, in a reused vector: read it at once, never keep it. */

@@ -48,7 +48,7 @@ The numbers after each finding are those of the notes.
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
 | F4 | Additional features 1: "[REQUEST] I think the game could turn the collision zones on; please make them show on a function key." | F1 does this already, in a developer run or a debug APK only (D316). `Level.renderDebug` draws solids, ladders, the lethal strip and actors, not the lethal areas of the other traps nor thrown things. | Proposal: F1 shows those too; builds handed out stay without debug keys. Built 2027-01-01 ([D356](DECISIONS.md#d356-fourteenth-playtest-the-magpies-arc-the-books-binding-and-the-debug-view-1287-to-1291-2027-01-01)); looked at in the running desktop game in `forest-cones`, `forest-fork` and `forest-brow`. | [#1290](https://github.com/jlogicgames/edgard_in_kimeria/issues/1290) |
-| F5 | Additional features 2: "[REQUEST] Please make the list of debug keys visible on screen, for example on pressing `~` at the top." | The keys are listed only in `GAMEPLAY.md` and `DEVELOPMENT.md`. | Proposal: `~` toggles the list in builds that have the debug keys. | [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291) |
+| F5 | Additional features 2: "[REQUEST] Please make the list of debug keys visible on screen, for example on pressing `~` at the top." | The keys are listed only in `GAMEPLAY.md` and `DEVELOPMENT.md`. | Proposal: `~` toggles the list in builds that have the debug keys. Built (2027-01-01). | [#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291) |
 
 ## Patterns
 

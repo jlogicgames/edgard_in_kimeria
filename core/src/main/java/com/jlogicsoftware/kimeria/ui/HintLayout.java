@@ -28,7 +28,18 @@ public final class HintLayout {
      */
     public static final float ZONE_LIFT = 10;
 
+    /** The space kept between a box and the zone message above or below it: more than an accent or a descender of the 24 px face. */
+    private static final float BOX_GAP = 8;
+
     private HintLayout() { }
+
+    /**
+     * Where a box {@code height} px high that wants its top at {@code top} goes so that it covers no line of a message between
+     * {@code messageTop} and {@code messageBottom}: there, or under the message. In px from the top of the screen, unlike the rest of this class.
+     */
+    public static float clearTop(float top, float height, float messageTop, float messageBottom) {
+        return top + height + BOX_GAP > messageTop && top < messageBottom + BOX_GAP ? messageBottom + BOX_GAP : top;
+    }
 
     /**
      * Top edge of a label whose anchor projects to {@code anchorY} on a screen {@code screenHeight} high: the

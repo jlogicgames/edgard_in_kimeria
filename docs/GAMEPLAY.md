@@ -75,8 +75,9 @@ ease, so a jump from the floor does not scroll ([D154](DECISIONS.md#d154-the-cam
 
 **Esc/Start** pauses. Menus: arrows/Tab navigate, Enter/Space/A confirm, Esc/B back;
 Esc/B/Start resumes the pause menu. Debug keys F1 collision zones (below), F2 invulnerability,
-F3 effects, F4 next level, F5 checkpoint, F6 next room work only in a developer run or a debug APK, not in the builds handed
-out ([D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)), and so does the FPS counter. There F8, F9 and F10 step the
+F3 effects, F4 next level, F5 checkpoint, F6 next room and `~` (the key with the grave accent), which shows and hides the list of
+them at the top of the screen with the state of F1 and F2 ([#1291](https://github.com/jlogicgames/edgard_in_kimeria/issues/1291)),
+work only in a developer run or a debug APK, not in the builds handed out ([D316](DECISIONS.md#d316-builds-handed-out-carry-no-tester-tools-2026-12-23-ends-d222)), and so does the FPS counter. There F8, F9 and F10 step the
 [video modes](ART_DIRECTION.md#video-modes-d214-905): palette, CRT and text treatment; they never change the saved choice, and the Video screen shows the saved one (the keys do nothing there). F1 outlines
 the solids in green, the ladders in blue, the strip under the room that kills in orange, the boxes of the hero, the monsters and their bodies in red and the hero's fireballs and the things he
 carries and throws in white. Over them lies everything that kills, a trap, a monster or what either throws and drops with the burst of its landing: **magenta** where it kills now,
