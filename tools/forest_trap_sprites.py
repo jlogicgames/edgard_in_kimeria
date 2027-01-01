@@ -38,6 +38,7 @@ FLIP_ARGS = 3  # frame <name> flip <other>
 HALF = 2
 FIRST_LINE = 1
 LEAVES_KEYWORD = 'leaves'
+BASE_KEYWORD = 'base'  # `base <name>`: the grid of that name beside this one, then this one's own lines
 # Sheets exported with the moon rim (D92, tools/moon_rim.py), by `layout` name: the active sheets whose ink contour falls
 # under the active floor on the night background (check_contrast.py), plus the false honey fungus so the pair stays alike.
 RIM_SHEETS = frozenset({'ahead-roots', 'ahead-stone', 'bomb', 'bough', 'bough-joint', 'bog-log', 'fern-flower', 'bramble', 'branch', 'deadfall', 'deadfall-bough', 'drip', 'dripstone', 'false-honey-fungus',
@@ -69,11 +70,21 @@ RIM_STYLE = {'ahead-roots': (moon_rim.RIM, UP_RIGHT), 'ahead-stone': (moon_rim.R
 BACKGROUNDS = ((0x0c, 0x0a, 0x1e), (0x3a, 0x12, 0x4e), (0x16, 0x3c, 0x44))  # night, canopy, trunk
 
 
+def grid_lines(path):
+    """The lines of a grid, each with the file and the number it stands at; `base <name>` stands for the lines of that grid beside it, whose colours a later `color` line may retype (#1288)."""
+    for number, raw in enumerate(path.read_text(encoding='utf-8').splitlines(), FIRST_LINE):
+        keyword, *args = raw.split() or ['']
+        if keyword == BASE_KEYWORD:
+            yield from grid_lines(path.with_name(f'{args[0]}.grid'))
+        else:
+            yield f'{path.name}:{number}', raw
+
+
 def parse(path):
     colors = {'.': None}
     size = None
     frames = []
-    for number, raw in enumerate(path.read_text(encoding='utf-8').splitlines(), FIRST_LINE):
+    for place, raw in grid_lines(path):
         line = raw.rstrip()
         if not line or line.startswith('#'):
             continue
@@ -94,7 +105,7 @@ def parse(path):
             mirrored = frames[-1][-1]
             frames[-1][1].append(line + line[::-1] if mirrored else line)
         else:
-            raise ValueError(f'{path.name}:{number}: unexpected line {line!r} (row width must be {size})')
+            raise ValueError(f'{place}: unexpected line {line!r} (row width must be {size})')
     frames = [(name, rows) for name, rows, _ in frames]
     for name, rows in frames:
         if len(rows) != size[1]:

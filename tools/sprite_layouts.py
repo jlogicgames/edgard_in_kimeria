@@ -367,7 +367,8 @@ INTRO_BOOK_LEAF_ORIGIN_RIGHT = INTRO_BOOK_LEAF_RIGHT[:2]
 INTRO_BOOK_LEAF_CENTER_X = (INTRO_BOOK_LEAF_LEFT[0] + INTRO_BOOK_LEAF_LEFT[2]) // 2, (INTRO_BOOK_LEAF_RIGHT[0] + INTRO_BOOK_LEAF_RIGHT[2]) // 2
 INTRO_BOOK_IMAGES = {'intro-book': INTRO_BOOK_SCREEN,
                      'intro-leaves': (INTRO_BOOK_LEAF_SIZE[0] * 2, INTRO_BOOK_LEAF_SIZE[1]),
-                     'intro-torn-leaves': (INTRO_BOOK_LEAF_SIZE[0] * 2, INTRO_BOOK_LEAF_SIZE[1])}  # D200 (#821): the torn-out left leaf and right leaf, side by side
+                     'intro-torn-leaves': (INTRO_BOOK_LEAF_SIZE[0] * 2, INTRO_BOOK_LEAF_SIZE[1]),  # D200 (#821): the torn-out left leaf and right leaf, side by side
+                     'intro-torn-last-leaf': INTRO_BOOK_LEAF_SIZE}  # #1288: the book's last leaf, a right one, torn out of the bare binding
 # The scenery and foreground sheets of the Forest (D108, D120, D143) and the Swamp (#781): grids in art/parallax/<set>, exported by tools/parallax_sprites.py,
 # installed by tools/parallax_game.py -> assets/images/parallax/<set>-<name>.png; name -> sheet size. Every PNG in that folder is
 # in one of two categories (docs/ART_DIRECTION.md, "Pixel defocus is a new category"). Neither takes the world palette limit.
