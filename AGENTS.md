@@ -301,6 +301,7 @@ forest layer, no foreground (D108, D153), no tree or crown (D162), no wind glint
 from what is read, nothing from walls, the start or spawn spots (D177). D71, D76 and D167 hold. Card: `docs/ART_DIRECTION.md`,
 "Cave side rooms".
 No two side rooms repeat each other, in any world (D352): a cave, a den, a lodge, a bubble and what later worlds have in their place each has a look and a task of its own, and its card says how it differs.
+The Swamp's ordinary side room is a beaver's lodge (D355): a cave by every rule above, with walls of sticks and clay, a clay lip and black water that rises; its cards wait in `docs/SWAMP_LODGE.md` until the first is built.
 A cave may be taller than one screen by its level (D309: 368 px, 544 in `forest-2`, 736 in `forest-3` and `forest-4`, upper limits) and is then entered on a ledge at its top; a stone's lip there lies within 8 px of the camera's top for a hero in its zone (`FallingTrapLayout.lipInView`).
 The two wolf dens are burrows, not stone caves (D306): a shaft through the ceiling over the landing ledge, packed earth and `art/parallax/forest/den.grid`, their own earthen lip (see "Wolf dens").
 
@@ -335,7 +336,7 @@ Every object drawn as a branch or hanging from a bough (sound and rotten branche
 boughs) lays its root at least 3 px over the bark of a `Decor` trunk or snag on its root's side; `check_tiled_links.py`
 (`check_branch_roots`) fails a map where one floats. A branch that stays shows a bark collar at the joint, never a moon-rimmed cut end;
 a trunk stays decor (bark palette, not solid, drawn behind the play tiles). Placing or moving a branch means placing its tree: see
-`docs/ART_DIRECTION.md`, "A branch always grows from a trunk (D122)".
+`docs/ART_DIRECTION.md`, "A branch always grows from a trunk (D122)". In a beaver's lodge a rotten bough may grow from the woven roof instead (D355).
 A cave has no tree (D209), and no bird of the forest lives in one (D311): no magpie (`Magpie.perchProblem`; its question there is the
 dripping stalactite's, D313) and no owl (`Owl.problem`; a `Crystal` watches there). A magpie has no `perch` property any more.
 

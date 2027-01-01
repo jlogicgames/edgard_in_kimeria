@@ -138,14 +138,14 @@ New elements and what they stand with: approved by the author, 2026-12-31. Rooms
 ## Side rooms: the beaver's lodge and the bubble
 
 Chosen by the author, 2026-12-31, in place of the Forest's stone caves and wolf dens. What stays from the caves: nobody has to go in, it is hard, and a page waits at the end. The place and the main threat change.
-The rules below are the proposal the choice was made on. No card, map or code exists; the cards and a D-number come first, since D209 says that every side room is a cave (the bubble also amends D306).
+The rules below are the proposal the choice was made on. No map or code exists. The lodge's cards are approved by the author (2027-01-01, D355): [SWAMP_LODGE.md](SWAMP_LODGE.md), [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267). The bubble still needs its card and a D-number, since it amends D209 and D306.
 
 **Each one is one of a kind** ([D352](DECISIONS.md#d352-every-side-room-is-one-of-a-kind-in-every-world-2027-01-01-details-d72-d209-d306-d312), the author, 2027-01-01): no two lodges and no two bubbles repeat each other, in the look or in the task, as no two caves of the Forest do. Two lodges share the rising water, so each uses it in its own way.
 
 **The beaver's lodge, the ordinary side room** ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)). A cramped room of branches, clay and roots.
 
 - **New:** the black water inside rises slowly, so standing still is no answer. A cave of the Forest presses with a crowd; the lodge hurries. It must leave time to look around first (look, study, act).
-- **Known threats:** mosquitoes, leeches and rotten boughs from the roof.
+- **Known threats:** mosquitoes, leeches and rotten boughs from the roof (the first lodge has no leech, [SWAMP_LODGE.md](SWAMP_LODGE.md)).
 - A death puts the water back to its lowest level.
 - Proposed: one or two in `swamp-1`, and one trial lodge first, to find the speed of the water in play.
 
