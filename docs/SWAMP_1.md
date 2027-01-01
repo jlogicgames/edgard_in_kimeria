@@ -18,6 +18,9 @@ Difficulty: about `forest-3` (author): after the peak of `forest-4` the new worl
 | Crust | A dry skin over black water. It breaks piece by piece behind the hero: he crosses at a run without a stop; if he stands, it breaks under him and he falls as into black water. It holds one crossing | each piece 16 px, breaks 0.3 s after the first touch (0.12 s to run over one) |
 | Hummock | A peat post that stands in the black water. It sinks under whoever stands on it and comes up when empty; once it is under, the hero falls through | 48 px wide, top 32 px over the water, sinks 24 px/s (1.3 s), rises 12 px/s |
 
+**The mire is heard and seen** (#782, `MireCues`): drops of it fly as the hero's feet go in and as he jumps out; on the way down it gulps at 8 px (0.5 s), gurgles quicker and higher at 16 px (1.0 s: half a second
+is left to jump) and bubbles down at 24 px, when it is too late, with a few bubbles on the surface each time. Each sounds once until he is out of it. The sounds: [SOUND_DIRECTION.md](SOUND_DIRECTION.md), "The Swamp's mire".
+
 **Old quicksand.** `CollisionBlock.quickSand` and the sink branch of `CollideBody` are reused for the mire and take its values. What the mire does not use is deleted in the same change, not
 kept beside it: the old run and jump factor, the old sink speed and the tests of the old numbers.
 

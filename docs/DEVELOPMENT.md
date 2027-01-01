@@ -549,7 +549,7 @@ checked yet ([#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921)
 
 ### Original synthesized sound effects
 
-Every sound effect is project-original (`jump`, `hit`, `bounce`, `collect`, `disappear`, `boss_hit`, `boss_restore`, `button_click`, `dust_puff`, `wall_rumble`, `grit_fall`, `explosion`, `stone_impact`, `branch_impact`, `platform_crack`, `decoy_enter`, `decoy_return`, `portal_open`, `ladder_move`, `lift_move`, `wall_creak`, `wall_knock`, `flower_open`, `log_rise`, and the non-effect `keepalive`): synthesized by
+Every sound effect is project-original (`jump`, `hit`, `bounce`, `collect`, `disappear`, `boss_hit`, `boss_restore`, `button_click`, `dust_puff`, `wall_rumble`, `grit_fall`, `explosion`, `stone_impact`, `branch_impact`, `platform_crack`, `decoy_enter`, `decoy_return`, `portal_open`, `ladder_move`, `lift_move`, `wall_creak`, `wall_knock`, `flower_open`, `log_rise`, `mire_step`, `mire_pull`, `mire_deep`, `mire_free`, `mire_drown`, and the non-effect `keepalive`): synthesized by
 `tools/audio/generate_sounds.py` (stdlib only, fixed random seeds, byte-identical on every run; 44.1 kHz,
 16-bit mono PCM). Licence: the author's own work, Apache-2.0 like the code (D207), the same as `intro.wav`, which is hand-made and not generated. Regenerate with
 `python3 tools/audio/generate_sounds.py`; every parameter is a named constant at the top of the script.
@@ -561,7 +561,7 @@ prints duration, peak, RMS and spectral figures and can render waveform previews
   breathy, throaty effort "ha!" grunt. The author chose it on audition (earlier "hup" and nasal "hm" versions were
   rejected) and wants the crude, 90s-speech-synthesizer character kept. The sound approach, recipes and the
   procedure for new sounds are recorded in [SOUND_DIRECTION.md](SOUND_DIRECTION.md).
-- `dust_puff.wav`, `wall_rumble.wav` and `grit_fall.wav` are the sounds of the environment effects in #239: `Player.playerJump` plays the first on a ground jump (and the landing at 0.6 volume), and
+- `dust_puff.wav`, `wall_rumble.wav` and `grit_fall.wav` are the sounds of the environment effects in #239: `Player.playerJump` plays the first on a ground jump (and the landing at 0.6 volume), neither in the Swamp's mire (`MireCues`, #782), and
   `Level.bossLiftMove` plays the other two when the boss's lifts move (the rumble is a seamless loop, stopped when they stop; a lever's wall has its own sounds since D332) (all behind `game.playSounds()`).
 - **First sound lost (2026-11-13, web build; desktop is not affected as far as the code shows).** The sounds were created on
   their first play. On the web that makes a new Howler instance in the middle of the game, which also creates the audio
@@ -881,9 +881,9 @@ Owners:
   its own colour), not a lerp between two points. A spray is 32 drops, 48 when empowered; `KimeriaBloodSystemCapacityTest` measured a
   peak of 48 (one empowered spray) and requires 100 % headroom. Drawn with the cached `Shaders.whiteQuad()`; `Boss` calls
   `RoomFx.blood.spray(...)`, so no object is created per hit. It is cleared with the room.
-- **`effects.EnvironmentFx`** (`RoomFx.environment`) owns two more systems and the `ScreenShake` manager: **dust** (24 slots,
-  `KIND_SMOKE`, 6 particles per `dustPuff`, called after the ordinary ground jump in `Player.playerJump`) and **grit** (32 slots,
-  `KIND_GRIT`, 24 particles per `ceilingGrit` burst emitted over 0.6 s, called when the boss's lifts move; no lever's wall has grit since D332). Each has its own seeded
+- **`effects.EnvironmentFx`** (`RoomFx.environment`) owns two more systems and the `ScreenShake` manager: **dust** (32 slots,
+  `KIND_SMOKE`, 6 particles per `dustPuff`, called after the ordinary ground jump in `Player.playerJump`, not out of the mire) and **grit** (48 slots,
+  `KIND_GRIT`, 24 particles per `ceilingGrit` burst emitted over 0.6 s, called when the boss's lifts move; no lever's wall has grit since D332). `mireDrops` and `mireBubbles`, the mire's splash and bubbles (#782, called by `world.MireCues`), spawn into the grit pool too. Each has its own seeded
   stream (the grit seed is the dust seed XOR a constant), so the two do not disturb each other or the torches. Both ignore the
   Screen shake option; they advance only in `Level.update` (pause freezes them) and are cleared with the room.
 - **`effects.FireballFx`** (#397, `RoomFx.fireball`) owns two systems: **soft** (8 slots, `KIND_GLOW` with

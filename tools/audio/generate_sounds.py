@@ -3363,6 +3363,15 @@ def flower_open() -> list[float]:
     return finish_rms(out, FLOWER_RMS_DB, FLOWER_PEAK_DB)
 
 
+def _bubble(length: int, hz: float, bend: float) -> list[float]:
+    """One soft round bubble that ends {bend} times as high as it began: over 1 it comes up, under 1 it goes down."""
+    phase, bubble = 0.0, []
+    for i in range(length):
+        phase += 2.0 * math.pi * hz * lerp(1.0, bend, i / length) / SAMPLE_RATE
+        bubble.append(math.sin(phase) * math.sin(math.pi * i / length) ** 2)
+    return bubble
+
+
 def log_rise() -> list[float]:
     rng = random.Random(LOG_RISE_SEED)
     n = n_samples(LOG_RISE_DURATION)
@@ -3373,14 +3382,68 @@ def log_rise() -> list[float]:
     for b in range(LOG_RISE_BUBBLES):
         t = b / (LOG_RISE_BUBBLES - 1)
         start = n_samples(LOG_RISE_BREAK * math.sqrt(t) * rng.uniform(0.9, 1.0))
-        hz, phase, bubble = lerp(*LOG_RISE_BUBBLE_HZ, t) * rng.uniform(0.85, 1.15), 0.0, []
-        for i in range(length):
-            phase += 2.0 * math.pi * hz * lerp(1.0, LOG_RISE_BUBBLE_BEND, i / length) / SAMPLE_RATE
-            bubble.append(math.sin(phase) * math.sin(math.pi * i / length) ** 2)
+        bubble = _bubble(length, lerp(*LOG_RISE_BUBBLE_HZ, t) * rng.uniform(0.85, 1.15), LOG_RISE_BUBBLE_BEND)
         _add_at(out, start, bubble, LOG_RISE_BUBBLE_GAIN * rng.uniform(0.6, 1.0))
     for _ in range(LOG_RISE_DROPS):
         _add_tick(rng, out, n_samples(rng.uniform(LOG_RISE_BREAK, LOG_RISE_DURATION - HAUL_TICK_LEN)), n_samples(HAUL_TICK_LEN), LOG_RISE_DROP_BAND, LOG_RISE_DROP_GAIN * rng.uniform(0.4, 1.0))
     return finish_rms(lowpass(out, LOG_RISE_LOWPASS_HZ), LOG_RISE_RMS_DB, LOG_RISE_PEAK_DB)
+
+
+# ---------------------------------------------------------------- the Swamp's mire (#782)
+# One recipe for five moments: a wide wet band of noise that sweeps, and round bubbles over it. No voice: the mire is a thing (platform_crack, #682).
+# mire_step: his feet go in, a soft low slap. mire_pull: two dull gulps, it is drawing him down. mire_deep: the bubbles come quicker and higher, time is running out.
+# mire_free: a suck that rises and lets go with a pop. mire_drown: no jump helps any more, the bubbles sink and come slower.
+@dataclass(frozen=True)
+class Mire:
+    seed: int
+    duration: float
+    sweep: tuple[float, float]         # Hz, the wet noise's centre at its start and its end
+    width: float                       # Hz
+    swell: float                       # the share of the sound at which the noise is loudest: small is a slap, large is a suck
+    bubbles: tuple[tuple[float, float, float, float], ...]  # (start s, seconds, Hz, gain against the noise)
+    bend: float                        # a bubble ends so many times as high as it began
+    rms_db: float
+
+
+# No bubble goes under 300 Hz: the small speakers of a laptop or a phone do not play it.
+MIRE_STEP = Mire(9301, 0.24, (1100.0, 420.0), 500.0, 0.16, ((0.02, 0.12, 400.0, 0.9), (0.11, 0.08, 560.0, 0.5)), 0.75, -23.0)
+MIRE_PULL = Mire(9302, 0.34, (700.0, 380.0), 300.0, 0.40, ((0.03, 0.17, 520.0, 1.2), (0.19, 0.13, 470.0, 1.0)), 0.65, -23.0)
+MIRE_DEEP = Mire(9303, 0.42, (420.0, 760.0), 300.0, 0.70, ((0.02, 0.09, 340.0, 1.0), (0.11, 0.08, 410.0, 1.1), (0.19, 0.07, 500.0, 1.2), (0.26, 0.06, 620.0, 1.3), (0.32, 0.06, 760.0, 1.4)), 1.5, -20.5)
+MIRE_FREE = Mire(9304, 0.28, (320.0, 1500.0), 500.0, 0.55, ((0.13, 0.09, 300.0, 1.2), (0.21, 0.05, 620.0, 0.5)), 2.2, -22.0)
+MIRE_DROWN = Mire(9305, 0.70, (760.0, 380.0), 300.0, 0.22, ((0.03, 0.10, 700.0, 1.1), (0.13, 0.11, 610.0, 1.1), (0.25, 0.12, 530.0, 1.0), (0.38, 0.13, 460.0, 0.9), (0.53, 0.15, 410.0, 0.8)), 0.75, -21.0)
+MIRE_LOWPASS_HZ = 2400.0               # dark and thick: black water (log_rise) is clearer
+MIRE_PEAK_DB = -9.0
+
+
+def _mire(m: Mire) -> list[float]:
+    n = n_samples(m.duration)
+    wet = bandpass(noise(random.Random(m.seed), n), lambda t: lerp(*m.sweep, t), m.width)
+    peak = max(abs(v) for v in wet)
+    top = m.swell * n
+    out = [v / peak * (math.sin(0.5 * math.pi * i / top) if i < top else math.cos(0.5 * math.pi * (i - top) / (n - top))) ** 2 for i, v in enumerate(wet)]
+    for start, seconds, hz, gain in m.bubbles:
+        _add_at(out, n_samples(start), _bubble(n_samples(seconds), hz, m.bend), gain)
+    return finish_rms(lowpass(out, MIRE_LOWPASS_HZ), m.rms_db, MIRE_PEAK_DB)
+
+
+def mire_step() -> list[float]:
+    return _mire(MIRE_STEP)
+
+
+def mire_pull() -> list[float]:
+    return _mire(MIRE_PULL)
+
+
+def mire_deep() -> list[float]:
+    return _mire(MIRE_DEEP)
+
+
+def mire_free() -> list[float]:
+    return _mire(MIRE_FREE)
+
+
+def mire_drown() -> list[float]:
+    return _mire(MIRE_DROWN)
 
 
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
@@ -3434,7 +3497,8 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "platform_crack.wav": platform_crack, "page.wav": page,
                "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open, "tablet_piece.wav": tablet_piece,
                "ladder_move.wav": ladder_move, "lift_move.wav": lift_move,
-               "wall_creak.wav": wall_creak, "wall_knock.wav": wall_knock, "flower_open.wav": flower_open, "log_rise.wav": log_rise}
+               "wall_creak.wav": wall_creak, "wall_knock.wav": wall_knock, "flower_open.wav": flower_open, "log_rise.wav": log_rise,
+               "mire_step.wav": mire_step, "mire_pull.wav": mire_pull, "mire_deep.wav": mire_deep, "mire_free.wav": mire_free, "mire_drown.wav": mire_drown}
 
 
 def generate(out_dir: Path) -> list[Path]:

@@ -36,7 +36,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `bounce.wav` | synth, voice ("heh!") | 0.20 s | -11.9 / -17.5 | **three uses:** stomp or sword kill of an enemy (`Enemy`), stomp on a boss and a boss's hurt reaction (`Boss`) | 1 |
 | `collect.wav` | inherited | 0.35 s | 0.0 / -13.5 | every pickup (`Collectable`: coins, items; `FireballRefill`) | 1 |
 | `disappear.wav` | inherited | 0.57 s | -5.0 / -14.3 | entering the portal after defeating the boss (`Level.updateVictoryExit`, #658); the checkpoint's salute no longer uses it, it plays the music `exit_fanfare` (below) | 1 |
-| `dust_puff.wav` | synth, noise | 0.10 s | -14.0 / -31.9 | jump scuff, and the landing at 0.6 volume (`Player`) | 1 |
+| `dust_puff.wav` | synth, noise | 0.10 s | -14.0 / -31.9 | jump scuff, and the landing at 0.6 volume (`Player`); neither in the Swamp's mire (#782) | 1 |
 | `boss_hit.wav` | inherited | 0.08 s | -15.7 / -30.9 | the boss takes a hit (`Boss`) | 2 |
 | `boss_restore.wav` | inherited | 0.25 s | -19.5 / -26.2 | the boss's energy is restored on a retry (`Boss.showRestoration`) | 2 |
 | `button_click.wav` | inherited | 0.55 s | -0.5 / -29.5 | menu click, and the hover sound at 0.35 volume (`KimeriaGame`) | 2 |
@@ -80,6 +80,11 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `wall_knock.wav` | synth, two dull wood knocks, no voice (#1228) | 0.34 s | -9.4 / -21.5 | that wall stops (`MechanismCues.wallStopped`) | accepted by the author, 2026-12-28 ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)) |
 | `flower_open.wav` | synth, a rising breath and two soft notes, no voice (#1267, seed 8805) | 0.50 s | -9.2 / -22.5 | the hero reaches for a fern flower and the fairy goes in, once (`MechanismCues.flowerLit`, D350) | first version, accepted by the author in play, 2027-01-01 |
 | `log_rise.wav` | synth, a dull swell, bubbles and drops, no voice (#1267, seed 8806) | 0.80 s | -9.0 / -22.1 | the light reaches a sunken log and it comes up (`MechanismCues.logWoken`, D350) | first version, accepted by the author in play, 2027-01-01 |
+| `mire_step.wav` | synth, a soft wet slap, no voice (#782) | 0.24 s | -9.6 / -23.0 | the hero's feet go into the mire, and at every landing in it he does not jump from at once (`MireCues`) | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
+| `mire_pull.wav` | synth, two dull gulps that fall, no voice (#782) | 0.34 s | -12.2 / -23.0 | he is 8 px deep, 0.5 s in, once a dip | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
+| `mire_deep.wav` | synth, five bubbles, quicker and higher, no voice (#782) | 0.42 s | -10.5 / -20.5 | he is 16 px deep, 1.0 s in, once a dip: half a second is left to jump | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
+| `mire_free.wav` | synth, a rising suck and a pop, no voice (#782) | 0.28 s | -9.2 / -22.0 | he jumps out of the mire, in place of `dust_puff` | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
+| `mire_drown.wav` | synth, five bubbles that sink and slow, no voice (#782) | 0.70 s | -10.4 / -21.0 | he is deeper than 24 px and no jump frees him any more; 0.25 s later he dies with `hit` | first version, not yet heard by the author ([#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing and once per frame however many swarms it strikes (`MosquitoSwarm.hitBySword`, `FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch; swarms killed in one frame sound once (`FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
@@ -89,7 +94,7 @@ Findings that shape the plan:
 
 - The inherited levels were all over the place (RMS from -13.5 to -30.9 dBFS; `collect` peaks at 0 dBFS, `button_click` at
   -0.5): the redo sets every effect by RMS against the jump (about -17 dBFS for prominent ones) with a peak cap.
-- There is **no separate sword or land sound**: a sword kill uses `bounce`, a landing uses `dust_puff` at 0.6 volume.
+- There is **no separate sword or land sound**: a sword kill uses `bounce`, a landing uses `dust_puff` at 0.6 volume (not in the mire, #782).
   `bounce` is shared by three events (stomp or sword kill, boss stomp, boss hurt). A vocal "heh!" suits those but is a poor
   explosion, so **the bomb and the explosive stump/root explosions have their own `explosion.wav`** (#324, the author decided
   yes; the file is accepted by the author 2026-11-13).
@@ -619,6 +624,13 @@ Accepted by the author in play, 2027-01-01. Constants: `FLOWER_*`, `LOG_RISE_*`.
 
 - `flower_open` (0.50 s, RMS -22.5 dBFS, peak -9.2 dBFS): a wide breath that rises from 900 to 2600 Hz as the fairy goes in, then 784 and 1174 Hz, the fifth of `wall_creak` an octave up, one after the other.
 - `log_rise` (0.80 s, RMS -22.1 dBFS, peak -9.0 dBFS): a swell from 110 to 260 Hz, eleven bubbles that come quicker and higher, and nine drops once the surface breaks at 0.52 s.
+
+### The Swamp's mire (#782, seeds 9301 to 9305)
+
+Five one-shots from one recipe, `Mire`: a wide band of wet noise that sweeps, and round bubbles over it. No bubble goes under 300 Hz, which the small speakers of a laptop or a phone do not
+play. They count for him by ear: in, 0.5 s two gulps, 1.0 s a quick rising gurgle, and at 1.5 s, when it is too late, bubbles that sink. Each sounds once a dip and a jump begins anew, so there is no loop and
+no drone: a hero who hops on at once hears only in and out, and one whose jump was pressed before he landed only out. Nothing sounds while he stands on the bank. `world.MireCues` plays them and throws the drops and bubbles that go with them (`EnvironmentFx.mireDrops`,
+`mireBubbles`); `MireCuesTest` pins each moment at 30, 60 and 144 frames a second. The dry `dust_puff` and its dust no longer come out of mire. Not yet heard by the author: [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782).
 
 ### Monster bodies (D101, seeds 6807-6808)
 

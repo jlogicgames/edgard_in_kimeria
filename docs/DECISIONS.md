@@ -2080,6 +2080,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   - A throw plays its clip for 0.3 s.
   - A landing that kicks up dust (and is not carrying) plays the squat for 0.1 s, counted from the first frame it
     shows.
+  - **Update (2027-01-01, [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)):** a landing in the Swamp's mire plays the squat too, with no dust
+    and no `dust_puff`.
   - The pull is drawn in place of everything else while `showPull(PULL_TUG | PULL_LIFT | PULL_LAND)` holds a frame
     (`NO_PULL` stops). `pullWrist(frame, out)` gives the world position (Y down) of the centre of the left wrist's
     pixel, where the thread is tied. The thread is on the left wrist in both facings: the far hand facing right, the

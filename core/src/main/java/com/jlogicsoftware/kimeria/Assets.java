@@ -58,7 +58,8 @@ public class Assets implements Disposable {
         "red_mob_notice", "yellow_mob_notice", "whip_windup", "whip_windup_long",
         "boss_sweep_windup", "boss_sweep_windup_long",
         "boss_summon_call", "boss_summon_arrive", "page", "decoy_enter", "decoy_return", "portal_open", "tablet_piece",
-        "ladder_move", "lift_move", "wall_creak", "wall_knock", "flower_open", "log_rise"};
+        "ladder_move", "lift_move", "wall_creak", "wall_knock", "flower_open", "log_rise",
+        "mire_step", "mire_pull", "mire_deep", "mire_free", "mire_drown"};
 
     /**
      * Creates every sound effect now. A sound made on its first play is decoded then (a hitch on desktop), and on the web it

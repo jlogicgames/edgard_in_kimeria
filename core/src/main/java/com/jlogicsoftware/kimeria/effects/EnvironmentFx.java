@@ -74,6 +74,12 @@ public final class EnvironmentFx {
     private static final float[] DOWN_FROM = {1, 5, 2, 10, 9, 13, 10, 17, -8, 16, -7, 20};
     private static final int DOWN_STRIDE = 2;
 
+    /** Mire splashes off the hero's feet and bubbles over them (#782), in the three lighter greens of trap-bog-mire.png (`424520`, `676b31`, `9ea352`): its dark ones vanish on it. */
+    private static final float[] MIRE_COLORS = {.259f, .271f, .125f, .404f, .420f, .192f, .620f, .639f, .322f};
+    private static final Chips MIRE_DROP = new Chips(.22f, .4f, 50, 10, 1, 2, MIRE_COLORS);
+    private static final float MIRE_DROP_SPREAD_PX = 6, MIRE_BUBBLE_SPREAD_PX = 9, MIRE_BUBBLE_RISE_PX = 4, MIRE_BUBBLE_SIZE_PX = 2;
+    private static final float MIRE_BUBBLE_LIFE_MIN = .25f, MIRE_BUBBLE_LIFE_MAX = .5f;
+
     /** The thorn root breaks through its mound (#446): a few dark soil specks thrown up and out, then fading. */
     public static final int THORN_SPECKS = 3;
     private static final int THORN_SPECK_SIDES = 2;
@@ -224,6 +230,20 @@ public final class EnvironmentFx {
             float startX = x + DOWN_FROM[i], startY = topY + DOWN_FROM[i + 1], step = i / (float) DOWN_STRIDE;
             grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, startY, startX + way * (DOWN_DRIFT_PX + step * DOWN_DRIFT_STEP_PX), startY + DOWN_FALL_PX,
                 DOWN_SECONDS - step * DOWN_SECONDS_STEP, DOWN_SIZE_PX, DOWN_RED, DOWN_GREEN, DOWN_BLUE);
+        }
+    }
+
+    /** {@code count} drops of mire thrown off the hero's feet at {@code x}, back down on to its surface {@code surfaceY}. */
+    public void mireDrops(float x, float surfaceY, int count) { chips(MIRE_DROP, count, x, MIRE_DROP_SPREAD_PX, surfaceY); }
+
+    /** {@code count} bubbles that come up through the mire round {@code x} and burst just over its surface {@code surfaceY} (a smaller Y is higher). */
+    public void mireBubbles(float x, float surfaceY, int count) {
+        RandomXS128 random = grit.random();
+        for (int n = 0; n < count; n++) {
+            float at = x + range(random, -MIRE_BUBBLE_SPREAD_PX, MIRE_BUBBLE_SPREAD_PX);
+            int c = COLOR_STRIDE + random.nextInt(MIRE_COLORS.length / COLOR_STRIDE - 1) * COLOR_STRIDE; // never the darkest
+            grit.spawn(KimeriaParticleSystem.KIND_GRIT, at, surfaceY - MIRE_BUBBLE_SIZE_PX / 2f, at, surfaceY - MIRE_BUBBLE_RISE_PX,
+                range(random, MIRE_BUBBLE_LIFE_MIN, MIRE_BUBBLE_LIFE_MAX), MIRE_BUBBLE_SIZE_PX, MIRE_COLORS[c], MIRE_COLORS[c + GREEN], MIRE_COLORS[c + BLUE]);
         }
     }
 

@@ -195,6 +195,29 @@ class EnvironmentFxTest {
         }
     }
 
+    /** #782: a hero hopping in the mire as a rotten bough lands beside him (swamp-mire holds both), and the drops and bubbles stay over the surface, which is drawn over them. */
+    @Test void theMireFitsTheGritPoolAndStaysOverItsSurface() {
+        int peak = 0;
+        for (long seed = 1; seed <= 40; seed++) {
+            EnvironmentFx fx = fx(seed);
+            fx.branchImpact(FEET_X + 40, FEET_Y, 32);
+            for (int f = 0; f < 240; f++) {
+                if (f % 20 == 0) fx.mireDrops(FEET_X, FEET_Y, 7);
+                if (f % 20 == 10) fx.mireDrops(FEET_X, FEET_Y, 4);
+                if (f % 20 == 5) fx.mireBubbles(FEET_X, FEET_Y, 5);
+                peak = Math.max(peak, fx.grit().count());
+                fx.update(STEP);
+            }
+            EnvironmentFx alone = fx(seed);
+            alone.mireDrops(FEET_X, FEET_Y, 7);
+            alone.mireBubbles(FEET_X, FEET_Y, 5);
+            for (; alone.grit().count() > 0; alone.update(STEP))
+                for (int i = 0; i < alone.grit().count(); i++) assertTrue(alone.grit().y(i) <= FEET_Y, "seed " + seed + ": " + alone.grit().y(i));
+        }
+        System.out.println("MIRE WITH A BRANCH PEAK: grit " + peak + " of " + EnvironmentFx.GRIT_CAPACITY);
+        assertTrue(peak < EnvironmentFx.GRIT_CAPACITY, "grit peak " + peak);
+    }
+
     @Test void clearLeavesNoParticleAndStopsAnUnfinishedBurst() {
         EnvironmentFx fx = fx(1);
         fx.dustPuff(FEET_X, FEET_Y);

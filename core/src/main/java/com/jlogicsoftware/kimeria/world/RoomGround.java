@@ -294,14 +294,16 @@ public final class RoomGround {
         if (x < minimumX || x > maximumX) return null;
         Rectangle candidate = new Rectangle(x, y, carryableSize, carryableSize);
         if (x < bounds.x || x > bounds.x + bounds.width - carryableSize
-            || !bounds.contains(candidate) || blocksObject(candidate, true) || overlapsQuickSand(candidate)) return null;
+            || !bounds.contains(candidate) || blocksObject(candidate, true) || quickSandAt(candidate) != null) return null;
         return candidate;
     }
 
-    private boolean overlapsQuickSand(Rectangle box) {
-        for (var block : collisionBlocks) {
-            if (block.isActive() && block.isQuickSand() && overlapsBox(box, block)) return true;
+    /** The quicksand (the Swamp's mire) that {@code box} reaches into, or null; a box that only stands beside it or on its bank reaches into none. No allocation. */
+    CollisionBlock quickSandAt(Rectangle box) {
+        for (int i = 0; i < collisionBlocks.size(); i++) {
+            CollisionBlock block = collisionBlocks.get(i);
+            if (block.isActive() && block.isQuickSand() && overlapsBox(box, block)) return block;
         }
-        return false;
+        return null;
     }
 }
