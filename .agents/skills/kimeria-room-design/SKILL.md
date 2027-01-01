@@ -79,5 +79,7 @@ Work from the repository root. The substance is in the docs; this skill is the o
 - Run `./gradlew :core:test --tests '*RoomCardsTest' --tests '*RoomRulesTest'`, then the full `:core:test`, then the room's sweeps (the every-start and wrong-answer tests are `@Sweep`, nightly and not in `:core:test`, D285): `./gradlew :core:sweepTest --tests '*<RoomClass>'`. Fix the card or the room; never
   loosen the gate (AGENTS.md: gate exemptions must be argued).
 - A wolf den (D306) is a cave with its own rules: entered by falling through a `DenPit`, hell by D277 (about 1 escape in 10), a page and no coins, the return portal after its own `returnAfterDeaths`, a burrow look; follow [WOLF_DENS.md](../../../docs/WOLF_DENS.md) and measure the escape as `ForestTeethDenTest` does.
+- Every side room is one of a kind, in every world (D352): a cave, a den, a lodge, a bubble. Before its card, read the cards of the others; write its own idea in `Purpose` and a note on how it differs from
+  its kind and from the nearest one of an earlier world. The same task with other numbers or another skin is not enough.
 - For an audit, fill the card's `Status` with the verdict (keep, change, merge, cut) and the reason; a change becomes a
   proposed issue, one per level.

@@ -9205,3 +9205,11 @@ points above are met where the text does not say, and what was added:
 - **Rejected:** a ledge high over the cliff (a climb by ledges again, and a leap over a pit as in `forest-verge`); a niche inside the cliff's pit (the drop and turn of `forest-weir`, only deadly, and it could save a hero who falls short of the leap).
 - **Seen in the running web build, 2026-12-31** (release build with a fixed frame time and a log line, headless Chromium, 1280x720 and 844x390 with touch; a scripted hero on the keyboard, the room put first in the level, nothing removed from it): the portal from the entrance, the whole way from the entrance to it, the cave and out by its ordinary exit on to the floor before the lift, and on through the room's exit; the longer ledge looks like the ledges of the cave, and the touch buttons cover nothing.
 - **Gates:** `ForestThicketTest`, `ForestThicketCaveTest`. Numbers: [rooms/forest-thicket.md](rooms/forest-thicket.md).
+
+## D352. Every side room is one of a kind, in every world (2027-01-01, details D72, D209, D306, D312)
+
+- **Decision (the author):** no two side rooms of the game repeat each other. What holds for the Forest's caves and wolf dens holds for the Swamp's beaver's lodges and bubbles, and for whatever takes their place in the Steppe, the Fortress and any later world.
+- **In the look (D312):** each has a back wall of its own, its own tint and its own motif. Rooms of one kind share their material, so that a player knows a lodge for a lodge, as all caves are stone.
+- **In the play (D72):** each has an idea of its own, one sentence on its card that is true of no other side room. A known threat may come back, but asks for something else; the same task with other numbers or another skin is not a new room. Two lodges share the rising water, so each needs its own use of it.
+- **On the card:** `Purpose` names the idea, and a note says how the room differs from the side rooms of its kind and from the nearest one of an earlier world.
+- **What checks it:** the look of the Forest's caves and dens by `tools/test_cave_rooms.py`. The change that builds the first side room of a new kind brings that kind under the same check; for the lodge the box is in [#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267). The idea is judged by the author on the card and by the reviewer: no gate can read it.
