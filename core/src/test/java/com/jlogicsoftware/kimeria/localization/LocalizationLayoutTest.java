@@ -282,10 +282,11 @@ class LocalizationLayoutTest {
                     for (int i = 0; i < binding.length; i++) binding[i] = device[i].isEmpty() ? "" : device[i] + ": ";
                     String lever = binding[0] + Msg.TURN_OFF.t(language) + " - " + Msg.LEVER.t(language);
                     String pickup = binding[0] + Msg.PICK_UP.t(language) + " - " + Msg.STONE.t(language);
+                    String flower = binding[0] + Msg.LIGHT_UP.t(language) + " - " + Msg.FERN_FLOWER.t(language); // D350
                     String place = binding[1] + Msg.PUT_DOWN.t(language) + " - " + Msg.PLACE_BLOCKED.t(language);
                     String ranged = binding[3] + Msg.THROW.t(language);
                     String ladder = binding[0] + Msg.CLIMB.t(language) + "\n" + binding[1] + Msg.CLIMB_DOWN.t(language);
-                    for (String context : new String[]{lever, pickup, ladder, Msg.FIREBALL_STOCK_FULL.t(language),
+                    for (String context : new String[]{lever, flower, pickup, ladder, Msg.FIREBALL_STOCK_FULL.t(language),
                         lever + "\n" + place + "\n" + ranged}) {
                         for (Msg message : new Msg[]{Msg.HINT_TUTORIAL_WALK, Msg.HINT_TUTORIAL_WALK_TOUCH, Msg.HINT_LEVER_TORCH, Msg.HINT_LEVER_EXIT,
                             Msg.HINT_LADDER_LEVER, Msg.HINT_LADDER_CLIMB, Msg.HINT_LADDER_EXIT,

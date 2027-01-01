@@ -78,6 +78,8 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `lift_move.wav` | synth, noise and wood knocks, no voice (#1218) | 0.34 s | -10.9 / -22.0 | a lever starts or stops a lift; at 0.5 volume, a running lift turns at an end of its way on the screen (`MechanismCues`) | accepted by the author from the file, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)) |
 | `wall_creak.wav` | synth, creaking rope and logs under a quiet two-note tone, no voice (#1228) | 1.45 s | -9.0 / -21.8 | a lever's wall sets off, up or down (`MechanismCues.wallMoved`) | accepted by the author, 2026-12-28 ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)) |
 | `wall_knock.wav` | synth, two dull wood knocks, no voice (#1228) | 0.34 s | -9.4 / -21.5 | that wall stops (`MechanismCues.wallStopped`) | accepted by the author, 2026-12-28 ([#1228](https://github.com/jlogicgames/edgard_in_kimeria/issues/1228)) |
+| `flower_open.wav` | synth, a rising breath and two soft notes, no voice (#1267, seed 8805) | 0.50 s | -9.2 / -22.5 | the hero reaches for a fern flower and the fairy goes in, once (`MechanismCues.flowerLit`, D350) | first version, not yet heard by the author ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)) |
+| `log_rise.wav` | synth, a dull swell, bubbles and drops, no voice (#1267, seed 8806) | 0.80 s | -9.0 / -22.1 | the light reaches a sunken log and it comes up (`MechanismCues.logWoken`, D350) | first version, not yet heard by the author ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing and once per frame however many swarms it strikes (`MosquitoSwarm.hitBySword`, `FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch; swarms killed in one frame sound once (`FrameSounds`, #1103) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
@@ -610,6 +612,13 @@ decay under a 12 ms dry tick; a tanh drive lowers the crest factor, a 3.2 kHz lo
   it sets off when a room begins. `MechanismCuesTest` pins the pulls in the tutorial and `forest-1-lever`, and the turns in every room
   and cave whose lift runs from the start.
 - By ear: accepted by the author from the files, 2026-12-28 ([#1218](https://github.com/jlogicgames/edgard_in_kimeria/issues/1218)), over a creaking variant of each with a voiced rope; heard in play and accepted by the author the same day.
+
+### The fern flower and its log (#1267, seeds 8805 and 8806, D350)
+
+Not yet heard by the author ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267)). Constants: `FLOWER_*`, `LOG_RISE_*`. A lit flower makes no further sound, and the log goes to and fro in silence.
+
+- `flower_open` (0.50 s, RMS -22.5 dBFS, peak -9.2 dBFS): a wide breath that rises from 900 to 2600 Hz as the fairy goes in, then 784 and 1174 Hz, the fifth of `wall_creak` an octave up, one after the other.
+- `log_rise` (0.80 s, RMS -22.1 dBFS, peak -9.0 dBFS): a swell from 110 to 260 Hz, eleven bubbles that come quicker and higher, and nine drops once the surface breaks at 0.52 s.
 
 ### Monster bodies (D101, seeds 6807-6808)
 

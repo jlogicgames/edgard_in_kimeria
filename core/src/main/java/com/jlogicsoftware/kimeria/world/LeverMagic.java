@@ -13,12 +13,15 @@ import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.entity.WorldObject;
+import com.jlogicsoftware.kimeria.entity.items.FernFlower;
 import com.jlogicsoftware.kimeria.entity.items.LeverDriven;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
 import com.jlogicsoftware.kimeria.entity.items.Wall;
+import com.jlogicsoftware.kimeria.entity.objects.BogSurface;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
+import com.jlogicsoftware.kimeria.entity.objects.SunkenLog;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 
 import java.util.List;
@@ -75,7 +78,7 @@ final class LeverMagic {
         }
 
         float full() { return called ? 1 : OWN_LIGHT; }
-        float bottom() { return thing instanceof Escalator ? thing.getY() + LIFT_BOTTOM : thing.getY() + thing.getHeight(); }
+        float bottom() { return thing instanceof Escalator && !(thing instanceof SunkenLog) ? thing.getY() + LIFT_BOTTOM : thing.getY() + thing.getHeight(); }
     }
 
     private final RoomGround ground;
@@ -86,12 +89,12 @@ final class LeverMagic {
     private final GrassWave wave;
     private final KimeriaParticleSystem motes;
 
-    LeverMagic(Assets assets, RoomGround ground, RoomFx fx, MechanismCues cues, long seed) {
+    LeverMagic(Assets assets, RoomGround ground, List<BogSurface> waters, RoomFx fx, MechanismCues cues, long seed) {
         this.ground = ground;
         this.fx = fx;
         this.cues = cues;
         grooves = SpriteSheets.WALL_LIGHT.frame(assets);
-        wave = new GrassWave(ground, seed);
+        wave = new GrassWave(ground, waters, seed);
         motes = new KimeriaParticleSystem(MOTE_CAPACITY, seed ^ MOTE_SEED_MIX);
     }
 
@@ -137,13 +140,16 @@ final class LeverMagic {
         return light != null && (light.wait >= 0 || light.called && light.strength > 0);
     }
 
+    /** A flower's light sets out when the fairy is in the bud, and is there within the same {@link #WAVE_MAX_SECONDS} of the reach. */
+    static float flowerSeconds(float way) { return Math.min(WAVE_MAX_SECONDS, FernFlower.FLIGHT_SECONDS + secondsFor(way)); }
+
     static float secondsFor(float way) { return MathUtils.clamp(Math.abs(way) / WAVE_PX_PER_SECOND, WAVE_MIN_SECONDS, WAVE_MAX_SECONDS); }
 
     /** One pull reaches all it moves at the same moment, the time of the longest way. */
     static float secondsFor(Trigger lever, Array<Entity> things) {
         float way = 0;
         for (int i = 0; i < things.size; i++) way = Math.max(way, Math.abs(things.get(i).centerX() - lever.centerX()));
-        return secondsFor(way);
+        return lever.flower ? flowerSeconds(way) : secondsFor(way);
     }
 
     /** {@code lever} was pulled: {@code driven} has its new state now and obeys it in {@code seconds}, when the wave is there. */
@@ -157,7 +163,7 @@ final class LeverMagic {
 
     /** The wave alone, for what has no {@link Light}: the portal. */
     void send(Trigger lever, float toX, float toY, float seconds) {
-        wave.start(lever.centerX(), lever.getY() + lever.getHeight(), toX, toY, seconds, fx.cameraView());
+        wave.start(lever.centerX(), lever.getY() + lever.getHeight(), toX, toY, seconds, lever.flower ? FernFlower.FLIGHT_SECONDS : 0, fx.cameraView());
     }
 
     void update(float dt) {
@@ -178,6 +184,7 @@ final class LeverMagic {
             fx.environment.shake().start(ScreenShake.LEVER_AMPLITUDE_PX, wall.moveDurationSeconds());
             cues.wallMoved();
         } else if (light.thing instanceof Ladder) cues.ladderMoved();
+        else if (light.thing instanceof SunkenLog) cues.logWoken();
         else cues.liftSwitched();
     }
 
@@ -272,6 +279,15 @@ final class LeverMagic {
         }
         motes.render(batch, Shaders.whiteQuad());
         wave.renderSparks(batch);
+    }
+
+    /** Over the picture of the water: the light that runs under its surface, and the glow on it below a woken log. */
+    void renderWater(Batch batch, Rectangle view) {
+        if (!wave.running() && dark()) return;
+        GrassWave.beginPass(batch, true);
+        wave.renderWater(batch, view);
+        for (int i = 0; i < lights.size; i++) if (lights.get(i).strength > 0 && lights.get(i).thing instanceof SunkenLog) under(batch, lights.get(i));
+        GrassWave.endPasses(batch);
     }
 
     private boolean dark() {

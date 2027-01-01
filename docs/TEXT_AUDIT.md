@@ -153,8 +153,8 @@ Composed at runtime by `Player.contextHint()` as `<binding>: <action> - <target>
 
 | Keys | Role |
 | --- | --- |
-| `PICK_UP`, `PUT_DOWN`, `THROW`, `CLIMB`, `CLIMB_DOWN`, `TURN_ON`, `TURN_OFF`, `INTERACT` ("Use") | Action verbs |
-| `STONE`, `TORCH`, `LEVER`, `MECHANISM` | Targets |
+| `PICK_UP`, `PUT_DOWN`, `THROW`, `CLIMB`, `CLIMB_DOWN`, `TURN_ON`, `TURN_OFF`, `INTERACT` ("Use"), `LIGHT_UP` ("Light", at a fern flower) | Action verbs |
+| `STONE`, `TORCH`, `LEVER`, `MECHANISM`, `FERN_FLOWER` | Targets |
 | `PLACE_BLOCKED` ("Blocked") | States |
 | `UP`, `DOWN`, `STICK`, `LEFT_STICK`, `RIGHT_STICK`, `DPAD_UP`, `DPAD_ACTION` | Binding names for the pad and the Controls screen (keyboard uses key letters; the touch labels above the hero name no binding, D138) |
 | `FIREBALL_STOCK_FULL` | At a fireball refill while the stock is full (shown everywhere, not only in controls zones) |

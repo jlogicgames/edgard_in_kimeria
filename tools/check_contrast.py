@@ -230,6 +230,7 @@ SPRITES = {
     'HangingVine': ('decor', 'objects/decor-vine.png', (0, 0, 8, 40), 1, 'top', FULL),
     'Decor:trunk': ('decor', 'objects/decor-trunk.png', (0, 0, 28, 288), 1, 'floor', FULL),  # #349: behind the branches
     'Decor:bog-snag': ('decor', 'objects/decor-bog-snag.png', (0, 0, 28, 200), 1, 'floor', FULL),  # D348: the Swamp's dead tree
+    'Decor:bridge-post': ('decor', 'objects/decor-bridge-post.png', (0, 0, 8, 80), 1, 'floor', FULL),  # D350: the footbridge's stakes
     'Decor:snag': ('decor', 'objects/decor-snag.png', (0, 0, 28, 200), 1, 'floor', FULL),  # D122: the snapped trunk
     'Decor:trunk-knot': ('decor', 'objects/decor-trunk-knot.png', (0, 0, 28, 288), 1, 'floor', FULL),  # #635: the second trunk
     # #635 (D162): the leaf crowns hung over a trunk from the room top (they replace #421's 96x40 crown)
@@ -296,6 +297,10 @@ SPRITES = {
     'FallingPlatform:branch': ('active', 'objects/trap-rotten-perch.png', (0, 0, 32, 16), 1, 'top', FULL),
     'FallingPlatform:branch-left': ('active', 'objects/trap-rotten-perch.png', (96, 0, 32, 16), 1, 'top', FULL),
     'Escalator': ('active', 'objects/GreyOff.png', (0, 0, 32, 8), 1, 'top', FULL),
+    # #1267 (D350): the log a fern flower wakes, as it floats; the plank of the old footbridge; and the flower, bud, opening and burning.
+    'Escalator:sunken': ('active', 'objects/trap-bog-log.png', (0, 0, 64, 16), 1, 'top', FULL),
+    'FallingPlatform:plank': ('active', 'objects/trap-bog-plank.png', (0, 0, 32, 16), 1, 'top', FULL),
+    'Trigger:flower': ('active', 'objects/trap-fern-flower.png', (0, 0, 32, 24), 6, 'floor', FULL),
     # #699 (D174): the boss's lifted platforms draw the forest tileset's floating earth island (tiles 102-103), as painted before.
     'BossLift': ('active', 'Tileset/ForestTerrain.png', (16, 80, 32, 16), 1, 'top', FULL),
     'Ladder': ('active', 'objects/ladder.png', (0, 0, 16, 16), 1, 'top', FULL),
@@ -1347,6 +1352,8 @@ def key_of(group, obj, props):
         return 'FallingStone:ahead', kind
     if kind == 'FallingPlatform' and props.get('skin', 'log') == 'log':
         return 'FallingPlatform:log', kind
+    if (kind, props.get('skin')) in (('FallingPlatform', 'plank'), ('Escalator', 'sunken'), ('Trigger', 'flower')):
+        return f"{kind}:{props['skin']}", kind
     if kind == 'FallingPlatform' and props.get('skin') == 'branch':
         return 'FallingPlatform:branch' + side, kind
     if kind == 'Actionable' and props.get('type') == 'Wall' and props.get('movement') == 'vertical':

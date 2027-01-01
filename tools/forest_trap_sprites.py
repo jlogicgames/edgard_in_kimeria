@@ -40,7 +40,7 @@ FIRST_LINE = 1
 LEAVES_KEYWORD = 'leaves'
 # Sheets exported with the moon rim (D92, tools/moon_rim.py), by `layout` name: the active sheets whose ink contour falls
 # under the active floor on the night background (check_contrast.py), plus the false honey fungus so the pair stays alike.
-RIM_SHEETS = frozenset({'ahead-roots', 'ahead-stone', 'bomb', 'bough', 'bough-joint', 'bramble', 'branch', 'deadfall', 'deadfall-bough', 'drip', 'dripstone', 'false-honey-fungus',
+RIM_SHEETS = frozenset({'ahead-roots', 'ahead-stone', 'bomb', 'bough', 'bough-joint', 'bog-log', 'fern-flower', 'bramble', 'branch', 'deadfall', 'deadfall-bough', 'drip', 'dripstone', 'false-honey-fungus',
                         'hive', 'honey-fungus', 'leghold', 'lance-root', 'log', 'monster:beetle', 'monster:beetle-body', 'monster:flying-beetle', 'monster:flying-beetle-body', 'monster:spider', 'monster:spider-body', 'monster:spider-wall', 'monster:snail',
                         'monster:snail-body', 'monster:magpie', 'monster:magpie-body', 'magpie-bough', 'monster:owl', 'monster:owl-body', 'owl-bough', 'snare', 'snare-tree', 'chase-cane', 'chase-earth', 'monster:wolf', 'monster:wolf-body', 'perch', 'puffball', 'root', 'rotten-perch', 'stone-lip', 'stump',
                         'monster:hedgehog', 'monster:hedgehog-body', 'monster:frog', 'monster:frog-body', 'monster:leech', 'monster:leech-body',
@@ -63,6 +63,7 @@ FAIRY_RIM = (0xf2, 0xff, 0xf4)
 UP_RIGHT = ((0, -1), (1, 0))
 RIM_STYLE = {'ahead-roots': (moon_rim.RIM, UP_RIGHT), 'ahead-stone': (moon_rim.RIM, UP_RIGHT),
              'leghold': (moon_rim.RIM, moon_rim.UP_SIDE),  # #1254: a rim on the sides too drew a white box round it
+             'bog-log': (moon_rim.RIM, moon_rim.UP_SIDE), 'fern-flower': (moon_rim.RIM, moon_rim.UP_SIDE),  # D350: a rim on the sides drew a net over the fronds
              'chase-cane': (moon_rim.RIM, moon_rim.UP_SIDE), 'chase-earth': (moon_rim.RIM, moon_rim.UP_SIDE),  # #957: the canes lie over each other, so a rim on their sides would draw a pale net
              'fairy:body': (FAIRY_RIM, moon_rim.UP_SIDE), 'fairy:glint': (FAIRY_RIM, moon_rim.UP_SIDE)}
 BACKGROUNDS = ((0x0c, 0x0a, 0x1e), (0x3a, 0x12, 0x4e), (0x16, 0x3c, 0x44))  # night, canopy, trunk

@@ -41,11 +41,13 @@ import com.jlogicsoftware.kimeria.entity.environment.Checkpoint;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.items.Actionable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
+import com.jlogicsoftware.kimeria.entity.items.FernFlower;
 import com.jlogicsoftware.kimeria.entity.items.Lever;
 import com.jlogicsoftware.kimeria.entity.items.LeverDriven;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
 import com.jlogicsoftware.kimeria.entity.objects.BogSurface;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+import com.jlogicsoftware.kimeria.entity.objects.SunkenLog;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
@@ -787,7 +789,7 @@ public class Level implements WorldObject {
         this.game = game;
         fx = new RoomFx(() -> !game.screenShakeDisabled(), visibleWorldRect);
         mechanisms = new MechanismCues(game, fx);
-        magic = new LeverMagic(assets, ground, fx, mechanisms, TimeUtils.nanoTime());
+        magic = new LeverMagic(assets, ground, bogs, fx, mechanisms, TimeUtils.nanoTime());
         fairy = new FairyGuide(assets);
         ParticleTextures.prepare(); // the shared particle textures, once at load, never on the first frame that draws one (#483)
         fairy.setView(visibleWorldRect);
@@ -1068,7 +1070,7 @@ public class Level implements WorldObject {
         Rectangle bounds = thrown.bounds();
         for (int i = 0; i < triggers.size(); i++) {
             Trigger trigger = triggers.get(i);
-            if (!trigger.throwActivated || trigger.isRemoved()) continue;
+            if (!trigger.throwActivated || trigger.isRemoved() || trigger.spent()) continue;
             float reach = trigger.throwReach;
             if (!CollisionUtils.aabb(bounds.x, bounds.y, bounds.width, bounds.height, trigger.getX() - reach, trigger.getY(),
                 trigger.getWidth() + 2 * reach, trigger.getHeight())) continue;
@@ -1091,6 +1093,7 @@ public class Level implements WorldObject {
         Array<Entity> linked = fairy.beginChanged(); // D87: the fairy points at what this pull changes out of sight
         linkedMechanismsInto(trigger, linked);
         float seconds = LeverMagic.secondsFor(trigger, linked);
+        if (trigger.flower) openFlower(trigger);
         Array<Actionable> activated = activatedScratch;
         activated.clear();
         for (int i = 0; i < objects.size(); i++)
@@ -1099,6 +1102,12 @@ public class Level implements WorldObject {
             if (ground.collisionBlocks.get(i) instanceof Actionable actionable) perform(trigger, actionable, seconds);
         for (int i = 0; i < ground.escalators.size(); i++) perform(trigger, ground.escalators.get(i), seconds);
         activated.clear();
+    }
+
+    /** The fairy goes into the bud; the light sets out when she is there. */
+    private void openFlower(Trigger trigger) {
+        if (mechanismFeedbackTarget(trigger) instanceof FernFlower flower) fairy.enter(flower.centerX(), flower.heartY());
+        mechanisms.flowerLit();
     }
 
     private void perform(Trigger trigger, Actionable actionable, float seconds) {
@@ -1413,6 +1422,10 @@ public class Level implements WorldObject {
         }
         renderHero(batch);
         for (int i = 0; i < bogs.size(); i++) bogs.get(i).render(batch); // over the hero: what sinks goes out of sight
+        if (!bogs.isEmpty()) {
+            for (int i = 0; i < ground.escalators.size(); i++) if (ground.escalators.get(i) instanceof SunkenLog log) log.renderOverWater(batch);
+            magic.renderWater(batch, visibleWorldRect);
+        }
         for (int i = 0; i < decor.size(); i++) if (decor.get(i).floats()) decor.get(i).render(batch); // on that surface (D344)
         roomRipple.render(batch);
         pickupSparks.render(batch); // over the hero: the item is at his hand when he takes it, and behind him the burst stays hidden until it leaves his outline

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | swamp-1, play order 3, room 3 of 3 (1264 px, 2.0 screens, x 0-1264) |
+| Level | swamp-1, play order 3, room 3 of 4 (1264 px, 2.0 screens, x 0-1264) |
 | Role | variation |
 | Shape | pits, three waters with one, two and three hummocks |
 | Purpose | Learn the hummock: it sinks while you stand on it and comes up when you leave. Then cross rows of them past mosquitoes: you must wait for the swarm, and the ground does not let you wait long. |

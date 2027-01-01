@@ -104,7 +104,7 @@ element of the long room and adds no beat).
 What counts as an element is what changes what the player does. A Tiled type maps to one element; several types may
 map to the same element when only the look differs (a **reskin**, not novelty under D72). Keys are the object's
 `type`, then `:` and the `Actionable` `type`, the `Decor` `kind`, a non-default `skin`, `lever`/`running` for an
-`Escalator` (`running` = false or not), or the `Collectable` name; `Collisions:` prefixes a collision type.
+`Escalator` without a `skin` (`running` = false or not), or the `Collectable` name; `Collisions:` prefixes a collision type.
 Skills are what the geometry asks for; their first sighting is declared on the cards only. Their `Geometry:` keys are not Tiled types: `RoomCardsTest` derives them for D105 beats only, `Geometry:branch` from any object with `skin=branch` (the `Geometry:wall` key went with the wall jump, D121).
 How each trap looks and warns is its own card in [TRAPS.md](TRAPS.md) (D71); this registry only groups traps by
 what the player does about them.
@@ -122,11 +122,12 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | lever | `Trigger` | operates a lever and reads its linked effect (a lift in `forest-0-lever`, D127) | mechanism |
 | ladder | `Ladder` | lowers a ladder by lever and climbs it | mechanism |
 | lever-wall | `Actionable:Wall` | raises and lowers a wall that blocks the way | mechanism |
+| fern-flower | `Trigger:flower`, `Escalator:sunken` | sends the fairy's light from a bud to a log asleep under the water and rides the log; what is lit stays lit ([#1267](https://github.com/jlogicgames/edgard_in_kimeria/issues/1267), D350) | mechanism |
 | lever-platform | `Escalator:lever` | starts and stops a platform and rides it | mechanism |
 | running-platform | `Escalator:running` | times a jump onto a platform that never stops | platform |
 | carry-throw | `Stone` | picks up a stone and throws it (at a lever, at a trap) | mechanism |
 | carry-torch | `CarryableTorch` | carries a torch and lights things with it | mechanism |
-| crumble-support | `FallingPlatform`, `FallingPlatform:log`, `FallingPlatform:branch` | crosses before the support gives way | hazard |
+| crumble-support | `FallingPlatform`, `FallingPlatform:log`, `FallingPlatform:branch`, `FallingPlatform:plank` | crosses before the support gives way | hazard |
 | proximity-thorn | `ThornRoot`, `ThornTuft` | jumps thorns that rise when the hero comes near | hazard |
 | falling-branch | `FallingBranch` | keeps walking under a branch that falls behind him | hazard |
 | falling-stone | `FallingStone`, `FallingStone:bough` | reads the shadow and does not stand under it | hazard |
@@ -171,7 +172,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | den-pit | `DenPit` | sees a pit with roots out of its walls and bones on its floor among the room's bare pits, and either jumps it or falls into it: down into a hell den of wolves, bats, swarms and falling stones, which he leaves by a far portal he must reach, or by a return portal after 10 deaths (D306, [#995](https://github.com/jlogicgames/edgard_in_kimeria/issues/995)). It is a choice, the pit is the room's own pit of the route and the jump over it a plain pit's jump, so it adds no beat; first met in `forest-teeth` | harmless |
 | lever-portal | `RoomExit:dormant` | finds a room whose way out is not there, sees the lever, pulls it and watches the portal grow from the middle of its oval, then walks into it; a death or a restart closes it again. It is a **gate on the lever**, not a danger and not a beat of its own: the pull is the beat of the known `lever`, "with what it drives" (D105). Added with [#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852) | harmless |
 
-Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:bog-snag` (D348), `Decor:ledum`, `Decor:cattail`, `Decor:cotton-grass`, `Decor:lily-pad`, `Decor:lily-pad-small`, `Decor:duckweed` (D344), `Decor:flowers` (D202), `Decor:flower-one`, `Decor:flower-tall`, `Decor:flower-two` (D202), `Decor:lookalike`, `Decor:trunk`, `Decor:trunk-knot`, `Decor:snag` (D122), `Decor:crown-droop`, `Decor:crown-broad`, `Decor:crown-round`, `Decor:crown-droop-fine`, `Decor:crown-broad-fine`, `Decor:crown-round-fine` (D162), `HangingVine`, `Torch`
+Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:bog-snag` (D348), `Decor:bridge-post` (D350), `Decor:ledum`, `Decor:cattail`, `Decor:cotton-grass`, `Decor:lily-pad`, `Decor:lily-pad-small`, `Decor:duckweed` (D344), `Decor:flowers` (D202), `Decor:flower-one`, `Decor:flower-tall`, `Decor:flower-two` (D202), `Decor:lookalike`, `Decor:trunk`, `Decor:trunk-knot`, `Decor:snag` (D122), `Decor:crown-droop`, `Decor:crown-broad`, `Decor:crown-round`, `Decor:crown-droop-fine`, `Decor:crown-broad-fine`, `Decor:crown-round-fine` (D162), `HangingVine`, `Torch`
 (decorative), `Checkpoint` (the loader makes it of the last room's `RoomExit`), `Player`, `Collisions:Wall` (solid room walls, never grabbed since D121), `Collisions:Platform`
 (one-way platforms), plain `Collisions`, the `Rooms` markers (`Room`, `RoomStart`, `RoomExit` and, with D205, `SideRoom`, `DecoyStart` and, with #872, `ReturnPortal`; with #995 `DenReturn`, the point beyond a den's pit) and `Hints` (a `Hint`'s `coach` property, D139, arms a step of the touch tutorial; it is not an element and needs no registry row).
 The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire` on `forest-1-route`, `den` on `forest-teeth` (D306, #995), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)) names a healer piece that opens on entering the room (one line, paused, once per New Game; [HEALER.md](HEALER.md#short-tales-the-card-773-approved-by-the-author-2026-12-04-built)); it is not an element, adds no beat and needs no registry row. The cards keep it out of Beats and Beat time: the piece is paused time, not play time. A fourth value, `chapter` (on `forest-1-tree`, `forest-swing` and `forest-wolfrun`), opens the book's chapter of the level in play, once per New Game ([D318](DECISIONS.md#d318-the-map-of-kimeria-in-the-book-and-the-chapters-told-in-their-rooms-2026-12-25-amends-d192-d293)); a level without a chapter refuses it at load.
@@ -286,3 +287,4 @@ The room list of each level, in the order of its `assets/tiles/<level>.level` (t
 - [swamp-shore](rooms/swamp-shore.md)
 - [swamp-mire](rooms/swamp-mire.md)
 - [swamp-posts](rooms/swamp-posts.md)
+- [swamp-fern](rooms/swamp-fern.md)

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Level | swamp-1, play order 1, room 1 of 3 (1184 px, 1.9 screens, x 0-1184) |
+| Level | swamp-1, play order 1, room 1 of 4 (1184 px, 1.9 screens, x 0-1184) |
 | Role | combination |
 | Shape | pits, two broad islets and two narrow ones in black water |
 | Purpose | Learn that black water is a pit: it holds nobody. Then prove the known answers on small ground: leap to an islet a drowned man walks, clear a reed that leaves no run-up, and cross two narrow islets under a mosquito swarm, choosing the moment of every jump, to a bank where the second drowned man waits. |

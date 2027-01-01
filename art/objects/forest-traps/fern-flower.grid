@@ -1,0 +1,161 @@
+# The fern flower (#1267, docs/SWAMP_1.md "Fern flower card"): dark curled fronds round a closed bud with a gold slit that breathes; two frames of opening; the burning flower,
+# pale gold with a white heart, the level's one bright flower. The left half is typed, the right half mirrored. The light round it is an effect.
+size 32 24
+color k 0d1510
+color f 2f5a3c
+color g 4c8452
+color h 76a85e
+color y e8b84a
+color Y ffe08a
+color o b87a26
+color w fffbe6
+frame bud1 mirror
+................
+................
+................
+...............k
+..............kg
+.....kk.......kh
+...kkghkk....kgh
+..kghkkhgk...kgy
+.kghk.kkhgk..kgy
+.kgk....khgk.kgy
+kgk..k...khgkkgh
+kgk.kgk...kgk.kg
+.k..kghk..khgk.k
+.....kghk..khgkf
+...kk.kghk..kgkf
+..kghkkkghk.khgf
+.kghhgkkkghkkgkf
+.kgkkkghkkghkkgf
+..k...kkghkghkgf
+........kkghghkf
+..........kkghgf
+............kghf
+.............kgf
+.............kkf
+frame bud2 mirror
+................
+................
+...............k
+..............kg
+..............kh
+.....kk......kgh
+...kkghkk....kgY
+..kghkkhgk..kghY
+.kghk.kkhgk.kghY
+.kgk....khgkkghY
+kgk..k...khgkkgy
+kgk.kgk...kgkkgh
+.k..kghk..khgkkg
+.....kghk..khgkf
+...kk.kghk..kgkf
+..kghkkkghk.khgf
+.kghhgkkkghkkgkf
+.kgkkkghkkghkkgf
+..k...kkghkghkgf
+........kkghghkf
+..........kkghgf
+............kghf
+.............kgf
+.............kkf
+frame open1 mirror
+................
+................
+..............ko
+.............koy
+.............kyY
+.....kk.....koyY
+...kkghkk...kyYw
+..kghkkhgk..kyYw
+.kghk.kkhgk.koyY
+.kgk....khgkkgoy
+kgk..k...khgkkgo
+kgk.kgk...kgkkgh
+.k..kghk..khgkkg
+.....kghk..khgkf
+...kk.kghk..kgkf
+..kghkkkghk.khgf
+.kghhgkkkghkkgkf
+.kgkkkghkkghkkgf
+..k...kkghkghkgf
+........kkghghkf
+..........kkghgf
+............kghf
+.............kgf
+.............kkf
+frame open2 mirror
+................
+..............ko
+.............koy
+.........kk..kyY
+.........koo.kyY
+.....kk..koyokYw
+...kkghkk.kyYyYw
+..kghkkhgkkoyYww
+.kghk.kkhgkkyYww
+.kgk....khgkkoyY
+kgk..k...khgkkgo
+kgk.kgk...kgkkgh
+.k..kghk..khgkkg
+.....kghk..khgkf
+...kk.kghk..kgkf
+..kghkkkghk.khgf
+.kghhgkkkghkkgkf
+.kgkkkghkkghkkgf
+..k...kkghkghkgf
+........kkghghkf
+..........kkghgf
+............kghf
+.............kgf
+.............kkf
+frame lit1 mirror
+...............o
+..............oy
+........o.....yY
+........oyo..oyY
+.........oYy.oYw
+.....ooo..yYyyYw
+...kkgoyyooYYYww
+..kghkkoyYYYwwww
+.kghk.kkoyYYwwww
+.kgk..ooyyYYYwww
+kgk..oyyyoooyYYw
+kgk.kgooo.kgooyy
+.k..kghk..khgkgo
+.....kghk..khgkf
+...kk.kghk..kgkf
+..kghkkkghk.khgf
+.kghhgkkkghkkgkf
+.kgkkkghkkghkkgf
+..k...kkghkghkgf
+........kkghghkf
+..........kkghgf
+............kghf
+.............kgf
+.............kkf
+frame lit2 mirror
+................
+...............o
+.......o......oy
+.......oyo....yY
+........oYy..oYw
+......o..oYyoyYw
+...kkooyooyYYYww
+..kghkoyYYYYwwww
+.kghk.kooyYYYwww
+.kgk...koyYYYwww
+kgk...ooyyyyYYYw
+kgk.koyyoookoyyy
+.k..kooo..khgkoo
+.....kghk..khgkf
+...kk.kghk..kgkf
+..kghkkkghk.khgf
+.kghhgkkkghkkgkf
+.kgkkkghkkghkkgf
+..k...kkghkghkgf
+........kkghghkf
+..........kkghgf
+............kghf
+.............kgf
+.............kkf
