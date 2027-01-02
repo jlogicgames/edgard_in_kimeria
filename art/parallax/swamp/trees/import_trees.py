@@ -35,6 +35,8 @@ DARKEST = 3             # percentiles of a tree's lightness that take the ends o
 LIGHTEST = 97
 HANGING = ('boughs',)
 RGB = 3
+RAY = 4                 # steps the moon's ray, from the upper right, must run clear of wood to light an edge
+LOW = 2                 # px the ray to an edge open on the right alone runs aside for each px up: a flank that leans over to the right is lit too
 SHEET_TILES = 16        # the width of a tileset sheet (tools/parallax_sprites.SHEET_COLUMNS)
 TRIM = 4                # a tree this many px wider than a sheet loses the tips of its bank instead of being halved
 COLLECTIONS = ('boughs',)   # placed as tile objects: a piece may be of any width
@@ -116,14 +118,18 @@ def native(master, nth, height, shades, flip, cut):
 
 
 def moonlit(rows, rim, thin):
-    """The rows with the edge that faces the moon (up and right, as in the Forest) in the keys `rim` and `thin`. The top row is left: the picture cuts the tree there."""
+    """The rows with the edge that faces the moon (up and right, as in the Forest) in the keys `rim` and `thin`. The top row is left: the picture cuts the tree there.
+
+    An edge is open above or on the right, and the moon's ray reaches it: a slope that faces left is a stair whose every step is open above, but the next step
+    stands in the ray. At 45 degrees and steeper it stays dark; a gentler one faces up more than left and keeps a broken line. An edge open on the right alone is a right flank, and takes a lower ray."""
     def wood(y, x):
         return 0 <= y < len(rows) and 0 <= x < len(rows[0]) and rows[y][x] is not None
     out = [row[:] for row in rows]
     for y in range(1, len(rows)):
         for x in range(len(rows[0])):
             up, right = not wood(y - 1, x), x + 1 < len(rows[0]) and not wood(y, x + 1)
-            if wood(y, x) and (up or right):
+            clear = not any(wood(y - step, x + step * (1 if up else LOW)) for step in range(1, RAY + 1))
+            if wood(y, x) and (up or right) and clear:
                 out[y][x] = rim if (up and wood(y + 1, x)) or (right and wood(y, x - 1)) else thin
     return out
 

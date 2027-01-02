@@ -1,5 +1,6 @@
 """Unit tests of tools/parallax_game.py and of both check modes of tools/parallax_mock.py, game maps and sketches (#236)."""
 import contextlib
+import importlib.util
 import io
 import itertools
 import math
@@ -490,6 +491,49 @@ class SwampMoonTest(unittest.TestCase):
         ok, line = self.said(self.moon(lambda layer: layer._replace(oy=layer.oy + pm.TILE)))
         self.assertFalse(ok)
         self.assertIn('middle at 480, 80', line)
+
+
+class SwampMoonEdgeTest(unittest.TestCase):
+    """The moon's edge of the Swamp's trees and boughs lies on what faces up and right, never on a slope of 45 degrees or steeper that faces left."""
+    WOOD, LIT, EMPTY = '#', 'o', '.'
+
+    @classmethod
+    def setUpClass(cls):
+        path = sprites.PARALLAX / 'swamp/trees/import_trees.py'
+        spec = importlib.util.spec_from_file_location('import_trees', path)
+        cls.trees = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.trees)
+
+    def check(self, *expected):
+        """`expected` shows the lit wood as `o`; the tree before it is the same picture with plain wood. Its first row is never lit: the picture cuts the tree there."""
+        rows = [[None if c == self.EMPTY else self.WOOD for c in row] for row in expected]
+        lit = self.trees.moonlit(rows, self.LIT, self.LIT)
+        self.assertEqual(list(expected), [''.join(c or self.EMPTY for c in row) for row in lit])
+
+    def test_a_trunk_leaning_to_the_right_is_dark_on_its_left_and_lit_on_its_right(self):
+        self.check('.........#####..',
+                   '........#####o..',
+                   '.......#####o...',
+                   '.......#####o...',
+                   '......#####o....',
+                   '.....#####o.....',
+                   '....#####o......',
+                   '....#####o......',
+                   '...#####o.......')
+
+    def test_a_flat_top_and_an_upright_right_side_are_lit_and_the_left_side_is_not(self):
+        self.check('......',
+                   '.oooo.',
+                   '.###o.',
+                   '.###o.')
+
+    def test_what_stands_up_to_four_steps_toward_the_moon_shades_an_edge(self):
+        self.check('......##.',
+                   '......#o.',
+                   '......#o.',
+                   '......#o.',
+                   '......#o.',
+                   'oo#####o.')
 
 
 class SketchCheckTest(unittest.TestCase):
