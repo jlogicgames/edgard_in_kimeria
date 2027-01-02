@@ -1119,7 +1119,8 @@ Rejected: an olive grey palette (background and earth run together) and black wa
 | Grass edge | the Forest's | 0.095 | 128 |
 
 **The moon's edge and no twins (the author, 2026-12-31).** As in the Forest, what faces the moon, up and right, carries a pale line one pixel wide: the mossy boughs, the leaves and the middle trees. `trees/import_trees.py`
-(`rim` in `trees.spec`) changes the colour of edge pixels that exist, as `tools/moon_rim.py` does, and adds none; the row a tree is cut by at the top is left. The same tree, mirrored or not, never stands twice close
+(`rim` in `trees.spec`) changes the colour of edge pixels that exist, as `tools/moon_rim.py` does, and adds none; the row a tree is cut by at the top is left. Since 2027-01-02 an edge of a tree or a mossy bough is lit only where the moon's ray
+reaches it: on a slope that faces left every step of the pixel stair was open above and took the line too, so the left of the leaning trunk, of the giants' feet and of the moss was lit (the author saw it in the game). A left slope gentler than 45 degrees faces up and keeps a broken line. The same tree, mirrored or not, never stands twice close
 together: 480 px at least between two middle trees and 320 px between two far ones at every camera ([D346](DECISIONS.md#d346-the-same-tree-never-stands-twice-close-together-in-the-swamp-781-2026-12-31)).
 
 **As built, 2026-12-31** (`assets/tiles/swamp/backdrop.tmx`). The author found the distance empty, chose the dark version over one with an open light horizon and asked for no bare horizon: hills at the back and many dead
